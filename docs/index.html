@@ -939,7 +939,7 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
    <div class="cmp-head">
     <div>
      <div class="cmp-verdict" id="cmpVerdict" aria-live="polite"></div>
-     <details class="more"><summary>How the winner is called</summary><p class="small mute">Compares two model/provider choices on the same workload above using paired uncertainty probability <code>P(A &lt; B)</code>. Cancels shared model/hardware error when identical while retaining unshared provider serving-load uncertainty, and abstains when bands overlap (<code>15% &lt; P &lt; 85%</code>).</p></details>
+     <details class="more"><summary>How the winner is called</summary><p class="small mute">Compares two model/provider choices on the same workload above using a paired decision score <code>P(A &lt; B)</code>: a model-based score from the two ranges, not a calibrated probability. Cancels shared model/hardware error when identical while retaining unshared provider serving-load uncertainty, and abstains when bands overlap (<code>15% &lt; P &lt; 85%</code>).</p></details>
     </div>
     <div class="cmp-actions">
      <label class="cmp-btn" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="cmpStickA"> Warm cache on A (switching to B pays cold prefill)</label>

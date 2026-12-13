@@ -22,7 +22,7 @@ git clone https://github.com/fiacrerougieux/grams-per-token
 cd grams-per-token
 
 # Your usage report: lists the logs it found and asks before reading them,
-# then writes ./grams-per-token-report/report.html. Message text is never read.
+# then writes ./grams-per-token-report/report.html. Message text is never kept, shown or sent.
 python3 report.py
 
 # Router: rank providers for one model (no key; reads OpenRouter's public endpoint list)
@@ -45,7 +45,7 @@ The router uses each grid's average carbon intensity, not the effect of one extr
 | Antigravity CLI | `~/.gemini/antigravity-cli/brain` | `--antigravity-dir`, `--no-antigravity` |
 | OpenRouter | Activity CSV exported from the website (or generation JSON/JSONL) | `--openrouter-csv FILE` |
 
-- **Private by default.** The first screen lists what was found and asks before importing (`--yes` skips the question). Only model names, token counts, timestamps and hashed project and session ids are read; message text never is. Nothing is sent anywhere: grid intensity is each zone's annual average (offline mode), unless you pass `--online`. The page has a strict Content-Security-Policy and renders every logged value as text. `--share` writes a version for posting or coursework, with projects as letters and dates to the week; `--project-names` shows folder names instead of hashes on your own copy.
+- **Private by default.** The first screen lists what was found and asks before importing (`--yes` skips the question). Only model names, token counts, timestamps and hashed project and session ids are kept. Log lines are parsed in memory, so message text passes through the parser, but it is never stored, shown or sent; where an OpenRouter export includes prompts, they are hashed locally to spot repeated calls and the text is discarded. Nothing is sent anywhere: grid intensity is each zone's annual average (offline mode), unless you pass `--online`. The page has a strict Content-Security-Policy and renders every logged value as text. `--share` writes a version for posting or coursework, with projects as letters and dates to the week; `--project-names` shows folder names instead of hashes on your own copy.
 - **One record per call.** Claude Code lines are deduplicated on message and request id, and cache reads and writes are added back to the prompt; Codex uses its per-response usage records (or the per-call counts, never the running totals). Unknown lines are skipped and counted in the report.
 - **Closed models** (Claude, GPT, Gemini) are run through `footprint()` three times, at the low, mid and high size pairs of their tier in [`data/closed_model_sizes.json`](./data/closed_model_sizes.json); the range runs from the low run's low to the high run's high. The pairs are stated assumptions anchored to published open-weight sizes, and the report says how much of the total rests on them. Open-weight models use their published sizes.
 - **Totals** add low, mid and high across calls separately, never root-sum-square across calls, and never from summed tokens. Embodied hardware is its own line. Cost uses list prices pinned from OpenRouter ([`data/list_prices.json`](./data/list_prices.json), refreshed by `scripts/update_list_prices.py`), shown as API-equivalent for subscription use.

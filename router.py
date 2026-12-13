@@ -9,8 +9,13 @@ baselines.
 
 Accounting & abstention note: rankings use location-based average grid intensity
 (Scope 2 attribution, not guaranteed physical/consequential abatement). When the
-top-ranked endpoint's paired uncertainty band overlaps alternatives (P < 0.85),
+top-ranked endpoint's paired uncertainty band overlaps alternatives (score P < 0.85),
 the router flags an abstention tie-set rather than claiming a confident winner.
+
+P here is a model-based decision score: it treats each estimate's low-high band as a 90%
+log-normal interval with independent factors. The bands are not calibrated probabilities
+(validation coverage and bias vary by hardware and model class), so P >= 0.85 means "clear of
+the overlap under the model's assumptions", not an 85% chance of picking the cleaner provider.
 """
 from __future__ import annotations
 
@@ -47,7 +52,7 @@ DEFAULT_PROMPT_TOKENS = 1500
 DEFAULT_OUTPUT_TOKENS = 500
 VALID_RANK_BY = {"auto", "carbon", "grid", "price", "throughput", "latency"}
 
-# Unshared provider serving-load uncertainty bands (90% CI per endpoint) retained even when
+# Unshared provider serving-load uncertainty bands (read as 90% ranges per endpoint) retained even when
 # two independent providers run the exact same model, GPU class, and quantization.
 # Grounded in 2026 concurrency sweeps (arXiv:2608.06188: 32x B=1->saturated; ML.ENERGY v3: 3-5x).
 UNSHARED_LOAD_BAND_DEFAULT = (0.65, 1.00, 1.60)       # unobserved throughput (~2.46x per-provider span)
@@ -279,7 +284,7 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
     raw_model = model or ep.get("model_id")
     resolved_model = tc.resolve_model_id(raw_model) if raw_model else None
 
-    hit = tc.provider_zones(provider, tag, data_region)
+    hit = tc.provider_zones(provider, tag, data_region, at_iso)
     if hit:
         cand_zones, conf = hit
     else:
@@ -326,6 +331,10 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
     i_lo = min(blended_lows)
     i_mid = statistics.median(blended_mids)
     i_hi = max(blended_highs)
+    if missing_n:
+        # A candidate zone with no figure could be anywhere in the observed range (as in tc.footprint).
+        span = [a["intensity"] for a in tc.ANNUAL_INTENSITY.values()] or [i_lo, i_hi]
+        i_lo, i_hi = min(i_lo, min(span)), max(i_hi, max(span))
 
     req_cached = max(0, min(int(cached_tokens), int(prompt_tokens)))
     c_tok = req_cached if cache_warm else 0
@@ -749,11 +758,13 @@ def paired_prob_lower(a: EndpointScore, b: EndpointScore) -> float:
 
 
 def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) -> dict:
-    """Assess whether scores[0] is confidently lower-carbon than all alternatives.
+    """Assess whether scores[0] is clearly lower-carbon than all alternatives under the model.
+
+    P values are model-based decision scores, not calibrated probabilities (see the module note).
 
     Returns a dict with:
       - abstain: True when at least one alternative has P(best < alt) < threshold
-      - threshold: probability cutoff (default 0.85)
+      - threshold: decision-score cutoff (default 0.85)
       - best_tag: scores[0].tag
       - min_prob_lower: lowest P(best < alt) across alternatives (1.0 if single endpoint)
       - tie_tags: list of tags in the indistinguishable tie-set (always includes best_tag); an
@@ -1031,19 +1042,21 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
     elif tie["defeated_by"]:
         lines.append(
             f"First-listed endpoint is not the carbon winner under this sort: {', '.join(tie['defeated_by'][:4])} "
-            f"is lower at P>={tie['threshold']:.0%}. Re-rank by carbon for a carbon recommendation."
+            f"is lower at model score P>={tie['threshold']:.2f}. Re-rank by carbon for a carbon recommendation."
         )
     elif tie["abstain"]:
         shown = ", ".join(tie["tie_tags"][:4]) + (f", +{len(tie['tie_tags']) - 4} more" if len(tie["tie_tags"]) > 4 else "")
         lines.append(
             f"Abstention: no confident carbon winner under current provider disclosure "
-            f"({len(tie['tie_tags'])}/{len(scores)} endpoints overlap at P>=85%; min P={tie['min_prob_lower']:.2f}; tie-set: {shown})."
+            f"({len(tie['tie_tags'])}/{len(scores)} endpoints overlap at model score P>={tie['threshold']:.2f}; "
+            f"min P={tie['min_prob_lower']:.2f}; tie-set: {shown}). P is a model-based score, not a calibrated probability."
         )
         tie_pref = {"order": tie["tie_tags"], "allow_fallbacks": True}
         lines.append(f"Tie-set OpenRouter provider filter (note: allow_fallbacks=True may route outside tie-set on error): {json.dumps(tie_pref)}")
         lines.append(f"Conservative upper-bound pick only (allow_fallbacks=False preserves strict attribution): {json.dumps(best.provider_preference())}")
     else:
-        lines.append(f"Recommended OpenRouter provider filter (P>=85% lower attributed CO2e; allow_fallbacks=False): {json.dumps(best.provider_preference())}")
+        lines.append(f"Recommended OpenRouter provider filter (model score P>={tie['threshold']:.2f} lower attributed CO2e, "
+                     f"not a calibrated probability; allow_fallbacks=False): {json.dumps(best.provider_preference())}")
     return "\n".join(lines)
 
 
@@ -1741,7 +1754,7 @@ def _reestimate_side(side: dict, rec: dict, usage: tuple[int, int, int], *,
     if same_provider and side.get("pue_mid") is not None:
         pue_mid = float(side["pue_mid"])
     else:
-        hit = tc.provider_zones(prov, tag_v)
+        hit = tc.provider_zones(prov, tag_v, None, rec.get("timestamp_utc"))
         zones = hit[0] if hit else list(tc.DEFAULT_CANDIDATES)
         (_, pue_mid, _), _ = tc.provider_pue_band(prov, zones=zones)
         out.update({"zones": list(dict.fromkeys(zones)), "pue_mid": pue_mid, "intensity_mid": None,
@@ -1836,23 +1849,33 @@ def _iso_week(ts: str | None) -> str:
 
 
 def _outcome_summary(tasks: list[dict]) -> dict:
-    """Energy and carbon per accepted result for a set of tasks (all attempts counted)."""
+    """Energy and carbon per accepted result for a set of tasks (all attempts counted).
+
+    A task is accepted only when one of its attempts passed the task's own check (accepted=True). A task
+    with no recorded check has unknown acceptance: it counts in the totals but not in the per-result
+    figures, which are over observed tasks only. API success is reported beside it, never as acceptance.
+    """
     n = len(tasks)
-    n_acc = sum(1 for t in tasks if t["accepted"])
-    n_inferred = sum(1 for t in tasks if not t.get("acceptance_observed", True))
+    obs = [t for t in tasks if t.get("acceptance_observed", True)]
+    unobs = [t for t in tasks if not t.get("acceptance_observed", True)]
+    n_acc = sum(1 for t in obs if t["accepted"])
     n_att = sum(t["attempts"] for t in tasks)
     wh = sum(t["wh"] for t in tasks)
     g = sum(t["g"] for t in tasks)
+    wh_obs = sum(t["wh"] for t in obs)
+    g_obs = sum(t["g"] for t in obs)
     return {
         "n_tasks": n,
         "n_accepted": n_acc,
-        "acceptance_rate": round(n_acc / n, 4) if n else None,
-        "n_acceptance_from_api_success": n_inferred,
+        "n_acceptance_observed": len(obs),
+        "acceptance_rate": round(n_acc / len(obs), 4) if obs else None,
+        "n_acceptance_unobserved": len(unobs),
+        "n_unobserved_api_success": sum(1 for t in unobs if t.get("api_success")),
         "attempts_per_task": round(n_att / n, 3) if n else None,
         "total_wh": round(wh, 6),
         "total_g": round(g, 6),
-        "wh_per_accepted": round(wh / n_acc, 6) if n_acc else None,
-        "g_per_accepted": round(g / n_acc, 6) if n_acc else None,
+        "wh_per_accepted": round(wh_obs / n_acc, 6) if n_acc else None,
+        "g_per_accepted": round(g_obs / n_acc, 6) if n_acc else None,
     }
 
 
@@ -2010,7 +2033,8 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
         task_id = None
         if dispatched:
             acc = ex.get("accepted")
-            accepted = (acc is True) if acc is not None else (ex.get("success") is True)
+            # Only the task's own check counts as acceptance; an API success alone leaves it unknown.
+            accepted = (acc is True) if acc is not None else None
             task_id = str(rec.get("task_id") or ex.get("task_id") or ex.get("request_id"))
             basis_wh[basis] += c_wh_call
             if cache_status == "not_reported":
@@ -2025,20 +2049,21 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
                     cache_unk["chosen_wh_dispatch_cache"] += c_wh_call
             t = tasks.setdefault((str(rec.get("arm")), task_id), {
                 "task_id": task_id, "arm": rec.get("arm"), "first_ts": ts, "attempts": 0,
-                "accepted": False, "acceptance_observed": False, "wh": 0.0, "g": 0.0,
+                "accepted": False, "acceptance_observed": False, "api_success": False, "wh": 0.0, "g": 0.0,
                 "baseline_wh": b_wh_call, "baseline_g": base_att_g, "week": _iso_week(ts),
             })
             t["acceptance_observed"] = t["acceptance_observed"] or acc is not None
             if ts and t["first_ts"] and str(ts) < str(t["first_ts"]):
                 t.update({"first_ts": ts, "baseline_wh": b_wh_call, "baseline_g": base_att_g, "week": _iso_week(ts)})
             t["attempts"] += 1
-            t["accepted"] = t["accepted"] or accepted
+            t["accepted"] = t["accepted"] or accepted is True
+            t["api_success"] = t["api_success"] or ex.get("success") is True
             t["wh"] += c_wh_call
             t["g"] += att_g
             wk = weeks.setdefault(_iso_week(ts), {"attempts": 0, "accepted": 0, "wh": 0.0, "g": 0.0,
                                                   "metered_wh": 0.0})
             wk["attempts"] += 1
-            wk["accepted"] += int(accepted)
+            wk["accepted"] += int(accepted is True)
             wk["wh"] += c_wh_call
             wk["g"] += att_g
             if basis in ("metered", "metered_it"):
@@ -2244,8 +2269,9 @@ def format_settlement(rep: dict) -> str:
             return "n/a (nothing accepted)" if v is None else f"{v:.4f} {unit}"
 
         acc = oc["acceptance_rate"]
+        acc_s = "n/a" if acc is None else f"{acc * 100:.0f}%"
         lines += [
-            f"  Accepted                 : {oc['n_accepted']}/{oc['n_tasks']} tasks ({acc * 100:.0f}%), "
+            f"  Accepted                 : {oc['n_accepted']}/{oc['n_acceptance_observed']} checked tasks ({acc_s}), "
             f"{oc['attempts_per_task']:.2f} attempts per task",
             f"  Per accepted result      : {_fmt(oc['wh_per_accepted'], 'Wh')}, {_fmt(oc['g_per_accepted'], 'g')}",
             f"  Baseline per result      : {oc['baseline_wh_per_accepted']:.4f} Wh, {oc['baseline_g_per_accepted']:.4f} g "
@@ -2262,9 +2288,10 @@ def format_settlement(rep: dict) -> str:
                         f"on {cu['n_with_dispatch_cache']}, and the energy saving changes sign on "
                         f"{cu['n_saving_sign_changes']}")
             lines.append(msg + "; report cached_tokens, 0 for a cold prompt")
-        if oc["n_acceptance_from_api_success"]:
-            lines.append(f"  Acceptance not observed  : {oc['n_acceptance_from_api_success']} tasks counted as accepted "
-                         "or not from API success alone; pass accepted to record the task's own check")
+        if oc["n_acceptance_unobserved"]:
+            lines.append(f"  Acceptance not observed  : {oc['n_acceptance_unobserved']} tasks left out of the per-result "
+                         f"figures ({oc['n_unobserved_api_success']} had an API success, which is not acceptance); "
+                         "pass accepted to record the task's own check")
         for name, a in rep["arms"].items():
             lines.append(
                 f"  Arm {name:<21}: {a['n_accepted']}/{a['n_tasks']} accepted, "

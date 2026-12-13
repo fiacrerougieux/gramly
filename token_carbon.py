@@ -14,6 +14,7 @@ a sourced annual-average table (data/annual_intensity.json) is used.
 """
 from __future__ import annotations
 
+import datetime as _dt
 import json
 import math
 import statistics
@@ -836,7 +837,8 @@ def _quant_from_tag(endpoint_tag: str | None) -> str | None:
 def _in_service(e: dict, zones: list[str], at_iso: str | None) -> list[str]:
     """Drop zones whose dated capacity (zone_dates) was not yet, or no longer, serving at at_iso.
 
-    No call time keeps every zone; if every zone would be dropped the list is kept whole.
+    No call time keeps every zone. If no listed zone was serving at at_iso the result is empty: the
+    provider's location at that time is unknown, and provider_zones reports no hit.
     """
     dates = e.get("zone_dates") or {}
     day = str(at_iso or "")[:10]
@@ -844,12 +846,15 @@ def _in_service(e: dict, zones: list[str], at_iso: str | None) -> list[str]:
         return zones
     kept = [z for z in zones
             if (dates.get(z, {}).get("start_date") or "0000-01-01") <= day <= (dates.get(z, {}).get("end_date") or "9999-12-31")]
-    return kept or zones
+    return kept
 
 
 def provider_zones(provider: str | None, endpoint_tag: str | None = None,
                    data_region: str | None = None, at_iso: str | None = None) -> tuple[list[str], str] | None:
-    """Candidate zones and confidence for a provider (at_iso: the call's time, for dated zones)."""
+    """Candidate zones and confidence for a provider (at_iso: the call's time, for dated zones).
+
+    None when the provider is not listed, or when none of its listed sites was serving at at_iso.
+    """
     e = PROVIDER_ZONES.get(provider or "")
     if not e:
         return None
@@ -861,14 +866,17 @@ def provider_zones(provider: str | None, endpoint_tag: str | None = None,
             chosen = next((h for h in hits if h != "global"), hits[0])
             raw_z = tags[chosen]
             base_conf = "unknown" if raw_z == ["@GLOBAL"] else e["confidence"]
-            return _expand(_in_service(e, raw_z, at_iso)), f"{base_conf} (endpoint tag {endpoint_tag})"
+            live = _in_service(e, raw_z, at_iso)
+            return (_expand(live), f"{base_conf} (endpoint tag {endpoint_tag})") if live else None
     if data_region in e.get("data_region", {}):
         raw_z = e["data_region"][data_region]
         base_conf = "unknown" if raw_z == ["@GLOBAL"] else e["confidence"]
-        return _expand(_in_service(e, raw_z, at_iso)), f"{base_conf} (data_region {data_region})"
+        live = _in_service(e, raw_z, at_iso)
+        return (_expand(live), f"{base_conf} (data_region {data_region})") if live else None
     raw_z = e["zones"]
     base_conf = "unknown" if raw_z == ["@GLOBAL"] else e["confidence"]
-    return _expand(_in_service(e, raw_z, at_iso)), base_conf
+    live = _in_service(e, raw_z, at_iso)
+    return (_expand(live), base_conf) if live else None
 
 
 def _http(url: str, headers: dict, body: dict | None = None, timeout=60) -> dict:
@@ -1934,6 +1942,8 @@ def data_quality(provenance: dict, location_confidence: str) -> dict[str, int]:
     # A live reading for a zone the request may not have used is not a measurement of this case:
     # the grid score is the worse of data freshness and location certainty.
     grid_q = max(freshness_q, loc_q)
+    if provenance.get("grid_missing_zones"):
+        grid_q = 5
     pue_src = str(provenance.get("pue_source", "default_band"))
     hw_src = str(provenance.get("hardware_source", ""))
     if hw_src in {"user", "provider_model_override"}:
@@ -1993,6 +2003,34 @@ def footprint(gen: dict, total_b: float | None = None, active_b: float | None = 
         return _footprint(gen, total_b, active_b, *args, **kwargs)
 
 
+def _finite(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def _check_physical(*, total_b, active_b, pue, batch) -> None:
+    """Reject inputs no real deployment can have, before they reach the physical model."""
+    if not _finite(total_b) or total_b <= 0:
+        raise ValueError(f"total_b must be a positive number of billions of parameters, got {total_b!r}")
+    if not _finite(active_b) or active_b <= 0:
+        raise ValueError(f"active_b must be a positive number of billions of parameters, got {active_b!r}")
+    if active_b > total_b:
+        raise ValueError(f"active_b ({active_b}) cannot exceed total_b ({total_b})")
+    if pue is not None and (not _finite(pue) or pue < 1.0):
+        raise ValueError(f"PUE must be a finite number of at least 1.0 (facility energy / IT energy), got {pue!r}")
+    if batch is not None and (not _finite(batch) or batch < 1):
+        raise ValueError(f"batch must be at least 1, got {batch!r}")
+
+
+def _check_time(at) -> None:
+    """A request time must be an ISO 8601 timestamp: a garbled one would silently pick the wrong grid hour."""
+    if at is None:
+        return
+    try:
+        _dt.datetime.fromisoformat(str(at).replace("Z", "+00:00"))
+    except ValueError:
+        raise ValueError(f"created_at must be an ISO 8601 timestamp, got {at!r}") from None
+
+
 def _footprint(gen: dict, total_b: float | None = None, active_b: float | None = None,
               zones: list[str] | None = None, pue: float | None = None,
               endpoint_tag: str | None = None, quantization: str | None = None,
@@ -2017,6 +2055,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         active_b = active_b or default_active
     active_b = active_b or total_b
     usage = usage or {}
+    _check_physical(total_b=total_b, active_b=active_b, pue=pue, batch=batch)
+    _check_time(gen.get("created_at"))
 
     def _first(*vals):
         for v in vals:
@@ -2036,6 +2076,10 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         notes.append(f"cached tokens ({t_cached}) exceed prompt tokens ({t_in}); capped at the prompt length")
         t_cached = t_in
     t_cache_write = p_det.get("cache_write_tokens") or 0
+    for name, n in (("prompt tokens", t_in), ("completion tokens", t_out), ("cached tokens", t_cached),
+                    ("cache-write tokens", t_cache_write)):
+        if not _finite(n) or n < 0:
+            raise ValueError(f"{name} must be a non-negative number, got {n!r}")
     t_in_uncached = max(0, t_in - t_cached)
 
     # Quantization: explicit > generation record > endpoint tag > model native default > 16-bit default.
@@ -2142,7 +2186,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     valid_grid = [g for g in grid_vals if g["carbonIntensity"] is not None]
     missing = [g["zone"] for g in grid_vals if g["carbonIntensity"] is None]
     if missing:
-        notes.append(f"no data for {', '.join(missing)} (add an EIA/ENTSO-E key or cache data_centers.json); excluded from range")
+        notes.append(f"no data for {', '.join(missing)} (add an EIA/ENTSO-E key or cache data_centers.json); "
+                     "range widened to the span of the annual dataset, since the request may have run there")
     if not valid_grid:
         raise RuntimeError("No grid intensity available for any candidate zone.")
 
@@ -2176,6 +2221,10 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     i_lo = min(blended_lows)
     i_mid = statistics.median(blended_mids)
     i_hi = max(blended_highs)
+    if missing:
+        # A zone with no figure could be anywhere in the observed range; it must not narrow the band.
+        span = [a["intensity"] for a in ANNUAL_INTENSITY.values()] or [i_lo, i_hi]
+        i_lo, i_hi = min(i_lo, min(span)), max(i_hi, max(span))
     mid = i_mid * e_req / 1000
     # Combine meter-energy band and grid-intensity band in log space (reduces to exact single factor when 1 zone)
     lo, hi = _combine_log_rss(mid, [
@@ -2240,6 +2289,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         "grid_live_zones": live_n,
         "grid_total_zones": len(valid_grid),
         "grid_live_share": round(live_n / len(valid_grid), 3),
+        "grid_missing_zones": missing,
         "pue_source": pue_source,
         "pue_class": p_entry.get("pue_class"),
         "quant_source": quant_source,

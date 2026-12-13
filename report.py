@@ -70,6 +70,19 @@ def method_key() -> str:
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
 
 
+ONLINE_MAX_AGE_DAYS = 7
+
+
+def online_suffix(now: float | None = None) -> str:
+    """Cache tag for estimates made from live grid data, which backends revise after the fact.
+
+    Offline estimates depend only on hashed files (method_key); live ones are re-fetched once the
+    tag rolls over, every ONLINE_MAX_AGE_DAYS days.
+    """
+    t = time.time() if now is None else now
+    return f"-online-{int(t // (ONLINE_MAX_AGE_DAYS * 86400))}"
+
+
 # --- model classes -------------------------------------------------------------
 def list_price(model: str) -> dict | None:
     return PRICES["models"].get(model) or PRICES["models"].get(tc.resolve_model_id(model))
@@ -215,6 +228,8 @@ def _gen(c: ui.Call, v: dict) -> tuple[dict, dict]:
         if c.latency_ms:
             gen["latency"] = c.latency_ms
         gen["streamed"] = c.streamed
+    if c.quantization:
+        gen["quantization"] = c.quantization
     return gen, {"prompt_tokens_details": {"cache_write_tokens": write}}
 
 
@@ -245,13 +260,14 @@ def estimate_call(c: ui.Call, variant: dict | None = None, *, offline: bool = Tr
     gen, usage = _gen(c, v)
     try:
         if is_published(c.model) and "tier" not in v:
-            f = tc.footprint(gen, usage=usage, offline=offline)
+            f = tc.footprint(gen, usage=usage, hardware=c.hardware, offline=offline)
             runs = {"low": f, "mid": f, "high": f}
             kind, tier, pairs = "published", None, None
         else:
             tier = v.get("tier") or size_tier(c.model, c.created_at)
             pairs = tier_pairs(tier, None if "tier" in v else c.model)   # a what-if row is another model: no floor
-            runs = {k: tc.footprint(gen, total_b=p[0], active_b=p[1], usage=usage, offline=offline)
+            runs = {k: tc.footprint(gen, total_b=p[0], active_b=p[1], usage=usage, hardware=c.hardware,
+                                    offline=offline)
                     for k, p in pairs.items()}
             kind = "estimated"
     except (ValueError, RuntimeError, KeyError) as e:
@@ -290,13 +306,15 @@ def estimate_all(store: ui.UsageStore, calls: list[ui.Call], variants: dict[str,
     done = 0
     for sig, group in by_sig.items():
         v = json.loads(sig)
-        have = store.get_estimates(method, sig, [c.call_id for c in group])
-        new: dict[str, dict] = {}
+        hashes = {c.call_id: ui.call_hash(c) for c in group}
+        have = store.get_estimates(method, sig, hashes)
+        new: dict[str, tuple[str, dict]] = {}
         for c in group:
             if c.call_id in have:
                 out[c.call_id] = have[c.call_id]
                 continue
-            new[c.call_id] = out[c.call_id] = estimate_call(c, v, offline=offline)
+            out[c.call_id] = estimate_call(c, v, offline=offline)
+            new[c.call_id] = (hashes[c.call_id], out[c.call_id])
             done += 1
             if progress and done % 2000 == 0:
                 progress(done)
@@ -751,7 +769,7 @@ def main(argv: list[str] | None = None) -> int:
 
     speeds = speed_table(calls)
     calls, timing = fill_speeds(calls, speeds)
-    method = method_key() + "-" + speed_key(speeds) + ("-online" if a.online else "")
+    method = method_key() + "-" + speed_key(speeds) + (online_suffix() if a.online else "")
     prog = lambda n: print(f"\r  estimated {n:,} calls", end="", file=sys.stderr)   # noqa: E731
     base = estimate_all(store, calls, method=method, offline=not a.online, progress=prog)
     total_mid = sum(e["mid"] for e in base.values() if "err" not in e)

@@ -1,6 +1,7 @@
 """Offline checks for data/provider_zones.json. Run: python3 -m unittest test_provider_zones -v"""
 import json
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import grid
@@ -40,15 +41,23 @@ class ProviderZones(unittest.TestCase):
                 self.assertIsInstance(e["sources"], list)
                 self.assertTrue(set(e.get("data_region", {})) <= {"us", "europe", "global"})
 
-    def test_every_zone_resolves_to_a_zone_with_data(self):
-        dc = grid.data_centers()
-        if not dc:
-            self.skipTest("Electricity Maps data centre map not cached and no network")
+    def _check_all_zones_resolve(self):
         for name, e in tc.PROVIDER_ZONES.items():
             for zs in all_zone_lists(e):
                 for z in tc._expand(zs):
                     with self.subTest(provider=name, zone=z):
                         self.assertIn(grid.resolve_zone(z), KNOWN)
+
+    def test_every_zone_resolves_without_the_downloaded_map(self):
+        # grid.REGION_FALLBACK must cover every cloud region a provider lists, so no zone drops out
+        # of a range (or out of this test) when the Electricity Maps map is not cached.
+        with mock.patch.object(grid, "data_centers", return_value={}):
+            self._check_all_zones_resolve()
+
+    def test_every_zone_resolves_with_the_downloaded_map(self):
+        if not grid.data_centers(offline=True):
+            self.skipTest("Electricity Maps data centre map not cached (the fallback test covers this case)")
+        self._check_all_zones_resolve()
 
 
     def test_procurement_blocks_well_formed(self):
@@ -186,7 +195,12 @@ class ServedModelsTests(unittest.TestCase):
         self.assertNotIn("US-NY-NYIS", zones("2026-06-30T12:00:00+00:00"))
         self.assertIn("US-MIDW-MISO", zones("2026-01-01T00:00:00+00:00"))
         self.assertEqual(len(zones(None)), len(tc.PROVIDER_ZONES["Anthropic"]["zones"]))   # no date: every zone
-        self.assertEqual(zones("2020-01-01T00:00:00+00:00"), zones(None))                 # nothing in service: keep all
+        # Nothing in service yet: the location is unknown, not every later site.
+        self.assertIsNone(tc.provider_zones("Anthropic", at_iso="2020-01-01T00:00:00+00:00"))
+        f = tc.footprint({"model": "openai/gpt-oss-120b", "provider_name": "Anthropic",
+                          "created_at": "2020-01-01T00:00:00+00:00", "native_tokens_prompt": 100,
+                          "native_tokens_completion": 100}, offline=True)
+        self.assertIn("unknown", f.location_confidence)
         # Colossus gas share follows xAI's dated phases
         spec = tc.provider_btm_spec("Anthropic")
         self.assertEqual(tc._dated_btm_f_range(spec, "US-TEN-TVA", "2026-07-01T00:00:00Z"), (0.40, 0.85))

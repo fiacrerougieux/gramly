@@ -35,7 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Iterator
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 AGENTS = ("claude-code", "codex", "gemini-cli", "antigravity", "openrouter")
 AGENT_LABEL = {"claude-code": "Claude Code", "codex": "Codex CLI", "gemini-cli": "Gemini CLI",
                "antigravity": "Antigravity CLI", "openrouter": "OpenRouter"}
@@ -69,6 +69,8 @@ class Call:
     session_hash: str = ""
     subagent: bool = False
     logged_cost_usd: float | None = None
+    quantization: str | None = None   # serving precision the provider reported (OpenRouter records)
+    hardware: str | None = None       # accelerator the record names, when it names one
     file_key: str = ""
 
 
@@ -562,6 +564,13 @@ def parse_antigravity(path: Path, *, file_key: str = "",
     return list(calls.values()), st
 
 
+def _known_hardware(hw: str | None) -> str | None:
+    """A record's accelerator name if the estimator has a profile for it; otherwise leave it to the defaults."""
+    import token_carbon as tc
+    g = (hw or "").lower().strip()
+    return g if g in tc.PROVIDER_HARDWARE.get("hardware", {}) else None
+
+
 def parse_openrouter(path: Path, *, file_key: str = "",
                      names: dict[str, str] | None = None) -> tuple[list[Call], ParseStats]:
     """OpenRouter Activity CSV, or generation records as JSON/JSONL (parsed by advisor.py)."""
@@ -596,7 +605,8 @@ def parse_openrouter(path: Path, *, file_key: str = "",
             tokens_out=n.tokens_out, tokens_reasoning=n.tokens_reasoning,
             generation_time_ms=n.generation_time_ms, latency_ms=n.latency_ms, streamed=n.streamed,
             project_hash=p_hash, session_hash=short_hash(f"openrouter:{n.session_id or app}"),
-            logged_cost_usd=n.cost_usd, file_key=file_key,
+            logged_cost_usd=n.cost_usd, quantization=n.quantization, hardware=_known_hardware(n.hardware),
+            file_key=file_key,
         )
     st.calls = len(calls)
     return list(calls.values()), st
@@ -631,17 +641,18 @@ class UsageStore:
         cur = self.db.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
         row = cur.execute("SELECT v FROM meta WHERE k='schema'").fetchone()
         if row and int(row[0]) != SCHEMA_VERSION:
-            for t in ("files", "calls", "estimates"):
+            for t in ("files", "calls", "call_files", "estimates"):
                 self.db.execute(f"DROP TABLE IF EXISTS {t}")
         cols = ", ".join(f"{c} {'TEXT PRIMARY KEY' if c == 'call_id' else ''}" for c in _CALL_COLS)
         self.db.executescript(f"""
             CREATE TABLE IF NOT EXISTS files (key TEXT PRIMARY KEY, agent TEXT, size INTEGER, mtime_ns INTEGER,
                                               calls INTEGER, duplicates INTEGER, skipped INTEGER, reasons TEXT,
-                                              totals_checked INTEGER, totals_off INTEGER);
+                                              totals_checked INTEGER, totals_off INTEGER, settings TEXT);
             CREATE TABLE IF NOT EXISTS calls ({cols});
-            CREATE INDEX IF NOT EXISTS calls_file ON calls(file_key);
-            CREATE TABLE IF NOT EXISTS estimates (call_id TEXT, method TEXT, variant TEXT, payload TEXT,
-                                                  PRIMARY KEY (call_id, method, variant));
+            CREATE TABLE IF NOT EXISTS call_files (call_id TEXT, file_key TEXT, PRIMARY KEY (call_id, file_key));
+            CREATE INDEX IF NOT EXISTS call_files_file ON call_files(file_key);
+            CREATE TABLE IF NOT EXISTS estimates (call_id TEXT, method TEXT, variant TEXT, call_hash TEXT,
+                                                  payload TEXT, PRIMARY KEY (call_id, method, variant));
         """)
         self.db.execute("INSERT OR REPLACE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
         self.db.commit()
@@ -654,59 +665,89 @@ class UsageStore:
         self.db.execute("INSERT OR REPLACE INTO meta VALUES (?, ?)", (k, v))
         self.db.commit()
 
-    def unchanged(self, key: str, path: Path) -> ParseStats | None:
-        row = self.db.execute("SELECT size, mtime_ns, calls, duplicates, skipped, reasons, totals_checked, totals_off "
-                              "FROM files WHERE key=?",
+    def unchanged(self, key: str, path: Path, settings: str = "") -> ParseStats | None:
+        """The file's stored stats if it is unchanged on disk and was parsed with the same settings."""
+        row = self.db.execute("SELECT size, mtime_ns, calls, duplicates, skipped, reasons, totals_checked, totals_off, "
+                              "settings FROM files WHERE key=?",
                               (key,)).fetchone()
         try:
             s = Path(path).stat()
         except OSError:
             return None
-        if row and row[0] == s.st_size and row[1] == s.st_mtime_ns:
+        if row and row[0] == s.st_size and row[1] == s.st_mtime_ns and (row[8] or "") == settings:
             return ParseStats(calls=row[2], duplicates=row[3], skipped=row[4],
                               skipped_reasons=json.loads(row[5] or "{}"), totals_checked=row[6] or 0,
                               totals_off=row[7] or 0)
         return None
 
-    def replace_file(self, key: str, agent: str, path: Path, calls: list[Call], st: ParseStats) -> int:
-        """Store a file's calls; returns how many were already stored from another file (cross-file duplicates)."""
+    def replace_file(self, key: str, agent: str, path: Path, calls: list[Call], st: ParseStats,
+                     settings: str = "") -> int:
+        """Store a file's calls; returns how many were already stored from another file (cross-file duplicates).
+
+        A call seen in several files is stored once and linked to each of them, so selecting any one of those
+        files returns it, and dropping or re-reading one file never takes it from the others. The latest read
+        of a call replaces its stored fields.
+        """
         s = Path(path).stat()
-        self.db.execute("DELETE FROM calls WHERE file_key=?", (key,))
-        before = self.db.total_changes
-        q = f"INSERT OR IGNORE INTO calls ({', '.join(_CALL_COLS)}) VALUES ({', '.join('?' * len(_CALL_COLS))})"
+        old = [r[0] for r in self.db.execute("SELECT call_id FROM call_files WHERE file_key=?", (key,))]
+        self.db.execute("DELETE FROM call_files WHERE file_key=?", (key,))
+        ids = list(dict.fromkeys(c.call_id for c in calls))
+        elsewhere = 0
+        for i in range(0, len(ids), 500):
+            chunk = ids[i:i + 500]
+            elsewhere += self.db.execute(
+                f"SELECT COUNT(DISTINCT call_id) FROM call_files WHERE call_id IN ({', '.join('?' * len(chunk))})",
+                chunk).fetchone()[0]
+        q = f"INSERT OR REPLACE INTO calls ({', '.join(_CALL_COLS)}) VALUES ({', '.join('?' * len(_CALL_COLS))})"
         self.db.executemany(q, [tuple(getattr(c, k) for k in _CALL_COLS) for c in calls])
-        inserted = self.db.total_changes - before
-        self.db.execute("INSERT OR REPLACE INTO files VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        self.db.executemany("INSERT OR IGNORE INTO call_files VALUES (?, ?)", [(i, key) for i in ids])
+        gone = sorted(set(old) - set(ids))
+        for i in range(0, len(gone), 500):
+            chunk = gone[i:i + 500]
+            marks = ', '.join('?' * len(chunk))
+            self.db.execute(f"DELETE FROM calls WHERE call_id IN ({marks}) "
+                            f"AND call_id NOT IN (SELECT call_id FROM call_files WHERE call_id IN ({marks}))",
+                            chunk + chunk)
+        self.db.execute("INSERT OR REPLACE INTO files VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         (key, agent, s.st_size, s.st_mtime_ns, st.calls, st.duplicates, st.skipped,
-                         json.dumps(st.skipped_reasons), st.totals_checked, st.totals_off))
+                         json.dumps(st.skipped_reasons), st.totals_checked, st.totals_off, settings))
         self.db.commit()
-        return len(calls) - inserted
+        return elsewhere
 
     def calls_for(self, keys: Iterable[str]) -> list[Call]:
         keys = list(keys)
         out: list[Call] = []
+        seen: set[str] = set()
         for i in range(0, len(keys), 500):
             chunk = keys[i:i + 500]
-            q = f"SELECT {', '.join(_CALL_COLS)} FROM calls WHERE file_key IN ({', '.join('?' * len(chunk))})"
+            q = (f"SELECT {', '.join(_CALL_COLS)} FROM calls WHERE call_id IN "
+                 f"(SELECT call_id FROM call_files WHERE file_key IN ({', '.join('?' * len(chunk))}))")
             for row in self.db.execute(q, chunk):
                 c = Call(**dict(zip(_CALL_COLS, row)))
+                if c.call_id in seen:
+                    continue
+                seen.add(c.call_id)
                 c.streamed, c.subagent = bool(c.streamed), bool(c.subagent)
                 out.append(c)
         return out
 
-    def get_estimates(self, method: str, variant: str, ids: list[str]) -> dict[str, dict]:
+    def get_estimates(self, method: str, variant: str, hashes: dict[str, str]) -> dict[str, dict]:
+        """Cached estimates for call_id -> call_hash; an estimate made from different call fields is a miss."""
         out: dict[str, dict] = {}
+        ids = list(hashes)
         for i in range(0, len(ids), 500):
             chunk = ids[i:i + 500]
-            q = (f"SELECT call_id, payload FROM estimates WHERE method=? AND variant=? "
+            q = (f"SELECT call_id, call_hash, payload FROM estimates WHERE method=? AND variant=? "
                  f"AND call_id IN ({', '.join('?' * len(chunk))})")
-            for cid, payload in self.db.execute(q, [method, variant, *chunk]):
-                out[cid] = json.loads(payload)
+            for cid, h, payload in self.db.execute(q, [method, variant, *chunk]):
+                if h == hashes[cid]:
+                    out[cid] = json.loads(payload)
         return out
 
-    def put_estimates(self, method: str, variant: str, rows: dict[str, dict]) -> None:
-        self.db.executemany("INSERT OR REPLACE INTO estimates VALUES (?, ?, ?, ?)",
-                            [(cid, method, variant, json.dumps(p)) for cid, p in rows.items()])
+    def put_estimates(self, method: str, variant: str, rows: dict[str, tuple[str, dict]]) -> None:
+        """Store estimates as call_id -> (call_hash, payload)."""
+        self.db.executemany("INSERT OR REPLACE INTO estimates VALUES (?, ?, ?, ?, ?)",
+                            [(cid, method, variant, h, json.dumps(p)) for cid, (h, p) in rows.items()])
         self.db.commit()
 
     def close(self) -> None:
@@ -738,7 +779,8 @@ def import_files(store: UsageStore, files: dict[str, list[Path]], *, claude_prov
         for path in paths:
             key = file_key(agent, path)
             keys.append(key)
-            hit = None if (force or want_names) else store.unchanged(key, path)
+            settings = parse_settings(agent, claude_provider)
+            hit = None if (force or want_names) else store.unchanged(key, path, settings)
             if hit is not None:
                 stats[agent].merge(hit)
                 cached += 1
@@ -751,13 +793,28 @@ def import_files(store: UsageStore, files: dict[str, list[Path]], *, claude_prov
             except (OSError, ValueError, UnicodeDecodeError) as e:
                 stats[agent].skip(f"unreadable file ({type(e).__name__})")
                 continue
-            xdup += store.replace_file(key, agent, path, calls, st)
+            xdup += store.replace_file(key, agent, path, calls, st, settings)
             stats[agent].merge(st)
             read += 1
             if progress:
                 progress(read)
     calls = store.calls_for(keys)
     return ImportResult(calls, stats, read, cached, xdup, names)
+
+
+def call_hash(c: Call) -> str:
+    """Hash of every field an estimate can depend on (all but the file it was read from)."""
+    d = asdict(c)
+    d.pop("file_key", None)
+    return hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:24]
+
+
+def parse_settings(agent: str, claude_provider: str) -> str:
+    """The parser settings a file's cached calls depend on; a change forces a re-read."""
+    d: dict = {"parser": agent, "schema": SCHEMA_VERSION}
+    if agent == "claude-code":
+        d["provider"] = claude_provider
+    return json.dumps(d, sort_keys=True)
 
 
 def as_dict(c: Call) -> dict:

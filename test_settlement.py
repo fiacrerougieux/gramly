@@ -67,7 +67,7 @@ class SettlementTests(unittest.TestCase):
         # Task A: two failed attempts, then accepted. Task B: API success but failed the acceptance check.
         self._log(small, large, task_id="A", execution={"request_id": "a1", "success": False, **obs})
         self._log(small, large, task_id="A", execution={"request_id": "a2", "success": True, "accepted": False, **obs})
-        self._log(small, large, task_id="A", execution={"request_id": "a3", "success": True, **obs})
+        self._log(small, large, task_id="A", execution={"request_id": "a3", "success": True, "accepted": True, **obs})
         self._log(small, large, task_id="B", execution={"request_id": "b1", "success": True, "accepted": False, **obs})
         # A forecast-only decision is not an attempt.
         self._log(small, large)
@@ -179,7 +179,7 @@ class SettlementTests(unittest.TestCase):
         self.assertEqual((rep["arms"]["trial"]["n_tasks"], rep["arms"]["trial"]["n_accepted"]), (1, 0))
         self.assertEqual(rep["paired"]["n_tasks"], 1)
         self.assertEqual(rep["paired"]["arms"]["control"]["n_tasks"], 1)
-        self.assertEqual(rep["outcomes"]["n_acceptance_from_api_success"], 0)
+        self.assertEqual(rep["outcomes"]["n_acceptance_unobserved"], 0)
         self.assertIn("Paired on shared tasks   : 1 tasks", router.format_settlement(rep))
 
     def test_acceptance_from_api_success_is_reported(self, *_):
@@ -187,12 +187,33 @@ class SettlementTests(unittest.TestCase):
         self._log(small, None, task_id="A", execution={"request_id": "a1", "success": True,
                                                        "prompt_tokens": 100, "completion_tokens": 10})
         rep = router.settle_decisions(self.led, live_grid=False)
-        self.assertEqual(rep["outcomes"]["n_acceptance_from_api_success"], 1)
+        oc = rep["outcomes"]
+        # An API success is not a completed task: acceptance stays unknown and per-result figures exclude it.
+        self.assertEqual(oc["n_acceptance_unobserved"], 1)
+        self.assertEqual(oc["n_unobserved_api_success"], 1)
+        self.assertEqual(oc["n_accepted"], 0)
+        self.assertIsNone(oc["acceptance_rate"])
+        self.assertIsNone(oc["wh_per_accepted"])
+        self.assertGreater(oc["total_wh"], 0.0)
+        self.assertIsNone(rep["decisions"][0]["accepted"])
         self.assertIn("Acceptance not observed", router.format_settlement(rep))
+
+    def test_unchecked_tasks_do_not_dilute_per_result_figures(self, *_):
+        small = _ep("DeepInfra", "deepinfra/fp8", SMALL)
+        obs = {"prompt_tokens": 100, "completion_tokens": 10, "success": True}
+        self._log(small, None, task_id="A", execution={"request_id": "a1", "accepted": True, **obs})
+        self._log(small, None, task_id="B", execution={"request_id": "b1", **obs})
+        rep = router.settle_decisions(self.led, live_grid=False)
+        oc = rep["outcomes"]
+        per_call = rep["decisions"][0]["attempt_wh"]
+        self.assertEqual((oc["n_tasks"], oc["n_acceptance_observed"], oc["n_accepted"]), (2, 1, 1))
+        self.assertAlmostEqual(oc["acceptance_rate"], 1.0)
+        self.assertAlmostEqual(oc["wh_per_accepted"], per_call, places=6)
+        self.assertAlmostEqual(oc["total_wh"], 2 * per_call, places=5)
 
     def test_arms_and_weekly_totals(self, *_):
         small, large = _ep("DeepInfra", "deepinfra/fp8", SMALL), _ep("DeepInfra", "deepinfra/fp8", LARGE)
-        obs = {"prompt_tokens": 2000, "completion_tokens": 500, "success": True}
+        obs = {"prompt_tokens": 2000, "completion_tokens": 500, "success": True, "accepted": True}
         self._log(large, None, arm="control", task_id="c1", execution={"request_id": "c1", **obs})
         self._log(small, None, arm="trial", task_id="t1", execution={"request_id": "t1", **obs})
         self._log(small, None, arm="trial", task_id="t2", ts="2026-12-09T00:00:00Z",
