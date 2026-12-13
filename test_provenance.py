@@ -65,7 +65,7 @@ class LedgerProvenance(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "ledger.jsonl"
             rec = router.log_decision(path, s, at_iso="2026-12-01T00:00:00+00:00")
-            self.assertEqual(rec["ledger_version"], "1.1")
+            self.assertEqual(rec["ledger_version"], "1.2")
             self.assertEqual(rec["provenance"]["inputs"], provenance.input_hashes())
             rep = router.settle_decisions(path, live_grid=False)
             self.assertEqual(rep["inputs_since_dispatch"]["n_changed"], 0)

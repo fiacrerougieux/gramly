@@ -115,6 +115,12 @@ class EndpointScore:
     # Phase 4/5: session cache stickiness, workload concurrency, time sensitivity & feasibility gates
     serving_regime: str = "single_node"
     batch: int = tc.BATCH
+    # What scoring was asked for, so a ledger can replay it: the requested batch (None for the regime
+    # default), the speculative decoding mode and any user-supplied model size.
+    batch_requested: int | None = None
+    speculative: str | None = None
+    total_b: float | None = None
+    active_b: float | None = None
     cache_warm: bool = True
     cache_switch_penalty_g: float | None = None
     cache_switch_penalty_usd: float | None = None
@@ -475,6 +481,10 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
         uptime_30m=_parse_price(ep.get("uptime_last_30m")),
         serving_regime=serving_regime,
         batch=used_batch,
+        batch_requested=batch,
+        speculative=speculative,
+        total_b=total_b,
+        active_b=active_b,
         cache_warm=cache_warm,
         cache_switch_penalty_g=cache_switch_penalty_g,
         cache_switch_penalty_usd=cache_switch_penalty_usd,
@@ -1069,7 +1079,7 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
 # ----------------------------------------------------------------------------
 # Quality-floored multi-model routing (Lever 1: gCO2e per resolved task)
 # ----------------------------------------------------------------------------
-DECISION_LEDGER_VERSION = "1.1"  # 1.1: per-record provenance (estimator version, code, input hashes)
+DECISION_LEDGER_VERSION = "1.2"  # 1.1: per-record provenance; 1.2: per-side serving options (batch, speculative, sizes)
 
 
 @dataclass
@@ -1447,7 +1457,20 @@ def _endpoint_snapshot(ep: EndpointScore, quality: float | None = None) -> dict:
         "task_cost_usd": ep.task_cost_usd,
         "throughput_p50_tps": ep.throughput_p50_tps,
         "quality_score": quality,
+        "serving_regime": ep.serving_regime,
+        "batch_requested": ep.batch_requested,
+        "speculative": ep.speculative,
+        "total_b": ep.total_b,
+        "active_b": ep.active_b,
     }
+
+
+# Keys a 1.2 snapshot carries so settlement replays the serving assumptions that were scored.
+_SERVING_KEYS = ("serving_regime", "batch_requested", "speculative", "total_b", "active_b")
+
+
+def _serving_recorded(side: dict) -> bool:
+    return all(k in side for k in _SERVING_KEYS)
 
 
 @contextmanager
@@ -1782,8 +1805,11 @@ def _reestimate_side(side: dict, rec: dict, usage: tuple[int, int, int], *,
 
     provider/tag/model, when they differ from the logged side, describe what actually served
     the call (a fallback): its zones, PUE and hardware are looked up afresh. Otherwise the logged
-    zones and PUE are kept, so the same tokens reproduce the dispatch figure. None when the model
-    size is unknown.
+    zones and PUE are kept, so the same tokens reproduce the dispatch figure. The side's recorded
+    serving options (regime, requested batch, speculative mode, supplied sizes) are replayed; a
+    speculative mode applies only on the same endpoint and supplied sizes only to the same model.
+    Sides logged before ledger 1.2 fall back to the record-level regime and batch without speculation.
+    None when the model size is unknown.
     """
     p_tok, o_tok, c_tok = usage
     prov = provider or side.get("provider_name") or ""
@@ -1792,9 +1818,17 @@ def _reestimate_side(side: dict, rec: dict, usage: tuple[int, int, int], *,
     mdl = model or side.get("model")
     resolved = tc.resolve_model_id(mdl) if mdl else None
     ep_q = side.get("quantization") if same_provider else None
+    same_model = resolved == side.get("model")
+    if _serving_recorded(side):
+        regime, batch_req = side["serving_regime"] or "single_node", side["batch_requested"]
+        spec = side["speculative"] if same_provider else None
+        tot_b, act_b = (side["total_b"], side["active_b"]) if same_model else (None, None)
+    else:
+        regime, batch_req = rec.get("serving_regime") or "single_node", rec.get("batch_requested")
+        spec = tot_b = act_b = None
     core = _model_it_estimate(
         resolved, prov, ep_q, tc._quant_from_tag(tag_v), max(0, p_tok - c_tok), c_tok, o_tok,
-        serving_regime=rec.get("serving_regime") or "single_node", batch=rec.get("batch_requested"),
+        total_b=tot_b, active_b=act_b, serving_regime=regime, batch=batch_req, speculative=spec,
         streamed_tps=side.get("throughput_p50_tps") if same_provider else None,
     )
     if core is None:
@@ -1981,6 +2015,7 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
     rows: list[dict] = []
     basis_wh = {"metered": 0.0, "metered_it": 0.0, "modelled_observed": 0.0, "modelled_forecast": 0.0}
     base_basis_wh = {"modelled_observed": 0.0, "modelled_forecast": 0.0}
+    n_serving_unrecorded = 0
     meter_unused: dict[str, int] = {}
     # Attempts with observed prompt and completion tokens but no cached count: settled as uncached,
     # and re-estimated again with the cache the dispatcher assumed, to show what the gap could change.
@@ -2014,6 +2049,7 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
         served, base_s = chosen, base
         basis = "modelled_forecast"
         row_notes: list[str] = []
+        serving_recorded = _serving_recorded(chosen) and _serving_recorded(base)
         usage = _observed_usage(ex) if dispatched else None
         cache_status = None
         cache_alt = None
@@ -2025,6 +2061,10 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
                 served, base_s = re_c, re_b
                 basis = "modelled_observed"
                 cache_status = "observed" if _cache_reported(ex) else "not_reported"
+                if not serving_recorded:
+                    n_serving_unrecorded += 1
+                    row_notes.append("serving options not recorded (ledger before 1.2); re-estimated "
+                                     "without speculative decoding or supplied model sizes")
             else:
                 row_notes.append("model size unknown for observed usage; forecast energy kept")
         if cache_status == "not_reported":
@@ -2245,6 +2285,7 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
         "baseline_wh": {k: round(v, 6) for k, v in base_basis_wh.items()},
         "baseline_share": {k: (round(v / base_wh_total, 4) if base_wh_total > 0 else 0.0)
                            for k, v in base_basis_wh.items()},
+        "n_serving_options_unrecorded": n_serving_unrecorded,
         "metered_boundaries": sorted(boundaries),
         "meter_readings_unused": dict(sorted(meter_unused.items())),
         "cache_not_reported": {k: (round(v, 6) if isinstance(v, float) else v) for k, v in cache_unk.items()},
@@ -2361,6 +2402,9 @@ def format_settlement(rep: dict) -> str:
             f"from observed tokens {rep['energy_basis']['baseline_share']['modelled_observed'] * 100:.0f}%, "
             f"from forecast {rep['energy_basis']['baseline_share']['modelled_forecast'] * 100:.0f}%",
         ]
+        if rep["energy_basis"].get("n_serving_options_unrecorded"):
+            lines.append(f"  Serving options          : not recorded for {rep['energy_basis']['n_serving_options_unrecorded']} "
+                         "attempts (ledger before 1.2); re-estimated without speculative decoding or supplied sizes")
         if rep["energy_basis"]["metered_boundaries"]:
             lines.append(f"  Metered boundary         : {'; '.join(rep['energy_basis']['metered_boundaries'])}")
         unused = rep["energy_basis"].get("meter_readings_unused") or {}

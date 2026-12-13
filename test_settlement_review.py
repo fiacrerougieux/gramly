@@ -135,6 +135,40 @@ class SettlementReviewCases(unittest.TestCase):
         self.assertIn("[metered chosen vs modelled baseline]", out)
         self.assertIn("vs that modelled baseline", out)
 
+    def test_replay_uses_the_scored_serving_options(self, *_):
+        # Before the fix the forecast was 2.271882 Wh with EAGLE at batch 1 and replay gave 3.454345 Wh.
+        ep = _ep(LARGE, batch=1, speculative="eagle")
+        router.log_decision(self.led, ep, baseline=ep, at_iso=TS,
+                            execution={"request_id": "r", "success": True, "prompt_tokens": 2000,
+                                       "completion_tokens": 500, "cached_tokens": 0})
+        rec = json.loads(self.led.read_text(encoding="utf-8"))
+        self.assertEqual((rec["chosen"]["speculative"], rec["chosen"]["batch_requested"]), ("eagle", 1))
+        rep = router.settle_decisions(self.led, live_grid=False)
+        row = rep["decisions"][0]
+        self.assertAlmostEqual(row["settled_chosen_wh"], row["dispatch_chosen_wh"], places=9)
+        self.assertEqual(rep["energy_basis"]["n_serving_options_unrecorded"], 0)
+
+    def test_supplied_model_size_is_replayed(self, *_):
+        ep = _ep(SMALL, total_b=30.0, active_b=3.0)
+        router.log_decision(self.led, ep, baseline=ep, at_iso=TS,
+                            execution={"request_id": "r", "success": True, "prompt_tokens": 2000,
+                                       "completion_tokens": 500, "cached_tokens": 0})
+        row = router.settle_decisions(self.led, live_grid=False)["decisions"][0]
+        self.assertAlmostEqual(row["settled_chosen_wh"], row["dispatch_chosen_wh"], places=9)
+
+    def test_ledger_without_serving_options_says_so(self, *_):
+        ep = _ep(LARGE, batch=1, speculative="eagle")
+        rec = router.log_decision(self.led, ep, baseline=ep, at_iso=TS,
+                                  execution={"request_id": "r", "success": True, "prompt_tokens": 2000,
+                                             "completion_tokens": 500, "cached_tokens": 0})
+        for side in ("chosen", "baseline"):
+            for k in router._SERVING_KEYS:
+                rec[side].pop(k, None)
+        self.led.write_text(json.dumps(rec) + "\n", encoding="utf-8")
+        rep = router.settle_decisions(self.led, live_grid=False)
+        self.assertEqual(rep["energy_basis"]["n_serving_options_unrecorded"], 1)
+        self.assertIn("Serving options", router.format_settlement(rep))
+
 
 if __name__ == "__main__":
     unittest.main()
