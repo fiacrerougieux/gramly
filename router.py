@@ -1905,7 +1905,8 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
     every attempt counts toward a task's energy, and a task is accepted when any attempt passed its
     acceptance check. The same task_id in two arms is two tasks, one per arm, and the arms are also
     compared on the tasks they share. Outcomes are reported per accepted result, overall, per trial
-    arm and per ISO week, so growth in total use stays visible next to per-result efficiency.
+    arm and per ISO week, so growth in total use stays visible next to per-result efficiency. The
+    baseline per accepted result is taken over the same checked tasks as the chosen side.
     """
     p = Path(path)
     entries: list[dict] = []
@@ -2127,14 +2128,23 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
         outcomes = _outcome_summary(task_list)
         # Counterfactual baseline: one attempt per task, every task accepted. This flatters the
         # baseline, so the saving it implies is conservative; a measured baseline arm replaces it.
-        n_t = len(task_list)
-        bl_wh = sum(t["baseline_wh"] for t in task_list) / n_t
-        bl_g = sum(t["baseline_g"] for t in task_list) / n_t
-        outcomes["baseline_wh_per_accepted"] = round(bl_wh, 6)
-        outcomes["baseline_g_per_accepted"] = round(bl_g, 6)
-        outcomes["baseline_basis"] = "counterfactual: one attempt per task, all accepted"
-        if outcomes["wh_per_accepted"] is not None and bl_wh > 0:
-            outcomes["wh_saved_per_accepted_pct"] = round((bl_wh - outcomes["wh_per_accepted"]) / bl_wh * 100.0, 2)
+        # It covers the same checked tasks as the chosen side's per-result figure, never tasks whose
+        # acceptance is unknown, so a difference in tasks cannot pass for a saving.
+        obs_t = [t for t in task_list if t["acceptance_observed"]]
+        n_acc = sum(1 for t in obs_t if t["accepted"])
+        outcomes["baseline_n_tasks"] = len(obs_t)
+        outcomes["baseline_basis"] = "counterfactual: one attempt per task, all accepted, over the checked tasks"
+        if obs_t:
+            bl_wh = sum(t["baseline_wh"] for t in obs_t) / len(obs_t)
+            bl_g = sum(t["baseline_g"] for t in obs_t) / len(obs_t)
+            outcomes["baseline_wh_per_accepted"] = round(bl_wh, 6)
+            outcomes["baseline_g_per_accepted"] = round(bl_g, 6)
+        else:
+            bl_wh = bl_g = None
+            outcomes["baseline_wh_per_accepted"] = outcomes["baseline_g_per_accepted"] = None
+        if n_acc and bl_wh:
+            c_wh_acc = sum(t["wh"] for t in obs_t) / n_acc  # unrounded, so the percentage is too
+            outcomes["wh_saved_per_accepted_pct"] = round((bl_wh - c_wh_acc) / bl_wh * 100.0, 2)
         else:
             outcomes["wh_saved_per_accepted_pct"] = None
     arms: dict[str, dict] = {}
@@ -2282,8 +2292,8 @@ def format_settlement(rep: dict) -> str:
             f"  Accepted                 : {oc['n_accepted']}/{oc['n_acceptance_observed']} checked tasks ({acc_s}), "
             f"{oc['attempts_per_task']:.2f} attempts per task",
             f"  Per accepted result      : {_fmt(oc['wh_per_accepted'], 'Wh')}, {_fmt(oc['g_per_accepted'], 'g')}",
-            f"  Baseline per result      : {oc['baseline_wh_per_accepted']:.4f} Wh, {oc['baseline_g_per_accepted']:.4f} g "
-            f"[{oc['baseline_basis']}]",
+            f"  Baseline per result      : {_fmt(oc['baseline_wh_per_accepted'], 'Wh')}, "
+            f"{_fmt(oc['baseline_g_per_accepted'], 'g')} over {oc['baseline_n_tasks']} tasks [{oc['baseline_basis']}]",
         ]
         if oc["wh_saved_per_accepted_pct"] is not None:
             lines.append(f"  Energy saved per result  : {oc['wh_saved_per_accepted_pct']:+.1f}% vs that baseline")

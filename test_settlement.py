@@ -78,7 +78,7 @@ class SettlementTests(unittest.TestCase):
         self.assertEqual((oc["n_tasks"], oc["n_accepted"]), (2, 1))
         self.assertAlmostEqual(oc["attempts_per_task"], 2.0)
         self.assertAlmostEqual(oc["wh_per_accepted"], 4 * per_call, places=5)
-        self.assertEqual(oc["baseline_basis"], "counterfactual: one attempt per task, all accepted")
+        self.assertEqual(oc["baseline_basis"], "counterfactual: one attempt per task, all accepted, over the checked tasks")
         # Four small-model calls per accepted result can cost more than one large-model call.
         self.assertIsNotNone(oc["wh_saved_per_accepted_pct"])
 
