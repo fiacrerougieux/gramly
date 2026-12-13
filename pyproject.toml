@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "grams-per-token"
+dynamic = ["version"]
+description = "Carbon per token for LLM calls: energy, grid intensity and uncertainty bands for OpenRouter and coding-agent usage"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "DATA_LICENSES.md"]
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["llm", "carbon", "energy", "emissions", "openrouter"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.urls]
+Homepage = "https://fiacrerougieux.github.io/grams-per-token/"
+Changelog = "https://github.com/fiacrerougieux/grams-per-token/blob/main/CHANGELOG.md"
+
+[project.scripts]
+grams-per-token = "grams_per_token.token_carbon:main"
+grams-router = "grams_per_token.router:main"
+grams-advisor = "grams_per_token.advisor:main"
+grams-report = "grams_per_token.report:main"
+
+[tool.hatch.version]
+path = "token_carbon.py"
+
+# The modules live at the repository root; the wheel puts them, and the data they read at run
+# time, under one grams_per_token package so generic names such as grid and report do not
+# land at the top of site-packages.
+[tool.hatch.build.targets.wheel]
+only-include = [
+    "token_carbon.py", "grid.py", "provenance.py", "router.py", "advisor.py", "report.py",
+    "usage_import.py", "zone_codes.json",
+    "data/annual_intensity.json", "data/closed_model_sizes.json", "data/disclosure.json",
+    "data/google_cfe.json", "data/inferencex_power.json", "data/list_prices.json",
+    "data/model_speeds.json", "data/pareto_results.json", "data/provider_hardware.json",
+    "data/provider_zones.json", "data/report_template.html", "data/training.json",
+]
+sources = { "" = "grams_per_token" }
+
+[tool.hatch.build.targets.wheel.force-include]
+"scripts/grams_per_token_init.py" = "__init__.py"  # sources above adds the grams_per_token/ prefix
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/output", "/research_notes", "/standards", "/.github"]

@@ -566,7 +566,10 @@ def parse_antigravity(path: Path, *, file_key: str = "",
 
 def _known_hardware(hw: str | None) -> str | None:
     """A record's accelerator name if the estimator has a profile for it; otherwise leave it to the defaults."""
-    import token_carbon as tc
+    if __package__:  # installed as the grams_per_token package
+        from . import token_carbon as tc
+    else:  # run from a checkout
+        import token_carbon as tc
     g = (hw or "").lower().strip()
     return g if g in tc.PROVIDER_HARDWARE.get("hardware", {}) else None
 
@@ -574,7 +577,10 @@ def _known_hardware(hw: str | None) -> str | None:
 def parse_openrouter(path: Path, *, file_key: str = "",
                      names: dict[str, str] | None = None) -> tuple[list[Call], ParseStats]:
     """OpenRouter Activity CSV, or generation records as JSON/JSONL (parsed by advisor.py)."""
-    import advisor
+    if __package__:  # installed as the grams_per_token package
+        from . import advisor
+    else:  # run from a checkout
+        import advisor
     st = ParseStats()
     recs = advisor.load_records(path)
     calls: dict[str, Call] = {}

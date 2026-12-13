@@ -62,3 +62,22 @@ jobs:
               assert "\u2014" not in txt, f"Found em-dash in {p}"
           print("OK: zero em-dashes in README.md and docs/")
           '
+
+  package:
+    # Build the wheel, install it in a clean environment and run each console command.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build sdist and wheel
+        run: python -m pip install build && python -m build
+      - name: Install the wheel and run the commands
+        run: |
+          python -m venv /tmp/v
+          /tmp/v/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/v/bin/python -I -c "import grams_per_token; print(grams_per_token.__version__)"
+          for c in grams-per-token grams-router grams-advisor grams-report; do /tmp/v/bin/$c --help > /dev/null; done
+          /tmp/v/bin/grams-advisor --demo > /dev/null

@@ -63,6 +63,8 @@ python3 token_carbon.py "Explain PUE in one line" --model deepseek/deepseek-r1 -
 
 Energy is measured GPU benchmark energy for the model and tokens, times host and facility overhead (PUE), times the carbon intensity of the grid where the request probably ran, plus a share of the hardware's manufacturing footprint. Accuracy against external measurements is checked in [`test_calibration.py`](./test_calibration.py) and [`scripts/validate_model.py`](./scripts/validate_model.py).
 
+To install it as a package from a checkout (Python 3.11 or later, no dependencies), run `pip install .`. That gives the `grams_per_token` package (`from grams_per_token import token_carbon`) and four commands: `grams-per-token` (one call, as above), `grams-report`, `grams-advisor` and `grams-router`. It is not yet on PyPI.
+
 When a provider may serve a request from several grid zones, the estimate uses the plain mean of their intensities, with the lowest and highest as the range: no provider publishes how its traffic splits between regions, so every candidate counts equally.
 
 ## Reduction advisor

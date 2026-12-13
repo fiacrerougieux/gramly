@@ -69,7 +69,10 @@ def code_revision() -> dict:
 
 def record(extra_inputs: dict[str, str | Path] | None = None) -> dict:
     """Provenance block for one estimate: estimator version, code revision and input hashes."""
-    import token_carbon as tc  # late import: token_carbon may import this module
+    if __package__:  # installed as the grams_per_token package
+        from . import token_carbon as tc  # late import: token_carbon may import this module
+    else:  # run from a checkout
+        import token_carbon as tc  # late import: token_carbon may import this module
 
     inputs = input_hashes()
     for name, path in (extra_inputs or {}).items():

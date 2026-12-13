@@ -36,9 +36,14 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-import provenance
-import token_carbon as tc
-import usage_import as ui
+if __package__:  # installed as the grams_per_token package
+    from . import provenance
+    from . import token_carbon as tc
+    from . import usage_import as ui
+else:  # run from a checkout
+    import provenance
+    import token_carbon as tc
+    import usage_import as ui
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -401,7 +406,10 @@ def lever_savings(lever: Lever, base: dict[str, dict], alt: dict[str, dict], tot
 
 def advisor_levers(calls: list[ui.Call]) -> tuple[list[dict], list[str]]:
     """Reduction Advisor levers for open-weight OpenRouter calls (the advisor skips closed models)."""
-    import advisor
+    if __package__:  # installed as the grams_per_token package
+        from . import advisor
+    else:  # run from a checkout
+        import advisor
     recs = [{"model": c.model, "provider_name": c.provider, "native_tokens_prompt": c.tokens_prompt,
              "native_tokens_cached": c.tokens_cached, "native_tokens_completion": c.tokens_out,
              "native_tokens_reasoning": c.tokens_reasoning, "created_at": c.created_at,

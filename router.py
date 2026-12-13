@@ -31,9 +31,14 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-import grid
-import provenance
-import token_carbon as tc
+if __package__:  # installed as the grams_per_token package
+    from . import grid
+    from . import provenance
+    from . import token_carbon as tc
+else:  # run from a checkout
+    import grid
+    import provenance
+    import token_carbon as tc
 
 CONFIDENCE_RANK = {
     "official": 4,
@@ -1175,7 +1180,10 @@ def rank_models_by_quality(
     Prompt cache: current_provider and cached_tokens describe a cache held by current_model.
     Any other model starts cold (different weights and tokenizer), so it is charged full prefill.
     """
-    import advisor as _adv
+    if __package__:  # installed as the grams_per_token package
+        from . import advisor as _adv
+    else:  # run from a checkout
+        import advisor as _adv
 
     if task not in _adv.DEFAULT_MIN_QUALITY:
         raise ValueError(f"Unknown task {task!r}; expected one of {sorted(_adv.DEFAULT_MIN_QUALITY)}")
@@ -2321,7 +2329,7 @@ def format_settlement(rep: dict) -> str:
     return "\n".join(lines)
 
 
-if __name__ == "__main__":
+def main() -> int:
     import argparse
 
     if len(sys.argv) >= 2 and sys.argv[1] == "settle":
@@ -2430,7 +2438,10 @@ if __name__ == "__main__":
     a = p.parse_args()
 
     if a.models:
-        import advisor as _adv
+        if __package__:  # installed as the grams_per_token package
+            from . import advisor as _adv
+        else:  # run from a checkout
+            import advisor as _adv
         m_list = [m.strip() for m in a.models.split(",") if m.strip()]
         q_res = rank_models_by_quality(
             m_list,
@@ -2538,3 +2549,8 @@ if __name__ == "__main__":
             print(json.dumps([asdict(s) for s in ranked], indent=2))
     else:
         print(format_table(ranked, strategy=a.strategy))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

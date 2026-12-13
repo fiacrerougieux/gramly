@@ -41,8 +41,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import grid
-import token_carbon as tc
+if __package__:  # installed as the grams_per_token package
+    from . import grid
+    from . import token_carbon as tc
+else:  # run from a checkout
+    import grid
+    import token_carbon as tc
 
 # Open-weight quality anchors (0.0-1.0 scale) by task domain.
 # Coding scores whose source starts "SWE-bench Verified N=500 (mini-SWE-agent" are measured N=500

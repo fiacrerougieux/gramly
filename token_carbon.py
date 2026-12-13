@@ -26,8 +26,12 @@ import urllib.request
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-import grid
-from grid import secret
+if __package__:  # installed as the grams_per_token package
+    from . import grid
+    from .grid import secret
+else:  # run from a checkout
+    import grid
+    from grid import secret
 
 __version__ = "0.4.0"
 
@@ -2467,7 +2471,7 @@ class CarbonOpenRouter:
         return resp, fp
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> int:
     import argparse
     p = argparse.ArgumentParser(description="Carbon per token for one OpenRouter call")
     p.add_argument("prompt")
@@ -2487,7 +2491,7 @@ if __name__ == "__main__":
                    help="also print amortised model training as a separate line (headline unchanged)")
     p.add_argument("--claims", action="store_true",
                    help="also print the provider's renewable-contract claim (accounting overlay; headline unchanged)")
-    a = p.parse_args()
+    a = p.parse_args(argv)
     kw = {"max_tokens": a.max_tokens}
     if a.provider:
         kw["provider"] = {"only": [a.provider], "allow_fallbacks": False}
@@ -2497,7 +2501,10 @@ if __name__ == "__main__":
                                        serving_regime=a.regime, batch=a.batch,
                                        speculative=a.speculative, **kw)
     if a.json:
-        import provenance
+        if __package__:  # installed as the grams_per_token package
+            from . import provenance
+        else:  # run from a checkout
+            import provenance
         print(json.dumps({**asdict(fp), "provenance": provenance.record()}, indent=2))
     else:
         print(resp["choices"][0]["message"]["content"].strip(), "\n", file=sys.stderr)
@@ -2506,3 +2513,8 @@ if __name__ == "__main__":
             print("  " + training_line(fp.training))
         if a.claims:
             print("  " + (contract_line(fp.contract_views) or "provider contracts: nothing published that we found"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

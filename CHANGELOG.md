@@ -6,6 +6,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 - Several candidate grid zones are now combined with their mean intensity, not the median (Python estimator, router, settlement, advisor and web page). With no published traffic split every zone is equally likely, and the expected intensity is the mean; the low and high ends are unchanged. Estimates for multi-zone providers move: DeepInfra, for example, goes from 394 to 339 g/kWh. The router audit, scorecard and stay-or-switch figures were regenerated (contested tool/agent pairs 71 to 69; abstentions unchanged at 15/17).
 
+- Packaging. `pyproject.toml` (hatchling, version read from `token_carbon.__version__`) builds a `grams-per-token` wheel that installs the modules and the data they read as one `grams_per_token` package, with `grams-per-token`, `grams-report`, `grams-advisor` and `grams-router` commands. The modules still run from a checkout as before. `test_packaging.py` checks that every data file the code reads ships in the wheel, and a CI job builds, installs and runs it. `token_carbon.py` and `router.py` command lines moved into `main()`.
+
 - The web page's estimator (generated constants and calculation functions) moved from inline script to `docs/estimator.js`, which the page loads first and the parity and browser tests run directly in Node. `scripts/sync_web_constants.py` now writes there.
 
 ## [0.4.0] - 2026-12-13
