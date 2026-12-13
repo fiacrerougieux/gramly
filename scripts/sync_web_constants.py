@@ -211,7 +211,8 @@ def build_generated_block() -> str:
     )
     lines.append(
         f"const IDLE={_js([tc.IDLE_OVERHEAD_LOW, tc.IDLE_OVERHEAD_MID, tc.IDLE_OVERHEAD_HIGH_B64])},"
-        f"IT_RATIO={_js(list(tc.IT_TO_GPU_RATIO_BAND))};"
+        f"IT_RATIO={_js(list(tc.IT_TO_GPU_RATIO_BAND))},"
+        f"SRV_SLOPE={tc.SERVER_GPU_SLOPE},SRV_BASE_W={tc.SERVER_NON_GPU_W};"
     )
     pue_cls = {k: list(v) for k, v in tc.PUE_CLASS_BANDS.items()}
     lines.append(f"const PUE_CLS={_js(pue_cls)};")
@@ -237,7 +238,7 @@ def build_generated_block() -> str:
         entry = {
             "lbl": HW_SHORT_LABELS.get(k, sp["label"]),
             "memGb": sp["mem_gb"],
-            "itRatio": sp.get("it_to_gpu_ratio", tc.IT_TO_GPU_RATIO),
+            "itRatio": tc.hw_it_to_gpu_ratio(k),
             "gpuEmbKg": sp["gpu_embodied_kg"],
             "srvEmbKg": sp["server_embodied_kg"],
             "lifeYr": sp.get("lifetime_years", tc.LIFETIME_YEARS_BAND[1]),
@@ -290,7 +291,7 @@ def build_generated_block() -> str:
         for r in tc.INFERENCEX_POWER[mid].get("rows", []):
             if r.get("basis") == "gpu_tdp_provisioned":
                 continue
-            use_it = r["basis"] in {"both", "it_modeled"} and r.get("it_j_p50") is not None
+            use_it = r.get("gpu_j_p50") is None and r.get("it_j_p50") is not None   # as tc._row_it_j
             pref = "it_j_" if use_it else "gpu_j_"
             rows.append([
                 r["gpu_family"],

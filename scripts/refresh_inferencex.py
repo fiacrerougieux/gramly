@@ -327,11 +327,8 @@ def collect() -> dict:
                 "across 1k/1k and 8k/1k scenarios from InferenceX sweeps (p10/p25/p50/p75/p90 across concurrency "
                 "and framework configs, plus quantile-binned median speed-vs-energy curves)."
             ),
-            "it_to_gpu_default_ratio": 1.40,
-            "caveat": (
-                "No cross-GPU pooling. Where only gpu_measured is available (no IT-modeled node power), "
-                "callers normalize to whole-node IT energy via it_to_gpu_default_ratio (1.40x, band 1.30-1.50x)."
-            ),
+            "it_to_gpu_default_ratio": 1.6,
+            "caveat": "No cross-GPU pooling. The estimator reads measured GPU energy wherever a row has it and converts it to whole-server IT energy with token_carbon.hw_it_to_gpu_band() (host base 150 W per GPU plus 1.35 x GPU power; 1.60x on H100, band 1.35-1.86x). InferenceX's modelled node power is used only for rows without a GPU measurement.",
         },
         "aliases": aliases_out,
         "models": models_out,

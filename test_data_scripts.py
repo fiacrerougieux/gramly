@@ -206,9 +206,32 @@ class DataIntegrityRegressionTests(unittest.TestCase):
                 self.assertLess(prof["emb_kg_mid"], prof["emb_kg_high"])
 
     def test_per_system_it_to_gpu_ratio(self):
-        self.assertAlmostEqual(tc.hw_it_to_gpu_ratio("h200"), 1.51)
-        self.assertAlmostEqual(tc.hw_it_to_gpu_ratio("mi325x"), 1.29)
+        # Base 150 W/GPU + slope 1.35 at 0.86 of TDP: same TDP, same ratio; higher TDP, smaller host share.
+        self.assertAlmostEqual(tc.hw_it_to_gpu_ratio("h100"), 1.35 + 150 / (0.86 * 700), places=3)
+        self.assertAlmostEqual(tc.hw_it_to_gpu_ratio("h200"), tc.hw_it_to_gpu_ratio("h100"))
+        self.assertLess(tc.hw_it_to_gpu_ratio("b200"), tc.hw_it_to_gpu_ratio("h100"))
+        self.assertGreater(tc.hw_it_to_gpu_ratio("h20"), tc.hw_it_to_gpu_ratio("h100"))
         self.assertAlmostEqual(tc.hw_it_to_gpu_ratio(None), tc.IT_TO_GPU_RATIO)
+        # A measured fleet ratio wins over the TDP model (Google TPU, Gemini paper).
+        self.assertEqual(tc.hw_it_to_gpu_ratio("tpu_v6e"), 1.43)
+        for fam in tc.PROVIDER_HARDWARE["hardware"]:
+            lo, mid, hi = tc.hw_it_to_gpu_band(fam)
+            self.assertTrue(1.0 < lo < mid < hi, fam)
+
+    def test_server_model_fits_mlperf_wall_power(self):
+        """8-GPU MLPerf nodes at saturation: wall power = 8 x base + slope x GPU draw, with GPUs at or below TDP."""
+        import json
+        rows = json.loads((Path(tc.__file__).parent / "data" / "mlperf_power.json").read_text())["rows"]
+        tdp = {"b200": 1000.0, "h100_nvl": 400.0}
+        for r in rows:
+            if r["gpu_family"] not in tdp:
+                continue
+            hi_load, mid_load, lo_load = tc.GPU_LOAD_FRACTION_BAND
+            at = lambda load: tc.SERVER_NON_GPU_W + tc.SERVER_GPU_SLOPE * 8 * tdp[r["gpu_family"]] * load
+            with self.subTest(model=r["mlperf_model"], gpu=r["gpu_family"], scen=r["scenario"]):
+                self.assertTrue(at(lo_load) <= r["node_power_w"] <= at(hi_load), r["node_power_w"])
+                if r["params_b"] >= 40:   # large models keep the GPUs near full draw
+                    self.assertLess(abs(at(mid_load) / r["node_power_w"] - 1), 0.10, r["node_power_w"])
 
 
 class GoogleCfeTests(unittest.TestCase):

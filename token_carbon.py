@@ -59,10 +59,10 @@ SERVING_REGIME_BATCH: dict[str, tuple[int, tuple[int, int]]] = {
     "agentic_single_stream": (1, (1, 2)),                        # B=1 (1-2), sequential agent + dedicated host/idle (arXiv:2609.29707)
     "large_ep": (LARGE_EP_DEFAULT_BATCH, LARGE_EP_BATCH_BAND),   # B=4096 (1024-16384), disaggregated EP fleet
 }
-# Dedicated single-stream agent host + tool-wait idle uplift relative to batched IT_TO_GPU_RATIO=1.40
-# (implies whole-system IT/GPU of 1.70-3.00x, mid 2.10x; arXiv:2609.29707 finds GPU-only telemetry
-# misses 41-45% of system energy during active execution and more across tool-wait idle gaps).
-AGENTIC_SINGLE_STREAM_HOST_BAND = (1.21, 1.50, 2.14)
+# Dedicated single-stream agent host + tool-wait idle: whole-system IT/GPU of 1.70-3.00x, mid 2.10x
+# (arXiv:2609.29707 finds GPU-only telemetry misses 41-45% of system energy during active execution
+# and more across tool-wait idle gaps). Stored as an uplift on the batched H100 ratio, defined below.
+AGENTIC_SINGLE_STREAM_IT_TO_GPU = (1.70, 2.10, 3.00)
 SPECULATIVE_MODES: frozenset[str] = frozenset({"none", "mtp", "eagle"})
 # Additive KV-cache decode energy coefficient (J per decimal GB of KV read per output token on H100).
 # Anchored between Token-Energy Law (arXiv:2610.28576: 0.180-0.184 J/GB on GH200, 0.189-0.193 on GB300
@@ -96,9 +96,36 @@ CACHE_READ_FRACTION_BAND = (0.02, 0.05, 0.10)  # cached KV read energy as fracti
 DEFAULT_L_STAR = 35_000.0                  # derived from Krupp et al. (arXiv:2610.39621) Mistral-Small beta1/beta2
 DEFAULT_L_KV = 12_000.0                    # fallback KV-cache decode scaling length
 
-# Whole-node IT / GPU-only ratio for normalizing gpu_measured InferenceX rows
-IT_TO_GPU_RATIO_BAND = (1.30, 1.40, 1.50)
+# Whole-server IT power from GPU power: P_server = SERVER_BASE_W_PER_GPU * n_gpu + SERVER_GPU_SLOPE * P_gpu.
+# A fixed host base (CPUs, fans, NICs, board) plus a slope for what scales with GPU draw (PSU and VRM
+# losses, fan speed, CPU work per request), not one constant multiplier.
+#   - slope 1.36: system W per GPU W across a 1-16 req/s sweep on a 2-GPU Blackwell server (arXiv 2609.29707)
+#   - base 150 W/GPU: the same server's intercept (285 W / 2 GPUs = 142 W) and the 1,200 W per 8-GPU
+#     server host draw used by the parametric path (EcoLogits)
+#   - GPU load 0.86 of TDP at large batch (arXiv 2603.17280), 0.70 at moderate batch, 0.95 near the cap
+# Checked against audited MLPerf Inference Power wall readings for 8-GPU nodes: B200 (9.0-10.4 kW) and
+# H100-NVL (4.85-5.08 kW) both fit base 1.2 kW + slope x load near 1.16 (test_calibration.py).
+# Per token this is a ratio on measured GPU energy: SLOPE + BASE / (load * TDP), so low-TDP chips carry
+# a larger host share. Measured fleet ratios outrank it (Google TPU 1.43, data/provider_hardware.json).
+SERVER_GPU_SLOPE_BAND = (1.20, 1.35, 1.45)
+SERVER_BASE_W_PER_GPU_BAND = (100.0, 150.0, 200.0)
+GPU_LOAD_FRACTION_BAND = (0.95, 0.86, 0.70)    # (low energy, mid, high energy)
+SERVER_GPU_SLOPE = SERVER_GPU_SLOPE_BAND[1]
+
+
+def it_to_gpu_band(tdp_w: float) -> tuple[float, float, float]:
+    """Whole-server IT energy / GPU energy (lo, mid, hi) for an accelerator of this TDP under batched serving."""
+    tdp = max(float(tdp_w), 1.0)
+    return tuple(
+        round(b + a / (u * tdp), 3)
+        for b, a, u in zip(SERVER_GPU_SLOPE_BAND, SERVER_BASE_W_PER_GPU_BAND, GPU_LOAD_FRACTION_BAND)
+    )
+
+
+# H100 SXM (700 W) is the reference: the parametric and ML.ENERGY paths compute at H100 then scale.
+IT_TO_GPU_RATIO_BAND = it_to_gpu_band(700.0)
 IT_TO_GPU_RATIO = IT_TO_GPU_RATIO_BAND[1]
+AGENTIC_SINGLE_STREAM_HOST_BAND = tuple(round(t / IT_TO_GPU_RATIO, 3) for t in AGENTIC_SINGLE_STREAM_IT_TO_GPU)
 
 # Idle provisioned capacity overhead (applied once at the end, never stacked on B=8)
 IDLE_OVERHEAD_LOW = 1.00         # busy saturated cluster (matches active benchmarks)
@@ -106,7 +133,7 @@ IDLE_OVERHEAD_MID = 1.11         # Google Aug 2025: 10% provisioned idle share (
 IDLE_OVERHEAD_HIGH_B64 = 1.25    # conservative B=64 fleet headroom (never stacked on B=8)
 
 GPU_MEM_GB, QUANT_BITS, MEM_OVERHEAD = 80, 16, 1.2
-SERVER_NON_GPU_W = 1200          # per 8-GPU server
+SERVER_NON_GPU_W = 8 * SERVER_BASE_W_PER_GPU_BAND[1]   # host base per 8-GPU server (1,200 W)
 SERVER_EMBODIED_KG = 5700        # 8-GPU host chassis without GPUs (EcoLogits)
 GPU_EMBODIED_KG = 164            # per H100 baseboard share (NVIDIA ISO 14067 HGX H100 PCF: 1,312 kg / 8)
 LIFETIME_YEARS_BAND = (4.0, 5.0, 6.0)  # Amazon 5 yr, Meta 5.5 yr, CoreWeave/Google TPU LCA 6 yr; mid 5 yr
@@ -1010,14 +1037,25 @@ def _canonical_ix_model(model: str) -> str | None:
     return target if target in INFERENCEX_POWER else None
 
 
+def hw_it_to_gpu_band(gpu_family: str | None) -> tuple[float, float, float]:
+    """Whole-server IT / GPU energy (lo, mid, hi) for a hardware family.
+
+    A measured fleet ratio in data/provider_hardware.json (`it_to_gpu_ratio`, Google TPUs) wins, with
+    the TDP-model spread around it; otherwise the base-plus-slope model at the family's TDP.
+    """
+    spec = PROVIDER_HARDWARE.get("hardware", {}).get((gpu_family or "").lower()) if gpu_family else None
+    if not spec:
+        return IT_TO_GPU_RATIO_BAND
+    band = it_to_gpu_band(float(spec.get("tdp_w") or 700.0))
+    if spec.get("it_to_gpu_ratio"):
+        mid = float(spec["it_to_gpu_ratio"])
+        return (round(mid * band[0] / band[1], 3), mid, round(mid * band[2] / band[1], 3))
+    return band
+
+
 def hw_it_to_gpu_ratio(gpu_family: str | None) -> float:
-    """Return per-system whole-node IT-to-GPU host overhead ratio (Apache-2.0 InferenceX/PowerX)."""
-    if not gpu_family:
-        return IT_TO_GPU_RATIO
-    spec = PROVIDER_HARDWARE.get("hardware", {}).get(gpu_family.lower())
-    if spec and spec.get("it_to_gpu_ratio"):
-        return float(spec["it_to_gpu_ratio"])
-    return IT_TO_GPU_RATIO
+    """Mid whole-server IT / GPU energy ratio for a hardware family (see hw_it_to_gpu_band)."""
+    return hw_it_to_gpu_band(gpu_family)[1]
 
 
 Z90 = 1.645  # standard-normal quantile of a 5-95% interval
@@ -1031,7 +1069,9 @@ def _row_it_j(row: dict) -> tuple[float, float, float, str, float | None]:
     applies the per-system it_to_gpu_ratio from data/provider_hardware.json.
     """
     basis = row["basis"]
-    use_it = basis in {"both", "it_modeled"} and row.get("it_j_p50") is not None
+    # Measured GPU energy plus this estimator's server model wherever a row has it; InferenceX's
+    # modelled node power only for rows with no GPU measurement.
+    use_it = row.get("gpu_j_p50") is None and row.get("it_j_p50") is not None
     mult_mid = 1.0 if use_it else hw_it_to_gpu_ratio(row.get("gpu_family"))
     pref = "it_j_" if use_it else "gpu_j_"
     p50 = float(row[f"{pref}p50"]) * mult_mid
@@ -1044,7 +1084,7 @@ def _row_it_j(row: dict) -> tuple[float, float, float, str, float | None]:
     k = Z90 / (0.6745 if has_iqr else 1.2816)
     lo = p50 * (min(p_lo, p50) / p50) ** k if p50 > 0 and p_lo > 0 else min(p_lo, p50)
     hi = p50 * (max(p_hi, p50) / p50) ** k if p50 > 0 else max(p_hi, p50)
-    basis_label = basis if use_it else f"gpu_measured_x{mult_mid:.2f}"
+    basis_label = "it_modeled" if use_it else f"gpu_measured_x{mult_mid:.2f}"
     med_tps = row.get("interactivity_tok_s_p50")
     return (lo, p50, hi, basis_label, round(float(med_tps), 1) if med_tps else None)
 
@@ -1053,8 +1093,7 @@ def _streamed_speed_sensitivity_j(row: dict, streamed_tps: float | None) -> floa
     """Optional informational IT J/out-tok from the binned median curve for streamed calls only."""
     if not streamed_tps or streamed_tps <= 0:
         return None
-    basis = row["basis"]
-    use_it = basis in {"both", "it_modeled"} and row.get("it_j_p50") is not None
+    use_it = row.get("gpu_j_p50") is None and row.get("it_j_p50") is not None
     curve = row.get("curve_it") if use_it else row.get("curve_gpu")
     if not curve or len(curve) < 2:
         return None
@@ -1331,11 +1370,13 @@ def energy(total_b: float, active_b: float, out_tokens: int, gen_time_s: float,
 
     e_gpu_total = e_decode_total + e_prefill_total
     if use_mlenergy_dense or use_routing_moe:
-        # Unified hardware-tied whole-node IT/GPU model (28.6% host share, independent of API queue latency)
+        # Measured GPU energy: base-plus-slope server model as a ratio at H100 batched load
+        # (independent of API queue latency)
         e_server = e_gpu_total * IT_TO_GPU_RATIO * idle_overhead
     else:
+        # Parametric path: host base for the request's share of the server's time, plus the slope on GPU energy
         e_rest = (gen_time_s / 3600) * SERVER_NON_GPU_W * (gpus / 8) / batch
-        e_server = (e_rest + e_gpu_total) * idle_overhead
+        e_server = (e_rest + SERVER_GPU_SLOPE * e_gpu_total) * idle_overhead
     embodied_kg = ((gpus / 8) * server_embodied_kg + gpus * gpu_embodied_kg) * infra_uplift
     emb_g = gen_time_s / (batch * lifetime_s) * embodied_kg * 1000 * idle_overhead
     return Energy(
@@ -1558,7 +1599,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
                 extra = [IT_TO_GPU_RATIO_BAND] if any("gpu_measured" in b for b in bases) else []
                 return {
                     "tier": 1, "source": "tier1_empirical_exact",
-                    "basis": next(iter(bases)) if len(bases) == 1 else "mixed_it_and_gpu_x1.40",
+                    "basis": next(iter(bases)) if len(bases) == 1 else "mixed_it_and_gpu_measured",
                     "row": {**exact_hits[top_g], "ix_model": ix_entry["ix_model"]},
                     "streamed": (_streamed_speed_sensitivity_j(exact_hits[top_g], streamed_tps)
                                  if len(weights) == 1 and streamed_tps else None),

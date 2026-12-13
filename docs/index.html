@@ -1145,7 +1145,7 @@ python3 report.py</code></pre>
   <div>
    <h2>InferenceX check (8k in / 1k out)</h2>
    <p class="lede">Dot: our formula. Bar: the measured InferenceX range, p25 to p75; tick, the median.</p>
-   <details class="more"><summary>How it's compared</summary><p>Compares the pure parametric Tier-4 formula (black dot) against SemiAnalysis InferenceX single-GPU sweeps (red bar = p25 to p75; vertical tick = p50 median, normalized to whole-node IT power via <code>1.40×</code> where GPU-only, excluding idle and PUE). See <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Benchmark%20and%20estimator%20comparison.md">Benchmark comparison</a> and <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Accuracy%20deep%20research.md">Accuracy deep research</a>.</p><p class="small mute" id="ixp"></p></details>
+   <details class="more"><summary>How it's compared</summary><p>Compares the pure parametric Tier-4 formula (black dot) against SemiAnalysis InferenceX single-GPU sweeps (red bar = p25 to p75; vertical tick = p50 median, normalized to whole-server IT power with a 150 W per GPU host base plus 1.35 × GPU power, about <code>1.60×</code> on H100, excluding idle and PUE). See <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Benchmark%20and%20estimator%20comparison.md">Benchmark comparison</a> and <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Accuracy%20deep%20research.md">Accuracy deep research</a>.</p><p class="small mute" id="ixp"></p></details>
    
   </div>
   <div>
@@ -1223,7 +1223,7 @@ python3 report.py</code></pre>
    <div class="scroll"><table>
     <thead><tr><th>SCI term</th><th>Here</th></tr></thead>
     <tbody>
-     <tr><td>E energy</td><td>GPU energy × host 1.40 × idle and reserved capacity 1.11 × PUE</td></tr>
+     <tr><td>E energy</td><td>GPU energy × server (150 W per GPU + 1.35 × GPU power; 1.60 on H100) × idle and reserved capacity 1.11 × PUE</td></tr>
      <tr><td>I intensity</td><td>Location-based, average, lifecycle grid intensity, blended with on-site gas</td></tr>
      <tr><td>M embodied</td><td>NVIDIA ISO 14067 GPU footprints + host chassis, plus 25–40% for racks, networking and building, over 4–6 years</td></tr>
      <tr><td>R unit</td><td>Per request, per output token and per task</td></tr>
@@ -1422,8 +1422,8 @@ function render(){
   return{m,gpu,qb,p25,p50,p75,bl,estJ:t4J};
  });
  const L=v=>Math.log10(v),lo=L(.15),hi=L(25),X=v=>Math.max(0,Math.min(100,((L(v)-lo)/(hi-lo)*100))).toFixed(1);
- $("ix").innerHTML=xs.map(x=>`<div class="row"><span class="n">${esc(x.m[0])} · ${x.gpu.toUpperCase()}<small>${x.qb}b · ${x.bl==="it_modeled"?"IT measured":"GPU × 1.40"}</small></span><span class="track"><span class="ln" style="left:${X(x.p25)}%;width:${Math.max(.5,X(x.p75)-X(x.p25))}%"></span><span class="lo" style="left:${X(x.p25)}%"></span><span class="hi" style="left:${X(x.p75)}%"></span><span class="m" style="left:${X(x.p50)}%"></span><span class="e" style="left:${X(x.estJ)}%" title="Tier-4 routing-aware: ${sig(x.estJ,2)} J vs measured p50 ${sig(x.p50,2)} J"></span></span><span class="val">${sig(x.p50,2)} J</span></div>`).join("");
- $("ixp").textContent="With jointly calibrated routing-aware expert coverage (kappa = 3.0) and unified IT/GPU host overhead (1.40x), the parametric MoE formula tracks both InferenceX single-node sweeps (log-SD 0.39) and unseen ML.ENERGY B=64 MoEs (1.21x geom mean, 10/10 band coverage). Measured models still use Tier-1/2 p50 rows directly.";}
+ $("ix").innerHTML=xs.map(x=>`<div class="row"><span class="n">${esc(x.m[0])} · ${x.gpu.toUpperCase()}<small>${x.qb}b · ${x.bl==="it_modeled"?"IT modelled":"GPU × "+(x.bl.split("_x")[1]||"")}</small></span><span class="track"><span class="ln" style="left:${X(x.p25)}%;width:${Math.max(.5,X(x.p75)-X(x.p25))}%"></span><span class="lo" style="left:${X(x.p25)}%"></span><span class="hi" style="left:${X(x.p75)}%"></span><span class="m" style="left:${X(x.p50)}%"></span><span class="e" style="left:${X(x.estJ)}%" title="Tier-4 routing-aware: ${sig(x.estJ,2)} J vs measured p50 ${sig(x.p50,2)} J"></span></span><span class="val">${sig(x.p50,2)} J</span></div>`).join("");
+ $("ixp").textContent="With jointly calibrated routing-aware expert coverage (kappa = 3.0) and a base-plus-slope server model (1.60x on H100), the parametric MoE formula tracks both InferenceX single-node sweeps (log-SD 0.39) and unseen ML.ENERGY B=64 MoEs (1.21x geom mean, 10/10 band coverage). Measured models still use Tier-1/2 p50 rows directly.";}
 $("units").innerHTML=CONF.flatMap(([k,n,c])=>Array(n).fill(`<i style="background:${c}" title="${k}"></i>`)).join("");
 $("unitleg").innerHTML=CONF.map(([k,n,c])=>`<span><i style="background:${c}"></i>${k} ${n}</span>`).join("");
 const ZXY={"IE":[431,56],"DE":[476,69],"SE-SE2":[500,24],"SE-SE3":[503,35],"FR":[456,74],"GB":[449,63],"FI":[528,30],"NL":[464,60],"BE":[461,67],"ES":[434,109],"IS":[393,19],"NO":[482,33],"CZ":[494,69],"IT":[477,87],"PL":[514,60],"IL":[566,147],"SG":[833,298],"CN":[870,150],"SA":[612,181],"KR":[876,122],"MY-WM":[825,289],"ID":[843,336],"JP":[923,130],"IN":[710,209],"TW":[881,180],"AU-NSW":[968,471],"AU-VIC":[936,489],"AU-QLD":[989,441],"AU-SA":[921,476],"AU-WA":[849,462],"AU-TAS":[929,511],"AU-NT":[929,367],"CA-QC":[212,87],"CA-BC":[65,72],"CA-ON":[189,95],"CA-AB":[98,65],"US-CAL-CISO":[33,123],"US-MIDA-PJM":[187,115],"US-TEX-ERCO":[109,143],"US-MIDW-MISO":[130,105],"US-SE-SOCO":[154,139],"US-SW-AZPS":[58,140],"US-NY-NYIS":[201,108],"US-TEN-TVA":[150,128],"US-CENT-SWPP":[112,131],"US-NE-ISNE":[214,101],"US-NW-BPAT":[59,87],"US-NW-AVA":[77,78],"US-NW-NEVP":[53,128],"US-NW-PACE":[76,107],"US-NW-PACW":[53,87]};

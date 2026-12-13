@@ -220,7 +220,7 @@ def collect(commit: str, with_hf_prompts: bool = False) -> dict:
             "reference_chat_context_tokens": 700,
             "caveat": (
                 "GPU-only steady-state energy per output token (Zeus/NVML) with chunked prefill folded into the window. "
-                "Convert to whole-node IT energy via IT/GPU multiplier (1.40x, band 1.30-1.50x). "
+                "Convert to whole-server IT energy with token_carbon.it_to_gpu_band() (1.60x on H100, band 1.35-1.86x). "
                 "Prompt lengths are not in the ungated leaderboard JSON; run with --with-hf-prompts and HF_TOKEN to populate avg_prompt_len."
             ),
         },

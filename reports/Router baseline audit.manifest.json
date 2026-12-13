@@ -15,20 +15,20 @@
   "provenance": {
     "estimator_version": "0.4.0",
     "code": {
-      "commit": "02ceed095cecf2aa429947ab0df099fbd51ec00e",
+      "commit": "eda74ea039e0e3fbeaea006468c31b8bda929ed7",
       "dirty": true
     },
     "inputs": {
       "data/provider_zones.json": "09b6b71560fadfc3a52f020e54c2ad7806a62194fea86d58c54912a28b78eeb6",
-      "data/provider_hardware.json": "487b20d31f29a69611eb3d818228b9d95b3621b91e27a4e1d7bb65bc28fa2f9c",
+      "data/provider_hardware.json": "8244034e306cbd9f7e1e1710be8742fcdbfe06a1af803b63368bdf51154be08e",
       "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
-      "data/inferencex_power.json": "7b0634eab195d35428b63b3563adeb80ec15763c5ed064eca39eb08561eaa4bc",
+      "data/inferencex_power.json": "de2ccfc9ffe0ca2c3fff73f4643a497a38a1ef174c97d4e18cbf54ea44db30bc",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7",
       "data/training.json": "8901d25832dce83812228ad04084d88802bce902834b951b36d731944efa4aa2",
       "zone_codes.json": "4b828e69819b64360e99b0697459c8d9dc006cf082413324661714b73e462f1c"
     }
   },
-  "result_digest": "fa792d61f392c71cc13aebf83e597e4da8edeae8321d51b9a3c38461eecb2330",
+  "result_digest": "5692dfb47687806edf4cc9dc31b394594fe77668947cdeaf4623074f5dead26f",
   "headline": {
     "strategy": "high",
     "n_models": 17,

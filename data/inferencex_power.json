@@ -4,19 +4,19 @@
     "source": "SemiAnalysis InferenceX Apache-2.0 repository & public API (https://github.com/SemiAnalysisAI/InferenceX)",
     "license": "Apache-2.0 (SemiAnalysis InferenceX benchmark data; GPL-3.0 power_model code is NOT vendored)",
     "description": "Single-GPU-family, single-precision empirical energy per output token (J/out-tok, excl. PUE) across 1k/1k and 8k/1k scenarios from InferenceX sweeps (p10/p25/p50/p75/p90 across concurrency and framework configs, plus quantile-binned median speed-vs-energy curves).",
-    "it_to_gpu_default_ratio": 1.4,
+    "it_to_gpu_default_ratio": 1.6,
     "basis_audit": {
       "gpu_measured": {
         "includes_host_overhead": false,
         "includes_pue": false,
         "used_by_estimator": true,
-        "note": "Computed locally as measuredGpuWatts / outputTputPerGpu (chip-only). Multiplied by per-system it_to_gpu_ratio (1.29-1.51x from PowerX/InferenceX) and then PUE once."
+        "note": "Computed locally as measuredGpuWatts / outputTputPerGpu (chip-only). Multiplied by the estimator's whole-server ratio (token_carbon.hw_it_to_gpu_band) and then PUE once."
       },
       "both": {
         "includes_host_overhead": true,
         "includes_pue": false,
         "used_by_estimator": true,
-        "note": "Uses InferenceX itModeledJPerOutputToken directly. Observed it_to_gpu_ratio across all 14 rows spans 1.292-1.507x, confirming node-IT scope (host overhead only, excl. facility PUE). PUE is applied once in footprint()."
+        "note": "InferenceX itModeledJPerOutputToken is kept for reference; the estimator uses the row's measured GPU energy times its own whole-server ratio instead. Observed InferenceX IT/GPU spans 1.29-1.51x (modelled node power, not a wall measurement). PUE is applied once in footprint()."
       },
       "gpu_tdp_provisioned": {
         "includes_host_overhead": "unknown",
@@ -25,7 +25,7 @@
         "note": "Excluded by _pick_ix_row() and sync_web_constants.py so provisioned facility budgets can never double-count PUE. Retained only for offline Llama-3.3-70B dense bridge tests."
       }
     },
-    "caveat": "No cross-GPU pooling. Where only gpu_measured is available (no IT-modeled node power), callers normalize to whole-node IT energy via per-system it_to_gpu_ratio in data/provider_hardware.json (fallback 1.40x, band 1.30-1.50x)."
+    "caveat": "No cross-GPU pooling. The estimator reads measured GPU energy wherever a row has it and converts it to whole-server IT energy with token_carbon.hw_it_to_gpu_band() (host base 150 W per GPU plus 1.35 x GPU power; 1.60x on H100, band 1.35-1.86x). InferenceX's modelled node power is used only for rows without a GPU measurement."
   },
   "aliases": {
     "deepseek/deepseek-r1-0528": "deepseek/deepseek-r1",
