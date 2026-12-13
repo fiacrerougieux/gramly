@@ -110,6 +110,11 @@ def _norm_precision(raw: str | None, model_id: str) -> str:
     return s or "bf16"
 
 
+# Pinned so the optional importer names one release to install, not whatever was published last.
+# Another installed version still runs, with a warning.
+MLENERGY_DATA_VERSION = "0.5.0"
+
+
 def _load_hf_prompt_lengths() -> dict[tuple[str, str, str, int, int], float]:
     """Optional Step-9 enrichment: pull mean prompt_tokens from ml-energy/benchmark-v3."""
     if not os.environ.get("HF_TOKEN"):
@@ -117,7 +122,11 @@ def _load_hf_prompt_lengths() -> dict[tuple[str, str, str, int, int], float]:
     try:
         from mlenergy.data.records import LLMRuns  # type: ignore
     except ImportError:
-        sys.exit("--with-hf-prompts requires optional package `mlenergy-data` (`pip install mlenergy-data`).")
+        sys.exit(f"--with-hf-prompts requires optional package `mlenergy-data` (`pip install mlenergy-data=={MLENERGY_DATA_VERSION}`).")
+    import importlib.metadata
+    installed = importlib.metadata.version("mlenergy-data")
+    if installed != MLENERGY_DATA_VERSION:
+        print(f"warning: mlenergy-data {installed} is installed; this importer pins {MLENERGY_DATA_VERSION}.", file=sys.stderr)
     out: dict[tuple[str, str, str, int, int], float] = {}
     for r in LLMRuns.from_hf():
         if not getattr(r, "is_stable", True):
