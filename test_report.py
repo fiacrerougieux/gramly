@@ -381,7 +381,9 @@ class Estimation(unittest.TestCase):
         e = report.estimate_call(c)
         gen, usage = report._gen(c, {})
         f = tc.footprint(gen, usage=usage, offline=True)
-        self.assertEqual((e["lo"], e["mid"], e["hi"]), (f.usage_g_low, f.usage_g_mid, f.usage_g_high))
+        # combine_bands recomputes the band in log space, so allow last-digit rounding.
+        for got, want in zip((e["lo"], e["mid"], e["hi"]), (f.usage_g_low, f.usage_g_mid, f.usage_g_high)):
+            self.assertAlmostEqual(got, want, delta=1e-12 * want)
         self.assertEqual(e["kind"], "published")
         self.assertTrue(e["located"])
 

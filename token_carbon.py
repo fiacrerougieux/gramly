@@ -649,7 +649,7 @@ def provider_pue_band(provider: str | None, zones: list[str] | None = None) -> t
                 bands.append(base_band)
         if matched_any:
             lo = min(b[0] for b in bands)
-            mid = round(statistics.median(b[1] for b in bands), 4)
+            mid = round(statistics.fmean(b[1] for b in bands), 4)
             hi = max(b[2] for b in bands)
             src = "published_region" if base_src == "published" else "facility_scoped"
             return (lo, mid, hi), src
@@ -776,7 +776,7 @@ def contract_views(provider: str | None, zone_grid: list[tuple[str, dict]],
             lo, mid = cfe_intensity(float(g["carbonIntensity"]), GOOGLE_CFE[r])
             los.append(blend_zone_intensity({**g, "carbonIntensity": lo}, btm_spec, at_iso)[0])
             mids.append(blend_zone_intensity({**g, "carbonIntensity": mid}, btm_spec, at_iso)[1])
-        i_lo, i_mid, i_hi = min(los), statistics.median(mids), max(mids)
+        i_lo, i_mid, i_hi = min(los), statistics.fmean(mids), max(mids)
         e_lo, e_mid, e_hi = energy_wh
         g_mid = i_mid * e_mid / 1000
         g_lo, g_hi = _combine_log_rss(g_mid, [(e_lo, e_mid, e_hi), (i_lo, i_mid, i_hi)])
@@ -2219,7 +2219,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         notes.append(f"freshest grid data is up to {max(lags)} min older than the request")
 
     i_lo = min(blended_lows)
-    i_mid = statistics.median(blended_mids)
+    # Unweighted mean: with no per-region traffic shares, every candidate zone is equally likely.
+    i_mid = statistics.fmean(blended_mids)
     i_hi = max(blended_highs)
     if missing:
         # A zone with no figure could be anywhere in the observed range; it must not narrow the band.

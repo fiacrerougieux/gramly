@@ -91,7 +91,7 @@ const out = CASES.map(c => {
   const zs = p.zones.map(z => { const [lo, md, hi] = blendZone(z, p.btm); return {lo, md, hi}; });
   const loI = Math.min(...zs.map(x => x.lo));
   const hiI = Math.max(...zs.map(x => x.hi));
-  const mdI = med(zs.map(x => x.md));
+  const mdI = mean(zs.map(x => x.md));
   const useMid = mdI * meter / 1000;
   const [useLo, useHi] = combineLogRss(useMid, [[meterLo, meter, meterHi], [loI, mdI, hiI]]);
   return {

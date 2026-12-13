@@ -567,7 +567,7 @@ def _resolve_provider_grid(provider: str | None, at_iso: str | None, *,
         highs.append(hi)
     return (
         min(lows),
-        statistics.median(mids),
+        statistics.fmean(mids),
         max(highs),
         pue_band,
         [g["zone"] for g in grid_vals],

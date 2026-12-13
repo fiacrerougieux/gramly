@@ -1,6 +1,6 @@
 {
   "manifest_version": 1,
-  "generated": "2026-12-11",
+  "generated": "2026-12-13",
   "command": "python3 scripts/audit_router_baselines.py --offline --write-report",
   "workload": {
     "prompt_tokens": 1500,
@@ -13,13 +13,13 @@
     "sha256": "6e5eea3c6c380b5be7c20ab18cd9a94fd1ac8036ddafa6cdb9b013e37e4ebae2"
   },
   "provenance": {
-    "estimator_version": "0.3.0",
+    "estimator_version": "0.4.0",
     "code": {
-      "commit": "11e4a0bb9765326c1b32da99c5716d04e48d5fc4",
+      "commit": "02ceed095cecf2aa429947ab0df099fbd51ec00e",
       "dirty": true
     },
     "inputs": {
-      "data/provider_zones.json": "f0474292bd526a0f360031b58116eb085b7f0fb69df7050cf76cddd078e2efaa",
+      "data/provider_zones.json": "09b6b71560fadfc3a52f020e54c2ad7806a62194fea86d58c54912a28b78eeb6",
       "data/provider_hardware.json": "487b20d31f29a69611eb3d818228b9d95b3621b91e27a4e1d7bb65bc28fa2f9c",
       "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
       "data/inferencex_power.json": "7b0634eab195d35428b63b3563adeb80ec15763c5ed064eca39eb08561eaa4bc",
@@ -28,7 +28,7 @@
       "zone_codes.json": "4b828e69819b64360e99b0697459c8d9dc006cf082413324661714b73e462f1c"
     }
   },
-  "result_digest": "1aa855c82437291f6c1c180ad230c2c9055f897790366da1c127ea2e0dcbc3ca",
+  "result_digest": "fa792d61f392c71cc13aebf83e597e4da8edeae8321d51b9a3c38461eecb2330",
   "headline": {
     "strategy": "high",
     "n_models": 17,

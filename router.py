@@ -329,7 +329,7 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
     (pue_lo, pue_mid, pue_hi), pue_src = tc.provider_pue_band(provider, zones=cand_zones)
 
     i_lo = min(blended_lows)
-    i_mid = statistics.median(blended_mids)
+    i_mid = statistics.fmean(blended_mids)  # equal-weight mean over zones, as in tc.footprint
     i_hi = max(blended_highs)
     if missing_n:
         # A candidate zone with no figure could be anywhere in the observed range (as in tc.footprint).
@@ -1657,7 +1657,7 @@ def dispatch_decision(chosen: EndpointScore, prompt: str, *, max_tokens: int,
 
 
 def _settle_side_intensity(side: dict, at_iso: str | None, *, live_grid: bool) -> tuple[float, int, int]:
-    """Grid intensity for a logged side at its decision time: (median over unique zones, live, attempted).
+    """Grid intensity for a logged side at its decision time: (mean over unique zones, live, attempted).
 
     Zones are de-duplicated (older ledgers stored resolved aliases twice). Zones without data stay
     in the attempted count, so coverage is successes over attempts.
@@ -1692,7 +1692,7 @@ def _settle_side_intensity(side: dict, at_iso: str | None, *, live_grid: bool) -
         mids[key] = mid_i
     if not mids:
         return float(side.get("intensity_mid") or 0.0), 0, len(attempted)
-    return statistics.median(mids.values()), len(live), len(attempted)
+    return statistics.fmean(mids.values()), len(live), len(attempted)
 
 
 def _cache_reported(ex: dict) -> bool:
