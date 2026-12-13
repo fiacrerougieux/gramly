@@ -27,6 +27,7 @@ import sys
 import urllib.parse
 import urllib.request
 import uuid
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -1449,6 +1450,35 @@ def _endpoint_snapshot(ep: EndpointScore, quality: float | None = None) -> dict:
     }
 
 
+@contextmanager
+def _ledger_lock(path: Path):
+    """Exclusive lock shared by every writer of one ledger (a sidecar .lock file).
+
+    Appending a decision and rewriting the ledger to attach evidence both hold it, so an append
+    cannot land between another writer's read and its replace.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = path.with_name(path.name + ".lock")
+    with open(lock_path, "a+b") as fh:
+        try:
+            import fcntl
+        except ImportError:  # Windows
+            import msvcrt
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+
 def _decompose_savings(chosen_wh: float, chosen_i: float, base_wh: float, base_i: float) -> dict:
     """Exact Laspeyres identity: E_b*I_b - E_c*I_c == (E_b - E_c)*I_b + E_c*(I_b - I_c).
 
@@ -1571,8 +1601,7 @@ def log_decision(
         rec["dispatch_delta"] = None
         rec["notes"].append("energy unavailable for one side: not settleable for carbon")
     p = Path(path)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    with p.open("a", encoding="utf-8") as f:
+    with _ledger_lock(p), p.open("a", encoding="utf-8") as f:
         f.write(json.dumps(rec) + "\n")
     return rec
 
@@ -1611,9 +1640,12 @@ def attach_execution(path: str | Path, execution: dict, *, decision_id: str | No
     """Attach execution evidence to a logged decision and rewrite the ledger atomically.
 
     decision_id picks the record; without it, the last record. A record that already holds execution
-    evidence is never overwritten: the evidence is appended as a new attempt (a copy of the decision
-    with a fresh decision_id and attempt_of), so retries and fallbacks all count toward the task.
-    Returns the record written.
+    evidence is never overwritten: evidence for a different request_id is appended as a new attempt (a
+    copy of the decision with a fresh decision_id and attempt_of), so retries and fallbacks all count
+    toward the task. Delivering the same evidence again for a request already attached to that
+    decision changes nothing and returns the existing record; different evidence under the same
+    request_id is refused. The read and the rewrite hold the ledger lock, as log_decision's append does.
+    Returns the record written (or the existing one).
     """
     unknown = sorted(set(execution) - set(EXECUTION_FIELDS))
     if unknown:
@@ -1621,31 +1653,40 @@ def attach_execution(path: str | Path, execution: dict, *, decision_id: str | No
     if "request_id" not in execution or "success" not in execution:
         raise ValueError("execution evidence needs at least request_id and success")
     p = Path(path)
-    lines = [ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    recs = [json.loads(ln) for ln in lines]
-    if not recs:
-        raise ValueError(f"No decisions in {p}")
-    if decision_id is None:
-        idx = len(recs) - 1
-    else:
-        hits = [i for i, r in enumerate(recs) if r.get("decision_id") == decision_id]
-        if not hits:
-            raise ValueError(f"No decision {decision_id!r} in {p}")
-        idx = hits[0]
-    target = recs[idx]
-    if target.get("execution"):
-        new = {**target, "decision_id": uuid.uuid4().hex,
-               "attempt_of": target.get("attempt_of") or target.get("decision_id"),
-               "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-               "execution": dict(execution)}
-        recs.append(new)
-        out = new
-    else:
-        target["execution"] = dict(execution)
-        out = target
-    tmp = p.with_suffix(p.suffix + ".tmp")
-    tmp.write_text("".join(json.dumps(r) + "\n" for r in recs), encoding="utf-8")
-    os.replace(tmp, p)
+    with _ledger_lock(p):
+        lines = [ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        recs = [json.loads(ln) for ln in lines]
+        if not recs:
+            raise ValueError(f"No decisions in {p}")
+        if decision_id is None:
+            idx = len(recs) - 1
+        else:
+            hits = [i for i, r in enumerate(recs) if r.get("decision_id") == decision_id]
+            if not hits:
+                raise ValueError(f"No decision {decision_id!r} in {p}")
+            idx = hits[0]
+        target = recs[idx]
+        root = target.get("attempt_of") or target.get("decision_id")
+        rid = str(execution["request_id"])
+        for r in recs:
+            ex = r.get("execution") or {}
+            if (r.get("attempt_of") or r.get("decision_id")) == root and str(ex.get("request_id")) == rid:
+                if ex == dict(execution):
+                    return r
+                raise ValueError(f"Request {rid!r} is already attached to decision {root!r} with different "
+                                 "evidence; a retry or fallback needs its own request_id")
+        if target.get("execution"):
+            new = {**target, "decision_id": uuid.uuid4().hex, "attempt_of": root,
+                   "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                   "execution": dict(execution)}
+            recs.append(new)
+            out = new
+        else:
+            target["execution"] = dict(execution)
+            out = target
+        tmp = p.with_suffix(p.suffix + ".tmp")
+        tmp.write_text("".join(json.dumps(r) + "\n" for r in recs), encoding="utf-8")
+        os.replace(tmp, p)
     return out
 
 
@@ -1906,14 +1947,26 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
     acceptance check. The same task_id in two arms is two tasks, one per arm, and the arms are also
     compared on the tasks they share. Outcomes are reported per accepted result, overall, per trial
     arm and per ISO week, so growth in total use stays visible next to per-result efficiency. The
-    baseline per accepted result is taken over the same checked tasks as the chosen side.
+    baseline per accepted result is taken over the same checked tasks as the chosen side. The same
+    request attached twice to one decision (older ledgers allowed it) is counted once.
     """
     p = Path(path)
     entries: list[dict] = []
+    seen_evidence: set[tuple[str, str]] = set()
+    n_duplicate_evidence = 0
     for line in p.read_text(encoding="utf-8").splitlines():
         s = line.strip()
-        if s:
-            entries.append(json.loads(s))
+        if not s:
+            continue
+        e = json.loads(s)
+        rid = (e.get("execution") or {}).get("request_id")
+        if rid:
+            key = (str(e.get("attempt_of") or e.get("decision_id")), str(rid))
+            if key in seen_evidence:
+                n_duplicate_evidence += 1
+                continue
+            seen_evidence.add(key)
+        entries.append(e)
 
     disp_c_g = disp_b_g = 0.0
     set_c_g = set_b_g = 0.0
@@ -2195,6 +2248,7 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
     return {
         "ledger_path": str(p),
         "n_decisions": len(entries),
+        "n_duplicate_evidence": n_duplicate_evidence,
         "inputs_since_dispatch": inputs_since_dispatch,
         "n_settled": n_settled,
         "n_unsettleable": n_unsettleable,
@@ -2262,6 +2316,9 @@ def format_settlement(rep: dict) -> str:
         lines.append(f"  Inputs since dispatch    : {isd['n_changed']}/{rep['n_decisions']} decisions were logged with "
                      f"different estimator inputs ({', '.join(isd['changed_files']) or 'estimator version'}); "
                      "re-estimates use today's inputs, dispatch figures keep the logged ones")
+    if rep.get("n_duplicate_evidence"):
+        lines.append(f"  Duplicate evidence       : {rep['n_duplicate_evidence']} repeated deliveries of a request "
+                     "already attached to the same decision, counted once")
     if isd.get("n_without_provenance"):
         lines.append(f"  Inputs since dispatch    : {isd['n_without_provenance']} decisions predate provenance "
                      "(ledger 1.0); whether their inputs changed is unknown")

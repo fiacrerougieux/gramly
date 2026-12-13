@@ -58,6 +58,71 @@ class SettlementReviewCases(unittest.TestCase):
         oc = router.settle_decisions(self.led, live_grid=False)["outcomes"]
         self.assertEqual(oc["wh_saved_per_accepted_pct"], 0.0)
 
+    def _accepted(self, rid="r1", wh=0.5):
+        return {"request_id": rid, "success": True, "accepted": True, "metered_energy_wh": wh,
+                "metered_scope": "facility", "metered_attribution": "request"}
+
+    def test_repeat_delivery_of_the_same_evidence_is_idempotent(self, *_):
+        ep = _ep(SMALL)
+        rec = router.log_decision(self.led, ep, baseline=ep, at_iso=TS, task_id="t")
+        first = router.attach_execution(self.led, self._accepted(), decision_id=rec["decision_id"])
+        again = router.attach_execution(self.led, self._accepted(), decision_id=rec["decision_id"])
+        self.assertEqual(first["decision_id"], again["decision_id"])
+        rep = router.settle_decisions(self.led, live_grid=False)
+        self.assertEqual(rep["n_dispatched"], 1)
+        self.assertAlmostEqual(rep["outcomes"]["wh_per_accepted"], 0.5)
+        # A genuine retry keeps its own request_id and still counts.
+        router.attach_execution(self.led, self._accepted("r2"), decision_id=rec["decision_id"])
+        self.assertEqual(router.settle_decisions(self.led, live_grid=False)["n_dispatched"], 2)
+
+    def test_conflicting_evidence_for_one_request_is_refused(self, *_):
+        ep = _ep(SMALL)
+        rec = router.log_decision(self.led, ep, baseline=ep, at_iso=TS)
+        router.attach_execution(self.led, self._accepted(), decision_id=rec["decision_id"])
+        with self.assertRaises(ValueError):
+            router.attach_execution(self.led, self._accepted(wh=0.7), decision_id=rec["decision_id"])
+
+    def test_duplicates_in_an_older_ledger_are_counted_once(self, *_):
+        ep = _ep(SMALL)
+        rec = router.log_decision(self.led, ep, baseline=ep, at_iso=TS, task_id="t",
+                                  execution=self._accepted())
+        dup = {**rec, "decision_id": "copy", "attempt_of": rec["decision_id"]}
+        with self.led.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(dup) + "\n")
+        rep = router.settle_decisions(self.led, live_grid=False)
+        self.assertEqual(rep["n_duplicate_evidence"], 1)
+        self.assertAlmostEqual(rep["outcomes"]["wh_per_accepted"], 0.5)
+        self.assertIn("Duplicate evidence", router.format_settlement(rep))
+
+    def test_concurrent_append_and_attach_lose_nothing(self, *_):
+        ep = _ep(SMALL)
+        first = router.log_decision(self.led, ep, baseline=ep, at_iso=TS)
+        errors: list[BaseException] = []
+
+        def append(i):
+            try:
+                router.log_decision(self.led, ep, baseline=ep, at_iso=TS, task_id=f"n{i}")
+            except BaseException as e:  # noqa: BLE001
+                errors.append(e)
+
+        def attach(i):
+            try:
+                router.attach_execution(self.led, {"request_id": f"r{i}", "success": True},
+                                        decision_id=first["decision_id"])
+            except BaseException as e:  # noqa: BLE001
+                errors.append(e)
+
+        threads = [threading.Thread(target=f, args=(i,)) for i in range(15) for f in (append, attach)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(errors, [])
+        recs = [json.loads(ln) for ln in self.led.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        self.assertEqual(sum(1 for r in recs if str(r.get("task_id", "")).startswith("n")), 15)
+        rids = {(r.get("execution") or {}).get("request_id") for r in recs}
+        self.assertTrue({f"r{i}" for i in range(15)} <= rids)
+
 
 if __name__ == "__main__":
     unittest.main()
