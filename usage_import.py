@@ -30,12 +30,12 @@ import os
 import re
 import sqlite3
 import time
-from dataclasses import asdict, dataclass, field, fields
+from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Iterator
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 AGENTS = ("claude-code", "codex", "gemini-cli", "antigravity", "openrouter")
 AGENT_LABEL = {"claude-code": "Claude Code", "codex": "Codex CLI", "gemini-cli": "Gemini CLI",
                "antigravity": "Antigravity CLI", "openrouter": "OpenRouter"}
@@ -631,6 +631,19 @@ def default_cache_path() -> Path:
     return base / "usage_report.sqlite"
 
 
+def stored_call_id(call_id: str) -> str:
+    """The call identity the cache keeps: the agent prefix and a hash of the raw key.
+
+    Raw keys hold session, conversation or response ids, and sometimes a log file's path, so they are
+    hashed before they reach SQLite. The hash is deterministic, so the same call read from two files still
+    matches, and a key that is already hashed is left as it is.
+    """
+    agent, sep, rest = call_id.partition(":")
+    if sep and len(rest) == 24 and all(ch in "0123456789abcdef" for ch in rest):
+        return call_id
+    return f"{agent}:{short_hash(call_id, 24)}" if sep else short_hash(call_id, 24)
+
+
 def file_key(agent: str, path: Path) -> str:
     """Stable id for a log file that does not store its path (paths carry project names)."""
     return f"{agent}:{short_hash(str(Path(path).resolve()), 20)}"
@@ -656,6 +669,11 @@ class UsageStore:
         if row and int(row[0]) != SCHEMA_VERSION:
             for t in ("files", "calls", "call_files", "estimates"):
                 self.db.execute(f"DROP TABLE IF EXISTS {t}")
+            self.db.commit()
+            # Dropped rows stay in free pages until the file is rewritten; older caches held raw call ids.
+            self.db.execute("VACUUM")
+            if self.path:
+                self.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         cols = ", ".join(f"{c} {'TEXT PRIMARY KEY' if c == 'call_id' else ''}" for c in _CALL_COLS)
         self.db.executescript(f"""
             CREATE TABLE IF NOT EXISTS files (key TEXT PRIMARY KEY, agent TEXT, size INTEGER, mtime_ns INTEGER,
@@ -702,6 +720,7 @@ class UsageStore:
         of a call replaces its stored fields.
         """
         s = Path(path).stat()
+        calls = [replace(c, call_id=stored_call_id(c.call_id)) for c in calls]
         old = [r[0] for r in self.db.execute("SELECT call_id FROM call_files WHERE file_key=?", (key,))]
         self.db.execute("DELETE FROM call_files WHERE file_key=?", (key,))
         ids = list(dict.fromkeys(c.call_id for c in calls))
