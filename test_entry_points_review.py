@@ -129,5 +129,33 @@ class CliJsonProvenance(unittest.TestCase):
         self.assertIn("inputs", doc["run_provenance"])
 
 
+class LocalInputsBeforeBilling(unittest.TestCase):
+    def _client(self, **kw):
+        with mock.patch.object(tc, "secret", return_value="test-key"):
+            return tc.CarbonOpenRouter(**kw)
+
+    def test_invalid_pue_is_refused_before_any_request(self):
+        with mock.patch.object(tc, "_http") as http:
+            with self.assertRaises(ValueError):
+                self._client(pue=0.5).chat("meta-llama/llama-3.1-8b-instruct", [{"role": "user", "content": "x"}])
+            self.assertEqual(http.call_count, 0)
+
+    def test_zero_active_size_is_refused_before_any_request(self):
+        c = self._client()
+        with mock.patch.object(tc, "_http") as http:
+            for kw in ({"active_b": 0}, {"total_b": 0}, {"batch": 0}, {"speculative": "warp"}):
+                with self.subTest(**kw), self.assertRaises(ValueError):
+                    c.chat("meta-llama/llama-3.1-8b-instruct", [{"role": "user", "content": "x"}], **kw)
+            self.assertEqual(http.call_count, 0)
+
+    def test_explicit_zero_active_size_is_not_replaced_by_a_default(self):
+        gen = {"model": "meta-llama/llama-3.1-8b-instruct", "provider_name": "DeepInfra",
+               "native_tokens_prompt": 100, "native_tokens_completion": 50}
+        with self.assertRaises(ValueError):
+            tc.footprint(gen, active_b=0, offline=True)
+        with self.assertRaises(ValueError):
+            tc.footprint(gen, total_b=10, active_b=0, offline=True)
+
+
 if __name__ == "__main__":
     unittest.main()

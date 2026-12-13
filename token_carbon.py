@@ -2112,8 +2112,10 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         if is_unlisted_model:
             raise ValueError(f"No parameter count for {raw_model!r}; pass total_b= and active_b=.")
         total_b, default_active = MODELS[model]
-        active_b = active_b or default_active
-    active_b = active_b or total_b
+        if active_b is None:
+            active_b = default_active
+    if active_b is None:
+        active_b = total_b
     usage = usage or {}
     _check_physical(total_b=total_b, active_b=active_b, pue=pue, batch=batch)
     _check_time(gen.get("created_at"))
@@ -2472,6 +2474,8 @@ class CarbonOpenRouter:
     """Drop-in-ish wrapper: chat() returns (response, Footprint)."""
 
     def __init__(self, api_key: str | None = None, pue: float | None = None):
+        if pue is not None and (not _finite(pue) or pue < 1.0):
+            raise ValueError(f"PUE must be a finite number of at least 1.0 (facility energy / IT energy), got {pue!r}")
         self.key = api_key or secret("openrouter-api-key", "OPENROUTER_API_KEY")
         if not self.key:
             raise RuntimeError("No OpenRouter key in keychain (openrouter-api-key) or OPENROUTER_API_KEY")
@@ -2513,6 +2517,17 @@ class CarbonOpenRouter:
             raise ValueError(f"No parameter count for {model!r}; pass total_b= and active_b= before calling.")
         if serving_regime not in SERVING_REGIME_BATCH:
             raise ValueError(f"Unknown serving_regime {serving_regime!r}")
+        if speculative is not None and str(speculative).lower() not in SPECULATIVE_MODES:
+            raise ValueError(f"Unknown speculative mode {speculative!r}; expected one of {sorted(SPECULATIVE_MODES)}")
+        # The same physical checks footprint() applies, on the sizes it would use, before anything is billed.
+        tot, act = total_b, active_b
+        if tot is None:
+            tot, default_active = MODELS[canon]
+            if act is None:
+                act = default_active
+        if act is None:
+            act = tot
+        _check_physical(total_b=tot, active_b=act, pue=self.pue, batch=batch)
         resp = _http(f"{OPENROUTER}/chat/completions", self._h(), {"model": model, "messages": messages, **kw})
         try:
             gen = self.generation(resp["id"])
