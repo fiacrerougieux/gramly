@@ -95,10 +95,6 @@ All notable changes to `grams-per-token` are documented in this file.
 
 - audit of 12 Dec 2026 (usage cache, input checks, zone ranges, task acceptance) (b07625d)
 
-### Fixes
-
-- audit of 12 Dec 2026 (usage cache, input checks, zone ranges, task acceptance) (b07625d)
-
 ## [0.3.0] - 2026-12-05
 
 ### Added

@@ -145,8 +145,8 @@ def release_notes(commits: list[Commit]) -> str:
             continue
         line = f"- {'**' + c.scope + ':** ' if c.scope else ''}{c.desc} ({c.sha[:7]})"
         if c.breaking:
-            groups["breaking"].append(line)
-        if c.type in groups:
+            groups["breaking"].append(line)   # listed once, under its most important heading
+        elif c.type in groups:
             groups[c.type].append(line)
     parts = [f"### {title}\n\n" + "\n".join(groups[k]) for k, title in SECTIONS if groups[k]]
     return "\n\n".join(parts)
