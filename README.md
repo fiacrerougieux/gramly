@@ -67,9 +67,11 @@ To install it as a package from a checkout (Python 3.11 or later, no dependencie
 
 When a provider may serve a request from several grid zones, the estimate uses the plain mean of their intensities, with the lowest and highest as the range: no provider publishes how its traffic splits between regions, so every candidate counts equally.
 
+Every entry point (`footprint()`, the router, the advisor and the usage report) finds those zones with one function, `candidate_zones()`: the endpoint tag first (`mistral/eu`), then a `data_region` of `us` or `europe`, then the provider's listed sites that were serving on the call's date. `CarbonOpenRouter.chat()` checks the PUE, model sizes, batch and speculative-decoding mode before it sends the paid request. With `--json`, the estimate's own record stays under `provenance` and the run's code and input hashes go under `run_provenance`.
+
 ## Reduction advisor
 
-`report.py` already applies these levers to OpenRouter calls; use [`advisor.py`](./advisor.py) (also on the web page) on its own for OpenRouter logs, or `--demo` to see it. It reads OpenRouter generation logs (JSONL, JSON or Activity CSV) and ranks changes that cut the energy used, such as a smaller model, capped reasoning, better prompt caching, shorter contexts or dropped repeat calls, separately from changes that only move the load to a cleaner grid.
+`report.py` already applies these levers to OpenRouter calls; use [`advisor.py`](./advisor.py) (also on the web page) on its own for OpenRouter logs, or `--demo` to see it. It reads OpenRouter generation logs (JSONL, JSON or Activity CSV) and ranks changes that cut the energy used, such as a smaller model, capped reasoning, better prompt caching, shorter contexts or dropped repeat calls, separately from changes that only move the load to a cleaner grid. A record with no session ID or no cached-token count is treated as unknown, in the advisor and the usage report alike, so it is never evidence for caching advice.
 
 ```bash
 python3 advisor.py --demo
