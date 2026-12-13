@@ -123,6 +123,18 @@ class SettlementReviewCases(unittest.TestCase):
         rids = {(r.get("execution") or {}).get("request_id") for r in recs}
         self.assertTrue({f"r{i}" for i in range(15)} <= rids)
 
+    def test_chosen_side_meter_is_not_a_metered_saving(self, *_):
+        ep = _ep(SMALL)
+        router.log_decision(self.led, ep, baseline=ep, at_iso=TS, task_id="t", execution=self._accepted())
+        rep = router.settle_decisions(self.led, live_grid=False)
+        self.assertEqual(rep["energy_basis"]["comparison"], "metered_chosen_vs_modelled_baseline")
+        row = rep["decisions"][0]
+        self.assertEqual((row["energy_basis"], row["baseline_energy_basis"]), ("metered", "modelled_forecast"))
+        out = router.format_settlement(rep)
+        self.assertNotIn("metered energy cut", out)
+        self.assertIn("[metered chosen vs modelled baseline]", out)
+        self.assertIn("vs that modelled baseline", out)
+
 
 if __name__ == "__main__":
     unittest.main()

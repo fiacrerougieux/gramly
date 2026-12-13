@@ -1949,6 +1949,9 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
     arm and per ISO week, so growth in total use stays visible next to per-result efficiency. The
     baseline per accepted result is taken over the same checked tasks as the chosen side. The same
     request attached twice to one decision (older ledgers allowed it) is counted once.
+
+    The baseline is always modelled: a meter reading covers only the chosen request. Each side's
+    evidence basis is reported, and a comparison is called measured only when both sides are.
     """
     p = Path(path)
     entries: list[dict] = []
@@ -1977,6 +1980,7 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
     n_executed = n_settled = 0
     rows: list[dict] = []
     basis_wh = {"metered": 0.0, "metered_it": 0.0, "modelled_observed": 0.0, "modelled_forecast": 0.0}
+    base_basis_wh = {"modelled_observed": 0.0, "modelled_forecast": 0.0}
     meter_unused: dict[str, int] = {}
     # Attempts with observed prompt and completion tokens but no cached count: settled as uncached,
     # and re-estimated again with the cache the dispatcher assumed, to show what the gap could change.
@@ -2051,6 +2055,7 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
                 meter_unused[meter["reason"]] = meter_unused.get(meter["reason"], 0) + 1
                 row_notes.append(f"meter reading not used: {_METER_REASONS[meter['reason']]}")
         b_wh_call = float(base_s["energy_wh_mid"])
+        base_basis = "modelled_observed" if base_s is not base else "modelled_forecast"
 
         c_wh = c_wh_call / c_div
         b_wh = b_wh_call / b_div
@@ -2099,6 +2104,7 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
             accepted = (acc is True) if acc is not None else None
             task_id = str(rec.get("task_id") or ex.get("task_id") or ex.get("request_id"))
             basis_wh[basis] += c_wh_call
+            base_basis_wh[base_basis] += b_wh_call
             if cache_status == "not_reported":
                 cache_unk["chosen_wh_uncached"] += c_wh_call
                 if cache_alt is not None:
@@ -2141,6 +2147,7 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
             "task_id": task_id,
             "arm": rec.get("arm"),
             "energy_basis": basis,
+            "baseline_energy_basis": base_basis,
             "cache_tokens": cache_status,
             "cache_alternative": cache_alt,
             "meter": meter,
@@ -2220,9 +2227,24 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
         for k, v in sorted(weeks.items())
     ]
     dispatched_wh = sum(basis_wh.values())
+    base_wh_total = sum(base_basis_wh.values())
+    metered_c = basis_wh["metered"] + basis_wh["metered_it"]
+    # The baseline has no meter, so no comparison here is measured on both arms.
+    if not dispatched_wh:
+        comparison_basis = "forecast"
+    elif metered_c >= dispatched_wh:
+        comparison_basis = "metered_chosen_vs_modelled_baseline"
+    elif metered_c > 0:
+        comparison_basis = "partly_metered_chosen_vs_modelled_baseline"
+    else:
+        comparison_basis = "modelled_both"
     energy_basis = {
+        "comparison": comparison_basis,
         "wh": {k: round(v, 6) for k, v in basis_wh.items()},
         "share": {k: (round(v / dispatched_wh, 4) if dispatched_wh > 0 else 0.0) for k, v in basis_wh.items()},
+        "baseline_wh": {k: round(v, 6) for k, v in base_basis_wh.items()},
+        "baseline_share": {k: (round(v / base_wh_total, 4) if base_wh_total > 0 else 0.0)
+                           for k, v in base_basis_wh.items()},
         "metered_boundaries": sorted(boundaries),
         "meter_readings_unused": dict(sorted(meter_unused.items())),
         "cache_not_reported": {k: (round(v, 6) if isinstance(v, float) else v) for k, v in cache_unk.items()},
@@ -2290,12 +2312,15 @@ def format_settlement(rep: dict) -> str:
         "mixed": f"mixed ({rep['n_executed']}/{rep['n_settled']} decisions executed; the rest are forecasts)",
         "forecast_replay": "forecast replay: no execution evidence, so nothing below is a realised saving",
     }[rep["claim_basis"]]
+    comp = rep.get("energy_basis", {}).get("comparison")
     if rep["claim_basis"] != "realised":
         energy_tag = "[forecast energy difference]"
-    elif rep.get("energy_basis", {}).get("share", {}).get("metered", 0.0) >= 1.0:
-        energy_tag = "[metered energy cut]"
+    elif comp == "metered_chosen_vs_modelled_baseline":
+        energy_tag = "[metered chosen vs modelled baseline]"
+    elif comp == "partly_metered_chosen_vs_modelled_baseline":
+        energy_tag = "[partly metered chosen vs modelled baseline]"
     else:
-        energy_tag = "[modelled energy cut]"
+        energy_tag = "[modelled energy difference]"
     lines = [
         f"Historical Settlement Report ({rep['n_decisions']} decisions from {rep['ledger_path']})",
         f"  Claim basis              : {basis}",
@@ -2332,6 +2357,9 @@ def format_settlement(rep: dict) -> str:
             f"  Energy basis             : metered facility {sh['metered'] * 100:.0f}%, metered IT x modelled PUE "
             f"{sh['metered_it'] * 100:.0f}%, modelled from observed tokens "
             f"{sh['modelled_observed'] * 100:.0f}%, modelled from forecast {sh['modelled_forecast'] * 100:.0f}%",
+            "  Baseline energy basis    : modelled (no meter covers the alternative); "
+            f"from observed tokens {rep['energy_basis']['baseline_share']['modelled_observed'] * 100:.0f}%, "
+            f"from forecast {rep['energy_basis']['baseline_share']['modelled_forecast'] * 100:.0f}%",
         ]
         if rep["energy_basis"]["metered_boundaries"]:
             lines.append(f"  Metered boundary         : {'; '.join(rep['energy_basis']['metered_boundaries'])}")
@@ -2353,7 +2381,7 @@ def format_settlement(rep: dict) -> str:
             f"{_fmt(oc['baseline_g_per_accepted'], 'g')} over {oc['baseline_n_tasks']} tasks [{oc['baseline_basis']}]",
         ]
         if oc["wh_saved_per_accepted_pct"] is not None:
-            lines.append(f"  Energy saved per result  : {oc['wh_saved_per_accepted_pct']:+.1f}% vs that baseline")
+            lines.append(f"  Energy saved per result  : {oc['wh_saved_per_accepted_pct']:+.1f}% vs that modelled baseline")
         cu = rep["energy_basis"].get("cache_not_reported") or {}
         if cu.get("n"):
             msg = (f"  Cache use not reported   : {cu['n']} attempts settled as uncached "
