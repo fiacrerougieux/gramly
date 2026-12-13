@@ -59,5 +59,45 @@ class RegionalEvidenceReachesTheAdvisor(unittest.TestCase):
         self.assertEqual(est["zones"], ["FR"])
 
 
+class MissingObservationsStayMissing(unittest.TestCase):
+    """No session ID and no cache count must not become an app-wide session and an observed zero."""
+
+    def _import(self, recs):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "or.json"
+            path.write_text(json.dumps(recs))
+            calls, _ = ui.parse_openrouter(path)
+        return calls
+
+    def test_import_keeps_session_and_cache_count_unknown(self):
+        calls = self._import(_openrouter_records(app_name="my-app"))
+        self.assertEqual([c.session_hash for c in calls], ["", ""])
+        self.assertEqual([c.cache_observed for c in calls], [False, False])
+
+    def test_report_and_standalone_advisor_give_the_same_advice(self):
+        recs = _openrouter_records(app_name="my-app")
+        with grid.offline_mode(True):
+            alone = advisor.analyze_logs([dict(r) for r in recs], task="coding")
+            via_report, _ = report.advisor_levers(self._import(recs))
+        alone_keys = sorted(f"advisor:{lv.lever}" for lv in alone.levers
+                            if lv.kind == "physical" and lv.saved_g_mid > 0)
+        self.assertNotIn("advisor:prompt_caching", alone_keys)
+        self.assertEqual(sorted(lv["key"] for lv in via_report), alone_keys)
+
+    def test_observed_values_still_pass_through(self):
+        calls = self._import(_openrouter_records(session_id="s1", native_tokens_cached=0))
+        self.assertEqual(len({c.session_hash for c in calls}), 1)
+        self.assertNotEqual(calls[0].session_hash, "")
+        self.assertEqual([c.cache_observed for c in calls], [True, True])
+
+    def test_calls_without_session_are_not_one_session_in_the_report(self):
+        calls = self._import(_openrouter_records())
+        ests = {c.call_id: report.estimate_call(c, offline=True) for c in calls}
+        rep = report.build_report(calls, ests, [], sources=[], skipped={}, names=None, share=False,
+                                  notes=[], method="m")
+        self.assertEqual(rep["sessions"], [])
+        self.assertGreater(rep["total"]["mid"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

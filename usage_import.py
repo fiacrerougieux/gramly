@@ -35,7 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Iterator
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 AGENTS = ("claude-code", "codex", "gemini-cli", "antigravity", "openrouter")
 AGENT_LABEL = {"claude-code": "Claude Code", "codex": "Codex CLI", "gemini-cli": "Gemini CLI",
                "antigravity": "Antigravity CLI", "openrouter": "OpenRouter"}
@@ -72,6 +72,9 @@ class Call:
     quantization: str | None = None   # serving precision the provider reported (OpenRouter records)
     hardware: str | None = None       # accelerator the record names, when it names one
     file_key: str = ""
+    # False when the source gave no cached-token count: tokens_cached is then 0 for the estimate
+    # (the uncached upper case) but is not an observed cache miss.
+    cache_observed: bool = True
     endpoint_tag: str | None = None   # provider endpoint tag, e.g. "mistral/eu" (OpenRouter records)
     data_region: str | None = None    # requested data region, "us" or "europe" (OpenRouter records)
 
@@ -612,9 +615,10 @@ def parse_openrouter(path: Path, *, file_key: str = "",
             created_at=n.created_at, tokens_prompt=n.tokens_in, tokens_cached=n.tokens_cached,
             tokens_out=n.tokens_out, tokens_reasoning=n.tokens_reasoning,
             generation_time_ms=n.generation_time_ms, latency_ms=n.latency_ms, streamed=n.streamed,
-            project_hash=p_hash, session_hash=short_hash(f"openrouter:{n.session_id or app}"),
+            # No session ID stays no session ID: grouping by app would invent a session for advice.
+            project_hash=p_hash, session_hash=short_hash(f"openrouter:{n.session_id}") if n.session_id else "",
             logged_cost_usd=n.cost_usd, quantization=n.quantization, hardware=_known_hardware(n.hardware),
-            file_key=file_key, endpoint_tag=n.endpoint_tag,
+            file_key=file_key, cache_observed=n.cache_observed, endpoint_tag=n.endpoint_tag,
             data_region=n.data_region,
         )
     st.calls = len(calls)
@@ -736,7 +740,7 @@ class UsageStore:
                 if c.call_id in seen:
                     continue
                 seen.add(c.call_id)
-                c.streamed, c.subagent = bool(c.streamed), bool(c.subagent)
+                c.streamed, c.subagent, c.cache_observed = bool(c.streamed), bool(c.subagent), bool(c.cache_observed)
                 out.append(c)
         return out
 

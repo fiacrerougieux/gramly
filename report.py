@@ -370,7 +370,7 @@ def find_levers(calls: list[ui.Call]) -> list[Lever]:
     warm = {}
     by_sess: dict[tuple[str, str], list[ui.Call]] = defaultdict(list)
     for c in calls:
-        if c.created_at:
+        if c.created_at and c.session_hash:   # calls with no session ID cannot show a break between turns
             by_sess[(c.agent, c.session_hash)].append(c)
     for seq in by_sess.values():
         seq.sort(key=lambda c: c.created_at)
@@ -413,11 +413,14 @@ def advisor_levers(calls: list[ui.Call]) -> tuple[list[dict], list[str]]:
         from . import advisor
     else:  # run from a checkout
         import advisor
+    # The same record the standalone advisor reads: a value the source did not give stays missing.
     recs = [{"model": c.model, "provider_name": c.provider, "native_tokens_prompt": c.tokens_prompt,
-             "native_tokens_cached": c.tokens_cached, "native_tokens_completion": c.tokens_out,
+             "native_tokens_cached": c.tokens_cached if c.cache_observed else None,
+             "native_tokens_completion": c.tokens_out,
              "native_tokens_reasoning": c.tokens_reasoning, "created_at": c.created_at,
              "generation_time": c.generation_time_ms, "latency": c.latency_ms, "streamed": c.streamed,
-             "session_id": c.session_hash}
+             "session_id": c.session_hash or None, "quantization": c.quantization,
+             "endpoint_tag": c.endpoint_tag, "data_region": c.data_region}
             for c in calls if c.agent == "openrouter" and is_published(c.model)]
     if not recs:
         return [], []
@@ -527,12 +530,14 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
         _add(by_model[c.model], c, e, usd, us)
         _add(by_project[c.project_hash], c, e, usd, us)
         _add(by_agent[c.agent], c, e, usd, us)
-        sk = (c.agent, c.session_hash)
-        _add(sessions[sk], c, e, usd, us)
-        sm = sess_meta.setdefault(sk, {"start": c.created_at, "project": c.project_hash, "models": defaultdict(int)})
-        if c.created_at and (not sm["start"] or c.created_at < sm["start"]):
-            sm["start"] = c.created_at
-        sm["models"][c.model] += 1
+        if c.session_hash:   # a call with no session ID counts in every total but is not one session
+            sk = (c.agent, c.session_hash)
+            _add(sessions[sk], c, e, usd, us)
+            sm = sess_meta.setdefault(sk, {"start": c.created_at, "project": c.project_hash,
+                                           "models": defaultdict(int)})
+            if c.created_at and (not sm["start"] or c.created_at < sm["start"]):
+                sm["start"] = c.created_at
+            sm["models"][c.model] += 1
         if e["kind"] == "estimated":
             est_mid += e["mid"]
         mm = model_meta.setdefault(c.model, {"kind": e["kind"], "tiers": defaultdict(int), "providers": defaultdict(int),
