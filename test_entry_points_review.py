@@ -99,5 +99,18 @@ class MissingObservationsStayMissing(unittest.TestCase):
         self.assertGreater(rep["total"]["mid"], 0)
 
 
+class EstimateCacheKey(unittest.TestCase):
+    def test_list_price_file_is_part_of_the_method_key(self):
+        before = report.method_key()
+        with tempfile.TemporaryDirectory() as d:
+            alt = Path(d) / "list_prices.json"
+            prices = json.loads(report.PRICES_FILE.read_text(encoding="utf-8"))
+            prices["_meta"]["as_of"] = "1999-01-01"
+            alt.write_text(json.dumps(prices))
+            with mock.patch.object(report, "PRICES_FILE", alt):
+                self.assertNotEqual(report.method_key(), before)
+        self.assertEqual(report.method_key(), before)
+
+
 if __name__ == "__main__":
     unittest.main()

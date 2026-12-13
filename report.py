@@ -71,7 +71,9 @@ def method_key() -> str:
     """Changes whenever anything that decides an estimate changes, so stale cached estimates are not reused."""
     parts = {"rules": ESTIMATE_RULES, "inputs": provenance.input_hashes(),
              "code": {f: provenance.file_sha256(HERE / f) for f in ("token_carbon.py", "grid.py")},
-             "sizes": provenance.file_sha256(SIZES_FILE), "speeds": provenance.file_sha256(SPEEDS_FILE)}
+             "sizes": provenance.file_sha256(SIZES_FILE), "speeds": provenance.file_sha256(SPEEDS_FILE),
+             # list prices pick the size tier of a model with no size row, so they decide estimates too
+             "prices": provenance.file_sha256(PRICES_FILE)}
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
 
 
