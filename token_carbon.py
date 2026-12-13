@@ -2561,7 +2561,8 @@ def main(argv: list[str] | None = None) -> int:
             from . import provenance
         else:  # run from a checkout
             import provenance
-        print(json.dumps({**asdict(fp), "provenance": provenance.record()}, indent=2))
+        # Footprint.provenance is this estimate's own record; the run's code and input hashes sit beside it.
+        print(json.dumps({**asdict(fp), "run_provenance": provenance.record()}, indent=2))
     else:
         print(resp["choices"][0]["message"]["content"].strip(), "\n", file=sys.stderr)
         print(fp.summary())

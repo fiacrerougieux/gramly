@@ -112,5 +112,22 @@ class EstimateCacheKey(unittest.TestCase):
         self.assertEqual(report.method_key(), before)
 
 
+class CliJsonProvenance(unittest.TestCase):
+    def test_per_estimate_provenance_is_not_overwritten(self):
+        gen = {"model": "meta-llama/llama-3.1-8b-instruct", "provider_name": "DeepInfra",
+               "native_tokens_prompt": 100, "native_tokens_completion": 50}
+        fp = tc.footprint(gen, offline=True)
+        resp = {"choices": [{"message": {"content": "hi"}}]}
+        fake = mock.Mock()
+        fake.return_value.chat.return_value = (resp, fp)
+        out = io.StringIO()
+        with mock.patch.object(tc, "CarbonOpenRouter", fake), contextlib.redirect_stdout(out):
+            tc.main(["hello", "--json"])
+        doc = json.loads(out.getvalue())
+        self.assertEqual(doc["provenance"], json.loads(json.dumps(asdict(fp)["provenance"])))
+        self.assertGreater(len(doc["provenance"]), 3)
+        self.assertIn("inputs", doc["run_provenance"])
+
+
 if __name__ == "__main__":
     unittest.main()
