@@ -46,26 +46,37 @@ WEB_MODELS: list[tuple[str, str]] = [
     ("gpt-oss-120b", "openai/gpt-oss-120b"),
 ]
 
-# Indicative OpenRouter USD per 1M tokens (prompt, completion) for side-by-side comparison card.
-INDICATIVE_PRICES_PER_M: dict[str, tuple[float, float]] = {
-    "meta-llama/llama-3.1-8b-instruct": (0.04, 0.05),
-    "qwen/qwen3-14b": (0.06, 0.24),
-    "mistralai/mistral-small-3.1-24b-instruct": (0.10, 0.30),
-    "google/gemma-3-27b-it": (0.10, 0.20),
-    "google/gemma-4-26b-a4b-it": (0.08, 0.30),
-    "google/gemma-4-31b-it": (0.14, 0.40),
-    "qwen/qwen3-32b": (0.10, 0.30),
-    "meta-llama/llama-3.3-70b-instruct": (0.20, 0.40),
-    "meta-llama/llama-3.1-405b-instruct": (0.80, 1.00),
-    "meta-llama/llama-4-maverick": (0.20, 0.60),
-    "qwen/qwen3-235b-a22b": (0.20, 0.60),
-    "qwen/qwen3.5-397b-a17b": (0.30, 0.90),
-    "deepseek/deepseek-r1": (0.50, 2.00),
-    "moonshotai/kimi-k2.5": (0.45, 2.20),
-    "z-ai/glm-5": (0.80, 2.50),
-    "minimax/minimax-m2.5": (0.30, 1.10),
-    "openai/gpt-oss-120b": (0.15, 0.60),
+# Prices come from data/list_prices.json (dated OpenRouter list prices, the same file the usage
+# report reads), so the page and the report cannot quote different prices for one model.
+LIST_PRICES_PATH = ROOT / "data" / "list_prices.json"
+# Page models listed there only under a dated id.
+PRICE_ALIASES: dict[str, str] = {
+    "deepseek/deepseek-r1": "deepseek/deepseek-r1-0528",
+    "qwen/qwen3-235b-a22b": "qwen/qwen3-235b-a22b-2507",
 }
+# Page models OpenRouter no longer lists: indicative USD per 1M tokens (prompt, completion), and the
+# page labels them "indicative" rather than "list".
+UNLISTED_PRICES_PER_M: dict[str, tuple[float, float]] = {
+    "meta-llama/llama-3.1-405b-instruct": (0.80, 1.00),
+}
+
+
+def web_prices(path: Path = LIST_PRICES_PATH) -> tuple[dict[str, list[float]], dict[str, str], str]:
+    """(prices per page model, basis 'list' or 'indicative' per model, the list's as-of date)."""
+    lp = json.loads(path.read_text())
+    prices: dict[str, list[float]] = {}
+    basis: dict[str, str] = {}
+    for _, mid in WEB_MODELS:
+        row = lp["models"].get(PRICE_ALIASES.get(mid, mid))
+        if row and row.get("input") is not None and row.get("output") is not None:
+            prices[mid], basis[mid] = [row["input"], row["output"]], "list"
+        elif mid in UNLISTED_PRICES_PER_M:
+            prices[mid], basis[mid] = list(UNLISTED_PRICES_PER_M[mid]), "indicative"
+        else:
+            raise SystemExit(f"No list price for {mid} in {path.name}: add a PRICE_ALIASES or "
+                             "UNLISTED_PRICES_PER_M entry in scripts/sync_web_constants.py")
+    return prices, basis, lp["_meta"]["as_of"]
+
 
 # Web calculator provider presets: (display_name, provider_name, tag)
 WEB_PROVIDERS: list[tuple[str, str, str]] = [
@@ -279,7 +290,12 @@ def build_generated_block() -> str:
         m_lines.append(f" {_js(row)}{comma}")
     m_lines.append("];")
     lines.extend(m_lines)
-    lines.append(f"const MODEL_PRICES={_js(INDICATIVE_PRICES_PER_M)};")
+    prices, basis, as_of = web_prices()
+    lines.append(f"// USD per 1M tokens [prompt, completion]: OpenRouter list prices as of {as_of}"
+                 " (data/list_prices.json), or indicative where MODEL_PRICE_BASIS says so")
+    lines.append(f"const MODEL_PRICES={_js(prices)};")
+    lines.append(f"const MODEL_PRICE_BASIS={_js(basis)};")
+    lines.append(f"const PRICES_AS_OF={_js(as_of)};")
 
     # 5. Single-GPU InferenceX rows [gpu, precBits, scenario, basis, p25, p50, p75, nPoints]
     lines.append("// Single-GPU InferenceX rows [gpu, precBits, scenario, basis, p25, p50, p75, nPoints]")

@@ -1466,7 +1466,7 @@ function evalOption(mIdx,pIdx,hwSel,cacheWarm=true){
  const loI=Math.min(...zs.map(x=>x[0])),hiI=Math.max(...zs.map(x=>x[2])),mdI=mean(zs.map(x=>x[1]));
  const useMid=mdI*meter;
  const[useLo,useHi]=combineLogRss(useMid,[[meterLo,meter,meterHi],[loI,mdI,hiI]]);
- const[pIn,pOut]=MODEL_PRICES[m[1]]||[0.2,0.6];
+ const[pIn,pOut]=MODEL_PRICES[m[1]];
  const cost=(uTok*pIn+cTok*pIn*0.10+S.out*pOut)/1e6;
  let coldPenaltyMg=0;
  if(!cacheWarm&&S.cac>0){
@@ -1510,7 +1510,7 @@ function renderCompare(){
   $(`cmpKpi${sfx}`).innerHTML=
    `<div class="cmp-kpi"><div class="k">Meter energy</div><div class="v">${sig(r.meter*1000,2)} mWh</div><div class="s">${sig(r.meterLo*1000,2)}–${sig(r.meterHi*1000,2)} mWh</div></div>`
    +`<div class="cmp-kpi"><div class="k">Attributed CO₂e</div><div class="v">${sig(r.totMid,2)} mg</div><div class="s">${sig(r.totLo,2)}–${sig(r.totHi,2)} mg</div></div>`
-   +`<div class="cmp-kpi"><div class="k">Est. API cost</div><div class="v">$${(r.cost*1000)<0.01?(r.cost*1000).toFixed(4):(r.cost*1000).toFixed(2)}</div><div class="s">per 1k calls (list)</div></div>`;
+   +`<div class="cmp-kpi"><div class="k">Est. API cost</div><div class="v">$${(r.cost*1000)<0.01?(r.cost*1000).toFixed(4):(r.cost*1000).toFixed(2)}</div><div class="s">per 1k calls (${MODEL_PRICE_BASIS[r.m[1]]==="list"?`list, ${PRICES_AS_OF}`:"indicative"})</div></div>`;
   const coldTxt=(!r.cacheWarm&&r.coldPenaltyMg>0)?` · +${sig(r.coldPenaltyMg,2)} mg cache miss`:"";
   $(`cmpMeta${sfx}`).textContent=`Grid ${Math.round(r.loI)}${r.hiI>r.loI?"–"+Math.round(r.hiI):""} g/kWh · PUE ${r.p.pueBand[0].toFixed(2)}–${r.p.pueBand[2].toFixed(2)} · Embodied ${sig(r.e.emb,2)} mg (B=${r.e.bMid})${coldTxt}`;
  };

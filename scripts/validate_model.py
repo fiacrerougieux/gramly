@@ -22,6 +22,7 @@ import argparse
 import datetime as dt
 import json
 import math
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -981,10 +982,30 @@ def format_markdown(res: dict) -> str:
     return "\n".join(lines)
 
 
+def _without_date(md: str) -> list[str]:
+    return [re.sub(r"^\*Generated: \d{4}-\d{2}-\d{2} ", "*Generated: ", line) for line in md.splitlines()]
+
+
+def check_report(md: str, path: Path = REPORT_PATH) -> int:
+    """0 when the published report matches a fresh run apart from its date, else 1 with a diff."""
+    import difflib
+    old = _without_date(path.read_text()) if path.exists() else []
+    new = _without_date(md)
+    if old == new:
+        print(f"OK: {path.name} matches a fresh run.", file=sys.stderr)
+        return 0
+    sys.stderr.writelines(line + "\n" for line in difflib.unified_diff(
+        old, new, f"{path.name} (published)", f"{path.name} (fresh run)", lineterm="", n=1))
+    print(f"{path.name} is out of date: python3 scripts/validate_model.py --write-report", file=sys.stderr)
+    return 1
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Run offline non-circular model validation")
     p.add_argument("--write-report", action="store_true", help=f"Write markdown report to {REPORT_PATH}")
     p.add_argument("--json", action="store_true", help="Output raw JSON metrics")
+    p.add_argument("--check", action="store_true",
+                   help=f"Exit 1 when {REPORT_PATH.name} differs from a fresh run (the Generated date aside)")
     args = p.parse_args()
 
     ml_rows = json.loads((DATA / "mlenergy_v3.json").read_text())["rows"]
@@ -1006,6 +1027,8 @@ def main() -> None:
         print(json.dumps(res, indent=2))
         return
     md = format_markdown(res)
+    if args.check:
+        sys.exit(check_report(md))
     if args.write_report:
         REPORT_PATH.write_text(md)
         print(f"Wrote {REPORT_PATH}", file=sys.stderr)

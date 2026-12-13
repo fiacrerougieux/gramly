@@ -32,7 +32,6 @@ import copy
 import csv
 import io
 import json
-import statistics
 import sys
 from pathlib import Path
 from unittest import mock
@@ -41,7 +40,6 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import grid  # noqa: E402
 import token_carbon as tc  # noqa: E402
 from scripts.sync_web_constants import CLOUD_MAP  # noqa: E402
 

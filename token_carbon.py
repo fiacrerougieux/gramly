@@ -1068,7 +1068,6 @@ def _row_it_j(row: dict) -> tuple[float, float, float, str, float | None]:
     5-95% interval so it combines with the other bands on the same quantile basis. Where a row is GPU-only,
     applies the per-system it_to_gpu_ratio from data/provider_hardware.json.
     """
-    basis = row["basis"]
     # Measured GPU energy plus this estimator's server model wherever a row has it; InferenceX's
     # modelled node power only for rows with no GPU measurement.
     use_it = row.get("gpu_j_p50") is None and row.get("it_j_p50") is not None
@@ -1316,7 +1315,6 @@ def energy(total_b: float, active_b: float, out_tokens: int, gen_time_s: float,
 
     # Context geometry: quadratic prefill crossover L_star + additive batch-independent decode KV bytes
     ctx_pre_mult = (1.0 + (2.0 * c + u) / l_star) if (u > 0 and l_star > 0) else 1.0
-    l_bar = c + u + 0.5 * o
     kv_b = float(kv_bytes_per_tok) if kv_bytes_per_tok is not None else model_kv_bytes_per_tok("", total_b, active_b)
     # Attended KV bytes (global layers grow with context; sliding-window layers cap at their window)
     kv_att = kv_attended_bytes(kv_b, c + u, o, kv_local_bytes_per_tok, kv_window)

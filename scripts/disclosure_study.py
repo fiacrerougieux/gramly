@@ -291,7 +291,6 @@ def _evaluate_level(pairs: list[tuple[Deployment, Deployment]], level: str,
                     cache: dict[tuple, tuple[float, float, float]],
                     rng: random.Random,
                     conf_thresh: float = 0.85) -> dict:
-    n = len(pairs)
     correct_mid = 0
     correct_hi = 0
     sig_n = 0

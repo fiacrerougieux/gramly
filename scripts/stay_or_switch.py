@@ -123,6 +123,8 @@ def run(*, strategy: str = "high", lifetimes=rm.LIFETIMES_S, snapshot: Path = SN
     eps_by_model = load_snapshot(snapshot)
     orig = tc.grid.intensity
     tc.grid.intensity = lambda *_a, **_kw: None  # annual averages only: offline and reproducible
+    pinned = tc.grid.offline_mode(True, pinned=True)  # nor the machine's cached region map
+    pinned.__enter__()
     try:
         out: dict = {"source": rm.SOURCE, "snapshot": snapshot.name,
                      "snapshot_checked": json.loads(snapshot.read_text())["_meta"].get("checked"),
@@ -166,6 +168,7 @@ def run(*, strategy: str = "high", lifetimes=rm.LIFETIMES_S, snapshot: Path = SN
                 "changes": changed,
             }
     finally:
+        pinned.__exit__(None, None, None)
         tc.grid.intensity = orig
     return out
 

@@ -178,7 +178,6 @@ class ServedModelsTests(unittest.TestCase):
         self.assertTrue(any("does not offer" in n for n in fp.notes), fp.notes)
 
     def test_zone_dates_are_well_formed(self):
-        import re
         for name, e in tc.PROVIDER_ZONES.items():
             listed = {z for zl in all_zone_lists(e) for z in zl}
             for z, d in e.get("zone_dates", {}).items():

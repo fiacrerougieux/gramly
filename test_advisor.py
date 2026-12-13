@@ -7,7 +7,6 @@ from unittest import mock
 
 import advisor
 import router
-import token_carbon as tc
 
 
 def _ep(provider: str, tag: str, quant: str = "fp8", price_in: float = 0.5e-6, price_out: float = 1.5e-6) -> dict:

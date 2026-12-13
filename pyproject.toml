@@ -50,3 +50,11 @@ sources = { "" = "grams_per_token" }
 
 [tool.hatch.build.targets.sdist]
 exclude = ["/output", "/research_notes", "/standards", "/.github"]
+
+[tool.ruff]
+extend-exclude = ["output", "research_notes", "reports", "standards"]
+
+[tool.ruff.lint]
+# Pyflakes only: unused imports and locals, undefined names, f-strings without fields. A narrow set
+# that catches dead code without turning a fix into a style rewrite.
+select = ["F"]

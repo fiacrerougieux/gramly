@@ -18,8 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Usage report tests
-        run: python -m unittest test_report -v
+      - name: Usage report tests (network blocked)
+        run: python scripts/no_network.py -- python -m unittest test_report -v
 
   commits:
     # Conventional Commits since the last release tag; scripts/release.py reads them to pick the next version.
@@ -47,8 +47,15 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Run offline unit, calibration, and Python/JS parity tests
-        run: python3 -m unittest discover -v
+      - name: Run unit, calibration, and Python/JS parity tests with the network blocked
+        # Fails when any test, or any process a test starts, tries to open a connection.
+        run: python3 scripts/no_network.py -- python3 -m unittest discover -v
+
+      - name: Check reports/Model validation.md against a fresh offline run
+        run: python3 scripts/no_network.py -- python3 scripts/validate_model.py --check
+
+      - name: Lint (pyflakes rules, configured in pyproject.toml)
+        run: python3 -m pip install ruff==0.15.2 && ruff check .
 
       - name: Verify docs/estimator.js constants match Python/JSON sources
         run: python3 scripts/sync_web_constants.py --check

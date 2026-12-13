@@ -13,7 +13,9 @@ Returns None if nothing works; the caller decides on a fallback.
 
 Offline mode (env GPT_OFFLINE=1, or `with offline_mode():`) skips every backend and the region-map
 download: intensity() returns None and data_centers() reads only the local cache, so callers fall back
-to the annual table with no network request and no timeout.
+to the annual table with no network request and no timeout. `offline_mode(pinned=True)` also ignores
+that cache, so cloud regions resolve through REGION_FALLBACK and a replay reads only files in the
+repository: the result is then the same on every machine.
 
 Accounting note: ENTSO-E, EIA and Open Electricity backends are production-based (no cross-border flow
 tracing), whereas Electricity Maps and UK NESO are consumption-based (including imports).
@@ -73,6 +75,9 @@ _mem: dict[tuple, tuple[float, dict]] = {}   # key -> (stored monotonic time, re
 LIVE_TTL_S = 300.0   # a live reading is reused for at most 5 minutes
 
 _OFFLINE: contextvars.ContextVar[bool | None] = contextvars.ContextVar("grams_per_token_offline", default=None)
+_PINNED: contextvars.ContextVar[bool] = contextvars.ContextVar("grams_per_token_pinned", default=False)
+_DC_RETRY_S = 900.0   # after a failed region-map download, wait this long before trying again
+_dc_failed_at: float | None = None
 
 
 def is_offline() -> bool:
@@ -83,13 +88,24 @@ def is_offline() -> bool:
     return os.environ.get("GPT_OFFLINE", "").strip().lower() in {"1", "true", "yes", "on"}
 
 
+def is_pinned() -> bool:
+    """True inside offline_mode(pinned=True): only files in the repository are read."""
+    return _PINNED.get() and is_offline()
+
+
 @contextlib.contextmanager
-def offline_mode(on: bool = True):
-    """Within the block, no grid lookup or region-map download touches the network (on=False forces online)."""
+def offline_mode(on: bool = True, *, pinned: bool = False):
+    """Within the block, no grid lookup or region-map download touches the network (on=False forces online).
+
+    pinned=True also ignores the machine-local region map, for replays that must not depend on the
+    machine they run on.
+    """
     tok = _OFFLINE.set(on)
+    ptok = _PINNED.set(pinned)
     try:
         yield
     finally:
+        _PINNED.reset(ptok)
         _OFFLINE.reset(tok)
 
 
@@ -369,13 +385,20 @@ def data_centers(max_age_days: int = 7, *, offline: bool = False) -> dict:
     """Cloud region -> zone map from electricitymaps-contrib, cached locally (not redistributed).
 
     offline=True never touches the network: it reads whatever cache exists (any age) or returns {}.
+    Under offline_mode(pinned=True) it returns {} without reading the cache.
     A download is validated as a JSON object before it atomically replaces the cache, so a partial
-    or malformed response never overwrites a good map. A corrupt cache reads as {}.
+    or malformed response never overwrites a good map. A corrupt cache reads as {}. A failed
+    download is not retried for _DC_RETRY_S seconds, so a process without network makes one attempt,
+    not one per lookup.
     """
+    global _dc_failed_at
+    if is_pinned():
+        return {}
     offline = offline or is_offline()
     f = CACHE / "data_centers.json"
     stale = not f.exists() or time.time() - f.stat().st_mtime > max_age_days * 86400
-    if stale and not offline:
+    backoff = _dc_failed_at is not None and time.monotonic() - _dc_failed_at < _DC_RETRY_S
+    if stale and not offline and not backoff:
         url = ("https://raw.githubusercontent.com/electricitymaps/electricitymaps-contrib/"
                "master/config/data_centers/data_centers.json")
         try:
@@ -387,9 +410,10 @@ def data_centers(max_age_days: int = 7, *, offline: bool = False) -> dict:
             tmp = f.with_suffix(".json.tmp")
             tmp.write_bytes(raw)
             os.replace(tmp, f)
+            _dc_failed_at = None
             return parsed
         except (OSError, http.client.HTTPException, ValueError):
-            pass
+            _dc_failed_at = time.monotonic()
     if not f.exists():
         return {}
     try:

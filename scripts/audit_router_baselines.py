@@ -8,14 +8,18 @@ Usage:
     python3 scripts/audit_router_baselines.py --verify                   # rebuild the published audit offline
 
 An offline report comes with a manifest (`reports/Router baseline audit.manifest.json`): the
-workload, the snapshot and estimator input hashes, the code revision and a digest of the result.
-`--verify` reruns the audit from the manifest. With unchanged inputs the digest must match; when an
-input has changed it names the files and reports the new digest as a separate re-estimate, which
-the published numbers do not cover until the report is regenerated.
+workload, the snapshot and estimator input hashes, the code revision, the hashes of the source files
+that ran (so a manifest written from a modified tree still says which bytes produced it) and a digest
+of the result. `--verify` reruns the audit offline from repository files only and checks three
+things separately: the output (digest), the inputs (hashes) and the code (source hashes). It says
+"reproduced" only when the inputs are the recorded ones and the digest matches; a matching digest
+from changed inputs is "inputs_changed", because the published report no longer records what it was
+made from. Changed source files with a matching digest are reported but do not fail the check.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
 import json
 import statistics
@@ -35,7 +39,9 @@ import token_carbon as tc
 DEFAULT_SNAPSHOT = ROOT / "data" / "openrouter_endpoints_snapshot.json"
 DEFAULT_REPORT = ROOT / "reports" / "Router baseline audit.md"
 DEFAULT_MANIFEST = ROOT / "reports" / "Router baseline audit.manifest.json"
-MANIFEST_VERSION = 1
+MANIFEST_VERSION = 2
+# Source files whose bytes decide the audit's numbers, hashed into the manifest.
+AUDIT_SOURCES = ("token_carbon.py", "grid.py", "router.py", "provenance.py", "scripts/audit_router_baselines.py")
 
 
 def _rel(p: Path) -> str:
@@ -61,6 +67,7 @@ def build_manifest(audit: dict, snapshot: Path) -> dict:
         "snapshot": {"path": _rel(snapshot), "checked": snap_meta.get("checked"),
                      "sha256": provenance.file_sha256(snapshot)},
         "provenance": provenance.record(),
+        "sources": provenance.input_hashes(AUDIT_SOURCES),
         "result_digest": result_digest(audit),
         "headline": {"strategy": "high", "n_models": audit["summary_high"].get("n_models"),
                      "n_abstain": audit["summary_high"].get("n_abstain")},
@@ -68,11 +75,12 @@ def build_manifest(audit: dict, snapshot: Path) -> dict:
 
 
 def verify_manifest(manifest_path: Path = DEFAULT_MANIFEST) -> dict:
-    """Rebuild an offline audit from its manifest and say whether it reproduces.
+    """Rebuild an offline audit from its manifest and check output, inputs and code separately.
 
-    status: 'reproduced' (same inputs, same digest); 'inputs_changed' (an input's bytes differ, so the
-    new digest is a re-estimate, not a reproduction); 'mismatch' (same inputs, different digest: the
-    code changed the numbers).
+    status: 'reproduced' (recorded inputs, same digest); 'inputs_changed' (an input's bytes differ,
+    whatever the digest: the published report no longer records what it was made from); 'mismatch'
+    (recorded inputs, different digest: the code changed the numbers). `changed_sources` lists source
+    files whose bytes differ from the recorded run (None when the manifest predates source hashes).
     """
     man = json.loads(manifest_path.read_text())
     snapshot = ROOT / man["snapshot"]["path"]
@@ -84,14 +92,23 @@ def verify_manifest(manifest_path: Path = DEFAULT_MANIFEST) -> dict:
                       prompt_tokens=man["workload"]["prompt_tokens"],
                       output_tokens=man["workload"]["output_tokens"], offline_grid=True)
     got = result_digest(audit)
-    if got == man["result_digest"]:
-        status = "reproduced"
-    elif changed:
+    output_matches = got == man["result_digest"]
+    rec_sources = man.get("sources")
+    changed_sources = None
+    if rec_sources:
+        cur = provenance.input_hashes(tuple(rec_sources))
+        changed_sources = sorted(k for k, v in rec_sources.items() if cur.get(k) != v)
+    if changed:
         status = "inputs_changed"
+    elif output_matches:
+        status = "reproduced"
     else:
         status = "mismatch"
-    return {"status": status, "recorded_digest": man["result_digest"], "digest": got,
-            "changed_inputs": changed, "recorded_commit": man["provenance"]["code"]["commit"],
+    return {"status": status, "output_matches": output_matches,
+            "recorded_digest": man["result_digest"], "digest": got,
+            "changed_inputs": changed, "changed_sources": changed_sources,
+            "recorded_commit": man["provenance"]["code"]["commit"],
+            "recorded_dirty": man["provenance"]["code"].get("dirty"),
             "commit": now["code"]["commit"]}
 
 
@@ -124,8 +141,11 @@ def run_audit(endpoints_by_model: dict[str, list[dict]], *,
               output_tokens: int = router.DEFAULT_OUTPUT_TOKENS,
               offline_grid: bool = False) -> dict:
     orig_grid_intensity = router.tc.grid.intensity
+    stack = contextlib.ExitStack()
     if offline_grid:
-        router.tc.grid.intensity = lambda *_a, **_kw: None
+        # No network at all, and cloud regions resolve from the repository's own table rather than
+        # this machine's cached region map, so the replay reads the same bytes everywhere.
+        stack.enter_context(router.tc.grid.offline_mode(True, pinned=True))
     try:
         rows: list[dict] = []
         for model in sorted(endpoints_by_model):
@@ -211,8 +231,7 @@ def run_audit(endpoints_by_model: dict[str, list[dict]], *,
                 "mid": cmp_mid,
             })
     finally:
-        if offline_grid:
-            router.tc.grid.intensity = orig_grid_intensity
+        stack.close()
 
     def _summarize(strat_key: str) -> dict:
         n = len(rows)
@@ -277,7 +296,7 @@ def render_markdown(audit: dict, source_note: str) -> str:
         "",
         f"*Generated: {audit['generated']} (`grams-per-token v{tc.__version__}`) by `scripts/audit_router_baselines.py`.*",
         f"*Source: {source_note}. Representative workload: `{w['prompt_tokens']}` prompt / `{w['output_tokens']}` output tokens (operational CO2e).*",
-        *([f"*Replay: `python3 scripts/audit_router_baselines.py --verify` rebuilds these numbers offline from `Router baseline audit.manifest.json` (input hashes, code revision, result digest).*"]
+        *(["*Replay: `python3 scripts/audit_router_baselines.py --verify` rebuilds these numbers offline, from repository files only, and checks them against `Router baseline audit.manifest.json` (input and source hashes, code revision, result digest).*"]
           if "saved snapshot" in source_note else []),
         "",
         "## 1. Executive summary",
@@ -397,8 +416,17 @@ def main() -> None:
         res = verify_manifest(args.manifest)
         print(json.dumps(res, indent=2))
         if res["status"] == "inputs_changed":
+            what = ("The digest still matches, but the published audit records other input bytes"
+                    if res["output_matches"] else "The digest above is a re-estimate")
             print(f"Inputs changed since {res['recorded_commit']}: {', '.join(res['changed_inputs'])}. "
-                  "The digest above is a re-estimate; regenerate the report to publish it.", file=sys.stderr)
+                  f"{what}; regenerate the report and manifest to publish it.", file=sys.stderr)
+        elif res["status"] == "mismatch":
+            print("Same inputs, different numbers: a code change moved the published audit"
+                  + (f" ({', '.join(res['changed_sources'])})" if res["changed_sources"] else "")
+                  + ". Regenerate the report and manifest.", file=sys.stderr)
+        elif res["changed_sources"]:
+            print(f"Reproduced; source files changed since the recorded run without moving the numbers: "
+                  f"{', '.join(res['changed_sources'])}.", file=sys.stderr)
         sys.exit(0 if res["status"] == "reproduced" else 1)
 
     if args.offline:

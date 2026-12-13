@@ -36,7 +36,6 @@ import threading
 import time
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -434,7 +433,7 @@ def _fetch_one_traj(folder: str, iid: str, open_weight: bool) -> dict | None:
 
 def fetch_dataset(n_instances: int = 100, workers: int = 24) -> dict:
     """Fetch leaderboard metadata + deterministic stratified sample of N trajectories."""
-    print(f"Fetching SWE-bench leaderboards.json ...", file=sys.stderr)
+    print("Fetching SWE-bench leaderboards.json ...", file=sys.stderr)
     lb_all = _http_get_json(LEADERBOARD_URL, timeout=30)
     verified = [x for x in lb_all["leaderboards"] if x["name"] == "Verified"][0]
     by_folder = {r["folder"]: r for r in verified["results"] if r.get("folder")}
@@ -1292,7 +1291,6 @@ def build_report(res: dict) -> str:
     cheap_vs_clean_act = cheapest_open["actual_g_per_solved"] / lowest_g_solved["actual_g_per_solved"]
 
     best_cascade = max(res["cascades"], key=lambda c: (c["resolved_pct"], -c["g_per_solved"]))
-    mm_glm_cascade = next(c for c in res["cascades"] if c["stage1"] == "minimax-m2.5" and c["stage2"] == "glm-5")
     grid_ratio = res["pjm_g_kwh"] / res["fi_g_kwh"]
 
     kimi_row = next(r for r in open_rows if r["key"] == "kimi-k2.5")
@@ -1365,7 +1363,7 @@ def build_report(res: dict) -> str:
         )
         cache_str = f"{r['cache_rate_pct']:.1f}%" if r["has_cache_telemetry"] else "omitted*"
         pf_mark = f"**FRONTIER** ({r['pf_prob_pct']:.0f}%)" if r["key"] in pf_std_solved else f"dominated ({r['pf_prob_pct']:.0f}%)"
-        p_str = "ref" if r["key"] == "minimax-m2.5" else (f"<0.001" if r["mcnemar_vs_ref_p"] < 0.001 else f"{r['mcnemar_vs_ref_p']:.3f}")
+        p_str = "ref" if r["key"] == "minimax-m2.5" else ("<0.001" if r["mcnemar_vs_ref_p"] < 0.001 else f"{r['mcnemar_vs_ref_p']:.3f}")
         lines.append(
             f"| {r['label']} | {arch} | T{r['energy_tier']} | "
             f"**{r['resolved_sample_pct']:.1f}%** [{r['res_ci_lo']:.1f}–{r['res_ci_hi']:.1f}] | {p_str} | "

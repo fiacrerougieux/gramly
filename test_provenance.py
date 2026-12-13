@@ -57,7 +57,8 @@ class LedgerProvenance(unittest.TestCase):
     def _score(self):
         ep = {"provider_name": "Test", "tag": "test/us", "status": 0, "quantization": "fp8",
               "pricing": {"prompt": "0.0000001", "completion": "0.0000004"}}
-        return router.score_endpoint(ep, model="openai/gpt-oss-120b", prompt_tokens=1500, output_tokens=500)
+        with router.tc.grid.offline_mode(True):
+            return router.score_endpoint(ep, model="openai/gpt-oss-120b", prompt_tokens=1500, output_tokens=500)
 
     def test_decision_records_provenance_and_settlement_flags_drift(self):
         s = self._score()
