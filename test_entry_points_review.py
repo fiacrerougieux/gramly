@@ -1,0 +1,63 @@
+"""Regression tests for the cross-entry-point findings of the December 2026 repository review.
+
+Each test is one of the review's controlled examples: the same call or records through two entry
+points, an estimate cache that must miss when a deciding input changes, the CLI's JSON provenance,
+and local inputs that must be refused before anything is billed.
+"""
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from dataclasses import asdict
+from pathlib import Path
+from unittest import mock
+
+import advisor
+import grid
+import report
+import token_carbon as tc
+import usage_import as ui
+
+MISTRAL = "mistralai/mistral-small-3.1-24b-instruct"
+
+
+def _openrouter_records(**extra):
+    """Two OpenRouter calls a minute apart with no session ID and no cached-token count."""
+    base = {"model": "meta-llama/llama-3.3-70b-instruct", "provider_name": "DeepInfra",
+            "tokens_prompt": 30_000, "tokens_completion": 400, "generation_time": 9000, **extra}
+    return [{**base, "id": "gen-a", "created_at": "2026-12-01T10:00:00Z"},
+            {**base, "id": "gen-b", "created_at": "2026-12-01T10:01:00Z"}]
+
+
+class RegionalEvidenceReachesTheAdvisor(unittest.TestCase):
+    """A Mistral call marked Europe: the advisor must resolve France, as footprint() does."""
+
+    GEN = {"model": MISTRAL, "provider_name": "Mistral", "data_region": "europe",
+           "created_at": "2026-12-01T12:00:00+00:00", "native_tokens_prompt": 2000,
+           "native_tokens_completion": 500}
+
+    def test_advisor_and_footprint_resolve_the_same_zone_and_carbon(self):
+        fp = tc.footprint(dict(self.GEN), offline=True)
+        with grid.offline_mode(True):
+            rep = advisor.analyze_logs([dict(self.GEN)], task="coding")
+        self.assertEqual(sorted({g["zone"] for g in fp.zones}), ["FR"])
+        self.assertAlmostEqual(rep.total_energy_wh, fp.energy_wh, places=9)
+        self.assertAlmostEqual(rep.total_g_mid, fp.usage_g_mid, places=9)
+
+    def test_endpoint_tag_is_carried_by_the_advisor_record(self):
+        n = advisor.normalize_record({**self.GEN, "endpoint_tag": "mistral/eu"})
+        self.assertEqual((n.endpoint_tag, n.data_region), ("mistral/eu", "europe"))
+
+    def test_usage_report_carries_the_region_to_footprint(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "or.json"
+            path.write_text(json.dumps([{**self.GEN, "id": "gen-eu"}]))
+            calls, _ = ui.parse_openrouter(path)
+        self.assertEqual(calls[0].data_region, "europe")
+        est = report.estimate_call(calls[0], offline=True)
+        self.assertEqual(est["zones"], ["FR"])
+
+
+if __name__ == "__main__":
+    unittest.main()

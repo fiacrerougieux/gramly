@@ -208,6 +208,10 @@ class NormalizedCall:
     prompt_hash: str | None = None
     accepted: bool | None = None
     failed: bool = False
+    # Where the call ran, as the record states it: the provider endpoint tag (e.g. "mistral/eu") and
+    # the requested data region ("us", "europe"). Both go to the shared location resolver.
+    endpoint_tag: str | None = None
+    data_region: str | None = None
 
 
 @dataclass
@@ -424,6 +428,8 @@ def normalize_record(rec: dict[str, Any], idx: int = 0) -> NormalizedCall:
     sess = _first_present(rec, ("session_id", "conversation_id", "trace_id", "thread_id"))
     quant = _first_present(rec, ("quantization", "precision"))
     hw = _first_present(rec, ("hardware", "gpu"))
+    tag = _first_present(rec, ("endpoint_tag", "provider_tag"))
+    region = _first_present(rec, ("data_region",))
 
     return NormalizedCall(
         idx=idx,
@@ -448,6 +454,8 @@ def normalize_record(rec: dict[str, Any], idx: int = 0) -> NormalizedCall:
         prompt_hash=str(p_hash).strip() if p_hash not in (None, "") else None,
         accepted=accepted,
         failed=failed,
+        endpoint_tag=str(tag).strip() if tag else None,
+        data_region=str(region).strip().lower() if region else None,
     )
 
 
@@ -537,10 +545,16 @@ def _offline_grid_intensity(zone: str) -> dict[str, Any]:
 
 
 def _resolve_provider_grid(provider: str | None, at_iso: str | None, *,
-                           live_grid: bool = False) -> tuple[float, float, float, tuple[float, float, float], list[str]]:
-    """Return (intensity_low, intensity_mid, intensity_high, pue_band, resolved_zones)."""
-    hit = tc.provider_zones(provider)
-    zones = hit[0] if hit else tc.DEFAULT_CANDIDATES
+                           live_grid: bool = False, endpoint_tag: str | None = None,
+                           data_region: str | None = None,
+                           ) -> tuple[float, float, float, tuple[float, float, float], list[str]]:
+    """Return (intensity_low, intensity_mid, intensity_high, pue_band, resolved_zones).
+
+    Zones come from tc.candidate_zones, the resolver footprint() uses, so a call tagged with a
+    region or endpoint resolves to the same place on both paths.
+    """
+    zones, conf = tc.candidate_zones(provider, endpoint_tag, data_region, at_iso)
+    hit = conf is not None
     pue_band, _ = tc.provider_pue_band(provider, zones=zones)
     btm_spec = tc.provider_btm_spec(provider)
 
@@ -591,7 +605,7 @@ def _score_call_variant(
     idle_scale: float = 1.0,
     live_grid: bool = False,
     include_embodied: bool = False,
-    grid_cache: dict[tuple[str | None, str | None], tuple[float, float, float, tuple[float, float, float], list[str]]] | None = None,
+    grid_cache: dict[tuple, tuple[float, float, float, tuple[float, float, float], list[str]]] | None = None,
     override_grid: tuple[float, float, float, tuple[float, float, float], list[str]] | None = None,
 ) -> ScoredCall:
     """Compute carbon footprint for a call or counterfactual variant using token_carbon physics."""
@@ -632,11 +646,16 @@ def _score_call_variant(
     if override_grid is not None:
         i_lo, i_mid, i_hi, pue_band, zones = override_grid
     else:
-        cache_key = (prov, call.created_at if live_grid else None)
+        # An endpoint tag names one provider's endpoint; a counterfactual on another provider drops it.
+        tag = call.endpoint_tag if prov == call.provider else None
+        # Offline, the date still matters: dated sites enter and leave service.
+        when = call.created_at if live_grid else (call.created_at or "")[:10] or None
+        cache_key = (prov, tag, call.data_region, when)
         if grid_cache is not None and cache_key in grid_cache:
             i_lo, i_mid, i_hi, pue_band, zones = grid_cache[cache_key]
         else:
-            res = _resolve_provider_grid(prov, call.created_at, live_grid=live_grid)
+            res = _resolve_provider_grid(prov, call.created_at, live_grid=live_grid,
+                                         endpoint_tag=tag, data_region=call.data_region)
             if grid_cache is not None:
                 grid_cache[cache_key] = res
             i_lo, i_mid, i_hi, pue_band, zones = res
@@ -803,7 +822,7 @@ def analyze_logs(
     q_map = {m: q for m, q in q_map.items() if q > 0.0}   # zero: no expected solves, never a target
 
     norm_calls = [normalize_record(r, idx=i) for i, r in enumerate(records)]
-    grid_cache: dict[tuple[str | None, str | None], tuple[float, float, float, tuple[float, float, float], list[str]]] = {}
+    grid_cache: dict[tuple, tuple[float, float, float, tuple[float, float, float], list[str]]] = {}
 
     scored: list[ScoredCall] = []
     excluded_closed: dict[str, int] = defaultdict(int)
@@ -896,7 +915,6 @@ def analyze_logs(
                 c,
                 model=target_m,
                 serving_regime=serving_regime,
-                override_grid=grid_cache.get((c.provider, c.created_at if live_grid else None)),
                 live_grid=live_grid,
                 include_embodied=include_embodied,
                 grid_cache=grid_cache,

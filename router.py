@@ -296,11 +296,8 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
     raw_model = model or ep.get("model_id")
     resolved_model = tc.resolve_model_id(raw_model) if raw_model else None
 
-    hit = tc.provider_zones(provider, tag, data_region, at_iso)
-    if hit:
-        cand_zones, conf = hit
-    else:
-        cand_zones, conf = tc.DEFAULT_CANDIDATES, "unknown"
+    cand_zones, conf = tc.candidate_zones(provider, tag, data_region, at_iso)
+    conf = conf or "unknown"
 
     grid_vals = [tc.grid_intensity(z, at_iso) for z in cand_zones]
     valid = [g for g in grid_vals if g["carbonIntensity"] is not None]

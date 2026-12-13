@@ -2034,6 +2034,21 @@ def _grid_factor_provenance(valid_grid: list[dict]) -> dict:
     }
 
 
+def candidate_zones(provider: str | None, endpoint_tag: str | None = None,
+                    data_region: str | None = None, at_iso: str | None = None
+                    ) -> tuple[list[str], str | None]:
+    """The one location resolver every entry point uses: (zones, provider-table confidence).
+
+    The endpoint tag, then the data region, then the provider's listed sites, each filtered to the
+    sites serving at at_iso. With no match the zones are DEFAULT_CANDIDATES and the confidence is None.
+    footprint(), the router and the advisor all call this, so one call resolves to one place.
+    """
+    hit = provider_zones(provider, endpoint_tag, data_region, at_iso)
+    if hit:
+        return list(hit[0]), hit[1]
+    return list(DEFAULT_CANDIDATES), None
+
+
 def footprint(gen: dict, total_b: float | None = None, active_b: float | None = None,
               *args, offline: bool | None = None, **kwargs) -> Footprint:
     """Build a footprint from an OpenRouter /generation record.
@@ -2182,7 +2197,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
 
     if zones:
         conf = "user-specified"
-    elif (hit := provider_zones(provider, endpoint_tag, gen.get("data_region"), gen.get("created_at"))):
+    elif (hit := candidate_zones(provider, endpoint_tag, gen.get("data_region"), gen.get("created_at")))[1]:
         zones, conf = hit
         conf = f"provider table: {conf}"
         served, s_note, s_asof = provider_serves(provider, endpoint_tag, model)

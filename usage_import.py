@@ -35,7 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Iterator
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 AGENTS = ("claude-code", "codex", "gemini-cli", "antigravity", "openrouter")
 AGENT_LABEL = {"claude-code": "Claude Code", "codex": "Codex CLI", "gemini-cli": "Gemini CLI",
                "antigravity": "Antigravity CLI", "openrouter": "OpenRouter"}
@@ -72,6 +72,8 @@ class Call:
     quantization: str | None = None   # serving precision the provider reported (OpenRouter records)
     hardware: str | None = None       # accelerator the record names, when it names one
     file_key: str = ""
+    endpoint_tag: str | None = None   # provider endpoint tag, e.g. "mistral/eu" (OpenRouter records)
+    data_region: str | None = None    # requested data region, "us" or "europe" (OpenRouter records)
 
 
 @dataclass
@@ -612,7 +614,8 @@ def parse_openrouter(path: Path, *, file_key: str = "",
             generation_time_ms=n.generation_time_ms, latency_ms=n.latency_ms, streamed=n.streamed,
             project_hash=p_hash, session_hash=short_hash(f"openrouter:{n.session_id or app}"),
             logged_cost_usd=n.cost_usd, quantization=n.quantization, hardware=_known_hardware(n.hardware),
-            file_key=file_key,
+            file_key=file_key, endpoint_tag=n.endpoint_tag,
+            data_region=n.data_region,
         )
     st.calls = len(calls)
     return list(calls.values()), st

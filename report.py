@@ -235,6 +235,8 @@ def _gen(c: ui.Call, v: dict) -> tuple[dict, dict]:
         gen["streamed"] = c.streamed
     if c.quantization:
         gen["quantization"] = c.quantization
+    if c.data_region:
+        gen["data_region"] = c.data_region
     return gen, {"prompt_tokens_details": {"cache_write_tokens": write}}
 
 
@@ -265,14 +267,15 @@ def estimate_call(c: ui.Call, variant: dict | None = None, *, offline: bool = Tr
     gen, usage = _gen(c, v)
     try:
         if is_published(c.model) and "tier" not in v:
-            f = tc.footprint(gen, usage=usage, hardware=c.hardware, offline=offline)
+            f = tc.footprint(gen, usage=usage, hardware=c.hardware, endpoint_tag=c.endpoint_tag,
+                             offline=offline)
             runs = {"low": f, "mid": f, "high": f}
             kind, tier, pairs = "published", None, None
         else:
             tier = v.get("tier") or size_tier(c.model, c.created_at)
             pairs = tier_pairs(tier, None if "tier" in v else c.model)   # a what-if row is another model: no floor
             runs = {k: tc.footprint(gen, total_b=p[0], active_b=p[1], usage=usage, hardware=c.hardware,
-                                    offline=offline)
+                                    endpoint_tag=c.endpoint_tag, offline=offline)
                     for k, p in pairs.items()}
             kind = "estimated"
     except (ValueError, RuntimeError, KeyError) as e:
