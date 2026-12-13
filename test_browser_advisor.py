@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 HTML = Path(__file__).parent / "docs" / "index.html"
+CORE = HTML.with_name("estimator.js")
 STUB = r'''
 const mk=()=>new Proxy(function(){},{get:(t,k)=>{if(k==="classList")return{toggle(){},add(){},remove(){},contains(){return false}};if(k==="style"||k==="dataset")return{};if(k===Symbol.toPrimitive)return()=>"";if(k==="value")return t._v??"";if(k==="checked")return false;if(k in t)return t[k];return mk()},set:(t,k,v)=>{if(k==="value")t._v=v;t[k]=v;return true},apply:()=>mk()});
 const ELS={};
@@ -27,6 +28,7 @@ const run=(input,q="0.70")=>{E("advInput").value=input;E("advQual").value=q;runA
 class BrowserAdvisorTests(unittest.TestCase):
     def _node(self, body: str) -> dict:
         js = re.search(r"<script>\s*(.*?)\s*</script>", HTML.read_text(), re.S).group(1)
+        js = CORE.read_text() + "\n" + js   # the page loads estimator.js first
         # Run inside the advisor's block scope, where MODELS, PROV, S and the advisor are visible.
         anchor = '$("advDemo").addEventListener'
         self.assertIn(anchor, js)

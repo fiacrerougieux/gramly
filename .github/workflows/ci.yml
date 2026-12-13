@@ -50,15 +50,15 @@ jobs:
       - name: Run offline unit, calibration, and Python/JS parity tests
         run: python3 -m unittest discover -v
 
-      - name: Verify docs/index.html constants match Python/JSON sources
+      - name: Verify docs/estimator.js constants match Python/JSON sources
         run: python3 scripts/sync_web_constants.py --check
 
-      - name: Check prose style (no em-dashes in README.md or docs/*.html)
+      - name: Check prose style (no em-dashes in README.md or docs/)
         run: |
           python3 -c '
           from pathlib import Path
-          for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html")):
+          for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html"), Path("docs/estimator.js")):
               txt = p.read_text()
               assert "\u2014" not in txt, f"Found em-dash in {p}"
-          print("OK: zero em-dashes in README.md and docs/*.html")
+          print("OK: zero em-dashes in README.md and docs/")
           '

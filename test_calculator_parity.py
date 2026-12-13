@@ -1,4 +1,4 @@
-"""Automated fidelity check between token_carbon.py and the inline JS calculator in docs/index.html.
+"""Automated fidelity check between token_carbon.py and the JS estimator in docs/estimator.js.
 
 Note on fidelity vs. accuracy:
   - This test suite verifies **fidelity** (exact mathematical parity between Python and JS).
@@ -21,6 +21,7 @@ import token_carbon as tc
 
 HERE = Path(__file__).parent
 HTML_PATH = HERE / "docs" / "index.html"
+CORE_PATH = HERE / "docs" / "estimator.js"
 CASES_PATH = HERE / "data" / "calculator_parity_cases.json"
 
 FAKE_DCS = {
@@ -52,12 +53,13 @@ class CalculatorParityTests(unittest.TestCase):
         from scripts import sync_web_constants as swc
         self.assertTrue(
             swc.sync_html(check_only=True),
-            "docs/index.html constants are out of sync with Python/JSON; run: python3 scripts/sync_web_constants.py",
+            "docs/estimator.js constants are out of sync with Python/JSON; run: python3 scripts/sync_web_constants.py",
         )
 
     @unittest.skipUnless(shutil.which("node"), "node binary not available")
     def test_js_syntax_valid(self):
-        js = _extract_js()
+        # The page's inline script runs after estimator.js, so check them as one program.
+        js = CORE_PATH.read_text() + "\n" + _extract_js()
         with tempfile.NamedTemporaryFile(suffix=".js", mode="w", delete=False) as f:
             f.write(js)
             tmp_path = Path(f.name)
@@ -73,8 +75,7 @@ class CalculatorParityTests(unittest.TestCase):
         cases = spec["cases"]
         tol = float(spec["_meta"]["tolerance_rel"])
 
-        js = _extract_js()
-        core = js[js.index("const A="):js.index("const S=")]
+        core = CORE_PATH.read_text()
         harness = (
             core
             + "\nconst CASES = "

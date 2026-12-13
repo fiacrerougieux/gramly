@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generate and verify the inline JS calculator constants in docs/index.html from Python/JSON sources.
+"""Generate and verify the JS calculator constants in docs/estimator.js from Python/JSON sources.
 
-Eliminates manual constant drift between token_carbon.py / data/*.json and docs/index.html.
+Eliminates manual constant drift between token_carbon.py / data/*.json and the web page.
 Standard library only.
 
 Usage:
-    python3 scripts/sync_web_constants.py          # update docs/index.html in place
-    python3 scripts/sync_web_constants.py --check  # exit non-zero if docs/index.html is out of sync
+    python3 scripts/sync_web_constants.py          # update docs/estimator.js in place
+    python3 scripts/sync_web_constants.py --check  # exit non-zero if docs/estimator.js is out of sync
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 import router  # noqa: E402
 import token_carbon as tc  # noqa: E402
 
-HTML_PATH = ROOT / "docs" / "index.html"
+HTML_PATH = ROOT / "docs" / "estimator.js"
 BEGIN_MARKER = "// >>> BEGIN GENERATED CONSTANTS (scripts/sync_web_constants.py) >>>"
 END_MARKER = "// <<< END GENERATED CONSTANTS <<<"
 
@@ -457,15 +457,15 @@ def sync_html(check_only: bool = False) -> bool:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Sync docs/index.html constants from Python/JSON sources.")
+    ap = argparse.ArgumentParser(description="Sync docs/estimator.js constants from Python/JSON sources.")
     ap.add_argument("--check", action="store_true", help="Exit 1 if docs/index.html is out of sync.")
     args = ap.parse_args()
     ok = sync_html(check_only=args.check)
     if args.check:
         if ok:
-            print("OK: docs/index.html constants are in sync with Python/JSON sources.")
+            print("OK: docs/estimator.js constants are in sync with Python/JSON sources.")
             return 0
-        print("FAIL: docs/index.html constants are out of sync. Run: python3 scripts/sync_web_constants.py", file=sys.stderr)
+        print("FAIL: docs/estimator.js constants are out of sync. Run: python3 scripts/sync_web_constants.py", file=sys.stderr)
         return 1
     print(f"Updated {HTML_PATH} constants from Python/JSON sources.")
     return 0

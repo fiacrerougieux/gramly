@@ -265,7 +265,7 @@ class StudyConsistencyTests(unittest.TestCase):
         for key, d in pr["models"].items():
             if d.get("pjm") is not None:
                 self.assertIn(f"**{d['pjm']:.2f}**", report, key)
-        html = (root / "docs" / "index.html").read_text()
+        html = (root / "docs" / "index.html").read_text() + (root / "docs" / "estimator.js").read_text()
         self.assertIn("const PARETO_NUM=", html)
         self.assertNotIn("pjm:13.05", html)
         import advisor

@@ -55,7 +55,7 @@ The router uses each grid's average carbon intensity, not the effect of one extr
 
 ## Python library
 
-[`token_carbon.py`](./token_carbon.py) holds the estimator the report and router use; the web page runs a JavaScript copy, kept in step by [`test_calculator_parity.py`](./test_calculator_parity.py). Estimate a request without sending it with `footprint()`, or send a live OpenRouter call and estimate it (needs `OPENROUTER_API_KEY`):
+[`token_carbon.py`](./token_carbon.py) holds the estimator the report and router use; the web page runs a JavaScript copy in [`docs/estimator.js`](./docs/estimator.js), kept in step by [`test_calculator_parity.py`](./test_calculator_parity.py). Estimate a request without sending it with `footprint()`, or send a live OpenRouter call and estimate it (needs `OPENROUTER_API_KEY`):
 
 ```bash
 python3 token_carbon.py "Explain PUE in one line" --model deepseek/deepseek-r1 --provider deepinfra
