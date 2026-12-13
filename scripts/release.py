@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Version bumper driven by Conventional Commits.
+
+Commit subjects since the last v* tag decide the next version:
+
+    <type>(<scope>)!: <description>
+
+    feat      a new capability                      -> minor
+    fix       a bug fix                             -> patch
+    perf      faster, same results                  -> patch
+    data      sourced data that changes estimates   -> patch
+    docs, test, ci, build, refactor, style, chore, revert -> no release on their own
+    ! after the type/scope, or a "BREAKING CHANGE:" footer -> major (minor while the version is 0.x)
+
+The scope is the area the repository already names in subjects: usage-report, router, provider-zones,
+settlement, scorecard, web, grid, estimator, release, ...
+
+Usage:
+    python3 scripts/release.py              # show the commits, the bump and the next version
+    python3 scripts/release.py --lint       # fail if a commit since the last tag breaks the convention
+    python3 scripts/release.py --lint-message FILE   # check one message (commit-msg hook)
+    python3 scripts/release.py --write      # update CHANGELOG.md and __version__, commit, tag v<next>
+    python3 scripts/release.py --write --bump minor  # override the computed bump
+
+--write never pushes: run `git push --follow-tags` afterwards.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import re
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CHANGELOG = ROOT / "CHANGELOG.md"
+VERSION_FILE = ROOT / "token_carbon.py"
+VERSION_RE = re.compile(r'^__version__ = "(\d+)\.(\d+)\.(\d+)"$', re.M)
+
+TYPES = {"feat": "minor", "fix": "patch", "perf": "patch", "data": "patch",
+         "docs": None, "test": None, "ci": None, "build": None, "refactor": None,
+         "style": None, "chore": None, "revert": None}
+SECTIONS = [("breaking", "Breaking changes"), ("feat", "Features"), ("fix", "Fixes"),
+            ("perf", "Performance"), ("data", "Data")]
+SUBJECT_RE = re.compile(r"^(?P<type>[a-z]+)(?:\((?P<scope>[a-z0-9][a-z0-9._/-]*)\))?(?P<bang>!)?: (?P<desc>\S.*)$")
+RANK = {None: 0, "patch": 1, "minor": 2, "major": 3}
+# Subjects git writes itself, accepted as they are.
+GIT_SUBJECT_RE = re.compile(r"^(Merge |Revert \"|fixup! |squash! )")
+
+
+@dataclass
+class Commit:
+    sha: str
+    subject: str
+    body: str
+    type: str | None = None
+    scope: str | None = None
+    desc: str = ""
+    breaking: bool = False
+
+    @property
+    def conventional(self) -> bool:
+        return self.type is not None
+
+
+def parse(sha: str, subject: str, body: str) -> Commit:
+    c = Commit(sha, subject.strip(), body)
+    m = SUBJECT_RE.match(c.subject)
+    if m and m["type"] in TYPES:
+        c.type, c.scope, c.desc = m["type"], m["scope"], m["desc"]
+        c.breaking = bool(m["bang"]) or bool(re.search(r"^BREAKING[ -]CHANGE: ", body, re.M))
+    return c
+
+
+def lint_message(text: str) -> str | None:
+    """None if the message follows the convention, else the reason."""
+    lines = [l for l in text.splitlines() if not l.startswith("#")]
+    subject = next((l for l in lines if l.strip()), "")
+    if GIT_SUBJECT_RE.match(subject):
+        return None
+    m = SUBJECT_RE.match(subject)
+    if not m:
+        return (f"subject {subject!r} is not '<type>(<scope>): <description>'; "
+                f"types: {', '.join(TYPES)}")
+    if m["type"] not in TYPES:
+        return f"unknown type {m['type']!r}; use one of {', '.join(TYPES)}"
+    if len(subject) > 100:
+        return f"subject is {len(subject)} characters; keep it to 100"
+    return None
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+
+
+def last_tag() -> str | None:
+    try:
+        return git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*").strip() or None
+    except subprocess.CalledProcessError:
+        return None
+
+
+def commits_since(tag: str | None) -> list[Commit]:
+    rng = f"{tag}..HEAD" if tag else "HEAD"
+    raw = git("log", "--no-merges", "--reverse", "--format=%H%x1f%s%x1f%b%x1e", rng)
+    out = []
+    for rec in raw.split("\x1e"):
+        rec = rec.strip("\n")
+        if not rec:
+            continue
+        sha, subject, body = (rec.split("\x1f") + ["", ""])[:3]
+        out.append(parse(sha, subject, body))
+    return out
+
+
+def current_version() -> tuple[int, int, int]:
+    m = VERSION_RE.search(VERSION_FILE.read_text())
+    if not m:
+        sys.exit(f"no __version__ line in {VERSION_FILE.name}")
+    return int(m[1]), int(m[2]), int(m[3])
+
+
+def bump_for(commits: list[Commit], major: int) -> str | None:
+    level = None
+    for c in commits:
+        lv = "major" if c.breaking else TYPES.get(c.type or "")
+        if RANK[lv] > RANK[level]:
+            level = lv
+    if level == "major" and major == 0:
+        level = "minor"   # 0.x: a breaking change is a minor bump until 1.0.0
+    return level
+
+
+def next_version(v: tuple[int, int, int], level: str) -> tuple[int, int, int]:
+    a, b, c = v
+    return {"major": (a + 1, 0, 0), "minor": (a, b + 1, 0), "patch": (a, b, c + 1)}[level]
+
+
+def release_notes(commits: list[Commit]) -> str:
+    groups: dict[str, list[str]] = {k: [] for k, _ in SECTIONS}
+    for c in commits:
+        if not c.conventional:
+            continue
+        line = f"- {'**' + c.scope + ':** ' if c.scope else ''}{c.desc} ({c.sha[:7]})"
+        if c.breaking:
+            groups["breaking"].append(line)
+        if c.type in groups:
+            groups[c.type].append(line)
+    parts = [f"### {title}\n\n" + "\n".join(groups[k]) for k, title in SECTIONS if groups[k]]
+    return "\n\n".join(parts)
+
+
+def write_changelog(version: str, date: str, notes: str) -> None:
+    text = CHANGELOG.read_text()
+    m = re.search(r"^## Unreleased[ \t]*\n", text, re.M)
+    if not m:
+        sys.exit("CHANGELOG.md has no '## Unreleased' heading")
+    nxt = re.search(r"^## ", text[m.end():], re.M)
+    end = m.end() + nxt.start() if nxt else len(text)
+    hand = text[m.end():end].strip()
+    body = "\n\n".join(p for p in (hand, notes) if p)
+    section = f"## Unreleased\n\n## [{version}] - {date}\n\n{body}\n\n"
+    CHANGELOG.write_text(text[:m.start()] + section + text[end:])
+
+
+def write_version(version: str) -> None:
+    text = VERSION_FILE.read_text()
+    VERSION_FILE.write_text(VERSION_RE.sub(f'__version__ = "{version}"', text, count=1))
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--lint", action="store_true", help="Check every commit since the last tag")
+    ap.add_argument("--lint-message", metavar="FILE", help="Check one commit message file (commit-msg hook)")
+    ap.add_argument("--write", action="store_true", help="Update files, commit and tag (never pushes)")
+    ap.add_argument("--bump", choices=["major", "minor", "patch"], help="Override the computed bump")
+    ap.add_argument("--date", default=None, help="Release date, YYYY-MM-DD (default: today, UTC)")
+    ap.add_argument("--trailer", action="append", default=[], metavar="KEY: VALUE",
+                    help="Trailer for the release commit (repeatable), e.g. Co-Authored-By")
+    a = ap.parse_args(argv)
+
+    if a.lint_message:
+        why = lint_message(Path(a.lint_message).read_text())
+        if why:
+            print(f"commit message: {why}\nSee scripts/release.py for the convention.", file=sys.stderr)
+            return 1
+        return 0
+
+    tag = last_tag()
+    commits = commits_since(tag)
+    bad = [c for c in commits if lint_message(c.subject)]
+    if a.lint:
+        for c in bad:
+            print(f"{c.sha[:7]} {c.subject}", file=sys.stderr)
+        print(f"{len(commits) - len(bad)}/{len(commits)} commits since {tag or 'the start'} follow the convention")
+        return 1 if bad else 0
+
+    cur = current_version()
+    level = a.bump or bump_for(commits, cur[0])
+    print(f"last tag {tag or '(none)'}, __version__ {'.'.join(map(str, cur))}, {len(commits)} commits since")
+    for c in commits:
+        lv = "major" if c.breaking else TYPES.get(c.type or "")
+        print(f"  {c.sha[:7]} {(lv or '-'):5s} {c.subject}")
+    if bad:
+        print(f"warning: {len(bad)} commits do not follow the convention and do not count toward the bump",
+              file=sys.stderr)
+    if tag and tag != "v" + ".".join(map(str, cur)):
+        print(f"warning: __version__ {'.'.join(map(str, cur))} does not match tag {tag}", file=sys.stderr)
+    if not level:
+        print("nothing to release: no feat, fix, perf, data or breaking commits (pass --bump to force)")
+        return 0
+    new = ".".join(map(str, next_version(cur, level)))
+    print(f"bump: {level}{' (override)' if a.bump else ''} -> {new}")
+    if not a.write:
+        print("dry run; pass --write to update CHANGELOG.md and __version__, commit and tag")
+        return 0
+
+    if git("status", "--porcelain", "--untracked-files=no").strip():
+        sys.exit("working tree has uncommitted changes to tracked files; commit or stash them first")
+    date = a.date or dt.datetime.now(dt.timezone.utc).date().isoformat()
+    write_changelog(new, date, release_notes(commits))
+    write_version(new)
+    git("add", str(CHANGELOG), str(VERSION_FILE))
+    git("commit", "-q", "-m", f"chore(release): v{new}", *[x for t in a.trailer for x in ("--trailer", t)])
+    git("tag", "-a", f"v{new}", "-m", f"v{new}")
+    print(f"committed and tagged v{new}; push with: git push --follow-tags")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

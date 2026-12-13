@@ -91,6 +91,8 @@ python3 router.py settle decisions.jsonl
 
 Run the offline test suite with `python3 -m unittest discover -v`.
 
+Commit subjects follow [Conventional Commits](https://www.conventionalcommits.org/), with the area as the scope: `feat(usage-report): read Cursor logs`, `fix(router): pass the call date`, `data(provider-zones): add Memphis (TVA)`. `feat` bumps the minor version; `fix`, `perf` and `data` (sourced data that changes estimates) bump the patch; `!` or a `BREAKING CHANGE:` footer bumps the major (the minor while the version is 0.x); `docs`, `test`, `ci`, `build`, `refactor`, `style` and `chore` do not release on their own. CI checks every commit since the last tag; `git config core.hooksPath .githooks` checks each message as you commit. To release, `python3 scripts/release.py` shows the next version, and `--write` moves the Unreleased notes in `CHANGELOG.md` under it, adds the commits by type, updates `__version__` (recorded with every estimate as `estimator_version`), commits and tags. Then `git push --follow-tags`.
+
 ## Public data refreshes
 
 - Run `python3 scripts/refresh_openrouter_volumes.py --days 30` with `OPENROUTER_API_KEY` to write an attributed token-volume summary. Add `--dry-run` to print it. The weekly GitHub Actions workflow checks the refresh and attribution when the repository secret is configured.

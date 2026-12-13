@@ -1,0 +1,4 @@
+#!/bin/sh
+# Rejects commit messages that break the Conventional Commits convention in scripts/release.py.
+# Enable once per clone: git config core.hooksPath .githooks
+exec python3 "$(git rev-parse --show-toplevel)/scripts/release.py" --lint-message "$1"
