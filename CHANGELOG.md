@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+## [0.4.0] - 2026-12-13
+
 - Fixes from the adversarial audit of 12 December 2026 (`test_audit_2026_12.py`). Usage cache: a call logged in two files is linked to both, so selecting or rotating one file no longer drops it; a cached estimate is reused only while the call's fields hash the same, so changed token counts are re-estimated; changing the Claude Code provider forces a re-read; estimates from live grid data expire after 7 days; OpenRouter quantisation and hardware now reach the usage report as they reach the advisor. The cache rebuilds once (schema 4). Estimator: `footprint()` rejects a PUE below 1, non-positive or non-finite parameter counts, active above total, negative token counts, a batch below 1 and a malformed `created_at`; a candidate zone with no grid figure widens the intensity range to the annual dataset's span (grid data quality 5) instead of dropping out; a call dated before any listed site of a provider opened gets an unknown location, not every later site. Router: both zone lookups take the call's time; settlement counts a task as accepted only from its own check, so API success alone leaves acceptance unknown and outside the per-result figures (`n_acceptance_from_api_success` is now `n_acceptance_unobserved`, plus `n_unobserved_api_success`); P values are described as model-based decision scores, not calibrated probabilities. README: the privacy line says message text is never stored, shown or sent, rather than never read. The provider-zone resolution test no longer needs the downloaded region map.
 
 - Releases: commit subjects follow Conventional Commits, and `scripts/release.py` picks the next version from the commits since the last tag, moves these notes under it, updates `__version__`, commits and tags (`test_release.py`). CI checks commit messages; `.githooks/commit-msg` checks them locally. Tags `v0.2.0` and `v0.3.0` were added on their release commits.
@@ -88,6 +90,14 @@ All notable changes to `grams-per-token` are documented in this file.
 - Fixed speculative decoding so it preserves prefill energy. Added sliding-window KV accounting to the Python and web calculators.
 - Added public-data tools for OpenRouter rankings, Epoch fleet priors, and EIA generator proximity checks.
 - Updated validation to compare SIMPLE's model estimates through the production estimator and to state the scope of the Gemini, Mistral, and Epoch anchors.
+
+### Breaking changes
+
+- audit of 12 Dec 2026 (usage cache, input checks, zone ranges, task acceptance) (b07625d)
+
+### Fixes
+
+- audit of 12 Dec 2026 (usage cache, input checks, zone ranges, task acceptance) (b07625d)
 
 ## [0.3.0] - 2026-12-05
 

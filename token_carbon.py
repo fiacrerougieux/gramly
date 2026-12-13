@@ -29,7 +29,7 @@ from pathlib import Path
 import grid
 from grid import secret
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 OPENROUTER = "https://openrouter.ai/api/v1"
 DATA = Path(__file__).parent / "data"
