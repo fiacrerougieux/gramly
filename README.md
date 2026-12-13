@@ -47,7 +47,7 @@ The router uses each grid's average carbon intensity, not the effect of one extr
 
 - **Private by default.** The first screen lists what was found and asks before importing (`--yes` skips the question). Only model names, token counts, timestamps and hashed project and session ids are kept. Log lines are parsed in memory, so message text passes through the parser, but it is never stored, shown or sent; where an OpenRouter export includes prompts, they are hashed locally to spot repeated calls and the text is discarded. Nothing is sent anywhere: grid intensity is each zone's annual average (offline mode), unless you pass `--online`. The page has a strict Content-Security-Policy and renders every logged value as text. `--share` writes a version for posting or coursework, with projects as letters and dates to the week; `--project-names` shows folder names instead of hashes on your own copy.
 - **One record per call.** Claude Code lines are deduplicated on message and request id, and cache reads and writes are added back to the prompt; Codex uses its per-response usage records (or the per-call counts, never the running totals). Unknown lines are skipped and counted in the report.
-- **Closed models** (Claude, GPT, Gemini) are run through `footprint()` three times, at the low, mid and high size pairs of their tier in [`data/closed_model_sizes.json`](./data/closed_model_sizes.json); the range runs from the low run's low to the high run's high. The pairs are stated assumptions anchored to published open-weight sizes, and the report says how much of the total rests on them. Open-weight models use their published sizes.
+- **Closed models** (Claude, GPT, Gemini) are run through `footprint()` three times, at the low, mid and high size pairs of their tier in [`data/closed_model_sizes.json`](./data/closed_model_sizes.json); the size spread (low and high runs against the mid) and the mid run's serving band are combined as independent factors on a log scale, so the range is narrower than the low run's low to the high run's high (the report gives that envelope too, as the range with every extreme at once). The pairs are stated assumptions anchored to published open-weight sizes, and the report says how much of the total rests on them. Open-weight models use their published sizes.
 - **Totals** add low, mid and high across calls separately, never root-sum-square across calls, and never from summed tokens. Embodied hardware is its own line. Cost uses list prices pinned from OpenRouter ([`data/list_prices.json`](./data/list_prices.json), refreshed by `scripts/update_list_prices.py`), shown as API-equivalent for subscription use.
 - **Advice** reruns your own calls as what-ifs: compacting contexts above 100k tokens, running subagents on a mid-tier model, and keeping the prompt cache through short breaks; open-weight OpenRouter calls also get the Reduction Advisor's levers.
 - **Fast re-runs.** Normalised calls and estimates are cached in `~/.cache/grams-per-token/usage_report.sqlite`; only new or changed log files are read again. The cache keeps each call's key only as a hash (agent name plus 24 hex digits), never the raw session, conversation or response id, nor a log file's path. A cache written by an older version is emptied and compacted on first use, so its old rows do not stay in the file.
@@ -60,6 +60,20 @@ The router uses each grid's average carbon intensity, not the effect of one extr
 ```bash
 python3 token_carbon.py "Explain PUE in one line" --model deepseek/deepseek-r1 --provider deepinfra
 ```
+
+To estimate a request offline, with no key and no network, pass `footprint()` an OpenRouter generation record (model slug, provider name, ISO 8601 time and token counts) and `offline=True`:
+
+```python
+import token_carbon as tc   # from a checkout; installed: from grams_per_token import token_carbon as tc
+
+gen = {"model": "deepseek/deepseek-r1", "provider_name": "DeepInfra", "created_at": "2026-12-01T12:00:00Z",
+       "native_tokens_prompt": 1200, "native_tokens_completion": 400}
+f = tc.footprint(gen, offline=True)
+print(f"{f.usage_g_low:.3f} to {f.usage_g_high:.3f} g CO2e, mid {f.usage_g_mid:.3f}")
+# 0.035 to 1.033 g CO2e, mid 0.233
+```
+
+Grams are gCO2e for the one request: `usage_g_low`, `usage_g_mid` and `usage_g_high` are operational emissions, `embodied_g` is the hardware's manufacturing share (a separate line), `energy_wh` (with `energy_wh_low` and `energy_wh_high`) is facility energy in watt-hours, `zones` lists the candidate grid zones and their intensities, and `provenance`, `grid_factor` and `data_quality` record the data behind the figure. A model with no published size (a closed model) raises `ValueError` until you pass `total_b=` and `active_b=` (billions of parameters), as does a physically impossible input such as `active_b` above `total_b`, a PUE below 1 or a malformed `created_at`. Offline, grid intensity is each zone's annual average, so the figures above change only when the data files do.
 
 Energy is measured GPU benchmark energy for the model and tokens, times host and facility overhead (PUE), times the carbon intensity of the grid where the request probably ran, plus a share of the hardware's manufacturing footprint. Accuracy against external measurements is checked in [`test_calibration.py`](./test_calibration.py) and [`scripts/validate_model.py`](./scripts/validate_model.py).
 
@@ -75,7 +89,7 @@ Every entry point (`footprint()`, the router, the advisor and the usage report) 
 
 ```bash
 python3 advisor.py --demo
-python3 advisor.py openrouter_activity.csv --task coding --min-quality 0.70
+python3 advisor.py local/openrouter_activity.csv --task coding --min-quality 0.70
 ```
 
 ## Router details
@@ -85,15 +99,17 @@ python3 advisor.py openrouter_activity.csv --task coding --min-quality 0.70
 python3 router.py --models deepseek/deepseek-r1,minimax/minimax-m2.5,moonshotai/kimi-k2.5 \
   --task coding --min-quality 0.70
 
-python3 router.py openai/gpt-oss-120b --log-decision decisions.jsonl --task-id t1 --arm carbon
-python3 router.py record-execution decisions.jsonl --from-response response.json --accepted
-python3 router.py settle decisions.jsonl
+python3 router.py openai/gpt-oss-120b --log-decision local/decisions.jsonl --task-id t1 --arm carbon
+python3 router.py record-execution local/decisions.jsonl --from-response local/response.json --accepted
+python3 router.py settle local/decisions.jsonl
 ```
 
 `router.py` ranks endpoints by full per-request **attributed** operational CO2e (`IT energy x PUE x harmonised lifecycle grid intensity`) and, with `--models ... --task coding --min-quality 0.70`, optimises **gCO2e per resolved task**. `--log-decision` writes a settleable record; `router.py settle` replays logged decisions against historical grid data, labelled a forecast replay unless an execution record shows the routed call ran. With observed tokens, the serving provider and a task ID in that record, settlement re-estimates energy for what ran and reports energy and CO2e per accepted result, per trial arm and per week, each figure labelled metered or modelled. The baseline is always modelled, because a meter reading covers only the request that ran, so a metered call is reported as metered against a modelled baseline, never as a measured saving. The baseline per accepted result covers the same checked tasks as the chosen side, the same request recorded twice counts once, and replay uses the batch, speculative decoding and model size that were scored. `router.py record-execution` attaches what ran to a logged decision (from flags or an OpenRouter response file), and `--dispatch` sends a prompt to the chosen endpoint and logs it. Every decision records the estimator version, code revision and input-file hashes.
 
 
 ## Development
+
+Keep your own exports, response files and decision ledgers in `local/`, which git ignores, as the examples above do. [`CONTRIBUTING.md`](./CONTRIBUTING.md) maps which files are sourced data, which are generated and which are notes, and says what a pull request should include.
 
 Run the offline test suite with `python3 -m unittest discover -v`. CI runs it as `python3 scripts/no_network.py -- python3 -m unittest discover -v`, which blocks every connection (in the processes the tests start too), gives the run an empty cache and fails if anything tried to connect; `ruff check .` lints with pyflakes rules.
 
@@ -167,7 +183,7 @@ Cloud regions (`aws:eu-west-1`, `azure:swedencentral`, `gcp:europe-west1`) resol
 
 - [`data/disclosure.json`](./data/disclosure.json): the provider disclosure scorecard. 21 model makers, clouds and inference hosts graded 0 to 3 on eight disclosures (where requests run, PUE, chips, model size, energy per request, emissions accounting, water and embodied impacts, and, for model makers only, training emissions of the current flagship), each grade with its source, a verbatim quote and the date checked. `python3 scripts/scorecard.py` turns it into [`data/scorecard.json`](./data/scorecard.json) and [`data/scorecard.csv`](./data/scorecard.csv): the grades plus one reference request (gpt-oss-120b, 500 tokens in and out) estimated from each company's name alone, from what it publishes, and as if location, PUE and chip were published. The web page turns the grades into a tier list: each company's share of the points available to it (model makers are graded on eight items, clouds and hosts on six), with S at 75% and up, A at 40%, B at 30%, C at 20%, D at 10% and F below. No company reaches S. A monthly GitHub Action ([`disclosure-watch.yml`](./.github/workflows/disclosure-watch.yml), [`scripts/watch_disclosure.py`](./scripts/watch_disclosure.py)) re-reads every cited page and OpenRouter's declared data centres and opens a pull request when disclosure wording changes; it never changes a grade. With an `ANTHROPIC_API_KEY` repository secret it adds a short model reading of the changes. The job that fetches pages and holds the key has read-only access; a second job, which runs no repository code, opens the pull request. Actions are pinned to commit SHAs and the SDK to the hash-locked [`scripts/requirements-watch.txt`](./scripts/requirements-watch.txt).
 - [`data/inferencex_power.json`](./data/inferencex_power.json): single-GPU, single-precision `J/out-tok` sweeps (`1k/1k` and `8k/1k`) and binned speed-vs-energy curves from SemiAnalysis InferenceX (Apache-2.0), plus TDP-provisioned `Llama-3.3-70B-Instruct-FP8` bridge rows. Refresh quarterly with `python3 scripts/refresh_inferencex.py`.
-- [`data/mlenergy_v3.json`](./data/mlenergy_v3.json): 453 steady-state GPU energy sweeps (`H100` and `B200`) across 10 dense models (`8B` to `405B`) and 8 MoE models from ML.ENERGY Benchmark v3 (Apache-2.0, pinned to `ml-energy/leaderboard@2bdd007`). Refresh with `python3 scripts/refresh_mlenergy.py` (or `--with-hf-prompts` with `HF_TOKEN`).
+- [`data/mlenergy_v3.json`](./data/mlenergy_v3.json): 453 steady-state GPU energy sweeps (`H100` and `B200`) across 10 dense models (`8B` to `405B`) and 8 MoE models from the ML.ENERGY Benchmark v3 dataset (Apache-2.0), as compiled into `ml-energy/leaderboard@2bdd007`. Refresh with `python3 scripts/refresh_mlenergy.py` (or `--with-hf-prompts` with `HF_TOKEN`).
 - [`data/mlperf_power.json`](./data/mlperf_power.json): 12 deduplicated audited whole-node AC wall-power rows (`Llama-3.1-8B`, `Mixtral-8x7B`, `Llama-2-70B`, `Llama-2-70B-interactive`, `Llama-3.1-405B`; distinguishing `H100-NVL` from 700W SXM) from MLCommons MLPerf Inference Power v5.0 and v5.1 (Apache-2.0). Refresh with `python3 scripts/refresh_mlperf.py`.
 - [`data/provider_hardware.json`](./data/provider_hardware.json): H100-relative GPU multipliers (`H200`, `B200`, `B300`, `GB200`, `GB300`, `MI355X`, `MI300X/325X`), known `(provider, model)` deployments, evidenced non-GPU proxy profiles (`Groq`, `Cerebras`, `SambaNova`, `Tenstorrent`), and default fleet mixes. Override any call with `--hardware` or `--regime large_ep`.
 - [`data/provider_zones.json`](./data/provider_zones.json): 73 OpenRouter providers mapped to grid zones with confidence tags, published fleet PUEs (Google `1.09`, AWS `1.14`, Azure `1.17`, Nebius `1.25`), facility-class PUE bands, and zone-scoped on-site gas blends (xAI TVA + BTM, OpenAI ERCOT, MARA ERCOT), and the renewable-contract claims each provider publishes (`procurement`).

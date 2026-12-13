@@ -3,7 +3,7 @@
     "checked": "2026-12-05",
     "source": "https://github.com/ml-energy/leaderboard/tree/2bdd007/public/data/models",
     "commit": "2bdd007",
-    "license": "Apache-2.0 (via https://huggingface.co/datasets/ml-energy/benchmark-v3)",
+    "license": "Apache-2.0, the licence of the ML.ENERGY Benchmark v3 dataset (https://huggingface.co/datasets/ml-energy/benchmark-v3), from which ml-energy/leaderboard's scripts/build_data.py compiles these JSONs; the leaderboard repository itself has no LICENSE file",
     "citations": [
       "Chung, J.-W. et al. (2025), The ML.ENERGY Benchmark: Toward Automated Inference Energy Measurement and Optimization, NeurIPS 2025 D&B (arXiv:2505.06371).",
       "Chung, J.-W. et al. (2026), arXiv:2601.22076."

@@ -1,0 +1,185 @@
+"""Review of 02ceed0, documentation and community: data notices, the offline library example, the
+report's stated basis, contributor files and the fresh-checkout release check."""
+import contextlib
+import gzip
+import io
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import release_check  # noqa: E402
+import report  # noqa: E402
+import token_carbon as tc  # noqa: E402
+import usage_import as ui  # noqa: E402
+
+README = (ROOT / "README.md").read_text(encoding="utf-8")
+LICENSES = (ROOT / "DATA_LICENSES.md").read_text(encoding="utf-8")
+CONTRIBUTING = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+
+
+def _call(**kw) -> ui.Call:
+    base = dict(call_id="t:1", agent="openrouter", model_raw="x", model="deepseek/deepseek-v3.1",
+                provider="DeepInfra", created_at="2026-11-02T09:00:00+00:00", tokens_prompt=4000,
+                tokens_cached=0, tokens_cache_write=0, tokens_out=300, session_hash="s", project_hash="p")
+    base.update(kw)
+    return ui.Call(**base)
+
+
+class DataNoticesAgree(unittest.TestCase):
+    def test_mlenergy_licence_names_the_dataset_everywhere(self):
+        meta = json.loads((ROOT / "data" / "mlenergy_v3.json").read_text())["_meta"]
+        self.assertTrue(meta["license"].startswith("Apache-2.0"))
+        self.assertIn("huggingface.co/datasets/ml-energy/benchmark-v3", meta["license"])
+        gen = (ROOT / "scripts" / "refresh_mlenergy.py").read_text()
+        self.assertIn(meta["license"], gen, "the refresher writes the notice the data file carries")
+        row = next(line for line in LICENSES.splitlines() if line.startswith("| `data/mlenergy_v3.json`"))
+        self.assertIn("Apache-2.0", row)
+        self.assertNotIn("No detected", row)
+        self.assertIn("benchmark-v3", row)
+        self.assertIn("ML.ENERGY Benchmark v3 dataset (Apache-2.0)", README)
+
+    def test_swebench_row_matches_the_file(self):
+        path = ROOT / "data" / "swebench_pareto_sample.json.gz"
+        meta = json.loads(gzip.open(path).read())["_meta"]
+        row = next(line for line in LICENSES.splitlines() if "swebench_pareto_sample" in line)
+        self.assertIn("`data/swebench_pareto_sample.json.gz`", row)
+        self.assertIn(f"N = {meta['n_sample']}", row)
+        self.assertNotIn("N = 100", row)
+
+    def test_every_vendored_data_file_has_a_licence_row(self):
+        for p in sorted((ROOT / "data").iterdir()):
+            if p.suffix in (".json", ".gz") and p.name not in ("calculator_parity_cases.json", "report_template.html"):
+                if p.name in ("model_speeds.json", "disclosure.json", "provider_hardware.json", "training.json",
+                              "pareto_results.json", "scorecard.json", "openrouter_endpoints_snapshot.json"):
+                    continue   # this repository's own curated or derived files
+                with self.subTest(p.name):
+                    self.assertIn(f"`data/{p.name}", LICENSES)
+
+
+class OfflineLibraryExample(unittest.TestCase):
+    def test_readme_example_runs_and_prints_what_it_says(self):
+        m = re.search(r"To estimate a request offline.*?```python\n(.*?)```", README, re.S)
+        self.assertIsNotNone(m)
+        code = m.group(1)
+        expected = re.search(r"^# (.+)$", code, re.M).group(1)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            exec(compile(code, "README example", "exec"), {})
+        self.assertEqual(buf.getvalue().strip(), expected)
+
+    def test_documented_fields_and_exceptions_exist(self):
+        para = README[README.index("Grams are gCO2e for the one request"):]
+        para = para[:para.index("\n")]
+        fields = set(tc.Footprint.__dataclass_fields__)
+        for name in re.findall(r"`([a-z_]+)`", para):
+            if name in ("total_b", "active_b", "created_at"):
+                continue
+            with self.subTest(name):
+                self.assertIn(name, fields)
+        gen = {"model": "anthropic/claude-sonnet-4.5", "provider_name": "Anthropic",
+               "native_tokens_prompt": 10, "native_tokens_completion": 10}
+        with self.assertRaises(ValueError):
+            tc.footprint(gen, offline=True)
+        with self.assertRaises(ValueError):
+            tc.footprint({**gen, "model": "deepseek/deepseek-r1"}, total_b=10, active_b=20, offline=True)
+
+
+class ReportStatesItsBasis(unittest.TestCase):
+    def test_online_method_key_is_recognised(self):
+        offline = report.method_key() + "-x"
+        self.assertFalse(report.is_online_method(offline))
+        self.assertTrue(report.is_online_method(offline + report.online_suffix(1.8e9)))
+        self.assertFalse(report.is_online_method(offline + "-online"))
+
+    def _basis(self, method: str) -> list[str]:
+        c = _call()
+        est = {c.call_id: report.estimate_call(c)}
+        rep = report.build_report([c], est, [], sources=[], skipped={}, names=None, share=False, notes=[],
+                                  method=method)
+        self.assertEqual(rep["version"]["annual_grid_fetched"], tc._ANNUAL_DB["_meta"]["fetched"])
+        return rep["basis"]
+
+    def test_offline_basis_says_annual_with_the_data_date(self):
+        b = self._basis("m-x")[0]
+        self.assertIn("for the year", b)
+        self.assertIn(f"fetched {tc._ANNUAL_DB['_meta']['fetched']}", b)
+
+    def test_online_basis_says_hourly(self):
+        b = self._basis("m-x" + report.online_suffix(1.8e9))[0]
+        self.assertIn("for the hour of the call", b)
+
+    def test_consent_prompt_says_lines_pass_through_memory(self):
+        src = (ROOT / "report.py").read_text()
+        self.assertIn("Log lines are read whole in memory", src)
+        self.assertIn("message text is discarded", src)
+        self.assertNotIn("message text is not.", src)
+
+
+class ContributorFiles(unittest.TestCase):
+    def test_repository_map_lists_every_data_file(self):
+        for p in sorted((ROOT / "data").iterdir()):
+            if p.name.startswith(".") or p.name in ("report_template.html", "openrouter_snapshot_2026-12-04"):
+                continue
+            with self.subTest(p.name):
+                self.assertIn(p.name if p.is_file() else f"data/{p.name}/", CONTRIBUTING)
+
+    def test_bug_form_and_pr_template(self):
+        form = (ROOT / ".github" / "ISSUE_TEMPLATE" / "bug-report.yml").read_text()
+        for key in ("id: reproduce", "id: expected", "id: outputs", "id: version"):
+            self.assertIn(key, form)
+        pr = (ROOT / ".github" / "pull_request_template.md").read_text()
+        for head in ("## How to reproduce or check it", "## Affected outputs", "## Data sources"):
+            self.assertIn(head, pr)
+
+    def test_local_examples_point_at_an_ignored_folder(self):
+        self.assertIn("\nlocal/\n", (ROOT / ".gitignore").read_text())
+        for name in ("openrouter_activity.csv", "decisions.jsonl", "response.json"):
+            for m in re.finditer(r"[\w./-]*" + re.escape(name), README):
+                with self.subTest(m.group(0)):
+                    self.assertTrue(m.group(0).startswith("local/"))
+        r = subprocess.run(["git", "check-ignore", "-q", "local/decisions.jsonl"], cwd=ROOT)
+        self.assertEqual(r.returncode, 0)
+
+    def test_page_zone_count_matches_the_data(self):
+        n = len(tc._ANNUAL_DB["zones"])
+        page = (ROOT / "docs" / "index.html").read_text()
+        self.assertIn(f"<td>{n} zones (offline)</td>", page)
+        self.assertIn(f"{n} zones", README)
+
+
+class ReleaseCheck(unittest.TestCase):
+    def test_current_files_disclose(self):
+        page = (ROOT / "docs" / "index.html").read_text()
+        js = (ROOT / "docs" / "estimator.js").read_text()
+        self.assertEqual(release_check.calculator_disclosure(page, js), [])
+        audit = (ROOT / release_check.AUDIT).read_text()
+        self.assertEqual(release_check.audit_disclosure(audit, {"status": "reproduced", "output_matches": True}), [])
+
+    def test_missing_disclosure_is_caught(self):
+        self.assertIn("price date", release_check.calculator_disclosure("<th>Energy basis</th>", ""))
+        self.assertIn("replay (inputs_changed)",
+                      release_check.audit_disclosure("fetched 2026-12-05 annual grid averages",
+                                                     {"status": "inputs_changed", "output_matches": True}))
+        self.assertIn("version.annual_grid_fetched", release_check.report_disclosure({"version": {}, "basis": []}))
+
+    def test_offline_fixture_report_discloses(self):
+        fx = ROOT / "fixtures" / "usage"
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([sys.executable, "report.py", "--yes", "--claude-dir", str(fx / "claude"),
+                                "--codex-dir", str(fx / "codex"), "--no-gemini", "--no-antigravity",
+                                "--out", tmp], cwd=ROOT, capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("message text is discarded", r.stdout)
+            rep = json.loads((Path(tmp) / "report.json").read_text())
+        self.assertEqual(release_check.report_disclosure(rep), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

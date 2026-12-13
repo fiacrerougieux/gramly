@@ -1,0 +1,58 @@
+name: Bug report
+description: A crash, a wrong or surprising number, or a mismatch between the web page, the library, the report and the router.
+title: "[Bug] <entry point>: <what went wrong>"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Please don't paste your own usage logs, exports or report files: they hold your project and model
+        history. A few fixture-style lines with the numbers changed are enough to show a parser problem.
+        For a provider's regions, PUE, hardware or scorecard grade, use the Provider data correction form instead.
+  - type: dropdown
+    id: entry_point
+    attributes:
+      label: Where it happens
+      options:
+        - "Web page (calculator, advisor or scorecard)"
+        - "Library: token_carbon.footprint() or CarbonOpenRouter"
+        - "Usage report (report.py / grams-report)"
+        - "Router (router.py / grams-router)"
+        - "Reduction advisor (advisor.py / grams-advisor)"
+        - "A data or maintenance script"
+        - "Packaging or install"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The exact command, function call or page inputs, from a clean checkout if you can. Say whether you ran offline (the default for the report) or with `--online` or live keys.
+      placeholder: |
+        python3 token_carbon.py "..." --model ... --provider ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what you got
+      description: Paste the output or the error. For a number you think is wrong, say what you expected and the source for it.
+    validations:
+      required: true
+  - type: textarea
+    id: outputs
+    attributes:
+      label: Which outputs are affected
+      description: For example the low, mid or high grams, the energy, the zones, the cost, a ranking, or the text of the report.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: "`git rev-parse --short HEAD`, or the estimator version in the report footer or `--json` provenance."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Python version and operating system (or browser, for the web page)
+      placeholder: "Python 3.12, macOS 15"

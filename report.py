@@ -5,15 +5,17 @@
     python3 report.py --yes --out ~/Desktop/ai-footprint --share
 
 Everything runs on this computer. By default no network request is made: grid intensity comes from
-data/annual_intensity.json and the cached cloud-region map (offline mode), and message text is never
-read into the report. Output: report.html (self-contained, strict Content-Security-Policy) and
+data/annual_intensity.json and the cached cloud-region map (offline mode). Log lines pass through
+memory whole, but message text is discarded and never reaches the report. Output: report.html (self-contained, strict Content-Security-Policy) and
 report.json (the same numbers).
 
 Method (see the report's "Method and assumptions" section):
     - Each call goes through token_carbon.footprint() unchanged.
     - Open-weight models use their published sizes. Closed models (Claude, GPT, Gemini) are run three
       times, at the low, mid and high (total_b, active_b) pairs of their tier in
-      data/closed_model_sizes.json; the range is the low run's low to the high run's high.
+      data/closed_model_sizes.json. The size spread (low and high runs against the mid) and the mid
+      run's serving band are combined as independent factors on a log scale (combine_bands), so
+      the range is narrower than the low run's low to the high run's high, which is kept as env_lo/env_hi.
     - Totals add low, mid and high separately (shared uncertainty; never root-sum-square), per call
       (energy is not linear in tokens, so sessions are never estimated from summed tokens).
     - Embodied carbon has no band and is shown as its own line, not added to the usage range.
@@ -77,6 +79,11 @@ def method_key() -> str:
 
 
 ONLINE_MAX_AGE_DAYS = 7
+
+
+def is_online_method(method: str) -> bool:
+    """True for a method key made with live grid data: the suffix names its refresh period (-online-<n>)."""
+    return re.search(r"-online-\d+$", method) is not None
 
 
 def online_suffix(now: float | None = None) -> str:
@@ -608,13 +615,16 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
         "title": "Your AI usage footprint",
         "generated": datetime.now(timezone.utc).date().isoformat() if share else ui.now_iso(),
         "version": {"report": REPORT_VERSION, "estimator": provenance.record().get("estimator_version"), "method_key": method,
-                    "sizes": SIZES["_meta"]["version"], "prices_as_of": PRICES["_meta"]["as_of"]},
+                    "sizes": SIZES["_meta"]["version"], "prices_as_of": PRICES["_meta"]["as_of"],
+                    "annual_grid_fetched": tc._ANNUAL_DB["_meta"]["fetched"]},
         "share": share,
         "split_types": list(SPLIT_TYPES),
         "timing": timing or {},
         "basis": [
             "Location-based: each provider region's grid average "
-            + ("for the hour of the call where available" if method.endswith("-online") else "for the year")
+            + ("for the hour of the call where a live backend answers, else for the year"
+               if is_online_method(method) else "for the year")
+            + f" (annual averages from data/annual_intensity.json, fetched {tc._ANNUAL_DB['_meta']['fetched']})"
             + "; renewable-energy claims are not subtracted.",
             "Attributional: a call's share of server energy is set by its own tokens; servers' idle and spare "
             "capacity is spread over calls through a fixed overhead band.",
@@ -759,8 +769,9 @@ def main(argv: list[str] | None = None) -> int:
     print("Found:")
     for s in summaries:
         print("  " + s.describe())
-    print("Only model names, token counts, timestamps and hashed project and session ids are read; "
-          "message text is not. Nothing leaves this computer" + (" except grid lookups (--online)." if a.online else "."))
+    print("Log lines are read whole in memory; only model names, token counts, timestamps and hashed project "
+          "and session ids are kept, and message text is discarded. Nothing leaves this computer"
+          + (" except grid lookups (--online)." if a.online else "."))
     if not a.yes:
         if not sys.stdin.isatty():
             print("Run again with --yes to import without a prompt.", file=sys.stderr)

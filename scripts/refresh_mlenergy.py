@@ -7,7 +7,9 @@ Optional --with-hf-prompts enriches rows with exact mean prompt_tokens from the
 gated Hugging Face dataset (ml-energy/benchmark-v3) when HF_TOKEN and the
 optional `mlenergy-data` package are available.
 
-Licence: Apache-2.0 (via huggingface.co/datasets/ml-energy/benchmark-v3).
+Licence: Apache-2.0, from the ML.ENERGY Benchmark v3 dataset
+(huggingface.co/datasets/ml-energy/benchmark-v3) that the leaderboard's scripts/build_data.py
+compiles these JSONs from. The leaderboard repository has no LICENSE file of its own.
 Citations:
   - Chung et al., The ML.ENERGY Benchmark, NeurIPS 2025 D&B (arXiv:2505.06371)
   - Chung et al., arXiv:2601.22076
@@ -218,7 +220,7 @@ def collect(commit: str, with_hf_prompts: bool = False) -> dict:
             "checked": dt.date.today().isoformat(),
             "source": f"https://github.com/ml-energy/leaderboard/tree/{commit}/public/data/models",
             "commit": commit,
-            "license": "Apache-2.0 (via https://huggingface.co/datasets/ml-energy/benchmark-v3)",
+            "license": "Apache-2.0, the licence of the ML.ENERGY Benchmark v3 dataset (https://huggingface.co/datasets/ml-energy/benchmark-v3), from which ml-energy/leaderboard's scripts/build_data.py compiles these JSONs; the leaderboard repository itself has no LICENSE file",
             "citations": [
                 "Chung, J.-W. et al. (2025), The ML.ENERGY Benchmark: Toward Automated Inference Energy Measurement and Optimization, NeurIPS 2025 D&B (arXiv:2505.06371).",
                 "Chung, J.-W. et al. (2026), arXiv:2601.22076.",

@@ -13,3 +13,6 @@ standards/
 
 # Usage report output (personal data)
 grams-per-token-report/
+
+# Your own exports, API responses and decision ledgers (see README)
+local/
