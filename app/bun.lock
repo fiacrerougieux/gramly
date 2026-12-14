@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "grams-per-token-app",
+      "name": "gramly-app",
       "dependencies": {
         "@anthropic-ai/sandbox-runtime": "latest",
         "@earendil-works/pi-coding-agent": "latest",

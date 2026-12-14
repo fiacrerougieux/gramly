@@ -1,18 +1,29 @@
-# Grams per Token
+# Gramly
 
-**Understand the carbon footprint of your AI usage.**
+**Your AI footprint, in grams.**
 
-Grams per Token is a local dashboard for Claude Code, Codex CLI and pi. Import your sessions to see which projects account for the most emissions, compare estimated costs and search past conversations. Chat and request tracing are optional.
+Gramly is a local dashboard for Claude Code, Codex CLI and pi. Import your sessions to see which projects account for the most emissions, compare estimated costs and search past conversations. Chat and request tracing are optional.
 
 The dashboard shows your estimated climate impact in carbon dioxide equivalent (CO₂e) and as a driving distance. For example, 1 kg CO₂e is roughly the emissions from driving 4 km in an average US petrol vehicle, using the [US EPA conversion](https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references).
 
 [Install the app](#quick-start) · [Explore the dashboard](#explore-the-dashboard) · [Try the calculator online](https://fiacrerougieux.github.io/grams-per-token/)
 
-![Grams per Token overview with estimated emissions over time, top projects and recent sessions](app/screenshots/overview.png)
+![Gramly overview with estimated emissions over time, top projects and recent sessions](app/screenshots/overview.png)
 
 *Based on 99 real sessions with identifying labels replaced and dates shifted. Usage totals and estimates are unchanged.*
 
 ## Quick start
+
+On macOS or Linux, install [Node.js 22 or later](https://nodejs.org/) and [Python 3.11 or later](https://www.python.org/downloads/). With `python3` available in your terminal, run
+
+```sh
+npx gramlyai
+```
+
+Approve installation of [gramlyai](https://www.npmjs.com/package/gramlyai) if prompted. Open the local address printed in the terminal. Gramly tries port 3187 first and picks another if needed. Leave the terminal running and press Ctrl+C to stop. Run the same command to reopen Gramly.
+
+<details>
+<summary>Run from source with Bun</summary>
 
 Install [Git](https://git-scm.com/downloads), [Bun](https://bun.sh/) and [Python 3.11 or later](https://www.python.org/downloads/). Run these commands in a macOS or Linux terminal. Keep the full checkout because the app uses the Python estimator in the repository root.
 
@@ -23,9 +34,11 @@ bun install --frozen-lockfile
 PORT=3187 EMISSIONS_PORT=8797 bun start
 ```
 
-Open [Grams per Token](http://127.0.0.1:3187/) and leave the terminal running. Bun starts the Python estimator automatically. If a port is busy, change its number above. Use the value of `PORT` in the browser. Press Ctrl+C to stop the app.
+Open [Gramly](http://127.0.0.1:3187/) and leave the terminal running. Bun starts the Python estimator automatically. If a port is busy, change its number above. Use the value of `PORT` in the browser. Press Ctrl+C to stop the app.
 
-**Privacy** — The dashboard needs no API key. The app saves imported message text locally in `app/data/token-trace.sqlite` for search. Keep this directory private. If you use chat with a hosted model, your chat requests go to that provider.
+</details>
+
+**Privacy** — The dashboard needs no API key. The app saves imported message text locally for search. The npm version uses `~/.grams-per-token/token-trace.sqlite`. Source installs use `app/data/token-trace.sqlite` by default. Keep these files private. If you use chat with a hosted model, your chat requests go to that provider.
 
 1. Open **Import** and click **Scan for local sessions**.
 2. Select your sources and choose the last 7, 30 (default) or 90 days, **All time**, or **Custom dates**. Both calendar dates are included. The app imports whole sessions by local start date and keeps earlier imports. The optional 100-file limit applies to the most recently modified matching files.

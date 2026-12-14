@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+import { spawn, spawnSync } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { createServer } from "node:net";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const root = dirname(fileURLToPath(import.meta.url));
+const data = join(homedir(), ".grams-per-token");
+if (process.argv.includes("--help")) {
+  console.log("gramly — start the local dashboard. Set PORT or EMISSIONS_PORT to override ports. Press Ctrl+C to stop.");
+  process.exit(0);
+}
+const python = process.env.PYTHON_BIN || "python3";
+if (spawnSync(python, ["-c", "import sys; sys.exit(sys.version_info < (3,11))"]).status !== 0) {
+  console.error("Install Python 3.11+ or set PYTHON_BIN to its executable path.");
+  process.exit(1);
+}
+
+async function port(requested, preferred, exclude) {
+  for (let n = Number(requested || preferred); n <= 65535 && n > 0; n++) {
+    if (n !== exclude) {
+      const server = createServer();
+      try {
+        await new Promise((resolve, reject) => server.once("error", reject).listen(n, "127.0.0.1", resolve));
+        await new Promise(resolve => server.close(resolve));
+        return n;
+      } catch (error) {
+        if (error.code !== "EADDRINUSE") throw error;
+      }
+    }
+    if (requested) break;
+  }
+  throw Error("Choose a different port. The requested port is invalid or in use.");
+}
+
+const web = await port(process.env.PORT, 3187);
+const estimator = await port(process.env.EMISSIONS_PORT, 8797, web);
+mkdirSync(data, { recursive: true, mode: 0o700 });
+const runtime = require.resolve("bun/package.json");
+const bun = join(dirname(runtime), require(runtime).bin.bun);
+const child = spawn(bun, [join(root, "src/server.ts")], {
+  stdio: "inherit",
+  env: {
+    ...process.env, PORT: String(web), EMISSIONS_PORT: String(estimator),
+    TOKEN_TRACE_DB: process.env.TOKEN_TRACE_DB || join(data, "token-trace.sqlite"),
+    CUSTOM_SIZES_PATH: process.env.CUSTOM_SIZES_PATH || join(data, "custom_sizes.json"),
+    PYTHONDONTWRITEBYTECODE: "1",
+  },
+});
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
+child.on("exit", code => process.exit(code ?? 1));

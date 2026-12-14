@@ -29,7 +29,7 @@ document.addEventListener("click", event => {
 
 // ---- Explain modal ----
 function openExplain(payload) {
-  $("#explain-body").innerHTML = `<p>Grams per Token estimates the energy needed to process tokens using model size and hardware benchmarks. Electricity use and grid intensity affect the resulting carbon footprint.</p>
+  $("#explain-body").innerHTML = `<p>Gramly estimates the energy needed to process tokens using model size and hardware benchmarks. Electricity use and grid intensity affect the resulting carbon footprint.</p>
     <p>Low and high values reflect uncertainty in the assumptions. The dashboard adds the corresponding estimates across sessions.</p>
     ${Object.entries(payload || {}).map(([k,v]) => `<p><strong>${esc(k.replaceAll("_"," "))}</strong><br>${esc(Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : v)}</p>`).join("")}`;
   $("#modal-explain").showModal();

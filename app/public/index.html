@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Grams per Token — AI usage, costs and carbon footprint</title>
+  <title>Gramly — AI usage, costs and carbon footprint</title>
   <link rel="icon" href="/mark.svg" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
 <aside>
-<div class="brand"><img src="/mark.svg" width="32" height="32" alt="">Grams per Token</div>
+<div class="brand"><img src="/mark.svg" width="32" height="32" alt="">Gramly</div>
 <nav><small>Workspace</small><button class="tab" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button>
 <button class="tab" data-tab="sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Sessions</button>
 <button class="tab" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4z"/></svg>Chat</button>
@@ -33,7 +33,7 @@
 <div id="notice" role="status"></div>
 <section class="panel" id="tab-import">
 <div class="welcome"><div class="art" aria-hidden="true"></div>
-<h2>Understand your AI usage</h2>
+<h2>Your AI footprint, in grams.</h2>
 <p class="muted">Explore sessions, costs and estimated emissions from Claude Code, Codex CLI and pi. Transcript analysis runs locally.</p>
 <button class="btn primary" id="btn-scan">Scan for local sessions</button>
 <button class="btn" data-go="chat">Start a chat →</button>
@@ -151,7 +151,7 @@
 
     <details class="settings-section"><summary>Model assumptions</summary>
       <p class="muted small">
-        Closed models have no published parameter counts. By default, Grams per Token uses <code>data/closed_model_sizes.json</code>
+        Closed models have no published parameter counts. By default, Gramly uses <code>data/closed_model_sizes.json</code>
         with quadrature uncertainty bands. Override any model below:
       </p>
       <div class="row gap">

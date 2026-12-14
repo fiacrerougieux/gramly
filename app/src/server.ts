@@ -377,7 +377,7 @@ if (import.meta.main) {
     idleTimeout: 120,
   });
 
-  console.log(`Grams per Token running at http://127.0.0.1:${server.port}`);
+  console.log(`Gramly running at http://127.0.0.1:${server.port}`);
 
   const shutdown = () => {
     ctx.dispose();
