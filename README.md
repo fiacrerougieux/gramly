@@ -1,8 +1,62 @@
-# grams-per-token
+# Grams per Token
 
-**Estimate the carbon footprint of AI requests from public data, as a low–mid–high range with every source cited.** Providers don't publish the energy of your request or where it ran, so this project works it out from GPU benchmarks, data-centre efficiency and the grid where the request probably ran.
+**Understand the carbon footprint of your AI usage.**
 
-There are three ways to use it:
+Grams per Token is a local dashboard for Claude Code, Codex CLI and pi. Import your sessions to see which projects account for the most emissions, compare estimated costs and search past conversations. Chat and request tracing are optional.
+
+The dashboard shows your estimated climate impact in carbon dioxide equivalent (CO₂e) and as a driving distance. For example, 1 kg CO₂e is roughly the emissions from driving 4 km in an average US petrol vehicle, using the [US EPA conversion](https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references).
+
+[Install the app](#quick-start) · [Explore the dashboard](#explore-the-dashboard) · [Try the calculator online](https://fiacrerougieux.github.io/grams-per-token/)
+
+![Grams per Token overview with estimated emissions over time, top projects and recent sessions](app/screenshots/overview.png)
+
+*Based on 99 real sessions with identifying labels replaced and dates shifted. Usage totals and estimates are unchanged.*
+
+## Quick start
+
+Install [Git](https://git-scm.com/downloads), [Bun](https://bun.sh/) and [Python 3.11 or later](https://www.python.org/downloads/). Run these commands in a macOS or Linux terminal. Keep the full checkout because the app uses the Python estimator in the repository root.
+
+```bash
+git clone https://github.com/fiacrerougieux/grams-per-token
+cd grams-per-token/app
+bun install --frozen-lockfile
+PORT=3187 EMISSIONS_PORT=8797 bun start
+```
+
+Open [Grams per Token](http://127.0.0.1:3187/) and leave the terminal running. Bun starts the Python estimator automatically. If a port is busy, change its number above. Use the value of `PORT` in the browser. Press Ctrl+C to stop the app.
+
+**Privacy** — The dashboard needs no API key. The app saves imported message text locally in `app/data/token-trace.sqlite` for search. Keep this directory private. If you use chat with a hosted model, your chat requests go to that provider.
+
+1. Open **Import** and click **Scan for local sessions**.
+2. Select your sources and choose the last 7, 30 (default) or 90 days, **All time**, or **Custom dates**. Both calendar dates are included. The app imports whole sessions by local start date and keeps earlier imports. The optional 100-file limit applies to the most recently modified matching files.
+3. Click **Import selected sessions**. Overview opens with the same date filter. **All time** shows the span from your first to last dated session. Active days count distinct dates when sessions started.
+4. Select **Tokens** or **Estimated cost** to change the chart and rankings.
+
+![Import screen with local sources and a custom date range](app/screenshots/import.png)
+
+## Explore the dashboard
+
+Choose 7, 30 or 90 days on **Overview** to compare with the previous period. Import both periods for a meaningful comparison. A token is a small piece of text processed by a model. Emissions per million tokens help you compare periods with different amounts of usage.
+
+The dashboard estimates emissions from GPU benchmarks, data-centre efficiency and the likely electricity grid. The **Footprint** view shows the low, mid and high estimates. Costs use API list prices and may differ from your bill.
+
+> [!WARNING]
+> **Emissions are estimates.** Each emissions range is built from public sources that can be incomplete or out of date, and closed models (Claude, GPT, Gemini, Grok) have no published size. Do not use these figures for formal greenhouse-gas reporting. See [Limitations](#limitations).
+
+| Projects by token usage | Model combinations by estimated cost |
+| --- | --- |
+| ![Projects ranked by token count](app/screenshots/projects.png) | ![Models grouped by session and ranked by estimated cost](app/screenshots/models.png) |
+
+<details>
+<summary>View session history and the carbon footprint estimate</summary>
+
+![June sessions sorted by token count](app/screenshots/sessions.png)
+
+![June footprint with a custom 30-day range and daily estimates](app/screenshots/footprint.png)
+
+</details>
+
+## Additional tools
 
 - **[Explainer and calculator](https://fiacrerougieux.github.io/grams-per-token/)**: a web page that follows one coding-agent task from prompt to grams of CO₂e, then estimates the CO₂e of any model, provider and token count. It also ranks 21 AI companies in a tier list, S to F, by how much they disclose about where and how your requests run. Nothing to install.
 - **Your usage report**: `python3 report.py` reads the logs your AI coding tools already keep (Claude Code, Codex CLI, Gemini CLI, Antigravity CLI) or an OpenRouter export, and writes a private page on your machine showing your carbon, what the same usage would cost at API prices, and the three changes that would cut it most.
@@ -10,17 +64,9 @@ There are three ways to use it:
 
 Under the hood, the report and router share one estimator, [`token_carbon.py`](#python-library), which you can also call from Python, and the web page runs a tested JavaScript copy of it; the report's advice is also available on its own as the [reduction advisor](#reduction-advisor).
 
-**Start here:** [open the calculator](https://fiacrerougieux.github.io/grams-per-token/). If you use an AI coding tool, run the usage report next: it needs only Python 3 (tested on 3.12), with no dependencies and no API key, and nothing leaves your machine.
-
-> [!WARNING]
-> **Estimates, not measurements.** Every figure is a low–mid–high range built from public sources that can be incomplete or out of date, and closed models (Claude, GPT, Gemini, Grok) have no published size. Do not use these figures for formal greenhouse-gas reporting. See [Limitations](#limitations).
-
-## Quick start
+Run the standalone tools from the repository root with Python 3.11 or later. They require no additional packages.
 
 ```bash
-git clone https://github.com/fiacrerougieux/grams-per-token
-cd grams-per-token
-
 # Your usage report: lists the logs it found and asks before reading them,
 # then writes ./grams-per-token-report/report.html. Message text is never kept, shown or sent.
 python3 report.py
@@ -30,8 +76,6 @@ python3 router.py openai/gpt-oss-120b
 ```
 
 The router uses each grid's average carbon intensity, not the effect of one extra request, so a lower number means a cleaner share of the grid on paper, which may not mean less carbon actually emitted. See [Router details](#router-details) and the [router baseline audit](./reports/Router%20baseline%20audit.md).
-
----
 
 ## Usage report details
 
@@ -77,7 +121,7 @@ Grams are gCO2e for the one request: `usage_g_low`, `usage_g_mid` and `usage_g_h
 
 Energy is measured GPU benchmark energy for the model and tokens, times host and facility overhead (PUE), times the carbon intensity of the grid where the request probably ran, plus a share of the hardware's manufacturing footprint. Accuracy against external measurements is checked in [`test_calibration.py`](./test_calibration.py) and [`scripts/validate_model.py`](./scripts/validate_model.py).
 
-To install it as a package from a checkout (Python 3.11 or later, no dependencies), run `pip install .`. That gives the `grams_per_token` package (`from grams_per_token import token_carbon`) and four commands: `grams-per-token` (one call, as above), `grams-report`, `grams-advisor` and `grams-router`. It is not yet on PyPI.
+To install it as a package from a checkout (Python 3.11 or later, no dependencies), run `uv tool install .`, or `pip install .` without [uv](https://docs.astral.sh/uv/). That gives the `grams_per_token` package (`from grams_per_token import token_carbon`) and four commands: `grams-per-token` (one call, as above), `grams-report`, `grams-advisor` and `grams-router`. It is not yet on PyPI.
 
 When a provider may serve a request from several grid zones, the estimate uses the plain mean of their intensities, with the lowest and highest as the range: no provider publishes how its traffic splits between regions, so every candidate counts equally.
 

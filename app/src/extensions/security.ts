@@ -1,0 +1,161 @@
+import {
+  createBashToolDefinition,
+  createEditToolDefinition,
+  createReadToolDefinition,
+  createWriteToolDefinition,
+  type ExtensionAPI,
+  type ToolDefinition,
+} from "@earendil-works/pi-coding-agent";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import type { ApprovalManager, PendingApproval } from "../security/approvals.ts";
+import {
+  resolveInsideWorkspace,
+  SandboxedBashRunner,
+  SandboxUnavailableError,
+  WorkspaceJailError,
+} from "../security/jail.ts";
+
+export interface SecurityExtensionOptions {
+  chatId: string;
+  workspaceDir: string;
+  approvals: ApprovalManager;
+  bashRunner: SandboxedBashRunner;
+  onApprovalRequired?: (pending: PendingApproval) => void;
+  onSecurityBlocked?: (toolName: string, reason: string, input: unknown) => void;
+}
+
+const FILE_TOOLS = new Set(["read", "write", "edit", "ls", "find", "grep"]);
+
+/**
+ * Layer 1 + 2 + 4 pi extension:
+ * - Enforces workspace jail on all file tools (symlink-safe)
+ * - Fail-closed check for bash sandbox
+ * - Requests user approval for bash, write, and edit calls
+ */
+export function createSecurityExtension(options: SecurityExtensionOptions) {
+  return (pi: ExtensionAPI) => {
+    pi.on("tool_call", async (event) => {
+      const ev = event as { toolName?: string; input?: Record<string, unknown> };
+      const toolName = ev.toolName ?? "";
+      const input = (ev.input ?? {}) as Record<string, unknown>;
+
+      // Layer 1: Workspace jail on any path-bearing file tool
+      if (FILE_TOOLS.has(toolName)) {
+        const rawPath = String(input.path ?? input.file_path ?? ".");
+        try {
+          resolveInsideWorkspace(options.workspaceDir, rawPath);
+        } catch (err) {
+          const reason = err instanceof WorkspaceJailError ? err.message : String(err);
+          options.onSecurityBlocked?.(toolName, reason, input);
+          return { block: true, reason };
+        }
+      }
+
+      // Layer 2: Fail-closed sandbox check for bash
+      if (toolName === "bash") {
+        const st = await options.bashRunner.ensureInitialized(options.workspaceDir);
+        if (!st.available) {
+          const reason = new SandboxUnavailableError(st.reason ?? "OS sandbox not available").message;
+          options.onSecurityBlocked?.("bash", reason, input);
+          return { block: true, reason };
+        }
+      }
+
+      // Layer 4: Approval prompt for bash, write, edit
+      if (toolName === "bash" || toolName === "write" || toolName === "edit") {
+        const summary =
+          toolName === "bash"
+            ? `Run bash: ${String(input.command ?? "").slice(0, 140)}`
+            : `${toolName} file: ${String(input.path ?? "")}`;
+        const decision = await options.approvals.request(
+          {
+            chatId: options.chatId,
+            toolName,
+            summary,
+            input,
+          },
+          options.onApprovalRequired,
+        );
+        if (!decision.allowed) {
+          const reason = decision.reason || `User denied ${toolName}`;
+          options.onSecurityBlocked?.(toolName, reason, input);
+          return { block: true, reason };
+        }
+      }
+
+      return undefined;
+    });
+  };
+}
+
+/**
+ * Defense-in-depth: constructs pi's built-in tools with custom jailed operations
+ * so even direct tool execution cannot escape workspaceDir or bypass the OS sandbox.
+ */
+export function createJailedCodingTools(
+  workspaceDir: string,
+  bashRunner: SandboxedBashRunner,
+  onSecurityBlocked?: (toolName: string, reason: string, input: unknown) => void,
+): ToolDefinition[] {
+  const safePath = (tool: string, p: string): string => {
+    try {
+      return resolveInsideWorkspace(workspaceDir, p);
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : String(err);
+      onSecurityBlocked?.(tool, reason, { path: p });
+      throw err;
+    }
+  };
+
+  const readTool = createReadToolDefinition(workspaceDir, {
+    operations: {
+      readFile: async (p) => fs.promises.readFile(safePath("read", p)),
+      access: async (p) => fs.promises.access(safePath("read", p), fs.constants.R_OK),
+    },
+  });
+
+  const writeTool = createWriteToolDefinition(workspaceDir, {
+    operations: {
+      writeFile: async (p, content) => fs.promises.writeFile(safePath("write", p), content, "utf-8"),
+      mkdir: async (dir) => {
+        await fs.promises.mkdir(safePath("write", dir), { recursive: true });
+      },
+    },
+  });
+
+  const editTool = createEditToolDefinition(workspaceDir, {
+    operations: {
+      readFile: async (p) => fs.promises.readFile(safePath("edit", p)),
+      writeFile: async (p, content) => fs.promises.writeFile(safePath("edit", p), content, "utf-8"),
+      access: async (p) => fs.promises.access(safePath("edit", p), fs.constants.R_OK | fs.constants.W_OK),
+    },
+  });
+
+  const bashTool = createBashToolDefinition(workspaceDir, {
+    operations: {
+      exec: async (command, cwd, opts) => {
+        const targetCwd = safePath("bash", cwd || workspaceDir);
+        try {
+          return await bashRunner.exec(command, targetCwd, opts);
+        } catch (err) {
+          if (err instanceof SandboxUnavailableError) {
+            onSecurityBlocked?.("bash", err.message, { command });
+          }
+          throw err;
+        }
+      },
+    },
+  });
+
+  return [readTool, writeTool, editTool, bashTool] as ToolDefinition[];
+}
+
+export function getPiAuthPath(): string {
+  return path.join(os.homedir(), ".pi", "agent", "auth.json");
+}
+
+export function getPiModelsPath(): string {
+  return path.join(os.homedir(), ".pi", "agent", "models.json");
+}

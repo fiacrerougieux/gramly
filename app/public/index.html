@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grams per Token — AI usage, costs and carbon footprint</title>
+  <link rel="icon" href="/mark.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<aside>
+<div class="brand"><img src="/mark.svg" width="32" height="32" alt="">Grams per Token</div>
+<nav><small>Workspace</small><button class="tab" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button>
+<button class="tab" data-tab="sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Sessions</button>
+<button class="tab" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4z"/></svg>Chat</button>
+<button class="tab" data-tab="traces"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Traces</button>
+<small>Insights</small><button class="tab" data-tab="projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 3h9v11H3z"/></svg>Projects</button>
+<button class="tab" data-tab="models"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l10 6-10 6L2 8z M2 13l10 6 10-6"/></svg>Models</button>
+<button class="tab" data-tab="footprint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19C-1 5 12 7 21 3 21 15 16 23 4 19ZM3 21l12-11"/></svg>Footprint</button>
+<div class="push"></div><button class="tab" data-tab="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Import</button>
+<button class="tab" id="btn-settings">⚙　Settings</button></nav>
+<div id="status-pill">Connecting…</div></aside>
+<main>
+<header class="card-head"><h1>Overview</h1>
+<div class="row gap" id="filters">
+<select id="filter-agent" aria-label="Agent"><option value="">All agents</option><option value="claude-code">Claude Code</option><option value="codex">Codex CLI</option><option value="pi">pi</option></select>
+<select id="project" aria-label="Project"><option value="">All projects</option></select>
+<select id="period" aria-label="Date range"><option value="0">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="custom">Custom dates</option></select>
+<button class="btn" id="refresh" aria-label="Refresh sessions">↻</button></div></header>
+<div class="dates hidden" id="period-dates">
+<label>From <input type="date" id="period-from" required></label>
+<label>Through <input type="date" id="period-through" required></label></div>
+<div id="notice" role="status"></div>
+<section class="panel" id="tab-import">
+<div class="welcome"><div class="art" aria-hidden="true"></div>
+<h2>Understand your AI usage</h2>
+<p class="muted">Explore sessions, costs and estimated emissions from Claude Code, Codex CLI and pi. Transcript analysis runs locally.</p>
+<button class="btn primary" id="btn-scan">Scan for local sessions</button>
+<button class="btn" data-go="chat">Start a chat →</button>
+<div id="scan-results" class="scan-grid"></div>
+<div id="limit-label" class="hidden">
+<label>Import sessions from <select id="import-period"><option value="0">All time</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="custom">Custom dates</option></select></label>
+<div class="dates hidden" id="import-dates">
+<label>From <input type="date" id="import-from" required></label>
+<label>Through <input type="date" id="import-through" required></label></div>
+<div class="small muted" id="import-summary" role="status"></div>
+<label><input type="checkbox" id="import-limit" checked> Limit to the 100 most recently modified matching files</label>
+</div>
+<button class="btn primary hidden" id="btn-import">Import selected sessions</button></div></section>
+<section class="panel" id="dashboard"></section>
+<section class="panel" id="tab-sessions">
+<input type="search" id="search-input" aria-label="Search messages" placeholder="Search message text…">
+<div id="sessions-list" class="card"></div><div id="search-results" class="hidden list"></div></section>
+<dialog id="inspector"><form method="dialog"><button class="btn">Close</button></form>
+<h2 id="session-detail-title"></h2><div id="session-detail-meta"></div><div id="session-messages" class="messages-view"></div></dialog>
+    <!-- CHAT TAB -->
+    <section id="tab-chat" class="panel">
+      <div id="approval-bar" class="approval-bar hidden"></div>
+
+      <div class="card chat-stream" id="chat-stream">
+        <p class="muted">
+          Pick a local Ollama model (no key) or add a provider key in Settings. Type <code>/refine</code> after any
+          traced turn to propose a workspace memory update.
+        </p>
+      </div>
+
+      <div class="card chat-controls">
+        <label>
+          <span>Workspace</span>
+          <input id="chat-workspace" type="text" placeholder="/path/to/workspace" />
+        </label>
+        <label>
+          <span>Model</span>
+          <select id="chat-model"></select>
+        </label>
+        <div class="chat-totals">
+          <span class="muted small">Conversation total:</span>
+          <strong id="chat-co2-total">0.000 g CO2e</strong>
+          <span class="muted small" id="chat-tok-total">0 tokens</span>
+        </div>
+      </div>
+
+      <form id="chat-form" class="chat-input-bar">
+        <textarea id="chat-input" rows="2" placeholder="Ask pi to inspect files, edit code, or run a sandboxed command..."></textarea>
+        <button class="btn primary" type="submit" id="btn-send">Send</button>
+      </form>
+    </section>
+
+    <!-- TRACES & REFINE TAB -->
+    <section id="tab-traces" class="panel">
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Execution traces</h3>
+            <button class="btn secondary small" id="btn-refresh-traces">Refresh</button>
+          </div>
+          <div id="traces-list" class="list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Span Waterfall</h3>
+            <button class="btn primary small hidden" id="btn-refine-trace">Suggest memory update</button>
+          </div>
+          <div id="trace-tree" class="span-tree">
+            <p class="muted">Select a trace to view its span hierarchy, timing bars, tokens, and gCO2e.</p>
+          </div>
+          <div id="span-detail" class="span-detail hidden"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Memory changes</h3>
+          <span class="muted small">Snapshots saved before apply; one-click rollback</span>
+        </div>
+        <div id="refinements-list" class="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETTINGS MODAL -->
+  <dialog id="modal-settings">
+    <div class="modal-head">
+      <h3>Settings</h3>
+      <button class="btn secondary small" id="btn-close-settings">Close</button>
+    </div>
+    <p class="muted small">
+      Keys are written to <code>~/.pi/agent/auth.json</code> (mode 0600) on the server and never sent back to browser JS.
+    </p>
+    <div class="settings-section">
+      <h4>Add or Update Provider Key</h4>
+      <div class="row gap">
+        <select id="key-provider">
+          <option value="anthropic">Anthropic</option>
+          <option value="openai">OpenAI</option>
+          <option value="google">Google Gemini</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="mistral">Mistral</option>
+          <option value="groq">Groq</option>
+          <option value="xai">xAI</option>
+        </select>
+        <input id="key-value" type="password" placeholder="Paste API key..." />
+        <button class="btn primary" id="btn-save-key">Save</button>
+        <button class="btn secondary" id="btn-test-key">Test ("say hi")</button>
+      </div>
+      <div id="key-status" class="small muted"></div>
+      <div id="providers-list" class="tags"></div>
+    </div>
+
+    <details class="settings-section"><summary>Model assumptions</summary>
+      <p class="muted small">
+        Closed models have no published parameter counts. By default, Grams per Token uses <code>data/closed_model_sizes.json</code>
+        with quadrature uncertainty bands. Override any model below:
+      </p>
+      <div class="row gap">
+        <input id="size-model" type="text" placeholder="e.g. anthropic/claude-sonnet-4.5" />
+        <input id="size-total" type="number" step="1" placeholder="total B (e.g. 700)" />
+        <input id="size-active" type="number" step="1" placeholder="active B (e.g. 35)" />
+        <button class="btn secondary" id="btn-save-size">Save Override</button>
+      </div>
+      <div id="sizes-list" class="small muted"></div>
+    </details>
+  </dialog>
+
+  <!-- EXPLAIN EMISSIONS MODAL -->
+  <dialog id="modal-explain">
+    <div class="modal-head">
+      <h3>How we estimate emissions</h3>
+      <button class="btn secondary small" id="btn-close-explain">Close</button>
+    </div>
+    <div id="explain-body"></div>
+    <p class="muted small">
+      Disclaimer: These are experimental, range-based estimates from grams-per-token — not metered or audited GHG
+      accounting figures.
+    </p>
+  </dialog>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

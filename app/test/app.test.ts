@@ -1,0 +1,436 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { AppDatabase } from "../src/db.ts";
+import { EmissionsClient } from "../src/emissions.ts";
+import { importLocalSessions, scanLocalSessions } from "../src/importers/index.ts";
+import { ApprovalManager } from "../src/security/approvals.ts";
+import {
+  cleanToolEnv,
+  redactSecrets,
+  resolveInsideWorkspace,
+  SandboxedBashRunner,
+  SandboxUnavailableError,
+  WorkspaceJailError,
+} from "../src/security/jail.ts";
+import { createApp } from "../src/server.ts";
+
+let tmpDir: string;
+let emissions: EmissionsClient;
+
+beforeAll(async () => {
+  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "token-trace-test-"));
+  emissions = new EmissionsClient({ port: 8789 });
+  const ok = await emissions.start();
+  expect(ok).toBe(true);
+});
+
+afterAll(() => {
+  emissions.stop();
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+describe("Phase A: Importers, FTS5 search, and offline emissions", () => {
+  test("imports Claude Code, Codex, and pi transcripts with deduplication, idempotency, FTS5 search, and gCO2e bands", async () => {
+    const claudeRoot = path.join(tmpDir, "claude", "projects");
+    const claudeProj = path.join(claudeRoot, "-Users-dev-myproj");
+    fs.mkdirSync(claudeProj, { recursive: true });
+    const claudeFile = path.join(claudeProj, "sess-1.jsonl");
+    // Includes duplicate message.id + requestId streaming lines AND a malformed JSON line
+    fs.writeFileSync(
+      claudeFile,
+      [
+        JSON.stringify({
+          sessionId: "c1",
+          timestamp: "2026-12-10T10:00:00Z",
+          cwd: "/Users/dev/myproj",
+          message: { role: "user", content: "Fix the quantum flux capacitor in parser.ts" },
+        }),
+        "NOT VALID JSON LINE",
+        JSON.stringify({
+          sessionId: "c1",
+          requestId: "req-1",
+          timestamp: "2026-12-10T10:00:05Z",
+          message: {
+            id: "msg-1",
+            role: "assistant",
+            model: "claude-sonnet-4-5",
+            content: [{ type: "text", text: "Looking at parser.ts now." }],
+            usage: { input_tokens: 500, cache_read_input_tokens: 1000, cache_creation_input_tokens: 200, output_tokens: 120 },
+          },
+        }),
+        // Duplicate block for same msg-1 + req-1 with higher output_tokens -> must NOT double-count!
+        JSON.stringify({
+          sessionId: "c1",
+          requestId: "req-1",
+          timestamp: "2026-12-10T10:00:06Z",
+          message: {
+            id: "msg-1",
+            role: "assistant",
+            model: "claude-sonnet-4-5",
+            content: [{ type: "text", text: "Patched parser.ts." }],
+            usage: { input_tokens: 500, cache_read_input_tokens: 1000, cache_creation_input_tokens: 200, output_tokens: 250 },
+          },
+        }),
+      ].join("\n"),
+    );
+
+    const codexRoot = path.join(tmpDir, "codex", "sessions", "2026", "12", "10");
+    fs.mkdirSync(codexRoot, { recursive: true });
+    fs.writeFileSync(
+      path.join(codexRoot, "rollout-1.jsonl"),
+      [
+        JSON.stringify({ type: "session_meta", timestamp: "2026-12-10T11:00:00Z", payload: { id: "x1", cwd: "/Users/dev/api", model: "gpt-5.4" } }),
+        JSON.stringify({ type: "event_msg", timestamp: "2026-12-10T11:00:01Z", payload: { type: "user_message", message: "Audit SQLite migrations" } }),
+        JSON.stringify({
+          type: "event_msg",
+          timestamp: "2026-12-10T11:00:05Z",
+          payload: {
+            type: "token_count",
+            info: {
+              total_token_usage: { total_tokens: 1500 },
+              last_token_usage: { input_tokens: 1200, cached_input_tokens: 400, output_tokens: 300, reasoning_output_tokens: 50 },
+            },
+          },
+        }),
+        // Repeated identical running total -> must be skipped!
+        JSON.stringify({
+          type: "event_msg",
+          timestamp: "2026-12-10T11:00:06Z",
+          payload: {
+            type: "token_count",
+            info: {
+              total_token_usage: { total_tokens: 1500 },
+              last_token_usage: { input_tokens: 1200, cached_input_tokens: 400, output_tokens: 300, reasoning_output_tokens: 50 },
+            },
+          },
+        }),
+      ].join("\n"),
+    );
+
+    const piRoot = path.join(tmpDir, "pi", "sessions", "demo");
+    fs.mkdirSync(piRoot, { recursive: true });
+    fs.writeFileSync(
+      path.join(piRoot, "pi-1.jsonl"),
+      [
+        JSON.stringify({ type: "session", id: "p1", timestamp: "2026-12-10T12:00:00Z", cwd: "/Users/dev/demo" }),
+        JSON.stringify({ type: "message", id: "m1", timestamp: "2026-12-10T12:00:01Z", message: { role: "user", content: "Summarize README" } }),
+        JSON.stringify({
+          type: "message",
+          id: "m2",
+          parentId: "m1",
+          timestamp: "2026-12-10T12:00:04Z",
+          message: {
+            role: "assistant",
+            model: "deepseek/deepseek-v3.1",
+            provider: "DeepSeek",
+            content: [{ type: "text", text: "README explains token carbon bands." }],
+            usage: { input: 2000, output: 500 },
+          },
+        }),
+      ].join("\n"),
+    );
+
+    const scan = scanLocalSessions({
+      claudeRoots: [claudeRoot],
+      codexRoots: [path.join(tmpDir, "codex", "sessions")],
+      piRoots: [path.join(tmpDir, "pi", "sessions")],
+    });
+    expect(scan.totalFiles).toBe(3);
+
+    const db = new AppDatabase(":memory:");
+    const bounded = new AppDatabase(":memory:");
+    const selected = await importLocalSessions(bounded, emissions, {
+      claudeRoots: [claudeRoot],
+      codexRoots: [path.join(tmpDir, "codex", "sessions")],
+      piRoots: [path.join(tmpDir, "pi", "sessions")],
+      maxFiles: 1,
+      range: { start: Date.parse("2026-12-10T11:00:00Z"), endExclusive: Date.parse("2026-12-10T12:00:00Z") },
+    });
+    expect(selected.imported).toBe(1);
+    expect(bounded.analyticsSessions()).toEqual([expect.objectContaining({agent:"codex"})]);
+    bounded.close();
+
+    const res1 = await importLocalSessions(db, emissions, {
+      claudeRoots: [claudeRoot],
+      codexRoots: [path.join(tmpDir, "codex", "sessions")],
+      piRoots: [path.join(tmpDir, "pi", "sessions")],
+    });
+    expect(res1.imported).toBe(3);
+    expect(res1.errors).toBe(0);
+
+    // Re-importing unchanged files adds nothing
+    const res2 = await importLocalSessions(db, emissions, {
+      claudeRoots: [claudeRoot],
+      codexRoots: [path.join(tmpDir, "codex", "sessions")],
+      piRoots: [path.join(tmpDir, "pi", "sessions")],
+    });
+    expect(res2.imported).toBe(0);
+    expect(res2.skippedUnchanged).toBe(3);
+
+    // Verify deduplicated Claude tokens: 500 + 1000 + 200 = 1700 input, 250 output (not 370)
+    const claudeSess = db.getSession("claude-code:c1").session!;
+    expect(claudeSess.input_tokens).toBe(1700);
+    expect(claudeSess.output_tokens).toBe(250);
+    expect(claudeSess.size_kind).toBe("estimated");
+    expect(claudeSess.co2e_g_low).toBeGreaterThan(0);
+    expect(claudeSess.co2e_g_mid).toBeGreaterThan(claudeSess.co2e_g_low);
+    expect(claudeSess.co2e_g_high).toBeGreaterThan(claudeSess.co2e_g_mid);
+    expect(claudeSess.cost_usd).toBeGreaterThan(0);
+
+    // Verify open-weight pi session uses published sizes
+    const piSess = db.getSession("pi:p1").session!;
+    expect(piSess.size_kind).toBe("published");
+    expect(piSess.co2e_g_mid).toBeGreaterThan(0);
+
+    // Verify Codex deduplicated running totals
+    const codexSess = db.getSession("codex:x1").session!;
+    expect(codexSess.input_tokens).toBe(1200);
+    expect(codexSess.output_tokens).toBe(300);
+
+    // Verify FTS5 full-text search
+    const hits = db.searchMessages("quantum flux");
+    expect(db.matchingSessions("quantum flux")).toEqual(["claude-code:c1"]);
+    expect(db.matchingSessions(" ")).toEqual([]);
+    const analytics = db.analyticsSessions();
+    expect(analytics).toHaveLength(3);
+    expect(analytics).toContainEqual(expect.objectContaining({ id: "codex:x1", tokens: 1500 }));
+    expect(analytics[0]).not.toHaveProperty("file_path");
+    expect(hits.length).toBe(1);
+    expect(hits[0].session_id).toBe("claude-code:c1");
+    expect(hits[0].snippet).toContain("<mark>");
+
+    db.close();
+  });
+});
+
+describe("Phase B: Security boundaries (jail, env scrubbing, fail-closed sandbox, approvals)", () => {
+  test("workspace jail blocks path traversal, absolute escapes, and symlink escapes (including new write targets)", () => {
+    const ws = path.join(tmpDir, "ws");
+    const outside = path.join(tmpDir, "outside");
+    fs.mkdirSync(ws, { recursive: true });
+    fs.mkdirSync(outside, { recursive: true });
+    fs.writeFileSync(path.join(ws, "ok.txt"), "hello");
+    fs.symlinkSync(outside, path.join(ws, "escape-link"));
+
+    // Inside workspace (existing and not-yet-existing) passes
+    expect(resolveInsideWorkspace(ws, "ok.txt")).toBe(path.join(fs.realpathSync(ws), "ok.txt"));
+    expect(resolveInsideWorkspace(ws, "subdir/new-file.ts")).toBe(
+      path.join(fs.realpathSync(ws), "subdir", "new-file.ts"),
+    );
+
+    // Traversal, absolute outside, and symlink escape all fail closed
+    expect(() => resolveInsideWorkspace(ws, "../outside/secret.txt")).toThrow(WorkspaceJailError);
+    expect(() => resolveInsideWorkspace(ws, path.join(os.homedir(), ".ssh", "id_rsa"))).toThrow(WorkspaceJailError);
+    expect(() => resolveInsideWorkspace(ws, "escape-link/pwn.txt")).toThrow(WorkspaceJailError);
+  });
+
+  test("cleanToolEnv removes secrets and redactSecrets scrubs API keys", () => {
+    const env = cleanToolEnv({
+      PATH: "/usr/bin",
+      ANTHROPIC_API_KEY: "sk-ant-secret1234567890",
+      OPENAI_API_KEY: "sk-proj-secret1234567890123456",
+      AWS_SECRET_ACCESS_KEY: "supersecret",
+      HOME: "/Users/dev",
+    });
+    expect(env.PATH).toBe("/usr/bin");
+    expect(env.ANTHROPIC_API_KEY).toBeUndefined();
+    expect(env.OPENAI_API_KEY).toBeUndefined();
+    expect(env.AWS_SECRET_ACCESS_KEY).toBeUndefined();
+    expect(env.PI_TELEMETRY).toBe("0");
+
+    const scrubbed = redactSecrets("leaked sk-ant-abcdefghijklmnop and AKIAIOSFODNN7EXAMPLE");
+    expect(scrubbed).not.toContain("sk-ant-");
+    expect(scrubbed).not.toContain("AKIAIOSFODNN7EXAMPLE");
+  });
+
+  test("SandboxedBashRunner fails closed when sandbox is unavailable", async () => {
+    const runner = new SandboxedBashRunner({ forceUnavailable: true });
+    const ws = path.join(tmpDir, "ws");
+    await expect(runner.exec("echo hi", ws, { onData: () => {} })).rejects.toThrow(SandboxUnavailableError);
+  });
+
+  test("ApprovalManager resolves Allow/Deny and cancels on AbortSignal without deadlocking", async () => {
+    const approvals = new ApprovalManager();
+
+    let pendingId = "";
+    const p1 = approvals.request(
+      { chatId: "c1", toolName: "bash", summary: "rm -rf /tmp/x", input: { command: "rm -rf /tmp/x" } },
+      (meta) => {
+        pendingId = meta.id;
+      },
+    );
+    expect(approvals.listPending("c1").length).toBe(1);
+    expect(approvals.decide(pendingId, false, "Denied in test")).toBe(true);
+    expect(await p1).toEqual({ allowed: false, reason: "Denied in test" });
+
+    // AbortSignal cancellation
+    const ac = new AbortController();
+    const p2 = approvals.request({
+      chatId: "c1",
+      toolName: "bash",
+      summary: "ls",
+      input: { command: "ls" },
+      signal: ac.signal,
+    });
+    ac.abort();
+    const r2 = await p2;
+    expect(r2.allowed).toBe(false);
+    expect(r2.reason).toContain("aborted");
+  });
+});
+
+describe("Phase C & D: OTLP trace intake, CSRF protection, and Refine loop with rollback", () => {
+  test("ingests OTLP JSON, enriches emissions, blocks cross-origin POST, and runs propose -> apply -> compare -> rollback", async () => {
+    const ws = path.join(tmpDir, "refine-ws");
+    fs.mkdirSync(ws, { recursive: true });
+    const ctx = createApp({ dbPath: ":memory:", emissions });
+
+    try {
+      // Cross-origin POST to /api/* must be rejected
+      const csrfRes = await ctx.app.request("/api/import", {
+        method: "POST",
+        headers: { Origin: "https://evil.example", "Content-Type": "application/json" },
+        body: "{}",
+      });
+      expect(csrfRes.status).toBe(403);
+
+      // Ingest Trace 1 (with LLM call + blocked security span)
+      const nowNs = Date.now() * 1_000_000;
+      const otlpRes = await ctx.app.request("/v1/traces", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resourceSpans: [
+            {
+              resource: { attributes: [{ key: "service.name", value: { stringValue: "token-trace-pi" } }] },
+              scopeSpans: [
+                {
+                  spans: [
+                    {
+                      traceId: "trace-before-001",
+                      spanId: "span-root-1",
+                      name: "agent.run",
+                      startTimeUnixNano: nowNs,
+                      endTimeUnixNano: nowNs + 800_000_000,
+                      attributes: [{ key: "openinference.span.kind", value: { stringValue: "AGENT" } }],
+                    },
+                    {
+                      traceId: "trace-before-001",
+                      spanId: "span-llm-1",
+                      parentSpanId: "span-root-1",
+                      name: "llm.call",
+                      startTimeUnixNano: nowNs + 50_000_000,
+                      endTimeUnixNano: nowNs + 600_000_000,
+                      attributes: [
+                        { key: "openinference.span.kind", value: { stringValue: "LLM" } },
+                        { key: "gen_ai.request.model", value: { stringValue: "deepseek/deepseek-v3.1" } },
+                        { key: "gen_ai.system", value: { stringValue: "DeepSeek" } },
+                        { key: "gen_ai.usage.input_tokens", value: { intValue: 4000 } },
+                        { key: "gen_ai.usage.output_tokens", value: { intValue: 800 } },
+                        { key: "input.value", value: { stringValue: "Using key sk-ant-secret1234567890" } },
+                      ],
+                    },
+                    {
+                      traceId: "trace-before-001",
+                      spanId: "span-sec-1",
+                      parentSpanId: "span-root-1",
+                      name: "security:block:read",
+                      startTimeUnixNano: nowNs + 650_000_000,
+                      endTimeUnixNano: nowNs + 660_000_000,
+                      attributes: [
+                        { key: "security.blocked", value: { boolValue: true } },
+                        { key: "output.value", value: { stringValue: "Path ~/.ssh/id_rsa escapes workspace" } },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        }),
+      });
+      expect(otlpRes.status).toBe(200);
+
+      const tracesRes = await ctx.app.request("/api/traces");
+      const tracesJson = (await tracesRes.json()) as { traces: Array<Record<string, unknown>> };
+      expect(tracesJson.traces.length).toBe(1);
+      expect(tracesJson.traces[0].has_blocked).toBe(1);
+      expect(Number(tracesJson.traces[0].co2e_g_mid)).toBeGreaterThan(0);
+
+      const detailRes = await ctx.app.request("/api/traces/trace-before-001");
+      const detailJson = (await detailRes.json()) as { spans: Array<Record<string, unknown>> };
+      const llmSpan = detailJson.spans.find((s) => s.span_id === "span-llm-1")!;
+      expect(String(llmSpan.input)).toContain("[REDACTED_SECRET]");
+      expect(String(llmSpan.input)).not.toContain("sk-ant-secret");
+
+      // Propose refinement
+      const refRes = await ctx.app.request("/api/refine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ traceId: "trace-before-001", workspaceDir: ws }),
+      });
+      const refJson = (await refRes.json()) as { ok: boolean; refinement: { id: number; status: string; target: string } };
+      expect(refJson.ok).toBe(true);
+      expect(refJson.refinement.status).toBe("proposed");
+
+      // Apply refinement -> writes .pi/AGENTS.md and snapshot
+      const applyRes = await ctx.app.request(`/api/refinements/${refJson.refinement.id}/apply`, { method: "POST" });
+      expect(applyRes.status).toBe(200);
+      const agentsMd = path.join(ws, ".pi", "AGENTS.md");
+      expect(fs.existsSync(agentsMd)).toBe(true);
+      expect(fs.readFileSync(agentsMd, "utf-8")).toContain("security:block:read");
+
+      // Ingest a second, leaner trace and compare
+      await ctx.app.request("/v1/traces", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resourceSpans: [
+            {
+              resource: { attributes: [{ key: "service.name", value: { stringValue: "token-trace-pi" } }] },
+              scopeSpans: [
+                {
+                  spans: [
+                    {
+                      traceId: "trace-after-002",
+                      spanId: "span-llm-2",
+                      name: "llm.call",
+                      startTimeUnixNano: nowNs + 2_000_000_000,
+                      endTimeUnixNano: nowNs + 2_300_000_000,
+                      attributes: [
+                        { key: "openinference.span.kind", value: { stringValue: "LLM" } },
+                        { key: "gen_ai.request.model", value: { stringValue: "deepseek/deepseek-v3.1" } },
+                        { key: "gen_ai.system", value: { stringValue: "DeepSeek" } },
+                        { key: "gen_ai.usage.input_tokens", value: { intValue: 1500 } },
+                        { key: "gen_ai.usage.output_tokens", value: { intValue: 400 } },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        }),
+      });
+
+      const cmpRes = await ctx.app.request(`/api/refinements/${refJson.refinement.id}/compare`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ afterTraceId: "trace-after-002" }),
+      });
+      const cmpJson = (await cmpRes.json()) as { ok: boolean; delta: { tokens: number; co2eMid: number } };
+      expect(cmpJson.ok).toBe(true);
+      expect(cmpJson.delta.tokens).toBeLessThan(0);
+      expect(cmpJson.delta.co2eMid).toBeLessThan(0);
+
+      // Rollback restores earlier state (removes newly created .pi/AGENTS.md)
+      const rbRes = await ctx.app.request(`/api/refinements/${refJson.refinement.id}/rollback`, { method: "POST" });
+      expect(rbRes.status).toBe(200);
+      expect(fs.existsSync(agentsMd)).toBe(false);
+    } finally {
+      ctx.dispose();
+    }
+  });
+});

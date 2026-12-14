@@ -1,0 +1,268 @@
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { SandboxManager, type SandboxRuntimeConfig } from "@anthropic-ai/sandbox-runtime";
+
+export class WorkspaceJailError extends Error {
+  readonly code = "WORKSPACE_JAIL_VIOLATION";
+  constructor(
+    public readonly targetPath: string,
+    public readonly workspaceDir: string,
+    reason?: string,
+  ) {
+    super(reason ?? `Path "${targetPath}" escapes workspace "${workspaceDir}"`);
+  }
+}
+
+export class SandboxUnavailableError extends Error {
+  readonly code = "SANDBOX_UNAVAILABLE";
+  constructor(reason: string) {
+    super(`OS sandbox unavailable (fail-closed): ${reason}`);
+  }
+}
+
+/**
+ * Resolves a path inside workspaceDir, following symlinks on the nearest
+ * existing ancestor so both existing files and not-yet-created write targets
+ * cannot escape the workspace via symlinks or `..`.
+ */
+export function resolveInsideWorkspace(workspaceDir: string, requestedPath: string): string {
+  const workspaceReal = fs.realpathSync(path.resolve(workspaceDir));
+  const candidate = path.isAbsolute(requestedPath)
+    ? path.normalize(requestedPath)
+    : path.resolve(workspaceReal, requestedPath);
+
+  // Walk upward until we find an existing path to realpath
+  const tailSegments: string[] = [];
+  let cursor = candidate;
+  while (!fs.existsSync(cursor)) {
+    const parent = path.dirname(cursor);
+    if (parent === cursor) break;
+    tailSegments.unshift(path.basename(cursor));
+    cursor = parent;
+  }
+
+  let resolvedBase: string;
+  try {
+    resolvedBase = fs.realpathSync(cursor);
+  } catch {
+    throw new WorkspaceJailError(requestedPath, workspaceReal, `Cannot resolve ancestor of "${requestedPath}"`);
+  }
+
+  const finalPath = path.join(resolvedBase, ...tailSegments);
+  const inside = finalPath === workspaceReal || finalPath.startsWith(workspaceReal + path.sep);
+  if (!inside) {
+    throw new WorkspaceJailError(requestedPath, workspaceReal);
+  }
+  return finalPath;
+}
+
+const SENSITIVE_ENV_RE =
+  /(API_KEY|ACCESS_KEY|SECRET|TOKEN|PASSWORD|CREDENTIAL|AUTH|PRIVATE_KEY|COOKIE|OPENAI_|ANTHROPIC_|GEMINI_|OPENROUTER_|AWS_|GOOGLE_APPLICATION_CREDENTIALS)/i;
+
+/**
+ * Strips provider keys and credentials from child process environments so
+ * secrets never enter tool subprocesses.
+ */
+export function cleanToolEnv(baseEnv: NodeJS.ProcessEnv = process.env): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(baseEnv)) {
+    if (v === undefined) continue;
+    if (SENSITIVE_ENV_RE.test(k)) continue;
+    out[k] = v;
+  }
+  out.PI_TELEMETRY = "0";
+  return out;
+}
+
+const SECRET_PATTERNS: RegExp[] = [
+  /sk-ant-[A-Za-z0-9_-]{12,}/g,
+  /sk-[A-Za-z0-9_-]{20,}/g,
+  /AIza[0-9A-Za-z_-]{25,}/g,
+  /gh[pousr]_[A-Za-z0-9]{20,}/g,
+  /AKIA[0-9A-Z]{16}/g,
+];
+
+export function redactSecrets(text: string): string {
+  let out = text;
+  for (const re of SECRET_PATTERNS) {
+    out = out.replace(re, "[REDACTED_SECRET]");
+  }
+  return out;
+}
+
+export function defaultDeniedReadPaths(): string[] {
+  const home = os.homedir();
+  return [
+    path.join(home, ".pi", "agent", "auth.json"),
+    path.join(home, ".ssh"),
+    path.join(home, ".aws"),
+    path.join(home, ".gnupg"),
+    path.join(home, ".kube"),
+    path.join(home, ".config", "gcloud"),
+    path.join(home, ".netrc"),
+  ];
+}
+
+export const DEFAULT_ALLOWED_DOMAINS = [
+  "registry.npmjs.org",
+  "pypi.org",
+  "files.pythonhosted.org",
+  "github.com",
+  "raw.githubusercontent.com",
+];
+
+export interface SandboxStatus {
+  available: boolean;
+  platform: NodeJS.Platform;
+  mode: "sandbox-runtime" | "disabled-windows" | "unavailable";
+  reason?: string;
+}
+
+export class SandboxedBashRunner {
+  private initializedWorkspace: string | null = null;
+  private status: SandboxStatus = {
+    available: false,
+    platform: process.platform,
+    mode: "unavailable",
+  };
+  private allowedDomains: string[];
+
+  constructor(options?: { allowedDomains?: string[]; forceUnavailable?: boolean }) {
+    this.allowedDomains = options?.allowedDomains ?? [...DEFAULT_ALLOWED_DOMAINS];
+    if (options?.forceUnavailable) {
+      this.status = {
+        available: false,
+        platform: process.platform,
+        mode: "unavailable",
+        reason: "Forced unavailable for fail-closed verification",
+      };
+    }
+  }
+
+  getStatus(): SandboxStatus {
+    return { ...this.status };
+  }
+
+  async ensureInitialized(workspaceDir: string, extraAllowedDomains?: string[]): Promise<SandboxStatus> {
+    if (this.status.reason?.includes("Forced unavailable")) {
+      return this.status;
+    }
+
+    // Windows: fail closed unless user explicitly opts in to alpha Windows sandbox
+    if (process.platform === "win32" && process.env.ALLOW_ALPHA_WINDOWS_SANDBOX !== "1") {
+      this.status = {
+        available: false,
+        platform: process.platform,
+        mode: "disabled-windows",
+        reason: "Windows bash sandbox is alpha; bash is disabled by default. Run inside WSL2 or set ALLOW_ALPHA_WINDOWS_SANDBOX=1.",
+      };
+      return this.status;
+    }
+
+    const workspaceReal = fs.realpathSync(path.resolve(workspaceDir));
+    if (this.initializedWorkspace === workspaceReal && this.status.available) {
+      return this.status;
+    }
+
+    try {
+      const deps = SandboxManager.checkDependencies();
+      if (deps && deps.errors && deps.errors.length > 0) {
+        this.status = {
+          available: false,
+          platform: process.platform,
+          mode: "unavailable",
+          reason: deps.errors.join("; "),
+        };
+        return this.status;
+      }
+
+      const config: SandboxRuntimeConfig = {
+        network: {
+          allowedDomains: [...new Set([...this.allowedDomains, ...(extraAllowedDomains ?? [])])],
+          deniedDomains: [],
+        },
+        filesystem: {
+          denyRead: defaultDeniedReadPaths(),
+          allowWrite: [workspaceReal, os.tmpdir()],
+          denyWrite: [path.join(os.homedir(), ".pi", "agent", "auth.json")],
+        },
+      };
+
+      await SandboxManager.initialize(config);
+      this.initializedWorkspace = workspaceReal;
+      this.status = {
+        available: true,
+        platform: process.platform,
+        mode: "sandbox-runtime",
+      };
+      return this.status;
+    } catch (err) {
+      this.status = {
+        available: false,
+        platform: process.platform,
+        mode: "unavailable",
+        reason: err instanceof Error ? err.message : String(err),
+      };
+      return this.status;
+    }
+  }
+
+  async exec(
+    command: string,
+    workspaceDir: string,
+    options: {
+      onData: (data: Buffer) => void;
+      signal?: AbortSignal;
+      timeout?: number;
+    },
+  ): Promise<{ exitCode: number | null; blocked?: boolean; blockReason?: string }> {
+    const st = await this.ensureInitialized(workspaceDir);
+    if (!st.available) {
+      throw new SandboxUnavailableError(st.reason ?? "Sandbox not initialized");
+    }
+
+    const workspaceReal = fs.realpathSync(path.resolve(workspaceDir));
+    const commandId = crypto.randomUUID();
+    const wrapped = await SandboxManager.wrapWithSandbox(command, undefined, undefined, options.signal, {
+      commandId,
+      commandText: command,
+    });
+
+    return new Promise((resolve, reject) => {
+      const child = spawn("sh", ["-c", wrapped], {
+        cwd: workspaceReal,
+        env: cleanToolEnv(process.env),
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      if (options.timeout && options.timeout > 0) {
+        timer = setTimeout(() => {
+          child.kill("SIGKILL");
+        }, options.timeout * 1000);
+      }
+
+      const onAbort = () => {
+        child.kill("SIGKILL");
+      };
+      options.signal?.addEventListener("abort", onAbort, { once: true });
+
+      child.stdout?.on("data", (chunk: Buffer) => options.onData(chunk));
+      child.stderr?.on("data", (chunk: Buffer) => options.onData(chunk));
+
+      child.on("error", (err) => {
+        if (timer) clearTimeout(timer);
+        options.signal?.removeEventListener("abort", onAbort);
+        reject(err);
+      });
+
+      child.on("close", (code) => {
+        if (timer) clearTimeout(timer);
+        options.signal?.removeEventListener("abort", onAbort);
+        resolve({ exitCode: code });
+      });
+    });
+  }
+}
