@@ -68,11 +68,12 @@ python3 scripts/no_network.py -- python3 scripts/validate_candidate.py --write
 ## Architecture map
 
 - **Core Python (repo root):** `token_carbon.py`, `grid.py`, `provenance.py`, `router.py`, `advisor.py`, `report.py`, `usage_import.py`. Python >=3.11 **standard library only**; never add third-party runtime dependencies here.
-- **Browser calculator (`docs/`):** `docs/index.html`, `docs/calculator.html` (redirect stub), and `docs/estimator.js`. Must stay numerically aligned with Python (`test_calculator_parity.py`).
-- **Local dashboard (`app/`):** Bun/TypeScript server (`app/src/`), static UI (`app/public/`), CLI wrapper (`app/cli.mjs`), and Python estimator sidecar (`app/sidecar/emissions_server.py`).
+- **Browser calculator (`docs/`):** `docs/index.html`, `docs/calculator.html` (redirect stub), and `docs/estimator.js`. Must stay numerically aligned with Python (`tests/test_calculator_parity.py`).
+- **Local dashboard (`app/`):** Bun/TypeScript server (`app/src/`), static UI (`app/public/`), CLI wrapper (`app/cli.mjs`), and Python estimator sidecar (`app/sidecar/emissions_server.py`). Read [`app/AGENTS.md`](./app/AGENTS.md) when editing `app/`.
 - **Data (`data/`):** Curated JSON files (each entry citing a primary source) and script-generated JSON/CSV files. Full map in [`CONTRIBUTING.md`](./CONTRIBUTING.md); licensing and refresh commands in [`DATA_LICENSES.md`](./DATA_LICENSES.md).
 - **Reports and notes (`reports/`, `research_notes/`):** See [`reports/README.md`](./reports/README.md) for which tracked reports are CI-verified/generated versus scripted studies and point-in-time research memos. No production code reads `research_notes/`.
-- **Tests (`test_*.py`):** Unit, calibration, parity, provenance, validation, packaging and doc tests at repo root.
+- **Tests (`tests/`):** Unit, calibration, parity, provenance, validation, packaging, workflow-hardening and doc tests (`python3 -m unittest discover -v`).
+- **CI, security and releases (`.github/`):** `ci.yml` (Python 3.11-3.13 + cross-OS + Bun dashboard + wheel smoke test), `security.yml` (`actionlint`, `zizmor`, CodeQL, dependency review), `publish.yml` (OIDC Trusted Publishing to PyPI and npm with Sigstore provenance), `disclosure-watch.yml`, `refresh-volumes.yml`, `dependabot.yml` and `CODEOWNERS`.
 
 ## Hard invariants
 
@@ -85,7 +86,7 @@ python3 scripts/no_network.py -- python3 scripts/validate_candidate.py --write
    - `reports/Performance vs CO2e Pareto.md`, `reports/pareto_swe_bench.svg` and `data/pareto_results.json` (`GPT_OFFLINE=1 python3 scripts/pareto_study.py --write-report`, followed by `scripts/sync_web_constants.py`)
    - `reports/Minimum provider disclosure.md` (`GPT_OFFLINE=1 python3 scripts/disclosure_study.py --write-report`)
    - Generated `data/*.json` files listed in `CONTRIBUTING.md`
-2. **Offline test boundary.** Every test must pass under `scripts/no_network.py`, which blocks all non-loopback network connections while allowing `localhost`, `127.0.0.1`, `::1`, `0.0.0.0` (plus `127.*` and `AF_UNIX` on `connect`; see `scripts/netguard/sitecustomize.py`, with `localhost` allowlisting verified in `test_reproducibility_review.py`). A test that opens a non-loopback connection is a bug in the test.
+2. **Offline test boundary.** Every test must pass under `scripts/no_network.py`, which blocks all non-loopback network connections while allowing `localhost`, `127.0.0.1`, `::1`, `0.0.0.0` (plus `127.*` and `AF_UNIX` on `connect`; see `scripts/netguard/sitecustomize.py`, with `localhost` allowlisting verified in `tests/test_reproducibility_review.py`). A test that opens a non-loopback connection is a bug in the test.
 3. **Zero em-dashes (`\u2014`)** in `README.md`, `docs/index.html`, `docs/calculator.html`, and `docs/estimator.js`. Prefer colons, commas or parentheses across all repo docs.
 4. **Data provenance and licences.** Never vendor commercial, proprietary or non-redistributable datasets, or copy raw report tables. Every vendored dataset (in `data/` or `reports/`) must have an open licence and a row in `DATA_LICENSES.md` and `CONTRIBUTING.md`. Cite primary URLs, dates and table numbers for curated figures.
 5. **Privacy and local state.** Never commit real usage logs, API keys, exports, decision ledgers, licensed standards or local tool/agent state (`local/`, `standards/`, `grams-per-token-report/`, `/.claude/`, `/.codex-attachments/`, `/.pi/`, `app/.pi/`, `app/data/`, `/output/`, `.env*`). Use synthetic fixtures in `fixtures/usage/` for parser tests.

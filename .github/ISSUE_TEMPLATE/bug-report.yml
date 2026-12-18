@@ -15,6 +15,7 @@ body:
       label: Where it happens
       options:
         - "Web page (calculator, advisor or scorecard)"
+        - "Gramly local dashboard (app/ / gramlyai)"
         - "Library: token_carbon.footprint() or CarbonOpenRouter"
         - "Usage report (report.py / grams-report)"
         - "Router (router.py / grams-router)"

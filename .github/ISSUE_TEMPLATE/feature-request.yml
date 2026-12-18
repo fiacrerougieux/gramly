@@ -1,0 +1,43 @@
+name: Feature or method proposal
+description: Propose a new feature, log importer, estimator method improvement or Gramly dashboard capability.
+title: "[Feature] <area>: <short summary>"
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        For provider regions, hardware, PUE or scorecard updates, use the Provider Data Correction form instead.
+        Never paste real usage logs or API keys.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - "Estimator / grid / provenance (token_carbon.py, grid.py)"
+        - "Usage report / log importers (report.py, usage_import.py)"
+        - "Router / settlement (router.py)"
+        - "Reduction advisor (advisor.py)"
+        - "Web calculator / scorecard (docs/)"
+        - "Gramly local dashboard (app/ / gramlyai)"
+        - "Packaging, CI or release tooling"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to measure, route or inspect, and what is missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed design or method change
+      description: Describe the proposed CLI flag, API, UI change or physical/accounting model change. For estimator changes, state which outputs move and what primary measurement or standard supports it.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting measurements, standards or references (if applicable)
+      description: Primary URLs, papers, operator APIs or synthetic fixture examples.

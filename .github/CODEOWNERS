@@ -1,0 +1,15 @@
+# Default repository owner. Add specialized area maintainers as contributors join.
+* @fiacrerougieux
+
+# Security policy, CI/CD pipelines, release automation and supply-chain config
+/.github/ @fiacrerougieux
+/SECURITY.md @fiacrerougieux
+/scripts/release.py @fiacrerougieux
+/scripts/build_npm.py @fiacrerougieux
+
+# Curated primary-source datasets and licences
+/data/ @fiacrerougieux
+/DATA_LICENSES.md @fiacrerougieux
+
+# Gramly local dashboard (Bun/TypeScript + Python sidecar)
+/app/ @fiacrerougieux

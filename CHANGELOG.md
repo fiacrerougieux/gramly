@@ -4,6 +4,13 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Repository structure, CI/CD hardening and supply-chain security:
+  - Hardened `.github/workflows/ci.yml`, `disclosure-watch.yml` and `refresh-volumes.yml` with workflow `concurrency`, per-job `timeout-minutes`, `persist-credentials: false` on read-only checkouts, a Python 3.11-3.13 CI matrix, and SHA-pinned `oven-sh/setup-bun` + Bun cache; enforced these invariants in `tests/test_workflow_hardening.py`.
+  - Added `.github/dependabot.yml` (weekly updates with supply-chain cooldowns for `github-actions`, `bun` in `app/`, and `pip` in `scripts/`, using Conventional Commit prefixes) and `.github/workflows/security.yml` (`actionlint`, `zizmor`, CodeQL for Python and JS/TS, and PR dependency review).
+  - Finalized `.github/workflows/publish.yml` for tag-triggered OIDC Trusted Publishing to PyPI (`grams-per-token`) and npm (`gramlyai` when `app/package.json` matches the tag) with Sigstore `actions/attest-build-provenance` attestations and automated GitHub Releases.
+  - Added `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/feature-request.yml`, `CODE_OF_CONDUCT.md`, and scoped `app/AGENTS.md`; added the Gramly dashboard to the bug report form.
+  - Moved the 31 root `test_*.py` modules into `tests/` (with `tests/__init__.py` preserving `python3 -m unittest discover -v`).
+
 - Gramly requires a private startup link, checks loopback requests, isolates its Python estimator and limits chat tools to the startup workspace. Review changes before applying or rolling back notes.
 - Import Claude subagents and Codex response records, retain separate calls without IDs, and allow retries after failed estimates. Re-import the desired date range to refresh existing sessions.
 - Preserve billing variants and decision IDs during dispatch, reject non-finite ledger entries and account for explicit zero-token failures. Respect reported precision, align mixed grid intervals and correct calculator model links.
