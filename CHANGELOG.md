@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Add an optional offline H100 study that estimates busy GPU energy from recorded decode steps and compares it with assumed concurrency. Production estimates are unchanged.
+
 ## [0.5.0] - 2026-12-18
 
 - Repository structure, CI/CD hardening and supply-chain security:

@@ -24,6 +24,8 @@ Dates below use the report's internal `*Generated:*` / `*Snapshot:*` / `*Consoli
 
 ## 2. Scripted studies and protocols
 
+The optional [H100 scheduler study](../CONTRIBUTING.md#reproduce-the-h100-scheduler-study) prints its results on demand from external StepSplit logs. It evaluates busy GPU energy separately from the whole-server studies below.
+
 | File | Date | Generator / status | Scope |
 |---|---|---|---|
 | [`Serving experiment.md`](./Serving%20experiment.md) | 2026-12-18 | Protocol only | Proposed pre-registered protocol for independent facility electricity measurements (no facility measurements collected yet). |
