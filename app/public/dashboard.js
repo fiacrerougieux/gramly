@@ -140,7 +140,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       bin.value += row[key]; bin.low += row.low; bin.high += row.high;
     }
     const max = Math.max(...bins.map(b => key === "carbon" ? b.high : b.value)) || 1;
-    return `<div class="plot"><small class="scale">${fmt(key,max)}</small>${bins.map(b => {
+    return `<div class="plot" role="region" aria-label="${esc(metrics[key])} over time"><small class="scale">${fmt(key,max)}</small>${bins.map(b => {
       const label = dateLabel(b.date) + " · " + fmt(key,b.value) + (key==="carbon" ? " ("+fmt(key,b.low)+" – "+fmt(key,b.high)+")" : "");
       return `<div tabindex="0" aria-label="${esc(label)}" data-label="${esc(label)}">
       <i style="height:${100*b.value/max}%"></i>${key === "carbon" ? `<em style="bottom:${100*b.low/max}%;height:${100*(b.high-b.low)/max}%"></em>` : ""}</div>`;
@@ -153,7 +153,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     const sorted = recent ? rows.slice(0,5) : [...rows].sort((a,b) =>
       direction * (typeof a[sort] === "string" ? a[sort].localeCompare(b[sort]) : a[sort]-b[sort])).slice(0,limit);
     return `<div class="scroll"><table><thead><tr>${Object.entries(headers).map(([key,label]) =>
-      `<th>${recent ? label : `<button data-sort="${key}">${label}${key===sort ? direction===1 ? " ↑" : " ↓" : ""}</button>`}</th>`).join("")}</tr></thead>
+      `<th${!recent && key===sort ? ` aria-sort="${direction===1 ? "ascending" : "descending"}"` : ""}>${recent ? label : `<button data-sort="${key}">${label}${key===sort ? direction===1 ? " ↑" : " ↓" : ""}</button>`}</th>`).join("")}</tr></thead>
       <tbody>${sorted.map(r => `<tr data-session="${esc(r.id)}"><td><button>${esc(r.title || r.id)}</button><small>${esc(r.project)}</small></td>
       <td>${esc(agents[r.agent] || r.agent)}</td><td>${r.started ? dateLabel(new Date(r.started)) : "—"}</td>
       <td>${fmt("tokens",r.tokens)}</td><td>${fmt("cost",r.cost)}</td><td title="${fmt("carbon",r.low)} – ${fmt("carbon",r.high)}">${fmt("carbon",r.carbon)}</td></tr>`).join("")}</tbody></table></div>

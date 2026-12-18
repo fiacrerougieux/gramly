@@ -348,3 +348,9 @@ main {padding-top:20px}
 #limit-label {margin:14px auto;font-size:14px}
 #import-dates {justify-content:center}
 #import-summary {margin:10px auto;max-width:420px}
+.skip-link {position:absolute;left:-9999px;top:8px;z-index:100;background:var(--accent);color:#101113;padding:8px 14px;border-radius:8px;font-weight:600;text-decoration:none}
+.skip-link:focus {left:12px}
+button.list-item,button.span-row {width:100%;text-align:left}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+}
