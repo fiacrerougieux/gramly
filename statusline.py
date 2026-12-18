@@ -30,14 +30,21 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-if __package__:  # installed as the grams_per_token package
+if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
     from . import report
     from . import usage_import as ui
 else:  # run from a checkout
     import report
     import usage_import as ui
+
+__all__ = [
+    "estimate_statusline_payload",
+    "format_statusline",
+    "config_snippet",
+    "main",
+]
 
 MAX_CACHE_ENTRIES = 64
 
@@ -149,13 +156,17 @@ def _estimate_transcript(transcript_path: Path, *, provider: str = "Anthropic",
     return summary
 
 
+def _as_dict(value: Any) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+
+
 def estimate_statusline_payload(payload: dict[str, Any], *, provider: str = "Anthropic",
                                 use_cache: bool = True) -> dict[str, Any]:
     """Compute status-line metrics from Claude Code's stdin JSON payload."""
-    model_obj = payload.get("model") if isinstance(payload.get("model"), dict) else {}
+    model_obj = _as_dict(payload.get("model"))
     model_id = str(model_obj.get("id") or "")
     model_label = str(model_obj.get("display_name") or model_id)
-    cost_obj = payload.get("cost") if isinstance(payload.get("cost"), dict) else {}
+    cost_obj = _as_dict(payload.get("cost"))
     cost_usd = cost_obj.get("total_cost_usd")
     if not isinstance(cost_usd, (int, float)):
         cost_usd = None
@@ -172,8 +183,9 @@ def estimate_statusline_payload(payload: dict[str, Any], *, provider: str = "Ant
 
     # Fallback before the transcript file is flushed: estimate current_usage if present.
     if summary is None:
-        cw = payload.get("context_window") if isinstance(payload.get("context_window"), dict) else {}
-        cur = cw.get("current_usage") if isinstance(cw.get("current_usage"), dict) else None
+        cw = _as_dict(payload.get("context_window"))
+        cur_raw = cw.get("current_usage")
+        cur = cur_raw if isinstance(cur_raw, dict) else None
         if cur and model_id:
             try:
                 est = report.estimate_response(

@@ -140,6 +140,29 @@ As SCI requires, PPAs, renewable certificates and offsets never enter the estima
 - Run `python3 scripts/refresh_epoch_priors.py` to build the fleet-vintage prior from Epoch's public CSVs. The campus export lists addresses. Supply verified coordinates before using it for a spatial check.
 - Run `python3 scripts/check_eia860_btm.py --eia generators.csv --sites campuses.json --json` to find nearby generators. Join the EIA generator export to the plant coordinates by plant ID first. A nearby generator is a candidate for follow-up on behind-the-meter supply.
 
+## How to cite
+
+Machine-readable citation metadata lives in [`CITATION.cff`](./CITATION.cff) (CFF 1.2.0), which powers GitHub's **Cite this repository** sidebar and is updated alongside `token_carbon.__version__` by `scripts/release.py --write`.
+
+Plain-text citation:
+
+> Rougieux, F. (2026). *Gramly (grams-per-token)* (Version 0.6.0) [Computer software]. https://github.com/fiacrerougieux/grams-per-token
+
+BibTeX:
+
+```bibtex
+@software{rougieux_gramly_2026,
+  author  = {Rougieux, Fiacre},
+  title   = {Gramly (grams-per-token)},
+  version = {0.6.0},
+  year    = {2026},
+  license = {MIT},
+  url     = {https://github.com/fiacrerougieux/grams-per-token}
+}
+```
+
+When quoting numerical outputs or validation tables, record the release tag (for example `v0.6.0`) together with the provenance digest emitted by `provenance.record()` (or `reports/Router baseline audit.manifest.json`), because model energy tiers, grid annual averages and provider disclosures evolve across releases. For archival DOIs, connect the GitHub repository to Zenodo: Zenodo reads `CITATION.cff` natively on each published GitHub Release without a separate `.zenodo.json` file.
+
 ## References
 
 - Dense & MoE empirical sweeps: Chung, J.-W. et al. (2025), *The ML.ENERGY Benchmark*, NeurIPS 2025 D&B (`arXiv:2505.06371`, Apache-2.0) and `arXiv:2601.22076`.

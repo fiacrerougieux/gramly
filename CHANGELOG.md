@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Added academic citation sections (BibTeX, plain-text citation, provenance-hash guidance and Zenodo note) to `README.md` and `METHODOLOGY.md`, enriched `CITATION.cff` with PyPI/npm artifact identifiers, and updated `scripts/release.py --write` and `scripts/release_check.py` to keep `CITATION.cff` version and release date in sync automatically.
+- Added PEP 561 typed library packaging (`scripts/py.typed` -> `grams_per_token/py.typed`, `"Typing :: Typed"` classifier, expanded `grams_per_token.__init__` and explicit `__all__` exports across all 8 runtime modules), fixed `Footprint.g_per_out_token_high` (`float | None`) and all static typing errors across the core library, and added `scripts/typecheck.py` (mypy + downstream consumer probe) to CI.
 - Added `CITATION.cff` (CFF 1.2.0 software citation metadata) and `.github/release.yml` (categorised GitHub release notes).
 - Added SVG favicon (`docs/favicon.svg`), 1280x640 social preview card (`docs/og-card.png`), and Open Graph / Twitter Card metadata to `docs/index.html`.
 - Improved WCAG 2.2 AA accessibility across `docs/index.html` and the Gramly local dashboard (`app/public/`): darkened light-mode `--teal` and `--amber` in `docs/index.html` to exceed 5.4:1 contrast, added `<main>` landmarks and skip-to-content links, added `prefers-reduced-motion` support and ARIA labels/live regions/dialog headings in `app/public/`, converted clickable trace/span rows to native `<button>` elements for keyboard navigation, and added `aria-sort` on sorted table columns.

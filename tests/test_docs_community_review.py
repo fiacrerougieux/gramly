@@ -158,8 +158,13 @@ class ContributorFiles(unittest.TestCase):
 
     def test_citation_release_metadata_and_web_a11y(self):
         cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
-        for key in ("cff-version: 1.2.0", "title:", "authors:", "license:", "repository-code:", "url:"):
+        self.assertEqual(release_check.citation_disclosure(cff, tc.__version__), [])
+        self.assertNotIn("\u2014", cff)
+        for key in ("cff-version: 1.2.0", "title:", "authors:", "license:", "repository-code:",
+                    "repository-artifact:", "identifiers:", "url:"):
             self.assertIn(key, cff)
+        self.assertIn("## Citation", README)
+        self.assertIn("## How to cite", METHODOLOGY)
         rel = (ROOT / ".github" / "release.yml").read_text(encoding="utf-8")
         self.assertIn("changelog:", rel)
         self.assertIn("categories:", rel)
@@ -185,6 +190,8 @@ class ReleaseCheck(unittest.TestCase):
         self.assertEqual(release_check.calculator_disclosure(page, js), [])
         audit = (ROOT / release_check.AUDIT).read_text()
         self.assertEqual(release_check.audit_disclosure(audit, {"status": "reproduced", "output_matches": True}), [])
+        cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+        self.assertEqual(release_check.citation_disclosure(cff, tc.__version__), [])
 
     def test_missing_disclosure_is_caught(self):
         self.assertIn("price date", release_check.calculator_disclosure("<th>Energy basis</th>", ""))
@@ -192,6 +199,8 @@ class ReleaseCheck(unittest.TestCase):
                       release_check.audit_disclosure("fetched 2026-12-05 annual grid averages",
                                                      {"status": "inputs_changed", "output_matches": True}))
         self.assertIn("version.annual_grid_fetched", release_check.report_disclosure({"version": {}, "basis": []}))
+        self.assertIn('version "0.9.9"',
+                      release_check.citation_disclosure('cff-version: 1.2.0\nversion: "0.6.0"\n', "0.9.9"))
 
     def test_offline_fixture_report_discloses(self):
         fx = ROOT / "fixtures" / "usage"

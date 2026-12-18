@@ -35,8 +35,20 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
+
+__all__ = [
+    "is_offline",
+    "is_pinned",
+    "offline_mode",
+    "secret",
+    "intensity",
+    "data_centers",
+    "resolve_zone",
+]
 
 HERE = Path(__file__).parent
 CACHE = Path(os.environ.get("GRAMS_PER_TOKEN_CACHE", Path.home() / ".cache" / "grams-per-token"))
@@ -94,7 +106,7 @@ def is_pinned() -> bool:
 
 
 @contextlib.contextmanager
-def offline_mode(on: bool = True, *, pinned: bool = False):
+def offline_mode(on: bool = True, *, pinned: bool = False) -> Iterator[None]:
     """Within the block, no grid lookup or region-map download touches the network (on=False forces online).
 
     pinned=True also ignores the machine-local region map, for replays that must not depend on the
@@ -209,26 +221,35 @@ def _entsoe(zone: str, at: datetime, live: bool, basis: str) -> dict | None:
     ns = {"n": root.tag.split("}")[0].strip("{")} if root.tag.startswith("{") else {}
     p = "n:" if ns else ""
     by_time: dict[datetime, dict[str, float]] = {}
-    intervals = []
-    res_seen = set()
+    intervals: list[tuple[datetime, datetime, str, float]] = []
+    res_seen: set[str] = set()
     for ts in root.iter(f"{{{ns['n']}}}TimeSeries" if ns else "TimeSeries"):
         if ts.find(f"{p}outBiddingZone_Domain.mRID", ns) is not None:
             continue  # consumption series (e.g. pumped-storage charging)
         curve_el = ts.find(f"{p}curveType", ns)
         curve_type = curve_el.text if curve_el is not None else "A01"
         psr = ts.find(f"{p}MktPSRType/{p}psrType", ns)
-        fuel = ENTSOE_PSR.get(psr.text if psr is not None else "", "unknown")
+        psr_code = psr.text if psr is not None and psr.text is not None else ""
+        fuel = ENTSOE_PSR.get(psr_code, "unknown")
         for period in ts.findall(f"{p}Period", ns):
-            t0 = _parse_at(period.find(f"{p}timeInterval/{p}start", ns).text)
+            t0_el = period.find(f"{p}timeInterval/{p}start", ns)
+            res_el = period.find(f"{p}resolution", ns)
+            if t0_el is None or not t0_el.text or res_el is None or not res_el.text:
+                continue
+            t0 = _parse_at(t0_el.text)
             t_end_el = period.find(f"{p}timeInterval/{p}end", ns)
-            t_end = _parse_at(t_end_el.text) if t_end_el is not None else at + timedelta(hours=1)
-            res = period.find(f"{p}resolution", ns).text  # PT15M / PT30M / PT60M
+            t_end = _parse_at(t_end_el.text) if t_end_el is not None and t_end_el.text else at + timedelta(hours=1)
+            res = res_el.text  # PT15M / PT30M / PT60M
             res_seen.add(res)
             step = timedelta(minutes=int(res[2:-1]) * (60 if res.endswith("H") else 1))
-            pts = sorted(
-                (int(pt.find(f"{p}position", ns).text), float(pt.find(f"{p}quantity", ns).text))
-                for pt in period.findall(f"{p}Point", ns)
-            )
+            pts: list[tuple[int, float]] = []
+            for pt in period.findall(f"{p}Point", ns):
+                pos_el = pt.find(f"{p}position", ns)
+                qty_el = pt.find(f"{p}quantity", ns)
+                if pos_el is None or not pos_el.text or qty_el is None or not qty_el.text:
+                    continue
+                pts.append((int(pos_el.text), float(qty_el.text)))
+            pts.sort()
             if curve_type == "A03" and pts:
                 n_slots = max(pts[-1][0], int((t_end - t0) // step))
                 expanded = []
@@ -250,9 +271,9 @@ def _entsoe(zone: str, at: datetime, live: bool, basis: str) -> dict | None:
     # Project onto actual start times, preserving hourly timestamps when
     # no finer series is present. Do not carry values past interval ends.
     if len(res_seen) > 1:
-        for start, end, fuel, qty in intervals:
+        for iv_start, iv_end, fuel, qty in intervals:
             for stamp, mix in by_time.items():
-                if start < stamp < end:
+                if iv_start < stamp < iv_end:
                     mix[fuel] = mix.get(fuel, 0) + qty
     # newest interval that has most fuels reported (latest one is often partial)
     width = max(len(m) for m in by_time.values())
@@ -362,6 +383,7 @@ def intensity(zone: str, at: str | datetime | None = None, basis: str = "lifecyc
     # Live reads (which may be forecasts) and historical reads never share a key. Historical reads
     # are keyed to the minute, so an earlier request is never served a later observation from a
     # finer-resolution backend; live entries expire after LIVE_TTL_S.
+    k: tuple[Any, ...]
     if live:
         k = (zone, basis, "live")
     else:

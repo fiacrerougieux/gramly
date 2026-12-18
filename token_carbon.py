@@ -26,8 +26,9 @@ import urllib.parse
 import urllib.request
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-if __package__:  # installed as the grams_per_token package
+if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
     from . import grid
     from .grid import secret
 else:  # run from a checkout
@@ -35,6 +36,55 @@ else:  # run from a checkout
     from grid import secret
 
 __version__ = "0.6.0"
+
+__all__ = [
+    "__version__",
+    "Energy",
+    "Footprint",
+    "FootprintError",
+    "CarbonOpenRouter",
+    "footprint",
+    "footprint_from_response",
+    "normalize_response",
+    "energy",
+    "estimate_it_energy",
+    "grid_intensity",
+    "provider_zones",
+    "candidate_zones",
+    "provider_pue",
+    "provider_pue_band",
+    "provider_btm",
+    "provider_btm_spec",
+    "blend_zone_intensity",
+    "provider_procurement",
+    "provider_serves",
+    "cfe_intensity",
+    "contract_views",
+    "contract_line",
+    "training_tco2e",
+    "training_view",
+    "training_line",
+    "zone_weights",
+    "weighted_zone_mean",
+    "resolve_model_id",
+    "model_arch",
+    "model_context_profile",
+    "model_kv_local",
+    "kv_attended_bytes",
+    "model_kv_bytes_per_tok",
+    "speculative_decode_band",
+    "token_energy_time_sensitivity",
+    "resolve_hardware",
+    "it_to_gpu_band",
+    "hw_it_to_gpu_band",
+    "hw_it_to_gpu_ratio",
+    "dense_decode_j",
+    "moe_weight_gb",
+    "moe_decode_j_raw",
+    "hardware_embodied_profile",
+    "data_quality",
+    "main",
+]
 
 OPENROUTER = "https://openrouter.ai/api/v1"
 DATA = Path(__file__).parent / "data"
@@ -117,16 +167,24 @@ SERVER_GPU_SLOPE = SERVER_GPU_SLOPE_BAND[1]
 def it_to_gpu_band(tdp_w: float) -> tuple[float, float, float]:
     """Whole-server IT energy / GPU energy (lo, mid, hi) for an accelerator of this TDP under batched serving."""
     tdp = max(float(tdp_w), 1.0)
-    return tuple(
-        round(b + a / (u * tdp), 3)
-        for b, a, u in zip(SERVER_GPU_SLOPE_BAND, SERVER_BASE_W_PER_GPU_BAND, GPU_LOAD_FRACTION_BAND)
+    b0, b1, b2 = SERVER_GPU_SLOPE_BAND
+    a0, a1, a2 = SERVER_BASE_W_PER_GPU_BAND
+    u0, u1, u2 = GPU_LOAD_FRACTION_BAND
+    return (
+        round(b0 + a0 / (u0 * tdp), 3),
+        round(b1 + a1 / (u1 * tdp), 3),
+        round(b2 + a2 / (u2 * tdp), 3),
     )
 
 
 # H100 SXM (700 W) is the reference: the parametric and ML.ENERGY paths compute at H100 then scale.
 IT_TO_GPU_RATIO_BAND = it_to_gpu_band(700.0)
 IT_TO_GPU_RATIO = IT_TO_GPU_RATIO_BAND[1]
-AGENTIC_SINGLE_STREAM_HOST_BAND = tuple(round(t / IT_TO_GPU_RATIO, 3) for t in AGENTIC_SINGLE_STREAM_IT_TO_GPU)
+AGENTIC_SINGLE_STREAM_HOST_BAND: tuple[float, float, float] = (
+    round(AGENTIC_SINGLE_STREAM_IT_TO_GPU[0] / IT_TO_GPU_RATIO, 3),
+    round(AGENTIC_SINGLE_STREAM_IT_TO_GPU[1] / IT_TO_GPU_RATIO, 3),
+    round(AGENTIC_SINGLE_STREAM_IT_TO_GPU[2] / IT_TO_GPU_RATIO, 3),
+)
 
 # Idle provisioned capacity overhead (applied once at the end, never stacked on B=8)
 IDLE_OVERHEAD_LOW = 1.00         # busy saturated cluster (matches active benchmarks)
@@ -543,10 +601,18 @@ def speculative_decode_band(mode: str | None, batch: int, is_moe: bool) -> tuple
     b = max(1.0, float(batch))
     if b <= 64.0:
         t = math.log2(b) / 6.0  # 0.0 at B=1 -> 1.0 at B=64
-        return tuple(round(b1[i] + t * (b64[i] - b1[i]), 4) for i in range(3))
+        return (
+            round(b1[0] + t * (b64[0] - b1[0]), 4),
+            round(b1[1] + t * (b64[1] - b1[1]), 4),
+            round(b1[2] + t * (b64[2] - b1[2]), 4),
+        )
     # Above B=64, fade the band linearly in log2(B) toward 1.0x by B=512 (compute-bound ridge)
     fade = min(1.0, (math.log2(b) - 6.0) / 3.0)
-    return tuple(round(b64[i] + fade * (1.0 - b64[i]), 4) for i in range(3))
+    return (
+        round(b64[0] + fade * (1.0 - b64[0]), 4),
+        round(b64[1] + fade * (1.0 - b64[1]), 4),
+        round(b64[2] + fade * (1.0 - b64[2]), 4),
+    )
 
 
 def token_energy_time_sensitivity(
@@ -735,7 +801,7 @@ def blend_zone_intensity(grid_entry: dict, btm_spec: dict | None,
     """Return (low, mid, high) gCO2e/kWh for a single grid zone, applying dated BTM gas blend if scoped to this zone."""
     i_grid = float(grid_entry["carbonIntensity"])
     zone = grid_entry.get("zone")
-    if not btm_spec or zone not in set(btm_spec.get("zones") or []):
+    if not btm_spec or not isinstance(zone, str) or zone not in set(btm_spec.get("zones") or []):
         return (i_grid, i_grid, i_grid)
     basis_s = grid_entry.get("basis") or ""
     is_direct = "direct" in basis_s and "lifecycle" not in basis_s
@@ -799,10 +865,11 @@ def contract_views(provider: str | None, zone_grid: list[tuple[str, dict]],
            "report_year": proc.get("report_year"), "unbundled_recs": proc.get("unbundled_recs"),
            "via_host": proc.get("via_host"), "hourly_cfe": None}
     valid = [(z, g) for z, g in zone_grid if g.get("carbonIntensity") is not None]
-    regions = [z.split(":", 1)[1] if ":" in z else None for z, _ in valid]
+    regions: list[str] = [z.split(":", 1)[1] for z, _ in valid if ":" in z]
     # Every original candidate must be a disclosed Google region with intensity data; a band over the
     # survivors alone would drop the unresolved candidates silently.
-    all_ok = len(valid) == len(zone_grid) and all(z.startswith("gcp:") for z, _ in zone_grid)
+    all_ok = (len(valid) == len(zone_grid) and len(regions) == len(valid)
+              and all(z.startswith("gcp:") for z, _ in zone_grid))
     if (proc.get("hourly_cfe") == "google" and valid and all_ok and all(r in GOOGLE_CFE for r in regions)):
         los, mids = [], []
         for (z, g), r in zip(valid, regions):
@@ -1372,7 +1439,7 @@ def energy(total_b: float, active_b: float, out_tokens: int, gen_time_s: float,
         dec_j = max(0.85 * base_dec_j, base_dec_j + kv_delta_j)
         ctx_dec_mult = (dec_j / base_dec_j) if base_dec_j > 0 else 1.0
         e_decode_total = o * dec_j / 3600.0
-    elif use_routing_moe:
+    elif use_routing_moe and routing is not None:
         base_dec_j = KAPPA_MOE_GPU * moe_decode_j_raw(
             total_b, active_b, routing, quant_bits=quant_bits, batch=batch, mode=routing_mode
         )
@@ -1710,6 +1777,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
     w8 = min(1.0, max(0.0, math.log(max(n_in, 1) / 1000.0) / math.log(8.0)))
     emp_1k = _empirical("1k/1k")
     emp_8k = _empirical("8k/1k")
+    emp: dict[str, Any] | None
     if emp_1k and emp_8k and emp_1k["tier"] == emp_8k["tier"]:
         emp = emp_8k if w8 >= 0.5 else emp_1k
         # Both transfers share the same physics shape in input length, so their ratio is a level
@@ -1731,7 +1799,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         energy_source = emp["source"]
         energy_basis = emp["basis"]
         matched_row = emp["row"]
-        if "scenario_weight_8k" in emp:
+        if "scenario_weight_8k" in emp and matched_row is not None:
             matched_row = {**matched_row, "scenario_weight_8k": emp["scenario_weight_8k"]}
         operating_tps = emp["op"]
         streamed_sens_j = emp["streamed"]
@@ -1910,7 +1978,7 @@ class Footprint:
     # None when the call produced no output tokens (prefill-only or cancelled): no per-output metric.
     g_per_out_token_mid: float | None = 0.0
     g_per_out_token_low: float | None = 0.0
-    g_per_out_token_high: float = 0.0
+    g_per_out_token_high: float | None = 0.0
     location_confidence: str = "unknown"
     notes: list[str] = field(default_factory=list)
     tokens_in_uncached: int = 0
@@ -1988,7 +2056,10 @@ class Footprint:
                 f"  + embodied {self.embodied_g*1000:.3f} mg\n"
                 + (f"  ≈ {self.g_per_out_token_low*1e6:.2f}–{self.g_per_out_token_high*1e6:.2f} µgCO2e/out-token"
                    f" (mid {self.g_per_out_token_mid*1e6:.2f})"
-                   if self.g_per_out_token_mid is not None else "  no output tokens: per-output-token figure not defined")
+                   if (self.g_per_out_token_mid is not None
+                       and self.g_per_out_token_low is not None
+                       and self.g_per_out_token_high is not None)
+                   else "  no output tokens: per-output-token figure not defined")
                 + f"  [location: {self.location_confidence}]\n"
                 f"{cov}{split_line}{gf_line}{dq_line}{prov_line}{ix_line}"
                 + "".join(f"\n  note: {n}" for n in self.notes))
@@ -2032,8 +2103,9 @@ def data_quality(provenance: dict, location_confidence: str) -> dict[str, int]:
     emb_basis = str(provenance.get("embodied_basis", ""))
     emb_q = max((_DQ_EMBODIED.get(b, 3) for b in emb_basis.removeprefix("mixed_").split("+")), default=3)
     size_q = {"published": 1, "user_override": 2}.get(provenance.get("model_size_source", ""), 4)
+    raw_tier = provenance.get("energy_tier")
     return {
-        "energy": _DQ_TIER.get(provenance.get("energy_tier"), 4),
+        "energy": _DQ_TIER.get(raw_tier, 4) if isinstance(raw_tier, int) else 4,
         "grid": min(grid_q, 5),
         "location": loc_q,
         "PUE": 3 if pue_src.startswith("class:") else _DQ_PUE.get(pue_src, 4),
@@ -2414,9 +2486,9 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         q_str, quant_source = None, "default_16bit"
     q_bits = QUANT_TO_BITS.get((q_str or "").lower(), QUANT_BITS)
     widen_quant = quant_source == "model_native" and q_bits < QUANT_BITS
-    if widen_quant:
+    if widen_quant and q_str:
         notes.append(f"serving precision unreported; low/mid sized for native {q_str.upper()} ({q_bits}-bit), high allows 16-bit sizing")
-    elif q_bits != QUANT_BITS:
+    elif q_bits != QUANT_BITS and q_str:
         notes.append(f"GPU count sized for reported {q_str.upper()} ({q_bits}-bit) weights ({quant_source})")
 
     # Empirical OpenRouter probes:
@@ -2452,8 +2524,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     if zones:
         conf = "user-specified"
     elif (hit := candidate_zones(provider, endpoint_tag, gen.get("data_region"), gen.get("created_at")))[1]:
-        zones, conf = hit
-        conf = f"provider table: {conf}"
+        zones, hit_conf = hit
+        conf = f"provider table: {hit_conf}"
         served, s_note, s_asof = provider_serves(provider, endpoint_tag, model)
         if served is False:
             notes.append(f"{endpoint_tag} does not offer {model} pay-per-token (catalogue as of {s_asof}"
@@ -2552,7 +2624,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
 
     if is_unlisted_model:
         notes.append("closed/unlisted model: parameter counts are user-estimated (widened -35%/+55% size band via log-RSS)")
-    if btm_applied_zones:
+    if btm_applied_zones and btm_spec is not None:
         f_lo, f_hi = btm_spec["f_btm"]
         notes.append(
             f"{provider} has reported behind-the-meter gas generation ({btm_spec.get('fuel', 'gas')}); "
@@ -2748,6 +2820,7 @@ class CarbonOpenRouter:
                 if e.code != 404 or i == retries - 1:
                     raise
                 time.sleep(min(0.5 * (i + 1), 3))
+        raise RuntimeError(f"generation {gen_id!r} not fetched (retries={retries})")
 
     def chat(self, model: str, messages: list[dict], zones: list[str] | None = None,
              total_b: float | None = None, active_b: float | None = None,
@@ -2827,7 +2900,7 @@ def main(argv: list[str] | None = None) -> int:
                                        serving_regime=a.regime, batch=a.batch,
                                        speculative=a.speculative, **kw)
     if a.json:
-        if __package__:  # installed as the grams_per_token package
+        if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
             from . import provenance
         else:  # run from a checkout
             import provenance

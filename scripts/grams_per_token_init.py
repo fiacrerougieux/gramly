@@ -1,8 +1,46 @@
-"""grams-per-token: carbon per token for LLM calls.
+"""grams-per-token (Gramly): carbon per token for LLM calls.
 
-The wheel installs this file as grams_per_token/__init__.py; in a checkout the modules sit at the
-repository root and are imported by their own names.
+Zero-dependency Python estimator for operational and embodied CO2e emissions of cloud LLM calls
+and coding agents, with explicit low/mid/high uncertainty bands.
+
+The wheel installs this file as ``grams_per_token/__init__.py`` alongside a PEP 561 ``py.typed``
+marker; in a repository checkout the modules sit at the repository root and can be imported by
+their own names.
 """
-from .token_carbon import __version__, footprint, footprint_from_response, normalize_response
+from __future__ import annotations
 
-__all__ = ["__version__", "footprint", "footprint_from_response", "normalize_response"]
+from .grid import offline_mode
+from .token_carbon import (
+    CarbonOpenRouter,
+    Energy,
+    Footprint,
+    FootprintError,
+    __version__,
+    candidate_zones,
+    data_quality,
+    energy,
+    estimate_it_energy,
+    footprint,
+    footprint_from_response,
+    grid_intensity,
+    normalize_response,
+    provider_zones,
+)
+
+__all__ = [
+    "__version__",
+    "Energy",
+    "Footprint",
+    "FootprintError",
+    "CarbonOpenRouter",
+    "footprint",
+    "footprint_from_response",
+    "normalize_response",
+    "energy",
+    "estimate_it_energy",
+    "grid_intensity",
+    "provider_zones",
+    "candidate_zones",
+    "data_quality",
+    "offline_mode",
+]

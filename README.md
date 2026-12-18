@@ -218,6 +218,23 @@ Every estimate multiplies empirical GPU energy sweeps (InferenceX, ML.ENERGY v3,
 - **[DATA_LICENSES.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/DATA_LICENSES.md):** Open licences, citations and refresh commands for every vendored dataset.
 - **Provider data corrections:** Open a [Provider Data Correction](https://github.com/fiacrerougieux/grams-per-token/issues/new?template=provider-data-correction.yml) issue to update hardware, regions, PUE or on-site power sources.
 
+## Citation
+
+If you use Gramly (`grams-per-token`), its datasets or its validation reports in research or engineering work, use GitHub's **Cite this repository** button (backed by [CITATION.cff](https://github.com/fiacrerougieux/grams-per-token/blob/main/CITATION.cff)) or cite the release directly:
+
+```bibtex
+@software{rougieux_gramly_2026,
+  author  = {Rougieux, Fiacre},
+  title   = {Gramly (grams-per-token)},
+  version = {0.6.0},
+  year    = {2026},
+  license = {MIT},
+  url     = {https://github.com/fiacrerougieux/grams-per-token}
+}
+```
+
+See [METHODOLOGY.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md#how-to-cite) for citing pinned release tags, provenance hashes and Zenodo archival DOIs.
+
 ## Development, security and licence
 
 This repository is developed with AI agents assisting across literature synthesis, planning, coding and adversarial audits, under human direction, review and accountability. Core estimates, browser calculator constants, the provider scorecard and validation reports are guarded by deterministic offline CI checks across Python 3.11–3.13, Bun/TypeScript, macOS and Windows.

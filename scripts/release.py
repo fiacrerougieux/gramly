@@ -19,7 +19,7 @@ Usage:
     python3 scripts/release.py              # show the commits, the bump and the next version
     python3 scripts/release.py --lint       # fail if a commit since the last tag breaks the convention
     python3 scripts/release.py --lint-message FILE   # check one message (commit-msg hook)
-    python3 scripts/release.py --write      # update CHANGELOG.md and __version__, commit, tag v<next>
+    python3 scripts/release.py --write      # update CHANGELOG.md, __version__ and CITATION.cff, commit, tag v<next>
     python3 scripts/release.py --write --bump minor  # override the computed bump
 
 --write never pushes: run `git push --follow-tags` afterwards.
@@ -37,7 +37,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CHANGELOG = ROOT / "CHANGELOG.md"
 VERSION_FILE = ROOT / "token_carbon.py"
+CITATION_FILE = ROOT / "CITATION.cff"
 VERSION_RE = re.compile(r'^__version__ = "(\d+)\.(\d+)\.(\d+)"$', re.M)
+CITATION_VERSION_RE = re.compile(r'^version:\s*"[^"]+"$', re.M)
+CITATION_DATE_RE = re.compile(r'^date-released:\s*"[^"]+"$', re.M)
 
 TYPES = {"feat": "minor", "fix": "patch", "perf": "patch", "data": "patch",
          "docs": None, "test": None, "ci": None, "build": None, "refactor": None,
@@ -170,6 +173,17 @@ def write_version(version: str) -> None:
     VERSION_FILE.write_text(VERSION_RE.sub(f'__version__ = "{version}"', text, count=1))
 
 
+def write_citation(version: str, date: str) -> None:
+    if not CITATION_FILE.exists():
+        return
+    text = CITATION_FILE.read_text(encoding="utf-8")
+    if not CITATION_VERSION_RE.search(text) or not CITATION_DATE_RE.search(text):
+        sys.exit(f"{CITATION_FILE.name} is missing version or date-released lines")
+    text = CITATION_VERSION_RE.sub(f'version: "{version}"', text, count=1)
+    text = CITATION_DATE_RE.sub(f'date-released: "{date}"', text, count=1)
+    CITATION_FILE.write_text(text, encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lint", action="store_true", help="Check every commit since the last tag")
@@ -214,7 +228,7 @@ def main(argv: list[str] | None = None) -> int:
     new = ".".join(map(str, next_version(cur, level)))
     print(f"bump: {level}{' (override)' if a.bump else ''} -> {new}")
     if not a.write:
-        print("dry run; pass --write to update CHANGELOG.md and __version__, commit and tag")
+        print("dry run; pass --write to update CHANGELOG.md, __version__ and CITATION.cff, commit and tag")
         return 0
 
     if git("status", "--porcelain", "--untracked-files=no").strip():
@@ -222,7 +236,11 @@ def main(argv: list[str] | None = None) -> int:
     date = a.date or dt.datetime.now(dt.timezone.utc).date().isoformat()
     write_changelog(new, date, release_notes(commits))
     write_version(new)
-    git("add", str(CHANGELOG), str(VERSION_FILE))
+    write_citation(new, date)
+    paths = [str(CHANGELOG), str(VERSION_FILE)]
+    if CITATION_FILE.exists():
+        paths.append(str(CITATION_FILE))
+    git("add", *paths)
     git("commit", "-q", "-m", f"chore(release): v{new}", *[x for t in a.trailer for x in ("--trailer", t)])
     git("tag", "-a", f"v{new}", "-m", f"v{new}")
     print(f"committed and tagged v{new}; push with: git push --follow-tags")

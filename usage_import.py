@@ -33,7 +33,49 @@ import time
 from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Iterable, Iterator
+from typing import TYPE_CHECKING, Any, Callable, Iterable, Iterator
+
+__all__ = [
+    "SCHEMA_VERSION",
+    "AGENTS",
+    "AGENT_LABEL",
+    "Call",
+    "ParseStats",
+    "SourceSummary",
+    "UsageStore",
+    "ImportResult",
+    "PARSERS",
+    "short_hash",
+    "model_slug",
+    "claude_dirs",
+    "codex_dirs",
+    "gemini_dirs",
+    "antigravity_dirs",
+    "pi_dirs",
+    "opencode_dirs",
+    "session_files",
+    "summarise",
+    "parse_claude_code",
+    "parse_codex",
+    "codex_logged_totals",
+    "parse_gemini_cli",
+    "parse_antigravity",
+    "parse_pi",
+    "parse_opencode",
+    "parse_openrouter",
+    "default_cache_path",
+    "stored_call_id",
+    "file_key",
+    "import_files",
+    "call_hash",
+    "parse_settings",
+    "as_dict",
+    "now_iso",
+]
+
+
+def _as_dict(value: Any) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
 
 SCHEMA_VERSION = 7
 AGENTS = ("claude-code", "codex", "pi", "opencode", "gemini-cli", "antigravity", "openrouter")
@@ -330,8 +372,11 @@ def parse_claude_code(path: Path, *, provider: str = "Anthropic", file_key: str 
         if o.get("type") != "assistant":
             continue
         msg = o.get("message")
-        usage = msg.get("usage") if isinstance(msg, dict) else None
-        model = msg.get("model") if isinstance(msg, dict) else None
+        if not isinstance(msg, dict):
+            st.skip("assistant line without usage or model")
+            continue
+        usage = msg.get("usage")
+        model = msg.get("model")
         if not isinstance(usage, dict) or not model:
             st.skip("assistant line without usage or model")
             continue
@@ -359,7 +404,7 @@ def parse_claude_code(path: Path, *, provider: str = "Anthropic", file_key: str 
         cache_read = _int(usage.get("cache_read_input_tokens"))
         cache_write = _int(usage.get("cache_creation_input_tokens"))
         out = _int(usage.get("output_tokens"))
-        det = usage.get("output_tokens_details") if isinstance(usage.get("output_tokens_details"), dict) else {}
+        det = _as_dict(usage.get("output_tokens_details"))
         cwd = str(o.get("cwd") or Path(path).parent.name)
         p_hash = short_hash(cwd)
         if names is not None:
@@ -382,7 +427,7 @@ class _RunningTotal:
     """What a file's own running totals say its calls used. A forked or resumed session's total can start
     from the parent's count (baseline = first total minus that call's own usage) or restart from zero."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.done_in = self.done_out = 0
         self.base: tuple[int, int] | None = None
         self.cur = (0, 0)
@@ -433,7 +478,7 @@ def parse_codex(path: Path, *, file_key: str = "",
             st.skip("not a JSON object")
             continue
         t = o.get("type")
-        p = o.get("payload") if isinstance(o.get("payload"), dict) else {}
+        p = _as_dict(o.get("payload"))
         now = _secs(o.get("timestamp"))
         if t == "response_item" and (str(p.get("type", "")).endswith("_output")
                                      or (p.get("type") == "message" and p.get("role") == "user")):
@@ -521,7 +566,9 @@ def codex_logged_totals(path: Path) -> dict[str, int]:
             o = json.loads(line)
         except ValueError:
             continue
-        p = o.get("payload") if isinstance(o, dict) and isinstance(o.get("payload"), dict) else {}
+        if not isinstance(o, dict):
+            continue
+        p = _as_dict(o.get("payload"))
         if o.get("type") == "token_usage_record" and isinstance(p.get("thread_token_usage"), dict):
             last = p["thread_token_usage"]
         elif o.get("type") == "event_msg" and p.get("type") == "token_count" and isinstance(p.get("info"), dict):
@@ -744,7 +791,7 @@ def _opencode_call_from_msg(
     if is_local:
         st.skip("local model call")
         return None
-    cache = tokens.get("cache") if isinstance(tokens.get("cache"), dict) else {}
+    cache = _as_dict(tokens.get("cache"))
     base_in = _int(tokens.get("input"))
     cache_read = _int(cache.get("read"))
     cache_write = _int(cache.get("write"))
@@ -770,7 +817,7 @@ def _opencode_call_from_msg(
         provider = "OpenAI"
     elif provider is None and slug.startswith("google/"):
         provider = "Google"
-    time_obj = data.get("time") if isinstance(data.get("time"), dict) else {}
+    time_obj = _as_dict(data.get("time"))
     t_created = time_obj.get("created") or data.get("time_created") or data.get("createdAt")
     t_completed = time_obj.get("completed") or data.get("time_completed")
     cost_raw = data.get("cost")
@@ -857,7 +904,7 @@ def parse_opencode(path: Path, *, file_key: str = "",
                         data = {**data, "time_created": tc_val}
                     proj, subagent = sessions.get(str(sid or ""), ("", False))
                     if not proj:
-                        path_obj = data.get("path") if isinstance(data.get("path"), dict) else {}
+                        path_obj = _as_dict(data.get("path"))
                         proj = str(path_obj.get("cwd") or path_obj.get("root") or "")
                     call = _opencode_call_from_msg(
                         str(mid or st.lines), str(sid or p.name), data,
@@ -884,7 +931,7 @@ def parse_opencode(path: Path, *, file_key: str = "",
         st.skip("not a JSON object")
         return [], st
     if isinstance(doc.get("messages"), list):
-        info = doc.get("info") if isinstance(doc.get("info"), dict) else {}
+        info = _as_dict(doc.get("info"))
         sid = str(info.get("id") or p.stem)
         proj = str(info.get("directory") or info.get("projectID") or p.parent.name)
         subagent = bool(info.get("parentID"))
@@ -892,7 +939,8 @@ def parse_opencode(path: Path, *, file_key: str = "",
             st.lines += 1
             if not isinstance(entry, dict):
                 continue
-            data = entry.get("info") if isinstance(entry.get("info"), dict) else entry
+            info_raw = entry.get("info")
+            data = info_raw if isinstance(info_raw, dict) else entry
             mid = str(data.get("id") or idx)
             call = _opencode_call_from_msg(
                 mid, sid, data, project=proj, subagent=subagent, file_key=file_key, names=names, st=st,
@@ -907,7 +955,7 @@ def parse_opencode(path: Path, *, file_key: str = "",
         st.lines += 1
         sid = str(doc.get("sessionID") or p.parent.name)
         mid = str(doc.get("id") or p.stem)
-        path_obj = doc.get("path") if isinstance(doc.get("path"), dict) else {}
+        path_obj = _as_dict(doc.get("path"))
         proj = str(path_obj.get("cwd") or path_obj.get("root") or p.parent.name)
         call = _opencode_call_from_msg(
             mid, sid, doc, project=proj, subagent=False, file_key=file_key, names=names, st=st,
@@ -920,7 +968,7 @@ def parse_opencode(path: Path, *, file_key: str = "",
 
 def _known_hardware(hw: str | None) -> str | None:
     """A record's accelerator name if the estimator has a profile for it; otherwise leave it to the defaults."""
-    if __package__:  # installed as the grams_per_token package
+    if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
         from . import token_carbon as tc
     else:  # run from a checkout
         import token_carbon as tc
@@ -931,7 +979,7 @@ def _known_hardware(hw: str | None) -> str | None:
 def parse_openrouter(path: Path, *, file_key: str = "",
                      names: dict[str, str] | None = None) -> tuple[list[Call], ParseStats]:
     """OpenRouter Activity CSV, or generation records as JSON/JSONL (parsed by advisor.py)."""
-    if __package__:  # installed as the grams_per_token package
+    if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
         from . import advisor
     else:  # run from a checkout
         import advisor
@@ -1135,9 +1183,11 @@ class UsageStore:
         self.db.close()
 
 
-PARSERS = {"claude-code": parse_claude_code, "codex": parse_codex, "pi": parse_pi,
-           "opencode": parse_opencode, "gemini-cli": parse_gemini_cli,
-           "antigravity": parse_antigravity, "openrouter": parse_openrouter}
+PARSERS: dict[str, Callable[..., tuple[list[Call], ParseStats]]] = {
+    "claude-code": parse_claude_code, "codex": parse_codex, "pi": parse_pi,
+    "opencode": parse_opencode, "gemini-cli": parse_gemini_cli,
+    "antigravity": parse_antigravity, "openrouter": parse_openrouter,
+}
 
 
 @dataclass
