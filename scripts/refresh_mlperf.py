@@ -112,7 +112,7 @@ def collect() -> dict:
             "prefill_folded_in": True,
             "caveat": (
                 "Audited AC wall power for whole 8-GPU nodes under throughput-saturated Offline/Server runs "
-                "(FP4/FP8 TensorRT-LLM). Serves as a lower-bound IT-basis sanity check, and fits the base-plus-slope server model (test_data_scripts.py)."
+                "(FP4/FP8 TensorRT-LLM). Serves as a lower-bound IT-basis sanity check, and fits the base-plus-slope server model (tests/test_data_scripts.py)."
             ),
         },
         "rows": rows_out,

@@ -23,7 +23,7 @@ import report
 import token_carbon as tc
 import usage_import as ui
 
-FIX = Path(__file__).resolve().parent / "fixtures" / "usage"
+FIX = Path(__file__).resolve().parents[1] / "fixtures" / "usage"
 CLAUDE = FIX / "claude" / "projects"
 CODEX = FIX / "codex" / "sessions"
 OR_CSV = FIX / "openrouter" / "activity.csv"

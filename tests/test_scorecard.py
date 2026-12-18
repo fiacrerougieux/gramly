@@ -7,7 +7,7 @@ from pathlib import Path
 from scripts import scorecard as sc
 from scripts import watch_disclosure as wd
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parents[1]
 DISC = json.loads((HERE / "data" / "disclosure.json").read_text())
 SCORE = json.loads((HERE / "data" / "scorecard.json").read_text())
 

@@ -100,7 +100,7 @@ def check(rev: str) -> list[tuple[str, list[str], str]]:
         if not shutil.which("node"):
             problems.append("node not installed")
         else:
-            r = _guarded(co, sys.executable, "-m", "unittest", "test_calculator_parity")
+            r = _guarded(co, sys.executable, "-m", "unittest", "tests.test_calculator_parity")
             if r.returncode or "skipped" in r.stderr.splitlines()[-1]:
                 problems.append("parity test failed or skipped: " + r.stderr.strip().splitlines()[-1])
         page = (co / "docs" / "index.html").read_text(encoding="utf-8")

@@ -15,7 +15,7 @@ from scripts import refresh_epoch_priors as epoch
 from scripts import refresh_google_cfe as gcfe
 from scripts import refresh_openrouter_volumes as orv
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]
 
 
 class OpenRouterVolumeTests(unittest.TestCase):

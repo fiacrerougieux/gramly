@@ -259,7 +259,7 @@ class StudyConsistencyTests(unittest.TestCase):
     """Finding 4: the site, the report and the advisor read one result."""
 
     def test_report_and_site_use_pareto_results(self):
-        root = Path(__file__).parent
+        root = Path(__file__).resolve().parents[1]
         pr = json.loads((root / "data" / "pareto_results.json").read_text())
         report = (root / "reports" / "Performance vs CO2e Pareto.md").read_text()
         for key, d in pr["models"].items():

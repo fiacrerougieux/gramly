@@ -384,7 +384,7 @@ class RouterTests(unittest.TestCase):
     def test_capacity_limits_are_hard_and_survive_fallback(self, *_):
         import json
         from pathlib import Path
-        snap = json.loads((Path(__file__).parent / "data" / "openrouter_endpoints_snapshot.json").read_text())
+        snap = json.loads((Path(__file__).resolve().parents[1] / "data" / "openrouter_endpoints_snapshot.json").read_text())
         eps = snap["models"]["deepseek/deepseek-chat"]
         self.assertIn(16384, [e.get("max_completion_tokens") for e in eps])
         excluded: list = []

@@ -117,7 +117,7 @@ def _serves_obj(pe: dict, tag: str) -> dict | None:
     return None
 
 
-# Static cloud-region -> Electricity Maps zone map matching grid.py / test_calculator_parity.py
+# Static cloud-region -> Electricity Maps zone map matching grid.py / tests/test_calculator_parity.py
 CLOUD_MAP: dict[str, str] = {
     "aws:us-east-1": "US-MIDA-PJM",
     "aws:us-east-2": "US-MIDA-PJM",

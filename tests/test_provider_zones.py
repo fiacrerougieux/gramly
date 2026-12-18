@@ -7,7 +7,7 @@ from pathlib import Path
 import grid
 import token_carbon as tc
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parents[1]
 CODES = json.loads((HERE / "zone_codes.json").read_text())
 # Zones with data without paid or extra keys: EIA (US), NESO (GB), or a sourced annual fallback value.
 KNOWN = {z for z in CODES["eia"] if z.startswith("US-")} | set(tc.FALLBACK_INTENSITY) | {"GB"}

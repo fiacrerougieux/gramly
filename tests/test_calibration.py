@@ -10,7 +10,7 @@ from pathlib import Path
 
 import token_carbon as tc
 
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).resolve().parents[1] / "data"
 MAX_DATA_AGE_DAYS = 180
 
 

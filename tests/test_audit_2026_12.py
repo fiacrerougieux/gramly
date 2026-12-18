@@ -10,7 +10,7 @@ import router
 import token_carbon as tc
 import usage_import as ui
 
-CLAUDE_FILE = (Path(__file__).resolve().parent / "fixtures" / "usage" / "claude" / "projects"
+CLAUDE_FILE = (Path(__file__).resolve().parents[1] / "fixtures" / "usage" / "claude" / "projects"
                / "-home-dev-alpha" / "s-alpha-1.jsonl")
 GEN = {"model": "openai/gpt-oss-120b", "provider_name": "DeepInfra", "created_at": "2026-11-04T12:00:00+00:00",
        "native_tokens_prompt": 500, "native_tokens_completion": 500}

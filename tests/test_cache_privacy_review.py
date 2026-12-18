@@ -15,7 +15,7 @@ from pathlib import Path
 import report
 import usage_import as ui
 
-FIX = Path(__file__).resolve().parent / "fixtures" / "usage"
+FIX = Path(__file__).resolve().parents[1] / "fixtures" / "usage"
 SOURCES = {"claude-code": FIX / "claude" / "projects", "codex": FIX / "codex" / "sessions",
            "gemini-cli": FIX / "gemini" / "tmp", "antigravity": FIX / "antigravity" / "brain"}
 STORED_ID = re.compile(r"^[a-z-]+:[0-9a-f]{24}$")

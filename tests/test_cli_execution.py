@@ -8,7 +8,7 @@ from pathlib import Path
 
 import router
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 RESP = {
     "id": "gen-abc", "provider": "DeepInfra", "model": "openai/gpt-oss-120b",

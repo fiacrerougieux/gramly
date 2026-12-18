@@ -585,7 +585,7 @@ class TokenCarbonTests(unittest.TestCase):
             self.assertGreater(tc.speculative_decode_band("eagle", 64, moe)[2], 1.0)
             self.assertLess(tc.speculative_decode_band("mtp", 64, moe)[2], 1.0)
         import re
-        html = Path(__file__).with_name("docs").joinpath("index.html").read_text()
+        html = (Path(__file__).resolve().parents[1] / "docs" / "index.html").read_text()
         m = re.search(r"\{l:'EAGLE'[^}]*m:(\[\[[^}]*\]\])\}", html)
         live, batch = json.loads(re.sub(r"(?<![\d])\.", "0.", m.group(1)))
         for web, b in ((live, 8), (batch, 64)):

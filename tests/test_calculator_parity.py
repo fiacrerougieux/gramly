@@ -19,7 +19,7 @@ from unittest import mock
 
 import token_carbon as tc
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parents[1]
 HTML_PATH = HERE / "docs" / "index.html"
 CORE_PATH = HERE / "docs" / "estimator.js"
 CASES_PATH = HERE / "data" / "calculator_parity_cases.json"

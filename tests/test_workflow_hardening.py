@@ -9,7 +9,7 @@ import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import release  # noqa: E402
 
@@ -42,6 +42,36 @@ class TestPinnedActions(unittest.TestCase):
         for v in versions:
             self.assertNotIn(int(v), (16, 18, 20, 21, 23), "end-of-life Node release")
             self.assertEqual(int(v) % 2, 0, "odd Node releases never become LTS")
+
+    def test_every_workflow_has_permissions_concurrency_and_job_timeouts(self):
+        for wf in sorted(WORKFLOWS.glob("*.yml")):
+            text = wf.read_text()
+            with self.subTest(workflow=wf.name):
+                self.assertRegex(text, r"(?m)^permissions:", "declare top-level permissions")
+                self.assertRegex(text, r"(?m)^concurrency:", "declare top-level concurrency")
+                jobs = _jobs(text)
+                self.assertTrue(jobs)
+                for name, body in jobs.items():
+                    with self.subTest(workflow=wf.name, job=name):
+                        self.assertRegex(body, r"(?m)^    timeout-minutes:\s*\d+$", "declare job timeout-minutes")
+
+    def test_every_checkout_disables_persisted_credentials(self):
+        for wf in sorted(WORKFLOWS.glob("*.yml")):
+            text = wf.read_text()
+            for name, body in _jobs(text).items():
+                checkouts = list(re.finditer(r"uses:\s*actions/checkout@", body))
+                for m in checkouts:
+                    snippet = body[m.start():m.start() + 300]
+                    with self.subTest(workflow=wf.name, job=name):
+                        self.assertIn("persist-credentials: false", snippet)
+
+    def test_no_direct_event_interpolation_in_run_blocks(self):
+        for wf in sorted(WORKFLOWS.glob("*.yml")):
+            text = wf.read_text()
+            for block in re.findall(r"(?m)^\s+run:\s*(?:\|\n((?:[ \t]+.*\n?)*)|(.+))$", text):
+                script = block[0] or block[1]
+                with self.subTest(workflow=wf.name):
+                    self.assertNotRegex(script, r"\$\{\{\s*github\.event\.", "pass event fields via env:, not run:")
 
 
 class TestDisclosureWatch(unittest.TestCase):

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("release", HERE / "scripts" / "release.py")
 release = importlib.util.module_from_spec(_spec)
 sys.modules["release"] = release
