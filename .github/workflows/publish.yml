@@ -1,0 +1,222 @@
+# Publish to PyPI (and npm when app/package.json matches the tag) when a v* release tag is pushed,
+# using OIDC Trusted Publishing and Sigstore build provenance attestations (no stored API tokens).
+#
+# Required one-time setup in GitHub / PyPI / npm settings:
+#   - GitHub Environments: "pypi" and "npm" (restrict deployment branches/tags to v*)
+#   - PyPI Trusted Publisher: repo fiacrerougieux/grams-per-token, workflow publish.yml, env "pypi"
+#   - npm Trusted Publisher: package gramlyai, repo fiacrerougieux/grams-per-token, workflow publish.yml, env "npm"
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      publish_npm: ${{ steps.meta.outputs.publish_npm }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.5"
+          no-cache: true
+
+      - name: Check release tag matches package versions
+        id: meta
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, sys
+          tag = os.environ["TAG"]
+          m = re.search(r'^__version__ = "([^"]+)"$', pathlib.Path("token_carbon.py").read_text(), re.M)
+          if not m:
+              sys.exit("No __version__ found in token_carbon.py")
+          py_ver = m.group(1)
+          if tag != f"v{py_ver}":
+              sys.exit(f"Tag {tag} does not match token_carbon.__version__ ({py_ver})")
+          app_ver = json.loads(pathlib.Path("app/package.json").read_text())["version"]
+          publish_npm = "true" if app_ver == py_ver else "false"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"version={py_ver}\n")
+              fh.write(f"publish_npm={publish_npm}\n")
+          print(f"Python version={py_ver}, app/package.json version={app_ver}, publish_npm={publish_npm}")
+          PY
+
+      - name: Run offline Python test suite
+        run: python3 scripts/no_network.py -- python3 -m unittest discover -v
+
+      - name: Run dashboard type-check and offline tests
+        working-directory: app
+        run: |
+          bun install --frozen-lockfile
+          bunx tsc --noEmit
+          python3 ../scripts/no_network.py -- bun test
+
+      - name: Build Python sdist and wheel
+        run: uv build
+
+      - name: Smoke-test the wheel in an isolated environment
+        run: |
+          uv venv /tmp/v --python 3.12
+          uv pip install --python /tmp/v/bin/python dist/*.whl
+          cd /tmp
+          /tmp/v/bin/python -I -c "import grams_per_token; print(grams_per_token.__version__)"
+          for c in grams-per-token grams-router grams-advisor grams-report; do /tmp/v/bin/$c --help > /dev/null; done
+          /tmp/v/bin/grams-advisor --demo > /dev/null
+
+      - name: Stage and verify npm package
+        run: |
+          python3 scripts/build_npm.py
+          cd dist/npm && npm pack --dry-run
+
+      - name: Upload Python distributions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-pypi
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Upload staged npm package
+        if: steps.meta.outputs.publish_npm == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-npm
+          path: dist/npm
+          retention-days: 1
+          if-no-files-found: error
+
+  publish-pypi:
+    needs: verify-and-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/grams-per-token/
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-pypi
+          path: dist
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Attest Python build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "dist/*"
+
+      - name: Publish to PyPI (OIDC Trusted Publishing)
+        run: uv publish --trusted-publishing always
+
+  publish-npm:
+    needs: verify-and-build
+    if: needs.verify-and-build.outputs.publish_npm == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/gramlyai
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-npm
+          path: dist/npm
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+
+      - name: Pack npm tarball
+        run: |
+          mkdir -p "$RUNNER_TEMP/npm-pack"
+          cd dist/npm
+          npm pack --pack-destination "$RUNNER_TEMP/npm-pack"
+
+      - name: Attest npm tarball provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "${{ runner.temp }}/npm-pack/*.tgz"
+
+      - name: Publish to npm (OIDC Trusted Publishing)
+        run: npm publish "$RUNNER_TEMP/npm-pack"/*.tgz --provenance --access public
+
+  github-release:
+    needs: [verify-and-build, publish-pypi, publish-npm]
+    if: always() && needs.verify-and-build.result == 'success' && needs.publish-pypi.result == 'success' && (needs.publish-npm.result == 'success' || needs.publish-npm.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-pypi
+          path: dist
+
+      - name: Extract release notes and checksums
+        env:
+          VERSION: ${{ needs.verify-and-build.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re
+          ver = os.environ["VERSION"]
+          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          m = re.search(rf"^## \[{re.escape(ver)}\][^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+          notes = m.group(1).strip() if m else f"Release v{ver}."
+          pathlib.Path(os.environ["RUNNER_TEMP"], "release-notes.md").write_text(notes + "\n", encoding="utf-8")
+          PY
+          (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS.txt)
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/*.whl dist/*.tar.gz dist/SHA256SUMS.txt \
+            --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --verify-tag
