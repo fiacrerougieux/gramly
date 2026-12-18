@@ -54,6 +54,18 @@ This repository itself is developed with AI agents assisting on research, planni
 
 Every vendored dataset is listed in [`DATA_LICENSES.md`](./DATA_LICENSES.md) with its source, licence and refresh command. A new dataset needs a row there before it is merged, and a licence that allows redistribution. Cite figures from reports by URL and copy only the short derived fields, not report text or tables.
 
+### Reproduce the H100 scheduler study
+
+Use the [pinned StepSplit data](https://github.com/rocky-lq/LLM-Energy-Attribution/tree/70cf9043bd57daef76b59c47148a5e8fd584e09b/stepsplit/data) outside the checkout. Keep the original paths for `calibration/h100_qwen2.5-7b.jsonl` and `groups/h100_qwen2.5-7b/continuous/*.json`. The reduced repository snapshot omits step logs.
+
+```sh
+python3 scripts/no_network.py -- python3 scripts/validate_scheduler.py /path/to/stepsplit/data
+```
+
+Add `--json` for coefficients, per-group predictions, error factors and signed bias. The script checks SHA-256 before reading each input. It follows the [study's busy-time rule](https://github.com/rocky-lq/LLM-Energy-Attribution/blob/70cf9043bd57daef76b59c47148a5e8fd584e09b/stepsplit/src/stepsplit/core/busy.py), retaining idle draw during active steps and removing it during gaps and host stalls.
+
+The fit uses static batches of 1, 2, 4 and 8 sequences. A first-token run estimates prompt cost. Subtracting it from longer runs isolates the cost per decode step and per additional token. All controls share these coefficients. Fixed concurrency divides decode tokens by 1, 2 or 8 to approximate step count. The pooled control estimates concurrency from the other three trace families. The scheduler uses the observed number of steps with at least one decoder. Each of the 16 continuous groups gets equal weight in the exponential of mean absolute log error. A factor of 1 is exact. This retrospective check covers one GPU and model, with no server or cooling measurements.
+
 ## Releases
 
 The maintainer cuts releases with `python3 scripts/release.py --write`, which computes the version from the commits since the last tag. Before tagging, run `python3 scripts/release_check.py`: it clones the current commit into a temporary folder and, with the network blocked, runs the web estimator, an offline usage report on the fixtures and the published audit's replay, and checks that each says which data it used and what its evidence basis is. Build release sdists (`python3 -m build`) from a clean checkout because hatchling reads the working tree and will pack untracked non-ignored drafts (for example under `reports/`).

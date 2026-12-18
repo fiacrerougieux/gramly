@@ -4,6 +4,7 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Add an optional offline H100 study that estimates busy GPU energy from recorded decode steps and compares it with assumed concurrency. Production estimates are unchanged.
 - Added academic citation sections (BibTeX, plain-text citation, provenance-hash guidance and Zenodo note) to `README.md` and `METHODOLOGY.md`, enriched `CITATION.cff` with PyPI/npm artifact identifiers, and updated `scripts/release.py --write` and `scripts/release_check.py` to keep `CITATION.cff` version and release date in sync automatically.
 - Added PEP 561 typed library packaging (`scripts/py.typed` -> `grams_per_token/py.typed`, `"Typing :: Typed"` classifier, expanded `grams_per_token.__init__` and explicit `__all__` exports across all 8 runtime modules), fixed `Footprint.g_per_out_token_high` (`float | None`) and all static typing errors across the core library, and added `scripts/typecheck.py` (mypy + downstream consumer probe) to CI.
 - Added `CITATION.cff` (CFF 1.2.0 software citation metadata) and `.github/release.yml` (categorised GitHub release notes).
