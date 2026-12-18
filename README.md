@@ -2,7 +2,7 @@
 
 **Your AI footprint, in grams.**
 
-Gramly is a local dashboard for Claude Code, Codex CLI and pi. Import your sessions to see which projects account for the most emissions, compare estimated costs and search past conversations. Chat and request tracing are optional.
+Gramly is a local dashboard for Claude Code, Codex CLI, pi, OpenCode, Gemini CLI and Antigravity CLI. Import your sessions to see which projects account for the most emissions, compare estimated costs and search past conversations. Chat and request tracing are optional.
 
 The dashboard shows your estimated climate impact in carbon dioxide equivalent (CO₂e) and as a driving distance. For example, 1 kg CO₂e is roughly the emissions from driving 4 km in an average US petrol vehicle, using the [US EPA conversion](https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references).
 
@@ -74,7 +74,8 @@ The dashboard estimates emissions from GPU benchmarks, data-centre efficiency an
 ## Additional tools
 
 - **[Explainer and calculator](https://fiacrerougieux.github.io/grams-per-token/)**: a web page that follows one coding-agent task from prompt to grams of CO₂e, then estimates the CO₂e of any model, provider and token count. It also ranks 21 AI companies in a tier list, S to F, by how much they disclose about where and how your requests run. Nothing to install.
-- **Your usage report**: `python3 report.py` reads the logs your AI coding tools already keep (Claude Code, Codex CLI, Gemini CLI, Antigravity CLI) or an OpenRouter export, and writes a private page on your machine showing your carbon, what the same usage would cost at API prices, and the three changes that would cut it most.
+- **Your usage report**: `python3 report.py` (or `grams-report`) reads the logs your AI coding tools already keep (Claude Code, Codex CLI, pi, OpenCode, Gemini CLI, Antigravity CLI) or an OpenRouter export, and writes a private page on your machine showing your carbon, what the same usage would cost at API prices, and the three changes that would cut it most.
+- **Claude Code status line**: `grams-statusline` (or `npx -y gramlyai statusline`) plugs into Claude Code's `statusLine` setting to show the active session's running CO₂e range offline in your terminal.
 - **Carbon-aware router** (experimental): `python3 router.py openai/gpt-oss-120b` ranks the providers that serve a model on [OpenRouter](https://openrouter.ai) (one API in front of many model hosts) by estimated CO₂e per request. With what providers publish today the estimates usually overlap too much to call, and it says so: in the latest audit it declined to choose for 15 of 17 models.
 
 Under the hood, the report and router share one estimator, [`token_carbon.py`](#python-library), which you can also call from Python, and the web page runs a tested JavaScript copy of it; the report's advice is also available on its own as the [reduction advisor](#reduction-advisor).
@@ -100,6 +101,8 @@ The router uses each grid's average carbon intensity, not the effect of one extr
 | :--- | :--- | :--- |
 | Claude Code | `$CLAUDE_CONFIG_DIR/projects`, `~/.claude/projects`, `~/.config/claude/projects` | `--claude-dir`, `--no-claude` |
 | Codex CLI | `$CODEX_HOME/sessions`, `~/.codex/sessions` | `--codex-dir`, `--no-codex` |
+| pi | `$PI_AGENT_DIR/sessions`, `~/.pi/agent/sessions` | `--pi-dir`, `--no-pi` |
+| OpenCode | `$OPENCODE_DATA_DIR`, `${XDG_DATA_HOME:-~/.local/share}/opencode` (`opencode.db` and JSON exports) | `--opencode-dir`, `--no-opencode` |
 | Gemini CLI | `$GEMINI_CLI_HOME/.gemini/tmp`, `~/.gemini/tmp` | `--gemini-dir`, `--no-gemini` |
 | Antigravity CLI | `~/.gemini/antigravity-cli/brain` | `--antigravity-dir`, `--no-antigravity` |
 | OpenRouter | Activity CSV exported from the website (or generation JSON/JSONL) | `--openrouter-csv FILE` |
@@ -112,31 +115,52 @@ The router uses each grid's average carbon intensity, not the effect of one extr
 - **Fast re-runs.** Normalised calls and estimates are cached in `~/.cache/grams-per-token/usage_report.sqlite`; only new or changed log files are read again. The cache keeps each call's key only as a hash (agent name plus 24 hex digits), never the raw session, conversation or response id, nor a log file's path. A cache written by an older version is emptied and compacted on first use, so its old rows do not stay in the file.
 - `GPT_OFFLINE=1` (or `footprint(..., offline=True)`) gives the same offline behaviour to any other use of the estimator.
 
+## Claude Code status line
+
+Add a live offline CO₂e range to Claude Code's terminal status bar in `~/.claude/settings.json` (run `grams-statusline --print-config` to print the snippet):
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "grams-statusline"
+  }
+}
+```
+
+Or use `npx -y gramlyai statusline` if you installed the npm package instead of the Python package. Pass `--verbose` for token counts and cache share, `--with-cost` to show Claude Code's session cost beside the CO₂e range, `--provider "Amazon Bedrock"` or `--provider Google` when using Bedrock or Vertex, or `--json` for scripting. The command reads only the active session transcript locally and caches numeric aggregates by hashed path (no prompts or paths are stored).
+
 ## Python library
 
-[`token_carbon.py`](./token_carbon.py) holds the estimator the report and router use; the web page runs a JavaScript copy in [`docs/estimator.js`](./docs/estimator.js), kept in step by [`tests/test_calculator_parity.py`](./tests/test_calculator_parity.py). Estimate a request without sending it with `footprint()`, or send a live OpenRouter call and estimate it (needs `OPENROUTER_API_KEY`):
+[`token_carbon.py`](./token_carbon.py) holds the estimator the report and router use; the web page runs a JavaScript copy in [`docs/estimator.js`](./docs/estimator.js), kept in step by [`tests/test_calculator_parity.py`](./tests/test_calculator_parity.py). Install from PyPI with `uv tool install grams-per-token` or `pip install grams-per-token` (Python 3.11+, zero runtime dependencies), which provides the `grams_per_token` package and five commands: `grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor` and `grams-router`.
+
+Estimate a request without sending it with `footprint()`, pass any OpenAI, Anthropic, Google GenAI or OpenRouter response directly to `footprint_from_response()` (open-weight models or explicit `total_b=`/`active_b=`) or `report.estimate_response()` (closed models with stated tier bands and API list cost), or send a live OpenRouter call (needs `OPENROUTER_API_KEY`):
 
 ```bash
 python3 token_carbon.py "Explain PUE in one line" --model deepseek/deepseek-r1 --provider deepinfra
 ```
 
-To estimate a request offline, with no key and no network, pass `footprint()` an OpenRouter generation record (model slug, provider name, ISO 8601 time and token counts) and `offline=True`:
+To estimate a request offline, with no key and no network, pass `footprint()` an OpenRouter generation record (or pass a raw OpenAI / Anthropic / Gemini SDK response to `footprint_from_response()` / `report.estimate_response()`):
 
 ```python
 import token_carbon as tc   # from a checkout; installed: from grams_per_token import token_carbon as tc
+import report               # installed: from grams_per_token import report
 
 gen = {"model": "deepseek/deepseek-r1", "provider_name": "DeepInfra", "created_at": "2026-12-01T12:00:00Z",
        "native_tokens_prompt": 1200, "native_tokens_completion": 400}
 f = tc.footprint(gen, offline=True)
 print(f"{f.usage_g_low:.3f} to {f.usage_g_high:.3f} g CO2e, mid {f.usage_g_mid:.3f}")
 # 0.035 to 1.033 g CO2e, mid 0.233
+
+# Standard OpenAI, Anthropic or Google GenAI SDK response object or dict:
+# est = report.estimate_response(anthropic_or_openai_or_gemini_response, offline=True)
 ```
 
 Grams are gCO2e for the one request: `usage_g_low`, `usage_g_mid` and `usage_g_high` are operational emissions, `embodied_g` is the hardware's manufacturing share (a separate line), `energy_wh` (with `energy_wh_low` and `energy_wh_high`) is facility energy in watt-hours, `zones` lists the candidate grid zones and their intensities, and `provenance`, `grid_factor` and `data_quality` record the data behind the figure. A model with no published size (a closed model) raises `ValueError` until you pass `total_b=` and `active_b=` (billions of parameters), as does a physically impossible input such as `active_b` above `total_b`, a PUE below 1 or a malformed `created_at`. Offline, grid intensity is each zone's annual average, so the figures above change only when the data files do.
 
 Energy is measured GPU benchmark energy for the model and tokens, times host and facility overhead (PUE), times the carbon intensity of the grid where the request probably ran, plus a share of the hardware's manufacturing footprint. Accuracy against external measurements is checked in [`tests/test_calibration.py`](./tests/test_calibration.py) and [`scripts/validate_model.py`](./scripts/validate_model.py).
 
-To install it as a package from a checkout (Python 3.11 or later, no dependencies), run `uv tool install .`, or `pip install .` without [uv](https://docs.astral.sh/uv/). That gives the `grams_per_token` package (`from grams_per_token import token_carbon`) and four commands: `grams-per-token` (one call, as above), `grams-report`, `grams-advisor` and `grams-router`. It is not yet on PyPI.
+From a local checkout, `uv tool install .` or `pip install .` installs the same package and commands.
 
 When a provider may serve a request from several grid zones, the range always spans the lowest to highest candidate zone intensity. Providers without a published traffic split use the unweighted mean as the midpoint, while broad regional pools (`@US`, `@EU`, `@GLOBAL`) and `Azure` EU weight the midpoint by open operating-capacity / metered-electricity priors (`group_weights` / `zone_weights` in `data/provider_zones.json`).
 
@@ -200,6 +224,16 @@ On macOS you can store keys in Keychain instead of environment variables (enviro
 security add-generic-password -s openrouter-api-key -a "$USER" -w
 security add-generic-password -s eia-api-key -a "$USER" -w
 ```
+
+## How Gramly compares
+
+| Tool | Primary focus | Strengths | Where Gramly differs |
+| :--- | :--- | :--- | :--- |
+| **Gramly (`grams-per-token`)** | Cloud APIs and coding agents (Claude Code, Codex CLI, pi, OpenCode, Gemini CLI, Antigravity CLI, OpenRouter) | Zero-dependency Python core, local dashboard, live Claude Code status line, prefill + KV cache + reasoning + embodied hardware, low/mid/high uncertainty bands, counterfactual reduction advice, 21-company disclosure scorecard | Models cloud/API inference rather than metering your own laptop or local GPU |
+| **[EcoLogits](https://github.com/genai-impact/ecologits)** | Programmatic Python/JS SDK instrumentation for cloud APIs | Mature monkey-patching wrappers for OpenAI, Anthropic, Mistral, Google, Cohere and Hugging Face | Gramly adds prompt/prefill and KV-cache energy, empirical InferenceX/ML.ENERGY hardware tiers, explicit closed-model size bands, coding-agent log importers and counterfactual reduction advice |
+| **[CodeCarbon](https://github.com/mlco2/codecarbon)** / `codecarbon-gui` / `carbon-proxy` | Local hardware and self-hosted models (Ollama, vLLM) | Measures real local CPU/GPU/RAM power draw (RAPL, NVML, powermetrics) | Use CodeCarbon or `carbon-proxy` to meter local hardware; use Gramly for hosted cloud API and coding-agent footprints |
+| **[claude-carbon](https://github.com/gwittebolle/claude-carbon)** | Claude Code terminal/desktop plugin | Live Claude Code counter, SQLite history, shareable cards and PR comments | Gramly supports six coding agents plus OpenRouter, ships `grams-statusline` for Claude Code, reports full uncertainty ranges instead of a single point number and ranks what-if reductions |
+| **[green-ai](https://github.com/georgiostsokas/green-ai)** | Multi-format log analytics and Streamlit dashboard | CSV/Excel/Parquet log explorer, prompt caching, reasoning and water estimates | Gramly has no Python runtime dependencies, pairs a static web calculator with a local dashboard, excludes unverified site-level WUE water guesses and publishes CI-checked empirical validation reports |
 
 ## Scope
 
