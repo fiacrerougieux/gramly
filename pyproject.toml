@@ -20,6 +20,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://fiacrerougieux.github.io/grams-per-token/"
+Repository = "https://github.com/fiacrerougieux/grams-per-token"
 Changelog = "https://github.com/fiacrerougieux/grams-per-token/blob/main/CHANGELOG.md"
 
 [project.scripts]

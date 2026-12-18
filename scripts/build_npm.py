@@ -37,7 +37,11 @@ shutil.copyfile(app / "npm.md", out / "README.md")
 package = {
     "name": "gramlyai", "version": manifest["version"],
     "description": "Local dashboard for AI coding sessions, costs and estimated carbon emissions",
-    "repository": "github:fiacrerougieux/grams-per-token", "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/fiacrerougieux/grams-per-token.git",
+    },
+    "license": "MIT",
     "bin": {"gramly": "app/cli.mjs"}, "files": sorted(files),
     "os": ["darwin", "linux"], "engines": {"node": ">=22"},
     "dependencies": {**manifest["dependencies"], "bun": "1.4.5"},
