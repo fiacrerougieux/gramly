@@ -296,9 +296,17 @@ def parse_claude_code(path: Path, *, provider: str = "Anthropic", file_key: str 
             st.skip("synthetic or API error message")
             continue
         mid = msg.get("id") or o.get("uuid") or ""
+        if not mid and not o.get("requestId"):
+            mid = f"line-{short_hash(str(path))}-{_i}"
         cid = f"claude-code:{mid}:{o.get('requestId') or ''}"
         if cid in calls:
             st.duplicates += 1
+            prior = calls[cid]
+            prior.tokens_out = max(prior.tokens_out, _int(usage.get("output_tokens")))
+            det = usage.get("output_tokens_details")
+            if isinstance(det, dict):
+                reasoning = _int(det.get("thinking_tokens") or det.get("reasoning_tokens"))
+                prior.tokens_reasoning = max(prior.tokens_reasoning, min(reasoning, prior.tokens_out))
             if cid in started:
                 calls[cid].generation_time_ms = _timed_ms(started[cid], _secs(o.get("timestamp")))
             continue
@@ -846,6 +854,7 @@ def parse_settings(agent: str, claude_provider: str) -> str:
     d: dict = {"parser": agent, "schema": SCHEMA_VERSION}
     if agent == "claude-code":
         d["provider"] = claude_provider
+        d["usage_revision"] = 2
     return json.dumps(d, sort_keys=True)
 
 

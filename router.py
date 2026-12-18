@@ -129,6 +129,9 @@ class EndpointScore:
     feasible: bool = True
     feasibility_violations: list[str] = field(default_factory=list)
 
+    # Billing variants such as :free must survive canonicalisation for energy lookup.
+    requested_model: str | None = None
+
     def provider_preference(self, allow_fallbacks: bool = False) -> dict:
         """OpenRouter `provider` request dict pinning this endpoint."""
         return {"only": [self.tag], "allow_fallbacks": allow_fallbacks}
@@ -458,6 +461,7 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
         btm_power=tc.provider_btm(provider),
         btm_blended=btm_blended,
         model=resolved_model,
+        requested_model=raw_model,
         hardware_class=hw_class,
         hardware_source=hw_src,
         energy_tier=e_tier,
@@ -857,7 +861,8 @@ def compare_policies(scores: list[EndpointScore], *, strategy: str = "high") -> 
         out = {
             "tag": ep.tag,
             "provider_name": ep.provider_name,
-            "hardware_class": ep.hardware_class,
+            "requested_model": ep.requested_model,
+        "hardware_class": ep.hardware_class,
             "quantization": ep.quantization,
             "pinned": ep.pinned,
             "disagrees_with_carbon": ep.tag != ref.tag,
@@ -1103,12 +1108,13 @@ class ModelRouteScore:
 
 def fetch_openrouter_benchmarks(host: str = "https://openrouter.ai", timeout: int = 30) -> dict:
     """Fetch OpenRouter /api/v1/benchmarks (Artificial Analysis via OpenRouter)."""
-    url = f"{host.rstrip('/')}/api/v1/benchmarks"
-    headers = {"User-Agent": "grams-per-token/0.4"}
+    if host.rstrip("/") != "https://openrouter.ai":
+        raise ValueError("Authenticated benchmark requests require https://openrouter.ai")
+    req = urllib.request.Request("https://openrouter.ai/api/v1/benchmarks",
+                                 headers={"User-Agent": "grams-per-token/0.4"})
     key = tc.secret("openrouter-api-key", "OPENROUTER_API_KEY")
     if key:
-        headers["Authorization"] = f"Bearer {key}"
-    req = urllib.request.Request(url, headers=headers)
+        req.add_unredirected_header("Authorization", f"Bearer {key}")
     with urllib.request.urlopen(req, timeout=timeout) as r:
         data = json.loads(r.read())
     return {
@@ -1441,6 +1447,7 @@ def _endpoint_snapshot(ep: EndpointScore, quality: float | None = None) -> dict:
         "provider_name": ep.provider_name,
         "tag": ep.tag,
         "zones": zones,
+        "requested_model": ep.requested_model,
         "hardware_class": ep.hardware_class,
         "quantization": ep.quantization,
         "pue_mid": ep.pue,
@@ -1611,6 +1618,10 @@ def log_decision(
         "notes": list(notes or []),
         "provenance": provenance.record(),
     }
+    if metric == "per_resolved" and not all(
+        0 < _side_divisor(side, metric) <= 1 for side in (chosen_snap, base_snap)
+    ):
+        raise ValueError("per_resolved requires quality scores in (0, 1] on both sides")
     if settleable:
         c_div = _side_divisor(chosen_snap, metric)
         b_div = _side_divisor(base_snap, metric)
@@ -1623,7 +1634,9 @@ def log_decision(
         rec["notes"].append("energy unavailable for one side: not settleable for carbon")
     p = Path(path)
     with _ledger_lock(p), p.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(rec) + "\n")
+        f.write(json.dumps(rec, allow_nan=False) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
     return rec
 
 
@@ -1706,7 +1719,11 @@ def attach_execution(path: str | Path, execution: dict, *, decision_id: str | No
             target["execution"] = dict(execution)
             out = target
         tmp = p.with_suffix(p.suffix + ".tmp")
-        tmp.write_text("".join(json.dumps(r) + "\n" for r in recs), encoding="utf-8")
+        with tmp.open("w", encoding="utf-8") as f:
+            for r in recs:
+                f.write(json.dumps(r, allow_nan=False) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
         os.replace(tmp, p)
     return out
 
@@ -1718,9 +1735,20 @@ def dispatch_decision(chosen: EndpointScore, prompt: str, *, max_tokens: int,
     This is a paid OpenRouter call made with the caller's key.
     """
     client = client or tc.CarbonOpenRouter()
-    resp, _fp = client.chat(chosen.model, [{"role": "user", "content": prompt}],
-                            max_tokens=max_tokens, provider=chosen.provider_preference(),
-                            serving_regime=chosen.serving_regime, batch=chosen.batch)
+    hw = chosen.hardware_class
+    try:
+        resp, _fp = client.chat(
+            chosen.requested_model or chosen.model, [{"role": "user", "content": prompt}],
+            max_tokens=max_tokens, provider=chosen.provider_preference(),
+            serving_regime=chosen.serving_regime, batch=chosen.batch_requested,
+            total_b=chosen.total_b, active_b=chosen.active_b, speculative=chosen.speculative,
+            quantization=chosen.quantization,
+            hardware=hw if hw in tc.PROVIDER_HARDWARE["hardware"] else None,
+        )
+    except tc.FootprintError as err:
+        # The paid request succeeded. Preserve the response and log its usage exactly once.
+        resp = err.response
+        print("Request completed but the post-call footprint was unavailable.", file=sys.stderr)
     ex = execution_from_openrouter(resp)
     ex.setdefault("tag", chosen.tag)
     return resp, ex
@@ -1812,6 +1840,8 @@ def _reestimate_side(side: dict, rec: dict, usage: tuple[int, int, int], *,
     None when the model size is unknown.
     """
     p_tok, o_tok, c_tok = usage
+    if p_tok == o_tok == 0:
+        return {**side, "energy_wh_mid": 0.0, "embodied_g": 0.0}
     prov = provider or side.get("provider_name") or ""
     same_provider = prov == side.get("provider_name") and (tag is None or tag == side.get("tag"))
     tag_v = (side.get("tag") if same_provider else tag) or prov.lower().replace(" ", "-")
@@ -1876,7 +1906,7 @@ def _meter_reading(ex: dict, pue_mid: float | None) -> dict | None:
     except (TypeError, ValueError):
         m["reason"] = "not_a_number"
         return m
-    if reading < 0:
+    if not math.isfinite(reading) or reading < 0:
         m["reason"] = "not_a_number"
         return m
     m["reading_wh"] = reading
@@ -2577,6 +2607,8 @@ def main() -> int:
     a = p.parse_args()
 
     if a.models:
+        if a.dispatch:
+            p.error("--dispatch needs one model, not --models")
         if __package__:  # installed as the grams_per_token package
             from . import advisor as _adv
         else:  # run from a checkout
@@ -2673,7 +2705,7 @@ def main() -> int:
                   "`router.py record-execution`", file=sys.stderr)
         if a.dispatch:
             resp, ex = dispatch_decision(ranked[0], a.dispatch, max_tokens=a.out_tokens)
-            rec = attach_execution(a.log_decision, ex)
+            rec = attach_execution(a.log_decision, ex, decision_id=logged["decision_id"])
             print(f"Dispatched to {ranked[0].tag}: request {ex.get('request_id')}, "
                   f"{ex.get('prompt_tokens')} in / {ex.get('completion_tokens')} out tokens; "
                   f"logged as decision {rec['decision_id']}", file=sys.stderr)

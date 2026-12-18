@@ -9,6 +9,29 @@ permissions:
   contents: read
 
 jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Install dashboard dependencies
+        working-directory: app
+        run: |
+          npm install --global bun@1.4.5
+          bun install --frozen-lockfile
+      - name: Type-check and test dashboard with Python sidecar
+        working-directory: app
+        run: |
+          bunx tsc --noEmit
+          python3 ../scripts/no_network.py -- bun test
+      - name: Stage npm package
+        run: python3 scripts/build_npm.py
+
   report-cross-platform:
     # The usage report reads log folders under each user's home directory; check it on all three systems.
     strategy:
@@ -53,6 +76,9 @@ jobs:
       - name: Run unit, calibration, and Python/JS parity tests with the network blocked
         # Fails when any test, or any process a test starts, tries to open a connection.
         run: python3 scripts/no_network.py -- python3 -m unittest discover -v
+
+      - name: Check Pareto report, chart and web data
+        run: GPT_OFFLINE=1 python3 scripts/no_network.py -- python3 scripts/pareto_study.py --check
 
       - name: Check reports/Model validation.md against a fresh offline run
         run: python3 scripts/no_network.py -- python3 scripts/validate_model.py --check

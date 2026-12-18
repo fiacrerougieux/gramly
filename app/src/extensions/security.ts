@@ -99,6 +99,10 @@ export function createJailedCodingTools(
   bashRunner: SandboxedBashRunner,
   onSecurityBlocked?: (toolName: string, reason: string, input: unknown) => void,
 ): ToolDefinition[] {
+  const writeOptions = {
+    mode: 0o600,
+    flag: fs.constants.O_NOFOLLOW | fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_TRUNC,
+  };
   const safePath = (tool: string, p: string): string => {
     try {
       return resolveInsideWorkspace(workspaceDir, p);
@@ -109,16 +113,21 @@ export function createJailedCodingTools(
     }
   };
 
+  const read = async (tool: string, p: string) => {
+    const handle = await fs.promises.open(safePath(tool, p), fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    try { return await handle.readFile(); } finally { await handle.close(); }
+  };
+
   const readTool = createReadToolDefinition(workspaceDir, {
     operations: {
-      readFile: async (p) => fs.promises.readFile(safePath("read", p)),
+      readFile: async (p) => read("read", p),
       access: async (p) => fs.promises.access(safePath("read", p), fs.constants.R_OK),
     },
   });
 
   const writeTool = createWriteToolDefinition(workspaceDir, {
     operations: {
-      writeFile: async (p, content) => fs.promises.writeFile(safePath("write", p), content, "utf-8"),
+      writeFile: async (p, content) => fs.promises.writeFile(safePath("write", p), content, writeOptions),
       mkdir: async (dir) => {
         await fs.promises.mkdir(safePath("write", dir), { recursive: true });
       },
@@ -127,8 +136,8 @@ export function createJailedCodingTools(
 
   const editTool = createEditToolDefinition(workspaceDir, {
     operations: {
-      readFile: async (p) => fs.promises.readFile(safePath("edit", p)),
-      writeFile: async (p, content) => fs.promises.writeFile(safePath("edit", p), content, "utf-8"),
+      readFile: async (p) => read("edit", p),
+      writeFile: async (p, content) => fs.promises.writeFile(safePath("edit", p), content, writeOptions),
       access: async (p) => fs.promises.access(safePath("edit", p), fs.constants.R_OK | fs.constants.W_OK),
     },
   });

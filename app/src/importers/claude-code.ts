@@ -33,32 +33,37 @@ export function discoverClaudeCodeFiles(roots?: string[]): DiscoveredFile[] {
       if (!entry.isDirectory()) continue;
       const projDir = path.join(root, entry.name);
       const project = decodeClaudeProjectDir(entry.name);
-      let files: fs.Dirent[];
-      try {
-        files = fs.readdirSync(projDir, { withFileTypes: true });
-      } catch {
-        continue;
-      }
-      for (const f of files) {
-        if (!f.isFile() || !f.name.endsWith(".jsonl")) continue;
-        const filePath = path.join(projDir, f.name);
-        try {
-          const st = fs.statSync(filePath);
-          if (st.size === 0) continue;
-          found.push({
-            agent: "claude-code",
-            filePath,
-            project,
-            mtimeMs: Math.trunc(st.mtimeMs),
-            size: st.size,
-          });
-        } catch {
-          // ignore unreadable file
-        }
-      }
+      visit(projDir, project);
     }
   }
   return found;
+
+  function visit(projDir: string, project: string) {
+    let files: fs.Dirent[];
+    try {
+      files = fs.readdirSync(projDir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const f of files) {
+      if (f.isDirectory()) visit(path.join(projDir, f.name), project);
+      if (!f.isFile() || !f.name.endsWith(".jsonl")) continue;
+      const filePath = path.join(projDir, f.name);
+      try {
+        const st = fs.statSync(filePath);
+        if (st.size === 0) continue;
+        found.push({
+          agent: "claude-code",
+          filePath,
+          project,
+          mtimeMs: Math.trunc(st.mtimeMs),
+          size: st.size,
+        });
+      } catch {
+        // ignore unreadable file
+      }
+    }
+  }
 }
 
 function extractContentText(content: unknown): string {
@@ -139,7 +144,9 @@ export function parseClaudeCodeFile(file: DiscoveredFile): ParsedSession | null 
       outTok = out;
 
       if (promptTotal > 0 || out > 0) {
-        const dedupKey = `${String(msg.id ?? "")}:${String(obj.requestId ?? "")}` || `line:${callsByKey.size}`;
+        const dedupKey = msg.id || obj.requestId
+          ? JSON.stringify([msg.id, obj.requestId])
+          : "line:" + callsByKey.size;
         const prev = callsByKey.get(dedupKey);
         if (!prev || out >= prev.outputTokens) {
           callsByKey.set(dedupKey, {
@@ -174,7 +181,9 @@ export function parseClaudeCodeFile(file: DiscoveredFile): ParsedSession | null 
   if (messages.length === 0 && callsByKey.size === 0) return null;
 
   return {
-    id: sessionId,
+    // Subagent files can carry the parent sessionId. Keep each transcript separate.
+    id: file.filePath.includes(path.sep + "subagents" + path.sep)
+      ? sessionId + ":subagent:" + path.basename(file.filePath, ".jsonl") : sessionId,
     agent: "claude-code",
     project,
     title: title || `${project} session`,

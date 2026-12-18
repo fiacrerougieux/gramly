@@ -14,8 +14,10 @@ if (process.argv.includes("--help")) {
   console.log("gramly — start the local dashboard. Set PORT or EMISSIONS_PORT to override ports. Press Ctrl+C to stop.");
   process.exit(0);
 }
-const python = process.env.PYTHON_BIN || "python3";
-if (spawnSync(python, ["-c", "import sys; sys.exit(sys.version_info < (3,11))"]).status !== 0) {
+const python = (process.env.PYTHON_BIN ? [process.env.PYTHON_BIN] :
+  ["python3", "python3.14", "python3.13", "python3.12", "python3.11"]).find(bin =>
+    spawnSync(bin, ["-c", "import sys; sys.exit(sys.version_info < (3,11))"]).status === 0);
+if (!python) {
   console.error("Install Python 3.11+ or set PYTHON_BIN to its executable path.");
   process.exit(1);
 }
@@ -40,12 +42,20 @@ async function port(requested, preferred, exclude) {
 const web = await port(process.env.PORT, 3187);
 const estimator = await port(process.env.EMISSIONS_PORT, 8797, web);
 mkdirSync(data, { recursive: true, mode: 0o700 });
-const runtime = require.resolve("bun/package.json");
-const bun = join(dirname(runtime), require(runtime).bin.bun);
+let bun = "bun";
+try {
+  const runtime = require.resolve("bun/package.json");
+  bun = join(dirname(runtime), require(runtime).bin.bun);
+} catch {
+  if (spawnSync(bun, ["--version"]).status !== 0) {
+    console.error("Reinstall gramlyai or install Bun on your PATH.");
+    process.exit(1);
+  }
+}
 const child = spawn(bun, [join(root, "src/server.ts")], {
   stdio: "inherit",
   env: {
-    ...process.env, PORT: String(web), EMISSIONS_PORT: String(estimator),
+    ...process.env, PYTHON_BIN: python, PORT: String(web), EMISSIONS_PORT: String(estimator),
     TOKEN_TRACE_DB: process.env.TOKEN_TRACE_DB || join(data, "token-trace.sqlite"),
     CUSTOM_SIZES_PATH: process.env.CUSTOM_SIZES_PATH || join(data, "custom_sizes.json"),
     PYTHONDONTWRITEBYTECODE: "1",

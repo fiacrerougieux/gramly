@@ -49,6 +49,21 @@ def _extract_js() -> str:
 
 
 class CalculatorParityTests(unittest.TestCase):
+    def test_calculator_links_use_matching_model_ids(self):
+        js = _extract_js()
+        models = json.loads(re.search(r"const MODELS=(.*?);", CORE_PATH.read_text(), re.S)[1].replace(",\\n]", "]"))
+        ids = {m[1] for m in models}
+        rows = js.split("const PARETO_MODELS=[", 1)[1].split("];", 1)[0]
+        links = [line for line in rows.splitlines() if "calcIdx:" in line]
+        self.assertGreaterEqual(len(links), 3)
+        for line in links:
+            key = re.search(r'k:"([^"]+)"', line)[1]
+            model = re.search(r'calcIdx:modelIndex\("([^"]+)"\)', line)[1]
+            self.assertIn(model, ids)
+            self.assertEqual(key, model.split("/")[1])
+        for model in re.findall(r'\b(?:ma|mb|m):modelIndex\("([^"]+)"\)', js):
+            self.assertIn(model, ids)
+
     def test_web_constants_in_sync_with_python(self):
         from scripts import sync_web_constants as swc
         self.assertTrue(
@@ -59,7 +74,7 @@ class CalculatorParityTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "node binary not available")
     def test_js_syntax_valid(self):
         # The page's inline script runs after estimator.js, so check them as one program.
-        js = CORE_PATH.read_text() + "\n" + _extract_js()
+        js = CORE_PATH.read_text() + "\n" + "\n".join(re.findall(r"<script>(.*?)</script>", HTML_PATH.read_text(), re.S))
         with tempfile.NamedTemporaryFile(suffix=".js", mode="w", delete=False) as f:
             f.write(js)
             tmp_path = Path(f.name)

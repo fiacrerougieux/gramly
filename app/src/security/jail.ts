@@ -22,40 +22,45 @@ export class SandboxUnavailableError extends Error {
   }
 }
 
-/**
- * Resolves a path inside workspaceDir, following symlinks on the nearest
- * existing ancestor so both existing files and not-yet-created write targets
- * cannot escape the workspace via symlinks or `..`.
- */
+const protectedNames = [
+  ".pi", ".ssh", ".aws", ".gnupg", ".kube", ".config", ".docker", ".git",
+  ".netrc", ".npmrc", ".pypirc", ".git-credentials", ".env", ".grams-per-token",
+  ".claude", ".codex", ".gemini", ".codex-attachments", "token-trace.sqlite",
+  "token-trace.sqlite-wal", "token-trace.sqlite-shm",
+];
+
 export function resolveInsideWorkspace(workspaceDir: string, requestedPath: string): string {
-  const workspaceReal = fs.realpathSync(path.resolve(workspaceDir));
-  const candidate = path.isAbsolute(requestedPath)
-    ? path.normalize(requestedPath)
-    : path.resolve(workspaceReal, requestedPath);
+  return checkedPath(workspaceDir, requestedPath, false);
+}
 
-  // Walk upward until we find an existing path to realpath
-  const tailSegments: string[] = [];
-  let cursor = candidate;
-  while (!fs.existsSync(cursor)) {
-    const parent = path.dirname(cursor);
-    if (parent === cursor) break;
-    tailSegments.unshift(path.basename(cursor));
-    cursor = parent;
+export function refinementPath(workspaceDir: string, target: string): string {
+  if (![".pi/AGENTS.md", ".pi/skills/refined-notes.md", ".pi/snapshots"].includes(target)) {
+    throw new WorkspaceJailError(target, workspaceDir);
   }
+  return checkedPath(workspaceDir, target, true);
+}
 
-  let resolvedBase: string;
-  try {
-    resolvedBase = fs.realpathSync(cursor);
-  } catch {
-    throw new WorkspaceJailError(requestedPath, workspaceReal, `Cannot resolve ancestor of "${requestedPath}"`);
+// Check every existing component, including dangling links. Only a genuinely
+// missing suffix is permitted for file creation.
+function checkedPath(workspaceDir: string, requestedPath: string, refinement: boolean): string {
+  const root = path.resolve(workspaceDir);
+  const real = fs.realpathSync(root);
+  const absolute = path.resolve(root, requestedPath);
+  const candidate = absolute === root || absolute.startsWith(root + path.sep)
+    ? path.resolve(real, path.relative(root, absolute)) : absolute;
+  const deny = () => { throw new WorkspaceJailError(requestedPath, real, "Path outside workspace or protected"); };
+  if (candidate !== real && !candidate.startsWith(real + path.sep)) deny();
+  if (defaultDeniedReadPaths().some(p => candidate === p || candidate.startsWith(p + path.sep))) deny();
+  let current = real;
+  for (const part of path.relative(real, candidate).split(path.sep).filter(Boolean)) {
+    const name = part.toLowerCase();
+    if (!(refinement && current === real && name === ".pi") &&
+        (protectedNames.includes(name) || name.startsWith(".env.") || name.endsWith(".pem") || name.endsWith(".key"))) deny();
+    current = path.join(current, part);
+    const st = fs.lstatSync(current, { throwIfNoEntry: false });
+    if (st && !st.isDirectory() && (!st.isFile() || st.nlink > 1)) deny();
   }
-
-  const finalPath = path.join(resolvedBase, ...tailSegments);
-  const inside = finalPath === workspaceReal || finalPath.startsWith(workspaceReal + path.sep);
-  if (!inside) {
-    throw new WorkspaceJailError(requestedPath, workspaceReal);
-  }
-  return finalPath;
+  return candidate;
 }
 
 const SENSITIVE_ENV_RE =
@@ -93,15 +98,10 @@ export function redactSecrets(text: string): string {
 }
 
 export function defaultDeniedReadPaths(): string[] {
-  const home = os.homedir();
+  const db = process.env.TOKEN_TRACE_DB || path.resolve(import.meta.dir, "../../data/token-trace.sqlite");
   return [
-    path.join(home, ".pi", "agent", "auth.json"),
-    path.join(home, ".ssh"),
-    path.join(home, ".aws"),
-    path.join(home, ".gnupg"),
-    path.join(home, ".kube"),
-    path.join(home, ".config", "gcloud"),
-    path.join(home, ".netrc"),
+    ...protectedNames.map(name => path.join(os.homedir(), name)),
+    ...["", "-wal", "-shm"].map(suffix => path.resolve(db) + suffix),
   ];
 }
 
@@ -121,6 +121,7 @@ export interface SandboxStatus {
 }
 
 export class SandboxedBashRunner {
+  private config?: SandboxRuntimeConfig;
   private initializedWorkspace: string | null = null;
   private status: SandboxStatus = {
     available: false,
@@ -178,19 +179,21 @@ export class SandboxedBashRunner {
         return this.status;
       }
 
+      const denied = [...defaultDeniedReadPaths(), ...protectedNames.map(name => path.join(workspaceReal, name))];
       const config: SandboxRuntimeConfig = {
         network: {
           allowedDomains: [...new Set([...this.allowedDomains, ...(extraAllowedDomains ?? [])])],
           deniedDomains: [],
         },
         filesystem: {
-          denyRead: defaultDeniedReadPaths(),
-          allowWrite: [workspaceReal, os.tmpdir()],
-          denyWrite: [path.join(os.homedir(), ".pi", "agent", "auth.json")],
+          denyRead: denied,
+          allowWrite: [workspaceReal],
+          denyWrite: denied,
         },
       };
 
       await SandboxManager.initialize(config);
+      this.config = config;
       this.initializedWorkspace = workspaceReal;
       this.status = {
         available: true,
@@ -224,8 +227,11 @@ export class SandboxedBashRunner {
     }
 
     const workspaceReal = fs.realpathSync(path.resolve(workspaceDir));
+    if (!this.config || workspaceReal !== this.initializedWorkspace) {
+      throw new SandboxUnavailableError("Workspace changed");
+    }
     const commandId = crypto.randomUUID();
-    const wrapped = await SandboxManager.wrapWithSandbox(command, undefined, undefined, options.signal, {
+    const wrapped = await SandboxManager.wrapWithSandbox(command, undefined, this.config, options.signal, {
       commandId,
       commandText: command,
     });

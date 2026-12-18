@@ -4,6 +4,11 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Gramly requires a private startup link, checks loopback requests, isolates its Python estimator and limits chat tools to the startup workspace. Review changes before applying or rolling back notes.
+- Import Claude subagents and Codex response records, retain separate calls without IDs, and allow retries after failed estimates. Re-import the desired date range to refresh existing sessions.
+- Preserve billing variants and decision IDs during dispatch, reject non-finite ledger entries and account for explicit zero-token failures. Respect reported precision, align mixed grid intervals and correct calculator model links.
+- Separate in-sample coverage from independent AC measurements. Refresh the router audit and Pareto results and check dashboard and Pareto outputs in CI.
+
 - Repository transparency and agent harness:
   - Added `AGENTS.md` (CI verification commands, derived-artifact regeneration order, hard invariants, `app/` security boundaries and definition of done) and `SECURITY.md` (component threat model covering Python offline/online boundaries, `app/` local storage/sidecar/egress behaviour and private vulnerability reporting).
   - Added `reports/README.md` classifying every git-tracked file in `reports/` (CI-verified generated reports, scripted studies/protocols, and point-in-time research memos) and added `DATA_LICENSES.md` rows for the vendored MLCommons JSON snapshots in `reports/`.

@@ -1,6 +1,6 @@
 # Model validation report
 
-*Generated: 2026-12-13 (`grams-per-token v0.4.0`) by `scripts/validate_model.py`.*
+*Generated: 2026-12-19 (`grams-per-token v0.4.0`) by `scripts/validate_model.py`.*
 
 Offline, non-circular validation across vendored ML.ENERGY v3 (453 rows), SemiAnalysis InferenceX (78 rows), and MLPerf Inference Power v5.0/v5.1 (12 rows).
 
@@ -35,9 +35,9 @@ Fitting `kappa_moe` on 5 MoE families and predicting the 6th held-out family acr
 
 ## 3. True out-of-sample Tier-3 transfer check (5 ML.ENERGY MoEs absent from InferenceX)
 
-Evaluates `estimate_it_energy` (Tier 3 routing-aware transfer, no idle) on MoE models that have **no** rows in InferenceX (`ML.ENERGY GPU J/tok × 1.40` reference). Geometric mean `pred / meas`: **`1.37×`** (`log-SD = 0.405`), band coverage: **`10/10 (100%)`**.
+Evaluates `estimate_it_energy` (Tier 3 routing-aware transfer, no idle) on MoE models that have **no** rows in InferenceX (`ML.ENERGY GPU J/tok × 1.599` reference). Geometric mean `pred / meas`: **`1.37×`** (`log-SD = 0.405`), band coverage: **`10/10 (100%)`**.
 
-| Unseen MoE model | Task · Prec · GPU | `B` | Tier | Measured IT (`×1.40`) | Pred `[low / mid / high]` | Ratio | In band? |
+| Unseen MoE model | Task · Prec · GPU | `B` | Tier | Derived IT (`×1.599`) | Pred `[low / mid / high]` | Ratio | In band? |
 |---|---|---:|---:|---:|---|---:|---|
 | `meta-llama/llama-4-maverick` | lm-arena-chat · fp8 · H100 | 64 | T3 | 1.509 | 0.973 / **1.763** / 4.819 | 1.17× | Yes |
 | `meta-llama/llama-4-scout` | lm-arena-chat · bf16 · H100 | 64 | T3 | 1.694 | 1.374 / **3.442** / 8.850 | 2.03× | Yes |
@@ -69,7 +69,9 @@ Tests the additive model-config KV decode law (`KV_BETA_J_PER_GB = 0.22 J/GB` ×
 | `qwen/qwen3-8b` | bf16 · B200 | 64 | 643 → 8368 | 144.0 | 2.14× | 2.22× | **1.04×** |
 | `qwen/qwen3-8b` | bf16 · H100 | 64 | 644 → 8367 | 144.0 | 2.24× | 2.22× | **0.99×** |
 
-## 5. Uncertainty band coverage, sharpness & IT/GPU bridge
+## 5. In-sample uncertainty band coverage, sharpness & IT/GPU bridge
+
+These groups reuse calibration data. The shared GPU-to-IT conversion cannot validate host power independently. See [whole-server AC validation](Wall%20validation.md) for independent measurements.
 
 | Validation bucket | `n` | Empirical coverage (`meas ∈ [lo, hi]`) | Geom `mid / meas` | Geom sharpness (`hi / lo`) | Center offset (`log`) |
 |---|---:|---:|---:|---:|---:|
@@ -77,7 +79,7 @@ Tests the additive model-config KV decode law (`KV_BETA_J_PER_GB = 0.22 J/GB` ×
 | ML.ENERGY dense B200 (`B ∈ [16, 256]`) | 51 | **78.4%** (40/51) | 0.64× | 5.22× | -0.16 |
 | InferenceX MoE `p50` via Tier-4 only (bypassing T1/T2) | 60 | **96.7%** (58/60) | 0.64× | 5.6× | -0.08 |
 
-**Cross-dataset IT / GPU ratios (reference default `1.40×`, band `1.30–1.50×`):**
+**Cross-dataset IT / GPU ratios (reference default `1.599×`, band `1.35–1.86×`)**
 
 - Llama-3.1-8B B200 min (ML.ENERGY BF16 GPU vs MLPerf FP4 node_ac): GPU `0.0467` J vs IT `0.0642` J → **`1.37×`**
 - openai/gpt-oss-120b B200 (ML.ENERGY GPQA B=64 GPU vs InferenceX 8k/1k p50 IT): GPU `0.181` J vs IT `0.723` J → **`4.0×`**

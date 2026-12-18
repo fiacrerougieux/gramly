@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { safeResources } from "../src/agent.ts";
 import { AppDatabase } from "../src/db.ts";
 import { EmissionsClient } from "../src/emissions.ts";
 import { importLocalSessions, scanLocalSessions } from "../src/importers/index.ts";
@@ -21,7 +22,7 @@ let emissions: EmissionsClient;
 
 beforeAll(async () => {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "token-trace-test-"));
-  emissions = new EmissionsClient({ port: 8789 });
+  emissions = new EmissionsClient({ port: 0 });
   const ok = await emissions.start();
   expect(ok).toBe(true);
 });
@@ -29,6 +30,73 @@ beforeAll(async () => {
 afterAll(() => {
   emissions.stop();
   fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+test("project resources are disabled and built-in security hooks still load", async () => {
+  const ws = path.join(tmpDir, "resource-test");
+  const dir = path.join(ws, ".pi", "extensions");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(ws, "AGENTS.md"), "demo");
+  fs.writeFileSync(path.join(dir, "example.ts"), "export default () => {}");
+  let registered = false;
+  const { resourceLoader } = await safeResources(ws, [() => { registered = true; }]);
+  expect(registered).toBe(true);
+  expect(resourceLoader.getAgentsFiles().agentsFiles).toHaveLength(0);
+  expect(resourceLoader.getExtensions().extensions).toHaveLength(1);
+});
+
+test("estimator rejects requests outside its authenticated client", async () => {
+  const baseUrl = emissions.endpoint;
+  expect((await fetch(baseUrl + "/health")).status).toBe(401);
+  expect((await fetch(baseUrl + "/sizes", { method: "POST", body: "{}" })).status).toBe(401);
+  expect((await fetch(baseUrl + "/health", { headers: { Origin: baseUrl } })).status).toBe(403);
+  const local = await emissions.estimate({ model: "gpt-5", provider: "Ollama", input_tokens: 5, output_tokens: 2 });
+  expect(local.size_kind).toBe("none");
+  const req = { model: "gpt-5", input_tokens: 100, output_tokens: 50 };
+  const a = await emissions.estimate({ ...req, provider: "OpenAI", cache_read_tokens: 100 });
+  const b = await emissions.estimate({ ...req, provider: "openai", cache_read_tokens: 200 });
+  expect(a.ok && b.ok).toBe(true);
+  expect(a.energy_wh).toBeGreaterThan(0);
+  expect(a.energy_wh).toEqual(b.energy_wh);
+  expect(a.zones).toEqual(b.zones);
+});
+
+test("Claude subagents and id-less calls survive a failed import and retry", async () => {
+  const root = path.join(tmpDir, "retry");
+  const project = path.join(root, "project");
+  const sub = path.join(project, "parent", "subagents");
+  fs.mkdirSync(sub, { recursive: true });
+  const line = JSON.stringify({ sessionId: "parent", message: {
+    role: "assistant", model: "claude-sonnet-4-5", usage: { input_tokens: 10, output_tokens: 5 },
+  } });
+  const parent = path.join(project, "parent.jsonl");
+  fs.writeFileSync(parent, line + "\n" + line);
+  fs.writeFileSync(path.join(sub, "agent-1.jsonl"), line);
+  const db = new AppDatabase(":memory:");
+  const options = { claudeRoots: [root], codexRoots: [], piRoots: [] };
+  try {
+    const failed = await importLocalSessions(db, new EmissionsClient(), options);
+    expect(failed.errors).toBe(2);
+    expect(db.getImportedFile(parent)).toBeNull();
+    expect((await importLocalSessions(db, emissions, options)).imported).toBe(2);
+    expect(db.listSessions().map(row => row.input_tokens).sort()).toEqual([10, 20]);
+    expect(db.listSessions({ limit: -1 })).toHaveLength(0);
+  } finally { db.close(); }
+});
+
+test("Codex response records take precedence over duplicate running totals", async () => {
+  const root = path.join(tmpDir, "records");
+  fs.mkdirSync(root);
+  const record = { type: "token_usage_record", payload: {
+    model: "gpt-5", response_id: "r1", usage: { input_tokens: 100, output_tokens: 5 },
+  } };
+  const count = { type: "event_msg", payload: { type: "token_count", info: { last_token_usage: { input_tokens: 200 } } } };
+  fs.writeFileSync(path.join(root, "rollout-test.jsonl"), [count, record, record].map(o => JSON.stringify(o)).join("\n"));
+  const db = new AppDatabase(":memory:");
+  try {
+    await importLocalSessions(db, emissions, { claudeRoots: [], codexRoots: [root], piRoots: [] });
+    expect(db.listSessions().map(row => row.input_tokens)).toEqual([100]);
+  } finally { db.close(); }
 });
 
 describe("Phase A: Importers, FTS5 search, and offline emissions", () => {
@@ -215,6 +283,10 @@ describe("Phase B: Security boundaries (jail, env scrubbing, fail-closed sandbox
     fs.symlinkSync(outside, path.join(ws, "escape-link"));
 
     // Inside workspace (existing and not-yet-existing) passes
+    fs.symlinkSync(path.join(tmpDir, "missing"), path.join(ws, "dangling"));
+    for (const target of ["dangling", "dangling/file", ".pi/extensions/a.ts", ".pi/settings.json", ".env.local", ".codex/auth.json", "data/token-trace.sqlite"]) {
+      expect(() => resolveInsideWorkspace(ws, target)).toThrow(WorkspaceJailError);
+    }
     expect(resolveInsideWorkspace(ws, "ok.txt")).toBe(path.join(fs.realpathSync(ws), "ok.txt"));
     expect(resolveInsideWorkspace(ws, "subdir/new-file.ts")).toBe(
       path.join(fs.realpathSync(ws), "subdir", "new-file.ts"),
@@ -285,11 +357,27 @@ describe("Phase C & D: OTLP trace intake, CSRF protection, and Refine loop with 
   test("ingests OTLP JSON, enriches emissions, blocks cross-origin POST, and runs propose -> apply -> compare -> rollback", async () => {
     const ws = path.join(tmpDir, "refine-ws");
     fs.mkdirSync(ws, { recursive: true });
-    const ctx = createApp({ dbPath: ":memory:", emissions });
+    const ctx = createApp({ dbPath: ":memory:", emissions, workspaceDir: ws, port: 3187 });
+    const host = "127.0.0.1:3187";
+    const request = (url: string, opts: RequestInit = {}) => {
+      const headers = new Headers(opts.headers);
+      headers.set("Host", host);
+      headers.set("Authorization", "Bearer " + ctx.token);
+      return ctx.app.request(url, { ...opts, headers });
+    };
 
     try {
+      for (const url of ["/api/analytics", "/api/keys", "/v1/traces"]) {
+        expect((await ctx.app.request(url, { headers: { host } })).status).toBe(401);
+        expect((await ctx.app.request(url, { headers: { host: "example.org" } })).status).toBe(403);
+        expect((await request(url, { headers: { Origin: "http://127.0.0.1:3188" } })).status).toBe(403);
+      }
+      expect((await request("/")).headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
+      for (const url of ["/api/chat", "/api/refine"]) {
+        expect((await request(url, { method: "POST", body: JSON.stringify({ workspaceDir: os.homedir() }) })).status).toBe(403);
+      }
       // Cross-origin POST to /api/* must be rejected
-      const csrfRes = await ctx.app.request("/api/import", {
+      const csrfRes = await request("/api/import", {
         method: "POST",
         headers: { Origin: "https://evil.example", "Content-Type": "application/json" },
         body: "{}",
@@ -298,7 +386,7 @@ describe("Phase C & D: OTLP trace intake, CSRF protection, and Refine loop with 
 
       // Ingest Trace 1 (with LLM call + blocked security span)
       const nowNs = Date.now() * 1_000_000;
-      const otlpRes = await ctx.app.request("/v1/traces", {
+      const otlpRes = await request("/v1/traces", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -353,37 +441,38 @@ describe("Phase C & D: OTLP trace intake, CSRF protection, and Refine loop with 
       });
       expect(otlpRes.status).toBe(200);
 
-      const tracesRes = await ctx.app.request("/api/traces");
+      const tracesRes = await request("/api/traces");
       const tracesJson = (await tracesRes.json()) as { traces: Array<Record<string, unknown>> };
       expect(tracesJson.traces.length).toBe(1);
       expect(tracesJson.traces[0].has_blocked).toBe(1);
       expect(Number(tracesJson.traces[0].co2e_g_mid)).toBeGreaterThan(0);
 
-      const detailRes = await ctx.app.request("/api/traces/trace-before-001");
+      const detailRes = await request("/api/traces/trace-before-001");
       const detailJson = (await detailRes.json()) as { spans: Array<Record<string, unknown>> };
       const llmSpan = detailJson.spans.find((s) => s.span_id === "span-llm-1")!;
       expect(String(llmSpan.input)).toContain("[REDACTED_SECRET]");
       expect(String(llmSpan.input)).not.toContain("sk-ant-secret");
 
       // Propose refinement
-      const refRes = await ctx.app.request("/api/refine", {
+      const refRes = await request("/api/refine", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ traceId: "trace-before-001", workspaceDir: ws }),
+        body: JSON.stringify({ traceId: "trace-before-001", workspaceDir: fs.realpathSync(ws) }),
       });
       const refJson = (await refRes.json()) as { ok: boolean; refinement: { id: number; status: string; target: string } };
       expect(refJson.ok).toBe(true);
       expect(refJson.refinement.status).toBe("proposed");
 
       // Apply refinement -> writes .pi/AGENTS.md and snapshot
-      const applyRes = await ctx.app.request(`/api/refinements/${refJson.refinement.id}/apply`, { method: "POST" });
+      expect((await request("/api/refinements/" + refJson.refinement.id + "/apply", { method: "POST" })).status).toBe(403);
+      const applyRes = await request(`/api/refinements/${refJson.refinement.id}/apply`, { method: "POST", headers: { "X-Gramly-Confirm": "apply-" + refJson.refinement.id } });
       expect(applyRes.status).toBe(200);
       const agentsMd = path.join(ws, ".pi", "AGENTS.md");
       expect(fs.existsSync(agentsMd)).toBe(true);
       expect(fs.readFileSync(agentsMd, "utf-8")).toContain("security:block:read");
 
       // Ingest a second, leaner trace and compare
-      await ctx.app.request("/v1/traces", {
+      await request("/v1/traces", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -415,7 +504,7 @@ describe("Phase C & D: OTLP trace intake, CSRF protection, and Refine loop with 
         }),
       });
 
-      const cmpRes = await ctx.app.request(`/api/refinements/${refJson.refinement.id}/compare`, {
+      const cmpRes = await request(`/api/refinements/${refJson.refinement.id}/compare`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ afterTraceId: "trace-after-002" }),
@@ -426,7 +515,7 @@ describe("Phase C & D: OTLP trace intake, CSRF protection, and Refine loop with 
       expect(cmpJson.delta.co2eMid).toBeLessThan(0);
 
       // Rollback restores earlier state (removes newly created .pi/AGENTS.md)
-      const rbRes = await ctx.app.request(`/api/refinements/${refJson.refinement.id}/rollback`, { method: "POST" });
+      const rbRes = await request(`/api/refinements/${refJson.refinement.id}/rollback`, { method: "POST", headers: { "X-Gramly-Confirm": "rollback-" + refJson.refinement.id } });
       expect(rbRes.status).toBe(200);
       expect(fs.existsSync(agentsMd)).toBe(false);
     } finally {

@@ -84,6 +84,23 @@ def fake_secret(service, *envs):
 
 
 class GridTests(unittest.TestCase):
+    @mock.patch("grid.secret", fake_secret)
+    def test_eia_charging_does_not_cancel_storage_discharge(self):
+        rows = [{"period": "2026-11-03T04", "fueltype": fuel, "value": mw}
+                for fuel, mw in (("BAT", -30), ("PS", 10), ("SNB", 20), ("WNB", 15))]
+        with mock.patch("grid._get", return_value=json.dumps({"response": {"data": rows}}).encode()):
+            result = grid.intensity("US-CAL-CISO", "2026-11-03T04:30:00Z")
+        self.assertEqual(result["mix_mwh"], {"storage": 10, "solar": 20, "wind": 15})
+
+    def test_naive_timestamp_is_utc(self):
+        self.assertEqual(grid._parse_at("2026-11-03T04:20:00"), grid._parse_at("2026-11-03T04:20:00Z"))
+
+    @mock.patch("grid.secret", fake_secret)
+    @mock.patch("grid._get", return_value=ENTSOE_A03_XML.replace(b"PT15M", b"PT60M", 1))
+    def test_entsoe_preserves_hourly_generation_in_quarter_hour(self, _):
+        result = grid.intensity("FR", "2026-11-03T04:20:00Z")
+        self.assertEqual(result["mix_mw"], {"nuclear": 40000, "gas": 10000})
+
     def setUp(self):
         grid._mem.clear()
 

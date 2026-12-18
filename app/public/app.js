@@ -1,3 +1,4 @@
+import { apiFetch } from "./api.js";
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
 
@@ -38,7 +39,7 @@ $("#btn-close-explain").addEventListener("click", () => $("#modal-explain").clos
 
 // ---- Health & initial load ----
 async function loadHealth() {
-  const res = await fetch("/api/health").then((r) => r.json());
+  const res = await apiFetch("/api/health").then((r) => r.json());
   if (res.workspaceDefault && !$("#chat-workspace").value) {
     $("#chat-workspace").value = res.workspaceDefault;
   }
@@ -61,7 +62,7 @@ $("#btn-scan").addEventListener("click", async () => {
   $("#btn-scan").disabled = true;
   $("#btn-scan").textContent = "Scanning...";
   try {
-    const data = await fetch("/api/scan").then((r) => r.json());
+    const data = await apiFetch("/api/scan").then((r) => r.json());
     state.lastScanCount = data.totalFiles || 0;
     $("#limit-label").classList.toggle("hidden", !state.lastScanCount);
     $("#btn-import").classList.toggle("hidden", !state.lastScanCount);
@@ -92,13 +93,13 @@ $("#btn-import").addEventListener("click", async () => {
   $("#btn-import").disabled = true;
   $("#btn-import").textContent = "Importing...";
   try {
-    const res = await fetch("/api/import", {
+    const res = await apiFetch("/api/import", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ agents, range, maxFiles: $("#import-limit").checked ? 100 : undefined }),
     }).then((r) => r.json());
     if (!res.ok) throw Error("Import failed");
-    $("#notice").textContent = `Imported ${res.imported} (${res.skippedUnchanged} unchanged)`;
+    $("#notice").textContent = `Imported ${res.imported} (${res.skippedUnchanged} unchanged, ${res.errors} failed). ` + (res.errors ? "Check the estimator and retry import." : "");
     await ui.reload();
     ui.showImport(periodValue,range);
     $("#btn-import").textContent="Import selected sessions";
@@ -112,7 +113,7 @@ $("#btn-import").addEventListener("click", async () => {
 
 // ---- Sessions & Search ----
 async function openSession(id) {
-  const data = await fetch(`/api/sessions/${encodeURIComponent(id)}`).then((r) => r.json());
+  const data = await apiFetch(`/api/sessions/${encodeURIComponent(id)}`).then((r) => r.json());
   if (!data.session) return;
   const s = data.session;
   $("#session-detail-title").textContent = s.title || s.project;
@@ -140,7 +141,7 @@ async function openSession(id) {
 
 // ---- Chat & Models ----
 async function loadModels() {
-  const data = await fetch("/api/models").then((r) => r.json());
+  const data = await apiFetch("/api/models").then((r) => r.json());
   const select = $("#chat-model");
   const prev = select.value;
   const groups = new Map();
@@ -185,7 +186,7 @@ function showApprovalBar(approval) {
   `;
   const sendDecision = async (allowed) => {
     bar.classList.add("hidden");
-    await fetch("/api/approve", {
+    await apiFetch("/api/approve", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: approval.id, allowed }),
@@ -213,7 +214,7 @@ $("#chat-form").addEventListener("submit", async (e) => {
   const bodyEl = asstDiv.querySelector(".body");
 
   const [provider, modelId] = ($("#chat-model").value || "::").split("::");
-  const res = await fetch("/api/chat", {
+  const res = await apiFetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -300,7 +301,7 @@ $("#chat-form").addEventListener("submit", async (e) => {
 
 // ---- Traces ----
 async function loadTraces() {
-  const data = await fetch("/api/traces").then((r) => r.json());
+  const data = await apiFetch("/api/traces").then((r) => r.json());
   $("#traces-list").innerHTML =
     (data.traces || [])
       .map(
@@ -327,7 +328,7 @@ async function loadTraces() {
 async function openTrace(traceId) {
   state.selectedTraceId = traceId;
   $("#btn-refine-trace").classList.remove("hidden");
-  const data = await fetch(`/api/traces/${encodeURIComponent(traceId)}`).then((r) => r.json());
+  const data = await apiFetch(`/api/traces/${encodeURIComponent(traceId)}`).then((r) => r.json());
   const spans = data.spans || [];
   if (!spans.length) return;
 
@@ -382,7 +383,7 @@ $("#btn-refresh-traces").addEventListener("click", loadTraces);
 
 $("#btn-refine-trace").addEventListener("click", async () => {
   if (!state.selectedTraceId) return;
-  await fetch("/api/refine", {
+  await apiFetch("/api/refine", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -394,7 +395,7 @@ $("#btn-refine-trace").addEventListener("click", async () => {
 });
 
 async function loadRefinements() {
-  const data = await fetch("/api/refinements").then((r) => r.json());
+  const data = await apiFetch("/api/refinements").then((r) => r.json());
   $("#refinements-list").innerHTML =
     (data.refinements || [])
       .map(
@@ -414,7 +415,12 @@ async function loadRefinements() {
 
   for (const btn of $$("[data-ref-act]")) {
     btn.addEventListener("click", async () => {
-      await fetch(`/api/refinements/${btn.dataset.id}/${btn.dataset.refAct}`, { method: "POST" });
+      const { id, refAct } = btn.dataset;
+      if (refAct !== "reject" && !confirm("Confirm " + refAct + " for refinement #" + id + "?")) return;
+      const response = await apiFetch("/api/refinements/" + id + "/" + refAct, {
+        method: "POST", headers: { "X-Gramly-Confirm": refAct + "-" + id },
+      });
+      if (!response.ok) alert((await response.json()).error);
       await loadRefinements();
     });
   }
@@ -429,8 +435,8 @@ $("#btn-close-settings").addEventListener("click", () => $("#modal-settings").cl
 
 async function refreshSettings() {
   const [keys, sizes] = await Promise.all([
-    fetch("/api/keys").then((r) => r.json()),
-    fetch("/api/sizes").then((r) => r.json()).catch(() => ({ custom: {} })),
+    apiFetch("/api/keys").then((r) => r.json()),
+    apiFetch("/api/sizes").then((r) => r.json()).catch(() => ({ custom: {} })),
   ]);
   $("#providers-list").innerHTML = (keys.providers || [])
     .map(
@@ -447,7 +453,7 @@ async function refreshSettings() {
 $("#btn-save-key").addEventListener("click", async () => {
   const provider = $("#key-provider").value;
   const apiKey = $("#key-value").value;
-  await fetch("/api/keys", {
+  await apiFetch("/api/keys", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ provider, apiKey }),
@@ -461,7 +467,7 @@ $("#btn-save-key").addEventListener("click", async () => {
 $("#btn-test-key").addEventListener("click", async () => {
   const provider = $("#key-provider").value;
   $("#key-status").textContent = `Testing ${provider}...`;
-  const res = await fetch("/api/keys/test", {
+  const res = await apiFetch("/api/keys/test", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ provider }),
@@ -474,7 +480,7 @@ $("#btn-save-size").addEventListener("click", async () => {
   const total_b = Number($("#size-total").value);
   const active_b = Number($("#size-active").value);
   if (!model || !total_b || !active_b) return;
-  await fetch("/api/sizes", {
+  await apiFetch("/api/sizes", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model, total_b, active_b }),

@@ -1,3 +1,4 @@
+import { apiFetch } from "./api.js";
 const $ = selector => document.querySelector(selector);
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const metrics = { carbon: "Estimated emissions", tokens: "Tokens", cost: "Estimated cost" };
@@ -91,7 +92,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
   }
 
   async function reload() {
-    const response = await fetch("/api/analytics");
+    const response = await apiFetch("/api/analytics");
     if (!response.ok) throw Error("Could not load sessions");
     sessions = (await response.json()).sessions.map(row => ({
       ...row, started: row.started ? Date.parse(row.started) || 0 : 0,
@@ -264,7 +265,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     limit=100;
     if (!q) { matches=null; render(); return; }
     timer=setTimeout(async () => {
-      const data = await fetch("/api/analytics/search?q="+encodeURIComponent(q)).then(r=>r.json());
+      const data = await apiFetch("/api/analytics/search?q="+encodeURIComponent(q)).then(r=>r.json());
       if (request!==generation) return;
       matches=new Set(data.ids);
       render();

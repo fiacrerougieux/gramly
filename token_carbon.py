@@ -150,8 +150,8 @@ LIFETIME_S = 5 * 365 * 24 * 3600
 # includes host and data centre (Google TPU cradle-to-grave, `embodied_includes_host_and_dc`).
 INFRA_EMBODIED_UPLIFT_BAND = (1.25, 1.325, 1.40)
 # Share of validation cases whose measured energy fell inside the modelled low-high energy range
-# (reports/Model validation.md §5: ML.ENERGY dense B200 78.4%, H100 92.2%, InferenceX MoE 93.3%).
-RANGE_COVERAGE = (0.78, 0.93)
+# (reports/Model validation.md §5: ML.ENERGY dense B200 78.4%, H100 95.3%, InferenceX MoE 96.7%).
+RANGE_COVERAGE = (0.78, 0.97)
 LIFETIME_S_LOW = 6 * 365 * 24 * 3600   # 6 yr -> lower embodied/s
 LIFETIME_S_HIGH = 4 * 365 * 24 * 3600  # 4 yr -> higher embodied/s
 
@@ -611,6 +611,7 @@ def _combine_log_rss(mid: float, factors: list[tuple[float, float, float]]) -> t
     has_zero_mid = False
     for lo, m, hi in factors:
         if m > 0:
+            abs_hi *= m
             if lo <= 0:
                 zero_low = True
             elif lo < m:
@@ -1642,11 +1643,8 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
                 rows, None, scenario, q_bits, strict_prec,
                 target_hw_mid=hw_mid, target_fp4=target_fp4, is_moe=is_moe,
             )
-            if not src_row and strict_prec:
-                src_row = _pick_ix_row(
-                    rows, None, scenario, q_bits, False,
-                    target_hw_mid=hw_mid, target_fp4=target_fp4, is_moe=is_moe,
-                )
+            # If precision was reported and no row matches, use the parametric
+            # estimate at that precision. A different bit width is not a measurement.
             if src_row and src_row["gpu_family"] in hw_table:
                 src_q = QUANT_TO_BITS.get(src_row["precision"], q_bits)
                 src_m = _hw_mult(src_row["gpu_family"], is_moe, quant_bits=src_q)
@@ -1675,10 +1673,10 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
             a_tot, a_act = MODELS[anc_m]
             if model_arch(anc_m, a_tot, a_act) != arch:
                 continue
-            anc_row = _pick_ix_row(anc_entry.get("rows", []), next(iter(weights)), scenario, q_bits, False, is_moe=True)
+            anc_row = _pick_ix_row(anc_entry.get("rows", []), next(iter(weights)), scenario, q_bits, strict_prec, is_moe=True)
             if not anc_row:
                 anc_row = _pick_ix_row(
-                    anc_entry.get("rows", []), None, scenario, q_bits, False,
+                    anc_entry.get("rows", []), None, scenario, q_bits, strict_prec,
                     target_hw_mid=hw_mid, target_fp4=target_fp4, is_moe=True,
                 )
             if anc_row and anc_row["gpu_family"] in hw_table:
@@ -1982,7 +1980,7 @@ class Footprint:
             dq_line = ("\n  data quality (1 measured – 5 rough default): "
                        + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in self.data_quality.items()))
         cov = (f"  [energy range held the measured value in {RANGE_COVERAGE[0]*100:.0f}–{RANGE_COVERAGE[1]*100:.0f}% "
-               f"of validation cases]")
+               f"of in-sample cases by group, 0/6 in separate AC wall tests]")
         return (f"{self.model}{est_tag} via {self.provider}: {self.tokens_out} out / {self.tokens_in} in{cache_s} tokens\n"
                 f"  energy {self.energy_wh*1000:.2f} mWh{e_rng}  |  grid gCO2e/kWh: {z}\n"
                 f"  usage, location-based {self.usage_g_low*1000:.3f}–{self.usage_g_high*1000:.3f} mg (mid {self.usage_g_mid*1000:.3f})"
@@ -2204,8 +2202,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     # - streamed=False: `latency == generation_time == total server ms` (never sum).
     # - streamed=True:  `latency` is TTFT and `generation_time` is decode duration (sum them).
     l_star, _ = model_context_profile(model, total_b, active_b)
-    lat_ms = gen.get("latency") or 0
-    gen_ms = gen.get("generation_time") or 0
+    lat_ms = max(0, gen.get("latency") or 0)
+    gen_ms = max(0, gen.get("generation_time") or 0)
     is_streamed = gen.get("streamed") is True
     if is_streamed and lat_ms and gen_ms:
         gen_s = (lat_ms + gen_ms) / 1000
@@ -2226,7 +2224,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     raw_reason = gen.get("native_tokens_reasoning")
     if raw_reason is None:
         raw_reason = c_det.get("reasoning_tokens")
-    t_reason = min(int(raw_reason or 0), t_out)
+    t_reason = max(0, min(int(raw_reason or 0), t_out))
     if raw_reason:
         notes.append(f"{raw_reason} reasoning tokens reported (included in completion tokens)")
 

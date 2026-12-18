@@ -7,6 +7,7 @@ import { redactSecrets } from "../security/jail.ts";
 export interface OtelExtensionOptions {
   chatId: string;
   otlpUrl: string;
+  traceToken: string;
   phoenixUrl?: string;
   onTraceStarted?: (traceId: string) => void;
 }
@@ -17,7 +18,7 @@ export interface OtelExtensionOptions {
  * OpenTelemetry GenAI attributes, exported over OTLP/HTTP JSON.
  */
 export function createOtelExtension(options: OtelExtensionOptions) {
-  const processors = [new SimpleSpanProcessor(new OTLPTraceExporter({ url: options.otlpUrl }))];
+  const processors = [new SimpleSpanProcessor(new OTLPTraceExporter({ url: options.otlpUrl, headers: { Authorization: "Bearer " + options.traceToken } }))];
   if (options.phoenixUrl) {
     processors.push(new SimpleSpanProcessor(new OTLPTraceExporter({ url: options.phoenixUrl })));
   }

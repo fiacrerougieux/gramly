@@ -2,6 +2,10 @@ import { Database } from "bun:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 
+function boundedLimit(value: number, max: number) {
+  return Number.isSafeInteger(value) ? Math.max(0, Math.min(value, max)) : 0;
+}
+
 export interface SessionRow {
   id: string;
   agent: string;
@@ -94,6 +98,8 @@ export class AppDatabase {
       fs.mkdirSync(path.dirname(dbPath), { recursive: true });
     }
     this.db = new Database(dbPath, { create: true });
+    if (dbPath !== ":memory:") fs.chmodSync(dbPath, 0o600);
+    this.db.exec("PRAGMA busy_timeout = 5000;");
     this.db.exec("PRAGMA journal_mode = WAL;");
     this.db.exec("PRAGMA foreign_keys = ON;");
     this.migrate();
@@ -104,6 +110,8 @@ export class AppDatabase {
   }
 
   private migrate(): void {
+    const { user_version } = this.db.query("PRAGMA user_version").get() as { user_version: number };
+    if (user_version > 1) throw new Error("This database requires a newer version of Gramly");
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS imported_files (
         path TEXT PRIMARY KEY,
@@ -222,15 +230,20 @@ export class AppDatabase {
       );
       CREATE INDEX IF NOT EXISTS refinements_trace_idx ON refinements(trace_id);
     `);
+    if (user_version === 0) {
+      // Older imports may have skipped calls or cached a failed estimate.
+      // Invalidate only file fingerprints. Keep the archive until a successful re-import.
+      this.db.exec("BEGIN IMMEDIATE; DELETE FROM imported_files; PRAGMA user_version = 1; COMMIT;");
+    }
   }
 
   // ---- Imported files & Sessions ----
 
-  getImportedFile(filePath: string): { mtime_ms: number; size: number; session_id: string } | null {
+  getImportedFile(filePath: string): { mtime_ms: number; size: number; session_id: string; started: string | null } | null {
     return (
       (this.db
-        .query("SELECT mtime_ms, size, session_id FROM imported_files WHERE path = ?")
-        .get(filePath) as { mtime_ms: number; size: number; session_id: string } | null) ?? null
+        .query("SELECT f.mtime_ms, f.size, f.session_id, s.started FROM imported_files f JOIN sessions s ON f.session_id = s.id WHERE f.path = ?")
+        .get(filePath) as { mtime_ms: number; size: number; session_id: string; started: string | null } | null) ?? null
     );
   }
 
@@ -336,7 +349,7 @@ export class AppDatabase {
       params.push(filters.project);
     }
     const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
-    const limit = Math.min(filters?.limit ?? 200, 1000);
+    const limit = boundedLimit(filters?.limit ?? 200, 1000);
     return this.db
       .query(`SELECT * FROM sessions ${where} ORDER BY COALESCE(started, '') DESC LIMIT ?`)
       .all(...params, limit) as SessionRow[];
@@ -394,7 +407,7 @@ export class AppDatabase {
         ORDER BY rank
         LIMIT ?
       `)
-      .all(safeQuery, Math.min(limit, 200)) as Array<{
+      .all(safeQuery, boundedLimit(limit, 200)) as Array<{
       session_id: string;
       agent: string;
       project: string;
@@ -647,7 +660,7 @@ export class AppDatabase {
         ORDER BY MIN(start_ns) DESC
         LIMIT ?
       `)
-      .all(Math.min(limit, 500)) as Array<{
+      .all(boundedLimit(limit, 500)) as Array<{
       trace_id: string;
       service: string;
       root_name: string;
@@ -709,7 +722,7 @@ export class AppDatabase {
   listRefinements(limit = 50): RefinementRow[] {
     return this.db
       .query("SELECT * FROM refinements ORDER BY id DESC LIMIT ?")
-      .all(limit) as RefinementRow[];
+      .all(boundedLimit(limit, 500)) as RefinementRow[];
   }
 
   updateRefinementStatus(id: number, status: RefinementRow["status"], afterTraceId?: string | null): void {

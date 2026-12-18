@@ -1,6 +1,7 @@
 import {
   createAgentSession,
   DefaultResourceLoader,
+  SettingsManager,
   getAgentDir,
   ModelRuntime,
   SessionManager,
@@ -14,6 +15,21 @@ import { createOtelExtension } from "./extensions/otel.ts";
 import { createJailedCodingTools, createSecurityExtension, getPiAuthPath, getPiModelsPath } from "./extensions/security.ts";
 import type { ApprovalManager, PendingApproval } from "./security/approvals.ts";
 import { SandboxedBashRunner } from "./security/jail.ts";
+
+type ResourceOptions = NonNullable<ConstructorParameters<typeof DefaultResourceLoader>[0]>;
+
+export async function safeResources(cwd: string, extensionFactories: ResourceOptions["extensionFactories"] = []) {
+  const settingsManager = SettingsManager.inMemory();
+  settingsManager.setProjectTrusted(false);
+  const resourceLoader = new DefaultResourceLoader({
+    cwd, agentDir: getAgentDir(), settingsManager, extensionFactories,
+    noExtensions: true, disabledBuiltinExtensions: ["mcp"],
+    noSkills: true, noPromptTemplates: true, noThemes: true, noContextFiles: true,
+    systemPrompt: "", appendSystemPrompt: [],
+  });
+  await resourceLoader.reload();
+  return { settingsManager, resourceLoader };
+}
 
 export interface ProviderStatus {
   provider: string;
@@ -178,6 +194,7 @@ export class AgentManager {
   constructor(
     private readonly opts: {
       otlpUrl: string;
+      traceToken: string;
       phoenixUrl?: string;
       approvals: ApprovalManager;
       bashRunner: SandboxedBashRunner;
@@ -216,6 +233,7 @@ export class AgentManager {
   private async getOrCreateChat(chatId: string, workspaceDir: string): Promise<ManagedChat> {
     const existing = this.chats.get(chatId);
     if (existing) {
+      if (existing.workspaceDir !== path.resolve(workspaceDir)) throw new Error("Chat workspace changed");
       existing.lastUsedAt = Date.now();
       return existing;
     }
@@ -241,6 +259,7 @@ export class AgentManager {
     const otel = createOtelExtension({
       chatId,
       otlpUrl: this.opts.otlpUrl,
+      traceToken: this.opts.traceToken,
       phoenixUrl: this.opts.phoenixUrl,
       onTraceStarted: (traceId) => {
         if (managedRef.current) managedRef.current.lastTraceId = traceId;
@@ -262,12 +281,7 @@ export class AgentManager {
       },
     });
 
-    const resourceLoader = new DefaultResourceLoader({
-      cwd: resolvedDir,
-      agentDir: getAgentDir(),
-      extensionFactories: [otel.extension, securityExt],
-    });
-    await resourceLoader.reload();
+    const resources = await safeResources(resolvedDir, [otel.extension, securityExt]);
 
     const jailedTools = createJailedCodingTools(resolvedDir, this.opts.bashRunner, (toolName, reason, input) => {
       otel.emitSecuritySpan(toolName, reason, input);
@@ -277,11 +291,13 @@ export class AgentManager {
     const { session } = await createAgentSession({
       cwd: resolvedDir,
       sessionManager: SessionManager.create(resolvedDir),
-      resourceLoader,
+      ...resources,
+      tools: jailedTools.map(tool => tool.name),
       noTools: "builtin",
       customTools: jailedTools,
     });
 
+    const pending = new Set<Promise<unknown>>();
     session.subscribe(async (event) => {
       const ev = event as Record<string, unknown>;
       if (ev.type === "message_update") {
@@ -317,7 +333,7 @@ export class AgentManager {
           const provider = String(msg.provider ?? session.model?.provider ?? "");
 
           if (inputTokens > 0 || outputTokens > 0) {
-            const est = await this.opts.emissions.estimate({
+            const estimate = this.opts.emissions.estimate({
               agent: "pi",
               model,
               provider,
@@ -326,6 +342,8 @@ export class AgentManager {
               cache_read_tokens: Number(usage.cacheRead ?? 0) || 0,
               cache_write_tokens: Number(usage.cacheWrite ?? 0) || 0,
             });
+            pending.add(estimate);
+            const est = await estimate.finally(() => pending.delete(estimate));
             broadcast({
               type: "emissions",
               model,
@@ -346,7 +364,7 @@ export class AgentManager {
       listeners,
       lastUsedAt: Date.now(),
       lastTraceId: null,
-      flushOtel: otel.flush,
+      flushOtel: async () => { await Promise.allSettled([...pending]); await otel.flush(); },
     };
     managedRef.current = managed;
     this.chats.set(chatId, managed);
@@ -400,6 +418,8 @@ export class AgentManager {
         cwd: os.tmpdir(),
         model: chosen,
         sessionManager: SessionManager.inMemory(),
+        ...await safeResources(os.tmpdir()),
+        tools: [],
         noTools: "all",
       });
       try {

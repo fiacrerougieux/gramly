@@ -261,6 +261,13 @@ class Timing(unittest.TestCase):
         d.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
         return d
 
+    def test_claude_streaming_usage_and_missing_ids(self):
+        def block(count, **ids):
+            return {"type": "assistant", "message": {"model": "claude-sonnet-4-5", **ids,
+                                                    "usage": {"input_tokens": 2, "output_tokens": count}}}
+        calls, _ = ui.parse_claude_code(self._write([block(1, id="x"), block(9, id="x"), block(3), block(4)]))
+        self.assertEqual([c.tokens_out for c in calls], [9, 3, 4])
+
     def test_claude_code_request_to_last_block(self):
         usage = {"input_tokens": 5, "cache_read_input_tokens": 1000, "output_tokens": 500}
         msg = lambda kind: {"id": "msg_T", "model": "claude-opus-5-5", "usage": usage, "content": [{"type": kind}]}   # noqa: E731

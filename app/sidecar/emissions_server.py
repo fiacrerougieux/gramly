@@ -7,6 +7,7 @@ usage report) and open-weight models use exact token_carbon.footprint() parity.
 """
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import sys
@@ -46,7 +47,7 @@ def _save_custom_sizes(sizes: dict[str, dict[str, float]]) -> None:
 def _has_live_grid_keys() -> bool:
     return any(
         os.environ.get(k)
-        for k in ("EIA_API_KEY", "ENTSOE_API_KEY", "OPENELECTRICITY_API_KEY", "ELECTRICITY_MAPS_API_KEY")
+        for k in ("EIA_API_KEY", "ENTSOE_API_KEY", "OPENELECTRICITY_API_KEY", "ELECTRICITYMAPS_API_KEY")
     )
 
 
@@ -80,6 +81,10 @@ def _normalize_model(raw_model: str, provider: str | None) -> str:
 def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]], offline: bool) -> dict[str, Any]:
     raw_model = str(item.get("model") or "unknown")
     provider = item.get("provider") or item.get("provider_name")
+    provider = str(provider).strip().lower() if provider else None
+    if provider in ui.LOCAL_CODEX_PROVIDERS:
+        return {"ok": True, "size_kind": "none", "notes": ["Local inference excluded from cloud estimates."]}
+    provider = next((k for k in tc.PROVIDER_ZONES if k.casefold() == provider), provider)
     slug = _normalize_model(raw_model, provider)
 
     tokens_prompt = int(item.get("input_tokens") or item.get("native_tokens_prompt") or 0)
@@ -91,9 +96,12 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
     created_at = item.get("created_at")
     agent = str(item.get("agent") or "pi")
 
-    # Ensure prompt >= cached + cache_write (Anthropic convention)
-    if tokens_prompt < tokens_cached + tokens_cache_write:
-        tokens_prompt = tokens_prompt + tokens_cached + tokens_cache_write
+    # Importers report total prompt tokens, including cache activity.
+    tokens_prompt = max(0, tokens_prompt)
+    tokens_cached = min(tokens_prompt, max(0, tokens_cached))
+    tokens_cache_write = min(tokens_prompt - tokens_cached, max(0, tokens_cache_write))
+    tokens_out = max(0, tokens_out)
+    tokens_reasoning = min(tokens_out, max(0, tokens_reasoning))
 
     call = ui.Call(
         call_id=str(item.get("id") or "span"),
@@ -147,6 +155,7 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
             gen = {
                 "model": slug,
                 "provider_name": provider,
+                "created_at": created_at,
                 "native_tokens_prompt": tokens_prompt,
                 "native_tokens_cached": tokens_cached,
                 "native_tokens_completion": tokens_out,
@@ -242,12 +251,26 @@ class EmissionsHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def _authorized(self) -> bool:
+        if self.headers.get_all("Host") != [f"127.0.0.1:{self.server.server_port}"] or "Origin" in self.headers:
+            self._send_json(403, {"error": "Forbidden origin or host"})
+            return False
+        auth = self.headers.get("Authorization", "")
+        if not hmac.compare_digest(auth.encode(), b"Bearer " + self.server.token):
+            self._send_json(401, {"error": "Authentication required"})
+            return False
+        return True
+
     def _read_json(self) -> Any:
         length = int(self.headers.get("Content-Length", "0"))
-        body = self.rfile.read(length) if length > 0 else b"{}"
+        if self.headers.get_content_type() != "application/json" or not 0 < length <= 16 * 1024 * 1024:
+            raise ValueError("Expected a JSON body up to 16 MiB")
+        body = self.rfile.read(length)
         return json.loads(body.decode("utf-8"))
 
     def do_GET(self) -> None:
+        if not self._authorized():
+            return
         if self.path == "/health":
             self._send_json(
                 200,
@@ -275,15 +298,18 @@ class EmissionsHandler(BaseHTTPRequestHandler):
         self._send_json(404, {"ok": False, "error": "Not found"})
 
     def do_POST(self) -> None:
+        if not self._authorized():
+            return
         try:
             req = self._read_json()
+            if not isinstance(req, dict):
+                raise ValueError("Expected an object")
         except Exception as e:
             self._send_json(400, {"ok": False, "error": f"Invalid JSON: {e}"})
             return
 
         offline = not _has_live_grid_keys()
-        if "offline" in req:
-            offline = bool(req["offline"])
+        offline = offline or bool(req.get("offline"))
 
         if self.path == "/estimate":
             custom = _load_custom_sizes()
@@ -327,8 +353,12 @@ class EmissionsHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     port = int(os.environ.get("EMISSIONS_PORT", "8787"))
+    token = os.environ.pop("EMISSIONS_TOKEN", "")
+    if not token:
+        raise SystemExit("EMISSIONS_TOKEN is required")
     server = ThreadingHTTPServer(("127.0.0.1", port), EmissionsHandler)
-    print(f"emissions_server listening on http://127.0.0.1:{port}", flush=True)
+    server.token = token.encode()
+    print(f"GRAMLY_READY {server.server_port}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

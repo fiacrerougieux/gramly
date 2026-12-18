@@ -2,6 +2,8 @@
 
 The source code authored in this repository is licensed under the MIT License (see [`LICENSE`](./LICENSE)). Vendored datasets, reference constants, and runtime-downloaded maps are governed by their respective upstream licenses and provenance terms below.
 
+The regenerated router replay, model validation and Pareto reports use the existing snapshots below. The wall measurements are independent of the GPU calibration data.
+
 | Artifact / File | Upstream Source | License / Terms | Notes |
 | :--- | :--- | :--- | :--- |
 | `data/inferencex_power.json` | [SemiAnalysis InferenceX](https://github.com/SemiAnalysisAI/InferenceX) | Apache-2.0 | Single-GPU energy-per-token sweeps and binned curves. Refresh with `python3 scripts/refresh_inferencex.py`. |

@@ -149,6 +149,25 @@ class TokenCarbonTests(unittest.TestCase):
 
     @mock.patch("grid.intensity", return_value=None)
     @mock.patch("grid.data_centers", return_value=FAKE_DCS)
+    def test_tier2_never_substitutes_fp4_for_bf16(self, *_):
+        request = dict(model="deepseek/deepseek-r1", provider_name="Together",
+                       native_tokens_prompt=1000, native_tokens_completion=1000)
+        fp4, fp8, bf16 = [tc.footprint(request, quantization=q, offline=True) for q in ("fp4", "fp8", "bf16")]
+        self.assertLess(fp4.energy_wh, fp8.energy_wh)
+        self.assertLess(fp8.energy_wh, bf16.energy_wh)
+        self.assertGreater(bf16.data_quality["energy"], 2)
+
+    @mock.patch("grid.intensity", return_value=None)
+    def test_zero_mid_and_negative_timings(self, *_):
+        _, high = tc._combine_log_rss(0, [(0.001, 0.002, 0.004), (0, 0, 10)])
+        self.assertAlmostEqual(high, 0.04)
+        fp = tc.footprint({"model": "qwen/qwen3-14b", "native_tokens_prompt": 300,
+                           "native_tokens_completion": 5, "native_tokens_reasoning": -3,
+                           "generation_time": -30, "latency": -50}, zones=["FR"])
+        self.assertGreaterEqual(fp.embodied_g, 0)
+        self.assertEqual(fp.token_split_g["reasoning"], 0)
+
+    @mock.patch("grid.intensity", return_value=None)
     def test_inferred_quant_widens_high_only_when_unreported(self, *_):
         base = {
             "model": "openai/gpt-oss-120b",
@@ -708,7 +727,7 @@ class StandardsReportingTests(unittest.TestCase):
         self.assertEqual(dq["energy"], 2)       # Tier 1 empirical row
         self.assertEqual(dq["grid"], 3)         # all annual fallback
         self.assertEqual(dq["model_size"], 1)   # published parameters
-        self.assertIn("78–93%", fp.summary())
+        self.assertIn("78–97%", fp.summary())
         unknown = tc.data_quality({"grid_live_share": 0.0}, "unknown – range over default candidates")
         self.assertEqual(unknown["grid"], 5)
         # Audit 61: live data for every possible zone of an unlocated provider is not a measurement.

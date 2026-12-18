@@ -20,6 +20,7 @@ import { ingestOtlpJson } from "./tracing/otlp.ts";
 
 export interface AppServerOptions {
   port?: number;
+  workspaceDir?: string;
   dbPath?: string;
   emissions?: EmissionsClient;
   bashRunner?: SandboxedBashRunner;
@@ -30,11 +31,19 @@ export function createApp(options?: AppServerOptions) {
   const dbPath =
     options?.dbPath ?? process.env.TOKEN_TRACE_DB ?? path.resolve(import.meta.dir, "..", "data", "token-trace.sqlite");
 
+  const token = crypto.randomUUID();
+  const traceToken = crypto.randomUUID();
+  const workspaceDir = fs.realpathSync(options?.workspaceDir ?? process.env.GRAMLY_WORKSPACE ?? process.cwd());
+  const workspaceAllowed = (requested?: string) =>
+    workspaceDir !== path.parse(workspaceDir).root && workspaceDir !== fs.realpathSync(os.homedir()) &&
+    (requested === undefined || requested === workspaceDir) &&
+    fs.realpathSync(workspaceDir) === workspaceDir;
   const db = new AppDatabase(dbPath);
   const emissions = options?.emissions ?? new EmissionsClient();
   const approvals = new ApprovalManager();
   const bashRunner = options?.bashRunner ?? new SandboxedBashRunner();
   const agent = new AgentManager({
+    traceToken,
     otlpUrl: `http://127.0.0.1:${port}/v1/traces`,
     phoenixUrl: process.env.PHOENIX_OTLP_URL,
     approvals,
@@ -44,12 +53,24 @@ export function createApp(options?: AppServerOptions) {
 
   const app = new Hono();
 
-  // Origin check on mutating /api/* routes (prevents cross-origin browser CSRF against localhost)
-  app.use("/api/*", async (c, next) => {
-    if (c.req.method !== "GET" && c.req.method !== "HEAD") {
-      const origin = c.req.header("origin");
-      if (origin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
-        return c.json({ ok: false, error: "Forbidden cross-origin request" }, 403);
+  const assets = new Set(["/", "/index.html", "/app.js", "/api.js", "/dashboard.js", "/styles.css", "/mark.svg"]);
+  app.use("*", async (c, next) => {
+    const host = c.req.header("host");
+    const origin = c.req.header("origin");
+    const site = c.req.header("sec-fetch-site");
+    if ((host !== "127.0.0.1:" + port && host !== "localhost:" + port) ||
+        (origin !== undefined && origin !== "http://" + host) ||
+        (site && site !== "none" && site !== "same-origin")) {
+      return c.json({ error: "Forbidden origin or host" }, 403);
+    }
+    c.header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'");
+    c.header("Referrer-Policy", "no-referrer");
+    c.header("X-Content-Type-Options", "nosniff");
+    c.header("Cache-Control", "no-store");
+    if (!assets.has(c.req.path)) {
+      const auth = c.req.header("authorization");
+      if (auth !== "Bearer " + token && !(c.req.path === "/v1/traces" && auth === "Bearer " + traceToken)) {
+        return c.json({ error: "Open the private link printed by Gramly." }, 401);
       }
     }
     await next();
@@ -60,7 +81,7 @@ export function createApp(options?: AppServerOptions) {
     const [emHealth, modelsInfo] = await Promise.all([emissions.health(), listAvailableModels()]);
     return c.json({
       ok: true,
-      workspaceDefault: process.cwd(),
+      workspaceDefault: workspaceDir,
       homeDir: os.homedir(),
       emissions: emHealth,
       sandbox: bashRunner.getStatus(),
@@ -177,7 +198,7 @@ export function createApp(options?: AppServerOptions) {
     };
     const chatId = body.chatId || crypto.randomUUID();
     const text = (body.text || "").trim();
-    const workspaceDir = body.workspaceDir || process.cwd();
+    if (!workspaceAllowed(body.workspaceDir)) return c.json({ error: "Choose a project directory with GRAMLY_WORKSPACE at startup." }, 403);
     if (!text) return c.json({ ok: false, error: "text is required" }, 400);
 
     // Handle `/refine` slash command directly in chat
@@ -231,7 +252,7 @@ export function createApp(options?: AppServerOptions) {
 
   app.post("/api/approve", async (c) => {
     const body = (await c.req.json()) as { id?: string; allowed?: boolean; reason?: string };
-    if (!body.id) return c.json({ ok: false, error: "id is required" }, 400);
+    if (!body.id || typeof body.allowed !== "boolean") return c.json({ ok: false, error: "id and boolean allowed are required" }, 400);
     const ok = approvals.decide(body.id, Boolean(body.allowed), body.reason);
     if (!ok) return c.json({ ok: false, error: "Approval not found or already resolved" }, 404);
     return c.json({ ok: true });
@@ -272,10 +293,11 @@ export function createApp(options?: AppServerOptions) {
       kind?: "memory" | "skill";
       customNote?: string;
     };
+    if (!workspaceAllowed(body.workspaceDir)) return c.json({ error: "Workspace unavailable" }, 403);
     const traceId = body.traceId || db.listTraces(1)[0]?.trace_id;
     if (!traceId) return c.json({ ok: false, error: "No traceId provided and no traces stored" }, 400);
     try {
-      const refinement = proposeRefinement(db, traceId, body.workspaceDir || process.cwd(), {
+      const refinement = proposeRefinement(db, traceId, workspaceDir, {
         kind: body.kind,
         customNote: body.customNote,
       });
@@ -287,7 +309,12 @@ export function createApp(options?: AppServerOptions) {
 
   app.post("/api/refinements/:id/apply", (c) => {
     try {
-      const refinement = applyRefinement(db, Number(c.req.param("id")));
+      const id = Number(c.req.param("id"));
+      const row = db.getRefinement(id);
+      if (!row || !workspaceAllowed(row.workspace_dir) || c.req.header("x-gramly-confirm") !== "apply-" + id) {
+        return c.json({ error: "Review and confirm this change in the current workspace." }, 403);
+      }
+      const refinement = applyRefinement(db, id);
       return c.json({ ok: true, refinement });
     } catch (err) {
       return c.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, 400);
@@ -296,7 +323,12 @@ export function createApp(options?: AppServerOptions) {
 
   app.post("/api/refinements/:id/rollback", (c) => {
     try {
-      const refinement = rollbackRefinement(db, Number(c.req.param("id")));
+      const id = Number(c.req.param("id"));
+      const row = db.getRefinement(id);
+      if (!row || !workspaceAllowed(row.workspace_dir) || c.req.header("x-gramly-confirm") !== "rollback-" + id) {
+        return c.json({ error: "Review and confirm this change in the current workspace." }, 403);
+      }
+      const refinement = rollbackRefinement(db, id);
       return c.json({ ok: true, refinement });
     } catch (err) {
       return c.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, 400);
@@ -335,13 +367,8 @@ export function createApp(options?: AppServerOptions) {
   app.get("/*", (c) => {
     const reqPath = c.req.path === "/" ? "/index.html" : c.req.path;
     const safeFile = path.resolve(publicDir, "." + reqPath);
-    if (!safeFile.startsWith(publicDir) || !fs.existsSync(safeFile) || !fs.statSync(safeFile).isFile()) {
-      const indexHtml = path.join(publicDir, "index.html");
-      if (fs.existsSync(indexHtml)) {
-        return c.html(fs.readFileSync(indexHtml, "utf-8"));
-      }
-      return c.text("Not found", 404);
-    }
+    if (!assets.has(c.req.path) || !safeFile.startsWith(publicDir + path.sep) ||
+        !fs.lstatSync(safeFile, { throwIfNoEntry: false })?.isFile()) return c.text("Not found", 404);
     const ext = path.extname(safeFile);
     return c.body(fs.readFileSync(safeFile), 200, {
       "Content-Type": mimeTypes[ext] ?? "application/octet-stream",
@@ -350,6 +377,7 @@ export function createApp(options?: AppServerOptions) {
 
   return {
     app,
+    token,
     db,
     emissions,
     approvals,
@@ -357,7 +385,7 @@ export function createApp(options?: AppServerOptions) {
     agent,
     dispose: () => {
       agent.disposeAll();
-      emissions.stop();
+      if (!options?.emissions) emissions.stop();
       db.close();
     },
   };
@@ -377,7 +405,7 @@ if (import.meta.main) {
     idleTimeout: 120,
   });
 
-  console.log(`Gramly running at http://127.0.0.1:${server.port}`);
+  console.log(`Gramly private link: http://127.0.0.1:${server.port}/#token=${ctx.token}`);
 
   const shutdown = () => {
     ctx.dispose();

@@ -620,7 +620,7 @@ def _score_call_variant(
     t_uncached = max(0, t_in - t_cached)
 
     nat_q = tc.MODEL_NATIVE_QUANT.get(mdl)
-    if call.quantization and call.quantization.lower() in tc.QUANT_TO_BITS:
+    if mdl == call.model and prov == call.provider and call.quantization and call.quantization.lower() in tc.QUANT_TO_BITS:
         q_str, q_src = call.quantization.lower(), "openrouter"
     elif nat_q:
         q_str, q_src = nat_q, "model_native"
@@ -925,8 +925,8 @@ def analyze_logs(
             if dg > 0:
                 rs_affected += 1
                 rs_g_mid += dg
-                rs_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_low)
-                rs_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_high)
+                rs_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_high)
+                rs_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_low)
                 rs_wh += max(0.0, sc.energy_wh_mid - alt.energy_wh_mid)
                 rs_swaps[f"{c.model} -> {target_m}"] += 1
                 call_right_model[c.idx] = target_m
@@ -964,8 +964,8 @@ def analyze_logs(
                 reas_trimmed_tokens += trim
                 reas_caps_used[eff_cap] += 1
                 reas_g_mid += dg
-                reas_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_low)
-                reas_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_high)
+                reas_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_high)
+                reas_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_low)
                 reas_wh += max(0.0, sc.energy_wh_mid - alt.energy_wh_mid)
                 call_target_out[c.idx] = new_out
 
@@ -1008,8 +1008,8 @@ def analyze_logs(
                     cache_affected += 1
                     cache_misses_tokens += max(0, target_cached - cur.call.tokens_cached)
                     cache_g_mid += dg
-                    cache_g_lo += max(0.0, cur.carbon_g_low - alt.carbon_g_low)
-                    cache_g_hi += max(0.0, cur.carbon_g_high - alt.carbon_g_high)
+                    cache_g_lo += max(0.0, cur.carbon_g_low - alt.carbon_g_high)
+                    cache_g_hi += max(0.0, cur.carbon_g_high - alt.carbon_g_low)
                     cache_wh += max(0.0, cur.energy_wh_mid - alt.energy_wh_mid)
                     call_target_cached[cur.call.idx] = target_cached
                     if (
@@ -1048,8 +1048,8 @@ def analyze_logs(
             ctx_affected += 1
             ctx_trimmed_tokens += (c.tokens_in - new_in)
             ctx_g_mid += dg
-            ctx_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_low)
-            ctx_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_high)
+            ctx_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_high)
+            ctx_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_low)
             ctx_wh += max(0.0, sc.energy_wh_mid - alt.energy_wh_mid)
             call_target_in[c.idx] = new_in
 
@@ -1083,8 +1083,8 @@ def analyze_logs(
                 if dg > 0:
                     ag_affected += 1
                     ag_g_mid += dg
-                    ag_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_low)
-                    ag_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_high)
+                    ag_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_high)
+                    ag_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_low)
                     ag_wh += max(0.0, sc.energy_wh_mid - alt.energy_wh_mid)
         elif len(sess) > 10:
             # Conservative 25% late-turn trim / early stopping on long tool loops (the tail turns are longest!).
@@ -1187,8 +1187,8 @@ def analyze_logs(
         if dg > 0:
             batch_affected += 1
             batch_g_mid += dg
-            batch_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_low)
-            batch_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_high)
+            batch_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_high)
+            batch_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_low)
             batch_wh += max(0.0, sc.energy_wh_mid - alt.energy_wh_mid)
             call_batch_async.add(c.idx)
             if c.cost_usd is not None:
@@ -1215,8 +1215,8 @@ def analyze_logs(
         if dg > 0:
             attr_affected += 1
             attr_g_mid += dg
-            attr_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_low)
-            attr_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_high)
+            attr_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_high)
+            attr_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_low)
 
     # ------------------------------------------------------------------
     # Stacking-safe combined physical waterfall (no double-counting)

@@ -1304,7 +1304,7 @@ def build_report(res: dict) -> str:
     lines: list[str] = [
         "# Performance vs. CO2e Pareto Frontier (SWE-bench Verified, $0 Study)",
         "",
-        f"*Generated `{meta['checked']}` from public MIT-licensed SWE-bench Verified (`mini-SWE-agent` bash-only) "
+        f"*Source snapshot `{meta['checked']}` from public MIT-licensed SWE-bench Verified (`mini-SWE-agent` bash-only) "
         f"evaluation logs (`N = {meta['n_sample']}` deterministic stratified instances shared across all "
         f"{len(res['models'])} models; API spend: `$0.00`).*",
         "",
@@ -1472,7 +1472,7 @@ def build_report(res: dict) -> str:
         "",
         f"Replaying the exact same `N = {meta['n_sample']}` SWE-bench trajectories under `serving_regime='agentic_single_stream'` "
         f"(`B = 1` unbatched inference plus `1.50x` unamortized host CPU/DRAM and tool-wait idle uplift, band `1.21–2.14x` over "
-        f"batched `IT/GPU = 1.40`) raises standardized H200 US-PJM footprints by **`{min(ag_mults):.1f}x–{max(ag_mults):.1f}x`** "
+        f"batched `IT/GPU = {tc.IT_TO_GPU_RATIO:.3f}`) raises standardized H200 US-PJM footprints by **`{min(ag_mults):.1f}x–{max(ag_mults):.1f}x`** "
         f"depending on how weight-read vs. prefill/KV-dominated each model's trajectory is:",
         "",
         "| Model | Arch (Tot/Act) | Batched API (`B=64`) g/solved | Single-Stream Agent (`B=1` + host/idle) g/solved [band] | Agentic / Batched | Single-Stream Pareto |",
@@ -1578,9 +1578,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fetch", action="store_true", help="Fetch SWE-bench trajectories from public S3.")
     ap.add_argument("--n-instances", type=int, default=500, help="Number of shared Verified instances to fetch (default: all 500).")
     ap.add_argument("--workers", type=int, default=32, help="Parallel S3 download workers.")
+    ap.add_argument("--check", action="store_true", help="Check all three generated outputs against the pinned sample.")
     ap.add_argument("--write-report", action="store_true", help="Write Markdown report and SVG chart.")
     args = ap.parse_args(argv)
 
+    if args.check and (args.fetch or args.write_report or not DATA_PATH.exists()):
+        ap.error("--check requires the pinned sample without --fetch or --write-report")
     if args.fetch or not (DATA_PATH.exists() or LEGACY_DATA_PATH.exists()):
         dataset = fetch_dataset(n_instances=args.n_instances, workers=args.workers)
     else:
@@ -1607,10 +1610,16 @@ def main(argv: list[str] | None = None) -> int:
             f"| {c['g_per_solved']:6.2f} g/solved ({c['delta_g_solved_vs_s2_pct']:+5.1f}%) | esc={c['escalated_pct']:.0f}%"
         )
 
-    if args.write_report:
-        SVG_PATH.write_text(build_svg(res))
-        REPORT_PATH.write_text(build_report(res))
-        RESULTS_PATH.write_text(json.dumps(site_results(res), indent=1, sort_keys=True) + "\n")
+    if args.check or args.write_report:
+        outputs = {SVG_PATH: build_svg(res), REPORT_PATH: build_report(res),
+                   RESULTS_PATH: json.dumps(site_results(res), indent=1, sort_keys=True) + "\n"}
+        if args.check:
+            stale = [p.name for p, text in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
+            if stale:
+                print("Stale Pareto outputs:", ", ".join(stale), file=sys.stderr)
+            return int(bool(stale))
+        for path, text in outputs.items():
+            path.write_text(text, encoding="utf-8")
         print(f"\nWrote {SVG_PATH}, {REPORT_PATH} and {RESULTS_PATH} (run scripts/sync_web_constants.py next)")
     return 0
 

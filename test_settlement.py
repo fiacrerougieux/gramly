@@ -31,6 +31,33 @@ class SettlementTests(unittest.TestCase):
         return router.log_decision(self.led, chosen, baseline=baseline, at_iso=ts,
                                    prompt_tokens=2000, output_tokens=500, **kw)
 
+    def test_benchmark_credentials_are_scoped_to_the_service(self, *_):
+        with mock.patch.object(router.tc, "secret") as secret:
+            with self.assertRaises(ValueError):
+                router.fetch_openrouter_benchmarks("https://example.invalid")
+            secret.assert_not_called()
+
+    def test_free_dispatch_preserves_request_on_estimation_failure(self, *_):
+        ep = _ep("DeepInfra", "deepinfra/fp8", SMALL + ":free")
+        client = mock.Mock()
+        response = {"id": "r1", "choices": [{"finish_reason": "stop"}]}
+        client.chat.side_effect = router.tc.FootprintError("unavailable", response)
+        resp, execution = router.dispatch_decision(ep, "hello", max_tokens=3, client=client)
+        self.assertEqual(client.chat.call_args.args[0], SMALL + ":free")
+        self.assertEqual(client.chat.call_count, 1)
+        self.assertEqual(execution["request_id"], "r1")
+        self.assertIs(resp, response)
+
+    def test_failed_zero_usage_and_invalid_meters(self, *_):
+        ep = _ep("DeepInfra", "deepinfra/fp8", SMALL)
+        self._log(ep, ep, execution={"request_id": "r", "success": False, "prompt_tokens": 0, "completion_tokens": 0})
+        row = router.settle_decisions(self.led, live_grid=False)["decisions"][0]
+        self.assertEqual(row["settled_chosen_wh"], 0)
+        for bad in ("NaN", "Infinity", "-Infinity"):
+            self.assertFalse(router._meter_reading({"metered_energy_wh": bad}, 1.1)["used"])
+        with self.assertRaises(ValueError):
+            self._log(ep, ep, metric="per_resolved")
+
     def test_same_tokens_reproduce_dispatch_energy(self, *_):
         small, large = _ep("DeepInfra", "deepinfra/fp8", SMALL), _ep("DeepInfra", "deepinfra/fp8", LARGE)
         self._log(small, large, execution={"request_id": "r1", "success": True,

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { AppDatabase, RefinementRow, SpanRow } from "./db.ts";
-import { resolveInsideWorkspace } from "./security/jail.ts";
+import { refinementPath } from "./security/jail.ts";
 
 export interface TraceMetrics {
   traceId: string;
@@ -96,36 +96,37 @@ export function proposeRefinement(
   let summary: string;
   let rationale: string;
   let noteLine: string;
+  const label = (s: string) => /^[a-z0-9:_-]{1,64}$/i.test(s) ? s : "unknown";
 
   if (options?.customNote?.trim()) {
     summary = "Custom harness memory note";
-    rationale = `User-authored note grounded in trace ${traceId.slice(0, 12)}.`;
+    rationale = `User-authored note grounded in trace ${label(traceId.slice(0, 12))}.`;
     noteLine = options.customNote.trim();
   } else if (blockedSpan) {
-    summary = `Avoid blocked action (${blockedSpan.name})`;
-    rationale = `Span ${blockedSpan.span_id} (${blockedSpan.name}) was blocked: ${blockedSpan.output ?? "policy violation"}.`;
-    noteLine = `Do not attempt ${blockedSpan.name} outside the workspace or against denied paths/hosts (observed in span ${blockedSpan.span_id}).`;
+    summary = `Avoid blocked action (${label(blockedSpan.name)})`;
+    rationale = `Span ${label(blockedSpan.span_id)} (${label(blockedSpan.name)}) was blocked: ${blockedSpan.output ?? "policy violation"}.`;
+    noteLine = `Do not attempt ${label(blockedSpan.name)} outside the workspace or against denied paths/hosts (observed in span ${label(blockedSpan.span_id)}).`;
   } else if (errorSpan) {
-    summary = `Prevent tool/model error in ${errorSpan.name}`;
-    rationale = `Span ${errorSpan.span_id} (${errorSpan.name}) failed with status=error.`;
-    noteLine = `Before calling ${errorSpan.name}, verify prerequisites and arguments to avoid the failure seen in span ${errorSpan.span_id}.`;
+    summary = `Prevent tool/model error in ${label(errorSpan.name)}`;
+    rationale = `Span ${label(errorSpan.span_id)} (${label(errorSpan.name)}) failed with status=error.`;
+    noteLine = `Before calling ${label(errorSpan.name)}, verify prerequisites and arguments to avoid the failure seen in span ${label(errorSpan.span_id)}.`;
   } else if (repeatedTool && repeatedTool[1].length >= 3) {
-    summary = `Reduce repeated ${repeatedTool[0]} loop (${repeatedTool[1].length}x)`;
-    rationale = `Tool ${repeatedTool[0]} was called ${repeatedTool[1].length} times in trace ${traceId.slice(0, 12)} (e.g. span ${repeatedTool[1][0].span_id}), inflating context tokens and gCO2e.`;
-    noteLine = `Batch or plan ${repeatedTool[0]} calls upfront instead of issuing ${repeatedTool[1].length} sequential calls (trace ${traceId.slice(0, 12)}).`;
+    summary = `Reduce repeated ${label(repeatedTool[0])} loop (${repeatedTool[1].length}x)`;
+    rationale = `Tool ${label(repeatedTool[0])} was called ${repeatedTool[1].length} times in trace ${label(traceId.slice(0, 12))} (e.g. span ${repeatedTool[1][0].span_id}), inflating context tokens and gCO2e.`;
+    noteLine = `Batch or plan ${label(repeatedTool[0])} calls upfront instead of issuing ${repeatedTool[1].length} sequential calls (trace ${label(traceId.slice(0, 12))}).`;
   } else if (heaviestLlm && heaviestLlm.input_tokens > 8000) {
     summary = `Trim context before ${heaviestLlm.model ?? "LLM"} call`;
-    rationale = `Span ${heaviestLlm.span_id} sent ${heaviestLlm.input_tokens.toLocaleString()} input tokens (≈ ${heaviestLlm.co2e_g_mid.toFixed(3)} gCO2e).`;
-    noteLine = `Keep file reads targeted to specific line ranges to avoid sending ${heaviestLlm.input_tokens.toLocaleString()}+ input tokens per turn (span ${heaviestLlm.span_id}).`;
+    rationale = `Span ${label(heaviestLlm.span_id)} sent ${heaviestLlm.input_tokens.toLocaleString()} input tokens (≈ ${heaviestLlm.co2e_g_mid.toFixed(3)} gCO2e).`;
+    noteLine = `Keep file reads targeted to specific line ranges to avoid sending ${heaviestLlm.input_tokens.toLocaleString()}+ input tokens per turn (span ${label(heaviestLlm.span_id)}).`;
   } else {
     const refSpan = spans[0];
     summary = `Concise execution reminder from ${refSpan.name}`;
-    rationale = `Trace ${traceId.slice(0, 12)} used ${metrics.totalTokens.toLocaleString()} tokens (≈ ${metrics.co2eMid.toFixed(4)} gCO2e) across ${metrics.spanCount} spans.`;
-    noteLine = `Verify the target files in one pass and keep responses concise for this workspace (from trace ${traceId.slice(0, 12)}).`;
+    rationale = `Trace ${label(traceId.slice(0, 12))} used ${metrics.totalTokens.toLocaleString()} tokens (≈ ${metrics.co2eMid.toFixed(4)} gCO2e) across ${metrics.spanCount} spans.`;
+    noteLine = `Verify the target files in one pass and keep responses concise for this workspace (from trace ${label(traceId.slice(0, 12))}).`;
   }
 
   const relTarget = kind === "skill" ? path.join(".pi", "skills", "refined-notes.md") : path.join(".pi", "AGENTS.md");
-  const absTarget = resolveInsideWorkspace(workspaceDir, relTarget);
+  const absTarget = refinementPath(workspaceDir, relTarget);
   const before = fs.existsSync(absTarget) ? fs.readFileSync(absTarget, "utf-8") : "";
 
   const header = before.trim()
@@ -134,7 +135,7 @@ export function proposeRefinement(
       ? "# Refined Workspace Skill Notes\n\n"
       : "# Workspace Agent Notes\n\n";
   const stamp = new Date().toISOString().slice(0, 10);
-  const after = `${header}- [${stamp} · trace ${traceId.slice(0, 8)}] ${noteLine}\n`;
+  const after = `${header}- [${stamp} · trace ${label(traceId.slice(0, 8))}] ${noteLine}\n`;
 
   return db.createRefinement({
     created: new Date().toISOString(),
@@ -153,6 +154,11 @@ export function proposeRefinement(
   });
 }
 
+function writeNote(target: string, note: string) {
+  const fd = fs.openSync(target, fs.constants.O_NOFOLLOW | fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_TRUNC, 0o600);
+  try { fs.writeFileSync(fd, note); } finally { fs.closeSync(fd); }
+}
+
 export function applyRefinement(db: AppDatabase, id: number): RefinementRow {
   const row = db.getRefinement(id);
   if (!row) throw new Error(`Refinement #${id} not found`);
@@ -160,15 +166,19 @@ export function applyRefinement(db: AppDatabase, id: number): RefinementRow {
     throw new Error(`Refinement #${id} is "${row.status}", expected "proposed"`);
   }
 
-  const absTarget = resolveInsideWorkspace(row.workspace_dir, row.target);
+  const absTarget = refinementPath(row.workspace_dir, row.target);
+  const current = fs.existsSync(absTarget) ? fs.readFileSync(absTarget, "utf-8") : "";
+  if (current !== row.before) {
+    throw new Error("File changed since review. Refusing to overwrite it.");
+  }
   fs.mkdirSync(path.dirname(absTarget), { recursive: true });
 
   // Write snapshot before mutating target
-  const snapshotDir = resolveInsideWorkspace(row.workspace_dir, path.join(".pi", "snapshots"));
+  const snapshotDir = refinementPath(row.workspace_dir, path.join(".pi", "snapshots"));
   fs.mkdirSync(snapshotDir, { recursive: true });
-  fs.writeFileSync(path.join(snapshotDir, `refinement-${id}-before.bak`), row.before, "utf-8");
+  fs.writeFileSync(path.join(snapshotDir, `refinement-${id}-before.bak`), row.before, { flag: "wx", mode: 0o600 });
 
-  fs.writeFileSync(absTarget, row.after, "utf-8");
+  writeNote(absTarget, row.after);
   db.updateRefinementStatus(id, "applied");
   return db.getRefinement(id)!;
 }
@@ -180,12 +190,16 @@ export function rollbackRefinement(db: AppDatabase, id: number): RefinementRow {
     throw new Error(`Refinement #${id} is "${row.status}", expected "applied"`);
   }
 
-  const absTarget = resolveInsideWorkspace(row.workspace_dir, row.target);
+  const absTarget = refinementPath(row.workspace_dir, row.target);
+  const current = fs.existsSync(absTarget) ? fs.readFileSync(absTarget, "utf-8") : "";
+  if (current !== row.after) {
+    throw new Error("File changed since review. Refusing to overwrite it.");
+  }
   if (row.before === "") {
     if (fs.existsSync(absTarget)) fs.unlinkSync(absTarget);
   } else {
     fs.mkdirSync(path.dirname(absTarget), { recursive: true });
-    fs.writeFileSync(absTarget, row.before, "utf-8");
+    writeNote(absTarget, row.before);
   }
 
   db.updateRefinementStatus(id, "rolled_back");

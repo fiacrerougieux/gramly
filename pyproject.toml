@@ -49,7 +49,7 @@ sources = { "" = "grams_per_token" }
 "scripts/grams_per_token_init.py" = "__init__.py"  # sources above adds the grams_per_token/ prefix
 
 [tool.hatch.build.targets.sdist]
-exclude = ["/output", "/research_notes", "/standards", "/.github"]
+exclude = ["/app", "/local", "/.codex-attachments", "/output", "/research_notes", "/standards", "/.github"]
 
 [tool.ruff]
 extend-exclude = ["output", "research_notes", "reports", "standards"]

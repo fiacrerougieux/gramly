@@ -1,21 +1,33 @@
 """Stage only the dashboard runtime and Python wheel resources for npm."""
 import json
 import shutil
+import tempfile
 import tomllib
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 app = root / "app"
 out = root / "dist" / "npm"
-out.mkdir(parents=True, exist_ok=True)
+out.parent.mkdir(parents=True, exist_ok=True)
+if out.is_symlink():
+    raise ValueError("Refusing to stage through a symlink")
 manifest = json.loads((app / "package.json").read_text())
 wheel = tomllib.loads((root / "pyproject.toml").read_text())["tool"]["hatch"]["build"]["targets"]["wheel"]
 files = [
     *wheel["only-include"], "LICENSE", "DATA_LICENSES.md", "app/cli.mjs",
     "app/sidecar/emissions_server.py",
-    *(str(f.relative_to(root)) for f in (app / "src").rglob("*.ts")),
-    *(str(f.relative_to(root)) for f in (app / "public").glob("*") if f.suffix in {".html", ".css", ".js", ".svg"}),
+    *(f.relative_to(root).as_posix() for f in (app / "src").rglob("*.ts")),
+    *(f.relative_to(root).as_posix() for f in (app / "public").glob("*") if f.suffix in {".html", ".css", ".js", ".svg"}),
 ]
+# Preserve earlier local archives and any unexpected files outside the package.
+allowed = {*files, "README.md", "package.json"}
+if out.exists() and any(
+    p.is_symlink() or (p.is_file() and p.relative_to(out).as_posix() not in allowed)
+    for p in out.rglob("*")
+):
+    backup = Path(tempfile.mkdtemp(prefix="previous-npm-", dir=out.parent)) / "npm"
+    out.rename(backup)
+    print(f"Previous staging tree saved in {backup}")
 for name in files:
     dest = out / name
     dest.parent.mkdir(parents=True, exist_ok=True)

@@ -36,11 +36,11 @@ for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html
 python3 scripts/release.py --lint
 ```
 
-When changing `app/` (Gramly local dashboard / npm package; **not yet run by `.github/workflows/ci.yml`**, so run locally):
+When changing `app/` (Gramly local dashboard / npm package; also checked in CI):
 
 ```bash
 cd app && bun test
-python3 scripts/build_npm.py   # stages into dist/npm/ without pruning removed files
+python3 scripts/build_npm.py   # stages into dist/npm/ and preserves stale trees in dist/previous-npm-*
 ```
 
 When changing packaging or preparing a release (`pyproject.toml`, console entry points, bundled data):
@@ -91,7 +91,7 @@ python3 scripts/no_network.py -- python3 scripts/validate_candidate.py --write
 5. **Privacy and local state.** Never commit real usage logs, API keys, exports, decision ledgers, licensed standards or local tool/agent state (`local/`, `standards/`, `grams-per-token-report/`, `/.claude/`, `/.codex-attachments/`, `/.pi/`, `app/.pi/`, `app/data/`, `/output/`, `.env*`). Use synthetic fixtures in `fixtures/usage/` for parser tests.
 6. **Epistemic honesty.** Never invent citations, numbers or benchmark results. Keep mechanically verified outputs clearly distinguished from research notes or assumptions, and update `reports/README.md` if you add a tracked report.
 7. **Commits and attribution.** Follow Conventional Commits (`type(scope): summary`, e.g. `fix(router): ...`, `data(provider-zones): ...`, `feat(grid): ...`, `docs(policy): ...`). For substantive AI-assisted commits, use an `Assisted-by: <tool/model>` trailer rather than `Co-Authored-By:`.
-8. **Security in `app/`.** Treat `app/` as a localhost-only server that handles local files, imported conversations, API keys and workspace tools. Existing controls include `resolveInsideWorkspace`, `SandboxedBashRunner`, `ApprovalManager` for chat bash/write/edit tool calls, and an `Origin` check on mutating `/api/*` requests when the header is present; `Host` validation, `/v1/traces` CSRF/Origin checks, `workspaceDir` allowlisting, approval gating on `POST /api/refinements/:id/apply` and `/rollback`, auth tokens, sidecar access control and extension auto-loading (`DefaultResourceLoader`) are known hardening boundaries. Do not assume those guards already exist: never widen exposure, and harden any route, path resolver or session loader you modify.
+8. **Security in `app/`.** Treat `app/` as a localhost-only server that handles local files, imported conversations, API keys and workspace tools. Preserve per-run authentication, Host and Origin checks, server-selected workspace, disabled extension discovery, path and shell restrictions, approval prompts and the separate sidecar credential. Cover changes with regression tests.
 
 ## Definition of done
 

@@ -117,7 +117,12 @@ export async function importLocalSessions(
     if (!range) result.scanned++;
     const prev = db.getImportedFile(file.filePath);
     const unchanged = prev && prev.mtime_ms === file.mtimeMs && prev.size === file.size;
-    if (!range && unchanged) {
+    if (unchanged) {
+      if (range) {
+        const started = Date.parse(prev.started ?? "");
+        if (!(started >= range.start && started < range.endExclusive)) continue;
+        result.scanned++;
+      }
       result.skippedUnchanged += 1;
       continue;
     }
@@ -139,10 +144,6 @@ export async function importLocalSessions(
       const started = Date.parse(parsed.started ?? "");
       if (!(started >= range.start && started < range.endExclusive)) continue;
       result.scanned++;
-      if (unchanged) {
-        result.skippedUnchanged++;
-        continue;
-      }
     }
 
     // Batch emissions & cost estimation for all calls in this session
@@ -159,7 +160,12 @@ export async function importLocalSessions(
       created_at: c.createdAt,
     }));
 
-    const emResults = await emissions.estimateBatch(emReqs);
+    const emResults = await emissions.estimateBatch(emReqs).catch(() => []);
+    // Never replace an existing estimate or mark the file complete after a failed batch.
+    if (emResults.length !== emReqs.length || emResults.some(item => !item.ok)) {
+      result.errors++;
+      continue;
+    }
 
     let inputTokens = 0;
     let outputTokens = 0;

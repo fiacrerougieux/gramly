@@ -59,45 +59,54 @@ const ZERO_UNAVAILABLE = (reason: string): EmissionResult => ({
  * swapped for a pure TypeScript port in this one file.
  */
 export class EmissionsClient {
-  private baseUrl: string;
+  private baseUrl = "";
+  get endpoint(): string { return this.baseUrl; }
   private proc: ChildProcess | null = null;
   private port: number;
-  private started = false;
+  private token = "";
 
-  constructor(options?: { baseUrl?: string; port?: number }) {
+  constructor(options?: { port?: number }) {
     this.port = options?.port ?? Number(process.env.EMISSIONS_PORT || 8787);
-    this.baseUrl = options?.baseUrl ?? process.env.EMISSIONS_URL ?? `http://127.0.0.1:${this.port}`;
+  }
+
+  private request(url: string, options: RequestInit) {
+    if (!this.proc || !this.baseUrl) throw new Error("Estimator is offline");
+    const headers = new Headers(options.headers);
+    headers.set("Authorization", "Bearer " + this.token);
+    return fetch(url, { ...options, headers, redirect: "error" });
   }
 
   async start(): Promise<boolean> {
-    if (this.started && (await this.isHealthy())) return true;
-    if (await this.isHealthy()) {
-      this.started = true;
-      return true;
-    }
-
+    if (this.proc) return this.isHealthy();
+    this.token = crypto.randomUUID();
     const scriptPath = path.resolve(import.meta.dir, "..", "sidecar", "emissions_server.py");
-    const pythonBin = process.env.PYTHON_BIN || "python3";
-
-    this.proc = spawn(pythonBin, [scriptPath], {
-      env: { ...process.env, EMISSIONS_PORT: String(this.port) },
-      stdio: ["ignore", "pipe", "pipe"],
+    const child = spawn(process.env.PYTHON_BIN || "python3", [scriptPath], {
+      env: { ...process.env, EMISSIONS_PORT: String(this.port), EMISSIONS_TOKEN: this.token },
+      stdio: ["ignore", "pipe", "inherit"],
     });
-
-    this.proc.on("exit", () => {
-      this.proc = null;
-      this.started = false;
-    });
-
-    // Wait up to 4 seconds for sidecar health
-    const deadline = Date.now() + 4000;
-    while (Date.now() < deadline) {
-      if (await this.isHealthy()) {
-        this.started = true;
-        return true;
+    this.proc = child;
+    const clear = () => {
+      if (this.proc === child) {
+        this.proc = null;
+        this.baseUrl = "";
       }
-      await Bun.sleep(100);
+    };
+    child.once("error", clear);
+    child.once("exit", clear);
+    // Only send credentials after our child has successfully bound the socket.
+    let output = "";
+    child.stdout?.on("data", chunk => {
+      if (this.proc !== child || this.baseUrl) return;
+      output = (output + chunk).slice(-1024);
+      const ready = output.match(/^GRAMLY_READY (\d+)$/m);
+      if (ready) this.baseUrl = "http://127.0.0.1:" + ready[1];
+    });
+    const deadline = Date.now() + 8000;
+    while (this.proc === child && Date.now() < deadline) {
+      if (this.baseUrl && await this.isHealthy()) return true;
+      await Bun.sleep(50);
     }
+    if (this.proc === child) this.stop();
     return false;
   }
 
@@ -106,12 +115,12 @@ export class EmissionsClient {
       this.proc.kill("SIGTERM");
       this.proc = null;
     }
-    this.started = false;
+    this.baseUrl = "";
   }
 
   async isHealthy(): Promise<boolean> {
     try {
-      const res = await fetch(`${this.baseUrl}/health`, { signal: AbortSignal.timeout(800) });
+      const res = await this.request(`${this.baseUrl}/health`, { signal: AbortSignal.timeout(800) });
       return res.ok;
     } catch {
       return false;
@@ -120,7 +129,7 @@ export class EmissionsClient {
 
   async health(): Promise<Record<string, unknown>> {
     try {
-      const res = await fetch(`${this.baseUrl}/health`, { signal: AbortSignal.timeout(1500) });
+      const res = await this.request(`${this.baseUrl}/health`, { signal: AbortSignal.timeout(1500) });
       if (!res.ok) return { ok: false, status: res.status };
       return (await res.json()) as Record<string, unknown>;
     } catch (err) {
@@ -130,7 +139,7 @@ export class EmissionsClient {
 
   async estimate(req: EmissionRequest): Promise<EmissionResult> {
     try {
-      const res = await fetch(`${this.baseUrl}/estimate`, {
+      const res = await this.request(`${this.baseUrl}/estimate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(req),
@@ -158,6 +167,7 @@ export class EmissionsClient {
         pue: data.pue ?? [],
         data_quality: data.data_quality ?? {},
         hardware: data.hardware ?? null,
+        grid_weighting: data.grid_weighting,
         notes: data.notes ?? [],
       };
     } catch (err) {
@@ -168,7 +178,7 @@ export class EmissionsClient {
   async estimateBatch(items: EmissionRequest[]): Promise<EmissionResult[]> {
     if (items.length === 0) return [];
     try {
-      const res = await fetch(`${this.baseUrl}/estimate-batch`, {
+      const res = await this.request(`${this.baseUrl}/estimate-batch`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items }),
@@ -196,6 +206,7 @@ export class EmissionsClient {
         pue: r.pue ?? [],
         data_quality: r.data_quality ?? {},
         hardware: r.hardware ?? null,
+        grid_weighting: r.grid_weighting,
         notes: r.notes ?? [],
       }));
     } catch (err) {
@@ -204,12 +215,12 @@ export class EmissionsClient {
   }
 
   async getSizes(): Promise<Record<string, unknown>> {
-    const res = await fetch(`${this.baseUrl}/sizes`, { signal: AbortSignal.timeout(3000) });
+    const res = await this.request(`${this.baseUrl}/sizes`, { signal: AbortSignal.timeout(3000) });
     return (await res.json()) as Record<string, unknown>;
   }
 
   async setCustomSize(payload: { model: string; total_b?: number; active_b?: number; delete?: boolean }): Promise<Record<string, unknown>> {
-    const res = await fetch(`${this.baseUrl}/sizes`, {
+    const res = await this.request(`${this.baseUrl}/sizes`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

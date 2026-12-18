@@ -1241,7 +1241,7 @@ python3 report.py</code></pre>
     <li><b>Boundary:</b>Use stage (GPU, host, idle capacity, facility overhead) plus cradle-to-gate manufacturing of GPUs, servers, racks, networking and the building.</li>
     <li><b>Allocation:</b>Results are split across prompt, cached prompt and generated tokens in proportion to modelled energy, and also given per million input and output tokens.</li>
     <li><b>Data:</b>Secondary and modelled (ML.ENERGY, InferenceX, MLPerf, provider PUEs, public grid data). No operator-measured kWh.</li>
-    <li><b>Uncertainty:</b>Energy bands cover 78–93% of held-out measurements (<a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Model%20validation.md">validation</a> §5–6).</li>
+    <li><b>Uncertainty:</b>Energy bands covered 78–97% of in-sample cases by group and 0/6 separate whole-server AC tests (<a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Model%20validation.md">validation</a> §5–6).</li>
     <li><b>Data quality:</b>Each input (energy, grid, PUE, hardware, model size, embodied) is scored 1–5 in the Python output; grid factors state basis, source and year.</li>
     <li><b>Exceptions:</b>Energy is modelled, because providers publish no per-request energy. Factors are location-based, because users hold no certificates for their own load. End-of-life, network, end-user devices, water, and grid transmission and distribution losses are excluded. Training is reported separately, as ITU-T L.1801 and SCI for AI require, and never added to the score.</li>
    </ul></details>
@@ -1326,7 +1326,12 @@ const hwChips=(hw,p)=>{
 };
 // Estimator core and generated constants: estimator.js (loaded before this script).
 const PI=t=>Math.max(0,PROV.findIndex(p=>p.tag===t));
-const S={m:10,p:PI("deepinfra"),hw:"auto",reg:"single_node",out:500,inp:1500,cac:0,tps:40};
+function modelIndex(id){
+ const index=MODELS.findIndex(m=>m[1]===id);
+ if(index<0)throw Error("Unknown calculator model "+id);
+ return index;
+}
+const S={m:modelIndex("deepseek/deepseek-r1"),p:PI("deepinfra"),hw:"auto",reg:"single_node",out:500,inp:1500,cac:0,tps:40};
 // Served-model gate: true / false from a dated cloud catalogue, null where availability is unchecked.
 const served=(p,m)=>p.serves?p.serves.m.includes(m[1]):null;
 const DMY=d=>new Date(d+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
@@ -1382,7 +1387,7 @@ function render(){
  $("axis").innerHTML=(r.hi>r.lo?`<div class="rng" style="left:${X(r.lo)}%;width:${X(r.hi)-X(r.lo)}%"></div>`:"")+Object.entries(ZI).map(([z,v])=>`<div class="d${cand.has(z)?" on":""}" style="left:${X(v)}%" title="${esc(z)} ${v} g/kWh"></div>`).join("")+shown.map((z,i)=>`<div class="lab" style="left:${clampX(z.md)}%;bottom:${14+(close&&i?18:0)}px">${esc(z.z)} ${Math.round(z.md)}</div>`).join("")+[0,200,400,600].map(t=>`<div class="tick" style="left:${X(t)}%">${t}</div>`).join("");
  $("big").innerHTML=`${sig(mid)}<small> mg</small>`;
  $("bigsub").textContent=`Likely between ${sig(lo)} and ${sig(hi)} mg · ${sig(mid/S.out*1000,2)} µg per output token · energy ${sig(r.meterLo*1000)}–${sig(r.meterHi*1000)} mWh`;
- $("bigcov").textContent=`The energy range held the measured value in ${Math.round(COVERAGE[0]*100)}–${Math.round(COVERAGE[1]*100)}% of validation cases`;
+ $("bigcov").textContent=`The energy range held the measured value in ${Math.round(COVERAGE[0]*100)}–${Math.round(COVERAGE[1]*100)}% of in-sample cases by group and 0/6 separate whole-server AC tests`;
  {const t=tokenSplit(e,mid,S.inp+S.cac,S.out);
   $("split").textContent=`By token type (mid): prompt ${sig(t.unc)} mg${S.cac?` · cached prompt ${sig(t.cac)} mg`:""} · generated ${sig(t.gen)} mg. Per million tokens: input ${t.inMt==null?"–":sig(t.inMt/1000)+" g"}, output ${sig(t.outMt/1000)} g. Reasoning tokens count as generated.`;}
  const notes=[];
@@ -1446,7 +1451,7 @@ function zones(){const cand=new Set(PROV[S.p].zones),X=v=>Math.min(100,v/720*100
  const X=v=>Math.min(100,v/720*100).toFixed(1);
  $("rank").innerHTML=rk.map(x=>`<div class="row pick" data-p="${x.p.idx}"><span class="n">${esc(x.p.tag)}${x.p.btm?'<span class="badge">on-site gas</span>':""}<small>${x.p.conf} · PUE ${x.p.pueBand[0]===x.p.pueBand[2]?x.p.pue.toFixed(2):`${x.p.pueBand[0].toFixed(2)}–${x.p.pueBand[2].toFixed(2)}`}</small></span><span class="track"><span class="ln" style="left:${X(x.lo)}%;width:${Math.max(.6,X(x.hi)-X(x.lo))}%"></span><span class="m" style="left:${X(x.md)}%"></span><span class="hi" style="left:${X(x.hi)}%"></span></span><span class="val">${x.eff}</span></div>`).join("");}
 // --- Side-by-side Option A vs Option B comparison card ---
-const CS={ma:13,pa:PI("nebius/eu-north1"),ha:"auto",mb:10,pb:PI("deepseek"),hb:"auto",stickA:false};
+const CS={ma:modelIndex("minimax/minimax-m2.5"),pa:PI("nebius/eu-north1"),ha:"auto",mb:modelIndex("deepseek/deepseek-r1"),pb:PI("deepseek"),hb:"auto",stickA:false};
 const mOpts=MODELS.map((m,i)=>`<option value="${i}">${esc(m[0])} (${m[2]}B${m[3]!=m[2]?", "+m[3]+"B active":""})</option>`).join("");
 const hOpts=`<option value="auto">Auto (provider default)</option>`+Object.entries(HW).map(([k,v])=>`<option value="${k}">${esc(v.lbl)}</option>`).join("");
 for(const id of["cmpMa","cmpMb"])$(id).innerHTML=mOpts;
@@ -1553,14 +1558,14 @@ sync();
 
 // --- Interactive SWE-bench Verified Pareto Frontier ($0 public replay) ---
 const PARETO_MODELS=[
- {k:"minimax-m2.5",lbl:"MiniMax M2.5 (high)",s:"MiniMax M2.5",ow:true,hasC:true,totB:230,actB:10,calcIdx:13,note:"Sparse 10B-active MoE with 94.7% cache hit rate and tight 11.6k output budget. Sits on the open-weight Carbon Pareto frontier in 100% of 2,000 paired bootstrap resamples across all N=500 Verified tasks (SWE-bench Verified caveat applies)."},
- {k:"glm-5",lbl:"GLM 5 (high)",s:"GLM 5",ow:true,hasC:true,totB:744,actB:40,calcIdx:12,note:(d)=>`Second-highest open resolve rate (${d.res}%, McNemar p=0.086 vs MiniMax M2.5; ${d.pfP}% bootstrap frontier probability) with 40B active parameters and ${d.turns} turns per task.`},
- {k:"kimi-k2.5",lbl:"Kimi K2.5 (high)",s:"Kimi K2.5",ow:true,hasC:true,totB:1000,actB:32,calcIdx:11,note:(d,x,xa)=>`Native 4-bit 1T/32B MoE with concise ${d.outK}k outputs and ${d.cache}% cache hits: ${d.pjm} g/solved on H200 in US-PJM, ${d.fi} g/solved on the Finland grid.`},
+ {k:"minimax-m2.5",lbl:"MiniMax M2.5 (high)",s:"MiniMax M2.5",ow:true,hasC:true,totB:230,actB:10,calcIdx:modelIndex("minimax/minimax-m2.5"),note:"Sparse 10B-active MoE with 94.7% cache hit rate and tight 11.6k output budget. Sits on the open-weight Carbon Pareto frontier in 100% of 2,000 paired bootstrap resamples across all N=500 Verified tasks (SWE-bench Verified caveat applies)."},
+ {k:"glm-5",lbl:"GLM 5 (high)",s:"GLM 5",ow:true,hasC:true,totB:744,actB:40,calcIdx:modelIndex("z-ai/glm-5"),note:(d)=>`Second-highest open resolve rate (${d.res}%, McNemar p=0.086 vs MiniMax M2.5; ${d.pfP}% bootstrap frontier probability) with 40B active parameters and ${d.turns} turns per task.`},
+ {k:"kimi-k2.5",lbl:"Kimi K2.5 (high)",s:"Kimi K2.5",ow:true,hasC:true,totB:1000,actB:32,calcIdx:modelIndex("moonshotai/kimi-k2.5"),note:(d,x,xa)=>`Native 4-bit 1T/32B MoE with concise ${d.outK}k outputs and ${d.cache}% cache hits: ${d.pjm} g/solved on H200 in US-PJM, ${d.fi} g/solved on the Finland grid.`},
  {k:"deepseek-v3.2",lbl:"DeepSeek V3.2 (high)",s:"DeepSeek V3.2",ow:true,hasC:true,totB:671,actB:37,note:(d,x,xa)=>`Strong accuracy (${d.res}%, McNemar p<0.001 vs MiniMax M2.5), but ${d.turns} turns, lower cache reuse (${d.cache}%) and ${d.reasK}k reasoning tokens on 671B/37B drive ${x(d,"minimax-m2.5")}× the CO₂e per solved task of MiniMax M2.5.`},
  {k:"kimi-k2-thinking",lbl:"Kimi K2 Thinking",s:"Kimi K2 Think",ow:true,hasC:false,totB:1000,actB:32,note:(d,x,xa)=>`Same 1T/32B architecture as Kimi K2.5; API omitted cached_tokens telemetry. Drops from ${d.pjm} g to ${d.pjmInf} g/solved when multi-turn prefix caching is inferred.`},
  {k:"minimax-m2",lbl:"MiniMax M2",s:"MiniMax M2",ow:true,hasC:true,totB:230,actB:10,note:(d,x,xa)=>`Same 230B/10B architecture as MiniMax M2.5, yet emits ${x(d,"minimax-m2.5")}× the carbon per solved task with ${d.cache}% cache hits and longer reasoning traces (coincides with the mini-SWE-agent v1.17 -> v2.0 harness change).`},
- {k:"deepseek-v3.2-reasoner",lbl:"DeepSeek V3.2 Reasoner",s:"DS-V3.2 Reas.",ow:true,hasC:true,totB:671,actB:37,calcIdx:10,trap:true,note:(d,x,xa)=>`Cheapest option in the 15-model suite ($${d.costS}/solved), yet emits ${x(d,"minimax-m2.5")}× the CO₂e per solved task of MiniMax M2.5 on H200 (${xa(d,"minimax-m2.5")}× on its logged CN H800 host) with ${d.reasK}k reasoning tokens.`},
- {k:"devstral-small-2512",lbl:"Devstral Small 2 (24B)",s:"Devstral 24B",ow:true,hasC:false,totB:24,actB:24,calcIdx:2,note:(d,x,xa)=>`24B dense Apache-2.0 coding model. Mistral API omitted cached_tokens telemetry; toggle 'Infer omitted cache' to see it drop from ${d.pjm} g to ${d.pjmInf} g/solved.`},
+ {k:"deepseek-v3.2-reasoner",lbl:"DeepSeek V3.2 Reasoner",s:"DS-V3.2 Reas.",ow:true,hasC:true,totB:671,actB:37,trap:true,note:(d,x,xa)=>`Cheapest option in the 15-model suite ($${d.costS}/solved), yet emits ${x(d,"minimax-m2.5")}× the CO₂e per solved task of MiniMax M2.5 on H200 (${xa(d,"minimax-m2.5")}× on its logged CN H800 host) with ${d.reasK}k reasoning tokens.`},
+ {k:"devstral-small-2512",lbl:"Devstral Small 2 (24B)",s:"Devstral 24B",ow:true,hasC:false,totB:24,actB:24,note:(d,x,xa)=>`24B dense Apache-2.0 coding model. Mistral API omitted cached_tokens telemetry; toggle 'Infer omitted cache' to see it drop from ${d.pjm} g to ${d.pjmInf} g/solved.`},
  {k:"glm-4.6",lbl:"GLM 4.6 (T=1)",s:"GLM 4.6",ow:true,hasC:true,totB:355,actB:32,note:(d,x,xa)=>`Compact ${d.turns}-turn traces with only ${d.outK}k output tokens keep energy moderate (${d.pjm} g/solved) despite 32B active parameters.`},
  {k:"devstral-2512",lbl:"Devstral 2 (123B)",s:"Devstral 123B",ow:true,hasC:false,totB:123,actB:123,note:(d,x,xa)=>`123B dense weights over ${d.turns} turns make uncached prefill expensive (${d.pjm} g/solved; ${d.pjmInf} g/solved with inferred prefix caching).`},
  {k:"claude-4.5-opus",lbl:"Claude 4.5 Opus (high)",s:"Claude 4.5 Opus",ow:false,hasC:true,note:"Closed frontier anchor. Highest resolve rate (76.8% on N=500) in just 32.9 turns, at $0.98/solved. CO₂e withheld because parameter count and serving hardware are undisclosed."},

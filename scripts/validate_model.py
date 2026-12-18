@@ -817,9 +817,9 @@ def format_markdown(res: dict) -> str:
         "",
         "## 3. True out-of-sample Tier-3 transfer check (5 ML.ENERGY MoEs absent from InferenceX)",
         "",
-        f"Evaluates `estimate_it_energy` (Tier 3 routing-aware transfer, no idle) on MoE models that have **no** rows in InferenceX (`ML.ENERGY GPU J/tok × 1.40` reference). Geometric mean `pred / meas`: **`{t3['gmean_ratio']}×`** (`log-SD = {t3['log_sd']}`), band coverage: **`{t3['coverage']}`**.",
+        f"Evaluates `estimate_it_energy` (Tier 3 routing-aware transfer, no idle) on MoE models that have **no** rows in InferenceX (`ML.ENERGY GPU J/tok × {tc.IT_TO_GPU_RATIO:.3f}` reference). Geometric mean `pred / meas`: **`{t3['gmean_ratio']}×`** (`log-SD = {t3['log_sd']}`), band coverage: **`{t3['coverage']}`**.",
         "",
-        "| Unseen MoE model | Task · Prec · GPU | `B` | Tier | Measured IT (`×1.40`) | Pred `[low / mid / high]` | Ratio | In band? |",
+        f"| Unseen MoE model | Task · Prec · GPU | `B` | Tier | Derived IT (`×{tc.IT_TO_GPU_RATIO:.3f}`) | Pred `[low / mid / high]` | Ratio | In band? |",
         "|---|---|---:|---:|---:|---|---:|---|",
     ]
     for r in t3["rows"]:
@@ -846,7 +846,10 @@ def format_markdown(res: dict) -> str:
 
     lines += [
         "",
-        "## 5. Uncertainty band coverage, sharpness & IT/GPU bridge",
+        "## 5. In-sample uncertainty band coverage, sharpness & IT/GPU bridge",
+        "",
+        "These groups reuse calibration data. The shared GPU-to-IT conversion cannot validate host power independently. "
+        "See [whole-server AC validation](Wall%20validation.md) for independent measurements.",
         "",
         "| Validation bucket | `n` | Empirical coverage (`meas ∈ [lo, hi]`) | Geom `mid / meas` | Geom sharpness (`hi / lo`) | Center offset (`log`) |",
         "|---|---:|---:|---:|---:|---:|",
@@ -864,7 +867,8 @@ def format_markdown(res: dict) -> str:
 
     lines += [
         "",
-        "**Cross-dataset IT / GPU ratios (reference default `1.40×`, band `1.30–1.50×`):**",
+        f"**Cross-dataset IT / GPU ratios (reference default `{tc.IT_TO_GPU_RATIO:.3f}×`, "
+        f"band `{tc.IT_TO_GPU_RATIO_BAND[0]:.2f}–{tc.IT_TO_GPU_RATIO_BAND[2]:.2f}×`)**",
         "",
     ]
     for br in cov["bridges"]:

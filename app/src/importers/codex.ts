@@ -70,7 +70,9 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
   let project = file.project;
   let sessionId = `codex:${path.basename(file.filePath, ".jsonl")}`;
   let title = "";
-  let currentModel = "openai/gpt-5";
+  let currentModel = "unknown";
+  const records = new Map<string, ParsedCallUsage>();
+  let provider = "OpenAI";
   let lastTotalTokens = -1;
 
   for (const line of lines) {
@@ -92,6 +94,7 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
     const payload = (obj.payload && typeof obj.payload === "object" ? obj.payload : obj) as Record<string, unknown>;
 
     if (type === "session_meta") {
+      if (typeof payload.model_provider === "string") provider = payload.model_provider;
       if (typeof payload.id === "string" && payload.id) sessionId = `codex:${payload.id}`;
       if (typeof payload.cwd === "string" && payload.cwd) project = path.basename(payload.cwd) || project;
       if (typeof payload.model === "string" && payload.model) currentModel = payload.model;
@@ -123,6 +126,20 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
       continue;
     }
 
+    if (type === "token_usage_record" && payload.usage && typeof payload.usage === "object") {
+      const usage = payload.usage as Record<string, unknown>;
+      const key = String(payload.response_id || "line:" + (obj.ordinal ?? records.size));
+      const inputTokens = Math.max(0, Number(usage.input_tokens) || 0);
+      const outputTokens = Math.max(0, Number(usage.output_tokens) || 0);
+      if (inputTokens || outputTokens) records.set(key, {
+        model: String(payload.model || currentModel), provider, createdAt: ts, inputTokens, outputTokens,
+        cacheReadTokens: Math.min(inputTokens, Math.max(0, Number(usage.cached_input_tokens) || 0)),
+        cacheWriteTokens: 0,
+        reasoningTokens: Math.min(outputTokens, Math.max(0, Number(usage.reasoning_output_tokens) || 0)),
+      });
+      continue;
+    }
+
     // Event messages: user_message, agent_message, token_count
     if (type === "event_msg") {
       const evType = String(payload.type ?? "");
@@ -146,7 +163,7 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
           if (inTok > 0 || outTok > 0) {
             calls.push({
               model: currentModel,
-              provider: "OpenAI",
+              provider,
               createdAt: ts,
               inputTokens: inTok,
               outputTokens: outTok,
@@ -160,7 +177,7 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
     }
   }
 
-  if (messages.length === 0 && calls.length === 0) return null;
+  if (!records.size && messages.length === 0 && calls.length === 0) return null;
 
   return {
     id: sessionId,
@@ -171,6 +188,6 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
     ended,
     filePath: file.filePath,
     messages,
-    calls,
+    calls: records.size ? [...records.values()] : calls,
   };
 }

@@ -61,7 +61,7 @@ ENTSOE_PSR = {  # ENTSO-E production type codes -> fuel
 }
 EIA_FUEL = {"BM": "biomass", "COL": "coal", "NG": "gas", "GEO": "geothermal", "WAT": "hydro",
             "NUC": "nuclear", "OIL": "oil", "SUN": "solar", "WND": "wind", "OTH": "unknown",
-            "BAT": "storage", "PS": "storage", "SNB": "storage"}
+            "BAT": "storage", "PS": "storage", "SNB": "solar", "WNB": "wind"}
 
 # Open Electricity fueltech codes -> fuel, by prefix. Loads (pumps, battery charging) are skipped.
 OE_SKIP = ("pumps", "battery_charging", "battery_charge")
@@ -134,9 +134,8 @@ def _get(url: str, headers: dict | None = None, timeout: int = 30) -> bytes:
 def _parse_at(at: str | datetime | None) -> datetime:
     if at is None:
         return datetime.now(timezone.utc)
-    if isinstance(at, datetime):
-        return at.astimezone(timezone.utc)
-    return datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone(timezone.utc)
+    dt = at if isinstance(at, datetime) else datetime.fromisoformat(at.replace("Z", "+00:00"))
+    return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 def _mix_to_intensity(mix: dict[str, float], basis: str) -> float | None:
@@ -210,6 +209,7 @@ def _entsoe(zone: str, at: datetime, live: bool, basis: str) -> dict | None:
     ns = {"n": root.tag.split("}")[0].strip("{")} if root.tag.startswith("{") else {}
     p = "n:" if ns else ""
     by_time: dict[datetime, dict[str, float]] = {}
+    intervals = []
     res_seen = set()
     for ts in root.iter(f"{{{ns['n']}}}TimeSeries" if ns else "TimeSeries"):
         if ts.find(f"{p}outBiddingZone_Domain.mRID", ns) is not None:
@@ -239,11 +239,21 @@ def _entsoe(zone: str, at: datetime, live: bool, basis: str) -> dict | None:
                 pts = expanded
             for pos, qty in pts:
                 t = t0 + step * (pos - 1)
+                # Select the interval containing the query for each series. An
+                # hourly series remains active across all four quarter hours.
                 if t <= at:
                     mix = by_time.setdefault(t, {})
                     mix[fuel] = mix.get(fuel, 0) + qty
+                    intervals.append((t, min(t + step, t_end), fuel, qty))
     if not by_time:
         return None
+    # Project onto actual start times, preserving hourly timestamps when
+    # no finer series is present. Do not carry values past interval ends.
+    if len(res_seen) > 1:
+        for start, end, fuel, qty in intervals:
+            for stamp, mix in by_time.items():
+                if start < stamp < end:
+                    mix[fuel] = mix.get(fuel, 0) + qty
     # newest interval that has most fuels reported (latest one is often partial)
     width = max(len(m) for m in by_time.values())
     t = max(k for k, m in by_time.items() if len(m) >= width - 1)
@@ -273,7 +283,7 @@ def _eia(zone: str, at: datetime, live: bool, basis: str) -> dict | None:
             continue
         fuel = EIA_FUEL.get(r["fueltype"], "unknown")
         m = by_hour.setdefault(r["period"], {})
-        m[fuel] = m.get(fuel, 0) + float(r["value"])
+        m[fuel] = m.get(fuel, 0) + max(0.0, float(r["value"]))
     if not by_hour:
         return None
     # newest hour with most fuels reported (avoid partially published latest hour)
