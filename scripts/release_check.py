@@ -115,6 +115,7 @@ def check(rev: str) -> list[tuple[str, list[str], str]]:
         r = _guarded(co, sys.executable, "report.py", "--yes",
                      "--claude-dir", str(fx / "claude"), "--codex-dir", str(fx / "codex"),
                      "--gemini-dir", str(fx / "gemini"), "--antigravity-dir", str(fx / "antigravity"),
+                     "--no-pi", "--no-opencode",
                      "--openrouter-csv", str(fx / "openrouter" / "activity.csv"), "--out", str(out))
         if r.returncode or not (out / "report.json").exists():
             results.append(("usage report", ["report.py failed: " + (r.stderr.strip().splitlines() or ["?"])[-1]], ""))

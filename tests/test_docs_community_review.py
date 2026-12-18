@@ -174,6 +174,7 @@ class ReleaseCheck(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             r = subprocess.run([sys.executable, "report.py", "--yes", "--claude-dir", str(fx / "claude"),
                                 "--codex-dir", str(fx / "codex"), "--no-gemini", "--no-antigravity",
+                                "--no-pi", "--no-opencode",
                                 "--out", tmp], cwd=ROOT, capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("message text is discarded", r.stdout)

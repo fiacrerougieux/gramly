@@ -100,7 +100,7 @@ export function createApp(options?: AppServerOptions) {
   app.post("/api/import", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
       range?: { start: number; endExclusive: number };
-      agents?: Array<"claude-code" | "codex" | "pi">;
+      agents?: Array<"claude-code" | "codex" | "pi" | "opencode" | "gemini-cli" | "antigravity">;
       maxFiles?: number;
     };
     if (!body || typeof body !== "object" || Array.isArray(body)) return c.json({ok:false},400);

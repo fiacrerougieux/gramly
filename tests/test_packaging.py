@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ["token_carbon.py", "grid.py", "provenance.py", "router.py", "advisor.py", "report.py", "usage_import.py"]
+RUNTIME = ["token_carbon.py", "grid.py", "provenance.py", "router.py", "advisor.py", "report.py", "statusline.py", "usage_import.py"]
 
 
 class WheelContents(unittest.TestCase):
