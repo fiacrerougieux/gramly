@@ -36,8 +36,9 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-if __package__:  # installed as the grams_per_token package
+if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
     from . import provenance
     from . import token_carbon as tc
     from . import usage_import as ui
@@ -45,6 +46,36 @@ else:  # run from a checkout
     import provenance
     import token_carbon as tc
     import usage_import as ui
+
+__all__ = [
+    "Lever",
+    "method_key",
+    "is_online_method",
+    "online_suffix",
+    "list_price",
+    "is_published",
+    "size_tier",
+    "size_class",
+    "subagent_row",
+    "size_floor",
+    "tier_pairs",
+    "cost_split",
+    "call_cost",
+    "speed_table",
+    "fill_speeds",
+    "speed_key",
+    "combine_bands",
+    "estimate_call",
+    "estimate_response",
+    "estimate_all",
+    "find_levers",
+    "lever_savings",
+    "advisor_levers",
+    "build_report",
+    "render_html",
+    "fmt_g",
+    "main",
+]
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -182,10 +213,10 @@ def call_cost(c: ui.Call) -> tuple[float | None, str]:
     """(USD, basis): the logged cost when the source has one, else a list-price estimate."""
     if c.logged_cost_usd is not None:
         return c.logged_cost_usd, "billed"
-    p = list_price(c.model)
-    if not p:
+    split = cost_split(c)
+    if split is None:
         return None, "unpriced"
-    return sum(cost_split(c)), "list"
+    return sum(split), "list"
 
 
 # --- generation speed -----------------------------------------------------------
@@ -208,7 +239,8 @@ def speed_table(calls: list[ui.Call]) -> dict[str, dict]:
 def fill_speeds(calls: list[ui.Call], table: dict[str, dict]) -> tuple[list[ui.Call], dict[str, int]]:
     """Give untimed calls a duration from their model's speed; returns the calls and how each was timed."""
     from dataclasses import replace
-    out, how = [], defaultdict(int)
+    out: list[ui.Call] = []
+    how: defaultdict[str, int] = defaultdict(int)
     for c in calls:
         if c.generation_time_ms:
             how["timed"] += 1
@@ -413,8 +445,10 @@ def find_levers(calls: list[ui.Call]) -> list[Lever]:
         if c.created_at and c.session_hash:   # calls with no session ID cannot show a break between turns
             by_sess[(c.agent, c.session_hash)].append(c)
     for seq in by_sess.values():
-        seq.sort(key=lambda c: c.created_at)
+        seq.sort(key=lambda c: c.created_at or "")
         for prev, c in zip(seq, seq[1:]):
+            if not c.created_at or not prev.created_at:
+                continue
             gap = (datetime.fromisoformat(c.created_at) - datetime.fromisoformat(prev.created_at)).total_seconds()
             if (CACHE_TTL_S < gap <= LONG_CACHE_TTL_S and c.tokens_cache_write >= MIN_REBUILD_TOKENS
                     and c.tokens_cache_write >= 0.5 * c.tokens_prompt):
@@ -449,7 +483,7 @@ def lever_savings(lever: Lever, base: dict[str, dict], alt: dict[str, dict], tot
 
 def advisor_levers(calls: list[ui.Call]) -> tuple[list[dict], list[str]]:
     """Reduction Advisor levers for open-weight OpenRouter calls (the advisor skips closed models)."""
-    if __package__:  # installed as the grams_per_token package
+    if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
         from . import advisor
     else:  # run from a checkout
         import advisor

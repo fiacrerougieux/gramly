@@ -16,6 +16,9 @@ python3 scripts/no_network.py -- python3 -m unittest discover -v
 # Linter (Pyflakes F rules; configured in pyproject.toml)
 ruff check .
 
+# Static type check of the packaged grams_per_token library (PEP 561)
+python3 scripts/typecheck.py
+
 # Verify browser estimator constants match Python and JSON sources
 python3 scripts/sync_web_constants.py --check
 
@@ -97,7 +100,7 @@ python3 scripts/no_network.py -- python3 scripts/validate_candidate.py --write
 ## Definition of done
 
 - Relevant unit/regression tests added or updated and passing under `scripts/no_network.py`.
-- `ruff check .`, `sync_web_constants.py --check`, `validate_model.py --check`, `audit_router_baselines.py --verify`, and `scripts/release.py --lint` all pass.
+- `ruff check .`, `scripts/typecheck.py`, `sync_web_constants.py --check`, `validate_model.py --check`, `audit_router_baselines.py --verify`, and `scripts/release.py --lint` all pass.
 - Zero em-dashes in `README.md` and `docs/`.
 - If `app/` changed: `cd app && bun test` passes and `python3 scripts/build_npm.py` succeeds.
 - `DATA_LICENSES.md`, `CONTRIBUTING.md`, `reports/README.md` and `CHANGELOG.md` (under `Unreleased`) updated whenever data, reports or user-visible behaviour change.

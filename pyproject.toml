@@ -14,13 +14,19 @@ dependencies = []
 keywords = ["llm", "carbon", "co2", "energy", "emissions", "openrouter", "claude-code", "codex", "opencode"]
 classifiers = [
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Operating System :: OS Independent",
     "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
 ]
 
 [project.urls]
 Homepage = "https://fiacrerougieux.github.io/grams-per-token/"
+Documentation = "https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md"
 Repository = "https://github.com/fiacrerougieux/grams-per-token"
+Issues = "https://github.com/fiacrerougieux/grams-per-token/issues"
 Changelog = "https://github.com/fiacrerougieux/grams-per-token/blob/main/CHANGELOG.md"
 
 [project.scripts]
@@ -49,6 +55,7 @@ sources = { "" = "grams_per_token" }
 
 [tool.hatch.build.targets.wheel.force-include]
 "scripts/grams_per_token_init.py" = "__init__.py"  # sources above adds the grams_per_token/ prefix
+"scripts/py.typed" = "py.typed"  # PEP 561 marker for typed library consumers
 
 [tool.hatch.build.targets.sdist]
 exclude = ["/app", "/local", "/.codex-attachments", "/output", "/research_notes", "/standards", "/.github"]
@@ -60,3 +67,8 @@ extend-exclude = ["output", "research_notes", "reports", "standards"]
 # Pyflakes only: unused imports and locals, undefined names, f-strings without fields. A narrow set
 # that catches dead code without turning a fix into a style rewrite.
 select = ["F"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_ignores = true
+warn_redundant_casts = true

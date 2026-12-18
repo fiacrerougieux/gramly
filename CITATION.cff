@@ -10,7 +10,15 @@ version: "0.6.0"
 date-released: "2026-12-18"
 license: "MIT"
 repository-code: "https://github.com/fiacrerougieux/grams-per-token"
+repository-artifact: "https://pypi.org/project/grams-per-token/"
 url: "https://fiacrerougieux.github.io/grams-per-token/"
+identifiers:
+  - type: url
+    value: "https://pypi.org/project/grams-per-token/"
+    description: "PyPI package (grams-per-token)"
+  - type: url
+    value: "https://www.npmjs.com/package/gramlyai"
+    description: "npm package (gramlyai)"
 keywords:
   - "llm"
   - "carbon-footprint"
