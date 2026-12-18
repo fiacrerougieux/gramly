@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+## [0.5.0] - 2026-12-18
+
 - Repository structure, CI/CD hardening and supply-chain security:
   - Hardened `.github/workflows/ci.yml`, `disclosure-watch.yml` and `refresh-volumes.yml` with workflow `concurrency`, per-job `timeout-minutes`, `persist-credentials: false` on read-only checkouts, a Python 3.11-3.13 CI matrix, and SHA-pinned `oven-sh/setup-bun` + Bun cache; enforced these invariants in `tests/test_workflow_hardening.py`.
   - Added `.github/dependabot.yml` (weekly updates with supply-chain cooldowns for `github-actions`, `bun` in `app/`, and `pip` in `scripts/`, using Conventional Commit prefixes) and `.github/workflows/security.yml` (`actionlint`, `zizmor`, CodeQL for Python and JS/TS, and PR dependency review).
@@ -36,6 +38,33 @@ All notable changes to `grams-per-token` are documented in this file.
 - Packaging. `pyproject.toml` (hatchling, version read from `token_carbon.__version__`) builds a `grams-per-token` wheel that installs the modules and the data they read as one `grams_per_token` package, with `grams-per-token`, `grams-report`, `grams-advisor` and `grams-router` commands. The modules still run from a checkout as before. `test_packaging.py` checks that every data file the code reads ships in the wheel, and a CI job builds, installs and runs it. `token_carbon.py` and `router.py` command lines moved into `main()`.
 
 - The web page's estimator (generated constants and calculation functions) moved from inline script to `docs/estimator.js`, which the page loads first and the parity and browser tests run directly in Node. `scripts/sync_web_constants.py` now writes there.
+
+### Breaking changes
+
+- **cli:** keep each estimate's provenance in --json output (5508e84)
+
+### Features
+
+- **research:** validate inference energy estimates and compare a throughput-based model (6ec12ef)
+- **grid:** add operating-capacity zone midpoint priors across CLI, web and app (062e3bb)
+
+### Fixes
+
+- **estimator:** combine candidate grid zones with the mean, not the median (666b4ac)
+- **estimator:** layered whole-server energy model instead of a flat IT/GPU ratio (f5538f2)
+- **router:** compare the same checked tasks on both sides of the saving (3e11105)
+- **router:** make repeated evidence idempotent and lock ledger writes (b294fe6)
+- **router:** label a metered call against a modelled baseline, not a metered saving (bebdc7e)
+- **router:** record and replay each side's scored serving options (87bdf95)
+- **advisor:** resolve location with the estimator's resolver (6df03db)
+- **report:** keep missing session IDs and cache counts missing (cd76365)
+- **report:** put the list-price file in the estimate cache key (e922510)
+- **estimator:** check local inputs before the paid OpenRouter call (5b57734)
+- **usage:** hash call keys before they reach the SQLite cache (26d507a)
+- **audit:** separate input drift from output agreement and block the network in CI (ae86952)
+- **usage-report:** state each report's grid data and basis, and align the docs (33781f6)
+- **gramly:** secure the dashboard and correct usage and emissions estimates (b9dc83c)
+- **ci:** satisfy actionlint in disclosure-watch and publish workflows (763fb72)
 
 ## [0.4.0] - 2026-12-13
 
