@@ -73,8 +73,8 @@ class StayOrSwitch(unittest.TestCase):
         for trace in ("conversation", "toolagent"):
             self.assertEqual(self._row(trace, None)["pairs"], 97)
             self.assertEqual(self._row(trace, None)["contested"], 69)
-        self.assertEqual(self._row("toolagent", None)["router_stay_contested"], 12)
-        self.assertEqual(self._row("toolagent", 10)["router_stay_contested"], 10)
+        self.assertEqual(self._row("toolagent", None)["router_stay_contested"], 8)
+        self.assertEqual(self._row("toolagent", 10)["router_stay_contested"], 4)
         self.assertEqual(self._row("toolagent", 10)["trace_stay_contested"], 1)
         self.assertEqual(self._row("conversation", 10)["router_stay_contested"], 1)
 

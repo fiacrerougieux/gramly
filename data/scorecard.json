@@ -135,20 +135,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -187,7 +198,7 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
+    "name_only": 34.02,
     "today": 7.81,
     "full": 14.41
    }
@@ -261,20 +272,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -317,7 +339,7 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
+    "name_only": 34.02,
     "today": 24.84,
     "full": 6.27
    }
@@ -387,20 +409,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -439,7 +472,7 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
+    "name_only": 34.02,
     "today": 8.1,
     "full": 11.94
    }
@@ -508,20 +541,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -531,20 +575,31 @@
      ]
     },
     "today": {
-     "lo": 0.00758,
-     "mid": 0.04641,
-     "hi": 0.17744,
+     "lo": 0.0077,
+     "mid": 0.06527,
+     "hi": 0.25168,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -554,11 +609,11 @@
      ]
     },
     "full": {
-     "lo": 0.0124,
-     "mid": 0.03204,
-     "hi": 0.13834,
+     "lo": 0.01694,
+     "mid": 0.04621,
+     "hi": 0.20455,
      "zones": [
-      "US-CAL-CISO"
+      "US-SW-AZPS"
      ],
      "pue": [
       1.17,
@@ -569,9 +624,9 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
-    "today": 23.41,
-    "full": 11.16
+    "name_only": 34.02,
+    "today": 32.69,
+    "full": 12.07
    }
   },
   {
@@ -641,20 +696,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -696,7 +762,7 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
+    "name_only": 34.02,
     "today": 26.92,
     "full": 11.76
    }
@@ -766,20 +832,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -821,7 +898,7 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
+    "name_only": 34.02,
     "today": 33.05,
     "full": 12.25
    }
@@ -886,20 +963,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -946,7 +1034,7 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
+    "name_only": 34.02,
     "today": 38.29,
     "full": 11.89
    }
@@ -1013,20 +1101,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -1071,7 +1170,7 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
+    "name_only": 34.02,
     "today": 27.03,
     "full": 12.1
    }
@@ -1133,20 +1232,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -1156,20 +1266,31 @@
      ]
     },
     "today": {
-     "lo": 0.00604,
-     "mid": 0.03403,
-     "hi": 0.16642,
+     "lo": 0.00616,
+     "mid": 0.04748,
+     "hi": 0.23619,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -1179,11 +1300,11 @@
      ]
     },
     "full": {
-     "lo": 0.01303,
-     "mid": 0.03402,
-     "hi": 0.14759,
+     "lo": 0.01789,
+     "mid": 0.04916,
+     "hi": 0.21832,
      "zones": [
-      "US-CAL-CISO"
+      "US-SW-AZPS"
      ],
      "pue": [
       1.25,
@@ -1194,9 +1315,9 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
-    "today": 27.55,
-    "full": 11.33
+    "name_only": 34.02,
+    "today": 38.34,
+    "full": 12.2
    }
   },
   {
@@ -1257,20 +1378,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -1313,7 +1445,7 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
+    "name_only": 34.02,
     "today": 18.2,
     "full": 6.28
    }
@@ -1377,20 +1509,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -1400,9 +1543,9 @@
      ]
     },
     "today": {
-     "lo": 0.00764,
-     "mid": 0.04369,
-     "hi": 0.20177,
+     "lo": 0.00771,
+     "mid": 0.0482,
+     "hi": 0.22002,
      "zones": [
       "US-CAL-CISO",
       "US-CENT-SWPP",
@@ -1410,8 +1553,13 @@
       "US-MIDW-MISO",
       "US-NE-ISNE",
       "US-NW-BPAT",
+      "US-NW-NEVP",
+      "US-NW-PACE",
+      "US-NW-PACW",
       "US-NY-NYIS",
       "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -1421,11 +1569,11 @@
      ]
     },
     "full": {
-     "lo": 0.01797,
-     "mid": 0.04942,
-     "hi": 0.21957,
+     "lo": 0.01579,
+     "mid": 0.04262,
+     "hi": 0.18775,
      "zones": [
-      "US-MIDA-PJM"
+      "US-NW-PACW"
      ],
      "pue": [
       1.25,
@@ -1436,9 +1584,9 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
-    "today": 26.41,
-    "full": 12.22
+    "name_only": 34.02,
+    "today": 28.54,
+    "full": 11.89
    }
   },
   {
@@ -1530,20 +1678,31 @@
    ],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -1553,20 +1712,31 @@
      ]
     },
     "today": {
-     "lo": 0.00651,
-     "mid": 0.0311,
-     "hi": 0.16205,
+     "lo": 0.00663,
+     "mid": 0.04283,
+     "hi": 0.22958,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -1576,11 +1746,11 @@
      ]
     },
     "full": {
-     "lo": 0.0112,
-     "mid": 0.04595,
-     "hi": 0.34522,
+     "lo": 0.01402,
+     "mid": 0.06579,
+     "hi": 0.51156,
      "zones": [
-      "US-CAL-CISO"
+      "US-SW-AZPS"
      ],
      "pue": [
       1.09,
@@ -1591,9 +1761,9 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
-    "today": 24.89,
-    "full": 30.82
+    "name_only": 34.02,
+    "today": 34.63,
+    "full": 36.49
    }
   },
   {
@@ -1664,20 +1834,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -1715,7 +1896,7 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
+    "name_only": 34.02,
     "today": 7.1,
     "full": 6.51
    }
@@ -1793,20 +1974,31 @@
    ],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -1816,9 +2008,9 @@
      ]
     },
     "today": {
-     "lo": 0.00758,
-     "mid": 0.02989,
-     "hi": 0.11922,
+     "lo": 0.00775,
+     "mid": 0.03876,
+     "hi": 0.14052,
      "zones": [
       "BE",
       "DE",
@@ -1835,11 +2027,11 @@
      ]
     },
     "full": {
-     "lo": 0.01303,
-     "mid": 0.03402,
-     "hi": 0.14759,
+     "lo": 0.01789,
+     "mid": 0.04916,
+     "hi": 0.21832,
      "zones": [
-      "US-CAL-CISO"
+      "US-SW-AZPS"
      ],
      "pue": [
       1.25,
@@ -1850,9 +2042,9 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
-    "today": 15.73,
-    "full": 11.33
+    "name_only": 34.02,
+    "today": 18.13,
+    "full": 12.2
    }
   },
   {
@@ -1950,20 +2142,31 @@
    ],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -1973,9 +2176,9 @@
      ]
     },
     "today": {
-     "lo": 0.01057,
-     "mid": 0.06385,
-     "hi": 0.22958,
+     "lo": 0.01065,
+     "mid": 0.07061,
+     "hi": 0.24948,
      "zones": [
       "US-CAL-CISO",
       "US-CENT-SWPP",
@@ -1983,8 +2186,13 @@
       "US-MIDW-MISO",
       "US-NE-ISNE",
       "US-NW-BPAT",
+      "US-NW-NEVP",
+      "US-NW-PACE",
+      "US-NW-PACW",
       "US-NY-NYIS",
       "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -2009,8 +2217,8 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
-    "today": 21.72,
+    "name_only": 34.02,
+    "today": 23.43,
     "full": 12.09
    }
   },
@@ -2076,20 +2284,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -2127,7 +2346,7 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
+    "name_only": 34.02,
     "today": 14.97,
     "full": 18.38
    }
@@ -2191,20 +2410,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -2214,9 +2444,9 @@
      ]
     },
     "today": {
-     "lo": 0.01057,
-     "mid": 0.06385,
-     "hi": 0.22958,
+     "lo": 0.01065,
+     "mid": 0.07061,
+     "hi": 0.24948,
      "zones": [
       "US-CAL-CISO",
       "US-CENT-SWPP",
@@ -2224,8 +2454,13 @@
       "US-MIDW-MISO",
       "US-NE-ISNE",
       "US-NW-BPAT",
+      "US-NW-NEVP",
+      "US-NW-PACE",
+      "US-NW-PACW",
       "US-NY-NYIS",
       "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -2235,11 +2470,11 @@
      ]
     },
     "full": {
-     "lo": 0.01762,
-     "mid": 0.04831,
-     "hi": 0.21438,
+     "lo": 0.01548,
+     "mid": 0.04167,
+     "hi": 0.18332,
      "zones": [
-      "US-MIDA-PJM"
+      "US-NW-PACW"
      ],
      "pue": [
       1.22,
@@ -2250,9 +2485,9 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
-    "today": 21.72,
-    "full": 12.17
+    "name_only": 34.02,
+    "today": 23.43,
+    "full": 11.84
    }
   },
   {
@@ -2313,20 +2548,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -2364,7 +2610,7 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
+    "name_only": 34.02,
     "today": 8.38,
     "full": 12.5
    }
@@ -2425,20 +2671,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -2448,20 +2705,31 @@
      ]
     },
     "today": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -2486,8 +2754,8 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
-    "today": 24.4,
+    "name_only": 34.02,
+    "today": 34.02,
     "full": 12.5
    }
   },
@@ -2550,20 +2818,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -2573,9 +2852,9 @@
      ]
     },
     "today": {
-     "lo": 0.01057,
-     "mid": 0.06385,
-     "hi": 0.22958,
+     "lo": 0.01065,
+     "mid": 0.07061,
+     "hi": 0.24948,
      "zones": [
       "US-CAL-CISO",
       "US-CENT-SWPP",
@@ -2583,8 +2862,13 @@
       "US-MIDW-MISO",
       "US-NE-ISNE",
       "US-NW-BPAT",
+      "US-NW-NEVP",
+      "US-NW-PACE",
+      "US-NW-PACW",
       "US-NY-NYIS",
       "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -2609,8 +2893,8 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
-    "today": 21.72,
+    "name_only": 34.02,
+    "today": 23.43,
     "full": 12.03
    }
   },
@@ -2673,20 +2957,31 @@
    "published_figures": [],
    "bars": {
     "name_only": {
-     "lo": 0.00787,
-     "mid": 0.04938,
-     "hi": 0.19205,
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
      "zones": [
+      "AU-NSW",
       "DE",
+      "FI",
       "FR",
       "GB",
       "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
       "SE-SE3",
       "SG",
       "US-CAL-CISO",
+      "US-CENT-SWPP",
       "US-MIDA-PJM",
       "US-MIDW-MISO",
       "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -2696,9 +2991,9 @@
      ]
     },
     "today": {
-     "lo": 0.01057,
-     "mid": 0.06385,
-     "hi": 0.22958,
+     "lo": 0.01065,
+     "mid": 0.07061,
+     "hi": 0.24948,
      "zones": [
       "US-CAL-CISO",
       "US-CENT-SWPP",
@@ -2706,8 +3001,13 @@
       "US-MIDW-MISO",
       "US-NE-ISNE",
       "US-NW-BPAT",
+      "US-NW-NEVP",
+      "US-NW-PACE",
+      "US-NW-PACW",
       "US-NY-NYIS",
       "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
       "US-TEX-ERCO"
      ],
      "pue": [
@@ -2732,8 +3032,8 @@
     }
    },
    "spread": {
-    "name_only": 24.4,
-    "today": 21.72,
+    "name_only": 34.02,
+    "today": 23.43,
     "full": 12.46
    }
   }

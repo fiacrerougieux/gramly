@@ -307,6 +307,7 @@ def estimate_call(c: ui.Call, variant: dict | None = None, *, offline: bool = Tr
         out["pue"] = [round(x, 3) for x in m.pue_band]
         out["dq"] = m.data_quality
         out["hw"] = m.provenance.get("hardware_class")
+        out["grid_weighting"] = m.provenance.get("grid_weighting", "equal")
         out["located"] = bool(c.agent == "openrouter" and c.provider)
     return out
 

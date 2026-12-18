@@ -30,7 +30,7 @@ document.addEventListener("click", event => {
 // ---- Explain modal ----
 function openExplain(payload) {
   $("#explain-body").innerHTML = `<p>Gramly estimates the energy needed to process tokens using model size and hardware benchmarks. Electricity use and grid intensity affect the resulting carbon footprint.</p>
-    <p>Low and high values reflect uncertainty in the assumptions. The dashboard adds the corresponding estimates across sessions.</p>
+    <p>For unpinned regional or global pools, the midpoint weights candidate grids by open operating-capacity priors while low and high values keep the full min-max candidate envelope and serving uncertainty. The dashboard adds the corresponding estimates across sessions.</p>
     ${Object.entries(payload || {}).map(([k,v]) => `<p><strong>${esc(k.replaceAll("_"," "))}</strong><br>${esc(Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : v)}</p>`).join("")}`;
   $("#modal-explain").showModal();
 }

@@ -33,7 +33,6 @@ import csv
 import hashlib
 import json
 import math
-import statistics
 import sys
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
@@ -583,12 +582,15 @@ def _resolve_provider_grid(provider: str | None, at_iso: str | None, *,
         lows.append(lo)
         mids.append(mid)
         highs.append(hi)
+    resolved_keys = [g["zone"] for g in grid_vals]
+    zw = tc.zone_weights(resolved_keys, provider)
+    i_mid, _ = tc.weighted_zone_mean(resolved_keys, mids, zw)
     return (
         min(lows),
-        statistics.fmean(mids),
+        i_mid,
         max(highs),
         pue_band,
-        [g["zone"] for g in grid_vals],
+        resolved_keys,
     )
 
 

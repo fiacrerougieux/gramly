@@ -205,6 +205,69 @@ class ServedModelsTests(unittest.TestCase):
         self.assertEqual(tc._dated_btm_f_range(spec, "US-TEN-TVA", "2026-07-01T00:00:00Z"), (0.40, 0.85))
         self.assertEqual(tc._dated_btm_f_range(spec, "US-TEN-TVA", "2026-12-01T00:00:00Z"), (0.10, 0.60))
 
+    def test_group_and_provider_zone_weights_well_formed(self):
+        groups = tc._DB["groups"]
+        gw = tc.GROUP_WEIGHTS
+        self.assertTrue({"US", "EU", "GLOBAL"} <= set(gw))
+        for name, weights in gw.items():
+            with self.subTest(group=name):
+                self.assertEqual(set(weights), set(groups[name]))
+                self.assertTrue(all(w > 0 for w in weights.values()))
+                self.assertAlmostEqual(sum(weights.values()), 1.0, places=5)
+        for pname, entry in tc.PROVIDER_ZONES.items():
+            pw = entry.get("zone_weights")
+            if not pw:
+                continue
+            with self.subTest(provider=pname):
+                self.assertTrue(all(z in KNOWN and w > 0 for z, w in pw.items()))
+                self.assertAlmostEqual(sum(pw.values()), 1.0, places=3)
+
+    def test_capacity_weighted_midpoints_preserve_full_envelope(self):
+        import statistics
+        # Macro groups shift i_mid upward toward high-capacity hubs without narrowing [min, max].
+        for gname in ("US", "EU", "GLOBAL"):
+            zs = tc._DB["groups"][gname]
+            vals = [tc.ANNUAL_INTENSITY[z]["intensity"] for z in zs]
+            zw = tc.zone_weights(zs)
+            self.assertIsNotNone(zw, gname)
+            w_mid, used = tc.weighted_zone_mean(zs, vals, zw)
+            self.assertTrue(used, gname)
+            self.assertGreater(w_mid, statistics.fmean(vals), gname)
+            self.assertGreaterEqual(w_mid, min(vals))
+            self.assertLessEqual(w_mid, max(vals))
+
+        # Footprint records provenance and keeps exact [min, max] bounds on weighted groups.
+        with mock.patch("grid.intensity", return_value=None):
+            fp_us = tc.footprint(
+                {"model": "meta-llama/llama-3.1-8b-instruct", "provider_name": "Together",
+                 "native_tokens_prompt": 500, "native_tokens_completion": 500},
+                endpoint_tag="together/us", offline=True,
+            )
+            self.assertEqual(fp_us.provenance["grid_weighting"], "capacity_prior")
+            self.assertTrue(any("operating-capacity prior" in n for n in fp_us.notes))
+
+            # Azure EU applies Microsoft FY25 Table 15 metered weights (NL 64.7% vs SE-SE3 35.3%).
+            fp_az_eu = tc.footprint(
+                {"model": "meta-llama/llama-3.1-8b-instruct", "provider_name": "Azure",
+                 "native_tokens_prompt": 500, "native_tokens_completion": 500},
+                endpoint_tag="azure/eu", offline=True,
+            )
+            self.assertEqual(fp_az_eu.provenance["grid_weighting"], "capacity_prior")
+
+            # Single-zone and unweighted custom zones keep equal weighting.
+            fp_single = tc.footprint(
+                {"model": "meta-llama/llama-3.1-8b-instruct", "provider_name": "DeepSeek",
+                 "native_tokens_prompt": 500, "native_tokens_completion": 500},
+                offline=True,
+            )
+            self.assertEqual(fp_single.provenance["grid_weighting"], "equal")
+            fp_custom = tc.footprint(
+                {"model": "meta-llama/llama-3.1-8b-instruct",
+                 "native_tokens_prompt": 500, "native_tokens_completion": 500},
+                zones=["US-MIDA-PJM", "SE-SE3"], offline=True,
+            )
+            self.assertEqual(fp_custom.provenance["grid_weighting"], "equal")
+
 
 if __name__ == "__main__":
     unittest.main()

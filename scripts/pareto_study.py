@@ -30,7 +30,6 @@ import json
 import math
 from pathlib import Path
 import random
-import statistics
 import sys
 import threading
 import time
@@ -595,15 +594,19 @@ def _grid_band_for_provider(provider: str) -> tuple[float, float, float, float, 
     """Return (g_lo, g_mid, g_hi, pue_lo, pue_mid, pue_hi) using offline annual intensities."""
     pz = tc.provider_zones(provider)
     zones = pz[0] if pz else tc.provider_zones("Chutes")[0]
+    z_keys: list[str] = []
     vals: list[float] = []
     for z in zones:
         g = _offline_zone_g(z)
         if g is not None:
+            z_keys.append(z)
             vals.append(g)
     if not vals:
-        vals = [float(tc.FALLBACK_INTENSITY[z]) for z in tc.provider_zones("Chutes")[0] if z in tc.FALLBACK_INTENSITY]
+        z_keys = [z for z in tc.provider_zones("Chutes")[0] if z in tc.FALLBACK_INTENSITY]
+        vals = [float(tc.FALLBACK_INTENSITY[z]) for z in z_keys]
     g_lo = min(vals)
-    g_mid = statistics.median(vals)
+    zw = tc.zone_weights(z_keys, provider)
+    g_mid, _ = tc.weighted_zone_mean(z_keys, vals, zw)
     g_hi = max(vals)
     (pue_lo, pue_mid, pue_hi), _pue_src = tc.provider_pue_band(provider)
     return g_lo, g_mid, g_hi, pue_lo, pue_mid, pue_hi

@@ -338,7 +338,8 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
     (pue_lo, pue_mid, pue_hi), pue_src = tc.provider_pue_band(provider, zones=cand_zones)
 
     i_lo = min(blended_lows)
-    i_mid = statistics.fmean(blended_mids)  # equal-weight mean over zones, as in tc.footprint
+    zw = tc.zone_weights(list(all_zones), provider)
+    i_mid, _ = tc.weighted_zone_mean([g["zone"] for g in unique_valid], blended_mids, zw)
     i_hi = max(blended_highs)
     if missing_n:
         # A candidate zone with no figure could be anywhere in the observed range (as in tc.footprint).
@@ -1761,7 +1762,9 @@ def _settle_side_intensity(side: dict, at_iso: str | None, *, live_grid: bool) -
         mids[key] = mid_i
     if not mids:
         return float(side.get("intensity_mid") or 0.0), 0, len(attempted)
-    return statistics.fmean(mids.values()), len(live), len(attempted)
+    zw = tc.zone_weights(list(attempted), prov)
+    mid_val, _ = tc.weighted_zone_mean(list(mids.keys()), list(mids.values()), zw)
+    return mid_val, len(live), len(attempted)
 
 
 def _cache_reported(ex: dict) -> bool:

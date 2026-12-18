@@ -37,6 +37,7 @@ export interface EmissionResult {
   pue?: number[];
   data_quality?: Record<string, unknown>;
   hardware?: string | null;
+  grid_weighting?: string;
   notes: string[];
 }
 

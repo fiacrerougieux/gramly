@@ -238,8 +238,10 @@ def build_generated_block() -> str:
     lines.append(f"const ZI={_js(zi)};")
     lines.append(f"const DIRECT_Z=new Set({_js(direct_z)});")
     lines.append(f"const CLOUD={_js(CLOUD_MAP)};")
-    gr = {k: tc._DB["groups"][k] for k in ("US", "GLOBAL")}
+    gr = {k: tc._DB["groups"][k] for k in ("US", "EU", "GLOBAL")}
+    gr_w = {k: tc.GROUP_WEIGHTS[k] for k in ("US", "EU", "GLOBAL") if k in tc.GROUP_WEIGHTS}
     lines.append(f"const GR={_js(gr)};")
+    lines.append(f"const GR_W={_js(gr_w)};")
 
     # 3. Hardware table & non-GPU bands
     hw_specs = tc.PROVIDER_HARDWARE["hardware"]
@@ -357,7 +359,7 @@ def build_generated_block() -> str:
 
     pdefs = tc.PROVIDER_HARDWARE.get("provider_defaults", {})
     gf = tc.PROVIDER_HARDWARE.get("global_fallback", {})
-    lines.append("// [name, tag, conf, pueBand, pueSrc, zones, hwLargeMoe, hwDense, chip, btm, serves]")
+    lines.append("// [name, tag, conf, pueBand, pueSrc, zones, hwLargeMoe, hwDense, chip, btm, serves, zw]")
     lines.append("// serves: {m: model slugs offered pay-per-token, n: {slug: note}, d: as-of date} or null if unchecked")
     p_lines = ["const PROV=["]
     for idx, (disp, pname, tag) in enumerate(WEB_PROVIDERS):
@@ -376,23 +378,30 @@ def build_generated_block() -> str:
             hw_den = _weights_dict(pd["dense_or_small"] if pd else gf["dense_or_small"])
             chip = None
         btm_ref = "BTM_XAI" if pname == "xAI" else ("BTM_OAI" if pname == "OpenAI" else "null")
-        # Keep original raw tag/zone list (compact @US / @GLOBAL when matching)
+        # Keep original raw tag/zone list (compact @US / @EU / @GLOBAL when matching)
         z_src = raw_zones
         if raw_zones == tc._DB["groups"]["US"]:
             z_src = ["@US"]
+        elif raw_zones == tc._DB["groups"]["EU"]:
+            z_src = ["@EU"]
         elif raw_zones == tc._DB["groups"]["GLOBAL"]:
             z_src = ["@GLOBAL"]
+        resolved_z = list(dict.fromkeys(CLOUD_MAP.get(z, z) for z in raw_zones))
+        zw_obj = None
+        if not (len(z_src) == 1 and z_src[0].startswith("@")):
+            zw_obj = tc.zone_weights(resolved_z, pname)
         sv = _serves_obj(pe, tag)
         row_prefix = (
             f"[{_js(disp)},{_js(tag)},{_js(conf_base)},{_js(list(pue_band))},{_js(pue_src)},"
-            f"{_js(z_src)},{_js(hw_moe)},{_js(hw_den)},{_js(chip)},{btm_ref},{_js(sv)}]"
+            f"{_js(z_src)},{_js(hw_moe)},{_js(hw_den)},{_js(chip)},{btm_ref},{_js(sv)},{_js(zw_obj)}]"
         )
         comma = "," if idx < len(WEB_PROVIDERS) - 1 else ""
         p_lines.append(f" {row_prefix}{comma}")
-    p_lines.append("].map(([name,tag,conf,pueBand,pueSrc,z,hwMoe,hwDen,chip,btm,serves],idx)=>{")
+    p_lines.append("].map(([name,tag,conf,pueBand,pueSrc,z,hwMoe,hwDen,chip,btm,serves,zwIn],idx)=>{")
     p_lines.append(" const raw=P(z);const zones=[...new Set(raw.map(x=>CLOUD[x]||x))];")
+    p_lines.append(' const zw=zwIn||(z.length===1&&z[0][0]==="@"?GR_W[z[0].slice(1)]||null:null);')
     p_lines.append(' const puePub=pueSrc.startsWith("published");')
-    p_lines.append(" return{idx,name,tag,conf,pue:pueBand[1],pueBand,pueSrc,puePub,zones,hwMoe,hwDen,chip,btm,serves,src:raw};")
+    p_lines.append(" return{idx,name,tag,conf,pue:pueBand[1],pueBand,pueSrc,puePub,zones,zw,hwMoe,hwDen,chip,btm,serves,src:raw};")
     p_lines.append("});")
     lines.extend(p_lines)
 

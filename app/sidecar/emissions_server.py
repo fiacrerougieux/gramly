@@ -112,7 +112,6 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
 
     raw_cost = report.call_cost(call)
     cost_usd = raw_cost[0] if isinstance(raw_cost, tuple) else raw_cost
-    cost_source = raw_cost[1] if isinstance(raw_cost, tuple) and len(raw_cost) > 1 else None
 
     # If zero tokens, return zero footprint cleanly
     if tokens_prompt == 0 and tokens_out == 0:
@@ -184,6 +183,7 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
                 "pue": [round(x, 3) for x in fp.pue_band],
                 "data_quality": fp.data_quality,
                 "hardware": fp.provenance.get("hardware_class"),
+                "grid_weighting": fp.provenance.get("grid_weighting", "equal"),
                 "notes": fp.notes,
             }
         except Exception as e:
@@ -200,6 +200,9 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
         notes.append("Published open-weight model parameter counts.")
     if offline:
         notes.append("Offline annual grid averages used (no live grid API key configured).")
+    grid_weighting = est.get("grid_weighting", "equal")
+    if grid_weighting == "capacity_prior":
+        notes.append("Grid midpoint weighted by operating-capacity prior (range spans full min-max candidate envelope).")
     notes.append("Experimental range estimate from grams-per-token; not metered or audited GHG accounting.")
 
     return {
@@ -221,6 +224,7 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
         "pue": est.get("pue", []),
         "data_quality": est.get("dq", {}),
         "hardware": est.get("hw"),
+        "grid_weighting": grid_weighting,
         "notes": notes,
     }
 

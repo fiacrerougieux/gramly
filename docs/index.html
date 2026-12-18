@@ -1202,11 +1202,11 @@ python3 report.py</code></pre>
   <h2>Limits</h2>
   <ul class="gaps">
    <li><b>Scope:</b>Includes inference electricity, reasoning tokens, and 5-year (4–6 yr band) hardware-specific server manufacturing (NVIDIA ISO 14067 PCFs + fleet idle allocation). Excludes cooling water. Model training is a separate, opt-in line: the maker's location-based training emissions (final run; ×3 and ×7 for full development in the mid and high bounds) divided by assumed lifetime tokens, shown only where the maker publishes compute or emissions. See <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Benchmark%20and%20estimator%20comparison.md">benchmark comparison</a>.</li>
-   <li><b>Unpinned providers:</b>OpenAI, Anthropic, Google AI Studio, untagged Mistral and Fireworks, brokers, and decentralised pools span multiple grids and give wide ranges.</li>
+   <li><b>Unpinned providers:</b>OpenAI, Anthropic, Google AI Studio, untagged Mistral and Fireworks, brokers, and decentralised pools span multiple grids and give wide ranges. Macro groups (<code>@US</code>, <code>@EU</code>, <code>@GLOBAL</code>) and Azure EU weight the central midpoint by open operating-capacity / metered-electricity priors (IEA, EU EED/JRC, Ireland CSO, LBNL/IM3, Epoch AI, Microsoft FY25) while keeping the full <code>[min, max]</code> candidate envelope.</li>
    <li><b>Closed models:</b>GPT, Claude, Gemini, and Grok are omitted from <code>MODELS</code>. In Python, pass <code>total_b</code> and <code>active_b</code> manually for an <code>[estimated size]</code> run with an extra −35%/+55% size band.</li>
    <li><b>Hardware fleets:</b>Provider GPU mixes change quickly. Pass <code>--hardware</code> (or pick a GPU above) when you know the cluster SKU.</li>
    <li><b>Custom silicon:</b>Groq, Cerebras, SambaNova, and Tenstorrent lack audited MLPerf Power / InferenceX batched curves and use vendor-specific evidenced H100 proxy bands (<code>0.6–10×</code> depending on cluster power, SRAM sprawl, and idle floor; see <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Non-GPU%20accelerators.md">Non-GPU accelerators</a>).</li>
-   <li><b>Lifecycle emission basis:</b>All 45 annual fallback zones and live backends are harmonised to a single lifecycle g CO₂e/kWh basis (eGRID/NIR/NGA/NESO converted from direct to lifecycle). On-site gas blends match each zone's basis.</li>
+   <li><b>Lifecycle emission basis:</b>All 51 annual fallback zones and live backends are harmonised to a single lifecycle g CO₂e/kWh basis (eGRID/NIR/NGA/NESO converted from direct to lifecycle). On-site gas blends match each zone's basis.</li>
    <li><b>Production vs. consumption:</b>Free feeds report local generation rather than cross-border flows. EIA lags roughly 15–18 hours.</li>
    <li><b>Renewable contracts:</b>Estimates are location-based. PPAs and certificates are not subtracted because only their buyer can claim them; the <a href="#contracts-method">Provider contracts</a> panel shows the claims separately. On-site generation (gas turbines, solar) is physical and stays in the estimate.</li>
    <li><b>Average vs. marginal:</b>Routing uses live average carbon intensity (Scope 2). Free global marginal APIs are not available after Electricity Maps retired its marginal endpoints in 2025.</li>
@@ -1346,7 +1346,7 @@ function calc(){
  const meter=p.pueBand[1]*e.itMid;
  const[meterLo,meterHi]=combineLogRss(meter,[[e.itLo,e.itMid,e.itHi],p.pueBand]);
  const zs=p.zones.map(z=>{const[lo,md,hi]=blendZone(z,p.btm);return{z,raw:ZI[z],lo,md,hi,blended:!!(p.btm&&p.btm.zones.has(z))}});
- const loI=Math.min(...zs.map(x=>x.lo)),hiI=Math.max(...zs.map(x=>x.hi)),mdI=mean(zs.map(x=>x.md));
+ const loI=Math.min(...zs.map(x=>x.lo)),hiI=Math.max(...zs.map(x=>x.hi)),mdI=wMean(p.zones,zs.map(x=>x.md),p.zw);
  const useMid=mdI*meter;
  const[useLo,useHi]=combineLogRss(useMid,[[meterLo,meter,meterHi],[loI,mdI,hiI]]);
  return{m,p,gen,e,zs,meterLo,meter,meterHi,lo:loI,hi:hiI,md:mdI,useLo,useMid,useHi};
@@ -1369,7 +1369,7 @@ function render(){
   ["Active IT",`${sig(e.activeMid*1000)} mWh`,`${pw(e.hw.cls)}: prefill ${sig(e.preMid*1000)}, decode and host ${sig(e.decHostMid*1000)}`,e.activeMid],
   ["Idle",`+${sig(e.idleAdd*1000)} mWh`,`11% provisioned idle headroom`,e.idleAdd],
   ["PUE & meter",`× ${p.pue.toFixed(2)}`,`${sig(r.meterLo*1000)}–${sig(r.meterHi*1000)} mWh, ${pw(pueLab)}`,(p.pue-1)*e.itMid],
-  ["Grid",r.lo!==r.hi?`${Math.round(r.lo)}–${Math.round(r.hi)}`:`${Math.round(r.lo)}`,`g CO₂e/kWh · ${r.zs.length} zone${r.zs.length>1?"s":""} (${p.conf})`,-1],
+  ["Grid",r.lo!==r.hi?`${Math.round(r.lo)}–${Math.round(r.hi)}`:`${Math.round(r.lo)}`,`g CO₂e/kWh · ${r.zs.length} zone${r.zs.length>1?"s":""} (${p.conf}${p.zw?", capacity-weighted mid":""})`,-1],
 ];
  $("route").innerHTML=st.map(([k,v,f,w],i)=>`<div class="st${i>3?" c":""}"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="f">${esc(f)}</div>${w>0?`<div class="bar"><i style="width:${Math.max(2,w/tot*100).toFixed(1)}%"></i></div>`:""}</div>`).join("");
  const X=v=>Math.min(100,v/720*100);
@@ -1440,7 +1440,7 @@ function zones(){const cand=new Set(PROV[S.p].zones),X=v=>Math.min(100,v/720*100
  $("zrows").innerHTML=REG.map(([n,zs],idx)=>`<div class="zr"><span>${n}</span><div class="axis">${zs.map(z=>`<div class="d${cand.has(z)?" on":""}" style="left:${X(ZI[z])}%" title="${esc(z)} ${ZI[z]} g/kWh"></div>`).join("")}${idx===REG.length-1?[0,200,400,600].map(t=>`<div class="tick" style="left:${X(t)}%">${t}</div>`).join(""):""}</div></div>`).join("")+`<p class="small mute">Range (harmonised lifecycle): CA-QC 25, IS/NO 28 → SA 692, AU-NSW 707 g CO₂e/kWh.</p>`;}
 {const rk=PROV.map(p=>{
   const bs=p.zones.map(z=>blendZone(z,p.btm));
-  const lo=Math.min(...bs.map(x=>x[0])),hi=Math.max(...bs.map(x=>x[2])),md=mean(bs.map(x=>x[1]));
+  const lo=Math.min(...bs.map(x=>x[0])),hi=Math.max(...bs.map(x=>x[2])),md=wMean(p.zones,bs.map(x=>x[1]),p.zw);
   return{p,lo,hi,md,eff:Math.round(hi*p.pueBand[2])};
  }).sort((a,b)=>a.eff-b.eff||a.md*a.p.pue-b.md*b.p.pue);
  const X=v=>Math.min(100,v/720*100).toFixed(1);
@@ -1463,7 +1463,7 @@ function evalOption(mIdx,pIdx,hwSel,cacheWarm=true){
  const meter=p.pueBand[1]*e.itMid;
  const[meterLo,meterHi]=combineLogRss(meter,[[e.itLo,e.itMid,e.itHi],p.pueBand]);
  const zs=p.zones.map(z=>blendZone(z,p.btm));
- const loI=Math.min(...zs.map(x=>x[0])),hiI=Math.max(...zs.map(x=>x[2])),mdI=mean(zs.map(x=>x[1]));
+ const loI=Math.min(...zs.map(x=>x[0])),hiI=Math.max(...zs.map(x=>x[2])),mdI=wMean(p.zones,zs.map(x=>x[1]),p.zw);
  const useMid=mdI*meter;
  const[useLo,useHi]=combineLogRss(useMid,[[meterLo,meter,meterHi],[loI,mdI,hiI]]);
  const[pIn,pOut]=MODEL_PRICES[m[1]];
@@ -1925,7 +1925,7 @@ function advTok(r,keys,usageKey){
  return null;
 }
 // Same grid calculation as the calculator: mean of blended zone intensities; PUE is the provider's.
-function advGrid(pObj){return mean(pObj.zones.map(z=>blendZone(z,pObj.btm)[1]))}
+function advGrid(pObj){return wMean(pObj.zones,pObj.zones.map(z=>blendZone(z,pObj.btm)[1]),pObj.zw)}
 function advCallCarbon(mRow,pObj,tIn,tOut,tCac,{reg="single_node",idleScale=1.0,gInt=null,batch=null}={}){
  const unc=Math.max(0,tIn-tCac),gen=predDur(mRow[3],tOut,unc,tCac,mRow[4],mRow[6]);
  const it=estimateIT(mRow,pObj,tOut,unc,tCac,gen,"auto",reg,batch);

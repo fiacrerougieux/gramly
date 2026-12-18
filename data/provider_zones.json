@@ -1,10 +1,11 @@
 {
   "_meta": {
-    "checked": "2026-12-08",
+    "checked": "2026-12-18",
     "key": "OpenRouter provider_name, exactly as /api/v1/providers 'name' and /api/v1/generation 'provider_name' (snapshot in data/openrouter_snapshot_2026-12-04/providers.json)",
     "zones": "Electricity Maps zone keys (US-MIDA-PJM, FI) or cloud regions (aws:us-east-1), resolved by grid.resolve_zone. '@NAME' expands to a group below.",
     "confidence": "official = provider's own docs name the sites; declared = OpenRouter 'datacenters' field (country only); reported = trade press / third-party trackers; inferred = our guess from HQ, DNS or partners; unknown = location not knowable, range over a broad mix.",
-    "lookup": "tags[endpoint tag qualifier] first, then data_region[gen.data_region], then zones. Optional zone_dates {zone: {start_date, end_date?, basis}} drop a zone for calls made before its start or after its end (no call time keeps every zone). Weights are not modelled: candidates form a min/median/max range.",
+    "lookup": "tags[endpoint tag qualifier] first, then data_region[gen.data_region], then zones. Optional zone_dates {zone: {start_date, end_date?, basis}} drop a zone for calls made before its start or after its end (no call time keeps every zone). Macro groups (@US, @EU, @GLOBAL) and providers with metered per-location disclosures (optional zone_weights) use operating-capacity/energy priors for the midpoint while preserving the full [min, max] candidate envelope; other multi-zone providers use an unweighted mean.",
+    "group_weights": "Operating-capacity priors for macro group midpoints (never narrow [min, max]). US: US DOE/LBNL + EPRI state electricity shares + PNNL IM3 spatial BA split + Epoch AI CC-BY frontier campuses (cross-checked against Grounded Compute Nov 2026 operating capacity, OR split 50/50 BPAT/PACW). EU: EU EED/JRC (~68 TWh) + Borderstep (DE 21 TWh, FR 11 TWh) + Ireland CSO 2025 metered (7.66 TWh) + NL (~7% national load), cross-checked against Knight Frank FLAP-D live IT. GLOBAL (ex-China commercial cloud): IEA Energy and AI 2025/2026 macro shares renormalized ex-China (60% US, 20% Europe+UK, 20% APAC across JP/SG/AU-NSW/IN/KR). See research_notes/Operating capacity zone priors/capacity_priors_2026.md.",
     "pue": "Optional published fleet-wide PUE (Google 1.09, AWS 1.14, Azure 1.17, Nebius 1.25, Crusoe Abilene design 1.20-1.40) with non-zero empirical pue_band, optional per-region/campus pue_by_zone overrides, and pue_source; otherwise pue_class narrows the unpublished band (hyperscaler 1.06-1.20, ai_factory 1.10-1.30, neocloud_colo 1.15-1.40, chinese_hyperscale 1.18-1.26, retail_colo 1.30-1.54 anchored to Uptime 2025 & LBNL; unknown defaults to 1.10-1.54, mid 1.25).",
     "btm": "Optional zone-scoped behind-the-meter fossil gas blend {zones, f_btm: [lo, hi], ef_lifecycle: [lo, mid, hi], ef_direct: [lo, mid, hi], fuel, onsite_gen?: [{site, prime_mover, mw_nameplate, status, as_of, phases?}]}. Blends only listed zones on matching direct/lifecycle basis.",
     "caveat": "No source says how a provider splits traffic between its sites. City/region -> grid zone mapping is ours unless the zone is a cloud region id. Re-check before citing.",
@@ -13,9 +14,60 @@
     "procurement": "Optional renewable-contract disclosure {matching: hourly|annual|none|unknown, instruments, unbundled_recs, claim, report_year, source, hourly_cfe?, via_host?}. Accounting only: never changes the physical (location-based) grams. Providers without a block have published nothing we found. See reports/Provider PPAs and renewable accounting.md."
   },
   "groups": {
-    "US": ["US-MIDA-PJM", "US-TEX-ERCO", "US-CAL-CISO", "US-MIDW-MISO", "US-NW-BPAT", "US-SE-SOCO", "US-NY-NYIS", "US-NE-ISNE", "US-CENT-SWPP"],
-    "EU": ["IE", "NL", "BE", "SE-SE3", "FI", "FR", "DE"],
-    "GLOBAL": ["US-MIDA-PJM", "US-TEX-ERCO", "US-CAL-CISO", "US-MIDW-MISO", "US-NW-BPAT", "IE", "DE", "SE-SE3", "FR", "GB", "SG"]
+    "US": ["US-MIDA-PJM", "US-MIDW-MISO", "US-TEX-ERCO", "US-SE-SOCO", "US-SW-AZPS", "US-NW-BPAT", "US-NW-PACW", "US-NW-PACE", "US-CENT-SWPP", "US-CAL-CISO", "US-TEN-TVA", "US-NW-NEVP", "US-NY-NYIS", "US-NE-ISNE"],
+    "EU": ["DE", "FR", "NL", "IE", "SE-SE3", "BE", "FI"],
+    "GLOBAL": ["US-MIDA-PJM", "US-MIDW-MISO", "US-TEX-ERCO", "US-SE-SOCO", "US-SW-AZPS", "US-NW-BPAT", "US-NW-PACW", "US-CENT-SWPP", "US-CAL-CISO", "US-TEN-TVA", "GB", "DE", "FR", "IE", "NL", "SE-SE3", "FI", "JP", "SG", "AU-NSW", "IN", "KR"]
+  },
+  "group_weights": {
+    "US": {
+      "US-MIDA-PJM": 0.382,
+      "US-MIDW-MISO": 0.118,
+      "US-TEX-ERCO": 0.098,
+      "US-SE-SOCO": 0.080,
+      "US-SW-AZPS": 0.063,
+      "US-NW-BPAT": 0.059,
+      "US-NW-PACW": 0.041,
+      "US-NW-PACE": 0.039,
+      "US-CENT-SWPP": 0.037,
+      "US-CAL-CISO": 0.030,
+      "US-TEN-TVA": 0.030,
+      "US-NW-NEVP": 0.015,
+      "US-NY-NYIS": 0.005,
+      "US-NE-ISNE": 0.003
+    },
+    "EU": {
+      "DE": 0.370,
+      "FR": 0.200,
+      "NL": 0.140,
+      "IE": 0.140,
+      "SE-SE3": 0.060,
+      "BE": 0.050,
+      "FI": 0.040
+    },
+    "GLOBAL": {
+      "US-MIDA-PJM": 0.244,
+      "US-MIDW-MISO": 0.075,
+      "US-TEX-ERCO": 0.063,
+      "US-SE-SOCO": 0.051,
+      "US-SW-AZPS": 0.040,
+      "US-NW-BPAT": 0.038,
+      "US-NW-PACW": 0.026,
+      "US-CENT-SWPP": 0.024,
+      "US-CAL-CISO": 0.020,
+      "US-TEN-TVA": 0.019,
+      "GB": 0.050,
+      "DE": 0.058,
+      "FR": 0.031,
+      "IE": 0.022,
+      "NL": 0.022,
+      "SE-SE3": 0.010,
+      "FI": 0.007,
+      "JP": 0.055,
+      "SG": 0.042,
+      "AU-NSW": 0.038,
+      "IN": 0.035,
+      "KR": 0.030
+    }
   },
   "providers": {
     "Amazon Bedrock": {
@@ -109,6 +161,8 @@
       "tags": {"swedencentral": ["azure:swedencentral"], "eu": ["azure:swedencentral", "azure:westeurope"],
                "us": ["azure:eastus", "azure:eastus2"], "global": ["@GLOBAL"]},
       "data_region": {"us": ["azure:eastus", "azure:eastus2"], "europe": ["azure:swedencentral", "azure:westeurope"]},
+      "zone_weights": {"NL": 0.647, "SE-SE3": 0.353},
+      "zone_weights_source": "Microsoft 2026 Environmental Data Fact Sheet (FY25 Table 15 metered electricity: Hollands Kroon 1,291,170 MWh vs Sweden 704,549 MWh)",
       "pue": 1.17,
       "pue_band": [1.12, 1.17, 1.24],
       "pue_by_zone": {

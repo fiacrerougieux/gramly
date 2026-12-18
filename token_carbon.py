@@ -382,6 +382,7 @@ NON_GPU_PROVIDERS: dict[str, str] = {
 # --- External JSON reference tables -----------------------------------------
 _DB = json.loads((DATA / "provider_zones.json").read_text())
 PROVIDER_ZONES: dict[str, dict] = _DB["providers"]
+GROUP_WEIGHTS: dict[str, dict[str, float]] = _DB.get("group_weights", {})
 
 _ANNUAL_DB = json.loads((DATA / "annual_intensity.json").read_text())
 ANNUAL_INTENSITY: dict[str, dict] = _ANNUAL_DB["zones"]
@@ -402,8 +403,7 @@ INFERENCEX_ALIASES: dict[str, str] = _IX_DB.get("aliases", {})
 _HW_PATH = DATA / "provider_hardware.json"
 PROVIDER_HARDWARE: dict = json.loads(_HW_PATH.read_text()) if _HW_PATH.exists() else {}
 
-DEFAULT_CANDIDATES = ["US-CAL-CISO", "US-MIDA-PJM", "US-TEX-ERCO", "US-NW-BPAT", "US-MIDW-MISO",
-                      "IE", "DE", "SE-SE3", "FR", "GB"]
+DEFAULT_CANDIDATES = list(_DB["groups"]["GLOBAL"])
 
 # Facility-class PUE bands when provider fleet PUE is not explicitly published.
 # Re-anchored to Uptime Institute Global Data Center Survey 2025 (weighted avg 1.54 across n=681;
@@ -854,6 +854,41 @@ def _expand(zones: list[str]) -> list[str]:
             if x not in out:
                 out.append(x)
     return out
+
+
+def zone_weights(resolved_zones: list[str], provider: str | None = None) -> dict[str, float] | None:
+    """Operating-capacity or provider-metered midpoint weights for a resolved candidate zone list.
+
+    Returns {zone: weight} when either the provider's metered zone_weights or a matching macro
+    group in provider_zones.json covers every resolved zone with positive weight; else None.
+    Weights shift only i_mid and never narrow the [i_lo, i_hi] min-max candidate envelope.
+    """
+    if len(resolved_zones) <= 1:
+        return None
+    zset = set(resolved_zones)
+    e = PROVIDER_ZONES.get(provider or "")
+    pw = e.get("zone_weights") if e else None
+    if pw and all((z in pw and pw[z] > 0) for z in zset):
+        return {z: float(pw[z]) for z in zset}
+    for gname, gzones in _DB.get("groups", {}).items():
+        if zset == set(gzones) and gname in GROUP_WEIGHTS:
+            gw = GROUP_WEIGHTS[gname]
+            if all((z in gw and gw[z] > 0) for z in zset):
+                return {z: float(gw[z]) for z in zset}
+    return None
+
+
+def weighted_zone_mean(resolved_zones: list[str], values: list[float],
+                       weights: dict[str, float] | None) -> tuple[float, bool]:
+    """Capacity-weighted mean over resolved_zones when weights cover every zone, else unweighted fmean."""
+    if not values:
+        return 0.0, False
+    if weights and len(resolved_zones) == len(values):
+        ws = [weights.get(z, 0.0) for z in resolved_zones]
+        tot = sum(ws)
+        if tot > 0 and all(w > 0 for w in ws):
+            return sum(w * v for w, v in zip(ws, values)) / tot, True
+    return statistics.fmean(values), False
 
 
 def _quant_from_tag(endpoint_tag: str | None) -> str | None:
@@ -2279,9 +2314,11 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         notes.append(f"freshest grid data is up to {max(lags)} min older than the request")
 
     i_lo = min(blended_lows)
-    # Unweighted mean: with no per-region traffic shares, every candidate zone is equally likely.
-    i_mid = statistics.fmean(blended_mids)
+    zw = zone_weights([g["zone"] for g in grid_vals], provider)
+    i_mid, used_zone_weights = weighted_zone_mean([g["zone"] for g in valid_grid], blended_mids, zw)
     i_hi = max(blended_highs)
+    if used_zone_weights:
+        notes.append("grid midpoint weighted by operating-capacity prior (range spans full min-max candidate envelope)")
     if missing:
         # A zone with no figure could be anywhere in the observed range; it must not narrow the band.
         span = [a["intensity"] for a in ANNUAL_INTENSITY.values()] or [i_lo, i_hi]
@@ -2381,6 +2418,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         "context_prefill_mult": est["context_prefill_mult"],
         "context_decode_mult": est["context_decode_mult"],
         "uncertainty_method": "log_rss",
+        "grid_weighting": ("capacity_prior" if used_zone_weights else "equal"),
         "btm_blended": bool(btm_applied_zones),
         "has_empirical_benchmark": est["inferencex_row"] is not None,
         "embodied_infra_kg": est["embodied_infra_kg"],
