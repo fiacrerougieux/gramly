@@ -32,7 +32,6 @@ jobs:
     outputs:
       actionable: ${{ steps.watch.outputs.actionable }}
     env:
-      OUT: ${{ runner.temp }}/watch
       HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,9 +45,9 @@ jobs:
       - name: Check evidence pages, OpenRouter and grade ages
         id: watch
         run: |
-          mkdir -p "$OUT"
-          python3 scripts/watch_disclosure.py --update --report "$OUT/watch.md"
-          cp data/disclosure_watch.json "$OUT/"
+          mkdir -p "$RUNNER_TEMP/watch"
+          python3 scripts/watch_disclosure.py --update --report "$RUNNER_TEMP/watch/watch.md"
+          cp data/disclosure_watch.json "$RUNNER_TEMP/watch/"
 
       - name: Install the locked SDK for the model reading
         if: steps.watch.outputs.actionable == 'true' && env.HAS_KEY == 'true'
@@ -59,7 +58,7 @@ jobs:
         if: steps.watch.outputs.actionable == 'true' && env.HAS_KEY == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python3 scripts/watch_summarise.py "$OUT/watch.md"
+        run: python3 scripts/watch_summarise.py "$RUNNER_TEMP/watch/watch.md"
 
       - name: Note a skipped model reading
         if: steps.watch.outputs.actionable == 'true' && env.HAS_KEY != 'true'
