@@ -2,7 +2,7 @@ import { apiFetch } from "./api.js";
 const $ = selector => document.querySelector(selector);
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const metrics = { carbon: "Estimated emissions", tokens: "Tokens", cost: "Estimated cost" };
-const agents = { "claude-code": "Claude Code", codex: "Codex CLI", pi: "pi" };
+const agents = { "claude-code": "Claude Code", codex: "Codex CLI", pi: "pi", opencode: "OpenCode", "gemini-cli": "Gemini CLI", antigravity: "Antigravity CLI" };
 const fmt = (key, n) => key === "tokens" ? compact.format(n)
   : key === "cost" ? "$" + n.toFixed(n && n < .01 ? 4 : 2)
   : n >= 1e6 ? rounded(n/1e6)+" t" : n >= 1000 ? rounded(n/1000)+" kg"

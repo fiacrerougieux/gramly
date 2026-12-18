@@ -26,7 +26,7 @@ Never attach your own usage logs, exports or reports to an issue. A few lines fr
 | `scripts/` | Refreshers, studies, the release tool and the network guard | By hand |
 | `reports/` | Published analyses: CI-verified generated reports (`Router baseline audit.md` + manifest via `scripts/audit_router_baselines.py --offline --write-report`, `Model validation.md` via `scripts/validate_model.py --write-report`, and `Wall/Serving/Candidate validation.md` via `scripts/validate_{wall,serving,candidate}.py --write`), scripted studies (`pareto_study.py --write-report`, `disclosure_study.py --write-report`), MLCommons snapshot JSONs (`Wall measurements.json`, `Throughput references.json`), and point-in-time research memos. See [`reports/README.md`](./reports/README.md) | Rerun the generator for generated reports and scripted studies; keep snapshot JSONs listed in `DATA_LICENSES.md`; write memos by hand |
 | `research_notes/` | Source notes behind each report | Notes, not inputs: no code reads them |
-| `AGENTS.md`, `app/AGENTS.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | Agent execution contracts, vulnerability reporting policy and community standards | By hand |
+| `METHODOLOGY.md`, `AGENTS.md`, `app/AGENTS.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | Physical model and standards alignment reference, agent execution contracts, vulnerability reporting policy and community standards | By hand |
 | `tests/` | The test suite (`tests/test_*.py`), discovered automatically by `unittest discover` | By hand |
 
 Two folders git ignores are yours: `local/` for your own exports, API responses and decision ledgers, and `grams-per-token-report/` for usage report output. `standards/` holds licensed standards that must not be committed.

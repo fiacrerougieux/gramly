@@ -23,7 +23,7 @@
 <main>
 <header class="card-head"><h1>Overview</h1>
 <div class="row gap" id="filters">
-<select id="filter-agent" aria-label="Agent"><option value="">All agents</option><option value="claude-code">Claude Code</option><option value="codex">Codex CLI</option><option value="pi">pi</option></select>
+<select id="filter-agent" aria-label="Agent"><option value="">All agents</option><option value="claude-code">Claude Code</option><option value="codex">Codex CLI</option><option value="pi">pi</option><option value="opencode">OpenCode</option><option value="gemini-cli">Gemini CLI</option><option value="antigravity">Antigravity CLI</option></select>
 <select id="project" aria-label="Project"><option value="">All projects</option></select>
 <select id="period" aria-label="Date range"><option value="0">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="custom">Custom dates</option></select>
 <button class="btn" id="refresh" aria-label="Refresh sessions">↻</button></div></header>
@@ -34,7 +34,7 @@
 <section class="panel" id="tab-import">
 <div class="welcome"><div class="art" aria-hidden="true"></div>
 <h2>Your AI footprint, in grams.</h2>
-<p class="muted">Explore sessions, costs and estimated emissions from Claude Code, Codex CLI and pi. Transcript analysis runs locally.</p>
+<p class="muted">Explore sessions, costs and estimated emissions from Claude Code, Codex CLI, pi, OpenCode, Gemini CLI and Antigravity CLI. Transcript analysis runs locally.</p>
 <button class="btn primary" id="btn-scan">Scan for local sessions</button>
 <button class="btn" data-go="chat">Start a chat →</button>
 <div id="scan-results" class="scan-grid"></div>

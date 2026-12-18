@@ -471,6 +471,7 @@ class EndToEnd(unittest.TestCase):
         d = tempfile.mkdtemp()
         args = ["--yes", "--no-cache", "--claude-dir", str(CLAUDE), "--codex-dir", str(CODEX),
                 "--gemini-dir", str(GEMINI), "--antigravity-dir", str(AGY),
+                "--no-pi", "--no-opencode",
                 "--openrouter-csv", str(OR_CSV), "--out", d, *extra]
         with mock.patch.object(urllib.request, "urlopen", side_effect=_no_network), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):

@@ -10,8 +10,9 @@ import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const root = dirname(fileURLToPath(import.meta.url));
 const data = join(homedir(), ".grams-per-token");
-if (process.argv.includes("--help")) {
-  console.log("gramly — start the local dashboard. Set PORT or EMISSIONS_PORT to override ports. Press Ctrl+C to stop.");
+const subcommand = process.argv[2];
+if (subcommand !== "statusline" && process.argv.includes("--help")) {
+  console.log("gramly — start the local dashboard, or run `gramly statusline` for a Claude Code status bar. Set PORT or EMISSIONS_PORT to override ports. Press Ctrl+C to stop.");
   process.exit(0);
 }
 const python = (process.env.PYTHON_BIN ? [process.env.PYTHON_BIN] :
@@ -20,6 +21,13 @@ const python = (process.env.PYTHON_BIN ? [process.env.PYTHON_BIN] :
 if (!python) {
   console.error("Install Python 3.11+ or set PYTHON_BIN to its executable path.");
   process.exit(1);
+}
+if (subcommand === "statusline") {
+  const res = spawnSync(python, [join(root, "..", "statusline.py"), ...process.argv.slice(3)], {
+    stdio: "inherit",
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
+  });
+  process.exit(res.status ?? 1);
 }
 
 async function port(requested, preferred, exclude) {

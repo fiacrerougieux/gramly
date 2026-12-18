@@ -1,3 +1,4 @@
+import { Database } from "bun:sqlite";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
@@ -73,7 +74,7 @@ test("Claude subagents and id-less calls survive a failed import and retry", asy
   fs.writeFileSync(parent, line + "\n" + line);
   fs.writeFileSync(path.join(sub, "agent-1.jsonl"), line);
   const db = new AppDatabase(":memory:");
-  const options = { claudeRoots: [root], codexRoots: [], piRoots: [] };
+  const options = { claudeRoots: [root], codexRoots: [], piRoots: [], opencodeRoots: [], geminiRoots: [], antigravityRoots: [] };
   try {
     const failed = await importLocalSessions(db, new EmissionsClient(), options);
     expect(failed.errors).toBe(2);
@@ -94,7 +95,7 @@ test("Codex response records take precedence over duplicate running totals", asy
   fs.writeFileSync(path.join(root, "rollout-test.jsonl"), [count, record, record].map(o => JSON.stringify(o)).join("\n"));
   const db = new AppDatabase(":memory:");
   try {
-    await importLocalSessions(db, emissions, { claudeRoots: [], codexRoots: [root], piRoots: [] });
+    await importLocalSessions(db, emissions, { claudeRoots: [], codexRoots: [root], piRoots: [], opencodeRoots: [], geminiRoots: [], antigravityRoots: [] });
     expect(db.listSessions().map(row => row.input_tokens)).toEqual([100]);
   } finally { db.close(); }
 });
@@ -204,6 +205,9 @@ describe("Phase A: Importers, FTS5 search, and offline emissions", () => {
       claudeRoots: [claudeRoot],
       codexRoots: [path.join(tmpDir, "codex", "sessions")],
       piRoots: [path.join(tmpDir, "pi", "sessions")],
+      opencodeRoots: [],
+      geminiRoots: [],
+      antigravityRoots: [],
     });
     expect(scan.totalFiles).toBe(3);
 
@@ -213,6 +217,9 @@ describe("Phase A: Importers, FTS5 search, and offline emissions", () => {
       claudeRoots: [claudeRoot],
       codexRoots: [path.join(tmpDir, "codex", "sessions")],
       piRoots: [path.join(tmpDir, "pi", "sessions")],
+      opencodeRoots: [],
+      geminiRoots: [],
+      antigravityRoots: [],
       maxFiles: 1,
       range: { start: Date.parse("2026-12-10T11:00:00Z"), endExclusive: Date.parse("2026-12-10T12:00:00Z") },
     });
@@ -224,6 +231,9 @@ describe("Phase A: Importers, FTS5 search, and offline emissions", () => {
       claudeRoots: [claudeRoot],
       codexRoots: [path.join(tmpDir, "codex", "sessions")],
       piRoots: [path.join(tmpDir, "pi", "sessions")],
+      opencodeRoots: [],
+      geminiRoots: [],
+      antigravityRoots: [],
     });
     expect(res1.imported).toBe(3);
     expect(res1.errors).toBe(0);
@@ -233,6 +243,9 @@ describe("Phase A: Importers, FTS5 search, and offline emissions", () => {
       claudeRoots: [claudeRoot],
       codexRoots: [path.join(tmpDir, "codex", "sessions")],
       piRoots: [path.join(tmpDir, "pi", "sessions")],
+      opencodeRoots: [],
+      geminiRoots: [],
+      antigravityRoots: [],
     });
     expect(res2.imported).toBe(0);
     expect(res2.skippedUnchanged).toBe(3);
@@ -522,4 +535,109 @@ describe("Phase C & D: OTLP trace intake, CSRF protection, and Refine loop with 
       ctx.dispose();
     }
   });
+});
+
+test("imports OpenCode (SQLite + JSON), Gemini CLI, and Antigravity CLI transcripts offline", async () => {
+  const ocRoot = path.join(tmpDir, "opencode");
+  fs.mkdirSync(ocRoot, { recursive: true });
+  const ocDb = new Database(path.join(ocRoot, "opencode.db"));
+  ocDb.exec(`
+    CREATE TABLE session (id TEXT PRIMARY KEY, directory TEXT, title TEXT, time_created INTEGER);
+    CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, data TEXT);
+  `);
+  ocDb.query("INSERT INTO session VALUES (?, ?, ?, ?)").run("oc1", "/Users/dev/webapp", "Auth refactor", 1765411200000);
+  ocDb.query("INSERT INTO message VALUES (?, ?, ?, ?)").run(
+    "m1",
+    "oc1",
+    1765411200000,
+    JSON.stringify({
+      role: "assistant",
+      providerID: "anthropic",
+      modelID: "claude-sonnet-4-6",
+      tokens: { total: 2900, input: 500, output: 300, reasoning: 100, cache: { read: 2000, write: 0 } },
+      time: { created: 1765411200000, completed: 1765411204000 },
+    }),
+  );
+  ocDb.query("INSERT INTO message VALUES (?, ?, ?, ?)").run(
+    "m_local",
+    "oc1",
+    1765411205000,
+    JSON.stringify({ role: "assistant", providerID: "ollama", modelID: "qwen3:32b", tokens: { input: 200, output: 50 } }),
+  );
+  ocDb.close();
+
+  const gemRoot = path.join(tmpDir, "gemini", "tmp");
+  const gemChats = path.join(gemRoot, "projhash123", "chats");
+  fs.mkdirSync(gemChats, { recursive: true });
+  fs.writeFileSync(
+    path.join(gemChats, "session-1.json"),
+    JSON.stringify({
+      sessionId: "g1",
+      projectHash: "projhash123",
+      messages: [
+        { id: "u1", type: "user", timestamp: "2026-12-10T13:00:00Z", content: "Check parser" },
+        {
+          id: "a1",
+          type: "gemini",
+          timestamp: "2026-12-10T13:00:05Z",
+          model: "gemini-2.5-pro",
+          content: "Checked.",
+          tokens: { input: 1500, tool: 200, cached: 500, output: 250, thoughts: 150 },
+        },
+      ],
+    }),
+  );
+
+  const agyRoot = path.join(tmpDir, "agy", "brain");
+  const agyLogs = path.join(agyRoot, "conv-1", ".system_generated", "logs");
+  fs.mkdirSync(agyLogs, { recursive: true });
+  fs.writeFileSync(
+    path.join(agyLogs, "transcript_full.jsonl"),
+    [
+      JSON.stringify({ type: "USER_INPUT", created_at: "2026-12-10T14:00:00Z", text: "Explain PUE" }),
+      JSON.stringify({
+        type: "PLANNER_RESPONSE",
+        created_at: "2026-12-10T14:00:04Z",
+        model: "gemini-4-neon-high",
+        input_tokens: 800,
+        cache_read_tokens: 1200,
+        output_tokens: 300,
+      }),
+    ].join("\n"),
+  );
+
+  const opts = {
+    claudeRoots: [],
+    codexRoots: [],
+    piRoots: [],
+    opencodeRoots: [ocRoot],
+    geminiRoots: [gemRoot],
+    antigravityRoots: [agyRoot],
+  };
+  const scan = scanLocalSessions(opts);
+  expect(scan.totalFiles).toBe(3);
+
+  const db = new AppDatabase(":memory:");
+  try {
+    const res = await importLocalSessions(db, emissions, opts);
+    expect(res.imported).toBe(3);
+    expect(res.errors).toBe(0);
+
+    const oc = db.getSession("opencode:oc1").session!;
+    expect(oc.input_tokens).toBe(2500);
+    expect(oc.output_tokens).toBe(400);
+    expect(oc.co2e_g_mid).toBeGreaterThan(0);
+
+    const gem = db.getSession("gemini-cli:g1").session!;
+    expect(gem.input_tokens).toBe(1700);
+    expect(gem.output_tokens).toBe(400);
+    expect(gem.co2e_g_mid).toBeGreaterThan(0);
+
+    const agy = db.getSession("antigravity:conv-1").session!;
+    expect(agy.input_tokens).toBe(2000);
+    expect(agy.output_tokens).toBe(300);
+    expect(agy.co2e_g_mid).toBeGreaterThan(0);
+  } finally {
+    db.close();
+  }
 });

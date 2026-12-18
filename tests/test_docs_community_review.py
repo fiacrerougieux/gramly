@@ -20,6 +20,7 @@ import token_carbon as tc  # noqa: E402
 import usage_import as ui  # noqa: E402
 
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+METHODOLOGY = (ROOT / "METHODOLOGY.md").read_text(encoding="utf-8")
 LICENSES = (ROOT / "DATA_LICENSES.md").read_text(encoding="utf-8")
 CONTRIBUTING = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
 
@@ -43,7 +44,9 @@ class DataNoticesAgree(unittest.TestCase):
         self.assertIn("Apache-2.0", row)
         self.assertNotIn("No detected", row)
         self.assertIn("benchmark-v3", row)
-        self.assertIn("ML.ENERGY Benchmark v3 dataset (Apache-2.0)", README)
+        self.assertIn("ML.ENERGY Benchmark v3 dataset (Apache-2.0)", METHODOLOGY)
+        self.assertIn("METHODOLOGY.md", README)
+        self.assertNotIn("\u2014", METHODOLOGY)
 
     def test_swebench_row_matches_the_file(self):
         path = ROOT / "data" / "swebench_pareto_sample.json.gz"
@@ -151,7 +154,7 @@ class ContributorFiles(unittest.TestCase):
         n = len(tc._ANNUAL_DB["zones"])
         page = (ROOT / "docs" / "index.html").read_text()
         self.assertIn(f"<td>{n} zones (offline)</td>", page)
-        self.assertIn(f"{n} zones", README)
+        self.assertIn(f"{n} zones", METHODOLOGY)
 
 
 class ReleaseCheck(unittest.TestCase):
@@ -174,6 +177,7 @@ class ReleaseCheck(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             r = subprocess.run([sys.executable, "report.py", "--yes", "--claude-dir", str(fx / "claude"),
                                 "--codex-dir", str(fx / "codex"), "--no-gemini", "--no-antigravity",
+                                "--no-pi", "--no-opencode",
                                 "--out", tmp], cwd=ROOT, capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("message text is discarded", r.stdout)

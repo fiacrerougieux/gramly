@@ -17,6 +17,7 @@ from __future__ import annotations
 import datetime as _dt
 import json
 import math
+import re
 import statistics
 import sys
 import time
@@ -2092,6 +2093,226 @@ def footprint(gen: dict, total_b: float | None = None, active_b: float | None = 
         return _footprint(gen, total_b, active_b, *args, **kwargs)
     with grid.offline_mode(offline):
         return _footprint(gen, total_b, active_b, *args, **kwargs)
+
+
+_RESP_DATE_SUFFIX = re.compile(r"-(?:\d{8}|\d{4}-\d{2}-\d{2}|latest)$")
+_RESP_ANTHROPIC_VER = re.compile(r"(?<=-)(\d{1,2})-(\d{1,2})(?=-|$)")
+_OPENAI_BARE_PREFIXES = ("gpt-", "o1", "o3", "o4", "chatgpt-", "codex")
+
+
+def _as_dict(obj) -> dict | None:
+    """Convert a dict or SDK response object (Pydantic/dataclass/SimpleNamespace) into a plain dict."""
+    if obj is None:
+        return None
+    if isinstance(obj, dict):
+        return obj
+    for method in ("model_dump", "to_dict"):
+        fn = getattr(obj, method, None)
+        if callable(fn):
+            try:
+                out = fn()
+                if isinstance(out, dict):
+                    return out
+            except TypeError:
+                pass
+    if hasattr(obj, "__dict__"):
+        return {k: v for k, v in vars(obj).items() if not k.startswith("_")}
+    return None
+
+
+def _resp_iso(ts) -> str | None:
+    if ts in (None, ""):
+        return None
+    if isinstance(ts, (int, float)) and not isinstance(ts, bool):
+        t = float(ts)
+        if t > 1e11:
+            t /= 1000.0
+        return _dt.datetime.fromtimestamp(t, tz=_dt.timezone.utc).isoformat()
+    s = str(ts).strip()
+    if not s:
+        return None
+    dt = _dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=_dt.timezone.utc)
+    return dt.astimezone(_dt.timezone.utc).isoformat()
+
+
+def _resp_int(val) -> int:
+    if val is None or isinstance(val, bool):
+        return 0
+    try:
+        return max(0, int(val))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _resp_model_slug(raw: str, default_maker: str | None = None) -> str:
+    s = re.sub(r"\[[^\]]*\]$", "", (raw or "").strip().lower())
+    if s.startswith("models/"):
+        s = s[len("models/"):]
+    if not s:
+        return ""
+    if "/" in s:
+        return resolve_model_id(s)
+    s = _RESP_DATE_SUFFIX.sub("", s)
+    maker = default_maker
+    if not maker:
+        if s.startswith("claude"):
+            maker = "anthropic"
+        elif s.startswith(_OPENAI_BARE_PREFIXES):
+            maker = "openai"
+        elif s.startswith("gemini"):
+            maker = "google"
+    if maker == "anthropic":
+        s = _RESP_ANTHROPIC_VER.sub(r"\1.\2", s)
+    return resolve_model_id(f"{maker}/{s}" if maker else s)
+
+
+def normalize_response(response, *, provider: str | None = None, model: str | None = None,
+                       created_at: str | int | float | None = None) -> tuple[dict, dict]:
+    """Normalise an OpenAI, Anthropic, Google GenAI or OpenRouter response into (gen, usage) for footprint().
+
+    Accepts either plain JSON dicts or Python SDK response objects (duck-typed; no SDK dependencies).
+    Anthropic input_tokens exclude cache reads and writes, so they are added back into native_tokens_prompt;
+    Gemini thoughts_token_count is added into native_tokens_completion and recorded as reasoning tokens.
+    """
+    d = _as_dict(response)
+    if not isinstance(d, dict):
+        raise ValueError("response must be a dict or SDK response object")
+
+    # OpenRouter /generation record passed straight through.
+    if any(k in d for k in ("native_tokens_prompt", "tokens_prompt", "native_tokens_completion", "tokens_completion")):
+        gen = dict(d)
+        if model:
+            gen["model"] = _resp_model_slug(model)
+        elif gen.get("model"):
+            gen["model"] = _resp_model_slug(str(gen["model"]))
+        if provider is not None:
+            gen["provider_name"] = provider
+        ts = _resp_iso(created_at if created_at is not None else gen.get("created_at"))
+        if ts:
+            gen["created_at"] = ts
+        if not gen.get("model"):
+            raise ValueError("response is missing a model name; pass model=...")
+        return gen, {}
+
+    raw_model = model or d.get("model") or d.get("model_version") or d.get("modelVersion") or ""
+    ts = _resp_iso(created_at if created_at is not None else (d.get("created_at") or d.get("created")))
+
+    # Google GenAI / Gemini (google-genai SDK or REST JSON).
+    gm = _as_dict(d.get("usage_metadata") if d.get("usage_metadata") is not None else d.get("usageMetadata"))
+    if isinstance(gm, dict) and any(
+        k in gm for k in ("prompt_token_count", "promptTokenCount", "candidates_token_count", "candidatesTokenCount")
+    ):
+        prompt = (_resp_int(gm.get("prompt_token_count") or gm.get("promptTokenCount"))
+                  + _resp_int(gm.get("tool_use_prompt_token_count") or gm.get("toolUsePromptTokenCount")))
+        cached = min(_resp_int(gm.get("cached_content_token_count") or gm.get("cachedContentTokenCount")), prompt)
+        thoughts = _resp_int(gm.get("thoughts_token_count") or gm.get("thoughtsTokenCount"))
+        out = _resp_int(gm.get("candidates_token_count") or gm.get("candidatesTokenCount")) + thoughts
+        slug = _resp_model_slug(str(raw_model), "google")
+        if not slug:
+            raise ValueError("Gemini response is missing model_version/model; pass model=...")
+        gen = {
+            "model": slug,
+            "provider_name": provider if provider is not None else "Google",
+            "native_tokens_prompt": prompt,
+            "native_tokens_cached": cached,
+            "native_tokens_completion": out,
+            "native_tokens_reasoning": min(thoughts, out),
+        }
+        if ts:
+            gen["created_at"] = ts
+        return gen, {}
+
+    u = _as_dict(d.get("usage"))
+    if not isinstance(u, dict):
+        raise ValueError("response has no usage or usage_metadata block")
+
+    low_model = str(raw_model).strip().lower()
+    is_anthropic = (
+        d.get("type") == "message"
+        or "cache_read_input_tokens" in u
+        or "cache_creation_input_tokens" in u
+        or (low_model.startswith(("claude", "anthropic/")) and "input_tokens" in u)
+    )
+    if is_anthropic:
+        cache_read = _resp_int(u.get("cache_read_input_tokens"))
+        cache_write = _resp_int(u.get("cache_creation_input_tokens"))
+        prompt = _resp_int(u.get("input_tokens")) + cache_read + cache_write
+        out = _resp_int(u.get("output_tokens"))
+        out_det = _as_dict(u.get("output_tokens_details")) or {}
+        reasoning = min(_resp_int(out_det.get("thinking_tokens") or out_det.get("reasoning_tokens")), out)
+        slug = _resp_model_slug(str(raw_model), "anthropic")
+        if not slug:
+            raise ValueError("Anthropic response is missing model; pass model=...")
+        gen = {
+            "model": slug,
+            "provider_name": provider if provider is not None else "Anthropic",
+            "native_tokens_prompt": prompt,
+            "native_tokens_cached": min(cache_read, prompt),
+            "native_tokens_completion": out,
+            "native_tokens_reasoning": reasoning,
+        }
+        if ts:
+            gen["created_at"] = ts
+        return gen, {"prompt_tokens_details": {"cache_write_tokens": cache_write}}
+
+    # OpenAI Responses API (input_tokens / output_tokens) or Chat Completions (prompt_tokens / completion_tokens).
+    if "input_tokens" in u or "output_tokens" in u:
+        prompt = _resp_int(u.get("input_tokens"))
+        out = _resp_int(u.get("output_tokens"))
+        in_det = _as_dict(u.get("input_tokens_details")) or {}
+        out_det = _as_dict(u.get("output_tokens_details")) or {}
+        cached = min(_resp_int(in_det.get("cached_tokens")), prompt)
+        cache_write = _resp_int(in_det.get("cache_write_tokens"))
+        reasoning = min(_resp_int(out_det.get("reasoning_tokens")), out)
+    elif "prompt_tokens" in u or "completion_tokens" in u:
+        prompt = _resp_int(u.get("prompt_tokens"))
+        out = _resp_int(u.get("completion_tokens"))
+        in_det = _as_dict(u.get("prompt_tokens_details")) or {}
+        out_det = _as_dict(u.get("completion_tokens_details")) or {}
+        cached = min(_resp_int(in_det.get("cached_tokens")), prompt)
+        cache_write = _resp_int(in_det.get("cache_write_tokens"))
+        reasoning = min(_resp_int(out_det.get("reasoning_tokens")), out)
+    else:
+        raise ValueError("unrecognised usage schema; expected OpenAI, Anthropic, Gemini or OpenRouter token fields")
+
+    slug = _resp_model_slug(str(raw_model))
+    if not slug:
+        raise ValueError("response is missing model; pass model=...")
+    inferred_provider = provider
+    if inferred_provider is None:
+        inferred_provider = d.get("provider_name") or d.get("provider")
+        if inferred_provider is None and slug.startswith("openai/"):
+            inferred_provider = "OpenAI"
+    gen = {
+        "model": slug,
+        "provider_name": inferred_provider,
+        "native_tokens_prompt": prompt,
+        "native_tokens_cached": cached,
+        "native_tokens_completion": out,
+        "native_tokens_reasoning": reasoning,
+    }
+    if ts:
+        gen["created_at"] = ts
+    usage_extra = {"prompt_tokens_details": {"cache_write_tokens": cache_write}} if cache_write else {}
+    return gen, usage_extra
+
+
+def footprint_from_response(response, total_b: float | None = None, active_b: float | None = None,
+                            *args, provider: str | None = None, model: str | None = None,
+                            created_at: str | int | float | None = None,
+                            offline: bool | None = None, **kwargs) -> Footprint:
+    """Estimate the carbon footprint directly from an OpenAI, Anthropic, Google GenAI or OpenRouter response.
+
+    Open-weight models in MODELS work without extra arguments. Closed models (Claude, GPT, Gemini) have no
+    published parameter counts, so pass total_b= and active_b=, or call report.estimate_response() for the
+    stated tier-band range used by the usage report.
+    """
+    gen, extra_usage = normalize_response(response, provider=provider, model=model, created_at=created_at)
+    if extra_usage and "usage" not in kwargs:
+        kwargs["usage"] = extra_usage
+    return footprint(gen, total_b, active_b, *args, offline=offline, **kwargs)
 
 
 def _finite(x) -> bool:

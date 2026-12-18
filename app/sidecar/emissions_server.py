@@ -85,7 +85,11 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
     if provider in ui.LOCAL_CODEX_PROVIDERS:
         return {"ok": True, "size_kind": "none", "notes": ["Local inference excluded from cloud estimates."]}
     provider = next((k for k in tc.PROVIDER_ZONES if k.casefold() == provider), provider)
-    slug = _normalize_model(raw_model, provider)
+    agent = str(item.get("agent") or "pi")
+    if agent in {"gemini-cli", "antigravity"} and "/" not in raw_model:
+        slug, _ = ui._google_tool_slug(raw_model)
+    else:
+        slug = _normalize_model(raw_model, provider)
 
     tokens_prompt = int(item.get("input_tokens") or item.get("native_tokens_prompt") or 0)
     tokens_cached = int(item.get("cache_read_tokens") or item.get("native_tokens_cached") or 0)
@@ -94,7 +98,6 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
     tokens_reasoning = int(item.get("reasoning_tokens") or item.get("native_tokens_reasoning") or 0)
     gen_ms = item.get("generation_time_ms") or item.get("generation_time")
     created_at = item.get("created_at")
-    agent = str(item.get("agent") or "pi")
 
     # Importers report total prompt tokens, including cache activity.
     tokens_prompt = max(0, tokens_prompt)
