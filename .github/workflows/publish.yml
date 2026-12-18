@@ -209,7 +209,7 @@ jobs:
           notes = m.group(1).strip() if m else f"Release v{ver}."
           pathlib.Path(os.environ["RUNNER_TEMP"], "release-notes.md").write_text(notes + "\n", encoding="utf-8")
           PY
-          (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS.txt)
+          (cd dist && sha256sum -- *.whl *.tar.gz > SHA256SUMS.txt)
 
       - name: Create GitHub Release
         env:
