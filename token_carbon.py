@@ -34,7 +34,7 @@ else:  # run from a checkout
     import grid
     from grid import secret
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 OPENROUTER = "https://openrouter.ai/api/v1"
 DATA = Path(__file__).parent / "data"
