@@ -38,14 +38,32 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-if __package__:  # installed as the grams_per_token package
+if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
     from . import grid
     from . import token_carbon as tc
 else:  # run from a checkout
     import grid
     import token_carbon as tc
+
+__all__ = [
+    "NormalizedCall",
+    "ScoredCall",
+    "LeverFinding",
+    "AdvisorReport",
+    "QUALITY_BENCHMARKS",
+    "DEFAULT_MIN_QUALITY",
+    "quality_evidence",
+    "validate_quality",
+    "normalize_record",
+    "parse_logs_text",
+    "load_records",
+    "analyze_logs",
+    "format_report",
+    "sample_agentic_logs",
+    "main",
+]
 
 # Open-weight quality anchors (0.0-1.0 scale) by task domain.
 # Coding scores whose source starts "SWE-bench Verified N=500 (mini-SWE-agent" are measured N=500
@@ -373,6 +391,10 @@ def _first_present(d: dict[str, Any], keys: tuple[str, ...]) -> Any:
     return None
 
 
+def _as_dict(value: Any) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+
+
 def normalize_record(rec: dict[str, Any], idx: int = 0) -> NormalizedCall:
     """Normalize an OpenRouter generation JSON/CSV dict into a NormalizedCall."""
     raw_model = str(_first_present(rec, ("model", "model_permaslug", "model_id")) or "").strip()
@@ -380,9 +402,9 @@ def normalize_record(rec: dict[str, Any], idx: int = 0) -> NormalizedCall:
     provider = _first_present(rec, ("provider_name", "provider", "upstream_provider"))
     provider = str(provider).strip() if provider else None
 
-    usage = rec.get("usage") if isinstance(rec.get("usage"), dict) else {}
-    p_det = usage.get("prompt_tokens_details") if isinstance(usage.get("prompt_tokens_details"), dict) else {}
-    c_det = usage.get("completion_tokens_details") if isinstance(usage.get("completion_tokens_details"), dict) else {}
+    usage = _as_dict(rec.get("usage"))
+    p_det = _as_dict(usage.get("prompt_tokens_details"))
+    c_det = _as_dict(usage.get("completion_tokens_details"))
 
     t_in = _to_int(_first_present(rec, (
         "native_tokens_prompt", "tokens_prompt", "prompt_tokens", "input_tokens",
@@ -899,7 +921,7 @@ def analyze_logs(
     rs_g_mid = rs_g_lo = rs_g_hi = rs_wh = 0.0
     rs_affected = 0
     rs_swaps: dict[str, int] = defaultdict(int)
-    model_choice_cache: dict[tuple[str, str | None], str | None] = {}
+    model_choice_cache: dict[tuple[str, str | None, int, int], str | None] = {}
     for sc in scored:
         c = sc.call
         g_tuple = (sc.intensity_mid, sc.intensity_mid, sc.intensity_mid, (sc.pue_mid, sc.pue_mid, sc.pue_mid), sc.zones)
@@ -1156,16 +1178,18 @@ def analyze_logs(
                 seq_session_idxs.add(sc.call.idx)
 
     burst_idxs: set[int] = set()
-    ts_calls = [s for s in scored if s.call.timestamp_s is not None and s.call.idx not in seq_session_idxs
-                and not s.call.streamed]
-    ts_calls.sort(key=lambda s: s.call.timestamp_s or 0.0)
+    ts_calls: list[tuple[float, ScoredCall]] = [
+        (s.call.timestamp_s, s) for s in scored
+        if s.call.timestamp_s is not None and s.call.idx not in seq_session_idxs and not s.call.streamed
+    ]
+    ts_calls.sort(key=lambda pair: pair[0])
     left = 0
     for right in range(len(ts_calls)):
-        while ts_calls[right].call.timestamp_s - ts_calls[left].call.timestamp_s > 300.0:
+        while ts_calls[right][0] - ts_calls[left][0] > 300.0:
             left += 1
         if (right - left + 1) >= 8:
-            for k in range(left, right + 1):
-                burst_idxs.add(ts_calls[k].call.idx)
+            for b_idx in range(left, right + 1):
+                burst_idxs.add(ts_calls[b_idx][1].call.idx)
 
     for sc in scored:
         c = sc.call

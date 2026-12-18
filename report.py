@@ -36,8 +36,9 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-if __package__:  # installed as the grams_per_token package
+if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
     from . import provenance
     from . import token_carbon as tc
     from . import usage_import as ui
@@ -45,6 +46,36 @@ else:  # run from a checkout
     import provenance
     import token_carbon as tc
     import usage_import as ui
+
+__all__ = [
+    "Lever",
+    "method_key",
+    "is_online_method",
+    "online_suffix",
+    "list_price",
+    "is_published",
+    "size_tier",
+    "size_class",
+    "subagent_row",
+    "size_floor",
+    "tier_pairs",
+    "cost_split",
+    "call_cost",
+    "speed_table",
+    "fill_speeds",
+    "speed_key",
+    "combine_bands",
+    "estimate_call",
+    "estimate_response",
+    "estimate_all",
+    "find_levers",
+    "lever_savings",
+    "advisor_levers",
+    "build_report",
+    "render_html",
+    "fmt_g",
+    "main",
+]
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -182,10 +213,10 @@ def call_cost(c: ui.Call) -> tuple[float | None, str]:
     """(USD, basis): the logged cost when the source has one, else a list-price estimate."""
     if c.logged_cost_usd is not None:
         return c.logged_cost_usd, "billed"
-    p = list_price(c.model)
-    if not p:
+    split = cost_split(c)
+    if split is None:
         return None, "unpriced"
-    return sum(cost_split(c)), "list"
+    return sum(split), "list"
 
 
 # --- generation speed -----------------------------------------------------------
@@ -208,7 +239,8 @@ def speed_table(calls: list[ui.Call]) -> dict[str, dict]:
 def fill_speeds(calls: list[ui.Call], table: dict[str, dict]) -> tuple[list[ui.Call], dict[str, int]]:
     """Give untimed calls a duration from their model's speed; returns the calls and how each was timed."""
     from dataclasses import replace
-    out, how = [], defaultdict(int)
+    out: list[ui.Call] = []
+    how: defaultdict[str, int] = defaultdict(int)
     for c in calls:
         if c.generation_time_ms:
             how["timed"] += 1
@@ -312,6 +344,37 @@ def estimate_call(c: ui.Call, variant: dict | None = None, *, offline: bool = Tr
     return out
 
 
+def estimate_response(response, *, provider: str | None = None, model: str | None = None,
+                      created_at: str | int | float | None = None, offline: bool = True) -> dict:
+    """Estimate gCO2e, Wh and list-price cost directly from an OpenAI, Anthropic, Gemini or OpenRouter response.
+
+    Uses published sizes for open-weight models and the closed_model_sizes.json tier band for closed models
+    (Claude, GPT, Gemini), matching report.py and the Gramly dashboard.
+    """
+    gen, extra_usage = tc.normalize_response(response, provider=provider, model=model, created_at=created_at)
+    p_det = extra_usage.get("prompt_tokens_details") if isinstance(extra_usage, dict) else {}
+    call = ui.Call(
+        call_id="sdk-response",
+        agent="sdk",
+        model_raw=str(model or gen["model"]),
+        model=str(gen["model"]),
+        provider=gen.get("provider_name"),
+        created_at=gen.get("created_at"),
+        tokens_prompt=int(gen.get("native_tokens_prompt") or 0),
+        tokens_cached=int(gen.get("native_tokens_cached") or 0),
+        tokens_cache_write=int((p_det or {}).get("cache_write_tokens") or 0),
+        tokens_out=int(gen.get("native_tokens_completion") or 0),
+        tokens_reasoning=int(gen.get("native_tokens_reasoning") or 0),
+    )
+    est = estimate_call(call, offline=offline)
+    cost, basis = call_cost(call)
+    est["model"] = call.model
+    est["provider"] = call.provider
+    est["cost_usd"] = cost
+    est["cost_basis"] = basis
+    return est
+
+
 def estimate_all(store: ui.UsageStore, calls: list[ui.Call], variants: dict[str, dict] | None = None,
                  *, method: str, offline: bool = True, progress=None) -> dict[str, dict]:
     """Estimate every call (variants: call_id -> variant dict), reusing cached results."""
@@ -382,8 +445,10 @@ def find_levers(calls: list[ui.Call]) -> list[Lever]:
         if c.created_at and c.session_hash:   # calls with no session ID cannot show a break between turns
             by_sess[(c.agent, c.session_hash)].append(c)
     for seq in by_sess.values():
-        seq.sort(key=lambda c: c.created_at)
+        seq.sort(key=lambda c: c.created_at or "")
         for prev, c in zip(seq, seq[1:]):
+            if not c.created_at or not prev.created_at:
+                continue
             gap = (datetime.fromisoformat(c.created_at) - datetime.fromisoformat(prev.created_at)).total_seconds()
             if (CACHE_TTL_S < gap <= LONG_CACHE_TTL_S and c.tokens_cache_write >= MIN_REBUILD_TOKENS
                     and c.tokens_cache_write >= 0.5 * c.tokens_prompt):
@@ -418,7 +483,7 @@ def lever_savings(lever: Lever, base: dict[str, dict], alt: dict[str, dict], tot
 
 def advisor_levers(calls: list[ui.Call]) -> tuple[list[dict], list[str]]:
     """Reduction Advisor levers for open-weight OpenRouter calls (the advisor skips closed models)."""
-    if __package__:  # installed as the grams_per_token package
+    if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
         from . import advisor
     else:  # run from a checkout
         import advisor
@@ -719,8 +784,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--gemini-dir", action="append", default=[], help="Gemini CLI tmp folder (repeatable)")
     ap.add_argument("--antigravity-dir", action="append", default=[],
                     help="Antigravity CLI brain folder (repeatable)")
+    ap.add_argument("--pi-dir", action="append", default=[], help="pi sessions folder (repeatable)")
+    ap.add_argument("--opencode-dir", action="append", default=[], help="OpenCode data folder (repeatable)")
     ap.add_argument("--no-gemini", action="store_true", help="skip Gemini CLI logs")
     ap.add_argument("--no-antigravity", action="store_true", help="skip Antigravity CLI logs")
+    ap.add_argument("--no-pi", action="store_true", help="skip pi logs")
+    ap.add_argument("--no-opencode", action="store_true", help="skip OpenCode logs")
     ap.add_argument("--claude-provider", default="Anthropic",
                     help="who served your Claude Code calls, as named in data/provider_zones.json "
                          "(for example 'Amazon Bedrock' or 'Google'); default Anthropic")
@@ -750,7 +819,9 @@ def main(argv: list[str] | None = None) -> int:
         dirs = [Path(d).expanduser() for d in a.codex_dir] or ui.codex_dirs()
         found["codex"] = ui.session_files(dirs)
         summaries.append(ui.summarise("codex", dirs, found["codex"]))
-    for agent, flag, given, default in (("gemini-cli", a.no_gemini, a.gemini_dir, ui.gemini_dirs),
+    for agent, flag, given, default in (("pi", a.no_pi, a.pi_dir, ui.pi_dirs),
+                                        ("opencode", a.no_opencode, a.opencode_dir, ui.opencode_dirs),
+                                        ("gemini-cli", a.no_gemini, a.gemini_dir, ui.gemini_dirs),
                                         ("antigravity", a.no_antigravity, a.antigravity_dir, ui.antigravity_dirs)):
         if flag:
             continue

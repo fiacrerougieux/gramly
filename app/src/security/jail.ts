@@ -25,7 +25,7 @@ export class SandboxUnavailableError extends Error {
 const protectedNames = [
   ".pi", ".ssh", ".aws", ".gnupg", ".kube", ".config", ".docker", ".git",
   ".netrc", ".npmrc", ".pypirc", ".git-credentials", ".env", ".grams-per-token",
-  ".claude", ".codex", ".gemini", ".codex-attachments", "token-trace.sqlite",
+  ".claude", ".codex", ".gemini", ".opencode", ".codex-attachments", "token-trace.sqlite",
   "token-trace.sqlite-wal", "token-trace.sqlite-shm",
 ];
 

@@ -20,6 +20,7 @@ import token_carbon as tc  # noqa: E402
 import usage_import as ui  # noqa: E402
 
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+METHODOLOGY = (ROOT / "METHODOLOGY.md").read_text(encoding="utf-8")
 LICENSES = (ROOT / "DATA_LICENSES.md").read_text(encoding="utf-8")
 CONTRIBUTING = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
 
@@ -43,7 +44,9 @@ class DataNoticesAgree(unittest.TestCase):
         self.assertIn("Apache-2.0", row)
         self.assertNotIn("No detected", row)
         self.assertIn("benchmark-v3", row)
-        self.assertIn("ML.ENERGY Benchmark v3 dataset (Apache-2.0)", README)
+        self.assertIn("ML.ENERGY Benchmark v3 dataset (Apache-2.0)", METHODOLOGY)
+        self.assertIn("METHODOLOGY.md", README)
+        self.assertNotIn("\u2014", METHODOLOGY)
 
     def test_swebench_row_matches_the_file(self):
         path = ROOT / "data" / "swebench_pareto_sample.json.gz"
@@ -151,7 +154,33 @@ class ContributorFiles(unittest.TestCase):
         n = len(tc._ANNUAL_DB["zones"])
         page = (ROOT / "docs" / "index.html").read_text()
         self.assertIn(f"<td>{n} zones (offline)</td>", page)
-        self.assertIn(f"{n} zones", README)
+        self.assertIn(f"{n} zones", METHODOLOGY)
+
+    def test_citation_release_metadata_and_web_a11y(self):
+        cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+        self.assertEqual(release_check.citation_disclosure(cff, tc.__version__), [])
+        self.assertNotIn("\u2014", cff)
+        for key in ("cff-version: 1.2.0", "title:", "authors:", "license:", "repository-code:",
+                    "repository-artifact:", "identifiers:", "url:"):
+            self.assertIn(key, cff)
+        self.assertIn("## Citation", README)
+        self.assertIn("## How to cite", METHODOLOGY)
+        rel = (ROOT / ".github" / "release.yml").read_text(encoding="utf-8")
+        self.assertIn("changelog:", rel)
+        self.assertIn("categories:", rel)
+        self.assertTrue((ROOT / "docs" / "favicon.svg").is_file())
+        self.assertTrue((ROOT / "docs" / "og-card.png").is_file())
+        page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        for marker in ('rel="icon"', 'property="og:title"', 'property="og:image"', 'name="twitter:card"',
+                       '<main id="main-content"', 'class="skip-link"'):
+            self.assertIn(marker, page)
+        app_html = (ROOT / "app" / "public" / "index.html").read_text(encoding="utf-8")
+        for marker in ('class="skip-link"', 'aria-label="Primary"', 'id="main-content"',
+                       'aria-labelledby="settings-title"', 'aria-labelledby="explain-title"',
+                       'id="chat-input" aria-label="Chat message"', 'id="key-value" aria-label="API key"'):
+            self.assertIn(marker, app_html)
+        app_css = (ROOT / "app" / "public" / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("prefers-reduced-motion", app_css)
 
 
 class ReleaseCheck(unittest.TestCase):
@@ -161,6 +190,8 @@ class ReleaseCheck(unittest.TestCase):
         self.assertEqual(release_check.calculator_disclosure(page, js), [])
         audit = (ROOT / release_check.AUDIT).read_text()
         self.assertEqual(release_check.audit_disclosure(audit, {"status": "reproduced", "output_matches": True}), [])
+        cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+        self.assertEqual(release_check.citation_disclosure(cff, tc.__version__), [])
 
     def test_missing_disclosure_is_caught(self):
         self.assertIn("price date", release_check.calculator_disclosure("<th>Energy basis</th>", ""))
@@ -168,12 +199,15 @@ class ReleaseCheck(unittest.TestCase):
                       release_check.audit_disclosure("fetched 2026-12-05 annual grid averages",
                                                      {"status": "inputs_changed", "output_matches": True}))
         self.assertIn("version.annual_grid_fetched", release_check.report_disclosure({"version": {}, "basis": []}))
+        self.assertIn('version "0.9.9"',
+                      release_check.citation_disclosure('cff-version: 1.2.0\nversion: "0.6.0"\n', "0.9.9"))
 
     def test_offline_fixture_report_discloses(self):
         fx = ROOT / "fixtures" / "usage"
         with tempfile.TemporaryDirectory() as tmp:
             r = subprocess.run([sys.executable, "report.py", "--yes", "--claude-dir", str(fx / "claude"),
                                 "--codex-dir", str(fx / "codex"), "--no-gemini", "--no-antigravity",
+                                "--no-pi", "--no-opencode",
                                 "--out", tmp], cwd=ROOT, capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("message text is discarded", r.stdout)

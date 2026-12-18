@@ -78,6 +78,17 @@ class Writing(unittest.TestCase):
                 release.write_version("0.4.0")
                 self.assertEqual(release.current_version(), (0, 4, 0))
 
+    def test_citation_file_is_rewritten(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "CITATION.cff"
+            f.write_text('cff-version: 1.2.0\ntitle: "Gramly"\nversion: "0.6.0"\ndate-released: "2026-12-18"\n')
+            with mock.patch.object(release, "CITATION_FILE", f):
+                release.write_citation("0.7.0", "2026-12-20")
+            text = f.read_text()
+        self.assertIn('version: "0.7.0"\n', text)
+        self.assertIn('date-released: "2026-12-20"\n', text)
+        self.assertIn('title: "Gramly"\n', text)
+
 
 if __name__ == "__main__":
     unittest.main()

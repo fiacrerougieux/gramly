@@ -3,13 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>grams-per-token</title>
-<meta name="description" content="How the way a model is served changes the carbon of an AI call, with a per-request calculator, log advisor and endpoint router.">
+<title>grams-per-token (Gramly): LLM carbon per token calculator</title>
+<meta name="description" content="How the way a model is served changes the carbon of an AI call, with a per-request calculator, log advisor, disclosure tier list and endpoint router.">
+<link rel="canonical" href="https://fiacrerougieux.github.io/grams-per-token/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffe3dc">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1512">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gramly (grams-per-token)">
+<meta property="og:title" content="Gramly (grams-per-token): Your AI footprint, in grams.">
+<meta property="og:description" content="Estimate LLM CO2e per token with empirical GPU benchmarks, grid carbon intensity and low/mid/high uncertainty bands.">
+<meta property="og:url" content="https://fiacrerougieux.github.io/grams-per-token/">
+<meta property="og:image" content="https://fiacrerougieux.github.io/grams-per-token/og-card.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Gramly (grams-per-token): Your AI footprint, in grams, showing an example operational plus embodied CO2e uncertainty band.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gramly (grams-per-token): Your AI footprint, in grams.">
+<meta name="twitter:description" content="Estimate LLM CO2e per token with empirical GPU benchmarks, grid carbon intensity and low/mid/high uncertainty bands.">
+<meta name="twitter:image" content="https://fiacrerougieux.github.io/grams-per-token/og-card.png">
+<meta name="twitter:image:alt" content="Gramly (grams-per-token): Your AI footprint, in grams.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff3ef,#261d19);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5e534f,#b7a9a2);--rule:light-dark(#e3c3b9,#433530);--teal:light-dark(#0d7680,#4fb3bd);--claret:light-dark(#990f3d,#ec6b8d);--tealsoft:light-dark(#b9dcdc,#21474a);--amber:light-dark(#b45309,#f59e0b)}
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff3ef,#261d19);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5e534f,#b7a9a2);--rule:light-dark(#e3c3b9,#433530);--teal:light-dark(#0a6770,#4fb3bd);--claret:light-dark(#990f3d,#ec6b8d);--tealsoft:light-dark(#b9dcdc,#21474a);--amber:light-dark(#9a4306,#f59e0b)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -766,9 +784,12 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
 .chiplogo{width:60px;height:24px;flex:none;color:var(--ink);overflow:visible}
 .chiplogo text{font:600 8.5px/1 var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);fill:currentColor}
 .chips .chip.est .chiplogo{color:var(--claret)}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font:600 13px/1.2 "IBM Plex Sans",system-ui,sans-serif;text-decoration:none}
+.skip-link:focus{left:12px}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12.5V4h8.5L21 13.5 13.5 21z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
 <symbol id="i-pylon" viewBox="0 0 24 24"><path d="M12 3L7 21M12 3l5 18M8.6 9h6.8M7 15h10M9.2 9l5.4 6M14.8 9l-5.4 6M5 21h14M5 9h14"/></symbol>
@@ -786,11 +807,12 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
 <symbol id="i-play" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="13" rx="1.5"/><path d="M10 8.5v5l4.5-2.5zM8 20.5h8"/></symbol>
 </defs></svg>
 <header class="top"><div class="wrap">
- <a class="mark" href="#">grams<span>/</span>token</a>
+ <a class="mark" href="#" aria-label="grams/token home">grams<span>/</span>token</a>
  <nav class="nav" aria-label="Site">
   <a href="#why">Why</a><a href="#fp">Drivers</a><a href="#scorecard">Disclosure</a><a href="#tools">Estimate</a><a href="#where">Where</a><a href="#usage">Your usage</a><a href="#method">Method</a><a href="https://github.com/fiacrerougieux/grams-per-token">GitHub</a>
  </nav>
 </div></header>
+<main id="main-content" tabindex="-1">
 <section class="band why" id="why"><div class="wrap">
  <h1>Energy labels changed what people bought. AI has no label yet.</h1>
  <div>
@@ -1285,6 +1307,7 @@ python3 token_carbon.py "Explain PUE" \
   </div>
  </div>
 </section>
+</main>
 
 <footer class="band foot"><div class="wrap">
  <div>

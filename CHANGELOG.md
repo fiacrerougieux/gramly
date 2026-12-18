@@ -5,6 +5,18 @@ All notable changes to `grams-per-token` are documented in this file.
 ## Unreleased
 
 - Add an optional offline H100 study that estimates busy GPU energy from recorded decode steps and compares it with assumed concurrency. Production estimates are unchanged.
+- Added academic citation sections (BibTeX, plain-text citation, provenance-hash guidance and Zenodo note) to `README.md` and `METHODOLOGY.md`, enriched `CITATION.cff` with PyPI/npm artifact identifiers, and updated `scripts/release.py --write` and `scripts/release_check.py` to keep `CITATION.cff` version and release date in sync automatically.
+- Added PEP 561 typed library packaging (`scripts/py.typed` -> `grams_per_token/py.typed`, `"Typing :: Typed"` classifier, expanded `grams_per_token.__init__` and explicit `__all__` exports across all 8 runtime modules), fixed `Footprint.g_per_out_token_high` (`float | None`) and all static typing errors across the core library, and added `scripts/typecheck.py` (mypy + downstream consumer probe) to CI.
+- Added `CITATION.cff` (CFF 1.2.0 software citation metadata) and `.github/release.yml` (categorised GitHub release notes).
+- Added SVG favicon (`docs/favicon.svg`), 1280x640 social preview card (`docs/og-card.png`), and Open Graph / Twitter Card metadata to `docs/index.html`.
+- Improved WCAG 2.2 AA accessibility across `docs/index.html` and the Gramly local dashboard (`app/public/`): darkened light-mode `--teal` and `--amber` in `docs/index.html` to exceed 5.4:1 contrast, added `<main>` landmarks and skip-to-content links, added `prefers-reduced-motion` support and ARIA labels/live regions/dialog headings in `app/public/`, converted clickable trace/span rows to native `<button>` elements for keyboard navigation, and added `aria-sort` on sorted table columns.
+
+## [0.6.0] - 2026-12-18
+
+- Added standard SDK response adapters (`token_carbon.normalize_response()`, `token_carbon.footprint_from_response()`, and `report.estimate_response()`) supporting OpenAI Chat Completions and Responses API, Anthropic Messages, Google GenAI / Gemini, and OpenRouter dicts or duck-typed SDK objects with zero third-party dependencies.
+- Added Claude Code `statusLine` integration (`statusline.py`, `grams-statusline` CLI entry point, and `gramly statusline` via npm `app/cli.mjs`) displaying offline low/mid/high CO2e ranges from active session transcripts with a privacy-preserving hashed cache.
+- Added OpenCode (`opencode.db` SQLite read-only and JSON exports) and `pi` importers to `usage_import.py` and `report.py`, and added OpenCode, Gemini CLI, and Antigravity CLI importers to the Gramly local dashboard (`app/`) so all six local coding agents are supported across both interfaces.
+- Restructured `README.md` into a scannable landing page with status/registry badges, a "Ways to use Gramly" entry-point table, PyPI-compatible image/doc links, `grams-statusline` and SDK adapter usage, and a factual comparison table against EcoLogits, CodeCarbon, `claude-carbon` and `green-ai`; moved the deep physical model, grid hierarchy, dataset inventory, limitations and ISO/GHG standards alignment into `METHODOLOGY.md`.
 
 ## [0.5.0] - 2026-12-18
 

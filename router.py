@@ -31,8 +31,9 @@ from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-if __package__:  # installed as the grams_per_token package
+if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
     from . import grid
     from . import provenance
     from . import token_carbon as tc
@@ -40,6 +41,31 @@ else:  # run from a checkout
     import grid
     import provenance
     import token_carbon as tc
+
+__all__ = [
+    "EndpointScore",
+    "ModelRouteScore",
+    "fetch_endpoints",
+    "score_endpoint",
+    "endpoint_capacity_violations",
+    "rank_endpoints",
+    "paired_prob_lower",
+    "confidence_tie_set",
+    "compare_policies",
+    "rank_model",
+    "format_table",
+    "fetch_openrouter_benchmarks",
+    "cascade_estimate",
+    "rank_models_by_quality",
+    "format_quality_table",
+    "log_decision",
+    "execution_from_openrouter",
+    "attach_execution",
+    "dispatch_decision",
+    "settle_decisions",
+    "format_settlement",
+    "main",
+]
 
 CONFIDENCE_RANK = {
     "official": 4,
@@ -247,10 +273,9 @@ def _model_it_estimate(resolved_model: str | None, provider: str, ep_q: str | No
     if m_tot is None and resolved_model in tc.MODELS:
         m_tot, def_act = tc.MODELS[resolved_model]
         m_act = m_act or def_act
-    if m_tot is not None:
-        m_act = m_act or m_tot
     if m_tot is None or not (u_tok > 0 or c_tok > 0 or o_tok > 0):
         return None
+    m_act_f = m_act if m_act is not None else m_tot
     nat_q = tc.MODEL_NATIVE_QUANT.get(resolved_model or "")
     if ep_q:
         q_str, quant_source = ep_q, "openrouter"
@@ -262,15 +287,15 @@ def _model_it_estimate(resolved_model: str | None, provider: str, ep_q: str | No
         q_str, quant_source = None, "default_16bit"
     q_bits = tc.QUANT_TO_BITS.get((q_str or "").lower(), tc.QUANT_BITS)
     widen_quant = quant_source == "model_native" and q_bits < tc.QUANT_BITS
-    l_star, _ = tc.model_context_profile(resolved_model or "", m_tot, m_act)
-    gen_s = tc._pred_duration_s(m_act, o_tok, u_tok, c_tok, q_bits, l_star)
+    l_star, _ = tc.model_context_profile(resolved_model or "", m_tot, m_act_f)
+    gen_s = tc._pred_duration_s(m_act_f, o_tok, u_tok, c_tok, q_bits, l_star)
     est = tc.estimate_it_energy(
-        resolved_model or "", provider, m_tot, m_act, o_tok, u_tok, c_tok, gen_s,
+        resolved_model or "", provider, m_tot, m_act_f, o_tok, u_tok, c_tok, gen_s,
         q_bits, quant_source, widen_quant, user_sized=user_sized,
         streamed_tps=streamed_tps, is_unlisted_model=is_unlisted,
         serving_regime=serving_regime, batch=batch, speculative=speculative,
     )
-    return {"m_tot": m_tot, "m_act": m_act, "q_bits": q_bits, "quant_source": quant_source,
+    return {"m_tot": m_tot, "m_act": m_act_f, "q_bits": q_bits, "quant_source": quant_source,
             "widen_quant": widen_quant, "l_star": l_star, "user_sized": user_sized,
             "is_unlisted": is_unlisted, "est": est}
 
@@ -814,7 +839,8 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
             defeated_by.append(alt.tag)
         elif p < threshold:
             tie_tags.append(alt.tag)
-        if use_carbon:
+        if (use_carbon and best.carbon_g_high is not None and best.carbon_g_low is not None
+                and alt.carbon_g_high is not None and alt.carbon_g_low is not None):
             ov = (best.carbon_g_high >= alt.carbon_g_low) and (alt.carbon_g_high >= best.carbon_g_low)
         else:
             ov = ((best.intensity_high * best.pue_high) >= (alt.intensity_low * alt.pue_low)
@@ -878,7 +904,8 @@ def compare_policies(scores: list[EndpointScore], *, strategy: str = "high") -> 
         if has_carbon and ep.carbon_g_mid and ref.carbon_g_mid:
             # Positive value means the full-carbon pick has lower attributed CO2e than this baseline.
             out["attributed_carbon_mid_diff_pct"] = round((ep.carbon_g_mid - ref.carbon_g_mid) / ep.carbon_g_mid * 100.0, 2)
-            out["attributed_carbon_high_diff_pct"] = round((ep.carbon_g_high - ref.carbon_g_high) / ep.carbon_g_high * 100.0, 2)
+            if ep.carbon_g_high and ref.carbon_g_high is not None:
+                out["attributed_carbon_high_diff_pct"] = round((ep.carbon_g_high - ref.carbon_g_high) / ep.carbon_g_high * 100.0, 2)
         if ep.task_cost_usd is not None and ref.task_cost_usd is not None and ep.task_cost_usd > 0:
             out["cost_delta_pct"] = round((ref.task_cost_usd - ep.task_cost_usd) / ep.task_cost_usd * 100.0, 2)
         return out
@@ -976,7 +1003,11 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
             "-" * 124,
         ]
         for s in scores:
-            c_rng = f"{s.carbon_g_low*1000:.1f}–{s.carbon_g_high*1000:.1f} ({s.carbon_g_mid*1000:.1f})"
+            c_lo = s.carbon_g_low if s.carbon_g_low is not None else 0.0
+            c_hi = s.carbon_g_high if s.carbon_g_high is not None else 0.0
+            c_mid = s.carbon_g_mid if s.carbon_g_mid is not None else 0.0
+            it_mid = s.it_wh_mid if s.it_wh_mid is not None else 0.0
+            c_rng = f"{c_lo*1000:.1f}–{c_hi*1000:.1f} ({c_mid*1000:.1f})"
             g_s = (f"{s.intensity_mid:.0f}" if (s.pinned and abs(s.intensity_high - s.intensity_low) < 0.5)
                    else f"{s.intensity_low:.0f}–{s.intensity_high:.0f}")
             pue_s = f"{s.pue:.2f}" if s.pue_low == s.pue_high else f"{s.pue_low:.2f}–{s.pue_high:.2f}"
@@ -987,7 +1018,7 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
             c_tag = " [cold-cache]" if (not s.cache_warm and s.cache_switch_penalty_g is not None) else ""
             f_tag = " [SLO-fallback]" if not s.feasible else ""
             lines.append(
-                f"{s.tag:28s} {c_rng:24s} {s.it_wh_mid*1000:7.1f}  {g_s:12s} {pue_s:9s} {hw_s:16s} "
+                f"{s.tag:28s} {c_rng:24s} {it_mid*1000:7.1f}  {g_s:12s} {pue_s:9s} {hw_s:16s} "
                 f"{cost_s:8s} {'yes' if s.pinned else 'no':3s} {s.quantization or '-'}{btm}{gap}{c_tag}{f_tag}"
             )
     else:
@@ -1024,10 +1055,11 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
             f"Feasibility fallback: no endpoint met all requested SLO gates; showing minimum-violation ranking (top: {v0})."
         )
     warm_inc = [s for s in scores if s.cache_warm and s.cache_breakeven_grid_ratio is not None]
-    cold_alts = [s for s in scores if (not s.cache_warm) and s.cache_switch_penalty_g is not None]
-    if warm_inc and cold_alts:
+    cold_penalties = [s.cache_switch_penalty_g for s in scores
+                      if (not s.cache_warm) and s.cache_switch_penalty_g is not None]
+    if warm_inc and cold_penalties:
         inc = warm_inc[0]
-        med_pen_mg = statistics.median([s.cache_switch_penalty_g * 1000.0 for s in cold_alts])
+        med_pen_mg = statistics.median([p * 1000.0 for p in cold_penalties])
         lines.append(
             f"Cache stickiness: incumbent {inc.tag} holds warm prompt cache "
             f"(switching forfeits cache: median +{med_pen_mg:.1f} mgCO2e cold prefill; "
@@ -1195,7 +1227,7 @@ def rank_models_by_quality(
     Prompt cache: current_provider and cached_tokens describe a cache held by current_model.
     Any other model starts cold (different weights and tokenizer), so it is charged full prefill.
     """
-    if __package__:  # installed as the grams_per_token package
+    if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
         from . import advisor as _adv
     else:  # run from a checkout
         import advisor as _adv
@@ -1488,9 +1520,7 @@ def _ledger_lock(path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = path.with_name(path.name + ".lock")
     with open(lock_path, "a+b") as fh:
-        try:
-            import fcntl
-        except ImportError:  # Windows
+        if sys.platform == "win32":
             import msvcrt
             fh.seek(0)
             msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
@@ -1500,6 +1530,7 @@ def _ledger_lock(path: Path):
                 fh.seek(0)
                 msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
         else:
+            import fcntl
             fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
             try:
                 yield
@@ -1596,7 +1627,8 @@ def log_decision(
         raise ValueError(f"Unknown metric {metric!r}")
 
     settleable = chosen_snap.get("energy_wh_mid") is not None and base_snap.get("energy_wh_mid") is not None
-    rec = {
+    rec_notes = list(notes or [])
+    rec: dict[str, Any] = {
         "ledger_version": DECISION_LEDGER_VERSION,
         "decision_id": uuid.uuid4().hex,
         "timestamp_utc": ts,
@@ -1615,7 +1647,7 @@ def log_decision(
         "task_id": task_id,
         "arm": arm,
         "batch_requested": batch,
-        "notes": list(notes or []),
+        "notes": rec_notes,
         "provenance": provenance.record(),
     }
     if metric == "per_resolved" and not all(
@@ -1631,7 +1663,7 @@ def log_decision(
         )
     else:
         rec["dispatch_delta"] = None
-        rec["notes"].append("energy unavailable for one side: not settleable for carbon")
+        rec_notes.append("energy unavailable for one side: not settleable for carbon")
     p = Path(path)
     with _ledger_lock(p), p.open("a", encoding="utf-8") as f:
         f.write(json.dumps(rec, allow_nan=False) + "\n")
@@ -1918,8 +1950,12 @@ def _meter_reading(ex: dict, pue_mid: float | None) -> dict | None:
         return m
     wh = reading
     if attribution == "shared_window":
+        raw_share = ex.get("metered_share")
+        if raw_share is None or isinstance(raw_share, bool):
+            m["reason"] = "shared_window_unallocated"
+            return m
         try:
-            share = float(ex.get("metered_share"))
+            share = float(raw_share)
         except (TypeError, ValueError):
             m["reason"] = "shared_window_unallocated"
             return m
@@ -2097,7 +2133,7 @@ def settle_decisions(path: str | Path, *, live_grid: bool = True) -> dict:
                                      "without speculative decoding or supplied model sizes")
             else:
                 row_notes.append("model size unknown for observed usage; forecast energy kept")
-        if cache_status == "not_reported":
+        if cache_status == "not_reported" and usage is not None and re_c is not None and re_b is not None:
             cache_unk["n"] += 1
             row_notes.append("cached tokens not reported; settled as uncached")
             assumed = max(0, min(int(rec.get("cached_tokens") or 0), usage[0]))
@@ -2609,7 +2645,7 @@ def main() -> int:
     if a.models:
         if a.dispatch:
             p.error("--dispatch needs one model, not --models")
-        if __package__:  # installed as the grams_per_token package
+        if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
             from . import advisor as _adv
         else:  # run from a checkout
             import advisor as _adv

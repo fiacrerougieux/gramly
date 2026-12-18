@@ -11,7 +11,19 @@ import functools
 import hashlib
 import json
 import subprocess
+from collections.abc import Iterable
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+__all__ = [
+    "ESTIMATOR_INPUTS",
+    "file_sha256",
+    "input_hashes",
+    "code_revision",
+    "record",
+    "changed_inputs",
+    "digest",
+]
 
 ROOT = Path(__file__).resolve().parent
 
@@ -48,8 +60,8 @@ def file_sha256(path: str | Path) -> str | None:
     return _sha256_cached(str(p), st.st_mtime_ns, st.st_size)
 
 
-def input_hashes(paths=ESTIMATOR_INPUTS) -> dict[str, str | None]:
-    return {rel: file_sha256(rel) for rel in paths}
+def input_hashes(paths: Iterable[str | Path] = ESTIMATOR_INPUTS) -> dict[str, str | None]:
+    return {str(rel): file_sha256(rel) for rel in paths}
 
 
 @functools.lru_cache(maxsize=1)
@@ -69,7 +81,7 @@ def code_revision() -> dict:
 
 def record(extra_inputs: dict[str, str | Path] | None = None) -> dict:
     """Provenance block for one estimate: estimator version, code revision and input hashes."""
-    if __package__:  # installed as the grams_per_token package
+    if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
         from . import token_carbon as tc  # late import: token_carbon may import this module
     else:  # run from a checkout
         import token_carbon as tc  # late import: token_carbon may import this module
@@ -88,7 +100,7 @@ def changed_inputs(recorded: dict | None, current: dict | None = None) -> list[s
     return sorted(k for k, v in recorded["inputs"].items() if now.get(k) != v)
 
 
-def _canonical(obj):
+def _canonical(obj: Any) -> Any:
     """Round floats to 9 significant digits so platform libm differences do not change a digest."""
     if isinstance(obj, float):
         return float(f"{obj:.9g}")
@@ -99,7 +111,7 @@ def _canonical(obj):
     return obj
 
 
-def digest(obj) -> str:
+def digest(obj: Any) -> str:
     """SHA-256 of a result's canonical JSON (sorted keys, compact, floats to 9 significant digits)."""
     s = json.dumps(_canonical(obj), sort_keys=True, separators=(",", ":"), allow_nan=True)
     return hashlib.sha256(s.encode()).hexdigest()

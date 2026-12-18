@@ -306,7 +306,7 @@ async function loadTraces() {
     (data.traces || [])
       .map(
         (t) => `
-      <div class="list-item" data-trace-id="${esc(t.trace_id)}">
+      <button type="button" class="list-item" data-trace-id="${esc(t.trace_id)}">
         <div class="title">${esc(t.root_name)} <span class="badge">${esc(t.service)}</span></div>
         <div class="meta">
           <span>${Number(t.duration_ms || 0).toFixed(0)} ms</span>
@@ -316,7 +316,7 @@ async function loadTraces() {
           ${t.has_error ? `<span class="badge err">error</span>` : ""}
           ${t.has_blocked ? `<span class="badge blk">blocked</span>` : ""}
         </div>
-      </div>`,
+      </button>`,
       )
       .join("") || `<p class="muted small">No traces yet. Chat with pi or POST OTLP JSON to /v1/traces.</p>`;
 
@@ -354,15 +354,15 @@ async function openTrace(traceId) {
       const width = Math.max(2, ((s.end_ns - s.start_ns) / totalNs) * 100);
       const durMs = ((s.end_ns - s.start_ns) / 1e6).toFixed(1);
       return `
-        <div class="span-row" data-idx="${idx}" style="margin-left:${depthOf(s) * 14}px">
+        <button type="button" class="span-row" data-idx="${idx}" style="margin-left:${depthOf(s) * 14}px">
           <div>
             <span class="badge ${s.status === "blocked" ? "blk" : s.status === "error" ? "err" : ""}">${esc(s.kind)}</span>
             <strong>${esc(s.name)}</strong>
             ${s.model ? `<span class="muted small">(${esc(s.model)})</span>` : ""}
           </div>
-          <div class="bar-track"><div class="bar-fill ${esc(s.kind)}" style="left:${left}%;width:${width}%"></div></div>
+          <div class="bar-track" aria-hidden="true"><div class="bar-fill ${esc(s.kind)}" style="left:${left}%;width:${width}%"></div></div>
           <div class="small muted">${durMs} ms</div>
-        </div>`;
+        </button>`;
     })
     .join("");
 

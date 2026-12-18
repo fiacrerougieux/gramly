@@ -1,4 +1,4 @@
-export type AgentKind = "claude-code" | "codex" | "pi";
+export type AgentKind = "claude-code" | "codex" | "pi" | "opencode" | "gemini-cli" | "antigravity";
 
 export interface DiscoveredFile {
   agent: AgentKind;

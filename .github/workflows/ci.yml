@@ -115,6 +115,10 @@ jobs:
         if: matrix.python-version == '3.12'
         run: python3 -m pip install ruff==0.15.2 && ruff check .
 
+      - name: Type-check packaged Python library (mypy, PEP 561)
+        if: matrix.python-version == '3.12'
+        run: python3 -m pip install mypy==1.15.0 && python3 scripts/typecheck.py
+
       - name: Verify docs/estimator.js constants match Python/JSON sources
         if: matrix.python-version == '3.12'
         run: python3 scripts/sync_web_constants.py --check
@@ -148,6 +152,6 @@ jobs:
           python -m venv /tmp/v
           /tmp/v/bin/pip install dist/*.whl
           cd /tmp
-          /tmp/v/bin/python -I -c "import grams_per_token; print(grams_per_token.__version__)"
-          for c in grams-per-token grams-router grams-advisor grams-report; do /tmp/v/bin/$c --help > /dev/null; done
+          /tmp/v/bin/python -I -c "import pathlib, grams_per_token; assert (pathlib.Path(grams_per_token.__file__).parent / 'py.typed').is_file(); print(grams_per_token.__version__, len(grams_per_token.__all__))"
+          for c in grams-per-token grams-router grams-advisor grams-report grams-statusline; do /tmp/v/bin/$c --help > /dev/null; done
           /tmp/v/bin/grams-advisor --demo > /dev/null

@@ -74,6 +74,20 @@ def audit_disclosure(text: str, verify: dict) -> list[str]:
     return missing
 
 
+def citation_disclosure(cff_text: str, version: str | None) -> list[str]:
+    """What CITATION.cff fails to declare or keep in sync with the estimator version."""
+    missing = []
+    if "cff-version: 1.2.0" not in cff_text:
+        missing.append("cff-version 1.2.0")
+    if version and f'version: "{version}"' not in cff_text:
+        missing.append(f'version "{version}"')
+    if not re.search(r'^date-released:\s*"\d{4}-\d{2}-\d{2}"$', cff_text, re.M):
+        missing.append("date-released YYYY-MM-DD")
+    if not re.search(r"^authors:\s*$", cff_text, re.M):
+        missing.append("authors")
+    return missing
+
+
 def _run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=900)
 
@@ -115,6 +129,7 @@ def check(rev: str) -> list[tuple[str, list[str], str]]:
         r = _guarded(co, sys.executable, "report.py", "--yes",
                      "--claude-dir", str(fx / "claude"), "--codex-dir", str(fx / "codex"),
                      "--gemini-dir", str(fx / "gemini"), "--antigravity-dir", str(fx / "antigravity"),
+                     "--no-pi", "--no-opencode",
                      "--openrouter-csv", str(fx / "openrouter" / "activity.csv"), "--out", str(out))
         if r.returncode or not (out / "report.json").exists():
             results.append(("usage report", ["report.py failed: " + (r.stderr.strip().splitlines() or ["?"])[-1]], ""))
@@ -135,6 +150,18 @@ def check(rev: str) -> list[tuple[str, list[str], str]]:
         snap = re.search(r"fetched (\d{4}-\d{2}-\d{2})", text)
         results.append(("published audit", audit_disclosure(text, verify),
                         f"snapshot fetched {snap.group(1) if snap else '?'}, status {verify.get('status')}"))
+
+        # 4. citation metadata
+        cff_path = co / "CITATION.cff"
+        ver_m = re.search(r'^__version__ = "([^"]+)"$', (co / "token_carbon.py").read_text(encoding="utf-8"), re.M)
+        ver = ver_m.group(1) if ver_m else None
+        if not cff_path.exists():
+            results.append(("citation", ["CITATION.cff missing"], f"expected version {ver or '?'}"))
+        else:
+            cff_text = cff_path.read_text(encoding="utf-8")
+            rel_m = re.search(r'^date-released:\s*"([^"]+)"$', cff_text, re.M)
+            results.append(("citation", citation_disclosure(cff_text, ver),
+                            f"version {ver or '?'}, date-released {rel_m.group(1) if rel_m else '?'}"))
     print(f"Release check of {rev} ({sha}) on a fresh checkout, network blocked:")
     return results
 
