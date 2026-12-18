@@ -1,0 +1,58 @@
+# Reports index
+
+This index covers all git-tracked files in `reports/` (local untracked drafts are omitted). The directory contains three distinct kinds of documents with different verification guarantees:
+
+1. **CI-verified generated reports:** rebuilt mechanically from repository code and vendored data; CI fails if the checked-in report drifts from a fresh offline run.
+2. **Scripted studies and protocols:** backed by generator scripts or pre-registered protocols, not auto-checked by CI on every commit.
+3. **Point-in-time research memos and audits:** AI-assisted and human-reviewed literature syntheses, source audits and critiques that informed model changes. Their prose figures reflect the repository state on their snapshot date and are not updated when later commits change the estimator.
+
+Dates below use the report's internal `*Generated:*` / `*Snapshot:*` / `*Consolidated:*` date where stated, and its last commit date otherwise. Supporting source notes for many memos live in [`../research_notes/`](../research_notes/); no production code reads `research_notes/`.
+
+---
+
+## 1. CI-verified generated reports
+
+| File | Date | Verification / regeneration | Scope |
+|---|---|---|---|
+| [`Model validation.md`](./Model%20validation.md) | 2026-12-13 | Check: `python3 scripts/no_network.py -- python3 scripts/validate_model.py --check` (CI step); regenerate: `--write-report` | Offline LOMO cross-validation and consistency checks against ML.ENERGY v3, InferenceX and MLPerf Power. |
+| [`Router baseline audit.md`](./Router%20baseline%20audit.md) ([`Router baseline audit.manifest.json`](./Router%20baseline%20audit.manifest.json)) | 2026-12-18 | Check: `python3 scripts/no_network.py -- python3 scripts/audit_router_baselines.py --verify` (`test_provenance.py`, `test_reproducibility_review.py`); regenerate: `--offline --write-report` | Offline comparison of full attributed carbon routing against grid-only, price, speed and static baselines, pinned by source and input hashes. |
+| [`Wall validation.md`](./Wall%20validation.md) ([`Wall measurements.json`](./Wall%20measurements.json)) | 2026-12-18 | Check: `python3 scripts/no_network.py -- python3 scripts/validate_wall.py --check` (`test_wall_validation.py`); regenerate: `--write` | Default estimator evaluated against 6 power-limited 8-GPU whole-server AC wall-power runs. |
+| [`Serving validation.md`](./Serving%20validation.md) | 2026-12-18 | Check: `python3 scripts/no_network.py -- python3 scripts/validate_serving.py --check` (`test_serving_validation.py`); regenerate: `--write` | Offline analysis of serving sequence-cap and concurrency effects on GPU energy and latency from `data/mlenergy_v3.json`. |
+| [`Candidate validation.md`](./Candidate%20validation.md) ([`Throughput references.json`](./Throughput%20references.json)) | 2026-12-18 | Check: `python3 scripts/no_network.py -- python3 scripts/validate_candidate.py --check` (`test_serving_candidate.py`); regenerate: `--write` | Experimental serving-aware forecast evaluated across 18 measured AC server runs (`Wall measurements.json` + `data/mlperf_power.json`), using `Throughput references.json` for 197 MLPerf 5.0/5.1 reference throughput rows and 30 B300 throughput-only checks. |
+
+---
+
+## 2. Scripted studies and protocols
+
+| File | Date | Generator / status | Scope |
+|---|---|---|---|
+| [`Serving experiment.md`](./Serving%20experiment.md) | 2026-12-18 | Protocol only | Proposed pre-registered protocol for independent facility electricity measurements (no facility measurements collected yet). |
+| [`Performance vs CO2e Pareto.md`](./Performance%20vs%20CO2e%20Pareto.md) ([`pareto_swe_bench.svg`](./pareto_swe_bench.svg)) | 2026-12-07 | `GPT_OFFLINE=1 python3 scripts/pareto_study.py --write-report` (then `python3 scripts/sync_web_constants.py`) | SWE-bench Verified (`N = 500`) performance vs. CO2e Pareto frontier and cascade upper bounds. Snapshot; rerunning `--write-report` also rewrites `data/pareto_results.json`, so run `sync_web_constants.py` afterwards. |
+| [`Minimum provider disclosure.md`](./Minimum%20provider%20disclosure.md) | 2026-12-05 | `GPT_OFFLINE=1 python3 scripts/disclosure_study.py --write-report` (`seed=42`) | Simulated information-hiding ablation across InferenceX and ML.ENERGY v3 deployments (`v0.3.0` snapshot). Set `GPT_OFFLINE=1` to keep grid lookups (`GB`, keyed APIs) deterministic offline. |
+
+---
+
+## 3. Point-in-time research memos and audits
+
+These documents record evidence gathering and design rationale at the date shown. Check [`../data/`](../data/) and [`../DATA_LICENSES.md`](../DATA_LICENSES.md) for the current parameters active in code.
+
+| File | Date | Topic |
+|---|---|---|
+| [`AI lab compute contracts.md`](./AI%20lab%20compute%20contracts.md) | 2026-12-12 | Hyperscaler and lab compute contracts behind provider location assumptions. |
+| [`Closed model sizes by family.md`](./Closed%20model%20sizes%20by%20family.md) | 2026-12-12 | Family-level inferred parameter tiers backing `data/closed_model_sizes.json`. |
+| [`Amortised model training per token.md`](./Amortised%20model%20training%20per%20token.md) | 2026-12-11 | Training emissions amortisation arithmetic and lifetime-token assumptions (`Footprint.training`). |
+| [`Narrowing closed model emission ranges.md`](./Narrowing%20closed%20model%20emission%20ranges.md) | 2026-12-11 | Using measured throughput and list prices to bound closed-model parameter ranges. |
+| [`Recent arXiv approaches to learn from.md`](./Recent%20arXiv%20approaches%20to%20learn%20from.md) | 2026-12-11 | 2026 coding-agent log studies informing cache and context-reduction advice levers. |
+| [`AI chip energy and embodied data.md`](./AI%20chip%20energy%20and%20embodied%20data.md) | 2026-12-10 | Energy and embodied-carbon evidence grades for non-H100/B200 accelerators (Ironwood, Trainium, etc.). |
+| [`Direct cloud regions and named hosts.md`](./Direct%20cloud%20regions%20and%20named%20hosts.md) | 2026-12-10 | Regional endpoint availability audit for Bedrock and direct cloud hosts. |
+| [`AI inference carbon standards.md`](./AI%20inference%20carbon%20standards.md) | 2026-12-09 | Clause-level mapping to ISO/IEC 21031 (SCI), ITU-T L.1801, ISO/IEC 30134-2/8, GHG Protocol and ISO 14064. |
+| [`Grams per token critique.md`](./Grams%20per%20token%20critique.md) | 2026-12-09 | Adversarial critique of `v0.3.0` (`04609fb`) physics and uncertainty ranges. |
+| [`Industry analyst data sources.md`](./Industry%20analyst%20data%20sources.md) | 2026-12-09 | Evaluation of open trackers vs. commercial analyst models and InferenceX power bases. |
+| [`Inference carbon data gaps.md`](./Inference%20carbon%20data%20gaps.md) | 2026-12-09 | Early blind-spot analysis motivating MoE, long-context and hardware-fleet updates. |
+| [`Provider PPAs and renewable accounting.md`](./Provider%20PPAs%20and%20renewable%20accounting.md) | 2026-12-09 | Location-based headline accounting vs. hourly CFE and annual renewable claims. |
+| [`Related work flaws and improvements.md`](./Related%20work%20flaws%20and%20improvements.md) | 2026-12-09 | Survey of peer LLM carbon estimators and routers. |
+| [`Non-GPU accelerators.md`](./Non-GPU%20accelerators.md) | 2026-12-08 | Power, idle floor and H100 proxy bands for Groq, Cerebras, SambaNova and Tenstorrent. |
+| [`Dense model energy calibration data.md`](./Dense%20model%20energy%20calibration%20data.md) | 2026-12-07 | Source selection behind adopting ML.ENERGY Benchmark v3 for dense decode calibration. |
+| [`Benchmark and estimator comparison.md`](./Benchmark%20and%20estimator%20comparison.md) | 2026-12-05 | Cross-checks against ML.ENERGY v3, MLPerf Power, InferenceX, Google, Epoch AI, OpenAI and peer tools (`v0.3.0` snapshot). |
+| [`Accuracy deep research.md`](./Accuracy%20deep%20research.md) | 2026-12-04 | Consolidated research on provider fleets, long-context KV scaling and marginal grid APIs. |
+| [`OpenRouter provider data centre locations.md`](./OpenRouter%20provider%20data%20centre%20locations.md) | 2026-12-04 | Primary-source notes behind provider-to-grid-zone mappings in `data/provider_zones.json`. |

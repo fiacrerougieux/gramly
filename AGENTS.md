@@ -1,0 +1,103 @@
+# AGENTS.md
+
+Instructions for AI coding, research and auditing agents working in this repository (`grams-per-token` / Gramly).
+Human contributors should start with [`README.md`](./README.md) and [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+
+## Verification commands
+
+Run these from the repository root before considering a task done:
+
+```bash
+# Full test suite (CI mode: blocks all non-loopback network connections and isolates cache;
+# also checks scorecard, Router baseline audit, Wall/Serving/Candidate validation reports,
+# docs/licences, workflow hardening and wheel packaging)
+python3 scripts/no_network.py -- python3 -m unittest discover -v
+
+# Linter (Pyflakes F rules; configured in pyproject.toml)
+ruff check .
+
+# Verify browser estimator constants match Python and JSON sources
+python3 scripts/sync_web_constants.py --check
+
+# Verify Model validation report matches a fresh offline run
+python3 scripts/no_network.py -- python3 scripts/validate_model.py --check
+
+# Verify router baseline audit manifest (fails on changed inputs or digest mismatch; reports source hashes)
+python3 scripts/no_network.py -- python3 scripts/audit_router_baselines.py --verify
+
+# Verify prose style (CI fails on any em-dash in README.md or docs/)
+python3 -c '
+from pathlib import Path
+for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html"), Path("docs/estimator.js")):
+    assert "\u2014" not in p.read_text(encoding="utf-8"), f"Found em-dash in {p}"
+'
+
+# Check Conventional Commits since the last release tag
+python3 scripts/release.py --lint
+```
+
+When changing `app/` (Gramly local dashboard / npm package; **not yet run by `.github/workflows/ci.yml`**, so run locally):
+
+```bash
+cd app && bun test
+python3 scripts/build_npm.py   # stages into dist/npm/ without pruning removed files
+```
+
+When changing packaging or preparing a release (`pyproject.toml`, console entry points, bundled data):
+
+```bash
+python3 -m build               # reads working tree (build release sdist from a clean checkout so untracked drafts are not packed)
+python3 scripts/release_check.py  # clones committed HEAD into a temp dir (ignores uncommitted edits)
+```
+
+When a change moves model estimates, provider zones, hardware, disclosure or prices, regenerate every affected derived artifact in the same change (run `scorecard.py` and, if refreshing Pareto results, `pareto_study.py --write-report` **before** `sync_web_constants.py`):
+
+```bash
+python3 scripts/no_network.py -- python3 scripts/scorecard.py
+python3 scripts/sync_web_constants.py
+python3 scripts/no_network.py -- python3 scripts/audit_router_baselines.py --offline --write-report
+python3 scripts/no_network.py -- python3 scripts/validate_model.py --write-report
+python3 scripts/no_network.py -- python3 scripts/validate_wall.py --write
+python3 scripts/no_network.py -- python3 scripts/validate_serving.py --write
+python3 scripts/no_network.py -- python3 scripts/validate_candidate.py --write
+# Optional snapshot refreshes (pareto_study.py rewrites data/pareto_results.json; rerun sync_web_constants.py afterwards):
+# GPT_OFFLINE=1 python3 scripts/no_network.py -- python3 scripts/pareto_study.py --write-report && python3 scripts/sync_web_constants.py
+# GPT_OFFLINE=1 python3 scripts/no_network.py -- python3 scripts/disclosure_study.py --write-report
+```
+
+## Architecture map
+
+- **Core Python (repo root):** `token_carbon.py`, `grid.py`, `provenance.py`, `router.py`, `advisor.py`, `report.py`, `usage_import.py`. Python >=3.11 **standard library only**; never add third-party runtime dependencies here.
+- **Browser calculator (`docs/`):** `docs/index.html`, `docs/calculator.html` (redirect stub), and `docs/estimator.js`. Must stay numerically aligned with Python (`test_calculator_parity.py`).
+- **Local dashboard (`app/`):** Bun/TypeScript server (`app/src/`), static UI (`app/public/`), CLI wrapper (`app/cli.mjs`), and Python estimator sidecar (`app/sidecar/emissions_server.py`).
+- **Data (`data/`):** Curated JSON files (each entry citing a primary source) and script-generated JSON/CSV files. Full map in [`CONTRIBUTING.md`](./CONTRIBUTING.md); licensing and refresh commands in [`DATA_LICENSES.md`](./DATA_LICENSES.md).
+- **Reports and notes (`reports/`, `research_notes/`):** See [`reports/README.md`](./reports/README.md) for which tracked reports are CI-verified/generated versus scripted studies and point-in-time research memos. No production code reads `research_notes/`.
+- **Tests (`test_*.py`):** Unit, calibration, parity, provenance, validation, packaging and doc tests at repo root.
+
+## Hard invariants
+
+1. **Never edit generated artifacts by hand.** Always rerun the generator script for:
+   - `GENERATED CONSTANTS` block in `docs/estimator.js` (`scripts/sync_web_constants.py`)
+   - `data/scorecard.json`, `data/scorecard.csv` (`scripts/scorecard.py`)
+   - `reports/Router baseline audit.md` and `reports/Router baseline audit.manifest.json` (`scripts/audit_router_baselines.py --offline --write-report`)
+   - `reports/Model validation.md` (`scripts/validate_model.py --write-report`)
+   - `reports/Wall validation.md` (`scripts/validate_wall.py --write`), `reports/Serving validation.md` (`scripts/validate_serving.py --write`), and `reports/Candidate validation.md` (`scripts/validate_candidate.py --write`)
+   - `reports/Performance vs CO2e Pareto.md`, `reports/pareto_swe_bench.svg` and `data/pareto_results.json` (`GPT_OFFLINE=1 python3 scripts/pareto_study.py --write-report`, followed by `scripts/sync_web_constants.py`)
+   - `reports/Minimum provider disclosure.md` (`GPT_OFFLINE=1 python3 scripts/disclosure_study.py --write-report`)
+   - Generated `data/*.json` files listed in `CONTRIBUTING.md`
+2. **Offline test boundary.** Every test must pass under `scripts/no_network.py`, which blocks all non-loopback network connections while allowing `localhost`, `127.0.0.1`, `::1`, `0.0.0.0` (plus `127.*` and `AF_UNIX` on `connect`; see `scripts/netguard/sitecustomize.py`, with `localhost` allowlisting verified in `test_reproducibility_review.py`). A test that opens a non-loopback connection is a bug in the test.
+3. **Zero em-dashes (`\u2014`)** in `README.md`, `docs/index.html`, `docs/calculator.html`, and `docs/estimator.js`. Prefer colons, commas or parentheses across all repo docs.
+4. **Data provenance and licences.** Never vendor commercial, proprietary or non-redistributable datasets, or copy raw report tables. Every vendored dataset (in `data/` or `reports/`) must have an open licence and a row in `DATA_LICENSES.md` and `CONTRIBUTING.md`. Cite primary URLs, dates and table numbers for curated figures.
+5. **Privacy and local state.** Never commit real usage logs, API keys, exports, decision ledgers, licensed standards or local tool/agent state (`local/`, `standards/`, `grams-per-token-report/`, `/.claude/`, `/.codex-attachments/`, `/.pi/`, `app/.pi/`, `app/data/`, `/output/`, `.env*`). Use synthetic fixtures in `fixtures/usage/` for parser tests.
+6. **Epistemic honesty.** Never invent citations, numbers or benchmark results. Keep mechanically verified outputs clearly distinguished from research notes or assumptions, and update `reports/README.md` if you add a tracked report.
+7. **Commits and attribution.** Follow Conventional Commits (`type(scope): summary`, e.g. `fix(router): ...`, `data(provider-zones): ...`, `feat(grid): ...`, `docs(policy): ...`). For substantive AI-assisted commits, use an `Assisted-by: <tool/model>` trailer rather than `Co-Authored-By:`.
+8. **Security in `app/`.** Treat `app/` as a localhost-only server that handles local files, imported conversations, API keys and workspace tools. Existing controls include `resolveInsideWorkspace`, `SandboxedBashRunner`, `ApprovalManager` for chat bash/write/edit tool calls, and an `Origin` check on mutating `/api/*` requests when the header is present; `Host` validation, `/v1/traces` CSRF/Origin checks, `workspaceDir` allowlisting, approval gating on `POST /api/refinements/:id/apply` and `/rollback`, auth tokens, sidecar access control and extension auto-loading (`DefaultResourceLoader`) are known hardening boundaries. Do not assume those guards already exist: never widen exposure, and harden any route, path resolver or session loader you modify.
+
+## Definition of done
+
+- Relevant unit/regression tests added or updated and passing under `scripts/no_network.py`.
+- `ruff check .`, `sync_web_constants.py --check`, `validate_model.py --check`, `audit_router_baselines.py --verify`, and `scripts/release.py --lint` all pass.
+- Zero em-dashes in `README.md` and `docs/`.
+- If `app/` changed: `cd app && bun test` passes and `python3 scripts/build_npm.py` succeeds.
+- `DATA_LICENSES.md`, `CONTRIBUTING.md`, `reports/README.md` and `CHANGELOG.md` (under `Unreleased`) updated whenever data, reports or user-visible behaviour change.
+- Pre-existing unrelated untracked files in the working tree left untouched.

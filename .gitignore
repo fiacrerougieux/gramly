@@ -16,3 +16,14 @@ grams-per-token-report/
 
 # Your own exports, API responses and decision ledgers (see README)
 local/
+
+# Local tool caches, environment files and AI agent scratch directories
+/.ruff_cache/
+/.claude/
+/.codex-attachments/
+/.pi/
+/output/
+.env
+.env.*
+!.env.example
+

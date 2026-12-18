@@ -178,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--bump", choices=["major", "minor", "patch"], help="Override the computed bump")
     ap.add_argument("--date", default=None, help="Release date, YYYY-MM-DD (default: today, UTC)")
     ap.add_argument("--trailer", action="append", default=[], metavar="KEY: VALUE",
-                    help="Trailer for the release commit (repeatable), e.g. Co-Authored-By")
+                    help="Trailer for the release commit (repeatable), e.g. Assisted-by: <tool/model>")
     a = ap.parse_args(argv)
 
     if a.lint_message:
