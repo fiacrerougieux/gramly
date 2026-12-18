@@ -8,22 +8,36 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   dashboard:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.5"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('app/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
       - name: Install dashboard dependencies
         working-directory: app
-        run: |
-          npm install --global bun@1.4.5
-          bun install --frozen-lockfile
+        run: bun install --frozen-lockfile
       - name: Type-check and test dashboard with Python sidecar
         working-directory: app
         run: |
@@ -39,21 +53,26 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Usage report tests (network blocked)
-        run: python scripts/no_network.py -- python -m unittest test_report -v
+        run: python scripts/no_network.py -- python -m unittest tests.test_report -v
 
   commits:
     # Conventional Commits since the last release tag; scripts/release.py reads them to pick the next version.
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -62,12 +81,19 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -78,18 +104,23 @@ jobs:
         run: python3 scripts/no_network.py -- python3 -m unittest discover -v
 
       - name: Check Pareto report, chart and web data
+        if: matrix.python-version == '3.12'
         run: GPT_OFFLINE=1 python3 scripts/no_network.py -- python3 scripts/pareto_study.py --check
 
       - name: Check reports/Model validation.md against a fresh offline run
+        if: matrix.python-version == '3.12'
         run: python3 scripts/no_network.py -- python3 scripts/validate_model.py --check
 
       - name: Lint (pyflakes rules, configured in pyproject.toml)
+        if: matrix.python-version == '3.12'
         run: python3 -m pip install ruff==0.15.2 && ruff check .
 
       - name: Verify docs/estimator.js constants match Python/JSON sources
+        if: matrix.python-version == '3.12'
         run: python3 scripts/sync_web_constants.py --check
 
       - name: Check prose style (no em-dashes in README.md or docs/)
+        if: matrix.python-version == '3.12'
         run: |
           python3 -c '
           from pathlib import Path
@@ -102,8 +133,11 @@ jobs:
   package:
     # Build the wheel, install it in a clean environment and run each console command.
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
