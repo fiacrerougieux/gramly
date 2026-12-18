@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Gramly (grams-per-token) or its validation reports, please cite this software using the metadata below."
+title: "Gramly (grams-per-token)"
+abstract: "Local dashboard, zero-dependency Python estimator, CLI tools and browser calculator for estimating operational and embodied CO2e emissions per token of cloud LLM calls and AI coding agents, with explicit low/mid/high uncertainty bands and CI-verified validation reports."
+type: software
+authors:
+  - family-names: Rougieux
+    given-names: Fiacre
+version: "0.6.0"
+date-released: "2026-12-18"
+license: "MIT"
+repository-code: "https://github.com/fiacrerougieux/grams-per-token"
+url: "https://fiacrerougieux.github.io/grams-per-token/"
+keywords:
+  - "llm"
+  - "carbon-footprint"
+  - "co2e"
+  - "green-ai"
+  - "sustainability"
+  - "ai-agents"
+  - "energy-efficiency"
+  - "openrouter"

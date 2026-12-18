@@ -4,6 +4,10 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Added `CITATION.cff` (CFF 1.2.0 software citation metadata) and `.github/release.yml` (categorised GitHub release notes).
+- Added SVG favicon (`docs/favicon.svg`), 1280x640 social preview card (`docs/og-card.png`), and Open Graph / Twitter Card metadata to `docs/index.html`.
+- Improved WCAG 2.2 AA accessibility across `docs/index.html` and the Gramly local dashboard (`app/public/`): darkened light-mode `--teal` and `--amber` in `docs/index.html` to exceed 5.4:1 contrast, added `<main>` landmarks and skip-to-content links, added `prefers-reduced-motion` support and ARIA labels/live regions/dialog headings in `app/public/`, converted clickable trace/span rows to native `<button>` elements for keyboard navigation, and added `aria-sort` on sorted table columns.
+
 ## [0.6.0] - 2026-12-18
 
 - Added standard SDK response adapters (`token_carbon.normalize_response()`, `token_carbon.footprint_from_response()`, and `report.estimate_response()`) supporting OpenAI Chat Completions and Responses API, Anthropic Messages, Google GenAI / Gemini, and OpenRouter dicts or duck-typed SDK objects with zero third-party dependencies.

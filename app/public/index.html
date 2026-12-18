@@ -8,9 +8,10 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <aside>
 <div class="brand"><img src="/mark.svg" width="32" height="32" alt="">Gramly</div>
-<nav><small>Workspace</small><button class="tab" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button>
+<nav aria-label="Primary"><small>Workspace</small><button class="tab" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button>
 <button class="tab" data-tab="sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Sessions</button>
 <button class="tab" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4z"/></svg>Chat</button>
 <button class="tab" data-tab="traces"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Traces</button>
@@ -18,9 +19,9 @@
 <button class="tab" data-tab="models"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l10 6-10 6L2 8z M2 13l10 6 10-6"/></svg>Models</button>
 <button class="tab" data-tab="footprint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19C-1 5 12 7 21 3 21 15 16 23 4 19ZM3 21l12-11"/></svg>Footprint</button>
 <div class="push"></div><button class="tab" data-tab="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Import</button>
-<button class="tab" id="btn-settings">⚙　Settings</button></nav>
-<div id="status-pill">Connecting…</div></aside>
-<main>
+<button class="tab" id="btn-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></nav>
+<div id="status-pill" role="status" aria-live="polite">Connecting…</div></aside>
+<main id="main-content" tabindex="-1">
 <header class="card-head"><h1>Overview</h1>
 <div class="row gap" id="filters">
 <select id="filter-agent" aria-label="Agent"><option value="">All agents</option><option value="claude-code">Claude Code</option><option value="codex">Codex CLI</option><option value="pi">pi</option><option value="opencode">OpenCode</option><option value="gemini-cli">Gemini CLI</option><option value="antigravity">Antigravity CLI</option></select>
@@ -30,7 +31,7 @@
 <div class="dates hidden" id="period-dates">
 <label>From <input type="date" id="period-from" required></label>
 <label>Through <input type="date" id="period-through" required></label></div>
-<div id="notice" role="status"></div>
+<div id="notice" role="status" aria-live="polite"></div>
 <section class="panel" id="tab-import">
 <div class="welcome"><div class="art" aria-hidden="true"></div>
 <h2>Your AI footprint, in grams.</h2>
@@ -51,11 +52,11 @@
 <section class="panel" id="tab-sessions">
 <input type="search" id="search-input" aria-label="Search messages" placeholder="Search message text…">
 <div id="sessions-list" class="card"></div><div id="search-results" class="hidden list"></div></section>
-<dialog id="inspector"><form method="dialog"><button class="btn">Close</button></form>
+<dialog id="inspector" aria-labelledby="session-detail-title"><form method="dialog"><button class="btn">Close</button></form>
 <h2 id="session-detail-title"></h2><div id="session-detail-meta"></div><div id="session-messages" class="messages-view"></div></dialog>
     <!-- CHAT TAB -->
     <section id="tab-chat" class="panel">
-      <div id="approval-bar" class="approval-bar hidden"></div>
+      <div id="approval-bar" class="approval-bar hidden" role="alert"></div>
 
       <div class="card chat-stream" id="chat-stream">
         <p class="muted">
@@ -73,7 +74,7 @@
           <span>Model</span>
           <select id="chat-model"></select>
         </label>
-        <div class="chat-totals">
+        <div class="chat-totals" aria-live="polite">
           <span class="muted small">Conversation total:</span>
           <strong id="chat-co2-total">0.000 g CO2e</strong>
           <span class="muted small" id="chat-tok-total">0 tokens</span>
@@ -81,7 +82,7 @@
       </div>
 
       <form id="chat-form" class="chat-input-bar">
-        <textarea id="chat-input" rows="2" placeholder="Ask pi to inspect files, edit code, or run a sandboxed command..."></textarea>
+        <textarea id="chat-input" aria-label="Chat message" rows="2" placeholder="Ask pi to inspect files, edit code, or run a sandboxed command..."></textarea>
         <button class="btn primary" type="submit" id="btn-send">Send</button>
       </form>
     </section>
@@ -120,9 +121,9 @@
   </main>
 
   <!-- SETTINGS MODAL -->
-  <dialog id="modal-settings">
+  <dialog id="modal-settings" aria-labelledby="settings-title">
     <div class="modal-head">
-      <h3>Settings</h3>
+      <h3 id="settings-title">Settings</h3>
       <button class="btn secondary small" id="btn-close-settings">Close</button>
     </div>
     <p class="muted small">
@@ -131,7 +132,7 @@
     <div class="settings-section">
       <h4>Add or Update Provider Key</h4>
       <div class="row gap">
-        <select id="key-provider">
+        <select id="key-provider" aria-label="Provider">
           <option value="anthropic">Anthropic</option>
           <option value="openai">OpenAI</option>
           <option value="google">Google Gemini</option>
@@ -141,11 +142,11 @@
           <option value="groq">Groq</option>
           <option value="xai">xAI</option>
         </select>
-        <input id="key-value" type="password" placeholder="Paste API key..." />
+        <input id="key-value" aria-label="API key" type="password" placeholder="Paste API key..." />
         <button class="btn primary" id="btn-save-key">Save</button>
         <button class="btn secondary" id="btn-test-key">Test ("say hi")</button>
       </div>
-      <div id="key-status" class="small muted"></div>
+      <div id="key-status" class="small muted" role="status" aria-live="polite"></div>
       <div id="providers-list" class="tags"></div>
     </div>
 
@@ -155,9 +156,9 @@
         with quadrature uncertainty bands. Override any model below:
       </p>
       <div class="row gap">
-        <input id="size-model" type="text" placeholder="e.g. anthropic/claude-sonnet-4.5" />
-        <input id="size-total" type="number" step="1" placeholder="total B (e.g. 700)" />
-        <input id="size-active" type="number" step="1" placeholder="active B (e.g. 35)" />
+        <input id="size-model" aria-label="Model ID" type="text" placeholder="e.g. anthropic/claude-sonnet-4.5" />
+        <input id="size-total" aria-label="Total parameters in billions" type="number" step="1" placeholder="total B (e.g. 700)" />
+        <input id="size-active" aria-label="Active parameters in billions" type="number" step="1" placeholder="active B (e.g. 35)" />
         <button class="btn secondary" id="btn-save-size">Save Override</button>
       </div>
       <div id="sizes-list" class="small muted"></div>
@@ -165,9 +166,9 @@
   </dialog>
 
   <!-- EXPLAIN EMISSIONS MODAL -->
-  <dialog id="modal-explain">
+  <dialog id="modal-explain" aria-labelledby="explain-title">
     <div class="modal-head">
-      <h3>How we estimate emissions</h3>
+      <h3 id="explain-title">How we estimate emissions</h3>
       <button class="btn secondary small" id="btn-close-explain">Close</button>
     </div>
     <div id="explain-body"></div>

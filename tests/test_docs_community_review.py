@@ -156,6 +156,27 @@ class ContributorFiles(unittest.TestCase):
         self.assertIn(f"<td>{n} zones (offline)</td>", page)
         self.assertIn(f"{n} zones", METHODOLOGY)
 
+    def test_citation_release_metadata_and_web_a11y(self):
+        cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+        for key in ("cff-version: 1.2.0", "title:", "authors:", "license:", "repository-code:", "url:"):
+            self.assertIn(key, cff)
+        rel = (ROOT / ".github" / "release.yml").read_text(encoding="utf-8")
+        self.assertIn("changelog:", rel)
+        self.assertIn("categories:", rel)
+        self.assertTrue((ROOT / "docs" / "favicon.svg").is_file())
+        self.assertTrue((ROOT / "docs" / "og-card.png").is_file())
+        page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        for marker in ('rel="icon"', 'property="og:title"', 'property="og:image"', 'name="twitter:card"',
+                       '<main id="main-content"', 'class="skip-link"'):
+            self.assertIn(marker, page)
+        app_html = (ROOT / "app" / "public" / "index.html").read_text(encoding="utf-8")
+        for marker in ('class="skip-link"', 'aria-label="Primary"', 'id="main-content"',
+                       'aria-labelledby="settings-title"', 'aria-labelledby="explain-title"',
+                       'id="chat-input" aria-label="Chat message"', 'id="key-value" aria-label="API key"'):
+            self.assertIn(marker, app_html)
+        app_css = (ROOT / "app" / "public" / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("prefers-reduced-motion", app_css)
+
 
 class ReleaseCheck(unittest.TestCase):
     def test_current_files_disclose(self):

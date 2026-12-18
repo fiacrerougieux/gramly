@@ -1,0 +1,28 @@
+# Configuration for GitHub's automated release notes (used by publish.yml).
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+  categories:
+    - title: Features
+      labels:
+        - enhancement
+        - feature
+    - title: Data and methodology
+      labels:
+        - data
+        - methodology
+    - title: Bug fixes
+      labels:
+        - bug
+    - title: Security and CI
+      labels:
+        - security
+        - ci
+        - dependencies
+    - title: Documentation
+      labels:
+        - documentation
+    - title: Other changes
+      labels:
+        - "*"
