@@ -1,0 +1,128 @@
+[
+  {
+    "version": "4.0",
+    "model": "llama2-70b",
+    "gpu": "h100",
+    "scenario": "Offline",
+    "cap_w": 450,
+    "configured_batch": 896,
+    "source": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/NVIDIA/results/DGX-H100_H100-SXM-80GBx8_TRT_MaxQ/llama2-70b-99.9/Offline/performance/run_1",
+    "sha256": {
+      "mlperf_log_detail.txt": "77a33b678597c106f6f445c8c35bdc62913f35c1cf6f45fe86e9a6871dd76985",
+      "mlperf_log_summary.txt": "291a8c0474858e011e8cc4d3b57fca33be28c38afa8731c5c967fa1d1b771019",
+      "spl.txt": "19bf335b0e68caa36ea924dff0cc7a34d9214e5f35a422aaf7faae8f46f3cb59"
+    },
+    "config": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/NVIDIA/configs/llama2-70b/Offline/__init__.py",
+    "power_begin": "02-21-2024 04:10:38.308",
+    "power_end": "02-21-2024 04:22:41.741",
+    "samples": 723,
+    "mean_w": 5888.19322,
+    "tokens_s": 17561.6,
+    "requests_s": 60.2129
+  },
+  {
+    "version": "4.0",
+    "model": "llama2-70b",
+    "gpu": "h100",
+    "scenario": "Server",
+    "cap_w": 450,
+    "configured_batch": 1024,
+    "source": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/NVIDIA/results/DGX-H100_H100-SXM-80GBx8_TRT_MaxQ/llama2-70b-99.9/Server/performance/run_1",
+    "sha256": {
+      "mlperf_log_detail.txt": "b9c282d34d969ccee0569f32c958c07987a12114c1fb66f8f953e3503de44025",
+      "mlperf_log_summary.txt": "9f9fcedae3b711a1d63d3e9eb68e2d092cba1f9f12461d98347726544fbf4645",
+      "spl.txt": "4dbb8becbadd606bd762f8a36e47eda2a854daa82568dbac96b03ebc727206f8"
+    },
+    "config": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/NVIDIA/configs/llama2-70b/Server/__init__.py",
+    "power_begin": "02-21-2024 02:58:59.489",
+    "power_end": "02-21-2024 03:14:49.584",
+    "samples": 950,
+    "mean_w": 5908.762,
+    "tokens_s": 15487.46,
+    "requests_s": 53.05
+  },
+  {
+    "version": "4.1",
+    "model": "llama2-70b",
+    "gpu": "h200",
+    "scenario": "Offline",
+    "cap_w": 500,
+    "configured_batch": 806,
+    "source": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.1/198fc46799b3328b36ee4bcbdebfa2db5a8e6183/closed/NVIDIA/results/H200-SXM-141GBx8_TRT_MaxQ/llama2-70b-99/Offline/performance/run_1",
+    "sha256": {
+      "mlperf_log_detail.txt": "108117601085ba5c8aec7b16dadc649696826af701ecfdb0961867e9655db580",
+      "mlperf_log_summary.txt": "49c2a98dd1915e5ae49b5d9e6e34bd07264923d48611b51859a7555346305158",
+      "spl.txt": "6d8e265128ede4c1fae06dd9605c1f0e8df80ecf1e90504c19d36b761bf753c6"
+    },
+    "config": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.1/198fc46799b3328b36ee4bcbdebfa2db5a8e6183/closed/NVIDIA/configs/llama2-70b/Offline/__init__.py",
+    "power_begin": "07-17-2024 09:52:23.554",
+    "power_end": "07-17-2024 10:44:20.289",
+    "samples": 3116,
+    "mean_w": 6152.98444,
+    "tokens_s": 25262.1,
+    "requests_s": 86.7369
+  },
+  {
+    "version": "4.1",
+    "model": "llama2-70b",
+    "gpu": "h200",
+    "scenario": "Server",
+    "cap_w": 500,
+    "configured_batch": 896,
+    "source": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.1/198fc46799b3328b36ee4bcbdebfa2db5a8e6183/closed/NVIDIA/results/H200-SXM-141GBx8_TRT_MaxQ/llama2-70b-99/Server/performance/run_1",
+    "sha256": {
+      "mlperf_log_detail.txt": "7d11395f841c51841260c2856072c3217c48e88f727086c206de8144f8e1371d",
+      "mlperf_log_summary.txt": "9dfc00fbd801c87487e2dd7279bda7e7a01f063b92ccfddf14ebf5447f51091f",
+      "spl.txt": "e8d56187e15d54436bc26e084d70a7a2a31ea4c1b0b9057df4f7b0143465e225"
+    },
+    "config": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.1/198fc46799b3328b36ee4bcbdebfa2db5a8e6183/closed/NVIDIA/configs/llama2-70b/Server/__init__.py",
+    "power_begin": "07-17-2024 20:58:36.235",
+    "power_end": "07-17-2024 21:40:16.287",
+    "samples": 2500,
+    "mean_w": 6280.214,
+    "tokens_s": 23113.14,
+    "requests_s": 79.36
+  },
+  {
+    "version": "4.1",
+    "model": "mixtral-8x7b",
+    "gpu": "h200",
+    "scenario": "Offline",
+    "cap_w": 500,
+    "configured_batch": 3072,
+    "source": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.1/198fc46799b3328b36ee4bcbdebfa2db5a8e6183/closed/NVIDIA/results/H200-SXM-141GBx8_TRT_MaxQ/mixtral-8x7b/Offline/performance/run_1",
+    "sha256": {
+      "mlperf_log_detail.txt": "b04e9b89ed1ed03248e28604579052d2f8d105118ee9b9e1904864b973dd166f",
+      "mlperf_log_summary.txt": "320f7bc14520009857db8b585c6d82b68464e2e9abeb2f07ce1e30ef1a346ba0",
+      "spl.txt": "f95b890f0199db596fb393d72acc7f84eb579bf4c7b93d4356460ff54f1dfdca"
+    },
+    "config": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.1/198fc46799b3328b36ee4bcbdebfa2db5a8e6183/closed/NVIDIA/configs/mixtral-8x7b/Offline/__init__.py",
+    "power_begin": "07-23-2024 22:52:40.554",
+    "power_end": "07-23-2024 23:35:52.357",
+    "samples": 2592,
+    "mean_w": 6154.80355,
+    "tokens_s": 48987.9,
+    "requests_s": 335.674
+  },
+  {
+    "version": "4.1",
+    "model": "mixtral-8x7b",
+    "gpu": "h200",
+    "scenario": "Server",
+    "cap_w": 500,
+    "configured_batch": 1200,
+    "source": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.1/198fc46799b3328b36ee4bcbdebfa2db5a8e6183/closed/NVIDIA/results/H200-SXM-141GBx8_TRT_MaxQ/mixtral-8x7b/Server/performance/run_1",
+    "sha256": {
+      "mlperf_log_detail.txt": "5d858a40cf0e408e122bac3ae47fe2bc6387fc2df7691c2cbfba347b8697bb79",
+      "mlperf_log_summary.txt": "8bd1be9d40f8ee28563698b4a43a4966c421f60490ee63cef82e73d5a5acc5f8",
+      "spl.txt": "70e15cd3ea53e1f64b486f53663d067bed10b1eeb8b8f1be8b36c6a49dab38fd"
+    },
+    "config": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.1/198fc46799b3328b36ee4bcbdebfa2db5a8e6183/closed/NVIDIA/configs/mixtral-8x7b/Server/__init__.py",
+    "power_begin": "07-24-2024 00:41:03.077",
+    "power_end": "07-24-2024 01:21:26.865",
+    "samples": 2424,
+    "mean_w": 6174.89633,
+    "tokens_s": 45496.95,
+    "requests_s": 311.75
+  }
+]

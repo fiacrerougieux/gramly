@@ -1,0 +1,1827 @@
+{
+ "sha256": {
+  "5.0": "5a9edf18b4272a85eaac8e15a96680b1562dee73d2fdae95efdfcd29ca63e570",
+  "5.1": "68c19b46cf5a87f535beae81154d61c3d981fe850ae3d09af530c769b6e0cc68",
+  "6.1": "87980a2dfba85139ca806b63634305bcbc4ad6803bf2d520351e022ba905065a"
+ },
+ "training": [
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "ASUSTeK",
+   "5.0-0006 H200-SXM-141GBx8_TRT",
+   34807.1
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "ASUSTeK",
+   "5.0-0006 H200-SXM-141GBx8_TRT",
+   33037.2
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Offline",
+   "ASUSTeK",
+   "5.0-0006 H200-SXM-141GBx8_TRT",
+   34809.3
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Server",
+   "ASUSTeK",
+   "5.0-0006 H200-SXM-141GBx8_TRT",
+   19418.5
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Offline",
+   "ASUSTeK",
+   "5.0-0006 H200-SXM-141GBx8_TRT",
+   557.097
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Server",
+   "ASUSTeK",
+   "5.0-0006 H200-SXM-141GBx8_TRT",
+   291.183
+  ],
+  [
+   "h100",
+   "llama2-70b",
+   "Offline",
+   "Cisco",
+   "5.0-0010 C885A_H100_SXMx8_TRT",
+   30899.7
+  ],
+  [
+   "h100",
+   "llama2-70b",
+   "Server",
+   "Cisco",
+   "5.0-0010 C885A_H100_SXMx8_TRT",
+   26599.4
+  ],
+  [
+   "h100",
+   "mixtral-8x7b",
+   "Offline",
+   "Cisco",
+   "5.0-0010 C885A_H100_SXMx8_TRT",
+   52724.4
+  ],
+  [
+   "h100",
+   "mixtral-8x7b",
+   "Server",
+   "Cisco",
+   "5.0-0010 C885A_H100_SXMx8_TRT",
+   53299.3
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Cisco",
+   "5.0-0011 C885A_M8_H200_SXM_141GBx8_TRT",
+   34081.1
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Cisco",
+   "5.0-0011 C885A_M8_H200_SXM_141GBx8_TRT",
+   30420.2
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Offline",
+   "Cisco",
+   "5.0-0011 C885A_M8_H200_SXM_141GBx8_TRT",
+   35102.5
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Server",
+   "Cisco",
+   "5.0-0011 C885A_M8_H200_SXM_141GBx8_TRT",
+   19437.4
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Offline",
+   "Cisco",
+   "5.0-0011 C885A_M8_H200_SXM_141GBx8_TRT",
+   573.573
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Server",
+   "Cisco",
+   "5.0-0011 C885A_M8_H200_SXM_141GBx8_TRT",
+   294.275
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Dell",
+   "5.0-0019 XE9680L_H200_SXM_141GBx8_TRT",
+   34763.2
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Dell",
+   "5.0-0019 XE9680L_H200_SXM_141GBx8_TRT",
+   33023.5
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Offline",
+   "Dell",
+   "5.0-0019 XE9680L_H200_SXM_141GBx8_TRT",
+   34538.4
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Server",
+   "Dell",
+   "5.0-0019 XE9680L_H200_SXM_141GBx8_TRT",
+   19415.9
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Offline",
+   "Dell",
+   "5.0-0019 XE9680L_H200_SXM_141GBx8_TRT",
+   559.205
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Server",
+   "Dell",
+   "5.0-0019 XE9680L_H200_SXM_141GBx8_TRT",
+   291.486
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Offline",
+   "Dell",
+   "5.0-0019 XE9680L_H200_SXM_141GBx8_TRT",
+   62042.2
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Server",
+   "Dell",
+   "5.0-0019 XE9680L_H200_SXM_141GBx8_TRT",
+   58972.6
+  ],
+  [
+   "h100",
+   "llama2-70b",
+   "Offline",
+   "Dell",
+   "5.0-0020 XE9680_H100_SXM_80GBx8_TRT",
+   31216.8
+  ],
+  [
+   "h100",
+   "llama2-70b",
+   "Server",
+   "Dell",
+   "5.0-0020 XE9680_H100_SXM_80GBx8_TRT",
+   30903.6
+  ],
+  [
+   "h100",
+   "llama2-70b-interactive",
+   "Offline",
+   "Dell",
+   "5.0-0020 XE9680_H100_SXM_80GBx8_TRT",
+   30989.5
+  ],
+  [
+   "h100",
+   "llama2-70b-interactive",
+   "Server",
+   "Dell",
+   "5.0-0020 XE9680_H100_SXM_80GBx8_TRT",
+   12979.4
+  ],
+  [
+   "h100",
+   "llama3.1-405b",
+   "Offline",
+   "Dell",
+   "5.0-0020 XE9680_H100_SXM_80GBx8_TRT",
+   397.31
+  ],
+  [
+   "h100",
+   "llama3.1-405b",
+   "Server",
+   "Dell",
+   "5.0-0020 XE9680_H100_SXM_80GBx8_TRT",
+   277.125
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Dell",
+   "5.0-0021 XE9680_H200_SXM_141GBx8_TRT",
+   34822.6
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Dell",
+   "5.0-0021 XE9680_H200_SXM_141GBx8_TRT",
+   33051.9
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Offline",
+   "Dell",
+   "5.0-0021 XE9680_H200_SXM_141GBx8_TRT",
+   34545.5
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Server",
+   "Dell",
+   "5.0-0021 XE9680_H200_SXM_141GBx8_TRT",
+   19428.4
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "GigaComputing",
+   "5.0-0033 G893-SD1_H200-SXM-141GBx8_TRT",
+   34889.5
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "GigaComputing",
+   "5.0-0033 G893-SD1_H200-SXM-141GBx8_TRT",
+   33054.0
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Offline",
+   "GigaComputing",
+   "5.0-0033 G893-SD1_H200-SXM-141GBx8_TRT",
+   34986.7
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Server",
+   "GigaComputing",
+   "5.0-0033 G893-SD1_H200-SXM-141GBx8_TRT",
+   20234.5
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Offline",
+   "GigaComputing",
+   "5.0-0033 G893-SD1_H200-SXM-141GBx8_TRT",
+   558.526
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Server",
+   "GigaComputing",
+   "5.0-0033 G893-SD1_H200-SXM-141GBx8_TRT",
+   288.601
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Offline",
+   "GigaComputing",
+   "5.0-0033 G893-SD1_H200-SXM-141GBx8_TRT",
+   62386.2
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Server",
+   "GigaComputing",
+   "5.0-0033 G893-SD1_H200-SXM-141GBx8_TRT",
+   60205.0
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Google",
+   "5.0-0035 H200-SXM-141GBx8_TRT",
+   34144.7
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Google",
+   "5.0-0035 H200-SXM-141GBx8_TRT",
+   31390.2
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Offline",
+   "Google",
+   "5.0-0035 H200-SXM-141GBx8_TRT",
+   552.592
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Server",
+   "Google",
+   "5.0-0035 H200-SXM-141GBx8_TRT",
+   276.43
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Offline",
+   "Google",
+   "5.0-0035 H200-SXM-141GBx8_TRT",
+   61614.5
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Server",
+   "Google",
+   "5.0-0035 H200-SXM-141GBx8_TRT",
+   59100.1
+  ],
+  [
+   "h100",
+   "llama2-70b",
+   "Offline",
+   "HPE",
+   "5.0-0039 HPE_Cray_XD670_H100_SXM_80GBx8_HPE_VAST_TRT",
+   31238.0
+  ],
+  [
+   "h100",
+   "llama2-70b",
+   "Server",
+   "HPE",
+   "5.0-0039 HPE_Cray_XD670_H100_SXM_80GBx8_HPE_VAST_TRT",
+   30457.7
+  ],
+  [
+   "h100",
+   "llama2-70b-interactive",
+   "Offline",
+   "HPE",
+   "5.0-0039 HPE_Cray_XD670_H100_SXM_80GBx8_HPE_VAST_TRT",
+   23389.3
+  ],
+  [
+   "h100",
+   "llama2-70b-interactive",
+   "Server",
+   "HPE",
+   "5.0-0039 HPE_Cray_XD670_H100_SXM_80GBx8_HPE_VAST_TRT",
+   14008.5
+  ],
+  [
+   "h100",
+   "llama2-70b",
+   "Offline",
+   "HPE",
+   "5.0-0040 HPE_Cray_XD670_H100_SXM_80GBx8_TRT",
+   31174.7
+  ],
+  [
+   "h100",
+   "llama2-70b",
+   "Server",
+   "HPE",
+   "5.0-0040 HPE_Cray_XD670_H100_SXM_80GBx8_TRT",
+   30498.9
+  ],
+  [
+   "h100",
+   "llama2-70b-interactive",
+   "Offline",
+   "HPE",
+   "5.0-0040 HPE_Cray_XD670_H100_SXM_80GBx8_TRT",
+   23435.4
+  ],
+  [
+   "h100",
+   "llama2-70b-interactive",
+   "Server",
+   "HPE",
+   "5.0-0040 HPE_Cray_XD670_H100_SXM_80GBx8_TRT",
+   14004.9
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "HPE",
+   "5.0-0041 HPE_Cray_XD670_H200_SXM_141GBx8_TRT",
+   33781.8
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "HPE",
+   "5.0-0041 HPE_Cray_XD670_H200_SXM_141GBx8_TRT",
+   31281.1
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Offline",
+   "HPE",
+   "5.0-0041 HPE_Cray_XD670_H200_SXM_141GBx8_TRT",
+   34796.8
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Server",
+   "HPE",
+   "5.0-0041 HPE_Cray_XD670_H200_SXM_141GBx8_TRT",
+   19405.7
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Lambda",
+   "5.0-0049 H200-SXM-141GBx8_TRT",
+   35385.1
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Lambda",
+   "5.0-0049 H200-SXM-141GBx8_TRT",
+   33045.3
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Offline",
+   "Lambda",
+   "5.0-0049 H200-SXM-141GBx8_TRT",
+   35409.4
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Server",
+   "Lambda",
+   "5.0-0049 H200-SXM-141GBx8_TRT",
+   19381.0
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Oracle",
+   "5.0-0062 H200-SXM-141GBx8_TRT",
+   34556.6
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Oracle",
+   "5.0-0062 H200-SXM-141GBx8_TRT",
+   33001.0
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Offline",
+   "Oracle",
+   "5.0-0062 H200-SXM-141GBx8_TRT",
+   60708.6
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Server",
+   "Oracle",
+   "5.0-0062 H200-SXM-141GBx8_TRT",
+   59149.8
+  ],
+  [
+   "h100",
+   "llama2-70b",
+   "Offline",
+   "Quanta_Cloud_Technology",
+   "5.0-0065 D74U_7U_H100_SXM_80GBx8_TRT",
+   31083.6
+  ],
+  [
+   "h100",
+   "llama2-70b",
+   "Server",
+   "Quanta_Cloud_Technology",
+   "5.0-0065 D74U_7U_H100_SXM_80GBx8_TRT",
+   29916.0
+  ],
+  [
+   "h100",
+   "llama3.1-405b",
+   "Offline",
+   "Quanta_Cloud_Technology",
+   "5.0-0065 D74U_7U_H100_SXM_80GBx8_TRT",
+   436.218
+  ],
+  [
+   "h100",
+   "llama3.1-405b",
+   "Server",
+   "Quanta_Cloud_Technology",
+   "5.0-0065 D74U_7U_H100_SXM_80GBx8_TRT",
+   261.98
+  ],
+  [
+   "h100",
+   "mixtral-8x7b",
+   "Offline",
+   "Quanta_Cloud_Technology",
+   "5.0-0065 D74U_7U_H100_SXM_80GBx8_TRT",
+   51048.7
+  ],
+  [
+   "h100",
+   "mixtral-8x7b",
+   "Server",
+   "Quanta_Cloud_Technology",
+   "5.0-0065 D74U_7U_H100_SXM_80GBx8_TRT",
+   50924.7
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Supermicro",
+   "5.0-0070 AS_4125GS_TNHR2_LCC_H200_SXM_141GBX8_TRT",
+   35026.8
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Supermicro",
+   "5.0-0070 AS_4125GS_TNHR2_LCC_H200_SXM_141GBX8_TRT",
+   33045.7
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Offline",
+   "Supermicro",
+   "5.0-0070 AS_4125GS_TNHR2_LCC_H200_SXM_141GBX8_TRT",
+   35192.5
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Server",
+   "Supermicro",
+   "5.0-0070 AS_4125GS_TNHR2_LCC_H200_SXM_141GBX8_TRT",
+   19413.2
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Offline",
+   "Supermicro",
+   "5.0-0070 AS_4125GS_TNHR2_LCC_H200_SXM_141GBX8_TRT",
+   551.221
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Server",
+   "Supermicro",
+   "5.0-0070 AS_4125GS_TNHR2_LCC_H200_SXM_141GBX8_TRT",
+   290.093
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Offline",
+   "Supermicro",
+   "5.0-0070 AS_4125GS_TNHR2_LCC_H200_SXM_141GBX8_TRT",
+   62766.2
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Server",
+   "Supermicro",
+   "5.0-0070 AS_4125GS_TNHR2_LCC_H200_SXM_141GBX8_TRT",
+   59647.1
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Offline",
+   "Supermicro",
+   "5.0-0072 SYS_421GE_NBRT_LCC_B200_SXM_180GBx8_TRT",
+   98782.4
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Server",
+   "Supermicro",
+   "5.0-0072 SYS_421GE_NBRT_LCC_B200_SXM_180GBx8_TRT",
+   97629.8
+  ],
+  [
+   "b200",
+   "llama2-70b-interactive",
+   "Offline",
+   "Supermicro",
+   "5.0-0072 SYS_421GE_NBRT_LCC_B200_SXM_180GBx8_TRT",
+   93857.0
+  ],
+  [
+   "b200",
+   "llama2-70b-interactive",
+   "Server",
+   "Supermicro",
+   "5.0-0072 SYS_421GE_NBRT_LCC_B200_SXM_180GBx8_TRT",
+   59505.3
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Supermicro",
+   "5.0-0072 SYS_421GE_NBRT_LCC_B200_SXM_180GBx8_TRT",
+   1538.17
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Supermicro",
+   "5.0-0072 SYS_421GE_NBRT_LCC_B200_SXM_180GBx8_TRT",
+   1057.52
+  ],
+  [
+   "b200",
+   "mixtral-8x7b",
+   "Offline",
+   "Supermicro",
+   "5.0-0072 SYS_421GE_NBRT_LCC_B200_SXM_180GBx8_TRT",
+   128795.0
+  ],
+  [
+   "b200",
+   "mixtral-8x7b",
+   "Server",
+   "Supermicro",
+   "5.0-0072 SYS_421GE_NBRT_LCC_B200_SXM_180GBx8_TRT",
+   129047.0
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Supermicro",
+   "5.0-0073 SYS_821GE_TNHR_H200_SXM_141GBX8_TRT",
+   34628.3
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Supermicro",
+   "5.0-0073 SYS_821GE_TNHR_H200_SXM_141GBX8_TRT",
+   33052.9
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Offline",
+   "Supermicro",
+   "5.0-0073 SYS_821GE_TNHR_H200_SXM_141GBX8_TRT",
+   34667.6
+  ],
+  [
+   "h200",
+   "llama2-70b-interactive",
+   "Server",
+   "Supermicro",
+   "5.0-0073 SYS_821GE_TNHR_H200_SXM_141GBX8_TRT",
+   19431.9
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Offline",
+   "Supermicro",
+   "5.0-0073 SYS_821GE_TNHR_H200_SXM_141GBX8_TRT",
+   61964.1
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Server",
+   "Supermicro",
+   "5.0-0073 SYS_821GE_TNHR_H200_SXM_141GBX8_TRT",
+   59627.3
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Offline",
+   "Supermicro",
+   "5.0-0074 SYS_A21GE_NBRT_B200_SXM_180GBx8_TRT",
+   97416.9
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Server",
+   "Supermicro",
+   "5.0-0074 SYS_A21GE_NBRT_B200_SXM_180GBx8_TRT",
+   97552.1
+  ],
+  [
+   "b200",
+   "llama2-70b-interactive",
+   "Offline",
+   "Supermicro",
+   "5.0-0074 SYS_A21GE_NBRT_B200_SXM_180GBx8_TRT",
+   92689.2
+  ],
+  [
+   "b200",
+   "llama2-70b-interactive",
+   "Server",
+   "Supermicro",
+   "5.0-0074 SYS_A21GE_NBRT_B200_SXM_180GBx8_TRT",
+   62265.7
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Supermicro",
+   "5.0-0074 SYS_A21GE_NBRT_B200_SXM_180GBx8_TRT",
+   1521.74
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Supermicro",
+   "5.0-0074 SYS_A21GE_NBRT_B200_SXM_180GBx8_TRT",
+   1080.31
+  ],
+  [
+   "b200",
+   "mixtral-8x7b",
+   "Offline",
+   "Supermicro",
+   "5.0-0074 SYS_A21GE_NBRT_B200_SXM_180GBx8_TRT",
+   125534.0
+  ],
+  [
+   "b200",
+   "mixtral-8x7b",
+   "Server",
+   "Supermicro",
+   "5.0-0074 SYS_A21GE_NBRT_B200_SXM_180GBx8_TRT",
+   128961.0
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Sustainable_Metal_Cloud",
+   "5.0-0075 H200-SXM-141GBx8_TRT",
+   34264.0
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Sustainable_Metal_Cloud",
+   "5.0-0075 H200-SXM-141GBx8_TRT",
+   33027.3
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Offline",
+   "Sustainable_Metal_Cloud",
+   "5.0-0075 H200-SXM-141GBx8_TRT",
+   60923.3
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Server",
+   "Sustainable_Metal_Cloud",
+   "5.0-0075 H200-SXM-141GBx8_TRT",
+   57054.4
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "coreweave",
+   "5.0-0077 H200-SXM-141GBx8_TRT",
+   34403.5
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "coreweave",
+   "5.0-0077 H200-SXM-141GBx8_TRT",
+   33066.5
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Offline",
+   "Google",
+   "5.0-0078 B200-SXM-180GBx8_TRT",
+   97124.0
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Server",
+   "Google",
+   "5.0-0078 B200-SXM-180GBx8_TRT",
+   92338.7
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Google",
+   "5.0-0078 B200-SXM-180GBx8_TRT",
+   1498.56
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Google",
+   "5.0-0078 B200-SXM-180GBx8_TRT",
+   847.484
+  ],
+  [
+   "b200",
+   "mixtral-8x7b",
+   "Offline",
+   "Google",
+   "5.0-0078 B200-SXM-180GBx8_TRT",
+   121489.0
+  ],
+  [
+   "b200",
+   "mixtral-8x7b",
+   "Server",
+   "Google",
+   "5.0-0078 B200-SXM-180GBx8_TRT",
+   122411.0
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "ASUSTeK",
+   "5.1-0007 ESC_N8_H200-SXM-141GBx8_TRT",
+   35075.1
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "ASUSTeK",
+   "5.1-0007 ESC_N8_H200-SXM-141GBx8_TRT",
+   34193.8
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Offline",
+   "ASUSTeK",
+   "5.1-0007 ESC_N8_H200-SXM-141GBx8_TRT",
+   61372.4
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Server",
+   "ASUSTeK",
+   "5.1-0007 ESC_N8_H200-SXM-141GBx8_TRT",
+   59992.8
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Broadcom_Supermicro",
+   "5.1-0009 vSYS-422GA-NBRT-B200-SXM-180GBx8_TRT",
+   1650.43
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Broadcom_Supermicro",
+   "5.1-0009 vSYS-422GA-NBRT-B200-SXM-180GBx8_TRT",
+   1243.86
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Cisco",
+   "5.1-0014 C885_H200x8_TRT",
+   34548.2
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Cisco",
+   "5.1-0014 C885_H200x8_TRT",
+   33163.3
+  ],
+  [
+   "h200",
+   "llama3.1-8b",
+   "Offline",
+   "Cisco",
+   "5.1-0014 C885_H200x8_TRT",
+   58304.3
+  ],
+  [
+   "h200",
+   "llama3.1-8b",
+   "Server",
+   "Cisco",
+   "5.1-0014 C885_H200x8_TRT",
+   41291.0
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Offline",
+   "Dell",
+   "5.1-0024 XE9680L_B200_SXM_180GBx8_TRT",
+   101253.0
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Server",
+   "Dell",
+   "5.1-0024 XE9680L_B200_SXM_180GBx8_TRT",
+   99139.2
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Dell",
+   "5.1-0024 XE9680L_B200_SXM_180GBx8_TRT",
+   1648.03
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Dell",
+   "5.1-0024 XE9680L_B200_SXM_180GBx8_TRT",
+   1243.17
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Offline",
+   "Dell",
+   "5.1-0024 XE9680L_B200_SXM_180GBx8_TRT",
+   143309.0
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Server",
+   "Dell",
+   "5.1-0024 XE9680L_B200_SXM_180GBx8_TRT",
+   128787.0
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Dell",
+   "5.1-0025 XE9680L_H200_SXM_141GBx8_TRT",
+   34588.3
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Dell",
+   "5.1-0025 XE9680L_H200_SXM_141GBx8_TRT",
+   33161.4
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Dell",
+   "5.1-0026 XE9680_H200_SXM_141GBx8_TRT",
+   35316.7
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Dell",
+   "5.1-0026 XE9680_H200_SXM_141GBx8_TRT",
+   33244.3
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Offline",
+   "Dell",
+   "5.1-0028 XE9685L_B200_SXM_180GBx8_TRT",
+   102131.0
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Server",
+   "Dell",
+   "5.1-0028 XE9685L_B200_SXM_180GBx8_TRT",
+   99214.4
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Dell",
+   "5.1-0028 XE9685L_B200_SXM_180GBx8_TRT",
+   1660.71
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Dell",
+   "5.1-0028 XE9685L_B200_SXM_180GBx8_TRT",
+   1246.56
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Offline",
+   "Dell",
+   "5.1-0028 XE9685L_B200_SXM_180GBx8_TRT",
+   143904.0
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Server",
+   "Dell",
+   "5.1-0028 XE9685L_B200_SXM_180GBx8_TRT",
+   128794.0
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Offline",
+   "GigaComputing",
+   "5.1-0046 G894-SD1_B200-SXM-180GBx8_TRT",
+   98607.7
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Server",
+   "GigaComputing",
+   "5.1-0046 G894-SD1_B200-SXM-180GBx8_TRT",
+   99066.0
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "GigaComputing",
+   "5.1-0046 G894-SD1_B200-SXM-180GBx8_TRT",
+   1625.66
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "GigaComputing",
+   "5.1-0046 G894-SD1_B200-SXM-180GBx8_TRT",
+   1244.97
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Offline",
+   "GigaComputing",
+   "5.1-0046 G894-SD1_B200-SXM-180GBx8_TRT",
+   142136.0
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Server",
+   "GigaComputing",
+   "5.1-0046 G894-SD1_B200-SXM-180GBx8_TRT",
+   128660.0
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Offline",
+   "Google",
+   "5.1-0047 B200-SXM-180GBx8_TRT",
+   78463.5
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Server",
+   "Google",
+   "5.1-0047 B200-SXM-180GBx8_TRT",
+   99169.8
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Google",
+   "5.1-0047 B200-SXM-180GBx8_TRT",
+   1655.36
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Google",
+   "5.1-0047 B200-SXM-180GBx8_TRT",
+   1246.79
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Offline",
+   "Google",
+   "5.1-0047 B200-SXM-180GBx8_TRT",
+   141138.0
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Server",
+   "Google",
+   "5.1-0047 B200-SXM-180GBx8_TRT",
+   119628.0
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Google",
+   "5.1-0048 H200-SXM-141GBx8_TRT",
+   35043.7
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "HPE",
+   "5.1-0049 HPE_Cray_XD670_H200_SXM_141GBx8_TRT",
+   34964.6
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "HPE",
+   "5.1-0049 HPE_Cray_XD670_H200_SXM_141GBx8_TRT",
+   33164.4
+  ],
+  [
+   "h200",
+   "llama3.1-8b",
+   "Offline",
+   "HPE",
+   "5.1-0049 HPE_Cray_XD670_H200_SXM_141GBx8_TRT",
+   66036.8
+  ],
+  [
+   "h200",
+   "llama3.1-8b",
+   "Server",
+   "HPE",
+   "5.1-0049 HPE_Cray_XD670_H200_SXM_141GBx8_TRT",
+   64914.6
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Offline",
+   "HPE",
+   "5.1-0049 HPE_Cray_XD670_H200_SXM_141GBx8_TRT",
+   62108.4
+  ],
+  [
+   "h200",
+   "mixtral-8x7b",
+   "Server",
+   "HPE",
+   "5.1-0049 HPE_Cray_XD670_H200_SXM_141GBx8_TRT",
+   60955.1
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Offline",
+   "Lambda",
+   "5.1-0060 B200-SXM-180GBx8_TRT",
+   102725.0
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Server",
+   "Lambda",
+   "5.1-0060 B200-SXM-180GBx8_TRT",
+   99993.9
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Lambda",
+   "5.1-0060 B200-SXM-180GBx8_TRT",
+   1648.6
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Lambda",
+   "5.1-0060 B200-SXM-180GBx8_TRT",
+   1246.79
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Offline",
+   "Nebius",
+   "5.1-0073 B200-SXM-180GBx8_TRT",
+   101246.0
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Server",
+   "Nebius",
+   "5.1-0073 B200-SXM-180GBx8_TRT",
+   101611.0
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Nebius",
+   "5.1-0073 B200-SXM-180GBx8_TRT",
+   1659.5
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Nebius",
+   "5.1-0073 B200-SXM-180GBx8_TRT",
+   1279.53
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Nebius",
+   "5.1-0075 H200-SXM-141GBx8_TRT",
+   34812.1
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Nebius",
+   "5.1-0075 H200-SXM-141GBx8_TRT",
+   34029.4
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Offline",
+   "Nebius",
+   "5.1-0075 H200-SXM-141GBx8_TRT",
+   552.749
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Server",
+   "Nebius",
+   "5.1-0075 H200-SXM-141GBx8_TRT",
+   295.36
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Oracle",
+   "5.1-0076 B200-SXM-180GBx8_TRT",
+   1615.85
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Oracle",
+   "5.1-0076 B200-SXM-180GBx8_TRT",
+   1243.67
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Offline",
+   "Oracle",
+   "5.1-0076 B200-SXM-180GBx8_TRT",
+   145789.0
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Server",
+   "Oracle",
+   "5.1-0076 B200-SXM-180GBx8_TRT",
+   128649.0
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Offline",
+   "Quanta_Cloud_Technology",
+   "5.1-0079 D74U-7U_H200-SXM-141GBx8_TRT",
+   35091.5
+  ],
+  [
+   "h200",
+   "llama2-70b",
+   "Server",
+   "Quanta_Cloud_Technology",
+   "5.1-0079 D74U-7U_H200-SXM-141GBx8_TRT",
+   33356.2
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Offline",
+   "Quanta_Cloud_Technology",
+   "5.1-0079 D74U-7U_H200-SXM-141GBx8_TRT",
+   550.106
+  ],
+  [
+   "h200",
+   "llama3.1-405b",
+   "Server",
+   "Quanta_Cloud_Technology",
+   "5.1-0079 D74U-7U_H200-SXM-141GBx8_TRT",
+   295.523
+  ],
+  [
+   "h200",
+   "llama3.1-8b",
+   "Offline",
+   "Quanta_Cloud_Technology",
+   "5.1-0079 D74U-7U_H200-SXM-141GBx8_TRT",
+   56917.3
+  ],
+  [
+   "h200",
+   "llama3.1-8b",
+   "Server",
+   "Quanta_Cloud_Technology",
+   "5.1-0079 D74U-7U_H200-SXM-141GBx8_TRT",
+   57970.4
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Offline",
+   "Supermicro",
+   "5.1-0086 AS-4126GS-NBR-LCC_B200-SXM-180GBx8_TRT",
+   101516.0
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Server",
+   "Supermicro",
+   "5.1-0086 AS-4126GS-NBR-LCC_B200-SXM-180GBx8_TRT",
+   99186.5
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Offline",
+   "Supermicro",
+   "5.1-0086 AS-4126GS-NBR-LCC_B200-SXM-180GBx8_TRT",
+   142955.0
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Server",
+   "Supermicro",
+   "5.1-0086 AS-4126GS-NBR-LCC_B200-SXM-180GBx8_TRT",
+   128701.0
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Supermicro",
+   "5.1-0087 SYS-422GA-NBRT-LCC_B200-SXM-180GBx8_TRT",
+   1641.34
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Supermicro",
+   "5.1-0087 SYS-422GA-NBRT-LCC_B200-SXM-180GBx8_TRT",
+   1240.44
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Offline",
+   "Supermicro",
+   "5.1-0088 SYS-422GS-NBRT-LCC_B200-SXM-180GBx8_TRT",
+   102498.0
+  ],
+  [
+   "b200",
+   "llama2-70b",
+   "Server",
+   "Supermicro",
+   "5.1-0088 SYS-422GS-NBRT-LCC_B200-SXM-180GBx8_TRT",
+   99181.1
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Supermicro",
+   "5.1-0088 SYS-422GS-NBRT-LCC_B200-SXM-180GBx8_TRT",
+   1650.51
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Supermicro",
+   "5.1-0088 SYS-422GS-NBRT-LCC_B200-SXM-180GBx8_TRT",
+   1244.69
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Offline",
+   "Supermicro",
+   "5.1-0088 SYS-422GS-NBRT-LCC_B200-SXM-180GBx8_TRT",
+   141056.0
+  ],
+  [
+   "b200",
+   "llama3.1-8b",
+   "Server",
+   "Supermicro",
+   "5.1-0088 SYS-422GS-NBRT-LCC_B200-SXM-180GBx8_TRT",
+   122331.0
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Offline",
+   "Supermicro",
+   "5.1-0089 SYS-A21GE-NBRT_B200-SXM-180GBx8_TRT",
+   1621.72
+  ],
+  [
+   "b200",
+   "llama3.1-405b",
+   "Server",
+   "Supermicro",
+   "5.1-0089 SYS-A21GE-NBRT_B200-SXM-180GBx8_TRT",
+   1242.84
+  ]
+ ],
+ "b300": [
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "ASUSTeK",
+   "XA NB3I-E12",
+   113007.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "ASUSTeK",
+   "XA NB3I-E12",
+   113455.0
+  ],
+  [
+   "b300",
+   "llama3.1-8b",
+   "Offline",
+   "Cisco",
+   "Cisco UCS C880A M8 (8x NVIDIA B300-SXM-270GB, TensorRT)",
+   171114.0
+  ],
+  [
+   "b300",
+   "llama3.1-8b",
+   "Server",
+   "Cisco",
+   "Cisco UCS C880A M8 (8x NVIDIA B300-SXM-270GB, TensorRT)",
+   173950.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "CoreWeave",
+   "CoreWeave B300 SXM (8x B300-SXM-270GB)",
+   115530.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "CoreWeave",
+   "CoreWeave B300 SXM (8x B300-SXM-270GB)",
+   114576.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "Dell",
+   "Dell XE9780 (8x B300-SXM-270GB, TensorRT)",
+   104006.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "Dell",
+   "Dell XE9780 (8x B300-SXM-270GB, TensorRT)",
+   96180.6
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "Dell",
+   "Dell XE9785L (8x B300-SXM-270GB, TensorRT)",
+   113101.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "Dell",
+   "Dell XE9785L (8x B300-SXM-270GB, TensorRT)",
+   106898.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "GigaComputing",
+   "G894-AD3-AAX7",
+   115034.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "GigaComputing",
+   "G894-AD3-AAX7",
+   114832.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "GigaComputing",
+   "G894-ZD3-AAX7",
+   114826.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "GigaComputing",
+   "G894-ZD3-AAX7",
+   114578.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "Inventec",
+   "Inventec P5800G7(LC) (8x B300-SXM-270GB, TensorRT)",
+   109933.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "Inventec",
+   "Inventec P5800G7(LC) (8x B300-SXM-270GB, TensorRT)",
+   106617.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "Inventec",
+   "Inventec P9000G7(AC) (8x B300-SXM-270GB, TensorRT)",
+   109755.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "Inventec",
+   "Inventec P9000G7(AC) (8x B300-SXM-270GB, TensorRT)",
+   106645.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "NVIDIA",
+   "NVIDIA DGX B300 (8x B300-SXM-270GB, TensorRT)",
+   109277.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "NVIDIA",
+   "NVIDIA DGX B300 (8x B300-SXM-270GB, TensorRT)",
+   106949.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "Oracle",
+   "NVIDIA DGX B300 (8x B300-SXM-270GB, TensorRT)",
+   108026.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "Oracle",
+   "NVIDIA DGX B300 (8x B300-SXM-270GB, TensorRT)",
+   106696.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "Quanta_Cloud_Technology",
+   "QuantaGrid D75H-10U (8x B300-SXM-270GB, TensorRT)",
+   113985.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "Quanta_Cloud_Technology",
+   "QuantaGrid D75H-10U (8x B300-SXM-270GB, TensorRT)",
+   106285.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "Supermicro",
+   "AS-8126GS-NB3RT",
+   110802.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "Supermicro",
+   "AS-8126GS-NB3RT",
+   106872.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Offline",
+   "Supermicro",
+   "SYS-822GS-NB3RT",
+   111247.0
+  ],
+  [
+   "b300",
+   "llama2-70b",
+   "Server",
+   "Supermicro",
+   "SYS-822GS-NB3RT",
+   109848.0
+  ],
+  [
+   "b300",
+   "llama3.1-8b",
+   "Offline",
+   "VibeHPC",
+   "NVIDIA DGX B300 (8x B300-SXM-270GB, TensorRT)",
+   161767.0
+  ],
+  [
+   "b300",
+   "llama3.1-8b",
+   "Server",
+   "VibeHPC",
+   "NVIDIA DGX B300 (8x B300-SXM-270GB, TensorRT)",
+   156867.0
+  ]
+ ]
+}
