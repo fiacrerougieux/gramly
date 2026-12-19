@@ -8,7 +8,7 @@
 
 **Your AI footprint, in grams.**
 
-Gramly (`grams-per-token`) estimates the climate impact of cloud LLM calls and AI coding agents in grams of CO₂e (with low, mid and high uncertainty bands) and equivalent driving distance (1 kg CO₂e ≈ 4 km in an average US petrol vehicle, using the [US EPA conversion](https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references)). It runs locally with no API key required across Claude Code, Codex CLI, OpenCode, pi, Gemini CLI, Antigravity CLI and cloud API responses.
+Gramly (`grams-per-token`) is an open scenario, sensitivity and disclosure tool that models the climate impact of cloud LLM calls and AI coding agents in grams of CO₂e (with conditional low, mid and high bands) and rough scale anchors (1 kg CO₂e ≈ 4 km tailpipe driving in an average US petrol vehicle, using the [US EPA conversion](https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references)). It runs locally with no API key required across Claude Code, Codex CLI, OpenCode, pi, Gemini CLI, Antigravity CLI and cloud API responses.
 
 [Quick start](#quick-start) · [Ways to use Gramly](#ways-to-use-gramly) · [Try the calculator online](https://fiacrerougieux.github.io/grams-per-token/) · [Methodology](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md)
 
@@ -24,7 +24,7 @@ Gramly (`grams-per-token`) estimates the climate impact of cloud LLM calls and A
 | **Claude Code status line** | `grams-statusline` (or `npx -y gramlyai statusline`) | Seeing a live offline CO₂e range in Claude Code's terminal status bar |
 | **Offline usage report** | `grams-report` (or `python3 report.py`) | Generating a private, self-contained HTML/JSON report plus top 3 reduction levers (never stores prompts) |
 | **Python library & SDK adapters** | `pip install grams-per-token` | Estimating OpenAI, Anthropic, Google GenAI or OpenRouter responses with zero runtime dependencies |
-| **Browser calculator** | [fiacrerougieux.github.io/grams-per-token](https://fiacrerougieux.github.io/grams-per-token/) | Exploring one request interactively and viewing the 21-company AI disclosure tier list (nothing to install) |
+| **Browser calculator** | [fiacrerougieux.github.io/grams-per-token](https://fiacrerougieux.github.io/grams-per-token/) | Exploring open-weight serving scenarios interactively and viewing the 21-company AI disclosure scorecard (nothing to install) |
 
 ## Quick start
 
@@ -62,7 +62,7 @@ Open the **full private link** printed by Gramly, including the part after `#`. 
 ![Import screen with local sources and a custom date range](https://raw.githubusercontent.com/fiacrerougieux/grams-per-token/main/app/screenshots/import.png)
 
 > [!WARNING]
-> **Emissions are estimates.** Ranges are built from public benchmarks, facility PUEs and grid data that can be incomplete or out of date, and closed models (Claude, GPT, Gemini, Grok) have no published size. In [six optimized 8-GPU server benchmarks](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Wall%20validation.md), default estimates ran 3.05 to 7.14 times higher than AC wall power. Do not use these figures for formal greenhouse-gas reporting. See [Limitations](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md#limitations).
+> **Emissions are modelled scenarios, not wall-plug measurements.** Ranges are conditional sensitivity envelopes (not calibrated confidence intervals) built from public benchmarks, facility PUEs and grid data that can be incomplete or out of date, and closed models (Claude, GPT, Gemini, Grok) have no published size. Against [six power-limited 8-GPU AC wall-power benchmarks](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Wall%20validation.md), default estimates ran 3.05 to 7.14 times high with 0/6 measurements inside the reported energy band (3.90× typical error, 10.17× worst across 18 runs in [Candidate validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Candidate%20validation.md)). Do not use these figures for formal greenhouse-gas reporting. See [Limitations](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md#limitations).
 
 | Projects by token usage | Model combinations by estimated cost |
 | --- | --- |

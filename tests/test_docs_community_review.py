@@ -182,6 +182,38 @@ class ContributorFiles(unittest.TestCase):
         app_css = (ROOT / "app" / "public" / "styles.css").read_text(encoding="utf-8")
         self.assertIn("prefers-reduced-motion", app_css)
 
+    def test_landing_page_static_tables_and_epistemic_framing(self):
+        page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", page)
+        # Pre-rendered static HTML blocks exist and are populated for no-JS / curl readers
+        for marker in (
+            "<!-- >>> BEGIN GENERATED SC_TIER >>> -->",
+            "<!-- >>> BEGIN GENERATED SC_MAKER >>> -->",
+            "<!-- >>> BEGIN GENERATED SC_HOST >>> -->",
+            "<!-- >>> BEGIN GENERATED PARETO_TBODY >>> -->",
+            "<!-- >>> BEGIN GENERATED RANK_ROWS >>> -->",
+        ):
+            self.assertIn(marker, page)
+        self.assertIn("AWS (Bedrock)", page)
+        self.assertIn("MiniMax M2.5 (high)", page)
+        self.assertIn("amazon-bedrock/eu-north-1", page)
+        # Removed contradicted or overstated phrases
+        for forbidden in (
+            "rounded illustrations, not calculator output",
+            "never reads message text",
+            "The chance that A is really the lower one",
+            "AI has no label yet",
+            "The best-scoring open model is also one of the cleanest",
+            "Route to a cleaner endpoint",
+        ):
+            self.assertNotIn(forbidden, page)
+        # Key disclosures surfaced visibly
+        self.assertIn("3.05–7.14× high", page)
+        self.assertIn("0/6", page)
+        self.assertIn("Python 3.11 or later", page)
+        self.assertIn("estimateIT(FP_MODEL", page)
+        self.assertIn("0/6 measurements inside the reported energy band", README)
+
 
 class ReleaseCheck(unittest.TestCase):
     def test_current_files_disclose(self):
