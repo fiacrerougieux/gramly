@@ -28,6 +28,12 @@ When a provider may serve a request from several grid zones, the range always sp
 
 Every entry point (`footprint()`, the router, the advisor and the usage report) finds those zones with one function, `candidate_zones()`: the endpoint tag first (`mistral/eu`), then a `data_region` of `us` or `europe`, then the provider's listed sites that were serving on the call's date. `CarbonOpenRouter.chat()` checks the PUE, model sizes, batch and speculative-decoding mode before it sends the paid request. With `--json`, the estimate's own record stays under `provenance` and the run's code and input hashes go under `run_provenance`.
 
+### Qwen3 Coder estimates
+
+The [30B checkpoint](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct) uses 3.3B of 30.5B parameters per token and selects eight of 128 experts. The [480B checkpoint](https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct) uses 35B of 480B parameters and selects eight of 160 experts. OpenRouter calls the larger model [`qwen/qwen3-coder`](https://openrouter.ai/qwen/qwen3-coder). The explicit FP8 checkpoint defaults to eight-bit weights. Both sizes assume BF16 keys and values.
+
+Gramly models expert weight reads using the shared MoE routing curve. Actual expert overlap and communication across GPUs depend on the serving system. The 480B estimate may be low. The [power consistency check](./reports/Model%20validation.md#7a-berget-node-draw-conservation-invariant) also flags the 30B model at batch 64 on H100. Treat these estimates as provisional, especially for comparing deployments.
+
 ## Closed models
 
 `MODELS` only lists open-weight models with published total and active parameter counts. Proprietary model families are excluded:

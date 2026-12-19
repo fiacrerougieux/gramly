@@ -62,6 +62,21 @@ test("estimator rejects requests outside its authenticated client", async () => 
   expect(a.zones).toEqual(b.zones);
 });
 
+test("Qwen3 Coder cloud estimates use published sizes and flag the 480B limitation", async () => {
+  const call = { provider: "DeepInfra", input_tokens: 300, output_tokens: 256 };
+  const small = await emissions.estimate({ ...call, model: "Qwen/Qwen3-Coder-30B-A3B-Instruct" });
+  const large = await emissions.estimate({ ...call, model: "qwen/qwen3-coder" });
+  const alias = await emissions.estimate({ ...call, model: "Qwen3-Coder-480B-A35B-Instruct" });
+  for (const result of [small, large, alias]) {
+    expect(result.ok).toBe(true);
+    expect(result.size_kind).toBe("published");
+    expect(result.energy_wh).toBeGreaterThan(0);
+  }
+  expect(alias.energy_wh).toEqual(large.energy_wh);
+  expect(large.notes?.join(" ")).toContain("480B");
+  expect(small.notes?.join(" ")).not.toContain("480B");
+});
+
 test("Claude subagents and id-less calls survive a failed import and retry", async () => {
   const root = path.join(tmpDir, "retry");
   const project = path.join(root, "project");

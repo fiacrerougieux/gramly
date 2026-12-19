@@ -52,6 +52,8 @@ This repository itself is developed with AI agents assisting on research, planni
 
 ## Data and licences
 
+For Qwen3 Coder, keep parameter counts, expert routing, KV bytes and precision together in `token_carbon.py`. The [source configurations](./DATA_LICENSES.md) supply the dimensions. The synthetic cases in `data/calculator_parity_cases.json` exercise the two browser presets.
+
 Every vendored dataset is listed in [`DATA_LICENSES.md`](./DATA_LICENSES.md) with its source, licence and refresh command. A new dataset needs a row there before it is merged, and a licence that allows redistribution. Cite figures from reports by URL and copy only the short derived fields, not report text or tables.
 
 ### Reproduce the H100 scheduler study

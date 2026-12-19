@@ -1540,6 +1540,7 @@ function render(){
  {const t=tokenSplit(e,mid,S.inp+S.cac,S.out);
   $("split").textContent=`By token type (mid): prompt ${sig(t.unc)} mg${S.cac?` · cached prompt ${sig(t.cac)} mg`:""} · generated ${sig(t.gen)} mg. Per million tokens: input ${t.inMt==null?"–":sig(t.inMt/1000)+" g"}, output ${sig(t.outMt/1000)} g. Reasoning tokens count as generated.`;}
  const notes=[];
+ if(MODEL_CAVEATS[m[1]])notes.push(MODEL_CAVEATS[m[1]]);
  if(p.chip)notes.push(`${p.name} uses ${p.chip}; no audited batched J/tok curve exists (evidenced ${e.mb[0].toFixed(2)}–${e.mb[2].toFixed(2)}× H100 proxy, mid ${e.mb[1].toFixed(2)}×)`);
  if(r.zs.some(z=>z.blended))notes.push(`${p.name}: on-site gas blend applied to affected zones (${Math.round(p.btm.f[0]*100)}–${Math.round(p.btm.f[1]*100)}% BTM)`);
  if(m[3]>200&&e.tier>=4)notes.push("active >200B: extrapolated EcoLogits fit");
@@ -1668,6 +1669,7 @@ function renderCompare(){
    +`<div class="cmp-kpi"><div class="k">Est. API cost</div><div class="v">$${(r.cost*1000)<0.01?(r.cost*1000).toFixed(4):(r.cost*1000).toFixed(2)}</div><div class="s">per 1k calls (${MODEL_PRICE_BASIS[r.m[1]]==="list"?`list, ${PRICES_AS_OF}`:"indicative"})</div></div>`;
   const coldTxt=(!r.cacheWarm&&r.coldPenaltyMg>0)?` · +${sig(r.coldPenaltyMg,2)} mg cache miss`:"";
   $(`cmpMeta${sfx}`).textContent=`Grid ${Math.round(r.loI)}${r.hiI>r.loI?"–"+Math.round(r.hiI):""} g/kWh · PUE ${r.p.pueBand[0].toFixed(2)}–${r.p.pueBand[2].toFixed(2)} · Embodied ${sig(r.e.emb,2)} mg (B=${r.e.bMid})${coldTxt}`;
+  if(MODEL_CAVEATS[r.m[1]])$(`cmpMeta${sfx}`).textContent+=" · "+MODEL_CAVEATS[r.m[1]];
  };
  fillCard("A",a,winA);
  fillCard("B",b,winB);

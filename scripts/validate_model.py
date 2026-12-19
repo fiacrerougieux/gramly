@@ -915,6 +915,14 @@ def format_markdown(res: dict) -> str:
             f"- Checked `{nd['checks']}` `(model, batch)` cells (`B ∈ {{1, 8, 64}}` across all `{len(tc.MODELS)}` catalog models): **`{len(nd['dense_violations'])}` dense TDP violations** (max `{nd['max_dense_tdp_frac']*100:.1f}%` TDP), **`{len(nd['violations'])}` total violations** under MoE effective-bandwidth step floor (max `{nd['max_gpu_tdp_frac']*100:.1f}%` of node GPU TDP).",
             f"- H100 HBM3 roofline check: `DENSE_A_W_J_PER_GB × 3350 GB/s = {nd['h100_hbm3_roofline_w']} W <= {nd['h100_tdp_w']:.0f} W` TDP.",
             "",
+            "These cases exceed the nominal GPU power budget at the assumed step time. "
+            "The calculation combines modeled energy and timing. Neither is a power measurement.",
+            "",
+            "| Model | Batch | Implied GPU power (W) | Node GPU TDP (W) |",
+            "|---|---:|---:|---:|",
+            *(f"| `{v['model']}` | {v['B']} | {v['attr_w']:.1f} | {v['tdp_w']:.0f} |"
+              for v in nd["violations"]),
+            "",
             "### 7b. Token-Energy Law (`arXiv:2610.28576`) GH200 & GB300 held-out dense cells",
             "",
             f"Geometric mean `pred / Token-Energy Law ref`: **`{tel['gmean_ratio']}×`** across `B = 8..32`, `4k..16k` context. GH200 cells track within `1.02–1.20×`; GB300 cells sit at `0.55–0.69×` because our flat `gb300 mult_dense = 0.52×` scales the byte terms down too, whereas `arXiv:2610.28576` measured GB300 `α ≈ 0.116` and `β ≈ 0.192 J/GB` nearly equal to GH200.",
