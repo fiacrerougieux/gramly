@@ -6,8 +6,8 @@ type: software
 authors:
   - family-names: Rougieux
     given-names: Fiacre
-version: "0.6.0"
-date-released: "2026-12-18"
+version: "0.7.0"
+date-released: "2026-12-19"
 license: "MIT"
 repository-code: "https://github.com/fiacrerougieux/grams-per-token"
 repository-artifact: "https://pypi.org/project/grams-per-token/"
