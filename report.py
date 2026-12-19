@@ -25,7 +25,9 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import hashlib
+import io
 import json
 import math
 import re
@@ -72,6 +74,8 @@ __all__ = [
     "lever_savings",
     "advisor_levers",
     "build_report",
+    "build_procurement_export",
+    "render_procurement_csv",
     "render_html",
     "fmt_g",
     "main",
@@ -746,6 +750,230 @@ def _letters(i: int) -> str:
     return s
 
 
+def _provider_disclosure_lookup() -> dict[str, dict[str, object]]:
+    disc_path = DATA / "disclosure.json"
+    if not disc_path.exists():
+        return {}
+    disc = json.loads(disc_path.read_text(encoding="utf-8"))
+    criteria = list(disc.get("_meta", {}).get("rubric", {}).keys())
+    tiers = (("S", 0.75), ("A", 0.40), ("B", 0.30), ("C", 0.20), ("D", 0.10), ("F", 0.0))
+    out: dict[str, dict[str, object]] = {}
+    for name, entry in disc.get("providers", {}).items():
+        grades = entry.get("grades", {})
+        pts = 0
+        applicable = 0
+        for c in criteria:
+            g = grades.get(c, {}).get("g")
+            if g != "na":
+                applicable += 1
+                if isinstance(g, int):
+                    pts += g
+        max_pts = 3 * applicable if applicable else 1
+        share = pts / max_pts
+        tier = next((code for code, lo in tiers if share >= lo), "F")
+        info = {"company": name, "tier": tier, "points": pts, "max_points": max_pts, "share_pct": round(share * 100.0, 1)}
+        out[name.lower()] = info
+        zkey = str(entry.get("zones_key", name))
+        out[zkey.lower()] = info
+    return out
+
+
+def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
+    """Build a Scope 3 Category 1 / ISO 14064-1 procurement rollup from a built report dict.
+
+    Figures remain explicitly labelled as modelled scenarios (not metered or assured GHG
+    inventories) so sustainability and procurement teams can use them for supplier screening,
+    RFP comparisons, and internal reduction prioritisation with full provenance.
+    """
+    t = rep["total"]
+    disc_map = _provider_disclosure_lookup()
+    prov_agg: dict[str, dict] = {}
+    models_out = []
+
+    for m in rep.get("models", []):
+        m_calls = int(m.get("calls") or 0)
+        providers = m.get("providers") or {"unknown": m_calls}
+        total_p_calls = sum(int(v) for v in providers.values()) or 1
+        models_out.append({
+            "model": m["model"],
+            "size_basis": m.get("kind"),
+            "closed_tier": m.get("tier"),
+            "calls": m_calls,
+            "prompt_tokens": int(m.get("in") or 0),
+            "cached_tokens": int(m.get("cached") or 0),
+            "output_tokens": int(m.get("out") or 0),
+            "estimated_spend_usd": round(float(m.get("usd") or 0.0), 4),
+            "usage_co2e_kg_low": round(float(m.get("lo") or 0.0) / 1000.0, 6),
+            "usage_co2e_kg_mid": round(float(m.get("mid") or 0.0) / 1000.0, 6),
+            "usage_co2e_kg_high": round(float(m.get("hi") or 0.0) / 1000.0, 6),
+            "embodied_co2e_kg": round(float(m.get("emb") or 0.0) / 1000.0, 6),
+            "data_quality": m.get("data_quality") or {},
+            "providers": dict(providers),
+        })
+        for pname, pcalls in providers.items():
+            share = float(pcalls) / float(total_p_calls)
+            p_entry = tc.PROVIDER_ZONES.get(pname, {})
+            raw_proc = p_entry.get("procurement")
+            proc_info: dict = raw_proc if isinstance(raw_proc, dict) else {}
+            d_info = disc_map.get(pname.lower(), {})
+            acc = prov_agg.setdefault(pname, {
+                "provider": pname,
+                "disclosure_company": d_info.get("company"),
+                "disclosure_tier": d_info.get("tier") or "ungraded",
+                "location_confidence": str(p_entry.get("confidence", "unknown")),
+                "pue_published": p_entry.get("pue"),
+                "procurement_matching": proc_info.get("matching"),
+                "calls": 0,
+                "estimated_spend_usd": 0.0,
+                "usage_co2e_kg_low": 0.0,
+                "usage_co2e_kg_mid": 0.0,
+                "usage_co2e_kg_high": 0.0,
+                "embodied_co2e_kg": 0.0,
+                "models": set(),
+            })
+            acc["calls"] += int(pcalls)
+            acc["estimated_spend_usd"] += float(m.get("usd") or 0.0) * share
+            acc["usage_co2e_kg_low"] += (float(m.get("lo") or 0.0) / 1000.0) * share
+            acc["usage_co2e_kg_mid"] += (float(m.get("mid") or 0.0) / 1000.0) * share
+            acc["usage_co2e_kg_high"] += (float(m.get("hi") or 0.0) / 1000.0) * share
+            acc["embodied_co2e_kg"] += (float(m.get("emb") or 0.0) / 1000.0) * share
+            acc["models"].add(m["model"])
+
+    by_provider = []
+    for acc in sorted(prov_agg.values(), key=lambda x: -x["usage_co2e_kg_mid"]):
+        u_mid = round(acc["usage_co2e_kg_mid"], 6)
+        emb = round(acc["embodied_co2e_kg"], 6)
+        by_provider.append({
+            "provider": acc["provider"],
+            "disclosure_company": acc["disclosure_company"],
+            "disclosure_tier": acc["disclosure_tier"],
+            "location_confidence": acc["location_confidence"],
+            "pue_published": acc["pue_published"],
+            "procurement_matching": acc["procurement_matching"],
+            "calls": acc["calls"],
+            "estimated_spend_usd": round(acc["estimated_spend_usd"], 4),
+            "usage_co2e_kg_low": round(acc["usage_co2e_kg_low"], 6),
+            "usage_co2e_kg_mid": u_mid,
+            "usage_co2e_kg_high": round(acc["usage_co2e_kg_high"], 6),
+            "embodied_co2e_kg": emb,
+            "total_co2e_kg_mid": round(u_mid + emb, 6),
+            "models": sorted(acc["models"]),
+        })
+
+    prompt_toks = int(t.get("in") or 0)
+    cached_toks = int(t.get("cached") or 0)
+    cache_pct = round(100.0 * cached_toks / prompt_toks, 1) if prompt_toks > 0 else 0.0
+    emb_kg = round(float(t.get("emb") or 0.0) / 1000.0, 6)
+    u_lo_kg = round(float(t.get("lo") or 0.0) / 1000.0, 6)
+    u_mid_kg = round(float(t.get("mid") or 0.0) / 1000.0, 6)
+    u_hi_kg = round(float(t.get("hi") or 0.0) / 1000.0, 6)
+
+    levers = []
+    for lv in rep.get("advice", []) + rep.get("advice_other", []):
+        sg = lv.get("saved_g") or [0.0, 0.0, 0.0]
+        levers.append({
+            "title": lv.get("title") or lv.get("name") or "",
+            "saved_co2e_kg_low": round(float(sg[0]) / 1000.0, 6),
+            "saved_co2e_kg_mid": round(float(sg[1]) / 1000.0, 6),
+            "saved_co2e_kg_high": round(float(sg[2]) / 1000.0, 6),
+            "saved_pct": lv.get("pct"),
+            "saved_usd": lv.get("saved_usd"),
+        })
+
+    return {
+        "schema_version": "1.0.0",
+        "is_modelled": True,
+        "certification_status": (
+            "Modelled scenario only; NOT a formal GHG Protocol / ISO 14064-1 assured inventory. "
+            "Use for supplier disclosure engagement, RFP comparison, and internal reduction screening."
+        ),
+        "organization": org or "unspecified",
+        "reporting_period": {
+            "first": rep.get("range", {}).get("first"),
+            "last": rep.get("range", {}).get("last"),
+            "generated": rep.get("generated"),
+        },
+        "standards_mapping": {
+            "ghg_protocol": "Scope 3 Category 1 (Purchased Goods and Services) screening estimate, location-based grid electricity",
+            "iso_14064_1": "Category 4 Indirect emissions from products used by organization (unassured modelled scenario)",
+            "gsf_sci_iso_21031": "Operational energy x location-based grid intensity + amortised cradle-to-gate embodied hardware",
+            "exclusions": rep.get("excluded", []),
+        },
+        "totals": {
+            "calls": int(t.get("calls") or 0),
+            "prompt_tokens": prompt_toks,
+            "cached_tokens": cached_toks,
+            "uncached_tokens": max(0, prompt_toks - cached_toks),
+            "cache_write_tokens": int(t.get("cache_write") or 0),
+            "output_tokens": int(t.get("out") or 0),
+            "cache_hit_rate_pct": cache_pct,
+            "estimated_spend_usd": round(float(t.get("usd") or 0.0), 4),
+            "usage_co2e_kg_low": u_lo_kg,
+            "usage_co2e_kg_mid": u_mid_kg,
+            "usage_co2e_kg_high": u_hi_kg,
+            "embodied_co2e_kg": emb_kg,
+            "total_co2e_kg_low": round(u_lo_kg + emb_kg, 6),
+            "total_co2e_kg_mid": round(u_mid_kg + emb_kg, 6),
+            "total_co2e_kg_high": round(u_hi_kg + emb_kg, 6),
+            "closed_model_estimated_share": rep.get("estimated_share", 0.0),
+        },
+        "by_provider": by_provider,
+        "by_model": models_out,
+        "reduction_levers": levers[:5],
+        "provenance": {
+            "version": rep.get("version"),
+            "basis": rep.get("basis"),
+            "sources": rep.get("sources"),
+        },
+    }
+
+
+def render_procurement_csv(proc: dict) -> str:
+    """Render the provider-level procurement rollup as CSV for RFPs and spreadsheets."""
+    buf = io.StringIO()
+    cols = [
+        "organization",
+        "period_first",
+        "period_last",
+        "provider",
+        "disclosure_tier",
+        "location_confidence",
+        "calls",
+        "estimated_spend_usd",
+        "usage_co2e_kg_low",
+        "usage_co2e_kg_mid",
+        "usage_co2e_kg_high",
+        "embodied_co2e_kg",
+        "total_co2e_kg_mid",
+        "pue_published",
+        "procurement_matching",
+        "models",
+    ]
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(cols)
+    period = proc.get("reporting_period") or {}
+    for row in proc.get("by_provider", []):
+        w.writerow([
+            proc.get("organization", "unspecified"),
+            period.get("first") or "",
+            period.get("last") or "",
+            row["provider"],
+            row["disclosure_tier"],
+            row["location_confidence"],
+            row["calls"],
+            row["estimated_spend_usd"],
+            row["usage_co2e_kg_low"],
+            row["usage_co2e_kg_mid"],
+            row["usage_co2e_kg_high"],
+            row["embodied_co2e_kg"],
+            row["total_co2e_kg_mid"],
+            "" if row["pue_published"] is None else row["pue_published"],
+            row["procurement_matching"] or "",
+            ";".join(row["models"]),
+        ])
+    return buf.getvalue()
+
+
 # --- rendering ------------------------------------------------------------------
 def _json_for_html(obj) -> str:
     s = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
@@ -806,6 +1034,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cache", help="SQLite cache path (default ~/.cache/grams-per-token/usage_report.sqlite)")
     ap.add_argument("--no-cache", action="store_true", help="keep nothing between runs")
     ap.add_argument("--json", action="store_true", help="print report JSON to stdout (status lines move to stderr)")
+    ap.add_argument("--procurement", action="store_true",
+                    help="also write Scope 3 / ISO 14064-1 modelled procurement rollup (procurement_summary.json & procurement_providers.csv)")
+    ap.add_argument("--org", help="optional team or organisation name for --procurement export")
     ap.add_argument("-q", "--quiet", action="store_true", help="suppress non-error progress and summary output")
     ap.add_argument("--yes", "-y", action="store_true", help="import without asking")
     a = ap.parse_args(argv)
@@ -931,14 +1162,24 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (out / "report.html").write_text(render_html(rep), encoding="utf-8")
+    proc = None
+    if a.procurement:
+        proc = build_procurement_export(rep, org=a.org)
+        (out / "procurement_summary.json").write_text(
+            json.dumps(proc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        (out / "procurement_providers.csv").write_text(render_procurement_csv(proc), encoding="utf-8")
     store.close()
     if a.json:
-        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        payload = {**rep, "procurement": proc} if proc is not None else rep
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
     elif not a.quiet:
         t = rep["total"]
         print(f"\nUsage emissions, location-based: {fmt_g(t['lo'])} to {fmt_g(t['hi'])} CO2e (mid {fmt_g(t['mid'])}); "
               f"embodied hardware about {fmt_g(t['emb'])} more.")
         print(f"Report: {out / 'report.html'}")
+        if proc is not None:
+            print(f"Procurement export: {out / 'procurement_summary.json'} & {out / 'procurement_providers.csv'}")
     return 0
 
 

@@ -147,7 +147,7 @@ jobs:
         run: |
           python3 -c '
           from pathlib import Path
-          for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html"), Path("docs/estimator.js"), Path("docs/disclosure-index.html"), Path("docs/calibration.html"), Path("docs/llms.txt")):
+          for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html"), Path("docs/estimator.js"), Path("docs/disclosure-index.html"), Path("docs/calibration.html"), Path("docs/label.html"), Path("docs/llms.txt")):
               txt = p.read_text()
               assert "\u2014" not in txt, f"Found em-dash in {p}"
           print("OK: zero em-dashes in README.md and docs/")
@@ -172,5 +172,5 @@ jobs:
           /tmp/v/bin/pip install dist/*.whl
           cd /tmp
           /tmp/v/bin/python -I -c "import pathlib, grams_per_token; assert (pathlib.Path(grams_per_token.__file__).parent / 'py.typed').is_file(); print(grams_per_token.__version__, len(grams_per_token.__all__))"
-          for c in grams-per-token grams-router grams-advisor grams-report grams-statusline grams-mcp; do /tmp/v/bin/$c --help > /dev/null && /tmp/v/bin/$c --version > /dev/null; done
+          for c in grams-per-token grams-router grams-advisor grams-report grams-statusline grams-mcp grams-label; do /tmp/v/bin/$c --help > /dev/null && /tmp/v/bin/$c --version > /dev/null; done
           /tmp/v/bin/grams-advisor --demo > /dev/null

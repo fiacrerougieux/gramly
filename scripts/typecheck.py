@@ -31,13 +31,16 @@ from grams_per_token import (
     CarbonOpenRouter,
     CarbonSpanExporter,
     CarbonSpanProcessor,
+    EndpointLabel,
     Energy,
     Footprint,
     FootprintError,
     __version__,
     candidate_zones,
     carbon_attributes,
+    compare_endpoints,
     data_quality,
+    endpoint_label,
     energy,
     enrich_span,
     estimate_it_energy,
@@ -49,19 +52,26 @@ from grams_per_token import (
     normalize_response,
     offline_mode,
     provider_zones,
+    render_label_markdown,
+    render_label_svg,
+    render_rfp_csv,
+    render_rfp_markdown,
 )
 
 def check_consumer(resp: dict[str, object]) -> tuple[str, float, float | None]:
     with offline_mode():
         fp: Footprint = footprint_from_response(resp, provider="OpenAI")
+        lbl: EndpointLabel = endpoint_label("openai/gpt-oss-120b", "DeepInfra")
     gen, meta = normalize_response(resp, provider="OpenAI")
     proc = CarbonSpanProcessor()
     exp = CarbonSpanExporter(object())
     otel_attrs = carbon_attributes(fp)
+    svg = render_label_svg(lbl)
     _ = (gpt, CarbonOpenRouter, Energy, FootprintError, candidate_zones,
-         data_quality, energy, enrich_span, estimate_it_energy, extract_gen_ai_usage,
-         footprint, footprint_from_span_attributes, grid_intensity,
-         provider_zones, gen, meta, proc, exp, otel_attrs)
+         compare_endpoints, data_quality, energy, enrich_span, estimate_it_energy,
+         extract_gen_ai_usage, footprint, footprint_from_span_attributes, grid_intensity,
+         provider_zones, render_label_markdown, render_rfp_csv, render_rfp_markdown,
+         gen, meta, proc, exp, otel_attrs, svg)
     return (__version__, fp.usage_g_mid, fp.g_per_out_token_high)
 """
 

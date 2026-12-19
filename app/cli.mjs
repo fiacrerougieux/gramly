@@ -34,6 +34,7 @@ const HELP_TEXT = [
   "  (default)    Start the local localhost-only dashboard (Ctrl+C to stop)",
   "  statusline   Run the offline Claude Code statusLine CO2e estimator",
   "  mcp          Run the offline read-only stdio MCP server",
+  "  label        Generate AI Endpoint Carbon Labels (SVG/JSON/Markdown) and RFP comparisons",
   "",
   "Options:",
   "  -h, --help     Show this help message and exit",
@@ -45,7 +46,12 @@ const HELP_TEXT = [
   "  NO_COLOR              Disable terminal colour output",
 ].join("\n");
 
-const isSubcommand = subcommand === "statusline" || subcommand === "mcp";
+const SUBCOMMAND_SCRIPTS = {
+  statusline: "statusline.py",
+  mcp: "mcp_server.py",
+  label: "label.py",
+};
+const isSubcommand = Object.prototype.hasOwnProperty.call(SUBCOMMAND_SCRIPTS, subcommand);
 if (!isSubcommand) {
   if (args.includes("-h") || args.includes("--help")) {
     console.log(HELP_TEXT);
@@ -67,8 +73,8 @@ if (!python) {
   console.error("Install Python 3.11+ or set PYTHON_BIN to its executable path.");
   process.exit(1);
 }
-if (subcommand === "statusline" || subcommand === "mcp") {
-  const scriptName = subcommand === "statusline" ? "statusline.py" : "mcp_server.py";
+if (isSubcommand) {
+  const scriptName = SUBCOMMAND_SCRIPTS[subcommand];
   const res = spawnSync(python, [join(root, "..", scriptName), ...args.slice(1)], {
     stdio: "inherit",
     env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
