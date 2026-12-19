@@ -19,6 +19,11 @@ local/
 
 # Local tool caches, environment files and AI agent scratch directories
 /.ruff_cache/
+/.mypy_cache/
+/.coverage
+/.coverage.*
+/coverage.xml
+/htmlcov/
 /.claude/
 /.codex-attachments/
 /.pi/
