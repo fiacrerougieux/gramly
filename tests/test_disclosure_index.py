@@ -1,0 +1,112 @@
+"""Offline verification tests for the AI Inference Disclosure Index and changelog."""
+from __future__ import annotations
+
+import copy
+import csv
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts import build_disclosure_index as bdi  # noqa: E402
+
+
+class DisclosureIndexTests(unittest.TestCase):
+    def test_check_cli_passes_offline(self):
+        self.assertEqual(bdi.main(["--check"]), 0)
+
+    def test_schema_validation_passes_and_rejects_bad_input(self):
+        index = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
+        schema = json.loads(bdi.OUT_SCHEMA.read_text(encoding="utf-8"))
+        self.assertEqual(bdi.validate_against_schema(index, schema), [])
+
+        bad = copy.deepcopy(index)
+        bad["companies"][0]["tier"] = "Z"
+        bad["providers"][0]["confidence"] = "guessed"
+        bad["_meta"]["input_hashes"]["data/disclosure.json"] = "not-a-sha256"
+        errs = bdi.validate_against_schema(bad, schema)
+        self.assertGreaterEqual(len(errs), 3)
+
+    def test_counts_hashes_and_csv_exports_align(self):
+        index = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
+        summary = index["summary"]
+        self.assertEqual(summary["company_count"], len(index["companies"]))
+        self.assertEqual(summary["provider_count"], len(index["providers"]))
+        self.assertEqual(summary["zone_count"], len(index["zones"]))
+        self.assertEqual(summary["hardware_count"], len(index["hardware"]))
+        self.assertEqual(summary["company_count"], 21)
+        self.assertEqual(summary["provider_count"], 73)
+        self.assertEqual(summary["zone_count"], 51)
+        self.assertEqual(summary["s_tier_count"], 0)
+
+        for rel, digest in index["_meta"]["input_hashes"].items():
+            self.assertEqual(digest, bdi._sha256_file(ROOT / rel), rel)
+
+        co_rows = list(csv.DictReader(bdi.OUT_COMPANIES_CSV.read_text(encoding="utf-8").splitlines()))
+        pr_rows = list(csv.DictReader(bdi.OUT_PROVIDERS_CSV.read_text(encoding="utf-8").splitlines()))
+        self.assertEqual(len(co_rows), summary["company_count"])
+        self.assertEqual(len(pr_rows), summary["provider_count"])
+
+        # Every company's tier matches the shared S/A/B/C/D/F rubric
+        for co in index["companies"]:
+            expected_tier, _ = bdi.tier_for_share(co["points"] / co["max_points"])
+            self.assertEqual(co["tier"], expected_tier, co["name"])
+
+    def test_diff_engine_and_cli_detect_changes(self):
+        old_idx = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
+        new_idx = copy.deepcopy(old_idx)
+        # Simulate a company improving PUE grade and a provider adding a zone + PUE
+        co = next(c for c in new_idx["companies"] if c["name"] == "OpenAI")
+        co["grades"]["pue"]["g"] = 2
+        co["points"] += 2
+        co["tier"], _ = bdi.tier_for_share(co["points"] / co["max_points"])
+
+        pr = next(p for p in new_idx["providers"] if p["name"] == "DeepInfra")
+        pr["zones_raw"].append("SE-SE3")
+        pr["pue_published"] = 1.22
+
+        diff = bdi.diff_snapshots(bdi.snapshot_from_index(old_idx), bdi.snapshot_from_index(new_idx))
+        self.assertTrue(diff["has_changes"])
+        self.assertTrue(any(c["company"] == "OpenAI" for c in diff["company_changes"]))
+        self.assertTrue(any(p["provider"] == "DeepInfra" for p in diff["provider_changes"]))
+
+        md = "\n".join(bdi.format_diff_markdown(diff))
+        self.assertIn("OpenAI", md)
+        self.assertIn("DeepInfra", md)
+        self.assertIn("SE-SE3", md)
+
+        with tempfile.TemporaryDirectory() as td:
+            p_old = Path(td) / "old.json"
+            p_new = Path(td) / "new.json"
+            p_old.write_text(json.dumps(old_idx), encoding="utf-8")
+            p_new.write_text(json.dumps(new_idx), encoding="utf-8")
+            buf = io.StringIO()
+            old_stdout = sys.stdout
+            try:
+                sys.stdout = buf
+                rc = bdi.main(["--diff", str(p_old), str(p_new)])
+            finally:
+                sys.stdout = old_stdout
+            self.assertEqual(rc, 0)
+            self.assertIn("OpenAI", buf.getvalue())
+            self.assertIn("DeepInfra", buf.getvalue())
+
+    def test_no_em_dashes_and_self_contained_html(self):
+        md = bdi.OUT_CHANGELOG.read_text(encoding="utf-8")
+        html = bdi.OUT_HTML.read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", md)
+        self.assertNotIn("\u2014", html)
+        self.assertNotIn("<script src=", html)
+        self.assertNotIn('rel="stylesheet"', html)
+        self.assertIn("provider-data-correction.yml", md)
+        self.assertIn("provider-data-correction.yml", html)
+
+
+if __name__ == "__main__":
+    unittest.main()

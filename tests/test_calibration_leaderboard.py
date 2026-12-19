@@ -1,0 +1,81 @@
+"""Offline verification tests for the Open LLM Energy Calibration Leaderboard."""
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts import calibration_leaderboard as cl  # noqa: E402
+
+
+class CalibrationLeaderboardTests(unittest.TestCase):
+    def test_check_cli_passes_offline(self):
+        self.assertEqual(cl.main(["--check"]), 0)
+
+    def test_suite_counts_and_input_hashes(self):
+        board = json.loads(cl.OUT_JSON.read_text(encoding="utf-8"))
+        meta = board["_meta"]
+        suites = board["suites"]
+        self.assertEqual(suites["wall_ac_18"]["n_rows"], 18)
+        self.assertEqual(suites["mlenergy_dense_gpu"]["n_rows"], 202)
+        self.assertEqual(suites["mlenergy_moe_gpu"]["n_rows"], 250)
+        self.assertEqual(meta["total_measured_runs"], 470)
+
+        for rel, digest in meta["input_hashes"].items():
+            self.assertEqual(digest, cl._sha256_file(ROOT / rel), rel)
+
+    def test_wall_suite_scientific_invariants(self):
+        board = json.loads(cl.OUT_JSON.read_text(encoding="utf-8"))
+        wall = board["suites"]["wall_ac_18"]
+        by_id = {r["method_id"]: r for r in wall["leaderboard"]}
+
+        self.assertLess(by_id["gramly_candidate_roofline"]["typical_error_x"], 1.5)
+        self.assertEqual(by_id["gramly_candidate_roofline"]["within_2x"], 18)
+        self.assertLess(by_id["diagnostic_measured_tps"]["typical_error_x"], 1.1)
+        self.assertAlmostEqual(by_id["gramly_default"]["typical_error_x"], 3.904, places=3)
+        self.assertIsNotNone(by_id["gramly_default"]["in_band"])
+        # Diagnostic row stays sorted after blind forecasts
+        self.assertEqual(wall["leaderboard"][-1]["category"], "diagnostic")
+
+    def test_mlenergy_dense_and_moe_invariants(self):
+        board = json.loads(cl.OUT_JSON.read_text(encoding="utf-8"))
+        dense = board["suites"]["mlenergy_dense_gpu"]
+        d_by_id = {r["method_id"]: r for r in dense["leaderboard"]}
+        self.assertLess(d_by_id["gramly_dense_with_batch"]["typical_error_x"], 1.5)
+        self.assertGreaterEqual(d_by_id["gramly_dense_with_batch"]["within_2x_pct"], 85.0)
+        h100_by_id = {r["method_id"]: r for r in dense["slices"]["h100_in_sample"]["leaderboard"]}
+        self.assertLess(h100_by_id["gramly_dense_with_batch"]["typical_error_x"], 1.25)
+
+        moe = board["suites"]["mlenergy_moe_gpu"]
+        m_by_id = {r["method_id"]: r for r in moe["leaderboard"]}
+        self.assertLess(m_by_id["gramly_moe_with_batch"]["typical_error_x"], 1.6)
+        self.assertLess(
+            m_by_id["gramly_moe_with_batch"]["typical_error_x"],
+            m_by_id["gramly_moe_default_b64"]["typical_error_x"],
+        )
+
+    def test_peer_formula_monotonicity(self):
+        eco_70 = cl.ecologits_server_j_per_tok(70.0, 70.0, 8)
+        eco_8 = cl.ecologits_server_j_per_tok(8.0, 8.0, 8)
+        self.assertGreater(eco_70, eco_8)
+        gai_zero = cl.green_ai_server_j_per_tok(70.0, 70.0, 8, prompt_tokens=0, output_tokens=200)
+        gai_pos = cl.green_ai_server_j_per_tok(70.0, 70.0, 8, prompt_tokens=1000, output_tokens=200)
+        self.assertAlmostEqual(gai_zero, eco_70, places=9)
+        self.assertGreater(gai_pos, eco_70)
+
+    def test_no_em_dashes_and_self_contained_html(self):
+        md = cl.OUT_REPORT.read_text(encoding="utf-8")
+        html = cl.OUT_HTML.read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", md)
+        self.assertNotIn("\u2014", html)
+        self.assertNotIn("<script src=", html)
+        self.assertNotIn('rel="stylesheet"', html)
+
+
+if __name__ == "__main__":
+    unittest.main()
