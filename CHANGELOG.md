@@ -4,6 +4,10 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Standardised CLI ergonomics (`clig.dev` conventions) across all Python and npm entry points (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router`, `grams-mcp` and `gramly` / `app/cli.mjs`): consistent `-V`/`--version`, `-q`/`--quiet`, `--json`, non-blocking stdin/pipe handling, TTY-aware progress updates, clean error exit codes, and wheel smoke tests covering all six console scripts in `ci.yml` and `publish.yml`.
+- Added stdlib-only OpenTelemetry GenAI and OpenInference span enrichment (`otel.py` / `grams_per_token.otel`: `CarbonSpanProcessor`, `CarbonSpanExporter`, `enrich_span`, `extract_gen_ai_usage`, `carbon_attributes`, `footprint_from_span_attributes`) and updated `app/src/tracing/otlp.ts` to recognise OTel GenAI v1.30+ attributes (`gen_ai.provider.name`, `gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_creation.input_tokens`, `gen_ai.usage.output_tokens.reasoning`).
+- Added a strictly offline, read-only stdio Model Context Protocol (MCP) server (`mcp_server.py`, console script `grams-mcp`, and `npx -y gramlyai mcp`) exposing `estimate_footprint`, `estimate_response`, `compare_configurations`, `lookup_model_and_provider`, `analyze_usage_records` and methodology/catalog resources, plus `docs/llms.txt` for AI agent discovery.
+
 ## [0.7.0] - 2026-12-19
 
 - Added deterministic property-based numerical invariant tests (`tests/test_numerical_invariants.py`), core-library `coverage.py` reporting with an 85% CI floor in `pyproject.toml` and `.github/workflows/ci.yml`, and a SHA-pinned OpenSSF Scorecard workflow (`.github/workflows/scorecard.yml`).

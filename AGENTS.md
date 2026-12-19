@@ -32,7 +32,7 @@ python3 scripts/no_network.py -- python3 scripts/audit_router_baselines.py --ver
 # Verify prose style (CI fails on any em-dash in README.md or docs/)
 python3 -c '
 from pathlib import Path
-for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html"), Path("docs/estimator.js")):
+for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html"), Path("docs/estimator.js"), Path("docs/llms.txt")):
     assert "\u2014" not in p.read_text(encoding="utf-8"), f"Found em-dash in {p}"
 '
 
@@ -71,8 +71,8 @@ python3 scripts/no_network.py -- python3 scripts/validate_candidate.py --write
 
 ## Architecture map
 
-- **Core Python (repo root):** `token_carbon.py`, `grid.py`, `provenance.py`, `router.py`, `advisor.py`, `report.py`, `usage_import.py`. Python >=3.11 **standard library only**; never add third-party runtime dependencies here.
-- **Browser calculator (`docs/`):** `docs/index.html`, `docs/calculator.html` (redirect stub), and `docs/estimator.js`. Must stay numerically aligned with Python (`tests/test_calculator_parity.py`).
+- **Core Python (repo root):** `token_carbon.py`, `grid.py`, `provenance.py`, `router.py`, `advisor.py`, `report.py`, `statusline.py`, `usage_import.py`, `otel.py`, `mcp_server.py`. Python >=3.11 **standard library only**; never add third-party runtime dependencies here.
+- **Browser calculator (`docs/`):** `docs/index.html`, `docs/calculator.html` (redirect stub), `docs/estimator.js`, and `docs/llms.txt`. Must stay numerically aligned with Python (`tests/test_calculator_parity.py`).
 - **Local dashboard (`app/`):** Bun/TypeScript server (`app/src/`), static UI (`app/public/`), CLI wrapper (`app/cli.mjs`), and Python estimator sidecar (`app/sidecar/emissions_server.py`). Read [`app/AGENTS.md`](./app/AGENTS.md) when editing `app/`.
 - **Data (`data/`):** Curated JSON files (each entry citing a primary source) and script-generated JSON/CSV files. Full map in [`CONTRIBUTING.md`](./CONTRIBUTING.md); licensing and refresh commands in [`DATA_LICENSES.md`](./DATA_LICENSES.md).
 - **Reports and notes (`reports/`, `research_notes/`):** See [`reports/README.md`](./reports/README.md) for which tracked reports are CI-verified/generated versus scripted studies and point-in-time research memos. No production code reads `research_notes/`.

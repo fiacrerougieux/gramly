@@ -88,7 +88,7 @@ jobs:
           uv pip install --python /tmp/v/bin/python dist/*.whl
           cd /tmp
           /tmp/v/bin/python -I -c "import grams_per_token; print(grams_per_token.__version__)"
-          for c in grams-per-token grams-router grams-advisor grams-report; do /tmp/v/bin/$c --help > /dev/null; done
+          for c in grams-per-token grams-router grams-advisor grams-report grams-statusline grams-mcp; do /tmp/v/bin/$c --help > /dev/null && /tmp/v/bin/$c --version > /dev/null; done
           /tmp/v/bin/grams-advisor --demo > /dev/null
 
       - name: Stage and verify npm package

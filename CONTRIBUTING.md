@@ -15,8 +15,8 @@ Never attach your own usage logs, exports or reports to an issue. A few lines fr
 | Where | What it is | How it changes |
 | :--- | :--- | :--- |
 | `token_carbon.py`, `grid.py`, `provenance.py` | The estimator, grid backends and provenance records | By hand, with tests |
-| `report.py`, `usage_import.py`, `advisor.py`, `router.py` | The usage report, log parsers, reduction advisor and router | By hand, with tests |
-| `docs/index.html`, `docs/calculator.html` | The web page (calculator, advisor, scorecard) and redirect stub | By hand |
+| `report.py`, `usage_import.py`, `advisor.py`, `router.py`, `statusline.py`, `otel.py`, `mcp_server.py` | The usage report, log parsers, reduction advisor, router, Claude Code status line, OpenTelemetry GenAI span enricher and read-only MCP server | By hand, with tests |
+| `docs/index.html`, `docs/calculator.html`, `docs/llms.txt` | The web page (calculator, advisor, scorecard), redirect stub and `llms.txt` index | By hand |
 | `docs/estimator.js` | The page's JavaScript copy of the estimator | By hand, except the block between the `GENERATED CONSTANTS` markers, which `python3 scripts/sync_web_constants.py` writes from the Python and JSON sources (CI runs it with `--check`) |
 | `app/` | Gramly local dashboard (`app/src/`, `app/public/`, `app/cli.mjs`, `app/sidecar/emissions_server.py`) | By hand, with `cd app && bunx tsc --noEmit && bun test` (also in CI) and `python3 scripts/build_npm.py` |
 | `data/` (curated & templates) | `provider_zones.json`, `provider_hardware.json`, `disclosure.json`, `closed_model_sizes.json`, `training.json`, `annual_intensity.json`, `model_speeds.json`, `calculator_parity_cases.json`, `report_template.html` (plus `zone_codes.json` at the repo root) | By hand, each data entry citing its source |

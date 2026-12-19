@@ -1,0 +1,33 @@
+# Gramly (grams-per-token)
+
+> Zero-dependency Python estimator, local coding-agent dashboard, and interactive web calculator for operational and embodied CO2e emissions of LLM calls, with explicit low/mid/high sensitivity bands.
+
+Important epistemic limits: Gramly outputs modelled sensitivity scenarios, not wall-plug measurements. Against six power-limited 8-GPU AC wall-power benchmarks (reports/Wall validation.md), default estimates ran 3.05 to 7.14 times high with 0/6 measurements inside the reported energy band. Closed models (Claude, GPT, Gemini, Grok) have no published parameter counts; `footprint()` refuses silent guesswork unless `total_b`/`active_b` are supplied explicitly, while `report.py` and the dashboard opt into documented tier ranges (`data/closed_model_sizes.json`). Do not use these figures for formal GHG accounting.
+
+## Web & Interactive Tools
+
+- [Interactive Carbon Calculator & Provider Scorecard](https://fiacrerougieux.github.io/grams-per-token/): Browser-based scenario sweep, calculator, provider disclosure scorecard, and SWE-bench Pareto view (aligned with Python via `tests/test_calculator_parity.py`).
+- [GitHub Repository](https://github.com/fiacrerougieux/grams-per-token): Source code, curated datasets, validation reports, and tests.
+- [PyPI Package: grams-per-token](https://pypi.org/project/grams-per-token/): Zero-dependency Python >=3.11 library (PEP 561 typed) and CLIs (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router`, `grams-mcp`).
+- [npm Package: gramlyai](https://www.npmjs.com/package/gramlyai): Localhost-only dashboard (`npx gramlyai`), Claude Code status line (`npx gramlyai statusline`), and offline MCP server (`npx gramlyai mcp`).
+
+## Core Documentation
+
+- [README](https://github.com/fiacrerougieux/grams-per-token/blob/main/README.md): Quickstart, installation, CLI examples, and SDK adapters (OpenAI, Anthropic, Google Gemini, OpenRouter).
+- [METHODOLOGY](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md): Physics/benchmark energy model, PUE, embodied server manufacturing, uncertainty propagation, and limitations.
+- [DATA_LICENSES](https://github.com/fiacrerougieux/grams-per-token/blob/main/DATA_LICENSES.md): Provenance, primary URLs, licences, and refresh scripts for every vendored dataset.
+- [CHANGELOG](https://github.com/fiacrerougieux/grams-per-token/blob/main/CHANGELOG.md): Release history.
+
+## Observability & Agent Integrations
+
+- **OpenTelemetry GenAI & OpenInference (`grams_per_token.otel`)**: Stdlib-only `CarbonSpanProcessor`, `CarbonSpanExporter`, `enrich_span`, and `footprint_from_span_attributes` supporting OTel GenAI (`gen_ai.provider.name`, `gen_ai.system`, `gen_ai.usage.*`) and OpenInference (`llm.model_name`, `llm.token_count.*`) for Arize Phoenix, Langfuse, OpenLLMetry, and Grafana.
+- **Model Context Protocol (`grams-mcp` / `npx gramlyai mcp`)**: Read-only, strictly offline stdio MCP server exposing `estimate_footprint`, `estimate_response`, `compare_configurations`, `lookup_model_and_provider`, and `analyze_usage_records`, plus `gramly://methodology/limits` and `gramly://catalog/summary` resources.
+- **Coding Agent Importers & Status Line**: Offline parsers for Claude Code, Codex, Gemini CLI, Antigravity CLI, OpenCode, and Pi (`grams-report`, `npx gramlyai`), plus live Claude Code status bar (`grams-statusline`).
+
+## Validation & Research Reports
+
+- [Reports Index](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/README.md): Index separating CI-verified reports from scripted studies and research memos.
+- [Wall Validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Wall%20validation.md): Comparison against six power-limited 8-GPU MLPerf AC wall-power measurements.
+- [Model Validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Model%20validation.md): Offline benchmark calibration report.
+- [Router Baseline Audit](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Router%20baseline%20audit.md): Reproducible policy replay (15/17 abstention audit).
+- [Performance vs CO2e Pareto](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Performance%20vs%20CO2e%20Pareto.md): SWE-bench Verified accuracy vs modelled CO2e.
