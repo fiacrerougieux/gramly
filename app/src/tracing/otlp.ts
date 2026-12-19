@@ -105,15 +105,28 @@ export async function ingestOtlpJson(
           (attrs["llm.model_name"] as string | undefined) ??
           null;
         const provider =
+          (attrs["gen_ai.provider.name"] as string | undefined) ??
           (attrs["gen_ai.system"] as string | undefined) ??
           (attrs["llm.provider"] as string | undefined) ??
           null;
 
         const inputTokens = num(attrs["gen_ai.usage.input_tokens"] ?? attrs["llm.token_count.prompt"]);
         const outputTokens = num(attrs["gen_ai.usage.output_tokens"] ?? attrs["llm.token_count.completion"]);
-        const cacheReadTokens = num(attrs["gen_ai.usage.cache_read_input_tokens"] ?? attrs["llm.token_count.prompt_details.cache_read"]);
-        const cacheWriteTokens = num(attrs["gen_ai.usage.cache_creation_input_tokens"] ?? 0);
-        const reasoningTokens = num(attrs["gen_ai.usage.reasoning_tokens"] ?? attrs["llm.token_count.completion_details.reasoning"]);
+        const cacheReadTokens = num(
+          attrs["gen_ai.usage.cache_read.input_tokens"] ??
+          attrs["gen_ai.usage.cache_read_input_tokens"] ??
+          attrs["llm.token_count.prompt_details.cache_read"],
+        );
+        const cacheWriteTokens = num(
+          attrs["gen_ai.usage.cache_creation.input_tokens"] ??
+          attrs["gen_ai.usage.cache_creation_input_tokens"] ??
+          0,
+        );
+        const reasoningTokens = num(
+          attrs["gen_ai.usage.reasoning_tokens"] ??
+          attrs["gen_ai.usage.output_tokens.reasoning"] ??
+          attrs["llm.token_count.completion_details.reasoning"],
+        );
 
         const durationMs = Math.max(0, (endNs - startNs) / 1_000_000);
 

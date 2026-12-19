@@ -11,7 +11,7 @@ license = "MIT"
 license-files = ["LICENSE", "DATA_LICENSES.md"]
 requires-python = ">=3.11"
 dependencies = []
-keywords = ["llm", "carbon", "co2", "energy", "emissions", "openrouter", "claude-code", "codex", "opencode"]
+keywords = ["llm", "carbon", "co2", "energy", "emissions", "openrouter", "claude-code", "codex", "opencode", "opentelemetry", "mcp"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
@@ -35,6 +35,7 @@ grams-router = "grams_per_token.router:main"
 grams-advisor = "grams_per_token.advisor:main"
 grams-report = "grams_per_token.report:main"
 grams-statusline = "grams_per_token.statusline:main"
+grams-mcp = "grams_per_token.mcp_server:main"
 
 [tool.hatch.version]
 path = "token_carbon.py"
@@ -45,7 +46,7 @@ path = "token_carbon.py"
 [tool.hatch.build.targets.wheel]
 only-include = [
     "token_carbon.py", "grid.py", "provenance.py", "router.py", "advisor.py", "report.py",
-    "statusline.py", "usage_import.py", "zone_codes.json",
+    "statusline.py", "usage_import.py", "otel.py", "mcp_server.py", "zone_codes.json",
     "data/annual_intensity.json", "data/closed_model_sizes.json", "data/disclosure.json",
     "data/google_cfe.json", "data/inferencex_power.json", "data/list_prices.json",
     "data/model_speeds.json", "data/pareto_results.json", "data/provider_hardware.json",
@@ -83,6 +84,8 @@ source = [
     "report",
     "statusline",
     "usage_import",
+    "otel",
+    "mcp_server",
 ]
 
 [tool.coverage.report]

@@ -774,7 +774,8 @@ def _ask(prompt: str) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="grams-per-token report", description=__doc__.split("\n\n")[0])
+    ap = argparse.ArgumentParser(prog="grams-report", description=__doc__.split("\n\n")[0])
+    ap.add_argument("-V", "--version", action="version", version=f"%(prog)s {tc.__version__}")
     ap.add_argument("--claude-dir", action="append", default=[], help="Claude Code projects folder (repeatable)")
     ap.add_argument("--codex-dir", action="append", default=[], help="Codex sessions folder (repeatable)")
     ap.add_argument("--openrouter-csv", action="append", default=[],
@@ -804,10 +805,18 @@ def main(argv: list[str] | None = None) -> int:
                     help="allow live and historical grid lookups (network; keys from env or keychain)")
     ap.add_argument("--cache", help="SQLite cache path (default ~/.cache/grams-per-token/usage_report.sqlite)")
     ap.add_argument("--no-cache", action="store_true", help="keep nothing between runs")
+    ap.add_argument("--json", action="store_true", help="print report JSON to stdout (status lines move to stderr)")
+    ap.add_argument("-q", "--quiet", action="store_true", help="suppress non-error progress and summary output")
     ap.add_argument("--yes", "-y", action="store_true", help="import without asking")
     a = ap.parse_args(argv)
     if a.share and a.project_names:
         ap.error("--share hides project names; drop --project-names")
+    for flag, raw_d in (("--since", a.since), ("--until", a.until)):
+        if raw_d:
+            try:
+                date.fromisoformat(raw_d)
+            except ValueError:
+                ap.error(f"{flag} expects YYYY-MM-DD, got {raw_d!r}")
 
     found: dict[str, list[Path]] = {}
     summaries = []
@@ -838,26 +847,33 @@ def main(argv: list[str] | None = None) -> int:
               file=sys.stderr)
         return 1
 
-    print("Found:")
-    for s in summaries:
-        print("  " + s.describe())
-    print("Log lines are read whole in memory; only model names, token counts, timestamps and hashed project "
-          "and session ids are kept, and message text is discarded. Nothing leaves this computer"
-          + (" except grid lookups (--online)." if a.online else "."))
+    status_stream = sys.stderr if a.json else sys.stdout
+    if not a.quiet:
+        print("Found:", file=status_stream)
+        for s in summaries:
+            print("  " + s.describe(), file=status_stream)
+        print("Log lines are read whole in memory; only model names, token counts, timestamps and hashed project "
+              "and session ids are kept, and message text is discarded. Nothing leaves this computer"
+              + (" except grid lookups (--online)." if a.online else "."), file=status_stream)
     if not a.yes:
         if not sys.stdin.isatty():
             print("Run again with --yes to import without a prompt.", file=sys.stderr)
             return 2
         if not _ask("Import these and write the report? [y/N] "):
-            print("Nothing imported.")
+            if not a.quiet:
+                print("Nothing imported.", file=status_stream)
             return 0
 
+    show_tty_prog = (not a.quiet) and sys.stderr.isatty()
     store = ui.UsageStore(None if a.no_cache else (a.cache or ui.default_cache_path()))
     t0 = time.time()
+    read_prog = (lambda n: print(f"\r  read {n} files", end="", file=sys.stderr)) if show_tty_prog else None
     res = ui.import_files(store, found, claude_provider=a.claude_provider, want_names=a.project_names,
-                          progress=lambda n: print(f"\r  read {n} files", end="", file=sys.stderr))
-    print(f"\rRead {res.files_read} new or changed file(s); {res.files_cached} unchanged from the cache.",
-          file=sys.stderr)
+                          progress=read_prog)
+    if not a.quiet:
+        prefix = "\r" if show_tty_prog else ""
+        print(f"{prefix}Read {res.files_read} new or changed file(s); {res.files_cached} unchanged from the cache.",
+              file=sys.stderr)
     calls = res.calls
     if a.since:
         calls = [c for c in calls if (d := _local_day(c.created_at)) and d >= date.fromisoformat(a.since)]
@@ -870,7 +886,7 @@ def main(argv: list[str] | None = None) -> int:
     speeds = speed_table(calls)
     calls, timing = fill_speeds(calls, speeds)
     method = method_key() + "-" + speed_key(speeds) + (online_suffix() if a.online else "")
-    prog = lambda n: print(f"\r  estimated {n:,} calls", end="", file=sys.stderr)   # noqa: E731
+    prog = (lambda n: print(f"\r  estimated {n:,} calls", end="", file=sys.stderr)) if show_tty_prog else None
     base = estimate_all(store, calls, method=method, offline=not a.online, progress=prog)
     total_mid = sum(e["mid"] for e in base.values() if "err" not in e)
     advice = []
@@ -884,7 +900,10 @@ def main(argv: list[str] | None = None) -> int:
     notes += adv_notes
     advice = [x for x in advice if x["saved_g"][1] > 0]
     advice.sort(key=lambda x: -x["saved_g"][1])
-    print(f"\rEstimated {len(calls):,} calls in {time.time() - t0:.0f} s.            ", file=sys.stderr)
+    if not a.quiet:
+        prefix = "\r" if show_tty_prog else ""
+        pad = "            " if show_tty_prog else ""
+        print(f"{prefix}Estimated {len(calls):,} calls in {time.time() - t0:.0f} s.{pad}", file=sys.stderr)
 
     sources = [{"agent": ui.AGENT_LABEL[s.agent], "files": len(s.files),
                 "calls": res.stats[s.agent].calls if s.agent in res.stats else 0} for s in summaries]
@@ -913,10 +932,13 @@ def main(argv: list[str] | None = None) -> int:
     (out / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (out / "report.html").write_text(render_html(rep), encoding="utf-8")
     store.close()
-    t = rep["total"]
-    print(f"\nUsage emissions, location-based: {fmt_g(t['lo'])} to {fmt_g(t['hi'])} CO2e (mid {fmt_g(t['mid'])}); "
-          f"embodied hardware about {fmt_g(t['emb'])} more.")
-    print(f"Report: {out / 'report.html'}")
+    if a.json:
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+    elif not a.quiet:
+        t = rep["total"]
+        print(f"\nUsage emissions, location-based: {fmt_g(t['lo'])} to {fmt_g(t['hi'])} CO2e (mid {fmt_g(t['mid'])}); "
+              f"embodied hardware about {fmt_g(t['emb'])} more.")
+        print(f"Report: {out / 'report.html'}")
     return 0
 
 

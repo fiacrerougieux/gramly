@@ -29,16 +29,22 @@ from __future__ import annotations
 import grams_per_token as gpt
 from grams_per_token import (
     CarbonOpenRouter,
+    CarbonSpanExporter,
+    CarbonSpanProcessor,
     Energy,
     Footprint,
     FootprintError,
     __version__,
     candidate_zones,
+    carbon_attributes,
     data_quality,
     energy,
+    enrich_span,
     estimate_it_energy,
+    extract_gen_ai_usage,
     footprint,
     footprint_from_response,
+    footprint_from_span_attributes,
     grid_intensity,
     normalize_response,
     offline_mode,
@@ -49,9 +55,13 @@ def check_consumer(resp: dict[str, object]) -> tuple[str, float, float | None]:
     with offline_mode():
         fp: Footprint = footprint_from_response(resp, provider="OpenAI")
     gen, meta = normalize_response(resp, provider="OpenAI")
+    proc = CarbonSpanProcessor()
+    exp = CarbonSpanExporter(object())
+    otel_attrs = carbon_attributes(fp)
     _ = (gpt, CarbonOpenRouter, Energy, FootprintError, candidate_zones,
-         data_quality, energy, estimate_it_energy, footprint, grid_intensity,
-         provider_zones, gen, meta)
+         data_quality, energy, enrich_span, estimate_it_energy, extract_gen_ai_usage,
+         footprint, footprint_from_span_attributes, grid_intensity,
+         provider_zones, gen, meta, proc, exp, otel_attrs)
     return (__version__, fp.usage_g_mid, fp.g_per_out_token_high)
 """
 

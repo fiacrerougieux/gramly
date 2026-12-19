@@ -10,6 +10,14 @@ their own names.
 from __future__ import annotations
 
 from .grid import offline_mode
+from .otel import (
+    CarbonSpanExporter,
+    CarbonSpanProcessor,
+    carbon_attributes,
+    enrich_span,
+    extract_gen_ai_usage,
+    footprint_from_span_attributes,
+)
 from .token_carbon import (
     CarbonOpenRouter,
     Energy,
@@ -33,6 +41,12 @@ __all__ = [
     "Footprint",
     "FootprintError",
     "CarbonOpenRouter",
+    "CarbonSpanExporter",
+    "CarbonSpanProcessor",
+    "carbon_attributes",
+    "enrich_span",
+    "extract_gen_ai_usage",
+    "footprint_from_span_attributes",
     "footprint",
     "footprint_from_response",
     "normalize_response",

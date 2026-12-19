@@ -17,6 +17,7 @@ import {
   WorkspaceJailError,
 } from "../src/security/jail.ts";
 import { createApp } from "../src/server.ts";
+import { ingestOtlpJson } from "../src/tracing/otlp.ts";
 
 let tmpDir: string;
 let emissions: EmissionsClient;
@@ -652,6 +653,56 @@ test("imports OpenCode (SQLite + JSON), Gemini CLI, and Antigravity CLI transcri
     expect(agy.input_tokens).toBe(2000);
     expect(agy.output_tokens).toBe(300);
     expect(agy.co2e_g_mid).toBeGreaterThan(0);
+  } finally {
+    db.close();
+  }
+});
+
+test("OTLP ingest normalises OTel GenAI v1.30+ provider, cache and reasoning attributes", async () => {
+  const db = new AppDatabase(":memory:");
+  try {
+    const nowNs = Date.now() * 1_000_000;
+    const res = await ingestOtlpJson(
+      {
+        resourceSpans: [
+          {
+            resource: { attributes: [{ key: "service.name", value: { stringValue: "otel-v130-test" } }] },
+            scopeSpans: [
+              {
+                spans: [
+                  {
+                    traceId: "trace-v130-001",
+                    spanId: "span-v130-1",
+                    name: "chat",
+                    startTimeUnixNano: nowNs,
+                    endTimeUnixNano: nowNs + 800_000_000,
+                    attributes: [
+                      { key: "gen_ai.provider.name", value: { stringValue: "DeepInfra" } },
+                      { key: "gen_ai.request.model", value: { stringValue: "deepseek/deepseek-r1" } },
+                      { key: "gen_ai.usage.input_tokens", value: { intValue: 10000 } },
+                      { key: "gen_ai.usage.output_tokens", value: { intValue: 500 } },
+                      { key: "gen_ai.usage.cache_read.input_tokens", value: { intValue: 8000 } },
+                      { key: "gen_ai.usage.cache_creation.input_tokens", value: { intValue: 200 } },
+                      { key: "gen_ai.usage.output_tokens.reasoning", value: { intValue: 150 } },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      db,
+      emissions,
+    );
+    expect(res.ingested).toBe(1);
+    const spans = db.getTraceSpans("trace-v130-001");
+    expect(spans.length).toBe(1);
+    expect(spans[0].provider).toBe("DeepInfra");
+    expect(spans[0].cache_read_tokens).toBe(8000);
+    expect(spans[0].cache_write_tokens).toBe(200);
+    expect(spans[0].reasoning_tokens).toBe(150);
+    expect(spans[0].co2e_g_mid).toBeGreaterThan(0);
   } finally {
     db.close();
   }

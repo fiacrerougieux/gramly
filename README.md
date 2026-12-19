@@ -23,8 +23,9 @@ Gramly (`grams-per-token`) is an open scenario, sensitivity and disclosure tool 
 | **Local dashboard** | `npx gramlyai` | Visualising emissions, costs, projects and searchable session history across 6 coding agents |
 | **Claude Code status line** | `grams-statusline` (or `npx -y gramlyai statusline`) | Seeing a live offline CO₂e range in Claude Code's terminal status bar |
 | **Offline usage report** | `grams-report` (or `python3 report.py`) | Generating a private, self-contained HTML/JSON report plus top 3 reduction levers (never stores prompts) |
-| **Python library & SDK adapters** | `pip install grams-per-token` | Estimating OpenAI, Anthropic, Google GenAI or OpenRouter responses with zero runtime dependencies |
-| **Browser calculator** | [fiacrerougieux.github.io/grams-per-token](https://fiacrerougieux.github.io/grams-per-token/) | Exploring open-weight serving scenarios interactively and viewing the 21-company AI disclosure scorecard (nothing to install) |
+| **Python library, OTel & SDK adapters** | `pip install grams-per-token` | Estimating OpenAI, Anthropic, Google GenAI, OpenRouter or OpenTelemetry GenAI spans with zero runtime dependencies |
+| **Local MCP server** | `grams-mcp` (or `npx -y gramlyai mcp`) | Letting coding agents (Claude Code, Cursor, Codex, Antigravity) query footprints, comparisons and reduction levers offline |
+| **Browser calculator** | [fiacrerougieux.github.io/grams-per-token](https://fiacrerougieux.github.io/grams-per-token/) ([`llms.txt`](https://fiacrerougieux.github.io/grams-per-token/llms.txt)) | Exploring open-weight serving scenarios interactively and viewing the 21-company AI disclosure scorecard (nothing to install) |
 
 ## Quick start
 
@@ -129,7 +130,7 @@ uv tool install grams-per-token
 # or: pip install grams-per-token
 ```
 
-This installs the `grams_per_token` package and five CLI commands: `grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor` and `grams-router`. From a local checkout, `pip install .` or `uv tool install .` installs the same package; the browser calculator runs a tested JavaScript copy ([`docs/estimator.js`](https://github.com/fiacrerougieux/grams-per-token/blob/main/docs/estimator.js)).
+This installs the `grams_per_token` package and six CLI commands (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router` and `grams-mcp`), all supporting `--help`, `--version`, `--json` and `--quiet` (plus `NO_COLOR`). From a local checkout, `pip install .` or `uv tool install .` installs the same package; the browser calculator runs a tested JavaScript copy ([`docs/estimator.js`](https://github.com/fiacrerougieux/grams-per-token/blob/main/docs/estimator.js)).
 
 To estimate a request offline, with no key and no network, pass `footprint()` an OpenRouter generation record (or pass a raw OpenAI, Anthropic or Google GenAI SDK response object/dict directly to `footprint_from_response()` or `report.estimate_response()`):
 
@@ -148,6 +149,40 @@ print(f"{f.usage_g_low:.3f} to {f.usage_g_high:.3f} g CO2e, mid {f.usage_g_mid:.
 ```
 
 Grams are gCO2e for the one request: `usage_g_low`, `usage_g_mid` and `usage_g_high` are operational emissions, `embodied_g` is the hardware's manufacturing share (a separate line), `energy_wh` (with `energy_wh_low` and `energy_wh_high`) is facility energy in watt-hours, `zones` lists the candidate grid zones and their intensities, and `provenance`, `grid_factor` and `data_quality` record the data behind the figure. A model with no published size (a closed model) raises `ValueError` until you pass `total_b=` and `active_b=` (billions of parameters), as does a physically impossible input such as `active_b` above `total_b`, a PUE below 1 or a malformed `created_at`. Offline, grid intensity is each zone's annual average, so the figures above change only when the data files do.
+
+## OpenTelemetry GenAI and MCP server
+
+### OpenTelemetry GenAI / OpenInference spans
+
+Attach offline modelled `gramly.*` CO₂e and energy attributes to spans emitted by `opentelemetry-sdk`, Arize Phoenix, Langfuse, OpenLLMetry or Grafana without adding any third-party runtime dependencies:
+
+```python
+from grams_per_token.otel import CarbonSpanExporter, CarbonSpanProcessor, enrich_span
+
+# Works on all opentelemetry-sdk versions by wrapping any SpanExporter:
+# provider.add_span_processor(BatchSpanProcessor(CarbonSpanExporter(otlp_exporter)))
+
+# Or use CarbonSpanProcessor directly (OTel SDK >= 1.29 on_ending + local summary):
+processor = CarbonSpanProcessor()  # offline=True, closed-model assumptions opt-in
+```
+
+Both OTel GenAI (`gen_ai.provider.name` / `gen_ai.system`, `gen_ai.usage.*`) and OpenInference (`llm.model_name`, `llm.token_count.*`) span attributes are normalised automatically (and also accepted by the Gramly dashboard's `/v1/traces` OTLP receiver).
+
+### Local read-only MCP server
+
+Run `grams-mcp --print-config` (or `grams-mcp --print-config --npx`) to configure Gramly as a read-only, strictly offline MCP server in Claude Code, Cursor, Codex or Antigravity:
+
+```json
+{
+  "mcpServers": {
+    "gramly": {
+      "command": "grams-mcp"
+    }
+  }
+}
+```
+
+Use `"command": "npx", "args": ["-y", "gramlyai", "mcp"]` with the npm package. Exposed read-only tools: `estimate_footprint`, `estimate_response`, `compare_configurations`, `lookup_model_and_provider` and `analyze_usage_records` (plus `gramly://methodology/limits` and `gramly://catalog/summary` resources).
 
 <details>
 <summary>Reduction advisor, experimental carbon-aware router and optional API keys</summary>
