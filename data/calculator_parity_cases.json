@@ -6,6 +6,29 @@
   },
   "cases": [
     {
+      "name": "qwen3_coder_30b_h100_interactive",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "provider_name": "DeepInfra",
+      "provider_tag": "deepinfra",
+      "hardware": "h100",
+      "uncached_in": 300,
+      "cached_in": 0,
+      "out_tokens": 256,
+      "tps": 50,
+      "regime": "interactive"
+    },
+    {
+      "name": "qwen3_coder_480b_b200_long_code",
+      "model": "qwen/qwen3-coder",
+      "provider_name": "DeepInfra",
+      "provider_tag": "deepinfra",
+      "hardware": "b200",
+      "uncached_in": 4000,
+      "cached_in": 8000,
+      "out_tokens": 256,
+      "tps": 30
+    },
+    {
       "name": "llama_8b_h100_1k_1k_tier4",
       "model": "meta-llama/llama-3.1-8b-instruct",
       "provider_name": "DeepInfra",

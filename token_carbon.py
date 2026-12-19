@@ -245,6 +245,9 @@ MODELS: dict[str, tuple[float, float]] = {
     "qwen/qwen3-14b": (14.8, 14.8),                   # ML.ENERGY v3 anchored
     "qwen/qwen3-32b": (32.8, 32.8),
     "qwen/qwen3-30b-a3b": (30.5, 3.3),
+    "qwen/qwen3-coder-30b-a3b-instruct": (30.5, 3.3),
+    "qwen/qwen3-coder": (480, 35),  # OpenRouter name for Qwen3-Coder-480B-A35B-Instruct
+    "qwen/qwen3-coder-480b-a35b-instruct-fp8": (480, 35),
     "qwen/qwen3-235b-a22b": (235, 22),
     "qwen/qwen3.5-397b-a17b": (397, 17),
     "google/gemma-2-9b-it": (9.2, 9.2),               # ML.ENERGY v2 ratio check
@@ -281,6 +284,9 @@ MODEL_ARCH: dict[str, str] = {
     "mistralai/mixtral-8x7b-instruct": "gqa_moe",
     "mistralai/mixtral-8x22b-instruct": "gqa_moe",
     "qwen/qwen3-30b-a3b": "gqa_moe",
+    "qwen/qwen3-coder-30b-a3b-instruct": "gqa_moe",
+    "qwen/qwen3-coder": "gqa_moe",
+    "qwen/qwen3-coder-480b-a35b-instruct-fp8": "gqa_moe",
     "qwen/qwen3-235b-a22b": "gqa_moe",
     "z-ai/glm-4.5": "gqa_moe",
     "minimax/minimax-m2.5": "gqa_moe",
@@ -362,6 +368,9 @@ MODEL_KV_BYTES_PER_TOK: dict[str, int] = {
     "qwen/qwen3-14b": 163_840,                         # 2*40*8*128*2
     "qwen/qwen3-32b": 262_144,                         # 2*64*8*128*2
     "qwen/qwen3-30b-a3b": 98_304,                      # 2*48*4*128*2
+    "qwen/qwen3-coder-30b-a3b-instruct": 98_304,        # 2*48*4*128*2
+    "qwen/qwen3-coder": 253_952,                        # 2*62*8*128*2
+    "qwen/qwen3-coder-480b-a35b-instruct-fp8": 253_952, # FP8 weights, BF16 KV assumption
     "qwen/qwen3-235b-a22b": 192_512,                   # 2*94*4*128*2
     "qwen/qwen3.5-397b-a17b": 30_720,                  # 2*15*2*256*2 (15 full-attn of 60; 45 Gated DeltaNet)
     "google/gemma-2-9b-it": 172_032,                   # 2*21*8*256*2 (21 global of 42; 8 KV heads per Gemma 2 report Table 1)
@@ -395,6 +404,9 @@ MOE_ROUTING: dict[str, tuple[int, int, float, float]] = {
     "qwen/qwen3.5-397b-a17b": (512, 10, 1.0, 2.0),        # Qwen/Qwen3.5-397B-A17B config.json
     "qwen/qwen3-235b-a22b": (128, 8, 2.0, 2.0),           # Qwen/Qwen3-235B-A22B-Instruct-2507 config.json
     "qwen/qwen3-30b-a3b": (128, 8, 2.0, 2.0),             # Qwen/Qwen3-30B-A3B-Instruct-2507 config.json
+    "qwen/qwen3-coder-30b-a3b-instruct": (128, 8, 2.0, 2.0),
+    "qwen/qwen3-coder": (160, 8, 2.0, 2.0),
+    "qwen/qwen3-coder-480b-a35b-instruct-fp8": (160, 8, 1.0, 1.0),
     "minimax/minimax-m2.5": (256, 8, 1.0, 2.0),           # MiniMaxAI/MiniMax-M2.5 config.json
     "openai/gpt-oss-120b": (128, 4, 0.53, 2.0),           # openai/gpt-oss-120b config.json (mxfp4)
     "openai/gpt-oss-20b": (32, 4, 0.53, 2.0),             # openai/gpt-oss-20b config.json (mxfp4)
@@ -407,6 +419,7 @@ MOE_ROUTING: dict[str, tuple[int, int, float, float]] = {
 
 # Models trained/released natively at lower precision (avoids 32-GPU FP16 inflation).
 MODEL_NATIVE_QUANT: dict[str, str] = {
+    "qwen/qwen3-coder-480b-a35b-instruct-fp8": "fp8",
     "deepseek/deepseek-chat": "fp8",
     "deepseek/deepseek-chat-v3": "fp8",
     "deepseek/deepseek-chat-v3-0324": "fp8",
@@ -478,10 +491,23 @@ DEFAULT_PUE_BAND = (1.10, 1.25, 1.54)  # high edge anchored to Uptime 2025 surve
 DEFAULT_PUE = DEFAULT_PUE_BAND[1]
 
 
+_MODEL_ALIASES = {
+    "qwen/qwen3-coder-480b-a35b-instruct": "qwen/qwen3-coder",
+    "qwen3-coder-480b-a35b-instruct": "qwen/qwen3-coder",
+    "qwen3-coder-480b-a35b-instruct-fp8": "qwen/qwen3-coder-480b-a35b-instruct-fp8",
+    "qwen3-coder-30b-a3b-instruct": "qwen/qwen3-coder-30b-a3b-instruct",
+}
+
+MODEL_CAVEATS = dict.fromkeys(
+    ("qwen/qwen3-coder", "qwen/qwen3-coder-480b-a35b-instruct-fp8"),
+    "Qwen3 Coder 480B estimates may be low. The model does not explicitly account for communication between GPUs.",
+)
+
+
 def resolve_model_id(model: str) -> str:
     """Deterministically normalize an OpenRouter model slug without fuzzy matching.
 
-    Strips known routing/variant suffixes (:free, :nitro, :floor, :exacto, :extended,
+    Maps exact checkpoint aliases and strips known routing suffixes (:free, :nitro, :floor, :exacto, :extended,
     :thinking, :online). Never performs fuzzy or substring matching so unknown models
     (e.g. closed models or new parameter sizes) fail explicitly instead of silently
     aliasing another model.
@@ -494,11 +520,9 @@ def resolve_model_id(model: str) -> str:
         return low
     for suffix in OPENROUTER_MODEL_SUFFIXES:
         if low.endswith(suffix):
-            base = low[:-len(suffix)]
-            if base in MODELS:
-                return base
-            return base
-    return low
+            low = low[:-len(suffix)]
+            break
+    return _MODEL_ALIASES.get(low, low)
 
 
 def model_arch(model: str, total_b: float, active_b: float) -> str:
@@ -2429,6 +2453,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     notes = []
     if raw_model != model:
         notes.append(f"normalized OpenRouter model slug {raw_model!r} -> {model!r}")
+    if model in MODEL_CAVEATS:
+        notes.append(MODEL_CAVEATS[model])
     is_unlisted_model = model not in MODELS
     user_sized = (total_b is not None) or (active_b is not None)
     model_size_source = "user_estimated" if is_unlisted_model else ("user_override" if user_sized else "published")

@@ -168,6 +168,7 @@ class TokenCarbonTests(unittest.TestCase):
         self.assertEqual(fp.token_split_g["reasoning"], 0)
 
     @mock.patch("grid.intensity", return_value=None)
+    @mock.patch("grid.data_centers", return_value=FAKE_DCS)
     def test_inferred_quant_widens_high_only_when_unreported(self, *_):
         base = {
             "model": "openai/gpt-oss-120b",
@@ -466,6 +467,32 @@ class TokenCarbonTests(unittest.TestCase):
             })
         z_keys = [z["zone"] for z in fp.zones]
         self.assertEqual(z_keys, ["US-MIDA-PJM", "US-TEX-ERCO"])
+
+    def test_qwen3_coder_checkpoint_routing_and_precision(self):
+        for raw, canonical, sizes, experts, kv_bytes, bits in (
+            ("Qwen/Qwen3-Coder-30B-A3B-Instruct:free", "qwen/qwen3-coder-30b-a3b-instruct",
+             (30.5, 3.3), 128, 98_304, 16),
+            ("Qwen/Qwen3-Coder-480B-A35B-Instruct", "qwen/qwen3-coder",
+             (480, 35), 160, 253_952, 16),
+            ("Qwen3-Coder-480B-A35B-Instruct-FP8", "qwen/qwen3-coder-480b-a35b-instruct-fp8",
+             (480, 35), 160, 253_952, 8),
+        ):
+            with self.subTest(checkpoint=raw):
+                gen = {"model": raw, "provider_name": "DeepInfra",
+                       "native_tokens_prompt": 300, "native_tokens_completion": 256}
+                fp = tc.footprint(gen, hardware="h100", offline=True, batch=8)
+                self.assertEqual(fp.model, canonical)
+                self.assertEqual(tc.MODELS[canonical], sizes)
+                self.assertEqual(tc.MOE_ROUTING[canonical][:2], (experts, 8))
+                self.assertEqual(tc.model_kv_bytes_per_tok(canonical, *sizes), kv_bytes)
+                self.assertEqual(fp.provenance["energy_source"], "tier3_moe_routing_physics")
+                self.assertEqual(fp.provenance["quant_bits"], bits)
+                self.assertEqual(any("480B estimates" in note for note in fp.notes), experts == 160)
+                override = tc.footprint(gen, offline=True, quantization="bf16")
+                self.assertEqual(override.provenance["quant_bits"], 16)
+        for unknown in ("qwen/qwen3-coder-next", "qwen/qwen3-coder-flash",
+                        "qwen/qwen3-coder-99b-a3b-instruct"):
+            self.assertNotIn(tc.resolve_model_id(unknown), tc.MODELS)
 
     @mock.patch("grid.intensity", return_value=None)
     def test_resolve_model_id_strips_openrouter_suffixes_without_fuzzy_matching(self, *_):

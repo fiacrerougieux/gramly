@@ -44,6 +44,8 @@ WEB_MODELS: list[tuple[str, str]] = [
     ("GLM-5", "z-ai/glm-5"),
     ("MiniMax M2.5", "minimax/minimax-m2.5"),
     ("gpt-oss-120b", "openai/gpt-oss-120b"),
+    ("Qwen3 Coder 30B A3B", "qwen/qwen3-coder-30b-a3b-instruct"),
+    ("Qwen3 Coder 480B A35B", "qwen/qwen3-coder"),
 ]
 
 # Prices come from data/list_prices.json (dated OpenRouter list prices, the same file the usage
@@ -297,6 +299,8 @@ def build_generated_block() -> str:
                  " (data/list_prices.json), or indicative where MODEL_PRICE_BASIS says so")
     lines.append(f"const MODEL_PRICES={_js(prices)};")
     lines.append(f"const MODEL_PRICE_BASIS={_js(basis)};")
+    caveats = {mid: tc.MODEL_CAVEATS[mid] for _, mid in WEB_MODELS if mid in tc.MODEL_CAVEATS}
+    lines.append(f"const MODEL_CAVEATS={_js(caveats)};")
     lines.append(f"const PRICES_AS_OF={_js(as_of)};")
 
     # 5. Single-GPU InferenceX rows [gpu, precBits, scenario, basis, p25, p50, p75, nPoints]

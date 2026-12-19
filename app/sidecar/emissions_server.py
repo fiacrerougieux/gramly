@@ -210,6 +210,8 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
         notes.append(f"Estimated closed-model size (tier: {est['tier']}); size & serving spreads combined in quadrature.")
     else:
         notes.append("Published open-weight model parameter counts.")
+        if caveat := tc.MODEL_CAVEATS.get(tc.resolve_model_id(slug)):
+            notes.append(caveat)
     if offline:
         notes.append("Offline annual grid averages used (no live grid API key configured).")
     grid_weighting = est.get("grid_weighting", "equal")
