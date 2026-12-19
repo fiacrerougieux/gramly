@@ -64,6 +64,10 @@ Open the **full private link** printed by Gramly, including the part after `#`. 
 > [!WARNING]
 > **Emissions are modelled scenarios, not wall-plug measurements.** Ranges are conditional sensitivity envelopes (not calibrated confidence intervals) built from public benchmarks, facility PUEs and grid data that can be incomplete or out of date, and closed models (Claude, GPT, Gemini, Grok) have no published size. Against [six power-limited 8-GPU AC wall-power benchmarks](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Wall%20validation.md), default estimates ran 3.05 to 7.14 times high with 0/6 measurements inside the reported energy band (3.90× typical error, 10.17× worst across 18 runs in [Candidate validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Candidate%20validation.md)). Do not use these figures for formal greenhouse-gas reporting. See [Limitations](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md#limitations).
 
+The 1.33× experimental throughput forecast in [Candidate validation](reports/Candidate%20validation.md) runs only in the validation study. It underestimated 15 of 18 runs. The app, Python tools and browser calculator use the default estimator.
+
+[Explore Copilot workloads](https://fiacrerougieux.github.io/grams-per-token/copilot.html) to compare the calculator’s 40-call example with observed coding sessions. The [study](reports/Copilot%20workloads.md) measures token use and cache reuse. Server electricity was unavailable.
+
 | Projects by token usage | Model combinations by estimated cost |
 | --- | --- |
 | ![Projects ranked by token count](https://raw.githubusercontent.com/fiacrerougieux/grams-per-token/main/app/screenshots/projects.png) | ![Models grouped by session and ranked by estimated cost](https://raw.githubusercontent.com/fiacrerougieux/grams-per-token/main/app/screenshots/models.png) |

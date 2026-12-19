@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Publish an offline Copilot workload explorer, facility sensitivity checks and a synthetic server-meter example. Distinguish model calls from user turns and identify the experimental throughput forecast separately from the default estimator. Runtime estimates are unchanged.
+
 - Overhauled the landing page (`docs/index.html`) and `README.md` framing for epistemic accuracy and transparency: replaced hand-illustrated hero serving/PUE factors with live `estimator.js` calculations on a named MiniMax M2.5 (40-turn, 90%-cached) scenario sweep, surfaced the 0/6 whole-server AC wall validation (3.05–7.14× high) in the hero, calculator and Limits, narrowed the policy thesis to mandatory provider operational disclosure, reframed endpoint routing around its 15/17 abstention audit, aligned `report.py` vs. dashboard privacy and closed-model wording, added 2.5-year embodied refresh sensitivity, and extended `scripts/sync_web_constants.py` to pre-render static HTML tables for the disclosure scorecard, SWE-bench Pareto replay and endpoint list directly into `docs/index.html`.
 - Add Qwen3 Coder 30B and 480B routing and cache sizes to Gramly and the browser calculator. Recognise the separate 480B FP8 checkpoint in Python, flag uncertainty for multi-GPU 480B estimates and list the configurations exceeding the model validation power budget.
 - Add an optional offline H100 study that estimates busy GPU energy from recorded decode steps and compares it with assumed concurrency. Production estimates are unchanged.

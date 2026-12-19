@@ -1,0 +1,13 @@
+RatingRegister.csv 395c6cdc4a6964b2f3e700b607ddb99c52ebb6c87ee19103b4030a95963f98bf
+ratings, distinct premises 7 7
+jurisdictions {'NSW': 5, 'WA': 1, 'VIC': 1}
+valid, min, median, max 7 1.23 1.57 1.89
+reporting years {'2026': 6, '2025': 1}
+above 1.4 5
+above 1.54 4
+f923_2025.zip 1bff7092a86f6678c069c986829da5a23104048fc1aafb65b0776e3c904284de
+EIA923_Schedules_2_3_4_5_M_12_2025_Final.xlsx
+plant IDs 14045 candidate matches 22
+f923_2026.zip 1ae5c1916e59afd9af9f26725d5ea7f538f644cb72143f2ceef62ef2ad72c004
+EIA923_Schedules_2_3_4_5_M_09_2026_18NOV2026.xlsx
+plant IDs 3636 candidate matches 6

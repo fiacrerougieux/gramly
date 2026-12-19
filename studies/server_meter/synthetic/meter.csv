@@ -1,0 +1,7 @@
+run_id,utc,feed_id,cumulative_ac_Wh,quality
+synthetic-01,2026-01-01T00:00:00Z,feed-a,1000,ok
+synthetic-01,2026-01-01T00:00:30Z,feed-a,1010,ok
+synthetic-01,2026-01-01T00:01:00Z,feed-a,1020,ok
+synthetic-01,2026-01-01T00:00:00Z,feed-b,2400,ok
+synthetic-01,2026-01-01T00:00:30Z,feed-b,2405,ok
+synthetic-01,2026-01-01T00:01:00Z,feed-b,2410,ok

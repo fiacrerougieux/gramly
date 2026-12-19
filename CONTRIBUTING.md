@@ -14,6 +14,8 @@ Never attach your own usage logs, exports or reports to an issue. A few lines fr
 
 | Where | What it is | How it changes |
 | :--- | :--- | :--- |
+| [Copilot workloads](studies/copilot/README.md), `studies/copilot/results/`, `docs/copilot.html` | Reproducible aggregate workload study | Verify the seven pinned archives outside Git, compare regenerated aggregates, then run `python3 -m studies.copilot.view`. Never edit the generated viewer by hand. |
+| [Facility checks](studies/facilities/README.md) and [server meter example](studies/server_meter/README.md) | Dated source checks and a synthetic two-feed example | Keep external inputs outside Git. Run the linked procedures and update the study date and hashes if refreshing. |
 | `token_carbon.py`, `grid.py`, `provenance.py` | The estimator, grid backends and provenance records | By hand, with tests |
 | `report.py`, `usage_import.py`, `advisor.py`, `router.py` | The usage report, log parsers, reduction advisor and router | By hand, with tests |
 | `docs/index.html`, `docs/calculator.html` | The web page (calculator, advisor, scorecard) and redirect stub | By hand |
