@@ -10,6 +10,15 @@ their own names.
 from __future__ import annotations
 
 from .grid import offline_mode
+from .label import (
+    EndpointLabel,
+    compare_endpoints,
+    endpoint_label,
+    render_label_markdown,
+    render_label_svg,
+    render_rfp_csv,
+    render_rfp_markdown,
+)
 from .otel import (
     CarbonSpanExporter,
     CarbonSpanProcessor,
@@ -43,10 +52,17 @@ __all__ = [
     "CarbonOpenRouter",
     "CarbonSpanExporter",
     "CarbonSpanProcessor",
+    "EndpointLabel",
     "carbon_attributes",
+    "compare_endpoints",
+    "endpoint_label",
     "enrich_span",
     "extract_gen_ai_usage",
     "footprint_from_span_attributes",
+    "render_label_markdown",
+    "render_label_svg",
+    "render_rfp_csv",
+    "render_rfp_markdown",
     "footprint",
     "footprint_from_response",
     "normalize_response",

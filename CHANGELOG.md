@@ -4,6 +4,9 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Added **Endpoint Carbon Label & RFP Comparison** (`label.py` / `grams_per_token.label`, console script `grams-label`, `npx gramlyai label`, and offline web generator `docs/label.html`): generates appliance-style SVG, JSON, Markdown and terminal labels per `model x provider [x region]` with disclosure tiers, data-quality grades (1-5), disclosed vs. modelled input transparency, and multi-endpoint RFP band-separation checks.
+- Added **Procurement & Scope 3 Category 1 / ISO 14064-1 screening exports** (`grams-report --procurement [--org NAME]`, `report.build_procurement_export()`, `report.render_procurement_csv()`), writing `procurement_summary.json` and `procurement_providers.csv` with provider disclosure tiers, location confidence, spend, modelled CO2e bands and explicit non-certification boundaries.
+
 - Add offline Copilot scenario replay, paired uncertainty checks, GPU generation and model family holdouts, and direct scoring of AC meter exports. Runtime estimates are unchanged.
 
 - Promoted the provider infrastructure and disclosure datasets into a versioned, schema-validated **AI Inference Disclosure Index** (`scripts/build_disclosure_index.py`, `data/disclosure_index.json`, `data/disclosure_index.schema.json`, CSV exports, longitudinal `data/disclosure_history.json` / `reports/Disclosure changelog.md`, and offline explorer `docs/disclosure-index.html`) and added a reproducible offline **Calibration Leaderboard** (`scripts/calibration_leaderboard.py`, `data/calibration_leaderboard.json`, `reports/Calibration leaderboard.md`, `docs/calibration.html`) comparing Gramly, EcoLogits, `green-ai`, and Token-Energy Law across 470 pinned AC wall-power and ML.ENERGY v3 GPU runs.

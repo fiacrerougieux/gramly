@@ -36,6 +36,7 @@ grams-advisor = "grams_per_token.advisor:main"
 grams-report = "grams_per_token.report:main"
 grams-statusline = "grams_per_token.statusline:main"
 grams-mcp = "grams_per_token.mcp_server:main"
+grams-label = "grams_per_token.label:main"
 
 [tool.hatch.version]
 path = "token_carbon.py"
@@ -46,7 +47,7 @@ path = "token_carbon.py"
 [tool.hatch.build.targets.wheel]
 only-include = [
     "token_carbon.py", "grid.py", "provenance.py", "router.py", "advisor.py", "report.py",
-    "statusline.py", "usage_import.py", "otel.py", "mcp_server.py", "zone_codes.json",
+    "statusline.py", "usage_import.py", "otel.py", "mcp_server.py", "label.py", "zone_codes.json",
     "data/annual_intensity.json", "data/closed_model_sizes.json", "data/disclosure.json",
     "data/google_cfe.json", "data/inferencex_power.json", "data/list_prices.json",
     "data/model_speeds.json", "data/pareto_results.json", "data/provider_hardware.json",
@@ -86,6 +87,7 @@ source = [
     "usage_import",
     "otel",
     "mcp_server",
+    "label",
 ]
 
 [tool.coverage.report]

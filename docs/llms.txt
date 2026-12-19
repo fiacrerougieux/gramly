@@ -7,11 +7,12 @@ Important epistemic limits: Gramly outputs modelled sensitivity scenarios, not w
 ## Web & Interactive Tools
 
 - [Interactive Carbon Calculator & Provider Scorecard](https://fiacrerougieux.github.io/grams-per-token/): Browser-based scenario sweep, calculator, provider disclosure scorecard, and SWE-bench Pareto view (aligned with Python via `tests/test_calculator_parity.py`).
+- [Endpoint Carbon Label & RFP Comparator](https://fiacrerougieux.github.io/grams-per-token/label.html): Offline appliance-style SVG/JSON/Markdown Endpoint Carbon Label generator and RFP multi-endpoint comparison tool (`grams-label` / `npx gramlyai label`), paired with `grams-report --procurement` for modelled Scope 3 / ISO 14064-1 screening exports.
 - [AI Inference Disclosure Index](https://fiacrerougieux.github.io/grams-per-token/disclosure-index.html): Versioned, schema-validated open dataset (`data/disclosure_index.json`, `data/disclosure_index.schema.json`, CSV exports) and longitudinal disclosure changelog covering 21 companies, 73 inference providers, and 51 lifecycle grid zones.
 - [Calibration Leaderboard](https://fiacrerougieux.github.io/grams-per-token/calibration.html): Reproducible offline head-to-head benchmark scoring Gramly, EcoLogits, `green-ai`, and Token-Energy Law against 470 audited AC wall-power and ML.ENERGY v3 GPU runs.
 - [GitHub Repository](https://github.com/fiacrerougieux/grams-per-token): Source code, curated datasets, validation reports, and tests.
-- [PyPI Package: grams-per-token](https://pypi.org/project/grams-per-token/): Zero-dependency Python >=3.11 library (PEP 561 typed) and CLIs (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router`, `grams-mcp`).
-- [npm Package: gramlyai](https://www.npmjs.com/package/gramlyai): Localhost-only dashboard (`npx gramlyai`), Claude Code status line (`npx gramlyai statusline`), and offline MCP server (`npx gramlyai mcp`).
+- [PyPI Package: grams-per-token](https://pypi.org/project/grams-per-token/): Zero-dependency Python >=3.11 library (PEP 561 typed) and CLIs (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router`, `grams-mcp`, `grams-label`).
+- [npm Package: gramlyai](https://www.npmjs.com/package/gramlyai): Localhost-only dashboard (`npx gramlyai`), Claude Code status line (`npx gramlyai statusline`), offline MCP server (`npx gramlyai mcp`), and Endpoint Carbon Label CLI (`npx gramlyai label`).
 
 ## Core Documentation
 
