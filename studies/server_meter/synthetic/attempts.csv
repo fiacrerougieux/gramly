@@ -1,0 +1,4 @@
+run_id,task_id,attempt_id,arrival_utc,end_utc,status,prompt_tokens,cached_tokens,generated_tokens
+synthetic-01,task-a,1,2026-01-01T00:00:01Z,2026-01-01T00:00:04Z,timeout,,,
+synthetic-01,task-a,2,2026-01-01T00:00:06Z,2026-01-01T00:00:37Z,success,8000,6000,1000
+synthetic-01,task-b,1,2026-01-01T00:00:16Z,2026-01-01T00:00:59Z,success,5000,0,2000
