@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { homedir } from "node:os";
@@ -10,10 +10,55 @@ import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const root = dirname(fileURLToPath(import.meta.url));
 const data = join(homedir(), ".grams-per-token");
-const subcommand = process.argv[2];
-if (subcommand !== "statusline" && process.argv.includes("--help")) {
-  console.log("gramly — start the local dashboard, or run `gramly statusline` for a Claude Code status bar. Set PORT or EMISSIONS_PORT to override ports. Press Ctrl+C to stop.");
-  process.exit(0);
+const args = process.argv.slice(2);
+const subcommand = args[0];
+
+function readVersion() {
+  for (const candidate of [join(root, "package.json"), join(root, "..", "package.json")]) {
+    if (existsSync(candidate)) {
+      try {
+        const parsed = JSON.parse(readFileSync(candidate, "utf8"));
+        if (parsed && typeof parsed.version === "string") return parsed.version;
+      } catch {}
+    }
+  }
+  return "0.0.0";
+}
+
+const HELP_TEXT = [
+  "Usage: gramly [command] [options]",
+  "",
+  "Start the local Gramly dashboard, or run a companion CLI subcommand.",
+  "",
+  "Commands:",
+  "  (default)    Start the local localhost-only dashboard (Ctrl+C to stop)",
+  "  statusline   Run the offline Claude Code statusLine CO2e estimator",
+  "  mcp          Run the offline read-only stdio MCP server",
+  "",
+  "Options:",
+  "  -h, --help     Show this help message and exit",
+  "  -V, --version  Show the version and exit",
+  "",
+  "Environment:",
+  "  PORT, EMISSIONS_PORT  Override dashboard or sidecar localhost ports",
+  "  PYTHON_BIN            Override the Python 3.11+ executable path",
+  "  NO_COLOR              Disable terminal colour output",
+].join("\n");
+
+const isSubcommand = subcommand === "statusline" || subcommand === "mcp";
+if (!isSubcommand) {
+  if (args.includes("-h") || args.includes("--help")) {
+    console.log(HELP_TEXT);
+    process.exit(0);
+  }
+  if (args.includes("-V") || args.includes("--version")) {
+    console.log(`gramly ${readVersion()}`);
+    process.exit(0);
+  }
+  if (args.length > 0) {
+    console.error(`gramly: unknown argument '${args[0]}'. Run 'gramly --help' for usage.`);
+    process.exit(2);
+  }
 }
 const python = (process.env.PYTHON_BIN ? [process.env.PYTHON_BIN] :
   ["python3", "python3.14", "python3.13", "python3.12", "python3.11"]).find(bin =>
@@ -22,8 +67,9 @@ if (!python) {
   console.error("Install Python 3.11+ or set PYTHON_BIN to its executable path.");
   process.exit(1);
 }
-if (subcommand === "statusline") {
-  const res = spawnSync(python, [join(root, "..", "statusline.py"), ...process.argv.slice(3)], {
+if (subcommand === "statusline" || subcommand === "mcp") {
+  const scriptName = subcommand === "statusline" ? "statusline.py" : "mcp_server.py";
+  const res = spawnSync(python, [join(root, "..", scriptName), ...args.slice(1)], {
     stdio: "inherit",
     env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
   });

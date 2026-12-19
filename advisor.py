@@ -1586,7 +1586,8 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         description="Rank physical CO2e reduction levers on real OpenRouter usage logs (JSONL, JSON, or CSV)."
     )
-    p.add_argument("path", nargs="?", help="Path to OpenRouter JSONL, JSON, or Activity CSV export")
+    p.add_argument("-V", "--version", action="version", version=f"%(prog)s {tc.__version__}")
+    p.add_argument("path", nargs="?", help="Path to OpenRouter JSONL, JSON, or Activity CSV export (or '-' for stdin)")
     p.add_argument("--demo", action="store_true", help="Run on the built-in 12-turn coding-agent fixture")
     p.add_argument("--format", choices=["auto", "json", "jsonl", "csv"], default="auto")
     p.add_argument("--task", choices=sorted(DEFAULT_MIN_QUALITY), default="coding")
@@ -1598,30 +1599,41 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--live-grid", action="store_true", help="Query live/historical grid APIs instead of annual fallback")
     p.add_argument("--include-embodied", action="store_true", help="Include amortized server embodied CO2e")
     p.add_argument("--json", action="store_true", help="Emit JSON report")
+    p.add_argument("-q", "--quiet", action="store_true", help="Emit one compact headline line instead of the full table")
     args = p.parse_args(argv)
 
-    if args.demo:
-        recs = sample_agentic_logs()
-    elif args.path:
-        recs = load_records(args.path, fmt=args.format)
-    elif not sys.stdin.isatty():
-        recs = parse_logs_text(sys.stdin.read(), fmt=args.format)
-    else:
-        p.error("Provide a log file path, pipe logs on stdin, or pass --demo.")
+    try:
+        if args.demo:
+            recs = sample_agentic_logs()
+        elif args.path and args.path != "-":
+            recs = load_records(args.path, fmt=args.format)
+        elif args.path == "-" or not sys.stdin.isatty():
+            recs = parse_logs_text(sys.stdin.read(), fmt=args.format)
+        else:
+            p.error("Provide a log file path, pipe logs on stdin, or pass --demo.")
 
-    rep = analyze_logs(
-        recs,
-        task=args.task,
-        min_quality=args.min_quality,
-        reasoning_cap=args.reasoning_cap,
-        context_cap=args.context_cap,
-        serving_regime=args.regime,
-        live_grid=args.live_grid,
-        include_embodied=args.include_embodied,
-        quality_scores=_parse_quality_map(args.quality_map),
-    )
+        rep = analyze_logs(
+            recs,
+            task=args.task,
+            min_quality=args.min_quality,
+            reasoning_cap=args.reasoning_cap,
+            context_cap=args.context_cap,
+            serving_regime=args.regime,
+            live_grid=args.live_grid,
+            include_embodied=args.include_embodied,
+            quality_scores=_parse_quality_map(args.quality_map),
+        )
+    except KeyboardInterrupt:
+        return 130
+    except (OSError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
     if args.json:
         print(json.dumps(asdict(rep), indent=2))
+    elif args.quiet:
+        top = next((lv for lv in rep.levers if lv.kind == "physical" and lv.saved_g_mid > 0), None)
+        top_s = f" | top lever: {top.lever} (-{top.saved_pct:.1f}%)" if top else ""
+        print(f"{rep.n_scored} calls | {rep.total_g_mid:.2f} g CO2e ({rep.total_g_low:.2f}-{rep.total_g_high:.2f} g){top_s}")
     else:
         print(format_report(rep))
     return 0

@@ -34,9 +34,11 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
     from . import report
+    from . import token_carbon as tc
     from . import usage_import as ui
 else:  # run from a checkout
     import report
+    import token_carbon as tc
     import usage_import as ui
 
 __all__ = [
@@ -270,6 +272,7 @@ def config_snippet(command: str = "grams-statusline") -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Claude Code statusLine CO2e estimator (offline)")
+    ap.add_argument("-V", "--version", action="version", version=f"%(prog)s {tc.__version__}")
     ap.add_argument("--transcript", help="read a Claude Code session JSONL file directly instead of stdin")
     ap.add_argument("--provider", default="Anthropic",
                     help="serving provider for Claude Code calls (Anthropic, Bedrock, Vertex)")
@@ -278,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--with-cost", action="store_true", help="include Claude Code's session USD cost")
     ap.add_argument("--with-model", action="store_true", help="include the active model display name")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of a status line")
+    ap.add_argument("-q", "--quiet", action="store_true", help="emit nothing when the session has zero calls")
     ap.add_argument("--no-cache", action="store_true", help="disable the mtime/size transcript cache")
     ap.add_argument("--print-config", action="store_true",
                     help="print the ~/.claude/settings.json statusLine snippet and exit")
@@ -290,7 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     payload: dict[str, Any] = {}
     if args.transcript:
         payload["transcript_path"] = args.transcript
-    else:
+    elif not sys.stdin.isatty():
         raw = sys.stdin.read().strip()
         if raw:
             try:
@@ -303,6 +307,8 @@ def main(argv: list[str] | None = None) -> int:
     data = estimate_statusline_payload(payload, provider=args.provider, use_cache=not args.no_cache)
     if args.json:
         print(json.dumps(data))
+    elif args.quiet and data.get("calls", 0) == 0:
+        return 0
     else:
         print(format_statusline(
             data,

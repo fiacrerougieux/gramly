@@ -2534,24 +2534,38 @@ def format_settlement(rep: dict) -> str:
     return "\n".join(lines)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     import argparse
 
-    if len(sys.argv) >= 2 and sys.argv[1] == "settle":
-        sp = argparse.ArgumentParser(prog="router.py settle", description="Settle logged routing decisions against historical realised grid data")
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+
+    if len(raw_argv) >= 1 and raw_argv[0] == "settle":
+        sp = argparse.ArgumentParser(prog="grams-router settle", description="Settle logged routing decisions against historical realised grid data")
+        sp.add_argument("-V", "--version", action="version", version=f"%(prog)s {tc.__version__}")
         sp.add_argument("ledger", help="Path to JSONL decision ledger created by --log-decision")
         sp.add_argument("--offline", action="store_true", help="Use offline annual fallback instead of querying historical live grid APIs")
-        sp.add_argument("--json", action="store_true")
-        sa = sp.parse_args(sys.argv[2:])
-        srep = settle_decisions(sa.ledger, live_grid=not sa.offline)
-        print(json.dumps(srep, indent=2) if sa.json else format_settlement(srep))
-        raise SystemExit(0)
+        sp.add_argument("--json", action="store_true", help="Emit JSON settlement report")
+        sp.add_argument("-q", "--quiet", action="store_true", help="Emit only headline settlement counts")
+        sa = sp.parse_args(raw_argv[1:])
+        try:
+            srep = settle_decisions(sa.ledger, live_grid=not sa.offline)
+        except (OSError, ValueError) as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        if sa.json:
+            print(json.dumps(srep, indent=2))
+        elif sa.quiet:
+            print(f"{srep.get('n_decisions', 0)} decisions | {srep.get('n_executed', 0)} executed")
+        else:
+            print(format_settlement(srep))
+        return 0
 
-    if len(sys.argv) >= 2 and sys.argv[1] == "record-execution":
+    if len(raw_argv) >= 1 and raw_argv[0] == "record-execution":
         rp = argparse.ArgumentParser(
-            prog="router.py record-execution",
+            prog="grams-router record-execution",
             description="Attach execution evidence (what actually ran) to a logged decision. A decision that "
                         "already has evidence gets a new attempt record, so retries and fallbacks all count.")
+        rp.add_argument("-V", "--version", action="version", version=f"%(prog)s {tc.__version__}")
         rp.add_argument("ledger", help="JSONL decision ledger")
         rp.add_argument("--decision-id", default=None, help="Decision to attach to (default: the last one)")
         rp.add_argument("--from-response", default=None,
@@ -2579,7 +2593,8 @@ def main() -> int:
         rp.add_argument("--metered-boundary", default=None)
         rp.add_argument("--metered-source", default=None)
         rp.add_argument("--metered-window-s", type=float, default=None)
-        ra = rp.parse_args(sys.argv[2:])
+        rp.add_argument("-q", "--quiet", action="store_true", help="Suppress confirmation output")
+        ra = rp.parse_args(raw_argv[1:])
         ex: dict = {}
         if ra.from_response:
             ex.update(execution_from_openrouter(json.loads(Path(ra.from_response).read_text())))
@@ -2598,10 +2613,12 @@ def main() -> int:
         except ValueError as e:
             rp.error(str(e))
         kind = "new attempt of " + rec["attempt_of"] if rec.get("attempt_of") else "decision"
-        print(f"Recorded execution on {kind} {rec['decision_id']} in {ra.ledger}")
-        raise SystemExit(0)
+        if not ra.quiet:
+            print(f"Recorded execution on {kind} {rec['decision_id']} in {ra.ledger}")
+        return 0
 
     p = argparse.ArgumentParser(description="Rank OpenRouter endpoints for a model or quality-floored model set by full task carbon")
+    p.add_argument("-V", "--version", action="version", version=f"%(prog)s {tc.__version__}")
     p.add_argument("model", nargs="?", default=None, help="OpenRouter model id, e.g. openai/gpt-oss-120b (omit when using --models)")
     p.add_argument("--models", default=None, help="Comma-separated open-weight models for quality-floored multi-model routing (Lever 1)")
     p.add_argument("--task", choices=["coding", "reasoning", "chat"], default="coding", help="Task domain for --models quality floor (default coding)")
@@ -2639,8 +2656,9 @@ def main() -> int:
     p.add_argument("--pinned-only", action="store_true", help="Only include single-zone endpoints")
     p.add_argument("--min-confidence", choices=list(CONFIDENCE_RANK), help="Minimum location confidence")
     p.add_argument("--compare-baselines", action="store_true", help="Output policy baseline comparison JSON (with --json)")
-    p.add_argument("--json", action="store_true")
-    a = p.parse_args()
+    p.add_argument("--json", action="store_true", help="Emit JSON output")
+    p.add_argument("-q", "--quiet", action="store_true", help="Suppress informational stderr notices")
+    a = p.parse_args(raw_argv)
 
     if a.models:
         if a.dispatch:
@@ -2690,13 +2708,14 @@ def main() -> int:
                 task_id=a.task_id, arm=a.arm, batch=a.batch,
                 notes=["forecast: no request was dispatched by router.py; attach execution evidence to settle as realised"],
             )
-            print(f"Logged decision {logged['decision_id']} to {a.log_decision}", file=sys.stderr)
+            if not a.quiet:
+                print(f"Logged decision {logged['decision_id']} to {a.log_decision}", file=sys.stderr)
         if a.json:
             payload = {**q_res, "routes": [asdict(r) for r in q_res["routes"]]}
             print(json.dumps(payload, indent=2))
         else:
             print(format_quality_table(q_res))
-        raise SystemExit(0)
+        return 0
 
     if not a.model:
         p.error("Provide a model id, pass --models m1,m2,..., or run `router.py settle <ledger.jsonl>`.")
@@ -2715,7 +2734,7 @@ def main() -> int:
         max_latency_ms=a.max_latency_ms, min_tps=a.min_tps, min_uptime=a.min_uptime,
         speculative=a.speculative, capacity_excluded=cap_excl,
     )
-    if cap_excl and not a.json:
+    if cap_excl and not a.json and not a.quiet:
         for ex in cap_excl:
             print(f"Excluded {ex['tag']}: cannot complete request ({'; '.join(ex['violations'])})", file=sys.stderr)
     if a.log_decision and ranked:
@@ -2736,16 +2755,17 @@ def main() -> int:
             + ([] if a.dispatch else
                ["forecast: no request was dispatched by router.py; attach execution evidence to settle as realised"]),
         )
-        if not a.dispatch:
+        if not a.dispatch and not a.quiet:
             print(f"Logged decision {logged['decision_id']} to {a.log_decision}; attach what ran with "
-                  "`router.py record-execution`", file=sys.stderr)
+                  "`grams-router record-execution`", file=sys.stderr)
         if a.dispatch:
             resp, ex = dispatch_decision(ranked[0], a.dispatch, max_tokens=a.out_tokens)
             rec = attach_execution(a.log_decision, ex, decision_id=logged["decision_id"])
-            print(f"Dispatched to {ranked[0].tag}: request {ex.get('request_id')}, "
-                  f"{ex.get('prompt_tokens')} in / {ex.get('completion_tokens')} out tokens; "
-                  f"logged as decision {rec['decision_id']}", file=sys.stderr)
-            if not a.json:
+            if not a.quiet:
+                print(f"Dispatched to {ranked[0].tag}: request {ex.get('request_id')}, "
+                      f"{ex.get('prompt_tokens')} in / {ex.get('completion_tokens')} out tokens; "
+                      f"logged as decision {rec['decision_id']}", file=sys.stderr)
+            if not a.json and not a.quiet:
                 msg = ((resp.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
                 print(msg.strip(), "\n", file=sys.stderr)
     if a.json:

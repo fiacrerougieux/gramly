@@ -101,7 +101,20 @@ jobs:
 
       - name: Run unit, calibration, and Python/JS parity tests with the network blocked
         # Fails when any test, or any process a test starts, tries to open a connection.
+        if: matrix.python-version != '3.12'
         run: python3 scripts/no_network.py -- python3 -m unittest discover -v
+
+      - name: Run test suite with coverage reporting (network blocked)
+        if: matrix.python-version == '3.12'
+        run: |
+          python3 -m pip install coverage==7.13.4
+          python3 scripts/no_network.py -- python3 -m coverage run -m unittest discover -v
+          python3 -m coverage report
+          {
+            echo "## Python Core Coverage"
+            echo ""
+            python3 -m coverage report --format=markdown
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check Pareto report, chart and web data
         if: matrix.python-version == '3.12'
@@ -128,7 +141,7 @@ jobs:
         run: |
           python3 -c '
           from pathlib import Path
-          for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html"), Path("docs/estimator.js")):
+          for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html"), Path("docs/estimator.js"), Path("docs/llms.txt")):
               txt = p.read_text()
               assert "\u2014" not in txt, f"Found em-dash in {p}"
           print("OK: zero em-dashes in README.md and docs/")
@@ -153,5 +166,5 @@ jobs:
           /tmp/v/bin/pip install dist/*.whl
           cd /tmp
           /tmp/v/bin/python -I -c "import pathlib, grams_per_token; assert (pathlib.Path(grams_per_token.__file__).parent / 'py.typed').is_file(); print(grams_per_token.__version__, len(grams_per_token.__all__))"
-          for c in grams-per-token grams-router grams-advisor grams-report grams-statusline; do /tmp/v/bin/$c --help > /dev/null; done
+          for c in grams-per-token grams-router grams-advisor grams-report grams-statusline grams-mcp; do /tmp/v/bin/$c --help > /dev/null && /tmp/v/bin/$c --version > /dev/null; done
           /tmp/v/bin/grams-advisor --demo > /dev/null

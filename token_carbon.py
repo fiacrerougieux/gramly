@@ -35,7 +35,7 @@ else:  # run from a checkout
     import grid
     from grid import secret
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 __all__ = [
     "__version__",
@@ -2899,7 +2899,8 @@ class CarbonOpenRouter:
 def main(argv: list[str] | None = None) -> int:
     import argparse
     p = argparse.ArgumentParser(description="Carbon per token for one OpenRouter call")
-    p.add_argument("prompt")
+    p.add_argument("prompt", nargs="?", default=None, help="Prompt text, '-' to read stdin, or pipe on stdin")
+    p.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("--model", default="meta-llama/llama-3.1-8b-instruct")
     p.add_argument("--zones", help="comma-separated Electricity Maps zones, e.g. SE-SE3,FR")
     p.add_argument("--max-tokens", type=int, default=200)
@@ -2911,20 +2912,32 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--speculative", choices=sorted(SPECULATIVE_MODES), default="none",
                    help="Opt-in speculative decoding mode (default: none; mtp/eagle per arXiv:2610.40287)")
     p.add_argument("--provider", help="pin a single OpenRouter provider/region tag, e.g. amazon-bedrock/eu-west-1")
-    p.add_argument("--json", action="store_true")
+    p.add_argument("--json", action="store_true", help="emit machine-readable JSON to stdout")
+    p.add_argument("-q", "--quiet", action="store_true", help="suppress model reply text on stderr")
     p.add_argument("--training", action="store_true",
                    help="also print amortised model training as a separate line (headline unchanged)")
     p.add_argument("--claims", action="store_true",
                    help="also print the provider's renewable-contract claim (accounting overlay; headline unchanged)")
     a = p.parse_args(argv)
-    kw = {"max_tokens": a.max_tokens}
+    prompt = a.prompt
+    if prompt == "-" or (prompt is None and not sys.stdin.isatty()):
+        prompt = sys.stdin.read().strip()
+    if not prompt:
+        p.error("Provide a prompt argument or pipe prompt text on stdin.")
+    kw: dict[str, Any] = {"max_tokens": a.max_tokens}
     if a.provider:
         kw["provider"] = {"only": [a.provider], "allow_fallbacks": False}
-    resp, fp = CarbonOpenRouter().chat(a.model, [{"role": "user", "content": a.prompt}],
-                                       zones=a.zones.split(",") if a.zones else None,
-                                       quantization=a.quantization, hardware=a.hardware,
-                                       serving_regime=a.regime, batch=a.batch,
-                                       speculative=a.speculative, **kw)
+    try:
+        resp, fp = CarbonOpenRouter().chat(a.model, [{"role": "user", "content": prompt}],
+                                           zones=a.zones.split(",") if a.zones else None,
+                                           quantization=a.quantization, hardware=a.hardware,
+                                           serving_regime=a.regime, batch=a.batch,
+                                           speculative=a.speculative, **kw)
+    except KeyboardInterrupt:
+        return 130
+    except (ValueError, RuntimeError, OSError, FootprintError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
     if a.json:
         if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
             from . import provenance
@@ -2933,7 +2946,8 @@ def main(argv: list[str] | None = None) -> int:
         # Footprint.provenance is this estimate's own record; the run's code and input hashes sit beside it.
         print(json.dumps({**asdict(fp), "run_provenance": provenance.record()}, indent=2))
     else:
-        print(resp["choices"][0]["message"]["content"].strip(), "\n", file=sys.stderr)
+        if not a.quiet:
+            print(resp["choices"][0]["message"]["content"].strip(), "\n", file=sys.stderr)
         print(fp.summary())
         if a.training:
             print("  " + training_line(fp.training))
