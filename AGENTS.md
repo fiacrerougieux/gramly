@@ -11,7 +11,8 @@ Run these from the repository root before considering a task done:
 # Full test suite (CI mode: blocks all non-loopback network connections and isolates cache;
 # also checks scorecard, Router baseline audit, Wall/Serving/Candidate validation reports,
 # docs/licences, workflow hardening and wheel packaging)
-python3 scripts/no_network.py -- python3 -m unittest discover -v
+# Full test suite with core-module coverage (CI enforces >=85% on Python 3.12)
+python3 scripts/no_network.py -- python3 -m coverage run -m unittest discover -v && python3 -m coverage report
 
 # Linter (Pyflakes F rules; configured in pyproject.toml)
 ruff check .
@@ -76,7 +77,7 @@ python3 scripts/no_network.py -- python3 scripts/validate_candidate.py --write
 - **Data (`data/`):** Curated JSON files (each entry citing a primary source) and script-generated JSON/CSV files. Full map in [`CONTRIBUTING.md`](./CONTRIBUTING.md); licensing and refresh commands in [`DATA_LICENSES.md`](./DATA_LICENSES.md).
 - **Reports and notes (`reports/`, `research_notes/`):** See [`reports/README.md`](./reports/README.md) for which tracked reports are CI-verified/generated versus scripted studies and point-in-time research memos. No production code reads `research_notes/`.
 - **Tests (`tests/`):** Unit, calibration, parity, provenance, validation, packaging, workflow-hardening and doc tests (`python3 -m unittest discover -v`).
-- **CI, security and releases (`.github/`):** `ci.yml` (Python 3.11-3.13 + cross-OS + Bun dashboard + wheel smoke test), `security.yml` (`actionlint`, `zizmor`, CodeQL, dependency review), `publish.yml` (OIDC Trusted Publishing to PyPI and npm with Sigstore provenance), `disclosure-watch.yml`, `refresh-volumes.yml`, `dependabot.yml` and `CODEOWNERS`.
+- **CI, security and releases (`.github/`):** `ci.yml` (Python 3.11-3.13 + coverage + cross-OS + Bun dashboard + wheel smoke test), `security.yml` (`actionlint`, `zizmor`, CodeQL, dependency review), `scorecard.yml` (OpenSSF Scorecard SARIF + public results), `publish.yml` (OIDC Trusted Publishing to PyPI and npm with Sigstore provenance), `disclosure-watch.yml`, `refresh-volumes.yml`, `dependabot.yml` and `CODEOWNERS`.
 
 ## Hard invariants
 
