@@ -81,7 +81,7 @@ python3 scripts/no_network.py -- python3 scripts/validate_candidate.py --write
 ## Hard invariants
 
 1. **Never edit generated artifacts by hand.** Always rerun the generator script for:
-   - `GENERATED CONSTANTS` block in `docs/estimator.js` (`scripts/sync_web_constants.py`)
+   - `GENERATED CONSTANTS` block in `docs/estimator.js` and pre-rendered `GENERATED` static HTML tables (`SC_*`, `PARETO_TBODY`, `RANK_ROWS`) in `docs/index.html` (`scripts/sync_web_constants.py`)
    - `data/scorecard.json`, `data/scorecard.csv` (`scripts/scorecard.py`)
    - `reports/Router baseline audit.md` and `reports/Router baseline audit.manifest.json` (`scripts/audit_router_baselines.py --offline --write-report`)
    - `reports/Model validation.md` (`scripts/validate_model.py --write-report`)

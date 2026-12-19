@@ -11,7 +11,10 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import datetime
+import html as _html
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -22,6 +25,7 @@ import router  # noqa: E402
 import token_carbon as tc  # noqa: E402
 
 HTML_PATH = ROOT / "docs" / "estimator.js"
+INDEX_HTML_PATH = ROOT / "docs" / "index.html"
 BEGIN_MARKER = "// >>> BEGIN GENERATED CONSTANTS (scripts/sync_web_constants.py) >>>"
 END_MARKER = "// <<< END GENERATED CONSTANTS <<<"
 
@@ -469,35 +473,419 @@ def build_generated_block() -> str:
     return "\n".join(lines)
 
 
+PARETO_OPEN_META: list[tuple[str, str, bool, bool]] = [
+    # (key, display_label, has_cache_telemetry, is_cost_trap)
+    ("minimax-m2.5", "MiniMax M2.5 (high)", True, False),
+    ("glm-5", "GLM 5 (high)", True, False),
+    ("kimi-k2.5", "Kimi K2.5 (high)", True, False),
+    ("deepseek-v3.2", "DeepSeek V3.2 (high)", True, False),
+    ("kimi-k2-thinking", "Kimi K2 Thinking", False, False),
+    ("minimax-m2", "MiniMax M2", True, False),
+    ("deepseek-v3.2-reasoner", "DeepSeek V3.2 Reasoner", True, True),
+    ("devstral-small-2512", "Devstral Small 2 (24B)", False, False),
+    ("glm-4.6", "GLM 4.6 (T=1)", True, False),
+    ("devstral-2512", "Devstral 2 (123B)", False, False),
+]
+
+
+def _esc(val: object) -> str:
+    # Escape HTML entities and replace literal em-dashes with numeric entities so
+    # docs/index.html keeps zero literal U+2014 characters while rendering verbatim quotes.
+    return _html.escape(str(val), quote=True).replace("\u2014", "&#8212;")
+
+
+def _fmt_dmy(date_str: str) -> str:
+    if not date_str:
+        return ""
+    parts = date_str.split("-")
+    year = int(parts[0])
+    month = int(parts[1]) if len(parts) >= 2 else 1
+    if len(parts) >= 3:
+        dt = datetime.date(year, month, int(parts[2]))
+        return f"{dt.day} {dt.strftime('%b %Y')}"
+    dt = datetime.date(year, month, 1)
+    return dt.strftime("%b %Y")
+
+
+def _fmt_mg(v: float) -> str:
+    return str(round(v)) if v >= 10 else f"{v:.1f}"
+
+
+def build_static_html_blocks() -> dict[str, str]:
+    """Pre-render static HTML fallback blocks for docs/index.html so crawlers, curl and
+    no-JS readers see the scorecard, SWE-bench Pareto table and endpoint table immediately."""
+    blocks: dict[str, str] = {}
+
+    # 1. Disclosure scorecard blocks (from data/scorecard.json)
+    sc_path = ROOT / "data" / "scorecard.json"
+    if sc_path.exists():
+        sc = json.loads(sc_path.read_text(encoding="utf-8"))
+        lbl = {
+            "location": "Where it runs",
+            "pue": "PUE",
+            "hardware": "Chips",
+            "model_size": "Model size",
+            "per_request_energy": "Energy per request",
+            "accounting": "Emissions accounting",
+            "water_embodied": "Water, embodied",
+            "training": "Training",
+        }
+        crit = sc["_meta"]["criteria"]
+        rub = sc["_meta"]["rubric"]
+        as_of = sc["_meta"]["as_of"]
+        ref = sc["_meta"]["reference_request"]
+        rows = sc["rows"]
+
+        all_mg = [
+            b[k] * 1000.0
+            for r in rows
+            for b in r["bars"].values()
+            for k in ("lo", "hi")
+            if b[k] > 0
+        ]
+        a_log = math.log10(min(all_mg) * 0.85)
+        b_log = math.log10(max(all_mg) * 1.15)
+
+        def x_pct(g_val: float) -> str:
+            return f"{(math.log10(max(g_val * 1000.0, 1e-9)) - a_log) / (b_log - a_log) * 72:.2f}"
+
+        def sc_cell(c: str, g: dict) -> str:
+            if g["g"] == "na":
+                return f'<td class="na" aria-label="{_esc(lbl[c])}: not applicable">–</td>'
+            n = int(g["g"])
+            lab = f"{lbl[c]}: {n} of 3, {rub[c][n]}"
+            squares = "".join('<i class="on"></i>' if i <= n else "<i></i>" for i in range(1, 4))
+            m = f'<span class="m" aria-hidden="true">{squares}</span>'
+            tip_parts = []
+            if g.get("quote"):
+                tip_parts.append(f'“{g["quote"]}”')
+            if g.get("date"):
+                tip_parts.append(f"({_fmt_dmy(g['date'])})")
+            if g.get("note"):
+                tip_parts.append(g["note"])
+            tip = " ".join(tip_parts)
+            if g.get("src"):
+                return f'<td><a href="{_esc(g["src"])}" title="{_esc(tip)}" aria-label="{_esc(lab)}">{m}</a></td>'
+            return f'<td><span title="{_esc(tip or rub[c][0])}" aria-label="{_esc(lab)}">{m}</span></td>'
+
+        def sc_bar(r: dict) -> str:
+            def seg(k: str, cls: str, label: str) -> str:
+                b = r["bars"][k]
+                left = float(x_pct(b["lo"]))
+                width = max(0.8, float(x_pct(b["hi"])) - left)
+                return (
+                    f'<span class="{cls}" style="left:{left:.2f}%;width:{width:.2f}%" '
+                    f'title="{_esc(label)}: {_fmt_mg(b["lo"] * 1000)}–{_fmt_mg(b["hi"] * 1000)} mg"></span>'
+                )
+
+            bn, bt, bf = r["bars"]["name_only"], r["bars"]["today"], r["bars"]["full"]
+            aria = (
+                f"Estimate from name only {_fmt_mg(bn['lo'] * 1000)} to {_fmt_mg(bn['hi'] * 1000)} mg; "
+                f"from what it publishes {_fmt_mg(bt['lo'] * 1000)} to {_fmt_mg(bt['hi'] * 1000)} mg; "
+                f"with location, PUE and chip {_fmt_mg(bf['lo'] * 1000)} to {_fmt_mg(bf['hi'] * 1000)} mg"
+            )
+            return (
+                f'<div class="bar" role="img" aria-label="{_esc(aria)}">'
+                f'{seg("name_only", "k0", "Name only")}'
+                f'{seg("today", "k1", "What it publishes today")}'
+                f'{seg("full", "k2", "With location, PUE and chip")}'
+                f'<em>{_fmt_mg(bt["lo"] * 1000)}–{_fmt_mg(bt["hi"] * 1000)} mg</em></div>'
+            )
+
+        ticks = [t for t in (1, 3, 10, 30, 100, 300, 1000) if a_log <= math.log10(t) <= b_log]
+        axis_html = (
+            '<div class="ax" aria-hidden="true">'
+            + "".join(
+                f'<b style="left:{(math.log10(t) - a_log) / (b_log - a_log) * 72:.2f}%">{t}</b>'
+                for t in ticks
+            )
+            + "</div>"
+        )
+
+        def sc_table(role: str, cols: list[str]) -> str:
+            head = (
+                "<thead><tr><th scope=\"col\">Company</th>"
+                + "".join(f'<th scope="col">{_esc(lbl[c])}</th>' for c in cols)
+                + '<th scope="col">Published</th><th scope="col" class="est">Same request, estimated (mg CO₂e)</th></tr></thead>'
+            )
+            body_rows = []
+            for idx, r in enumerate(rows):
+                if r["role"] != role:
+                    continue
+                sub = "<small>own models: size unpublished</small>" if role == "maker" and not r["own_models_estimable"] else ""
+                cells = "".join(sc_cell(c, r["grades"][c]) for c in cols)
+                body_rows.append(
+                    f'<tr id="sc-r-{idx}"><th scope="row">{_esc(r["name"])}{sub}</th>'
+                    f'{cells}<td class="cnt">{r["published"]} of {r["applicable"]}</td>'
+                    f"<td>{sc_bar(r)}</td></tr>"
+                )
+            return (
+                head
+                + f"<tbody>{''.join(body_rows)}</tbody>"
+                + f'<tfoot><tr><td colspan="{len(cols) + 2}"></td><td>{axis_html}</td></tr></tfoot>'
+            )
+
+        tiers = [
+            ("S", "Labels every request", 0.75, 88),
+            ("A", "Where, how efficient, what it emits", 0.40, 70),
+            ("B", "Where it runs, plus a renewables claim", 0.30, 52),
+            ("C", "One strong item or one headline figure", 0.20, 36),
+            ("D", "Little beyond the model card", 0.10, 24),
+            ("F", "Close to nothing", 0.0, 14),
+        ]
+
+        def share(r: dict) -> float:
+            return r["points"] / r["max_points"]
+
+        tier_html = []
+        for i, (t_code, t_lab, lo, shade) in enumerate(tiers):
+            hi = tiers[i - 1][2] if i else 1.01
+            rs = sorted(
+                [(idx, r) for idx, r in enumerate(rows) if lo <= share(r) < hi],
+                key=lambda ir: (-share(ir[1]), ir[1]["name"]),
+            )
+            if rs:
+                cell_parts = []
+                for idx, r in rs:
+                    tip_lines = "\n".join(
+                        f"{lbl[c]}: {int(r['grades'][c]['g'])} of 3"
+                        for c in crit
+                        if r["grades"][c]["g"] != "na"
+                    )
+                    role_lbl = "maker" if r["role"] == "maker" else "host"
+                    cell_parts.append(
+                        f'<a class="co" role="listitem" href="#sc-r-{idx}" title="{_esc(tip_lines)}">'
+                        f'{_esc(r["name"])}<small>{role_lbl} · {round(share(r) * 100)}%</small></a>'
+                    )
+                cells = "".join(cell_parts)
+            else:
+                cells = '<span class="none">Nobody yet. No company says where each request ran, how efficient that site is and how much energy the request used.</span>'
+            dk = " dk" if shade >= 50 else ""
+            tier_html.append(
+                f'<div class="tr{dk}" style="--t:{shade}%"><div class="lab"><b>{t_code}</b><span>{_esc(t_lab)}</span></div>'
+                f'<div class="cells">{cells}</div></div>'
+            )
+
+        makers = [r for r in rows if r["role"] == "maker"]
+        num_words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]
+        c_word = num_words[len(crit)] if len(crit) < len(num_words) else str(len(crit))
+        meth = [r["name"].split(" (")[0] for r in makers if isinstance(r["grades"]["per_request_energy"]["g"], int) and r["grades"]["per_request_energy"]["g"] >= 2]
+        api_n = sum(1 for r in rows if r["grades"]["per_request_energy"]["g"] == 3)
+        where_n = sum(1 for r in rows if isinstance(r["grades"]["location"]["g"], int) and r["grades"]["location"]["g"] >= 2)
+        trn_n = sum(1 for r in makers if isinstance(r["grades"]["training"]["g"], int) and r["grades"]["training"]["g"] >= 1)
+        meth_suffix = f": {' and '.join(meth)}" if meth else ""
+        blocks["SC_LEDE"] = _esc(
+            f"{c_word} disclosures, graded 0 to 3 from each company's own published documents as of {_fmt_dmy(as_of)}. "
+            f"{where_n} of {len(rows)} companies say which region serves a request; {len(meth)} of {len(makers)} model makers publish an "
+            f"energy-per-request figure with its method{meth_suffix}; {api_n or 'none'} report energy per request through the API; "
+            f"{trn_n or 'none'} of {len(makers)} publish training emissions for their current flagship."
+        )
+        blocks["SC_TIER"] = "".join(tier_html)
+        blocks["SC_TIER_NOTE"] = _esc(
+            f"Tier = share of public disclosure points available to each company, from its own published documents as of {_fmt_dmy(as_of)}: "
+            "S 75% and up, A 40%, B 30%, C 20%, D 10%, F under 10%. Grades measure transparency, not physical cleanliness "
+            "(a transparent operator on a coal grid can outrank an opaque operator on hydro, and non-disclosure can reflect NDA or procurement rules). "
+            "Model makers are graded on eight items, clouds and hosts on six (model size and training don't apply to them). Hover a name for its grades; click for the detail."
+        )
+        blocks["SC_MAKER"] = sc_table("maker", crit)
+        blocks["SC_HOST"] = sc_table("host", [c for c in crit if c not in ("model_size", "training")])
+
+        figs = [(r["name"], f) for r in makers for f in r.get("published_figures", [])]
+        silent = [r["name"] for r in makers if not r.get("published_figures")]
+        fig_items = []
+        for name, f in figs:
+            parts = []
+            if f.get("wh") is not None:
+                parts.append(f"{f['wh']} Wh")
+            if f.get("g_co2e") is not None:
+                parts.append(f"{f['g_co2e']} g CO₂e")
+            if f.get("ml_water") is not None:
+                parts.append(f"{f['ml_water']} mL water")
+            basis = f.get("basis") or f.get("what") or ""
+            fig_items.append(
+                f'<li><b>{_esc(name)}</b>: {_esc(", ".join(parts))}, {_esc(basis)} '
+                f'(<a href="{_esc(f["src"])}">{_esc(_fmt_dmy(f.get("date", "")))}</a>)</li>'
+            )
+        silent_html = (
+            f'<p class="small mute" style="margin-top:6px">No per-request figure published: {_esc(", ".join(silent))}.</p>'
+            if silent
+            else ""
+        )
+        blocks["SC_FIGS"] = f"<b>Per-request figures the makers publish</b><ul>{''.join(fig_items)}</ul>{silent_html}"
+        blocks["SC_FOOT"] = (
+            f"Bars: one reference request ({_esc(ref['model'].split('/')[1])}, {ref['tokens_prompt']} tokens in, "
+            f"{ref['tokens_completion']} out) on each company's infrastructure, estimated three ways. Grey uses the name alone "
+            "(worldwide grid mix, default PUE, average chips); black uses only what the company publishes; red is what location, "
+            "PUE and chip disclosure would leave. The red range is the energy model's own uncertainty, which only a measured per-request "
+            "figure would close. Hover a square for the quote that earned it; click for the source. The page re-reads every source monthly "
+            "and flags changes for review. Data: "
+            '<a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/data/scorecard.csv">CSV</a> · '
+            '<a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/data/disclosure.json">grades and quotes</a> · '
+            'Missed something? <a href="https://github.com/fiacrerougieux/grams-per-token/issues/new?template=provider-data-correction.yml">Send a correction</a>.'
+        )
+
+    # 2. SWE-bench Verified Pareto table rows (from data/pareto_results.json)
+    pr_path = ROOT / "data" / "pareto_results.json"
+    if pr_path.exists():
+        pr = json.loads(pr_path.read_text(encoding="utf-8"))["models"]
+        p_rows = []
+        for k, disp, has_c, is_trap in PARETO_OPEN_META:
+            if k in pr:
+                d = pr[k]
+                p_rows.append((k, disp, has_c, is_trap, d))
+        p_rows.sort(key=lambda r: -r[4]["res"])
+        # Non-dominated frontier on (pjm low, res high)
+        pf_keys = set()
+        for k, _, _, _, a in p_rows:
+            dom = any(
+                bk != k and b["pjm"] <= a["pjm"] and b["res"] >= a["res"] and (b["pjm"] < a["pjm"] or b["res"] > a["res"])
+                for bk, _, _, _, b in p_rows
+            )
+            if not dom:
+                pf_keys.add(k)
+        max_pjm = max((d["pjm"] for _, _, _, _, d in p_rows), default=1.0)
+        tr_list = []
+        for k, disp, has_c, is_trap, d in p_rows:
+            is_pf = k in pf_keys
+            sel = ' class="sel"' if k == "minimax-m2.5" else ""
+            res_w = d["res"] / 86.0 * 54.0
+            pjm_w = max(4.0, min(60.0, d["pjm"] / max_pjm * 60.0))
+            bar_cls = "" if is_pf else "c"
+            status = (
+                '<span class="ptag" style="margin:0">Frontier</span>'
+                if is_pf
+                else ('<span class="ptag warn" style="margin:0">Cost trap</span>' if is_trap else "")
+            )
+            tc_str = f"{d['turns']:.0f}t · {d['cache']:.0f}%" if has_c else f"{d['turns']:.0f}t · n/a"
+            proxy_mark = "†" if d.get("cProxy") else ""
+            tr_list.append(
+                f'<tr data-pk="{_esc(k)}"{sel}>'
+                f"<td><b>{_esc(disp)}</b></td>"
+                f'<td><span class="mbar"><i style="width:{res_w:.1f}px"></i>{d["res"]:.1f}%</span></td>'
+                f'<td><span class="mbar"><i class="{bar_cls}" style="width:{pjm_w:.1f}px"></i>{d["pjm"]:.1f} g</span></td>'
+                f"<td>{d['fi']:.2f} g</td>"
+                f"<td>${d['costS']:.3f}{proxy_mark}</td>"
+                f'<td class="mute">{tc_str}</td>'
+                f"<td>{status}</td></tr>"
+            )
+        blocks["PARETO_TBODY"] = "".join(tr_list)
+
+    # 3. Endpoint attribution ranking rows (mirrors #rank in docs/index.html)
+    zi = {z: e["intensity"] for z, e in tc.ANNUAL_INTENSITY.items()}
+
+    def blend_zone(z: str, btm: dict | None) -> tuple[float, float, float]:
+        g = float(zi[z])
+        if not btm or z not in btm["zones"]:
+            return (g, g, g)
+        f_lo, f_hi = btm["f_btm"]
+        f_mid = 0.5 * (f_lo + f_hi)
+        ef_lo, ef_mid, ef_hi = btm["ef_lifecycle"]
+        vals = [
+            f_lo * ef_lo + (1.0 - f_lo) * g,
+            f_lo * ef_hi + (1.0 - f_lo) * g,
+            f_hi * ef_lo + (1.0 - f_hi) * g,
+            f_hi * ef_hi + (1.0 - f_hi) * g,
+        ]
+        return (min(vals), f_mid * ef_mid + (1.0 - f_mid) * g, max(vals))
+
+    rk = []
+    for idx, (disp, pname, tag) in enumerate(WEB_PROVIDERS):
+        tag_arg = tag if "/" in tag else None
+        raw_zones, conf_full = tc.provider_zones(pname, tag_arg)
+        conf_base = conf_full.split()[0]
+        pue_band, _ = tc.provider_pue_band(pname, zones=raw_zones)
+        resolved = list(dict.fromkeys(CLOUD_MAP.get(z, z) for z in raw_zones))
+        btm = tc.provider_btm_spec(pname) if pname in ("xAI", "OpenAI") else None
+        bs = [blend_zone(z, btm) for z in resolved]
+        lo_i = min(b[0] for b in bs)
+        hi_i = max(b[2] for b in bs)
+        zw = tc.zone_weights(resolved, pname)
+        if zw:
+            w_sum = sum(zw.get(z, 0.0) for z in resolved)
+            md_i = (
+                sum(zw.get(z, 0.0) * b[1] for z, b in zip(resolved, bs)) / w_sum
+                if w_sum > 0
+                else sum(b[1] for b in bs) / len(bs)
+            )
+        else:
+            md_i = sum(b[1] for b in bs) / len(bs)
+        eff = round(hi_i * pue_band[2])
+        rk.append((eff, md_i * pue_band[1], idx, tag, conf_base, pue_band, bool(btm), lo_i, md_i, hi_i))
+    rk.sort(key=lambda x: (x[0], x[1]))
+
+    def rk_x(v: float) -> str:
+        return f"{min(100.0, v / 720.0 * 100.0):.1f}"
+
+    rk_html = []
+    for eff, _, idx, tag, conf_base, pue_band, has_btm, lo_i, md_i, hi_i in rk:
+        badge = '<span class="badge">on-site gas</span>' if has_btm else ""
+        pue_txt = f"{pue_band[1]:.2f}" if pue_band[0] == pue_band[2] else f"{pue_band[0]:.2f}–{pue_band[2]:.2f}"
+        w = max(0.6, float(rk_x(hi_i)) - float(rk_x(lo_i)))
+        rk_html.append(
+            f'<div class="row pick" data-p="{idx}">'
+            f'<span class="n">{_esc(tag)}{badge}<small>{_esc(conf_base)} · PUE {pue_txt}</small></span>'
+            f'<span class="track"><span class="ln" style="left:{rk_x(lo_i)}%;width:{w:.1f}%"></span>'
+            f'<span class="m" style="left:{rk_x(md_i)}%"></span>'
+            f'<span class="hi" style="left:{rk_x(hi_i)}%"></span></span>'
+            f'<span class="val">{eff}</span></div>'
+        )
+    blocks["RANK_ROWS"] = "".join(rk_html)
+    return blocks
+
+
+def sync_static_html(check_only: bool = False) -> bool:
+    if not INDEX_HTML_PATH.exists():
+        return True
+    html = INDEX_HTML_PATH.read_text(encoding="utf-8")
+    updated = html
+    blocks = build_static_html_blocks()
+    for name, body in blocks.items():
+        b_mark = f"<!-- >>> BEGIN GENERATED {name} >>> -->"
+        e_mark = f"<!-- <<< END GENERATED {name} <<< -->"
+        if b_mark not in updated or e_mark not in updated:
+            raise RuntimeError(f"Missing static HTML sync markers for {name} in {INDEX_HTML_PATH}")
+        start = updated.index(b_mark)
+        end = updated.index(e_mark) + len(e_mark)
+        updated = updated[:start] + b_mark + body + e_mark + updated[end:]
+    if updated == html:
+        return True
+    if check_only:
+        return False
+    INDEX_HTML_PATH.write_text(updated, encoding="utf-8")
+    return True
+
+
 def sync_html(check_only: bool = False) -> bool:
-    html = HTML_PATH.read_text()
+    js_ok = True
+    html = HTML_PATH.read_text(encoding="utf-8")
     if BEGIN_MARKER not in html or END_MARKER not in html:
         raise RuntimeError(f"Missing sync markers in {HTML_PATH}")
     start = html.index(BEGIN_MARKER)
     end = html.index(END_MARKER) + len(END_MARKER)
     current = html[start:end]
     generated = build_generated_block()
-    if current == generated:
-        return True
-    if check_only:
-        return False
-    updated = html[:start] + generated + html[end:]
-    HTML_PATH.write_text(updated)
-    return True
+    if current != generated:
+        if check_only:
+            js_ok = False
+        else:
+            updated = html[:start] + generated + html[end:]
+            HTML_PATH.write_text(updated, encoding="utf-8")
+    static_ok = sync_static_html(check_only=check_only)
+    return js_ok and static_ok
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Sync docs/estimator.js constants from Python/JSON sources.")
-    ap.add_argument("--check", action="store_true", help="Exit 1 if docs/index.html is out of sync.")
+    ap = argparse.ArgumentParser(description="Sync docs/estimator.js constants and docs/index.html static tables from Python/JSON sources.")
+    ap.add_argument("--check", action="store_true", help="Exit 1 if docs/estimator.js or docs/index.html is out of sync.")
     args = ap.parse_args()
     ok = sync_html(check_only=args.check)
     if args.check:
         if ok:
-            print("OK: docs/estimator.js constants are in sync with Python/JSON sources.")
+            print("OK: docs/estimator.js constants and docs/index.html static tables are in sync with Python/JSON sources.")
             return 0
-        print("FAIL: docs/estimator.js constants are out of sync. Run: python3 scripts/sync_web_constants.py", file=sys.stderr)
+        print("FAIL: docs/estimator.js or docs/index.html is out of sync. Run: python3 scripts/sync_web_constants.py", file=sys.stderr)
         return 1
-    print(f"Updated {HTML_PATH} constants from Python/JSON sources.")
+    print(f"Updated {HTML_PATH} and {INDEX_HTML_PATH} from Python/JSON sources.")
     return 0
 
 
