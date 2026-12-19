@@ -1,0 +1,5 @@
+{
+  "gpus": 8,
+  "bits": 4,
+  "case": {"gpu": "b300", "workload": "llama2-70b", "mode": "Server", "cap_w": null}
+}

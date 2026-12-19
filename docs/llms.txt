@@ -7,6 +7,8 @@ Important epistemic limits: Gramly outputs modelled sensitivity scenarios, not w
 ## Web & Interactive Tools
 
 - [Interactive Carbon Calculator & Provider Scorecard](https://fiacrerougieux.github.io/grams-per-token/): Browser-based scenario sweep, calculator, provider disclosure scorecard, and SWE-bench Pareto view (aligned with Python via `tests/test_calculator_parity.py`).
+- [AI Inference Disclosure Index](https://fiacrerougieux.github.io/grams-per-token/disclosure-index.html): Versioned, schema-validated open dataset (`data/disclosure_index.json`, `data/disclosure_index.schema.json`, CSV exports) and longitudinal disclosure changelog covering 21 companies, 73 inference providers, and 51 lifecycle grid zones.
+- [Calibration Leaderboard](https://fiacrerougieux.github.io/grams-per-token/calibration.html): Reproducible offline head-to-head benchmark scoring Gramly, EcoLogits, `green-ai`, and Token-Energy Law against 470 audited AC wall-power and ML.ENERGY v3 GPU runs.
 - [GitHub Repository](https://github.com/fiacrerougieux/grams-per-token): Source code, curated datasets, validation reports, and tests.
 - [PyPI Package: grams-per-token](https://pypi.org/project/grams-per-token/): Zero-dependency Python >=3.11 library (PEP 561 typed) and CLIs (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router`, `grams-mcp`).
 - [npm Package: gramlyai](https://www.npmjs.com/package/gramlyai): Localhost-only dashboard (`npx gramlyai`), Claude Code status line (`npx gramlyai statusline`), and offline MCP server (`npx gramlyai mcp`).
@@ -28,6 +30,8 @@ Important epistemic limits: Gramly outputs modelled sensitivity scenarios, not w
 
 - [Reports Index](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/README.md): Index separating CI-verified reports from scripted studies and research memos.
 - [Wall Validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Wall%20validation.md): Comparison against six power-limited 8-GPU MLPerf AC wall-power measurements.
+- [Calibration Leaderboard](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Calibration%20leaderboard.md): Offline head-to-head comparison across 470 AC wall and ML.ENERGY v3 GPU runs.
+- [Disclosure Changelog](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Disclosure%20changelog.md): Longitudinal log of company disclosure tier and provider infrastructure updates.
 - [Model Validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Model%20validation.md): Offline benchmark calibration report.
 - [Router Baseline Audit](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Router%20baseline%20audit.md): Reproducible policy replay (15/17 abstention audit).
 - [Performance vs CO2e Pareto](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Performance%20vs%20CO2e%20Pareto.md): SWE-bench Verified accuracy vs modelled CO2e.
