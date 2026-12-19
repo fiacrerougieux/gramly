@@ -248,6 +248,7 @@ class ScoredCall:
     quant_bits: int
     serving_regime: str
     batch: int
+    energy_method: str
 
 
 @dataclass
@@ -722,6 +723,7 @@ def _score_call_variant(
         quant_bits=q_bits,
         serving_regime=est["serving_regime"],
         batch=est["batch"],
+        energy_method=est["energy_method"],
     )
 
 
@@ -1465,6 +1467,9 @@ def analyze_logs(
         notes.append("Avoidable calls not checked: the logs carry no prompt hash or messages (for repeats) and no "
                      "per-call acceptance outcome with a session id (for turns after the task passed). Add "
                      "`prompt_hash` and `accepted` fields to check them.")
+    if scored:
+        notes.append("Energy methods used without whole-server telemetry include " +
+                     ", ".join(sorted({s.energy_method for s in scored})) + ".")
     notes.append("Individual levers can overlap; use the stacking-safe combined physical total rather than summing levers directly.")
 
     return AdvisorReport(

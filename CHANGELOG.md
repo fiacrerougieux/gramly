@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Add explicit eight-GPU server profiles to the offline CLI, Python API and browser. Choose between transferred throughput, measured aggregate throughput and paired AC readings. Show the energy method in ordinary estimates, session details, reports, comparisons, routing, advice, provider scorecards, MCP and OpenTelemetry. Ordinary request estimates remain unchanged.
+
 - Publish an offline Copilot workload explorer, facility sensitivity checks and a synthetic server-meter example. Distinguish model calls from user turns and identify the experimental throughput forecast separately from the default estimator. Runtime estimates are unchanged.
 - Standardised CLI ergonomics (`clig.dev` conventions) across all Python and npm entry points (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router`, `grams-mcp` and `gramly` / `app/cli.mjs`): consistent `-V`/`--version`, `-q`/`--quiet`, `--json`, non-blocking stdin/pipe handling, TTY-aware progress updates, clean error exit codes, and wheel smoke tests covering all six console scripts in `ci.yml` and `publish.yml`.
 - Added stdlib-only OpenTelemetry GenAI and OpenInference span enrichment (`otel.py` / `grams_per_token.otel`: `CarbonSpanProcessor`, `CarbonSpanExporter`, `enrich_span`, `extract_gen_ai_usage`, `carbon_attributes`, `footprint_from_span_attributes`) and updated `app/src/tracing/otlp.ts` to recognise OTel GenAI v1.30+ attributes (`gen_ai.provider.name`, `gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_creation.input_tokens`, `gen_ai.usage.output_tokens.reasoning`).

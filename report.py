@@ -85,7 +85,7 @@ SPEEDS_FILE = DATA / "model_speeds.json"
 TEMPLATE_FILE = DATA / "report_template.html"
 REPORT_VERSION = "0.1.0"
 # Bump when the per-call estimate payload or its rules change; cached estimates under another key are ignored.
-ESTIMATE_RULES = "5"
+ESTIMATE_RULES = "6"
 
 SIZES = json.loads(SIZES_FILE.read_text(encoding="utf-8"))
 PRICES = json.loads(PRICES_FILE.read_text(encoding="utf-8"))
@@ -328,6 +328,7 @@ def estimate_call(c: ui.Call, variant: dict | None = None, *, offline: bool = Tr
     out = {"lo": lo, "mid": m.usage_g_mid, "hi": hi, "wh_lo": wh_lo, "wh_mid": m.energy_wh, "wh_hi": wh_hi,
            # the old envelope: smallest model at the best serving case, largest at the worst
            "env_lo": runs["low"].usage_g_low, "env_hi": runs["high"].usage_g_high,
+           "energy_method": m.provenance["energy_method"], "energy_source": m.provenance["energy_source"],
            "emb": m.embodied_g, "kind": kind, "tier": tier,
            # footprint()'s split shares usage + embodied grams; keep only the usage part
            "split": [m.token_split_g.get(k, 0.0) * _usage_frac(m) for k in SPLIT_KEYS]}
@@ -616,13 +617,14 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
             est_mid += e["mid"]
         mm = model_meta.setdefault(c.model, {"kind": e["kind"], "tiers": defaultdict(int), "providers": defaultdict(int),
                                              "zones": {}, "loc": set(), "dq": defaultdict(list),
-                                             "located": 0, "pue": set(), "hw": set()})
+                                             "located": 0, "pue": set(), "hw": set(), "methods": defaultdict(int)})
         if e.get("tier"):
             mm["tiers"][e["tier"]] += 1
         mm["providers"][c.provider or "unknown"] += 1
         mm["zones"].update(e.get("grid") or {})
         mm["loc"].add(e.get("loc") or "")
         mm["pue"].add(tuple(e.get("pue") or ()))
+        mm["methods"][e.get("energy_method", "Unknown")] += 1
         mm["hw"].add(e.get("hw") or "")
         mm["located"] += 1 if e.get("located") else 0
         for k, val in (e.get("dq") or {}).items():
@@ -653,6 +655,7 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
                "zones": {z: v for z, v in sorted(mm["zones"].items())},
                "location": sorted(x for x in mm["loc"] if x),
                "pue": [list(p) for p in sorted(mm["pue"]) if p],
+               "energy_methods": dict(mm["methods"]),
                "hardware": sorted(x for x in mm["hw"] if x),
                "located_calls": mm["located"],
                "data_quality": {k: round(statistics.median(v)) for k, v in mm["dq"].items()},

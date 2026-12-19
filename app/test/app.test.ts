@@ -59,6 +59,8 @@ test("estimator rejects requests outside its authenticated client", async () => 
   const b = await emissions.estimate({ ...req, provider: "openai", cache_read_tokens: 200 });
   expect(a.ok && b.ok).toBe(true);
   expect(a.energy_wh).toBeGreaterThan(0);
+  expect(a.energy_method).toBeTruthy();
+  expect(a.energy_method).not.toMatch(/server power|throughput/i);
   expect(a.energy_wh).toEqual(b.energy_wh);
   expect(a.zones).toEqual(b.zones);
 });
@@ -271,6 +273,7 @@ describe("Phase A: Importers, FTS5 search, and offline emissions", () => {
     expect(claudeSess.input_tokens).toBe(1700);
     expect(claudeSess.output_tokens).toBe(250);
     expect(claudeSess.size_kind).toBe("estimated");
+    expect(JSON.parse(claudeSess.explain_json!).energy_methods.length).toBeGreaterThan(0);
     expect(claudeSess.co2e_g_low).toBeGreaterThan(0);
     expect(claudeSess.co2e_g_mid).toBeGreaterThan(claudeSess.co2e_g_low);
     expect(claudeSess.co2e_g_high).toBeGreaterThan(claudeSess.co2e_g_mid);
@@ -703,6 +706,7 @@ test("OTLP ingest normalises OTel GenAI v1.30+ provider, cache and reasoning att
     expect(spans[0].cache_write_tokens).toBe(200);
     expect(spans[0].reasoning_tokens).toBe(150);
     expect(spans[0].co2e_g_mid).toBeGreaterThan(0);
+    expect(JSON.parse(spans[0].notes!).energy_method).toBeTruthy();
   } finally {
     db.close();
   }

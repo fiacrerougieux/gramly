@@ -122,6 +122,7 @@ class EndpointScore:
     hardware_source: str | None = None
     energy_tier: int | None = None
     energy_source: str | None = None
+    energy_method: str | None = None
     it_wh_low: float | None = None
     it_wh_mid: float | None = None
     it_wh_high: float | None = None
@@ -491,6 +492,7 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
         hardware_source=hw_src,
         energy_tier=e_tier,
         energy_source=e_src,
+        energy_method=tc.ENERGY_METHODS.get(e_src) if e_src else None,
         it_wh_low=it_lo,
         it_wh_mid=it_mid,
         it_wh_high=it_hi,
@@ -1037,6 +1039,9 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
                 f"{s.confidence_base:10s} {'yes' if s.pinned else 'no':4s} {s.quantization or '-'}{btm}{gap}"
             )
 
+    methods = sorted({f"T{s.energy_tier} {s.energy_method}" for s in scores if s.energy_method})
+    if has_carbon and methods:
+        lines.append("Without whole-server telemetry, energy uses " + ", ".join(methods) + ".")
     tot_z = sum(s.total_zones for s in scores)
     live_z = sum(s.live_zones for s in scores)
     pct = round(live_z / tot_z * 100) if tot_z else 0

@@ -269,6 +269,7 @@ def carbon_attributes(
         f"{pfx}.co2e.operational_g_high": round(fp.usage_g_high, 6),
         f"{pfx}.co2e.embodied_g": round(fp.embodied_g, 6),
         f"{pfx}.co2e.total_g_mid": round(fp.usage_g_mid + fp.embodied_g, 6),
+        f"{pfx}.energy.method": str(fp.provenance.get("energy_method", "unknown")),
         f"{pfx}.energy.wh": round(fp.energy_wh, 6),
         f"{pfx}.energy.wh_low": round(fp.energy_wh_low, 6),
         f"{pfx}.energy.wh_high": round(fp.energy_wh_high, 6),

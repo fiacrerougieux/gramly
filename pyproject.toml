@@ -50,6 +50,7 @@ only-include = [
     "data/annual_intensity.json", "data/closed_model_sizes.json", "data/disclosure.json",
     "data/google_cfe.json", "data/inferencex_power.json", "data/list_prices.json",
     "data/model_speeds.json", "data/pareto_results.json", "data/provider_hardware.json",
+    "data/server_profiles.json",
     "data/provider_zones.json", "data/report_template.html", "data/training.json",
 ]
 sources = { "" = "grams_per_token" }

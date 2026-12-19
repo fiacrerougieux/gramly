@@ -210,6 +210,8 @@ def build_generated_block() -> str:
         f"KAPPA_BAND={_js(list(tc.KAPPA_MOE_BAND))},"
         f"FP4_PEN={_js(list(tc.FP4_EMULATION_PENALTY_BAND))};"
     )
+    lines.append(f"const SERVER_PROFILES={_js(tc.SERVER_PROFILES)};")
+    lines.append(f"const ENERGY_METHODS={_js(tc.ENERGY_METHODS)},SERVER_SPREAD={_js(tc.SERVER_SPREAD)};")
     regimes_js = {
         k: [b_mid, [b_hi, b_lo]]
         for k, (b_mid, (b_hi, b_lo)) in tc.SERVING_REGIME_BATCH.items()
@@ -434,6 +436,7 @@ def build_generated_block() -> str:
         rows = [{"n": r["name"], "r": r["role"], "pub": r["published"], "app": r["applicable"],
                  "pts": r["points"], "max": r["max_points"], "est": r["own_models_estimable"],
                  "g": {c: {k: v for k, v in r["grades"][c].items() if k in keep_g} for c in sc["_meta"]["criteria"]},
+                 "methods": {k: v["energy_method"] for k, v in r["bars"].items()},
                  "b": {k: [v["lo"], v["mid"], v["hi"]] for k, v in r["bars"].items()},
                  "fig": r["published_figures"]} for r in sc["rows"]]
         lines.append("const SCORE=" + _js({"asOf": sc["_meta"]["as_of"], "crit": sc["_meta"]["criteria"],
@@ -575,13 +578,13 @@ def build_static_html_blocks() -> dict[str, str]:
                 width = max(0.8, float(x_pct(b["hi"])) - left)
                 return (
                     f'<span class="{cls}" style="left:{left:.2f}%;width:{width:.2f}%" '
-                    f'title="{_esc(label)}: {_fmt_mg(b["lo"] * 1000)}–{_fmt_mg(b["hi"] * 1000)} mg"></span>'
+                    f'title="{_esc(label)} · {_esc(b["energy_method"])} · {_fmt_mg(b["lo"] * 1000)}–{_fmt_mg(b["hi"] * 1000)} mg"></span>'
                 )
 
             bn, bt, bf = r["bars"]["name_only"], r["bars"]["today"], r["bars"]["full"]
             aria = (
                 f"Estimate from name only {_fmt_mg(bn['lo'] * 1000)} to {_fmt_mg(bn['hi'] * 1000)} mg; "
-                f"from what it publishes {_fmt_mg(bt['lo'] * 1000)} to {_fmt_mg(bt['hi'] * 1000)} mg; "
+                f"from what it publishes ({bt['energy_method']}) {_fmt_mg(bt['lo'] * 1000)} to {_fmt_mg(bt['hi'] * 1000)} mg; "
                 f"with location, PUE and chip {_fmt_mg(bf['lo'] * 1000)} to {_fmt_mg(bf['hi'] * 1000)} mg"
             )
             return (

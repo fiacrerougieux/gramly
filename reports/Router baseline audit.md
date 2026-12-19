@@ -1,6 +1,6 @@
 # Router baseline audit: full task carbon vs. grid-only, price, and speed
 
-*Generated: 2026-12-19 (`grams-per-token v0.7.0`) by `scripts/audit_router_baselines.py`.*
+*Generated: 2026-12-20 (`grams-per-token v0.7.0`) by `scripts/audit_router_baselines.py`.*
 *Source: saved snapshot `openrouter_endpoints_snapshot.json` (fetched 2026-12-05), annual grid averages. Representative workload: `1500` prompt / `500` output tokens (operational CO2e).*
 *Replay: `python3 scripts/audit_router_baselines.py --verify` rebuilds these numbers offline, from repository files only, and checks them against `Router baseline audit.manifest.json` (input and source hashes, code revision, result digest).*
 

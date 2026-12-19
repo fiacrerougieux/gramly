@@ -65,7 +65,7 @@ Open the **full private link** printed by Gramly, including the part after `#`. 
 > [!WARNING]
 > **Emissions are modelled scenarios, not wall-plug measurements.** Ranges are conditional sensitivity envelopes (not calibrated confidence intervals) built from public benchmarks, facility PUEs and grid data that can be incomplete or out of date, and closed models (Claude, GPT, Gemini, Grok) have no published size. Against [six power-limited 8-GPU AC wall-power benchmarks](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Wall%20validation.md), default estimates ran 3.05 to 7.14 times high with 0/6 measurements inside the reported energy band (3.90× typical error, 10.17× worst across 18 runs in [Candidate validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Candidate%20validation.md)). Do not use these figures for formal greenhouse-gas reporting. See [Limitations](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md#limitations).
 
-The 1.33× experimental throughput forecast in [Candidate validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Candidate%20validation.md) runs only in the validation study. It underestimated 15 of 18 runs. The app, Python tools and browser calculator use the default estimator.
+The 1.33× experimental throughput forecast in [Candidate validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Candidate%20validation.md) is available for [18 loaded eight-GPU profiles](https://fiacrerougieux.github.io/grams-per-token/#server-lab). It underestimated 15 of 18 historical runs. Chat logs and endpoint listings lack whole-server telemetry and retain their existing estimate. Look for the energy method in the results.
 
 [Explore Copilot workloads](https://fiacrerougieux.github.io/grams-per-token/copilot.html) to compare the calculator’s 40-call example with observed coding sessions. The [study](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Copilot%20workloads.md) measures token use and cache reuse. Server electricity was unavailable.
 
@@ -237,6 +237,18 @@ security add-generic-password -s eia-api-key -a "$USER" -w
 ```
 
 </details>
+
+### Estimate a loaded server offline
+
+From this checkout, try one representative Mixtral request with an example French grid and facility PUE of 1.2.
+
+```bash
+python3 token_carbon.py --server-profile h200-mixtral-8x7b-server --zones FR --pue 1.2
+```
+
+For the installed CLI use `grams-per-token` in place of `python3 token_carbon.py`. Python users can call `server_footprint("h200-mixtral-8x7b-server", zones=["FR"], pue=1.2)`. Use `--help` or `SERVER_PROFILES` to see supported workloads.
+
+The profile fixes all eight GPUs, precision, prompt and output lengths, batch assumption, benchmark mode and any power limit. Gramly forecasts throughput unless you supply the whole server’s measured output rate with `--aggregate-tps`. Add `--ac-w` for measured AC input power averaged over the same window. A single stream’s speed cannot substitute for aggregate throughput. See the [method and limitations](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md#loaded-server-profiles).
 
 ## How Gramly compares
 

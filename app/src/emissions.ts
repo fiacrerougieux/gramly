@@ -31,6 +31,7 @@ export interface EmissionResult {
   energy_wh_high?: number;
   size_kind: string; // "published" | "estimated" | "custom" | "none" | "unavailable"
   size_tier?: string | null;
+  energy_method?: string;
   location_confidence: string;
   zones?: string[];
   grid?: Record<string, [number, string | null]>;
@@ -160,6 +161,7 @@ export class EmissionsClient {
         energy_wh_low: data.energy_wh_low,
         energy_wh_high: data.energy_wh_high,
         size_kind: data.size_kind ?? "unavailable",
+        energy_method: data.energy_method,
         size_tier: data.size_tier ?? null,
         location_confidence: data.location_confidence ?? "unknown",
         zones: data.zones ?? [],
@@ -199,6 +201,7 @@ export class EmissionsClient {
         energy_wh_low: r.energy_wh_low,
         energy_wh_high: r.energy_wh_high,
         size_kind: r.size_kind ?? "unavailable",
+        energy_method: r.energy_method,
         size_tier: r.size_tier ?? null,
         location_confidence: r.location_confidence ?? "unknown",
         zones: r.zones ?? [],

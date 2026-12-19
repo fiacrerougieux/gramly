@@ -135,6 +135,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -169,6 +170,7 @@
      ]
     },
     "today": {
+     "energy_method": "Hardware-scaled InferenceX benchmark",
      "lo": 0.03738,
      "mid": 0.08961,
      "hi": 0.29198,
@@ -183,6 +185,7 @@
      ]
     },
     "full": {
+     "energy_method": "Hardware-scaled InferenceX benchmark",
      "lo": 0.04851,
      "mid": 0.15624,
      "hi": 0.69879,
@@ -272,6 +275,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -306,6 +310,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00538,
      "mid": 0.02575,
      "hi": 0.13365,
@@ -324,6 +329,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00509,
      "mid": 0.00927,
      "hi": 0.0319,
@@ -409,6 +415,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -443,6 +450,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.02974,
      "mid": 0.07037,
      "hi": 0.24093,
@@ -457,6 +465,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01607,
      "mid": 0.0435,
      "hi": 0.19186,
@@ -541,6 +550,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -575,6 +585,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.0077,
      "mid": 0.06527,
      "hi": 0.25168,
@@ -609,6 +620,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01694,
      "mid": 0.04621,
      "hi": 0.20455,
@@ -696,6 +708,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -730,6 +743,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00546,
      "mid": 0.03095,
      "hi": 0.147,
@@ -747,6 +761,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01508,
      "mid": 0.0404,
      "hi": 0.17741,
@@ -832,6 +847,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -866,6 +882,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.0066,
      "mid": 0.05969,
      "hi": 0.21811,
@@ -883,6 +900,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01823,
      "mid": 0.05024,
      "hi": 0.22338,
@@ -963,6 +981,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -997,6 +1016,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.0066,
      "mid": 0.06088,
      "hi": 0.25269,
@@ -1019,6 +1039,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01579,
      "mid": 0.04262,
      "hi": 0.18775,
@@ -1101,6 +1122,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -1135,6 +1157,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00766,
      "mid": 0.04502,
      "hi": 0.20703,
@@ -1155,6 +1178,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01714,
      "mid": 0.04683,
      "hi": 0.20745,
@@ -1232,6 +1256,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -1266,6 +1291,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00616,
      "mid": 0.04748,
      "hi": 0.23619,
@@ -1300,6 +1326,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01789,
      "mid": 0.04916,
      "hi": 0.21832,
@@ -1378,6 +1405,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -1412,6 +1440,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01031,
      "mid": 0.04839,
      "hi": 0.18761,
@@ -1430,6 +1459,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.02997,
      "mid": 0.06471,
      "hi": 0.18815,
@@ -1509,6 +1539,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -1543,6 +1574,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00771,
      "mid": 0.0482,
      "hi": 0.22002,
@@ -1569,6 +1601,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01579,
      "mid": 0.04262,
      "hi": 0.18775,
@@ -1678,6 +1711,7 @@
    ],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -1712,6 +1746,7 @@
      ]
     },
     "today": {
+     "energy_method": "Hardware-scaled InferenceX benchmark",
      "lo": 0.00663,
      "mid": 0.04283,
      "hi": 0.22958,
@@ -1746,6 +1781,7 @@
      ]
     },
     "full": {
+     "energy_method": "Hardware-scaled InferenceX benchmark",
      "lo": 0.01402,
      "mid": 0.06579,
      "hi": 0.51156,
@@ -1834,6 +1870,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -1868,6 +1905,7 @@
      ]
     },
     "today": {
+     "energy_method": "Hardware-scaled InferenceX benchmark",
      "lo": 0.06262,
      "mid": 0.14094,
      "hi": 0.44489,
@@ -1881,6 +1919,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.05027,
      "mid": 0.11111,
      "hi": 0.32732,
@@ -1974,6 +2013,7 @@
    ],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -2008,6 +2048,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00775,
      "mid": 0.03876,
      "hi": 0.14052,
@@ -2027,6 +2068,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01789,
      "mid": 0.04916,
      "hi": 0.21832,
@@ -2142,6 +2184,7 @@
    ],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -2176,6 +2219,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01065,
      "mid": 0.07061,
      "hi": 0.24948,
@@ -2202,6 +2246,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01702,
      "mid": 0.04646,
      "hi": 0.20572,
@@ -2284,6 +2329,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -2318,6 +2364,7 @@
      ]
     },
     "today": {
+     "energy_method": "Hardware-scaled InferenceX benchmark",
      "lo": 0.07861,
      "mid": 0.24948,
      "hi": 1.17714,
@@ -2331,6 +2378,7 @@
      ]
     },
     "full": {
+     "energy_method": "Hardware-scaled InferenceX benchmark",
      "lo": 0.07346,
      "mid": 0.26567,
      "hi": 1.35038,
@@ -2410,6 +2458,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -2444,6 +2493,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01065,
      "mid": 0.07061,
      "hi": 0.24948,
@@ -2470,6 +2520,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01548,
      "mid": 0.04167,
      "hi": 0.18332,
@@ -2548,6 +2599,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -2582,6 +2634,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.0359,
      "mid": 0.08618,
      "hi": 0.30084,
@@ -2595,6 +2648,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.02049,
      "mid": 0.05725,
      "hi": 0.25617,
@@ -2671,6 +2725,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -2705,6 +2760,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -2739,6 +2795,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.02049,
      "mid": 0.05725,
      "hi": 0.25617,
@@ -2818,6 +2875,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -2852,6 +2910,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01065,
      "mid": 0.07061,
      "hi": 0.24948,
@@ -2878,6 +2937,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01666,
      "mid": 0.04534,
      "hi": 0.20047,
@@ -2957,6 +3017,7 @@
    "published_figures": [],
    "bars": {
     "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.00801,
      "mid": 0.06953,
      "hi": 0.27254,
@@ -2991,6 +3052,7 @@
      ]
     },
     "today": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.01065,
      "mid": 0.07061,
      "hi": 0.24948,
@@ -3017,6 +3079,7 @@
      ]
     },
     "full": {
+     "energy_method": "Matched InferenceX benchmark",
      "lo": 0.02005,
      "mid": 0.0559,
      "hi": 0.24984,

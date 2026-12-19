@@ -488,6 +488,7 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-tertiary); }
     row("Grid zones", Object.keys(m.zones).map(function (z) { return z + " " + Math.round(m.zones[z][0]) + " g/kWh (" + (m.zones[z][1] || "?") + ")"; }).join("; ") || "none");
     row("PUE band", m.pue.map(function (p) { return p.join("–"); }).join("; "));
     row("Hardware", m.hardware.join(", "));
+    row("Energy method", Object.entries(m.energy_methods || {}).map(([name,n]) => name + " (" + n + ")").join(", "));
     row("Generation speed", m.speed ? m.speed.tps + " output tokens/s (" + (m.speed.n ? "median of " + fmtN(m.speed.n) + " of your timed calls" : m.speed.source) + "); untimed calls use it" : "not measured; the estimator's default duration is used");
     row("Data quality (1 measured – 5 rough default)", Object.keys(m.data_quality).map(function (k) { return k.replace(/_/g, " ") + " " + m.data_quality[k]; }).join(", "));
     if (m.price) row("List price", "$" + m.price.input + " in / $" + m.price.output + " out per million tokens" + (m.price.cache_read != null ? ", cache read $" + m.price.cache_read : ""));
