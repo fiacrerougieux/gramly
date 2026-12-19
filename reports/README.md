@@ -26,6 +26,8 @@ Dates below use the report's internal `*Generated:*` / `*Snapshot:*` / `*Consoli
 
 ## 2. Scripted studies and protocols
 
+[Server transfer and validation](../studies/validation/README.md) describes offline workload replay, a retrospective paired uncertainty check and a protocol for scoring new meter exports. No prospective results are claimed.
+
 [Copilot workloads](Copilot%20workloads.md) (19 December 2026) compares a 40-call example with reported token counts. [Rebuild instructions](../studies/copilot/README.md) cover the external archives. CI checks aggregate consistency and the generated [explorer](../docs/copilot.html) offline. The [facility checks](../studies/facilities/README.md) and [synthetic meter example](../studies/server_meter/README.md) are separate from measured wall validation.
 
 The optional [H100 scheduler study](../CONTRIBUTING.md#reproduce-the-h100-scheduler-study) prints its results on demand from external StepSplit logs. It evaluates busy GPU energy separately from the whole-server studies below.
