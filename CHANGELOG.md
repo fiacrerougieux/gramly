@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+## [0.7.0] - 2026-12-19
+
 - Added deterministic property-based numerical invariant tests (`tests/test_numerical_invariants.py`), core-library `coverage.py` reporting with an 85% CI floor in `pyproject.toml` and `.github/workflows/ci.yml`, and a SHA-pinned OpenSSF Scorecard workflow (`.github/workflows/scorecard.yml`).
 - Overhauled the landing page (`docs/index.html`) and `README.md` framing for epistemic accuracy and transparency: replaced hand-illustrated hero serving/PUE factors with live `estimator.js` calculations on a named MiniMax M2.5 (40-turn, 90%-cached) scenario sweep, surfaced the 0/6 whole-server AC wall validation (3.05–7.14× high) in the hero, calculator and Limits, narrowed the policy thesis to mandatory provider operational disclosure, reframed endpoint routing around its 15/17 abstention audit, aligned `report.py` vs. dashboard privacy and closed-model wording, added 2.5-year embodied refresh sensitivity, and extended `scripts/sync_web_constants.py` to pre-render static HTML tables for the disclosure scorecard, SWE-bench Pareto replay and endpoint list directly into `docs/index.html`.
 - Add Qwen3 Coder 30B and 480B routing and cache sizes to Gramly and the browser calculator. Recognise the separate 480B FP8 checkpoint in Python, flag uncertainty for multi-GPU 480B estimates and list the configurations exceeding the model validation power budget.
@@ -13,6 +15,14 @@ All notable changes to `grams-per-token` are documented in this file.
 - Added `CITATION.cff` (CFF 1.2.0 software citation metadata) and `.github/release.yml` (categorised GitHub release notes).
 - Added SVG favicon (`docs/favicon.svg`), 1280x640 social preview card (`docs/og-card.png`), and Open Graph / Twitter Card metadata to `docs/index.html`.
 - Improved WCAG 2.2 AA accessibility across `docs/index.html` and the Gramly local dashboard (`app/public/`): darkened light-mode `--teal` and `--amber` in `docs/index.html` to exceed 5.4:1 contrast, added `<main>` landmarks and skip-to-content links, added `prefers-reduced-motion` support and ARIA labels/live regions/dialog headings in `app/public/`, converted clickable trace/span rows to native `<button>` elements for keyboard navigation, and added `aria-sort` on sorted table columns.
+
+### Features
+
+- **validation:** compare H100 scheduler activity with assumed concurrency (cce7fa8)
+- **web:** add CITATION.cff, OG/favicon metadata and WCAG accessibility fixes (b320d97)
+- **packaging:** add PEP 561 typing, mypy CI and citation release sync (d9100f1)
+- **estimator:** model Qwen3 Coder routing and cache sizes (c6160fb)
+- **web:** align landing page framing with validation and pre-render static tables (2cee1d6)
 
 ## [0.6.0] - 2026-12-18
 
