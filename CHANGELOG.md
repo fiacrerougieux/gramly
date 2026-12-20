@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Added an interactive D3 **AI Data Centre Power Map** (`data/dc_power_hierarchy.json`, `docs/datacenter.html`, `docs/dc-power-viz.js`, `docs/dc-power-viz.css`, generated `docs/dc-power-data.js`, vendored offline ISC-licensed `docs/vendor/d3.v7.min.js` and `d3-sankey.min.js`, plus compact `#anatomy` section live-wired to the calculator in `docs/index.html`): visual-first 5-beat tour tracing 1,000 W from utility substation to Tensor Cores with an animated particle Sankey, 8-layer zoomable icicle (`L0`-`L7`), draggable ISO/IEC 30134-2 meter blind-spot scrubber, prefill/decode and non-GPU idle-floor morph, and silicon data-movement pulse simulator.
+
 - Expand local discovery to 16 coding tools including archived Codex sessions. Import Cursor CSV and OpenTelemetry / OpenInference files. Show excluded usage separately and count individual calls by local date in the dashboard. Existing archives remain available and gain daily accounting on reimport.
 
 - Added a **zero-Python fallback** for the Gramly local dashboard (`npx gramlyai` / `app/src/js_fallback.ts`, `app/src/emissions.ts`, `app/cli.mjs`, `scripts/build_npm.py`): when Python 3.11+ is unavailable (or with `--js` / `GRAMLY_ESTIMATOR=js`), `EmissionsClient` falls back automatically to an in-process engine backed directly by parity-tested `docs/estimator.js` and the curated `data/*.json` files (zero forked formulas), keeping Python 3.11+ optional for the dashboard while preserving the Python sidecar whenever installed.
