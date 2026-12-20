@@ -1,0 +1,17 @@
+/* Shared by the calculator and research pages. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff3ef, #261d19);
+  --faint: light-dark(#ffe3dc, #1c1512);
+  --ink: light-dark(#211b19, #f3e9e4);
+  --rule: light-dark(#dfbeb5, #514039);
+  --accent: light-dark(#08626b, #73ccd2);
+  --wine: light-dark(#920f39, #ff94b3);
+  --sans: system-ui, sans-serif;
+  --serif: Georgia, serif;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--sans);
+}

@@ -7,10 +7,10 @@
 <meta name="description" content="Explore inference energy forecasts, measured errors, datasets and reproducible experiments from Gramly Research.">
 <link rel="canonical" href="https://fiacrerougieux.github.io/grams-per-token/research.html">
 <link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./theme.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff3ef,#261d19);--ink:light-dark(#211b19,#f3e9e4);--rule:light-dark(#dfbeb5,#514039);--accent:light-dark(#08626b,#73ccd2);--wine:light-dark(#920f39,#ff94b3)}
 *{box-sizing:border-box}
-body{margin:auto;padding:0 5%;max-width:1200px;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif}
+body{margin:auto;padding:0 5%;max-width:1200px}
 a{color:var(--accent);text-underline-offset:3px}
 a:hover,summary:hover{color:var(--wine)}
 nav,footer{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:20px 0;font-size:14px}
@@ -18,15 +18,15 @@ nav{border-bottom:1px solid var(--rule)}
 nav a{text-decoration:none;color:inherit}
 nav a:first-child{font-weight:750;font-size:19px;letter-spacing:-1px;margin-right:auto}
 nav span,nav [aria-current],small{color:var(--wine)}
-h1,h2,h3{font:normal 2.6rem/1.1 Georgia,serif;letter-spacing:-.035em;margin:0 0 16px}
+h1,h2,h3{font:normal 2.6rem/1.1 var(--serif);letter-spacing:-.035em;margin:0 0 16px}
 h1{font-size:clamp(3.2rem,8vw,6.6rem);margin:26px 0 12px}
 h3{font-size:1.6rem}
 header{padding:24px 0 36px}
-header p{font:1.36rem/1.45 Georgia,serif;max-width:660px;margin:0 0 20px}
+header p{font:1.36rem/1.45 var(--serif);max-width:660px;margin:0 0 20px}
 small,.labels{font:600 .76rem/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.065em}
 section{padding:38px 0;border-top:1px solid var(--rule)}
 p{max-width:76ch}
-#results{background:var(--bg);padding:30px clamp(14px,3vw,36px);border:1px solid var(--rule);border-radius:12px}
+#results{background:var(--faint);padding:30px clamp(14px,3vw,36px);border:1px solid var(--rule);border-radius:12px}
 summary,.labels{display:grid;grid-template-columns:1fr 19% 19% 20px;align-items:center;gap:8px}
 summary{cursor:pointer;padding:16px 0;font-weight:550}
 summary::-webkit-details-marker{display:none}
@@ -43,7 +43,7 @@ article{padding:18px 0;border-top:2px solid var(--accent)}
 article h3{margin-top:12px}
 dt{font-weight:650}
 dd{margin:0 0 16px}
-pre{overflow:auto;background:var(--bg);padding:18px;font-size:.86rem}
+pre{overflow:auto;background:var(--faint);padding:18px;font-size:.86rem}
 footer{border-top:1px solid var(--rule)}
 @media(max-width:650px){summary,.labels{grid-template-columns:1fr 22% 24% 12px;gap:4px;font-size:.83rem}.labels{font-size:.62rem;letter-spacing:0}summary b{font-size:1.04em}nav a:first-child{width:100%}h2{font-size:2rem}}
 </style>
