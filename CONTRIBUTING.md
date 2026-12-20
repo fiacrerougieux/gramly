@@ -1,5 +1,7 @@
 # Contributing
 
+For research changes follow the [study lifecycle](research/METHODOLOGY.md) and [reproduction checks](research/experiments/README.md). Update the web and Markdown scorecards together.
+
 Thanks for helping. This project publishes estimates that other people quote, so a change is judged first by whether its evidence holds up and second by its code.
 
 ## Before you start
@@ -17,6 +19,9 @@ Never attach your own usage logs, exports or reports to an issue. A few lines fr
 | `data/usage_sources.json`, `usage_sources.py`, `app/src/importers/usage.ts` | Local source discovery, counter semantics and metadata adapters | Update shared synthetic `fixtures/usage/sources.json`, run both test suites and optionally `python3 scripts/check_usage_browser.py` with Playwright and Chrome. |
 | [Validation studies](studies/validation/README.md) | Copilot replay, paired uncertainty audit, transfer tests and direct meter comparisons | Run the documented modules offline. Keep private trials outside Git. |
 | [Copilot workloads](studies/copilot/README.md), `studies/copilot/results/`, `docs/copilot.html` | Reproducible aggregate workload study | Verify the seven pinned archives outside Git, compare regenerated aggregates, then run `python3 -m studies.copilot.view`. Never edit the generated viewer by hand. |
+| [Kestrel transfer](studies/kestrel/README.md) | External inference logs and GPU measurements | Reproduce in an external directory with the pinned downloads and optional study dependencies. |
+| [Phase 4](studies/server_meter/README.md#phase-4-collection) | Replay and retrospective holdouts | Run `python3 scripts/no_network.py -- python3 -m unittest tests.test_server_collect`. Store all instrument logs outside Git. |
+| [Controlled server pilot](studies/server_meter/README.md#phase-3-controlled-pilot) | Synthetic design and temporary test exports | Run `python3 scripts/no_network.py -- python3 -m unittest tests.test_server_pilot`. Keep real exports private. |
 | [Facility checks](studies/facilities/README.md) and [server meter example](studies/server_meter/README.md) | Dated source checks and a synthetic two-feed example | Keep external inputs outside Git. Run the linked procedures and update the study date and hashes if refreshing. |
 | `token_carbon.py`, `grid.py`, `provenance.py` | The estimator, grid backends and provenance records | By hand, with tests |
 | `report.py`, `usage_import.py`, `advisor.py`, `router.py`, `statusline.py`, `otel.py`, `mcp_server.py`, `label.py` | The usage report (with `--procurement` Scope 3/ISO 14064-1 screening export), log parsers, reduction advisor, router, Claude Code status line, OpenTelemetry GenAI span enricher, read-only MCP server and Endpoint Carbon Label / RFP generator | By hand, with tests |
@@ -29,6 +34,7 @@ Never attach your own usage logs, exports or reports to an issue. A few lines fr
 | `fixtures/usage/` | Synthetic agent logs for the parser and report tests | By hand; never real logs |
 | `scripts/` | Refreshers, studies, the release tool and the network guard | By hand |
 | `reports/Hybrid validation.md` and `reports/Hybrid validation.json` | Offline throughput regression and wall-energy study. Keep the next eligible independent release out of fitting until predictions are recorded. | Regenerate after changing benchmark or estimator inputs with `python3 scripts/no_network.py -- python3 scripts/validate_hybrid.py --write`. Verify with `--check`. |
+| `reports/Load validation.md` and `reports/Load validation.json` | Single-GPU sequence limits and metered server corrections. Refresh the hybrid report first. | Run `python3 scripts/no_network.py -- python3 scripts/validate_load.py --write` and verify with `--check`. |
 | `reports/` | Published analyses: CI-verified generated reports (`Router baseline audit.md` + manifest via `scripts/audit_router_baselines.py --offline --write-report`, `Model validation.md` via `scripts/validate_model.py --write-report`, `Wall/Serving/Candidate validation.md` via `scripts/validate_{wall,serving,candidate}.py --write`, `Disclosure changelog.md` via `scripts/build_disclosure_index.py`, and `Calibration leaderboard.md` via `scripts/calibration_leaderboard.py`), scripted studies (`pareto_study.py --write-report`, `disclosure_study.py --write-report`), MLCommons snapshot JSONs (`Wall measurements.json`, `Throughput references.json`), and point-in-time research memos. See [`reports/README.md`](./reports/README.md) | Rerun the generator for generated reports and scripted studies; keep snapshot JSONs listed in `DATA_LICENSES.md`; write memos by hand |
 | `research_notes/` | Source notes behind each report | Notes, not inputs: no code reads them |
 | `METHODOLOGY.md`, `CITATION.cff`, `AGENTS.md`, `app/AGENTS.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | Physical model and standards alignment reference, CFF 1.2.0 citation metadata, agent execution contracts, vulnerability reporting policy and community standards | By hand |

@@ -8,6 +8,8 @@
 
 **Your AI footprint, in grams.**
 
+[Gramly Research](research/README.md) · [Scientific scorecard](https://fiacrerougieux.github.io/grams-per-token/research.html)
+
 Gramly (`grams-per-token`) is an open scenario, sensitivity and disclosure tool that models the climate impact of cloud LLM calls and AI coding agents in grams of CO₂e (with conditional low, mid and high bands) and rough scale anchors (1 kg CO₂e ≈ 4 km tailpipe driving in an average US petrol vehicle, using the [US EPA conversion](https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references)). It scans [16 local coding tools](#offline-usage-report) without an API key and accepts usage exports. Some tools record only session totals, which Gramly shows separately.
 
 [Quick start](#quick-start) · [Ways to use Gramly](#ways-to-use-gramly) · [Try the calculator online](https://fiacrerougieux.github.io/grams-per-token/) · [Methodology](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md)

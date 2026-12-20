@@ -1,0 +1,55 @@
+"""Check the two research scorecards against their evidence."""
+import json
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGE = (ROOT / "docs/research.html").read_text()
+RESEARCH = ROOT / "research"
+
+
+class ResearchTests(unittest.TestCase):
+    def test_scorecards(self):
+        load = json.loads((ROOT / "reports/Load validation.json").read_text())
+        rate = load["wall_rates"]["Mode + cap"]
+        energy = load["wall_energy"]["Mode + cap"]
+        transfer = (ROOT / "studies/kestrel/README.md").read_text()
+        frozen = re.search(r"\| Frozen saturation \| ([\d.]+×) \|", transfer)[1]
+        register = (RESEARCH / "protocols/README.md").read_text()
+        count = re.search(r"Accepted real runs: (\d+)", register)[1]
+        plan = json.loads(subprocess.check_output([
+            sys.executable, "-m", "studies.server_meter.pilot", "plan",
+            "studies/server_meter/example.json",
+        ], cwd=ROOT))
+        self.assertTrue(plan["config"]["synthetic"])
+        expected = [
+            (f"{rate['factor']:.3f}×", "≤1.20×"),
+            (f"{energy['factor']:.3f}×", "≤1.20×"),
+            (f"{energy['bias']:.3f}", "0.95–1.05"),
+            (frozen, "≤1.20×"),
+            (count, f"≥{len(plan['runs'])}"),
+        ]
+        self.assertEqual(re.findall(r"<b>(.*?)</b><span>(.*?)</span>", PAGE), expected)
+        markdown = (RESEARCH / "benchmarks/README.md").read_text()
+        for value, target in expected:
+            self.assertIn(f"| {value} | {target} |", markdown)
+
+    def test_navigation(self):
+        self.assertIn('href="./research.html"', (ROOT / "docs/index.html").read_text())
+        self.assertNotIn("\u2014", PAGE)
+        for link in re.findall('href="([^"]+)"', PAGE):
+            if link.startswith("#"):
+                self.assertIn(f'id="{link[1:]}"', PAGE)
+            elif "/blob/main/" in link or link.startswith("./"):
+                base = ROOT / "docs" if link.startswith("./") else ROOT
+                path = unquote(link.split("/blob/main/")[-1].split("#")[0])
+                self.assertTrue((base / path).is_file(), link)
+        roadmap = (RESEARCH / "ROADMAP.md").read_text()
+        for project in range(1, 7):
+            heading = re.search(fr"## (GR-0{project} .*)", roadmap)[1]
+            for part in heading.split(" · "):
+                self.assertIn(part, PAGE)

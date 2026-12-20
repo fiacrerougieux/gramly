@@ -1,5 +1,7 @@
 # Reports index
 
+[Gramly Research](../research/README.md) connects these reports to the scientific roadmap and [benchmark targets](../research/benchmarks/README.md).
+
 This index covers all git-tracked files in `reports/` (local untracked drafts are omitted). The directory contains three distinct kinds of documents with different verification guarantees:
 
 1. **CI-verified generated reports:** rebuilt mechanically from repository code and vendored data; CI fails if the checked-in report drifts from a fresh offline run.
@@ -19,6 +21,7 @@ Dates below use the report's internal `*Generated:*` / `*Snapshot:*` / `*Consoli
 | [`Wall validation.md`](./Wall%20validation.md) ([`Wall measurements.json`](./Wall%20measurements.json)) | 2026-12-18 | Check: `python3 scripts/no_network.py -- python3 scripts/validate_wall.py --check` (`test_wall_validation.py`); regenerate: `--write` | Default estimator evaluated against 6 power-limited 8-GPU whole-server AC wall-power runs. |
 | [`Serving validation.md`](./Serving%20validation.md) | 2026-12-18 | Check: `python3 scripts/no_network.py -- python3 scripts/validate_serving.py --check` (`test_serving_validation.py`); regenerate: `--write` | Offline analysis of serving sequence-cap and concurrency effects on GPU energy and latency from `data/mlenergy_v3.json`. |
 | [`Hybrid validation.md`](./Hybrid%20validation.md) ([JSON](./Hybrid%20validation.json)) | 2026-12-20 | Check with `python3 scripts/no_network.py -- python3 scripts/validate_hybrid.py --check` (`test_hybrid.py`), regenerate with `--write` | Experimental ridge correction, grouped throughput holdouts and retrospective server energy intervals. |
+| [`Load validation.md`](./Load%20validation.md) ([JSON](./Load%20validation.json)) | 2026-12-20 | Check with `python3 scripts/no_network.py -- python3 scripts/validate_load.py --check` (`test_load.py`), regenerate with `--write` | Conditional concurrency forecasts and server power-limit sensitivity. |
 | [`Candidate validation.md`](./Candidate%20validation.md) ([`Throughput references.json`](./Throughput%20references.json)) | 2026-12-18 | Check: `python3 scripts/no_network.py -- python3 scripts/validate_candidate.py --check` (`test_serving_candidate.py`); regenerate: `--write` | Experimental serving-aware forecast evaluated across 18 measured AC server runs (`Wall measurements.json` + `data/mlperf_power.json`), using `Throughput references.json` for 197 MLPerf 5.0/5.1 reference throughput rows and 30 B300 throughput-only checks. |
 | [`Disclosure changelog.md`](./Disclosure%20changelog.md) | 2026-12-20 | Check: `python3 scripts/no_network.py -- python3 scripts/build_disclosure_index.py --check` (`test_disclosure_index.py`); regenerate: `python3 scripts/build_disclosure_index.py` | Automated longitudinal changelog of company disclosure tiers, rubric changes and provider infrastructure mappings backing `data/disclosure_index.json` and `docs/disclosure-index.html`. |
 | [`Calibration leaderboard.md`](./Calibration%20leaderboard.md) | 2026-12-20 | Check: `python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py --check` (`test_calibration_leaderboard.py`); regenerate: `python3 scripts/calibration_leaderboard.py` | Reproducible offline head-to-head evaluation of Gramly, EcoLogits, `green-ai` and Token-Energy Law across 470 pinned AC wall-power and ML.ENERGY v3 GPU runs (`data/calibration_leaderboard.json`, `docs/calibration.html`). |
@@ -28,6 +31,8 @@ Dates below use the report's internal `*Generated:*` / `*Snapshot:*` / `*Consoli
 ## 2. Scripted studies and protocols
 
 [Server transfer and validation](../studies/validation/README.md) describes offline workload replay, a retrospective paired uncertainty check and a protocol for scoring new meter exports. No prospective results are claimed.
+
+The [controlled server pilot](../studies/server_meter/README.md#phase-3-controlled-pilot) implements the fixed-length portion of the [serving experiment](Serving%20experiment.md). Its examples are synthetic. See the [Phase 4 transfer tests](../studies/server_meter/README.md#phase-4-transfer-tests) for retrospective comparisons and collection requirements. The [Kestrel comparison](../studies/kestrel/README.md) is a retrospective study verified against external files outside CI.
 
 [Copilot workloads](Copilot%20workloads.md) (19 December 2026) compares a 40-call example with reported token counts. [Rebuild instructions](../studies/copilot/README.md) cover the external archives. CI checks aggregate consistency and the generated [explorer](../docs/copilot.html) offline. The [facility checks](../studies/facilities/README.md) and [synthetic meter example](../studies/server_meter/README.md) are separate from measured wall validation.
 
