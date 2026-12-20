@@ -1,6 +1,6 @@
 # Gramly Research
 
-[Interactive scorecard](https://fiacrerougieux.github.io/grams-per-token/research.html) · [Roadmap](ROADMAP.md) · [Methods](METHODOLOGY.md) · [Collaborate](COLLABORATE.md)
+[Interactive scorecard](https://fiacrerougieux.github.io/gramly/research.html) · [Roadmap](ROADMAP.md) · [Methods](METHODOLOGY.md) · [Collaborate](COLLABORATE.md)
 
 How much electricity does an inference request use, and which observations make the answer more reliable? We test predictions against meters, trace the assumptions between a GPU and the grid and publish where models fail.
 

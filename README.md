@@ -1,20 +1,20 @@
 # Gramly
 
-[![CI](https://github.com/fiacrerougieux/grams-per-token/actions/workflows/ci.yml/badge.svg)](https://github.com/fiacrerougieux/grams-per-token/actions/workflows/ci.yml)
+[![CI](https://github.com/fiacrerougieux/gramly/actions/workflows/ci.yml/badge.svg)](https://github.com/fiacrerougieux/gramly/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/grams-per-token.svg)](https://pypi.org/project/grams-per-token/)
 [![npm](https://img.shields.io/npm/v/gramlyai.svg)](https://www.npmjs.com/package/gramlyai)
-[![Calculator](https://img.shields.io/badge/calculator-online-2e7d32)](https://fiacrerougieux.github.io/grams-per-token/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/fiacrerougieux/grams-per-token/blob/main/LICENSE)
+[![Calculator](https://img.shields.io/badge/calculator-online-2e7d32)](https://fiacrerougieux.github.io/gramly/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/fiacrerougieux/gramly/blob/main/LICENSE)
 
 **Your AI footprint, in grams.**
 
-[Gramly Research](research/README.md) · [Scientific scorecard](https://fiacrerougieux.github.io/grams-per-token/research.html)
+[Gramly Research](research/README.md) · [Scientific scorecard](https://fiacrerougieux.github.io/gramly/research.html)
 
 Gramly (`grams-per-token`) is an open scenario, sensitivity and disclosure tool that models the climate impact of cloud LLM calls and AI coding agents in grams of CO₂e (with conditional low, mid and high bands) and rough scale anchors (1 kg CO₂e ≈ 4 km tailpipe driving in an average US petrol vehicle, using the [US EPA conversion](https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references)). It scans [16 local coding tools](#offline-usage-report) without an API key and accepts usage exports. Some tools record only session totals, which Gramly shows separately.
 
-[Quick start](#quick-start) · [Ways to use Gramly](#ways-to-use-gramly) · [Try the calculator online](https://fiacrerougieux.github.io/grams-per-token/) · [Methodology](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md)
+[Quick start](#quick-start) · [Ways to use Gramly](#ways-to-use-gramly) · [Try the calculator online](https://fiacrerougieux.github.io/gramly/) · [Methodology](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md)
 
-![Gramly overview with estimated emissions over time, top projects and recent sessions](https://raw.githubusercontent.com/fiacrerougieux/grams-per-token/main/app/screenshots/overview.png)
+![Gramly overview with estimated emissions over time, top projects and recent sessions](https://raw.githubusercontent.com/fiacrerougieux/gramly/main/app/screenshots/overview.png)
 
 *Based on 99 real sessions with identifying labels replaced and dates shifted. Usage totals and estimates are unchanged.*
 
@@ -25,10 +25,10 @@ Gramly (`grams-per-token`) is an open scenario, sensitivity and disclosure tool 
 | **Local dashboard** | `npx gramlyai` | Visualising emissions, costs, projects and searchable session history across 6 coding agents |
 | **Claude Code status line** | `grams-statusline` (or `npx -y gramlyai statusline`) | Seeing a live offline CO₂e range in Claude Code's terminal status bar |
 | **Offline usage report** | `grams-report` (or `grams-report --procurement`) | Generating a private, self-contained HTML/JSON report, top 3 reduction levers, and optional Scope 3 / ISO 14064-1 modelled supplier rollup CSV/JSON (never stores prompts) |
-| **Endpoint Carbon Label & RFP** | `grams-label` (or [online generator](https://fiacrerougieux.github.io/grams-per-token/label.html)) | Producing appliance-style SVG/JSON/Markdown Endpoint Carbon Labels and RFP multi-endpoint comparison sheets with band-separation checks |
+| **Endpoint Carbon Label & RFP** | `grams-label` (or [online generator](https://fiacrerougieux.github.io/gramly/label.html)) | Producing appliance-style SVG/JSON/Markdown Endpoint Carbon Labels and RFP multi-endpoint comparison sheets with band-separation checks |
 | **Python library, OTel & SDK adapters** | `pip install grams-per-token` | Estimating OpenAI, Anthropic, Google GenAI, OpenRouter or OpenTelemetry GenAI spans with zero runtime dependencies |
 | **Local MCP server** | `grams-mcp` (or `npx -y gramlyai mcp`) | Letting coding agents (Claude Code, Cursor, Codex, Antigravity) query footprints, comparisons and reduction levers offline |
-| **Browser calculator & power map** | [fiacrerougieux.github.io/grams-per-token](https://fiacrerougieux.github.io/grams-per-token/) ([Power map](https://fiacrerougieux.github.io/grams-per-token/datacenter.html), [`llms.txt`](https://fiacrerougieux.github.io/grams-per-token/llms.txt)) | Exploring open-weight serving scenarios interactively, tracing 1,000 W from utility substation to Tensor Cores in D3, and viewing the [AI Inference Disclosure Index](https://fiacrerougieux.github.io/grams-per-token/disclosure-index.html) and [Calibration Leaderboard](https://fiacrerougieux.github.io/grams-per-token/calibration.html) (nothing to install) |
+| **Browser calculator & power map** | [fiacrerougieux.github.io/gramly](https://fiacrerougieux.github.io/gramly/) ([Power map](https://fiacrerougieux.github.io/gramly/datacenter.html), [`llms.txt`](https://fiacrerougieux.github.io/gramly/llms.txt)) | Exploring open-weight serving scenarios interactively, tracing 1,000 W from utility substation to Tensor Cores in D3, and viewing the [AI Inference Disclosure Index](https://fiacrerougieux.github.io/gramly/disclosure-index.html) and [Calibration Leaderboard](https://fiacrerougieux.github.io/gramly/calibration.html) (nothing to install) |
 
 ## Quick start
 
@@ -46,8 +46,8 @@ Python 3.11+ is optional for the local dashboard: when `python3` is available, G
 Install [Git](https://git-scm.com/downloads), [Bun](https://bun.sh/) and [Python 3.11 or later](https://www.python.org/downloads/). Keep the full checkout because the app uses the Python estimator in the repository root.
 
 ```bash
-git clone https://github.com/fiacrerougieux/grams-per-token
-cd grams-per-token/app
+git clone https://github.com/fiacrerougieux/gramly
+cd gramly/app
 bun install --frozen-lockfile
 PORT=3187 EMISSIONS_PORT=8797 bun start
 ```
@@ -63,25 +63,25 @@ Open the **full private link** printed by Gramly, including the part after `#`. 
 3. Click **Import selected sessions** to open **Overview** with period comparisons, projects and model rankings.
 4. Switch between **CO₂e**, **Tokens** and **Estimated cost** (API list prices).
 
-![Import screen with local sources and a custom date range](https://raw.githubusercontent.com/fiacrerougieux/grams-per-token/main/app/screenshots/import.png)
+![Import screen with local sources and a custom date range](https://raw.githubusercontent.com/fiacrerougieux/gramly/main/app/screenshots/import.png)
 
 > [!WARNING]
-> **Emissions are modelled scenarios, not wall-plug measurements.** Ranges are conditional sensitivity envelopes (not calibrated confidence intervals) built from public benchmarks, facility PUEs and grid data that can be incomplete or out of date, and closed models (Claude, GPT, Gemini, Grok) have no published size. Against [six power-limited 8-GPU AC wall-power benchmarks](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Wall%20validation.md), default estimates ran 3.05 to 7.14 times high with 0/6 measurements inside the reported energy band (3.90× typical error, 10.17× worst across 18 runs in [Candidate validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Candidate%20validation.md)). Do not use these figures for formal greenhouse-gas reporting. See [Limitations](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md#limitations).
+> **Emissions are modelled scenarios, not wall-plug measurements.** Ranges are conditional sensitivity envelopes (not calibrated confidence intervals) built from public benchmarks, facility PUEs and grid data that can be incomplete or out of date, and closed models (Claude, GPT, Gemini, Grok) have no published size. Against [six power-limited 8-GPU AC wall-power benchmarks](https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md), default estimates ran 3.05 to 7.14 times high with 0/6 measurements inside the reported energy band (3.90× typical error, 10.17× worst across 18 runs in [Candidate validation](https://github.com/fiacrerougieux/gramly/blob/main/reports/Candidate%20validation.md)). Do not use these figures for formal greenhouse-gas reporting. See [Limitations](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md#limitations).
 
-The 1.33× experimental throughput forecast in [Candidate validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Candidate%20validation.md) runs only in the validation study. It underestimated 15 of 18 runs. The app, Python tools and browser calculator use the default estimator.
+The 1.33× experimental throughput forecast in [Candidate validation](https://github.com/fiacrerougieux/gramly/blob/main/reports/Candidate%20validation.md) runs only in the validation study. It underestimated 15 of 18 runs. The app, Python tools and browser calculator use the default estimator.
 
-[Explore Copilot workloads](https://fiacrerougieux.github.io/grams-per-token/copilot.html) to compare the calculator’s 40-call example with observed coding sessions. The [study](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Copilot%20workloads.md) measures token use and cache reuse. Server electricity was unavailable.
+[Explore Copilot workloads](https://fiacrerougieux.github.io/gramly/copilot.html) to compare the calculator’s 40-call example with observed coding sessions. The [study](https://github.com/fiacrerougieux/gramly/blob/main/reports/Copilot%20workloads.md) measures token use and cache reuse. Server electricity was unavailable.
 
 | Projects by token usage | Model combinations by estimated cost |
 | --- | --- |
-| ![Projects ranked by token count](https://raw.githubusercontent.com/fiacrerougieux/grams-per-token/main/app/screenshots/projects.png) | ![Models grouped by session and ranked by estimated cost](https://raw.githubusercontent.com/fiacrerougieux/grams-per-token/main/app/screenshots/models.png) |
+| ![Projects ranked by token count](https://raw.githubusercontent.com/fiacrerougieux/gramly/main/app/screenshots/projects.png) | ![Models grouped by session and ranked by estimated cost](https://raw.githubusercontent.com/fiacrerougieux/gramly/main/app/screenshots/models.png) |
 
 <details>
 <summary>View session history and carbon footprint screenshots</summary>
 
-![June sessions sorted by token count](https://raw.githubusercontent.com/fiacrerougieux/grams-per-token/main/app/screenshots/sessions.png)
+![June sessions sorted by token count](https://raw.githubusercontent.com/fiacrerougieux/gramly/main/app/screenshots/sessions.png)
 
-![June footprint with a custom 30-day range and daily estimates](https://raw.githubusercontent.com/fiacrerougieux/grams-per-token/main/app/screenshots/footprint.png)
+![June footprint with a custom 30-day range and daily estimates](https://raw.githubusercontent.com/fiacrerougieux/gramly/main/app/screenshots/footprint.png)
 
 </details>
 
@@ -142,8 +142,8 @@ New sources import usage metadata only. The original six dashboard importers sti
 <summary>Report privacy, caching and accounting details</summary>
 
 - **Private by default:** Lists discovered logs and asks before importing (`--yes` skips the prompt). Only model names, token counts, timestamps and hashed project/session IDs are kept; message text passes through the parser in memory and is never stored, shown or sent. Uses annual grid averages offline unless `--online` is passed. Use `--share` for anonymised output or `--project-names` to display local folder names.
-- **Deduplication and closed models:** Claude Code lines are deduplicated by message and request ID (with cache reads and writes included in prompt tokens); Codex uses per-response usage records. Closed models (Claude, GPT, Gemini) are evaluated across stated tier size pairs in [`data/closed_model_sizes.json`](https://github.com/fiacrerougieux/grams-per-token/blob/main/data/closed_model_sizes.json), with size spread and serving uncertainty combined in log space.
-- **Totals and counterfactual advice:** Totals add low, mid and high across calls separately (never from summed tokens), with embodied hardware on its own line and API list prices from [`data/list_prices.json`](https://github.com/fiacrerougieux/grams-per-token/blob/main/data/list_prices.json). Advice reruns your own calls to quantify compacting contexts over 100k tokens, routing subagents to a mid-tier model and preserving prompt cache across short breaks.
+- **Deduplication and closed models:** Claude Code lines are deduplicated by message and request ID (with cache reads and writes included in prompt tokens); Codex uses per-response usage records. Closed models (Claude, GPT, Gemini) are evaluated across stated tier size pairs in [`data/closed_model_sizes.json`](https://github.com/fiacrerougieux/gramly/blob/main/data/closed_model_sizes.json), with size spread and serving uncertainty combined in log space.
+- **Totals and counterfactual advice:** Totals add low, mid and high across calls separately (never from summed tokens), with embodied hardware on its own line and API list prices from [`data/list_prices.json`](https://github.com/fiacrerougieux/gramly/blob/main/data/list_prices.json). Advice reruns your own calls to quantify compacting contexts over 100k tokens, routing subagents to a mid-tier model and preserving prompt cache across short breaks.
 - Use `--no-discovery` to limit any run to named sources. Supplying a Cursor or telemetry file or a new adapter directory also limits discovery to explicitly named inputs. For compatibility, original source flags retain their existing discovery behaviour for the original six tools. The additional ten adapters scan defaults only when no input paths are given. See [directory overrides and supported file patterns](data/usage_sources.json).
 - **Fast re-runs:** The original parsers cache normalised calls. Additional sources are read afresh. Estimates are cached in `~/.cache/grams-per-token/usage_report.sqlite` keyed by hashed IDs (no raw paths or session IDs). Set `GPT_OFFLINE=1` for offline mode across all tools.
 
@@ -158,7 +158,7 @@ uv tool install grams-per-token
 # or: pip install grams-per-token
 ```
 
-This installs the `grams_per_token` package and six CLI commands (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router` and `grams-mcp`), all supporting `--help`, `--version`, `--json` and `--quiet` (plus `NO_COLOR`). From a local checkout, `pip install .` or `uv tool install .` installs the same package; the browser calculator runs a tested JavaScript copy ([`docs/estimator.js`](https://github.com/fiacrerougieux/grams-per-token/blob/main/docs/estimator.js)).
+This installs the `grams_per_token` package and six CLI commands (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router` and `grams-mcp`), all supporting `--help`, `--version`, `--json` and `--quiet` (plus `NO_COLOR`). From a local checkout, `pip install .` or `uv tool install .` installs the same package; the browser calculator runs a tested JavaScript copy ([`docs/estimator.js`](https://github.com/fiacrerougieux/gramly/blob/main/docs/estimator.js)).
 
 To estimate a request offline, with no key and no network, pass `footprint()` an OpenRouter generation record (or pass a raw OpenAI, Anthropic or Google GenAI SDK response object/dict directly to `footprint_from_response()` or `report.estimate_response()`):
 
@@ -226,7 +226,7 @@ python3 advisor.py local/openrouter_activity.csv --task coding --min-quality 0.7
 
 ### Carbon-aware router (experimental)
 
-Ranks OpenRouter providers for a model by attributed operational CO₂e (`IT energy x PUE x lifecycle grid intensity`), abstaining when disclosure bands overlap (15 of 17 models in the [router baseline audit](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Router%20baseline%20audit.md)):
+Ranks OpenRouter providers for a model by attributed operational CO₂e (`IT energy x PUE x lifecycle grid intensity`), abstaining when disclosure bands overlap (15 of 17 models in the [router baseline audit](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md)):
 
 ```bash
 python3 router.py openai/gpt-oss-120b
@@ -276,17 +276,17 @@ security add-generic-password -s eia-api-key -a "$USER" -w
 
 Every estimate multiplies empirical GPU energy sweeps (InferenceX, ML.ENERGY v3, MLPerf Power) by server, idle and data-centre PUE overhead and location-based lifecycle grid carbon intensity, plus amortised cradle-to-gate hardware embodied emissions (`embodied_g`). Provider PPAs and renewable certificates are never subtracted from the headline figure, and amortised model training is shown only as a separate line where makers publish training figures. The physical model is aligned with GSF SCI (ISO/IEC 21031) and partially compliant with ITU-T L.1801, but does **not** claim formal GHG conformance or certification.
 
-- **[METHODOLOGY.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md):** Full scope, closed-model sizing, grid backend hierarchy, dataset inventory, limitations, ISO/GHG Protocol standards alignment and academic references.
-- **[AI Inference Disclosure Index](https://fiacrerougieux.github.io/grams-per-token/disclosure-index.html):** Versioned, schema-validated open dataset ([`data/disclosure_index.json`](https://github.com/fiacrerougieux/grams-per-token/blob/main/data/disclosure_index.json), CSV exports and [longitudinal disclosure changelog](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Disclosure%20changelog.md)) covering 21 graded companies, 73 mapped inference providers and 51 lifecycle grid zones.
-- **[Endpoint Carbon Label & RFP Generator](https://fiacrerougieux.github.io/grams-per-token/label.html):** Interactive SVG/JSON/Markdown endpoint label and RFP comparison tool (`grams-label` / `npx gramlyai label`), paired with `grams-report --procurement` for team Scope 3 Category 1 / ISO 14064-1 modelled screening exports.
-- **[Calibration Leaderboard](https://fiacrerougieux.github.io/grams-per-token/calibration.html):** Reproducible offline head-to-head benchmark ([`reports/Calibration leaderboard.md`](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Calibration%20leaderboard.md)) scoring Gramly, EcoLogits, `green-ai` and Token-Energy Law across 470 pinned AC wall-power and ML.ENERGY v3 GPU runs.
-- **[reports/README.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/README.md):** Index of CI-verified validation reports (`Model`, `Wall`, `Serving`, `Candidate`, `Router baseline audit`, `Disclosure changelog`, `Calibration leaderboard`), SWE-bench Pareto and disclosure studies, and research notes.
-- **[DATA_LICENSES.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/DATA_LICENSES.md):** Open licences, citations and refresh commands for every vendored dataset.
-- **Provider data corrections:** Open a [Provider Data Correction](https://github.com/fiacrerougieux/grams-per-token/issues/new?template=provider-data-correction.yml) issue to update hardware, regions, PUE or on-site power sources.
+- **[METHODOLOGY.md](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md):** Full scope, closed-model sizing, grid backend hierarchy, dataset inventory, limitations, ISO/GHG Protocol standards alignment and academic references.
+- **[AI Inference Disclosure Index](https://fiacrerougieux.github.io/gramly/disclosure-index.html):** Versioned, schema-validated open dataset ([`data/disclosure_index.json`](https://github.com/fiacrerougieux/gramly/blob/main/data/disclosure_index.json), CSV exports and [longitudinal disclosure changelog](https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md)) covering 21 graded companies, 73 mapped inference providers and 51 lifecycle grid zones.
+- **[Endpoint Carbon Label & RFP Generator](https://fiacrerougieux.github.io/gramly/label.html):** Interactive SVG/JSON/Markdown endpoint label and RFP comparison tool (`grams-label` / `npx gramlyai label`), paired with `grams-report --procurement` for team Scope 3 Category 1 / ISO 14064-1 modelled screening exports.
+- **[Calibration Leaderboard](https://fiacrerougieux.github.io/gramly/calibration.html):** Reproducible offline head-to-head benchmark ([`reports/Calibration leaderboard.md`](https://github.com/fiacrerougieux/gramly/blob/main/reports/Calibration%20leaderboard.md)) scoring Gramly, EcoLogits, `green-ai` and Token-Energy Law across 470 pinned AC wall-power and ML.ENERGY v3 GPU runs.
+- **[reports/README.md](https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md):** Index of CI-verified validation reports (`Model`, `Wall`, `Serving`, `Candidate`, `Router baseline audit`, `Disclosure changelog`, `Calibration leaderboard`), SWE-bench Pareto and disclosure studies, and research notes.
+- **[DATA_LICENSES.md](https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md):** Open licences, citations and refresh commands for every vendored dataset.
+- **Provider data corrections:** Open a [Provider Data Correction](https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml) issue to update hardware, regions, PUE or on-site power sources.
 
 ## Citation
 
-If you use Gramly (`grams-per-token`), its datasets or its validation reports in research or engineering work, use GitHub's **Cite this repository** button (backed by [CITATION.cff](https://github.com/fiacrerougieux/grams-per-token/blob/main/CITATION.cff)) or cite the release directly:
+If you use Gramly (`grams-per-token`), its datasets or its validation reports in research or engineering work, use GitHub's **Cite this repository** button (backed by [CITATION.cff](https://github.com/fiacrerougieux/gramly/blob/main/CITATION.cff)) or cite the release directly:
 
 ```bibtex
 @software{rougieux_gramly_2026,
@@ -295,11 +295,11 @@ If you use Gramly (`grams-per-token`), its datasets or its validation reports in
   version = {0.6.0},
   year    = {2026},
   license = {MIT},
-  url     = {https://github.com/fiacrerougieux/grams-per-token}
+  url     = {https://github.com/fiacrerougieux/gramly}
 }
 ```
 
-See [METHODOLOGY.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md#how-to-cite) for citing pinned release tags, provenance hashes and Zenodo archival DOIs.
+See [METHODOLOGY.md](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md#how-to-cite) for citing pinned release tags, provenance hashes and Zenodo archival DOIs.
 
 ## Development, security and licence
 
@@ -313,6 +313,6 @@ cd app && bunx tsc --noEmit && python3 ../scripts/no_network.py -- bun test
 
 Keep personal exports and decision ledgers in `local/` (git-ignored). Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`python3 scripts/release.py --lint`).
 
-- **Contributing & repo map:** [CONTRIBUTING.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/CONTRIBUTING.md) · [AGENTS.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/AGENTS.md) · [app/AGENTS.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/app/AGENTS.md)
-- **Security & community:** [SECURITY.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/SECURITY.md) · [CODE_OF_CONDUCT.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/CODE_OF_CONDUCT.md) · [CHANGELOG.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/CHANGELOG.md)
-- **Licence:** Code under the [MIT License](https://github.com/fiacrerougieux/grams-per-token/blob/main/LICENSE); third-party datasets documented in [DATA_LICENSES.md](https://github.com/fiacrerougieux/grams-per-token/blob/main/DATA_LICENSES.md).
+- **Contributing & repo map:** [CONTRIBUTING.md](https://github.com/fiacrerougieux/gramly/blob/main/CONTRIBUTING.md) · [AGENTS.md](https://github.com/fiacrerougieux/gramly/blob/main/AGENTS.md) · [app/AGENTS.md](https://github.com/fiacrerougieux/gramly/blob/main/app/AGENTS.md)
+- **Security & community:** [SECURITY.md](https://github.com/fiacrerougieux/gramly/blob/main/SECURITY.md) · [CODE_OF_CONDUCT.md](https://github.com/fiacrerougieux/gramly/blob/main/CODE_OF_CONDUCT.md) · [CHANGELOG.md](https://github.com/fiacrerougieux/gramly/blob/main/CHANGELOG.md)
+- **Licence:** Code under the [MIT License](https://github.com/fiacrerougieux/gramly/blob/main/LICENSE); third-party datasets documented in [DATA_LICENSES.md](https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md).

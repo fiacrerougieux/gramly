@@ -6,21 +6,21 @@ Important epistemic limits: Gramly outputs modelled sensitivity scenarios, not w
 
 ## Web & Interactive Tools
 
-- [Interactive Carbon Calculator & Provider Scorecard](https://fiacrerougieux.github.io/grams-per-token/): Browser-based scenario sweep, calculator, compact D3 data-centre power map, provider disclosure scorecard, and SWE-bench Pareto view (aligned with Python via `tests/test_calculator_parity.py`).
-- [AI Data Centre Power Map](https://fiacrerougieux.github.io/grams-per-token/datacenter.html): Interactive 5-beat D3 visual tour tracing 1,000 W from 34.5 kV substation to 0.8 V Tensor Cores (animated particle Sankey, 8-layer zoomable icicle, ISO/IEC 30134-2 meter blind-spot scrubber, prefill vs. decode & non-GPU idle-floor morph, and silicon hop physics), backed by `data/dc_power_hierarchy.json`.
-- [Endpoint Carbon Label & RFP Comparator](https://fiacrerougieux.github.io/grams-per-token/label.html): Offline appliance-style SVG/JSON/Markdown Endpoint Carbon Label generator and RFP multi-endpoint comparison tool (`grams-label` / `npx gramlyai label`), paired with `grams-report --procurement` for modelled Scope 3 / ISO 14064-1 screening exports.
-- [AI Inference Disclosure Index](https://fiacrerougieux.github.io/grams-per-token/disclosure-index.html): Versioned, schema-validated open dataset (`data/disclosure_index.json`, `data/disclosure_index.schema.json`, CSV exports) and longitudinal disclosure changelog covering 21 companies, 73 inference providers, and 51 lifecycle grid zones.
-- [Calibration Leaderboard](https://fiacrerougieux.github.io/grams-per-token/calibration.html): Reproducible offline head-to-head benchmark scoring Gramly, EcoLogits, `green-ai`, and Token-Energy Law against 470 audited AC wall-power and ML.ENERGY v3 GPU runs.
-- [GitHub Repository](https://github.com/fiacrerougieux/grams-per-token): Source code, curated datasets, validation reports, and tests.
+- [Interactive Carbon Calculator & Provider Scorecard](https://fiacrerougieux.github.io/gramly/): Browser-based scenario sweep, calculator, compact D3 data-centre power map, provider disclosure scorecard, and SWE-bench Pareto view (aligned with Python via `tests/test_calculator_parity.py`).
+- [AI Data Centre Power Map](https://fiacrerougieux.github.io/gramly/datacenter.html): Interactive 5-beat D3 visual tour tracing 1,000 W from 34.5 kV substation to 0.8 V Tensor Cores (animated particle Sankey, 8-layer zoomable icicle, ISO/IEC 30134-2 meter blind-spot scrubber, prefill vs. decode & non-GPU idle-floor morph, and silicon hop physics), backed by `data/dc_power_hierarchy.json`.
+- [Endpoint Carbon Label & RFP Comparator](https://fiacrerougieux.github.io/gramly/label.html): Offline appliance-style SVG/JSON/Markdown Endpoint Carbon Label generator and RFP multi-endpoint comparison tool (`grams-label` / `npx gramlyai label`), paired with `grams-report --procurement` for modelled Scope 3 / ISO 14064-1 screening exports.
+- [AI Inference Disclosure Index](https://fiacrerougieux.github.io/gramly/disclosure-index.html): Versioned, schema-validated open dataset (`data/disclosure_index.json`, `data/disclosure_index.schema.json`, CSV exports) and longitudinal disclosure changelog covering 21 companies, 73 inference providers, and 51 lifecycle grid zones.
+- [Calibration Leaderboard](https://fiacrerougieux.github.io/gramly/calibration.html): Reproducible offline head-to-head benchmark scoring Gramly, EcoLogits, `green-ai`, and Token-Energy Law against 470 audited AC wall-power and ML.ENERGY v3 GPU runs.
+- [GitHub Repository](https://github.com/fiacrerougieux/gramly): Source code, curated datasets, validation reports, and tests.
 - [PyPI Package: grams-per-token](https://pypi.org/project/grams-per-token/): Zero-dependency Python >=3.11 library (PEP 561 typed) and CLIs (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router`, `grams-mcp`, `grams-label`).
 - [npm Package: gramlyai](https://www.npmjs.com/package/gramlyai): Localhost-only dashboard (`npx gramlyai`), Claude Code status line (`npx gramlyai statusline`), offline MCP server (`npx gramlyai mcp`), and Endpoint Carbon Label CLI (`npx gramlyai label`).
 
 ## Core Documentation
 
-- [README](https://github.com/fiacrerougieux/grams-per-token/blob/main/README.md): Quickstart, installation, CLI examples, and SDK adapters (OpenAI, Anthropic, Google Gemini, OpenRouter).
-- [METHODOLOGY](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md): Physics/benchmark energy model, PUE, embodied server manufacturing, uncertainty propagation, and limitations.
-- [DATA_LICENSES](https://github.com/fiacrerougieux/grams-per-token/blob/main/DATA_LICENSES.md): Provenance, primary URLs, licences, and refresh scripts for every vendored dataset.
-- [CHANGELOG](https://github.com/fiacrerougieux/grams-per-token/blob/main/CHANGELOG.md): Release history.
+- [README](https://github.com/fiacrerougieux/gramly/blob/main/README.md): Quickstart, installation, CLI examples, and SDK adapters (OpenAI, Anthropic, Google Gemini, OpenRouter).
+- [METHODOLOGY](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md): Physics/benchmark energy model, PUE, embodied server manufacturing, uncertainty propagation, and limitations.
+- [DATA_LICENSES](https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md): Provenance, primary URLs, licences, and refresh scripts for every vendored dataset.
+- [CHANGELOG](https://github.com/fiacrerougieux/gramly/blob/main/CHANGELOG.md): Release history.
 
 ## Observability & Agent Integrations
 
@@ -30,10 +30,10 @@ Important epistemic limits: Gramly outputs modelled sensitivity scenarios, not w
 
 ## Validation & Research Reports
 
-- [Reports Index](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/README.md): Index separating CI-verified reports from scripted studies and research memos.
-- [Wall Validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Wall%20validation.md): Comparison against six power-limited 8-GPU MLPerf AC wall-power measurements.
-- [Calibration Leaderboard](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Calibration%20leaderboard.md): Offline head-to-head comparison across 470 AC wall and ML.ENERGY v3 GPU runs.
-- [Disclosure Changelog](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Disclosure%20changelog.md): Longitudinal log of company disclosure tier and provider infrastructure updates.
-- [Model Validation](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Model%20validation.md): Offline benchmark calibration report.
-- [Router Baseline Audit](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Router%20baseline%20audit.md): Reproducible policy replay (15/17 abstention audit).
-- [Performance vs CO2e Pareto](https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Performance%20vs%20CO2e%20Pareto.md): SWE-bench Verified accuracy vs modelled CO2e.
+- [Reports Index](https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md): Index separating CI-verified reports from scripted studies and research memos.
+- [Wall Validation](https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md): Comparison against six power-limited 8-GPU MLPerf AC wall-power measurements.
+- [Calibration Leaderboard](https://github.com/fiacrerougieux/gramly/blob/main/reports/Calibration%20leaderboard.md): Offline head-to-head comparison across 470 AC wall and ML.ENERGY v3 GPU runs.
+- [Disclosure Changelog](https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md): Longitudinal log of company disclosure tier and provider infrastructure updates.
+- [Model Validation](https://github.com/fiacrerougieux/gramly/blob/main/reports/Model%20validation.md): Offline benchmark calibration report.
+- [Router Baseline Audit](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md): Reproducible policy replay (15/17 abstention audit).
+- [Performance vs CO2e Pareto](https://github.com/fiacrerougieux/gramly/blob/main/reports/Performance%20vs%20CO2e%20Pareto.md): SWE-bench Verified accuracy vs modelled CO2e.

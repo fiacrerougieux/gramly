@@ -3,8 +3,8 @@
 #
 # Required one-time setup in GitHub / PyPI / npm settings:
 #   - GitHub Environments: "pypi" and "npm" (restrict deployment branches/tags to v*)
-#   - PyPI Trusted Publisher: repo fiacrerougieux/grams-per-token, workflow publish.yml, env "pypi"
-#   - npm Trusted Publisher: package gramlyai, repo fiacrerougieux/grams-per-token, workflow publish.yml, env "npm"
+#   - PyPI Trusted Publisher: repo fiacrerougieux/gramly, workflow publish.yml, env "pypi"
+#   - npm Trusted Publisher: package gramlyai, repo fiacrerougieux/gramly, workflow publish.yml, env "npm"
 name: Publish
 
 on:
