@@ -18,4 +18,4 @@ Chat tools are limited to the startup project folder. Set `GRAMLY_WORKSPACE` to 
 
 Imported conversation text and settings persist in `~/.grams-per-token` after npm cache cleanup or uninstall. Keep this directory private. Chat requests go to your selected provider. Emissions are estimates.
 
-[Full documentation](https://github.com/fiacrerougieux/grams-per-token)
+[Full documentation](https://github.com/fiacrerougieux/gramly)

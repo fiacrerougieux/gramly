@@ -740,7 +740,7 @@ def render_label_svg(lbl: EndpointLabel) -> str:
   <text x="24" y="382" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#183a3a">Location-based lifecycle electricity + embodied hardware. Renewable claims not subtracted.</text>
   <text x="24" y="400" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#425b59">Not a metered GHG certificate. Ranges are conditional sensitivity bands, not confidence intervals.</text>
   <text x="24" y="424" font-family="monospace" font-size="10.5" fill="#425b59">Gramly v{e(lbl.estimator_version)} | Spec v{e(lbl.spec_version)} | Grid {e(lbl.grid_vintage)} | Hash {e(lbl.provenance_hash)}</text>
-  <text x="24" y="442" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" fill="#00675e">https://fiacrerougieux.github.io/grams-per-token/label.html</text>
+  <text x="24" y="442" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" fill="#00675e">https://fiacrerougieux.github.io/gramly/label.html</text>
 </svg>
 """
 

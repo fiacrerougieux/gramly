@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://fiacrerougieux.github.io/grams-per-token/data/disclosure_index.schema.json",
+  "$id": "https://fiacrerougieux.github.io/gramly/data/disclosure_index.schema.json",
   "title": "Gramly AI Inference Disclosure Index",
   "description": "Versioned, provenance-pinned dataset combining company AI disclosure grades, provider infrastructure mappings, grid-zone emission factors, and accelerator profiles.",
   "type": "object",

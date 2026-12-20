@@ -130,5 +130,5 @@ Measured Zeus/NVML GPU-only steady-state energy across 8 open-weight MoE familie
 ## Reproducibility
 
 - Machine-readable scores: [`data/calibration_leaderboard.json`](../data/calibration_leaderboard.json).
-- Interactive web view: [Calibration leaderboard](https://fiacrerougieux.github.io/grams-per-token/calibration.html).
+- Interactive web view: [Calibration leaderboard](https://fiacrerougieux.github.io/gramly/calibration.html).
 - Verify offline: `python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py --check`.

@@ -6,6 +6,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 - Added Gramly Research with six projects, a dataset catalogue and an interactive validation scorecard.
 
+- Moved the repository to [fiacrerougieux/gramly](https://github.com/fiacrerougieux/gramly) and the [calculator and research site](https://fiacrerougieux.github.io/gramly/) to the new Pages path. Existing npm and Python installation commands still work.
+
 - Compared frozen load forecasts with simpler baselines on Kestrel, with separate GPU energy checks. Production estimates are unchanged.
 
 - Added research-only joint holdouts and local vLLM replay with telemetry and audited server meter exports.

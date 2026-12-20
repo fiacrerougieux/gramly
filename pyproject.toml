@@ -23,11 +23,11 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://fiacrerougieux.github.io/grams-per-token/"
-Documentation = "https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md"
-Repository = "https://github.com/fiacrerougieux/grams-per-token"
-Issues = "https://github.com/fiacrerougieux/grams-per-token/issues"
-Changelog = "https://github.com/fiacrerougieux/grams-per-token/blob/main/CHANGELOG.md"
+Homepage = "https://fiacrerougieux.github.io/gramly/"
+Documentation = "https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md"
+Repository = "https://github.com/fiacrerougieux/gramly"
+Issues = "https://github.com/fiacrerougieux/gramly/issues"
+Changelog = "https://github.com/fiacrerougieux/gramly/blob/main/CHANGELOG.md"
 
 [project.scripts]
 grams-per-token = "grams_per_token.token_carbon:main"

@@ -27,7 +27,7 @@ Security fixes are applied to the `main` branch and released in the next version
 Please **do not** open a public GitHub issue with exploit details for a security vulnerability.
 
 Report vulnerabilities privately through GitHub Security Advisories:
-- https://github.com/fiacrerougieux/grams-per-token/security/advisories/new
+- https://github.com/fiacrerougieux/gramly/security/advisories/new
 
 If Private Vulnerability Reporting is unavailable, open a minimal issue asking the maintainer for a private contact channel without posting exploit details, logs or payloads.
 
