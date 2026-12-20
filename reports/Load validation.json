@@ -1,0 +1,3244 @@
+{
+  "by_gpu": {
+    "b200": {
+      "Cap only": {
+        "bias": 0.86098112,
+        "factor": 1.1614657,
+        "mdape": 0.12205099,
+        "n": 6,
+        "worst": 1.4590262
+      },
+      "Hybrid": {
+        "bias": 0.86098112,
+        "factor": 1.1614657,
+        "mdape": 0.12205099,
+        "n": 6,
+        "worst": 1.4590262
+      },
+      "Mode": {
+        "bias": 1.2649626,
+        "factor": 1.2649626,
+        "mdape": 0.2863596,
+        "n": 6,
+        "worst": 1.5240723
+      },
+      "Mode + cap": {
+        "bias": 1.1327607,
+        "factor": 1.158677,
+        "mdape": 0.15192154,
+        "n": 6,
+        "worst": 1.3647908
+      },
+      "Pooled": {
+        "bias": 1.2649626,
+        "factor": 1.2649626,
+        "mdape": 0.28989196,
+        "n": 6,
+        "worst": 1.4682594
+      }
+    },
+    "h100": {
+      "Cap only": {
+        "bias": 0.68007668,
+        "factor": 1.4704224,
+        "mdape": 0.30504741,
+        "n": 8,
+        "worst": 1.8615389
+      },
+      "Hybrid": {
+        "bias": 0.63235635,
+        "factor": 1.5813868,
+        "mdape": 0.40071884,
+        "n": 8,
+        "worst": 1.8615389
+      },
+      "Mode": {
+        "bias": 0.71351358,
+        "factor": 1.401515,
+        "mdape": 0.33694843,
+        "n": 8,
+        "worst": 1.6825014
+      },
+      "Mode + cap": {
+        "bias": 0.71243893,
+        "factor": 1.4036291,
+        "mdape": 0.25754759,
+        "n": 8,
+        "worst": 1.8121996
+      },
+      "Pooled": {
+        "bias": 0.71351358,
+        "factor": 1.401515,
+        "mdape": 0.32380652,
+        "n": 8,
+        "worst": 1.6498017
+      }
+    },
+    "h200": {
+      "Cap only": {
+        "bias": 1.0292486,
+        "factor": 1.1280437,
+        "mdape": 0.1111552,
+        "n": 4,
+        "worst": 1.2211328
+      },
+      "Hybrid": {
+        "bias": 0.85485768,
+        "factor": 1.1780789,
+        "mdape": 0.14940749,
+        "n": 4,
+        "worst": 1.3657154
+      },
+      "Mode": {
+        "bias": 1.0820091,
+        "factor": 1.1280437,
+        "mdape": 0.11738416,
+        "n": 4,
+        "worst": 1.277922
+      },
+      "Mode + cap": {
+        "bias": 1.2496907,
+        "factor": 1.2496907,
+        "mdape": 0.24390757,
+        "n": 4,
+        "worst": 1.4759648
+      },
+      "Pooled": {
+        "bias": 1.0820091,
+        "factor": 1.1280437,
+        "mdape": 0.11685314,
+        "n": 4,
+        "worst": 1.2837294
+      }
+    }
+  },
+  "knee": 76.109255,
+  "original": {
+    "bias": 0.77699405,
+    "factor": 1.3283987,
+    "mdape": 0.2444839,
+    "n": 18,
+    "worst": 1.816219
+  },
+  "panels": 25,
+  "rates": {
+    "Fixed": {
+      "bias": 0.19875097,
+      "factor": 5.031422,
+      "mdape": 0.81696823,
+      "n": 153,
+      "worst": 26.901631
+    },
+    "Linear": {
+      "bias": 2.7785295,
+      "factor": 2.7997941,
+      "mdape": 1.2485862,
+      "n": 153,
+      "worst": 39.615135
+    },
+    "Median gain": {
+      "bias": 0.99168158,
+      "factor": 1.2065516,
+      "mdape": 0.1210402,
+      "n": 153,
+      "worst": 2.7697181
+    },
+    "Saturation": {
+      "bias": 1.0264341,
+      "factor": 1.2283871,
+      "mdape": 0.160377,
+      "n": 153,
+      "worst": 2.9390898
+    }
+  },
+  "sha256": {
+    "data/mlenergy_v3.json": "bb4f8796ccb9a107c7d16a76a9db579cb52433433fbbc6bc633ac64d44dc1666",
+    "data/mlperf_power.json": "a4652faad959bfe15c50f4ddfdc2355819a70206d4508f728034db0baa6e2dff",
+    "reports/Hybrid validation.json": "4d2aac33a8f419066ed4cf345c6f9e70f686ebe96dd12a4317022034beed1d35",
+    "reports/Throughput references.json": "e4274e209de462a5b34c775e55d726be4b00156dae1698ee4fd78e8c29e46edd",
+    "reports/Wall measurements.json": "27725f802f984def3dd5716b571407b374003358a6ebd26dc7766a0fc123448e",
+    "scripts/hybrid_candidate.py": "a31e7a5ff554f2f3a42fcac84daa442e04a0d0bc1cf1eda82b2e9b3e427b95fb",
+    "scripts/load_candidate.py": "9eb1d3c768678d22362dcb5c2b6f5b73784772a3907a81966fb361269935eb29",
+    "scripts/serving_candidate.py": "b69e7649d2c4e290c0c725a17d4c071e5c81060f106a2164a85241ed21dea1d0",
+    "scripts/validate_candidate.py": "bd0eeeb4102eaa0e1da3c19db7e999b181bad6ad0ddefbb0e649963e3ed9724d",
+    "scripts/validate_hybrid.py": "c20264bda36bad0a9fc54557eb41a8f1e9acc258bdf17f5e0ccc0cb01a03d143",
+    "scripts/validate_load.py": "b10adae5c8734f002718ab847e0fe9d17d764ce1e0502f3a81197f7d15dc7d9c",
+    "scripts/validate_serving.py": "fdd047121a19dbe5e1724e21e28786ddf60723892cd109daf8a6b4ce0fc2c446",
+    "token_carbon.py": "4d15498b6a735ad4a813e10bd0e1a5386077ee874d247e5cc523635daecf5c19"
+  },
+  "sweeps": [
+    {
+      "actual": 924.08069,
+      "anchor": 553.26111,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 553.26111,
+        "Linear": 1106.5222,
+        "Median gain": 939.61823,
+        "Saturation": 1010.417
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 1485.6158,
+      "anchor": 553.26111,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 553.26111,
+        "Linear": 2213.0444,
+        "Median gain": 1584.9552,
+        "Saturation": 1721.7538
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 2146.2298,
+      "anchor": 553.26111,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 553.26111,
+        "Linear": 4426.0888,
+        "Median gain": 2444.5606,
+        "Saturation": 2657.0339
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 462.31297,
+      "anchor": 234.06965,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 234.06965,
+        "Linear": 468.1393,
+        "Median gain": 397.52679,
+        "Saturation": 427.47982
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 1010.1421,
+      "anchor": 234.06965,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 234.06965,
+        "Linear": 936.2786,
+        "Median gain": 670.55124,
+        "Saturation": 728.42696
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 1741.8779,
+      "anchor": 234.06965,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 234.06965,
+        "Linear": 1872.5572,
+        "Median gain": 1034.2268,
+        "Saturation": 1124.1184
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 2800.4163,
+      "anchor": 234.06965,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 234.06965,
+        "Linear": 3745.1144,
+        "Median gain": 1449.1434,
+        "Saturation": 1543.2852
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 1168.3029,
+      "anchor": 627.39877,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 627.39877,
+        "Linear": 1254.7975,
+        "Median gain": 1065.5282,
+        "Saturation": 1145.8141
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 2023.3511,
+      "anchor": 627.39877,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 627.39877,
+        "Linear": 2509.5951,
+        "Median gain": 1797.3412,
+        "Saturation": 1952.4709
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 3140.5156,
+      "anchor": 627.39877,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 627.39877,
+        "Linear": 5019.1902,
+        "Median gain": 2772.1347,
+        "Saturation": 3013.0797
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 3774.8206,
+      "anchor": 627.39877,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 96,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 627.39877,
+        "Linear": 7528.7853,
+        "Median gain": 3348.2307,
+        "Saturation": 3679.2938
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 4474.4252,
+      "anchor": 627.39877,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 627.39877,
+        "Linear": 10038.38,
+        "Median gain": 3884.2747,
+        "Saturation": 4136.6115
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 5308.8452,
+      "anchor": 627.39877,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 192,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 627.39877,
+        "Linear": 15057.571,
+        "Median gain": 4824.1729,
+        "Saturation": 4723.7498
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 5760.3645,
+      "anchor": 627.39877,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 256,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 627.39877,
+        "Linear": 20076.761,
+        "Median gain": 5261.8298,
+        "Saturation": 5084.596
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1912.7989,
+      "anchor": 1086.6425,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1086.6425,
+        "Linear": 2173.2851,
+        "Median gain": 1845.4743,
+        "Saturation": 1984.5279
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 2866.0959,
+      "anchor": 1086.6425,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1086.6425,
+        "Linear": 4346.5702,
+        "Median gain": 3112.9602,
+        "Saturation": 3381.6418
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 4176.4036,
+      "anchor": 1086.6425,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1086.6425,
+        "Linear": 8693.1404,
+        "Median gain": 4801.2837,
+        "Saturation": 5218.5957
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 5786.2508,
+      "anchor": 1086.6425,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1086.6425,
+        "Linear": 17386.281,
+        "Median gain": 6727.4887,
+        "Saturation": 7164.5312
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 10708.6,
+      "anchor": 1086.6425,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 256,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1086.6425,
+        "Linear": 34772.562,
+        "Median gain": 9113.3875,
+        "Saturation": 8806.422
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 11857.959,
+      "anchor": 1086.6425,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 512,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1086.6425,
+        "Linear": 69545.123,
+        "Median gain": 10554.307,
+        "Saturation": 9946.0916
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 15051.663,
+      "anchor": 1086.6425,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 1024,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1086.6425,
+        "Linear": 139090.25,
+        "Median gain": 11867.003,
+        "Saturation": 10634.196
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 15875.479,
+      "anchor": 1086.6425,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 2048,
+      "model": "Qwen/Qwen3-14B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1086.6425,
+        "Linear": 278180.49,
+        "Median gain": 12775.025,
+        "Saturation": 11015.231
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 902.21857,
+      "anchor": 611.36374,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 611.36374,
+        "Linear": 1222.7275,
+        "Median gain": 1076.1735,
+        "Saturation": 1116.5295
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1393.8455,
+      "anchor": 611.36374,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 611.36374,
+        "Linear": 2445.455,
+        "Median gain": 1834.6071,
+        "Saturation": 1902.5697
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 2164.0142,
+      "anchor": 611.36374,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 611.36374,
+        "Linear": 4890.9099,
+        "Median gain": 2733.0434,
+        "Saturation": 2936.0715
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 2658.8476,
+      "anchor": 611.36374,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 96,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 611.36374,
+        "Linear": 7336.3649,
+        "Median gain": 3459.4462,
+        "Saturation": 3585.2586
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1232.0398,
+      "anchor": 910.09866,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 910.09866,
+        "Linear": 1820.1973,
+        "Median gain": 1602.0316,
+        "Saturation": 1662.107
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1940.7783,
+      "anchor": 910.09866,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 910.09866,
+        "Linear": 3640.3946,
+        "Median gain": 2731.064,
+        "Saturation": 2832.2356
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 2906.6549,
+      "anchor": 910.09866,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 910.09866,
+        "Linear": 7280.7893,
+        "Median gain": 4068.5094,
+        "Saturation": 4370.7445
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 4400.3626,
+      "anchor": 910.09866,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 96,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 910.09866,
+        "Linear": 10921.184,
+        "Median gain": 5149.8594,
+        "Saturation": 5337.1485
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 5276.5578,
+      "anchor": 910.09866,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 910.09866,
+        "Linear": 14561.579,
+        "Median gain": 5822.0253,
+        "Saturation": 6000.5291
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 7211.8447,
+      "anchor": 910.09866,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 192,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 910.09866,
+        "Linear": 21842.368,
+        "Median gain": 6997.8991,
+        "Saturation": 6852.2263
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 8872.3197,
+      "anchor": 910.09866,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 256,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 910.09866,
+        "Linear": 29123.157,
+        "Median gain": 7666.9662,
+        "Saturation": 7375.6663
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 8839.5776,
+      "anchor": 910.09866,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 512,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 910.09866,
+        "Linear": 58246.314,
+        "Median gain": 8855.479,
+        "Saturation": 8330.1769
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 8028.4583,
+      "anchor": 910.09866,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 768,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 910.09866,
+        "Linear": 87369.471,
+        "Median gain": 8748.7536,
+        "Saturation": 8705.7228
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 10647.048,
+      "anchor": 910.09866,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 1024,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 910.09866,
+        "Linear": 116492.63,
+        "Median gain": 9939.0027,
+        "Saturation": 8906.4865
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 10649.921,
+      "anchor": 910.09866,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 1536,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 910.09866,
+        "Linear": 174738.94,
+        "Median gain": 9596.3483,
+        "Saturation": 9116.7285
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 954.87667,
+      "anchor": 648.0684,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 648.0684,
+        "Linear": 1296.1368,
+        "Median gain": 1120.8066,
+        "Saturation": 1183.5629
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 492.71918,
+      "anchor": 230.92309,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 230.92309,
+        "Linear": 461.84617,
+        "Median gain": 399.37162,
+        "Saturation": 421.73327
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 887.46606,
+      "anchor": 230.92309,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 230.92309,
+        "Linear": 923.69234,
+        "Median gain": 640.26325,
+        "Saturation": 718.63482
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 1544.5207,
+      "anchor": 230.92309,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 230.92309,
+        "Linear": 1847.3847,
+        "Median gain": 1012.0896,
+        "Saturation": 1109.007
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 2466.5254,
+      "anchor": 230.92309,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 230.92309,
+        "Linear": 3694.7694,
+        "Median gain": 1429.6628,
+        "Saturation": 1522.539
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 3708.7818,
+      "anchor": 230.92309,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 256,
+      "model": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 230.92309,
+        "Linear": 7389.5388,
+        "Median gain": 1945.371,
+        "Saturation": 1871.4582
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 6212.2076,
+      "anchor": 230.92309,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 512,
+      "model": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 230.92309,
+        "Linear": 14779.078,
+        "Median gain": 2242.9025,
+        "Saturation": 2113.6501
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 444.81739,
+      "anchor": 179.76363,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 179.76363,
+        "Linear": 359.52726,
+        "Median gain": 303.66712,
+        "Saturation": 328.3011
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 859.76748,
+      "anchor": 179.76363,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 179.76363,
+        "Linear": 719.05452,
+        "Median gain": 494.81472,
+        "Saturation": 559.42611
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 1513.355,
+      "anchor": 179.76363,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 179.76363,
+        "Linear": 1438.109,
+        "Median gain": 775.09808,
+        "Saturation": 863.31399
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 2482.6723,
+      "anchor": 179.76363,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 179.76363,
+        "Linear": 2876.2181,
+        "Median gain": 1108.5724,
+        "Saturation": 1185.2307
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 588.95731,
+      "anchor": 311.99657,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 311.99657,
+        "Linear": 623.99314,
+        "Median gain": 527.04265,
+        "Saturation": 569.79723
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 960.59232,
+      "anchor": 311.99657,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 311.99657,
+        "Linear": 1247.9863,
+        "Median gain": 858.79716,
+        "Saturation": 970.93626
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1025.1005,
+      "anchor": 556.3574,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 556.3574,
+        "Linear": 1112.7148,
+        "Median gain": 939.8311,
+        "Saturation": 1016.0718
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1792.6082,
+      "anchor": 556.3574,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 556.3574,
+        "Linear": 2225.4296,
+        "Median gain": 1531.4212,
+        "Saturation": 1731.3895
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 3024.022,
+      "anchor": 556.3574,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 556.3574,
+        "Linear": 4450.8592,
+        "Median gain": 2398.881,
+        "Saturation": 2671.9038
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 4102.2064,
+      "anchor": 556.3574,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 96,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 556.3574,
+        "Linear": 6676.2888,
+        "Median gain": 2969.1051,
+        "Saturation": 3262.6815
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 4675.7728,
+      "anchor": 556.3574,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 556.3574,
+        "Linear": 8901.7184,
+        "Median gain": 3430.9636,
+        "Saturation": 3668.2163
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 5482.7216,
+      "anchor": 556.3574,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 192,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 556.3574,
+        "Linear": 13352.578,
+        "Median gain": 4277.924,
+        "Saturation": 4188.872
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 6444.4002,
+      "anchor": 556.3574,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 256,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 556.3574,
+        "Linear": 17803.437,
+        "Median gain": 4686.9352,
+        "Saturation": 4508.859
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 6912.0785,
+      "anchor": 556.3574,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 384,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 556.3574,
+        "Linear": 26705.155,
+        "Median gain": 4807.8418,
+        "Saturation": 4881.7769
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 6425.4924,
+      "anchor": 556.3574,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 512,
+      "model": "Qwen/Qwen3-32B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 556.3574,
+        "Linear": 35606.874,
+        "Median gain": 5403.7706,
+        "Saturation": 5092.3661
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1344.7882,
+      "anchor": 817.97999,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 16,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 817.97999,
+        "Linear": 1635.96,
+        "Median gain": 1439.8766,
+        "Saturation": 1513.0821
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 1917.1131,
+      "anchor": 817.97999,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 32,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 817.97999,
+        "Linear": 3271.9199,
+        "Median gain": 2343.3089,
+        "Saturation": 2630.9413
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 2510.4007,
+      "anchor": 817.97999,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 64,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 817.97999,
+        "Linear": 6543.8399,
+        "Median gain": 3614.2096,
+        "Saturation": 4172.1111
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 3117.2532,
+      "anchor": 817.97999,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 96,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 817.97999,
+        "Linear": 9815.7598,
+        "Median gain": 4576.7207,
+        "Saturation": 5184.435
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 426.286,
+      "anchor": 251.0035,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 16,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 251.0035,
+        "Linear": 502.007,
+        "Median gain": 441.83731,
+        "Saturation": 464.30098
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 827.52679,
+      "anchor": 251.0035,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 32,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 251.0035,
+        "Linear": 1004.014,
+        "Median gain": 719.0625,
+        "Saturation": 807.32474
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 1525.6112,
+      "anchor": 251.0035,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 64,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 251.0035,
+        "Linear": 2008.028,
+        "Median gain": 1109.0483,
+        "Saturation": 1280.2446
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 2729.1101,
+      "anchor": 251.0035,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 128,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 251.0035,
+        "Linear": 4016.056,
+        "Median gain": 1605.7036,
+        "Saturation": 1810.5393
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 1744.7615,
+      "anchor": 961.66839,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 16,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 961.66839,
+        "Linear": 1923.3368,
+        "Median gain": 1692.8089,
+        "Saturation": 1778.8739
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 2928.099,
+      "anchor": 961.66839,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 32,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 961.66839,
+        "Linear": 3846.6736,
+        "Median gain": 2754.9404,
+        "Saturation": 3093.099
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 4314.7123,
+      "anchor": 961.66839,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 64,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 961.66839,
+        "Linear": 7693.3471,
+        "Median gain": 4249.0907,
+        "Saturation": 4904.9945
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 5254.1063,
+      "anchor": 961.66839,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 96,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 961.66839,
+        "Linear": 11540.021,
+        "Median gain": 5380.6788,
+        "Saturation": 6095.1457
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 5930.4492,
+      "anchor": 961.66839,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 128,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 961.66839,
+        "Linear": 15386.694,
+        "Median gain": 6151.9239,
+        "Saturation": 6936.7098
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 6932.3169,
+      "anchor": 961.66839,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 192,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 961.66839,
+        "Linear": 23080.041,
+        "Median gain": 7620.4959,
+        "Saturation": 8047.8917
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 7718.9558,
+      "anchor": 961.66839,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 256,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 961.66839,
+        "Linear": 30773.389,
+        "Median gain": 8624.6794,
+        "Saturation": 8748.6052
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 8258.5016,
+      "anchor": 961.66839,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 384,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 961.66839,
+        "Linear": 46160.083,
+        "Median gain": 8808.9988,
+        "Saturation": 9582.9753
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 8534.5903,
+      "anchor": 961.66839,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 512,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 961.66839,
+        "Linear": 61546.777,
+        "Median gain": 9367.3629,
+        "Saturation": 10062.83
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 2086.4522,
+      "anchor": 1501.6264,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 16,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1501.6264,
+        "Linear": 3003.2528,
+        "Median gain": 2643.2881,
+        "Saturation": 2777.6768
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 2672.9781,
+      "anchor": 1501.6264,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 32,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1501.6264,
+        "Linear": 6006.5056,
+        "Median gain": 4301.7855,
+        "Saturation": 4829.8137
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 4431.9295,
+      "anchor": 1501.6264,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 64,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1501.6264,
+        "Linear": 12013.011,
+        "Median gain": 6634.8721,
+        "Saturation": 7659.053
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 9119.6196,
+      "anchor": 1501.6264,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 128,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1501.6264,
+        "Linear": 24026.022,
+        "Median gain": 9606.1089,
+        "Saturation": 10831.537
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 11462.876,
+      "anchor": 1501.6264,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 256,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1501.6264,
+        "Linear": 48052.045,
+        "Median gain": 13467.268,
+        "Saturation": 13660.776
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 12163.648,
+      "anchor": 1501.6264,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 512,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1501.6264,
+        "Linear": 96104.089,
+        "Median gain": 14626.954,
+        "Saturation": 15712.913
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 11810.162,
+      "anchor": 1501.6264,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 1024,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1501.6264,
+        "Linear": 192208.18,
+        "Median gain": 17077.938,
+        "Saturation": 16988.963
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 15099.887,
+      "anchor": 1501.6264,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 1536,
+      "model": "Qwen/Qwen3-8B",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1501.6264,
+        "Linear": 288312.27,
+        "Median gain": 17069.619,
+        "Saturation": 17461.652
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1082.2904,
+      "anchor": 604.20465,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "google/gemma-3-12b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 604.20465,
+        "Linear": 1208.4093,
+        "Median gain": 1026.137,
+        "Saturation": 1103.4549
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1786.5583,
+      "anchor": 604.20465,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "google/gemma-3-12b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 604.20465,
+        "Linear": 2416.8186,
+        "Median gain": 1757.4613,
+        "Saturation": 1880.2906
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 2691.197,
+      "anchor": 604.20465,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "google/gemma-3-12b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 604.20465,
+        "Linear": 4833.6372,
+        "Median gain": 2636.5738,
+        "Saturation": 2901.69
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 3224.4509,
+      "anchor": 604.20465,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 96,
+      "model": "google/gemma-3-12b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 604.20465,
+        "Linear": 7250.4558,
+        "Median gain": 3301.0916,
+        "Saturation": 3543.2751
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 3545.8431,
+      "anchor": 604.20465,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "google/gemma-3-12b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 604.20465,
+        "Linear": 9667.2744,
+        "Median gain": 3975.0327,
+        "Saturation": 3983.6863
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1726.1497,
+      "anchor": 998.0875,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "google/gemma-3-12b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 998.0875,
+        "Linear": 1996.175,
+        "Median gain": 1695.0789,
+        "Saturation": 1822.8005
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 2534.9828,
+      "anchor": 998.0875,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "google/gemma-3-12b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 998.0875,
+        "Linear": 3992.35,
+        "Median gain": 2903.1556,
+        "Saturation": 3106.0577
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 4374.4175,
+      "anchor": 998.0875,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "google/gemma-3-12b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 998.0875,
+        "Linear": 7984.7,
+        "Median gain": 4355.3643,
+        "Saturation": 4793.3105
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 6203.4352,
+      "anchor": 998.0875,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "google/gemma-3-12b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 998.0875,
+        "Linear": 15969.4,
+        "Median gain": 6566.3686,
+        "Saturation": 6580.6636
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 8333.1861,
+      "anchor": 998.0875,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 256,
+      "model": "google/gemma-3-12b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 998.0875,
+        "Linear": 31938.8,
+        "Median gain": 8738.8194,
+        "Saturation": 8088.7498
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 9732.5923,
+      "anchor": 998.0875,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 512,
+      "model": "google/gemma-3-12b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 998.0875,
+        "Linear": 63877.6,
+        "Median gain": 9694.1928,
+        "Saturation": 9135.5429
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 624.51499,
+      "anchor": 337.82755,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "google/gemma-3-27b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 337.82755,
+        "Linear": 675.6551,
+        "Median gain": 573.74162,
+        "Saturation": 616.97218
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1088.0701,
+      "anchor": 337.82755,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "google/gemma-3-27b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 337.82755,
+        "Linear": 1351.3102,
+        "Median gain": 933.28422,
+        "Saturation": 1051.3225
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1125.2549,
+      "anchor": 594.18663,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "google/gemma-3-27b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 594.18663,
+        "Linear": 1188.3733,
+        "Median gain": 1009.1231,
+        "Saturation": 1085.159
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1843.8606,
+      "anchor": 594.18663,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "google/gemma-3-27b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 594.18663,
+        "Linear": 2376.7465,
+        "Median gain": 1641.5032,
+        "Saturation": 1849.1144
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 3062.2042,
+      "anchor": 594.18663,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "google/gemma-3-27b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 594.18663,
+        "Linear": 4753.493,
+        "Median gain": 2604.2009,
+        "Saturation": 2853.5785
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 4439.0357,
+      "anchor": 594.18663,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "google/gemma-3-27b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 594.18663,
+        "Linear": 9506.9861,
+        "Median gain": 3678.6557,
+        "Saturation": 3917.6348
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 5510.0424,
+      "anchor": 594.18663,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 256,
+      "model": "google/gemma-3-27b-it",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 594.18663,
+        "Linear": 19013.972,
+        "Median gain": 5005.6209,
+        "Saturation": 4815.4365
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1953.6424,
+      "anchor": 1069.4811,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 16,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1069.4811,
+        "Linear": 2138.9622,
+        "Median gain": 1849.6219,
+        "Saturation": 1978.3036
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 3390.8882,
+      "anchor": 1069.4811,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 32,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1069.4811,
+        "Linear": 4277.9244,
+        "Median gain": 3063.7969,
+        "Saturation": 3439.8665
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 5146.7364,
+      "anchor": 1069.4811,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 64,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1069.4811,
+        "Linear": 8555.8487,
+        "Median gain": 4725.4565,
+        "Saturation": 5454.8937
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 6260.3286,
+      "anchor": 1069.4811,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 96,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1069.4811,
+        "Linear": 12833.773,
+        "Median gain": 5707.4855,
+        "Saturation": 6778.4729
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 7036.0635,
+      "anchor": 1069.4811,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 128,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1069.4811,
+        "Linear": 17111.697,
+        "Median gain": 6621.2408,
+        "Saturation": 7714.3847
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 8223.417,
+      "anchor": 1069.4811,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 192,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1069.4811,
+        "Linear": 25667.546,
+        "Median gain": 8474.8301,
+        "Saturation": 8950.1413
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 9009.6555,
+      "anchor": 1069.4811,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 256,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1069.4811,
+        "Linear": 34223.395,
+        "Median gain": 9591.5927,
+        "Saturation": 9729.4118
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 9248.2824,
+      "anchor": 1069.4811,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 384,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1069.4811,
+        "Linear": 51335.092,
+        "Median gain": 9790.3671,
+        "Saturation": 10657.323
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 9806.2402,
+      "anchor": 1069.4811,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 512,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1069.4811,
+        "Linear": 68446.79,
+        "Median gain": 10417.538,
+        "Saturation": 11190.975
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 9601.9622,
+      "anchor": 1069.4811,
+      "gpu": "H100",
+      "knee": 90.509668,
+      "limit": 768,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1069.4811,
+        "Linear": 102670.18,
+        "Median gain": 10197.139,
+        "Saturation": 11780.887
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 2750.98,
+      "anchor": 1637.3041,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 16,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1637.3041,
+        "Linear": 3274.6082,
+        "Median gain": 2831.6475,
+        "Saturation": 3028.6506
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 3810.1542,
+      "anchor": 1637.3041,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 32,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1637.3041,
+        "Linear": 6549.2164,
+        "Median gain": 4690.4684,
+        "Saturation": 5266.2059
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 5589.3019,
+      "anchor": 1637.3041,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 64,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1637.3041,
+        "Linear": 13098.433,
+        "Median gain": 7234.3583,
+        "Saturation": 8351.0779
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 7664.5857,
+      "anchor": 1637.3041,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 256,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1637.3041,
+        "Linear": 52393.731,
+        "Median gain": 14684.088,
+        "Saturation": 14895.08
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 9571.642,
+      "anchor": 1637.3041,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 512,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1637.3041,
+        "Linear": 104787.46,
+        "Median gain": 15948.555,
+        "Saturation": 17132.635
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 10923.161,
+      "anchor": 1637.3041,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 1024,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1637.3041,
+        "Linear": 209574.93,
+        "Median gain": 18620.996,
+        "Saturation": 18523.981
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 14798.715,
+      "anchor": 1637.3041,
+      "gpu": "B200",
+      "knee": 90.509668,
+      "limit": 2048,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "precision": "bf16",
+      "predictions": {
+        "Fixed": 1637.3041,
+        "Linear": 419149.85,
+        "Median gain": 21147.417,
+        "Saturation": 19307.985
+      },
+      "task": "lm-arena-chat",
+      "tp": 1
+    },
+    {
+      "actual": 1191.4902,
+      "anchor": 803.99953,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 803.99953,
+        "Linear": 1607.9991,
+        "Median gain": 1415.2671,
+        "Saturation": 1468.3389
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 1744.8325,
+      "anchor": 803.99953,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 803.99953,
+        "Linear": 3215.9981,
+        "Median gain": 2412.677,
+        "Saturation": 2502.0541
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 2572.0372,
+      "anchor": 803.99953,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 803.99953,
+        "Linear": 6431.9963,
+        "Median gain": 3594.2033,
+        "Saturation": 3861.204
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 2113.6419,
+      "anchor": 1357.9205,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1357.9205,
+        "Linear": 2715.841,
+        "Median gain": 2390.325,
+        "Saturation": 2479.9611
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 2780.7259,
+      "anchor": 1357.9205,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1357.9205,
+        "Linear": 5431.6821,
+        "Median gain": 4074.9074,
+        "Saturation": 4225.8614
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 4220.4629,
+      "anchor": 1357.9205,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1357.9205,
+        "Linear": 10863.364,
+        "Median gain": 6070.4543,
+        "Saturation": 6521.4069
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 7346.2199,
+      "anchor": 1357.9205,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1357.9205,
+        "Linear": 21726.728,
+        "Median gain": 8686.8028,
+        "Saturation": 8953.141
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 11889.361,
+      "anchor": 1357.9205,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 256,
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1357.9205,
+        "Linear": 43453.457,
+        "Median gain": 11439.563,
+        "Saturation": 11004.926
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 16162.475,
+      "anchor": 1357.9205,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 512,
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1357.9205,
+        "Linear": 86906.913,
+        "Median gain": 13189.168,
+        "Saturation": 12429.112
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 17765.108,
+      "anchor": 1357.9205,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 1024,
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1357.9205,
+        "Linear": 173813.83,
+        "Median gain": 14829.574,
+        "Saturation": 13289.0
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 16957.452,
+      "anchor": 1357.9205,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 2048,
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1357.9205,
+        "Linear": 347627.65,
+        "Median gain": 16545.729,
+        "Saturation": 13765.16
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 16977.565,
+      "anchor": 1357.9205,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 3072,
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1357.9205,
+        "Linear": 521441.48,
+        "Median gain": 17550.245,
+        "Saturation": 13931.554
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 2050.9255,
+      "anchor": 1225.3142,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1225.3142,
+        "Linear": 2450.6284,
+        "Median gain": 2156.9003,
+        "Saturation": 2237.783
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 3397.3374,
+      "anchor": 1225.3142,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1225.3142,
+        "Linear": 4901.2567,
+        "Median gain": 3676.9765,
+        "Saturation": 3813.1893
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 5512.9959,
+      "anchor": 1225.3142,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1225.3142,
+        "Linear": 9802.5135,
+        "Median gain": 5413.9984,
+        "Saturation": 5884.5656
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 7293.2619,
+      "anchor": 1225.3142,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1225.3142,
+        "Linear": 19605.027,
+        "Median gain": 8061.2818,
+        "Saturation": 8078.8312
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 8785.9712,
+      "anchor": 1225.3142,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 192,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1225.3142,
+        "Linear": 29407.54,
+        "Median gain": 9709.6897,
+        "Saturation": 9225.5164
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 10030.303,
+      "anchor": 1225.3142,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 256,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1225.3142,
+        "Linear": 39210.054,
+        "Median gain": 10989.175,
+        "Saturation": 9930.2515
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 10581.614,
+      "anchor": 1225.3142,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 384,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1225.3142,
+        "Linear": 58815.081,
+        "Median gain": 10595.841,
+        "Saturation": 10751.561
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 11922.602,
+      "anchor": 1225.3142,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 512,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1225.3142,
+        "Linear": 78420.108,
+        "Median gain": 11924.764,
+        "Saturation": 11215.36
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 12556.769,
+      "anchor": 1225.3142,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 768,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1225.3142,
+        "Linear": 117630.16,
+        "Median gain": 10905.098,
+        "Saturation": 11720.977
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 13226.601,
+      "anchor": 1225.3142,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 1024,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1225.3142,
+        "Linear": 156840.22,
+        "Median gain": 14334.687,
+        "Saturation": 11991.276
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 13518.77,
+      "anchor": 1225.3142,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 1536,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1225.3142,
+        "Linear": 235260.32,
+        "Median gain": 13329.966,
+        "Saturation": 12274.336
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 13509.123,
+      "anchor": 1225.3142,
+      "gpu": "H100",
+      "knee": 76.109255,
+      "limit": 2048,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1225.3142,
+        "Linear": 313680.43,
+        "Median gain": 15301.489,
+        "Saturation": 12420.937
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 2768.9157,
+      "anchor": 1663.5942,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 16,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1663.5942,
+        "Linear": 3327.1883,
+        "Median gain": 2928.3972,
+        "Saturation": 3038.2108
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 4579.1848,
+      "anchor": 1663.5942,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 32,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1663.5942,
+        "Linear": 6654.3766,
+        "Median gain": 4992.1863,
+        "Saturation": 5177.1207
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 7054.846,
+      "anchor": 1663.5942,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 64,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1663.5942,
+        "Linear": 13308.753,
+        "Median gain": 7350.5197,
+        "Saturation": 7989.4031
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 7649.0268,
+      "anchor": 1663.5942,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 128,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1663.5942,
+        "Linear": 26617.506,
+        "Median gain": 10944.704,
+        "Saturation": 10968.531
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 8163.8095,
+      "anchor": 1663.5942,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 256,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1663.5942,
+        "Linear": 53235.013,
+        "Median gain": 14919.869,
+        "Saturation": 13482.182
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 16091.603,
+      "anchor": 1663.5942,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 384,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1663.5942,
+        "Linear": 79852.519,
+        "Median gain": 14385.844,
+        "Saturation": 14597.263
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 11483.395,
+      "anchor": 1663.5942,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 512,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1663.5942,
+        "Linear": 106470.03,
+        "Median gain": 16190.107,
+        "Saturation": 15226.957
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 18377.953,
+      "anchor": 1663.5942,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 1024,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1663.5942,
+        "Linear": 212940.05,
+        "Median gain": 19462.03,
+        "Saturation": 16280.41
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 22199.313,
+      "anchor": 1663.5942,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 2048,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1663.5942,
+        "Linear": 425880.1,
+        "Median gain": 20774.646,
+        "Saturation": 16863.755
+      },
+      "task": "gpqa",
+      "tp": 1
+    },
+    {
+      "actual": 21500.879,
+      "anchor": 1663.5942,
+      "gpu": "B200",
+      "knee": 76.109255,
+      "limit": 4096,
+      "model": "openai/gpt-oss-20b",
+      "precision": "mxfp4",
+      "predictions": {
+        "Fixed": 1663.5942,
+        "Linear": 851760.21,
+        "Median gain": 20799.286,
+        "Saturation": 17171.39
+      },
+      "task": "gpqa",
+      "tp": 1
+    }
+  ],
+  "wall": [
+    {
+      "actual": 17561.6,
+      "actual_energy": 0.33528797,
+      "cap_w": 450,
+      "energy": {
+        "Cap only": 0.2490104,
+        "Hybrid": 0.18613734,
+        "Mode": 0.21418919,
+        "Mode + cap": 0.26603019,
+        "Pooled": 0.21002639
+      },
+      "gpu": "h100",
+      "mode": "Offline",
+      "predictions": {
+        "Cap only": 24336.333,
+        "Hybrid": 32556.605,
+        "Mode": 28292.745,
+        "Mode + cap": 22779.369,
+        "Pooled": 28853.517
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": 15487.46,
+      "actual_energy": 0.38151911,
+      "cap_w": 450,
+      "energy": {
+        "Cap only": 0.29747613,
+        "Hybrid": 0.22236587,
+        "Mode": 0.24602816,
+        "Mode + cap": 0.30557527,
+        "Pooled": 0.25090453
+      },
+      "gpu": "h100",
+      "mode": "Server",
+      "predictions": {
+        "Cap only": 20371.383,
+        "Hybrid": 27252.383,
+        "Mode": 24631.327,
+        "Mode + cap": 19831.448,
+        "Pooled": 24152.613
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": 25262.1,
+      "actual_energy": 0.24356583,
+      "cap_w": 500,
+      "energy": {
+        "Cap only": 0.21472502,
+        "Hybrid": 0.17834304,
+        "Mode": 0.22675786,
+        "Mode + cap": 0.26189909,
+        "Pooled": 0.22573206
+      },
+      "gpu": "h200",
+      "mode": "Offline",
+      "predictions": {
+        "Cap only": 30736.986,
+        "Hybrid": 37007.331,
+        "Mode": 29105.937,
+        "Mode + cap": 25200.546,
+        "Pooled": 29238.204
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": 23113.14,
+      "actual_energy": 0.27171618,
+      "cap_w": 500,
+      "energy": {
+        "Cap only": 0.25658895,
+        "Hybrid": 0.21311374,
+        "Mode": 0.26852172,
+        "Mode + cap": 0.3101352,
+        "Pooled": 0.26974198
+      },
+      "gpu": "h200",
+      "mode": "Server",
+      "predictions": {
+        "Cap only": 25722.074,
+        "Hybrid": 30969.378,
+        "Mode": 24579.017,
+        "Mode + cap": 21281.041,
+        "Pooled": 24467.827
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": 48987.9,
+      "actual_energy": 0.12563926,
+      "cap_w": 500,
+      "energy": {
+        "Cap only": 0.13869314,
+        "Hybrid": 0.11519364,
+        "Mode": 0.14646528,
+        "Mode + cap": 0.16916336,
+        "Pooled": 0.1458027
+      },
+      "gpu": "h200",
+      "mode": "Offline",
+      "predictions": {
+        "Cap only": 47587.07,
+        "Hybrid": 57294.832,
+        "Mode": 45061.875,
+        "Mode + cap": 39015.54,
+        "Pooled": 45266.652
+      },
+      "workload": "mixtral-8x7b"
+    },
+    {
+      "actual": 45496.95,
+      "actual_energy": 0.13572111,
+      "cap_w": 500,
+      "energy": {
+        "Cap only": 0.16573349,
+        "Hybrid": 0.1376524,
+        "Mode": 0.17344099,
+        "Mode + cap": 0.20031957,
+        "Pooled": 0.17422917
+      },
+      "gpu": "h200",
+      "mode": "Server",
+      "predictions": {
+        "Cap only": 39822.972,
+        "Hybrid": 47946.858,
+        "Mode": 38053.288,
+        "Mode + cap": 32947.355,
+        "Pooled": 37881.143
+      },
+      "workload": "mixtral-8x7b"
+    },
+    {
+      "actual": 146960.0,
+      "actual_energy": 0.064208288,
+      "cap_w": null,
+      "energy": {
+        "Cap only": 0.044007633,
+        "Hybrid": 0.044007633,
+        "Mode": 0.067114266,
+        "Mode + cap": 0.060100122,
+        "Pooled": 0.06465648
+      },
+      "gpu": "b200",
+      "mode": "Offline",
+      "predictions": {
+        "Cap only": 238322.29,
+        "Hybrid": 238322.29,
+        "Mode": 156270.8,
+        "Mode + cap": 174508.8,
+        "Pooled": 162211.12
+      },
+      "workload": "llama3.1-8b"
+    },
+    {
+      "actual": 128689.0,
+      "actual_energy": 0.070022069,
+      "cap_w": null,
+      "energy": {
+        "Cap only": 0.055148836,
+        "Hybrid": 0.055148836,
+        "Mode": 0.078058034,
+        "Mode + cap": 0.069900152,
+        "Pooled": 0.081025253
+      },
+      "gpu": "b200",
+      "mode": "Server",
+      "predictions": {
+        "Cap only": 190176.27,
+        "Hybrid": 190176.27,
+        "Mode": 134361.57,
+        "Mode + cap": 150042.59,
+        "Pooled": 129441.13
+      },
+      "workload": "llama3.1-8b"
+    },
+    {
+      "actual": 37713.6,
+      "actual_energy": 0.13178137,
+      "cap_w": null,
+      "energy": {
+        "Cap only": 0.098821778,
+        "Hybrid": 0.098821778,
+        "Mode": 0.11371472,
+        "Mode + cap": 0.10557622,
+        "Pooled": 0.11150466
+      },
+      "gpu": "h100_nvl",
+      "mode": "Offline",
+      "predictions": {
+        "Cap only": 49738.024,
+        "Hybrid": 49738.024,
+        "Mode": 43223.954,
+        "Mode + cap": 46555.939,
+        "Pooled": 44080.669
+      },
+      "workload": "mixtral-8x7b"
+    },
+    {
+      "actual": 37934.5,
+      "actual_energy": 0.1338175,
+      "cap_w": null,
+      "energy": {
+        "Cap only": 0.11805579,
+        "Hybrid": 0.11805579,
+        "Mode": 0.13061828,
+        "Mode + cap": 0.12127,
+        "Pooled": 0.13320718
+      },
+      "gpu": "h100_nvl",
+      "mode": "Server",
+      "predictions": {
+        "Cap only": 41634.553,
+        "Hybrid": 41634.553,
+        "Mode": 37630.26,
+        "Mode + cap": 40531.046,
+        "Pooled": 36898.911
+      },
+      "workload": "mixtral-8x7b"
+    },
+    {
+      "actual": 102909.0,
+      "actual_energy": 0.10106988,
+      "cap_w": null,
+      "energy": {
+        "Cap only": 0.080567387,
+        "Hybrid": 0.080567387,
+        "Mode": 0.12287007,
+        "Mode + cap": 0.11002886,
+        "Pooled": 0.11837046
+      },
+      "gpu": "b200",
+      "mode": "Offline",
+      "predictions": {
+        "Cap only": 130176.74,
+        "Hybrid": 130176.74,
+        "Mode": 85358.46,
+        "Mode + cap": 95320.445,
+        "Pooled": 88603.189
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": 99159.3,
+      "actual_energy": 0.10530792,
+      "cap_w": null,
+      "energy": {
+        "Cap only": 0.10096425,
+        "Hybrid": 0.10096425,
+        "Mode": 0.14290548,
+        "Mode + cap": 0.12797036,
+        "Pooled": 0.14833774
+      },
+      "gpu": "b200",
+      "mode": "Server",
+      "predictions": {
+        "Cap only": 103878.36,
+        "Hybrid": 103878.36,
+        "Mode": 73391.169,
+        "Mode + cap": 81956.48,
+        "Pooled": 70703.517
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": 18084.9,
+      "actual_energy": 0.27382236,
+      "cap_w": null,
+      "energy": {
+        "Cap only": 0.15277604,
+        "Hybrid": 0.15277604,
+        "Mode": 0.17580016,
+        "Mode + cap": 0.16321824,
+        "Pooled": 0.17238346
+      },
+      "gpu": "h100_nvl",
+      "mode": "Offline",
+      "predictions": {
+        "Cap only": 32172.585,
+        "Hybrid": 32172.585,
+        "Mode": 27959.018,
+        "Mode + cap": 30114.282,
+        "Pooled": 28513.176
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": 15553.3,
+      "actual_energy": 0.31198074,
+      "cap_w": null,
+      "energy": {
+        "Cap only": 0.20192297,
+        "Hybrid": 0.20192297,
+        "Mode": 0.23235379,
+        "Mode + cap": 0.21572435,
+        "Pooled": 0.22783796
+      },
+      "gpu": "h100_nvl",
+      "mode": "Offline",
+      "predictions": {
+        "Cap only": 24341.956,
+        "Hybrid": 24341.956,
+        "Mode": 21153.948,
+        "Mode + cap": 22784.633,
+        "Pooled": 21573.227
+      },
+      "workload": "llama2-70b-interactive"
+    },
+    {
+      "actual": 16848.6,
+      "actual_energy": 0.29641988,
+      "cap_w": null,
+      "energy": {
+        "Cap only": 0.18251134,
+        "Hybrid": 0.18251134,
+        "Mode": 0.20193265,
+        "Mode + cap": 0.18748044,
+        "Pooled": 0.20593503
+      },
+      "gpu": "h100_nvl",
+      "mode": "Server",
+      "predictions": {
+        "Cap only": 26930.929,
+        "Hybrid": 26930.929,
+        "Mode": 24340.789,
+        "Mode + cap": 26217.136,
+        "Pooled": 23867.722
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": 11041.5,
+      "actual_energy": 0.44904768,
+      "cap_w": null,
+      "energy": {
+        "Cap only": 0.24122391,
+        "Hybrid": 0.24122391,
+        "Mode": 0.26689291,
+        "Mode + cap": 0.24779152,
+        "Pooled": 0.27218282
+      },
+      "gpu": "h100_nvl",
+      "mode": "Server",
+      "predictions": {
+        "Cap only": 20376.09,
+        "Hybrid": 20376.09,
+        "Mode": 18416.375,
+        "Mode + cap": 19836.03,
+        "Pooled": 18058.451
+      },
+      "workload": "llama2-70b-interactive"
+    },
+    {
+      "actual": 1637.11,
+      "actual_energy": 6.0422085,
+      "cap_w": null,
+      "energy": {
+        "Cap only": 6.0382968,
+        "Hybrid": 6.0382968,
+        "Mode": 9.2087628,
+        "Mode + cap": 8.2463506,
+        "Pooled": 8.8715295
+      },
+      "gpu": "b200",
+      "mode": "Offline",
+      "predictions": {
+        "Cap only": 1736.9136,
+        "Hybrid": 1736.9136,
+        "Mode": 1138.9152,
+        "Mode + cap": 1271.8353,
+        "Pooled": 1182.2088
+      },
+      "workload": "llama3.1-405b"
+    },
+    {
+      "actual": 1249.04,
+      "actual_energy": 7.658826,
+      "cap_w": null,
+      "energy": {
+        "Cap only": 7.5669836,
+        "Hybrid": 7.5669836,
+        "Mode": 10.71036,
+        "Mode + cap": 9.5910148,
+        "Pooled": 11.117492
+      },
+      "gpu": "b200",
+      "mode": "Server",
+      "predictions": {
+        "Cap only": 1386.0212,
+        "Hybrid": 1386.0212,
+        "Mode": 979.23883,
+        "Mode + cap": 1093.5235,
+        "Pooled": 943.37821
+      },
+      "workload": "llama3.1-405b"
+    }
+  ],
+  "wall_energy": {
+    "Cap only": {
+      "bias": 0.80666791,
+      "factor": 1.2814908,
+      "mdape": 0.21634646,
+      "n": 18,
+      "worst": 1.8615389
+    },
+    "Hybrid": {
+      "bias": 0.74943698,
+      "factor": 1.3364315,
+      "mdape": 0.23289166,
+      "n": 18,
+      "worst": 1.8615389
+    },
+    "Mode": {
+      "bias": 0.94727963,
+      "factor": 1.2906498,
+      "mdape": 0.26657619,
+      "n": 18,
+      "worst": 1.6825014
+    },
+    "Mode + cap": {
+      "bias": 0.94213306,
+      "factor": 1.2831516,
+      "mdape": 0.21088184,
+      "n": 18,
+      "worst": 1.8121996
+    },
+    "Pooled": {
+      "bias": 0.94727963,
+      "factor": 1.2906498,
+      "mdape": 0.2767172,
+      "n": 18,
+      "worst": 1.6498017
+    }
+  },
+  "wall_rates": {
+    "Cap only": {
+      "bias": 1.2865633,
+      "factor": 1.3099622,
+      "mdape": 0.29015819,
+      "n": 18,
+      "worst": 1.8454096
+    },
+    "Hybrid": {
+      "bias": 1.384812,
+      "factor": 1.384812,
+      "mdape": 0.4024192,
+      "n": 18,
+      "worst": 1.8538519
+    },
+    "Mode": {
+      "bias": 1.0955892,
+      "factor": 1.2749267,
+      "mdape": 0.19327555,
+      "n": 18,
+      "worst": 1.6679233
+    },
+    "Mode + cap": {
+      "bias": 1.101574,
+      "factor": 1.2710535,
+      "mdape": 0.21334473,
+      "n": 18,
+      "worst": 1.7964977
+    },
+    "Pooled": {
+      "bias": 1.0955892,
+      "factor": 1.27771,
+      "mdape": 0.20677212,
+      "n": 18,
+      "worst": 1.6429891
+    }
+  }
+}

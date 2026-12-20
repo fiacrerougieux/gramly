@@ -4,7 +4,14 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Compared frozen load forecasts with simpler baselines on Kestrel, with separate GPU energy checks. Production estimates are unchanged.
+
+- Added research-only joint holdouts and local vLLM replay with telemetry and audited server meter exports.
+
+- Added an offline server pilot planner and paired AC energy analysis for controlled concurrency and arrival rates.
+
 - Added an offline hybrid throughput study with grouped holdouts and server energy intervals. Production estimates are unchanged.
+- Added offline load-aware throughput experiments with checkpoint and GPU family holdouts. Production estimates are unchanged.
 
 - Added an interactive D3 **AI Data Centre Power Map** (`data/dc_power_hierarchy.json`, `docs/datacenter.html`, `docs/dc-power-viz.js`, `docs/dc-power-viz.css`, generated `docs/dc-power-data.js`, vendored offline ISC-licensed `docs/vendor/d3.v7.min.js` and `d3-sankey.min.js`, plus compact `#anatomy` section live-wired to the calculator in `docs/index.html`): visual-first 5-beat tour tracing 1,000 W from utility substation to Tensor Cores with an animated particle Sankey, 8-layer zoomable icicle (`L0`-`L7`), draggable ISO/IEC 30134-2 meter blind-spot scrubber, prefill/decode and non-GPU idle-floor morph, and silicon data-movement pulse simulator.
 
