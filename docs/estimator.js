@@ -420,5 +420,5 @@ function estimateIT(m,p,out,u,c,gen,hwSel,reg="single_node",batchOv=null){
 }
 
 if(typeof module!=="undefined"&&module.exports){
- module.exports={MODELS,PROV,HW,ZI,MODEL_PRICES,MODEL_PRICE_BASIS,PRICES_AS_OF,estimateIT,blendZone,cfeIntensity,contractView,tokenSplit,predDur,combineLogRss,mean,wMean,med};
+ module.exports={MODELS,PROV,HW,ZI,CLOUD,GR,GR_W,PUE_CLS,PUE_DEF,MODEL_PRICES,MODEL_PRICE_BASIS,MODEL_CAVEATS,PRICES_AS_OF,estimateIT,blendZone,cfeIntensity,contractView,tokenSplit,predDur,combineLogRss,mean,wMean,med};
 }

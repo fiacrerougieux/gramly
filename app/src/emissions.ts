@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
+import { JsFallbackEstimator } from "./js_fallback.ts";
 
 export interface EmissionRequest {
   id?: string;
@@ -58,15 +59,43 @@ const ZERO_UNAVAILABLE = (reason: string): EmissionResult => ({
  * Single boundary for emissions estimation so the Python sidecar can later be
  * swapped for a pure TypeScript port in this one file.
  */
+export type EstimatorMode = "auto" | "python" | "js";
+
 export class EmissionsClient {
   private baseUrl = "";
   get endpoint(): string { return this.baseUrl; }
   private proc: ChildProcess | null = null;
+  private fallback: JsFallbackEstimator | null = null;
   private port: number;
+  private mode: EstimatorMode;
+  private pythonBin: string;
+  private customSizesPath?: string;
   private token = "";
 
-  constructor(options?: { port?: number }) {
+  constructor(options?: { port?: number; mode?: EstimatorMode; pythonBin?: string; customSizesPath?: string }) {
     this.port = options?.port ?? Number(process.env.EMISSIONS_PORT || 8787);
+    const envMode = process.env.GRAMLY_ESTIMATOR;
+    this.mode =
+      options?.mode ??
+      (envMode === "js" || envMode === "python" || envMode === "auto" ? envMode : "auto");
+    this.pythonBin = options?.pythonBin ?? process.env.PYTHON_BIN ?? "python3";
+    this.customSizesPath = options?.customSizesPath;
+  }
+
+  get backend(): "python-sidecar" | "js-fallback" | "offline" {
+    if (this.proc && this.baseUrl) return "python-sidecar";
+    if (this.fallback) return "js-fallback";
+    return "offline";
+  }
+
+  private activateFallback(): boolean {
+    try {
+      this.fallback = new JsFallbackEstimator({ customSizesPath: this.customSizesPath });
+      return true;
+    } catch {
+      this.fallback = null;
+      return false;
+    }
   }
 
   private request(url: string, options: RequestInit) {
@@ -78,12 +107,20 @@ export class EmissionsClient {
 
   async start(): Promise<boolean> {
     if (this.proc) return this.isHealthy();
+    if (this.mode === "js") {
+      return this.activateFallback();
+    }
     this.token = crypto.randomUUID();
     const scriptPath = path.resolve(import.meta.dir, "..", "sidecar", "emissions_server.py");
-    const child = spawn(process.env.PYTHON_BIN || "python3", [scriptPath], {
-      env: { ...process.env, EMISSIONS_PORT: String(this.port), EMISSIONS_TOKEN: this.token },
-      stdio: ["ignore", "pipe", "inherit"],
-    });
+    let child: ChildProcess;
+    try {
+      child = spawn(this.pythonBin, [scriptPath], {
+        env: { ...process.env, EMISSIONS_PORT: String(this.port), EMISSIONS_TOKEN: this.token },
+        stdio: ["ignore", "pipe", "inherit"],
+      });
+    } catch {
+      return this.mode === "auto" ? this.activateFallback() : false;
+    }
     this.proc = child;
     const clear = () => {
       if (this.proc === child) {
@@ -107,6 +144,9 @@ export class EmissionsClient {
       await Bun.sleep(50);
     }
     if (this.proc === child) this.stop();
+    if (this.mode === "auto") {
+      return this.activateFallback();
+    }
     return false;
   }
 
@@ -115,10 +155,12 @@ export class EmissionsClient {
       this.proc.kill("SIGTERM");
       this.proc = null;
     }
+    this.fallback = null;
     this.baseUrl = "";
   }
 
   async isHealthy(): Promise<boolean> {
+    if (this.fallback && !this.proc) return true;
     try {
       const res = await this.request(`${this.baseUrl}/health`, { signal: AbortSignal.timeout(800) });
       return res.ok;
@@ -128,16 +170,19 @@ export class EmissionsClient {
   }
 
   async health(): Promise<Record<string, unknown>> {
+    if (this.fallback && !this.proc) return this.fallback.health();
     try {
       const res = await this.request(`${this.baseUrl}/health`, { signal: AbortSignal.timeout(1500) });
       if (!res.ok) return { ok: false, status: res.status };
-      return (await res.json()) as Record<string, unknown>;
+      const data = (await res.json()) as Record<string, unknown>;
+      return { backend: "python-sidecar", ...data };
     } catch (err) {
       return { ok: false, error: String(err) };
     }
   }
 
   async estimate(req: EmissionRequest): Promise<EmissionResult> {
+    if (this.fallback && !this.proc) return this.fallback.estimate(req);
     try {
       const res = await this.request(`${this.baseUrl}/estimate`, {
         method: "POST",
@@ -177,6 +222,7 @@ export class EmissionsClient {
 
   async estimateBatch(items: EmissionRequest[]): Promise<EmissionResult[]> {
     if (items.length === 0) return [];
+    if (this.fallback && !this.proc) return this.fallback.estimateBatch(items);
     try {
       const res = await this.request(`${this.baseUrl}/estimate-batch`, {
         method: "POST",
@@ -215,11 +261,13 @@ export class EmissionsClient {
   }
 
   async getSizes(): Promise<Record<string, unknown>> {
+    if (this.fallback && !this.proc) return this.fallback.getSizes();
     const res = await this.request(`${this.baseUrl}/sizes`, { signal: AbortSignal.timeout(3000) });
     return (await res.json()) as Record<string, unknown>;
   }
 
   async setCustomSize(payload: { model: string; total_b?: number; active_b?: number; delete?: boolean }): Promise<Record<string, unknown>> {
+    if (this.fallback && !this.proc) return this.fallback.setCustomSize(payload);
     const res = await this.request(`${this.baseUrl}/sizes`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

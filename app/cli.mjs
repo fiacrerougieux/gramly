@@ -37,11 +37,13 @@ const HELP_TEXT = [
   "  label        Generate AI Endpoint Carbon Labels (SVG/JSON/Markdown) and RFP comparisons",
   "",
   "Options:",
+  "  --js           Use the built-in JS estimator fallback (no Python required)",
   "  -h, --help     Show this help message and exit",
   "  -V, --version  Show the version and exit",
   "",
   "Environment:",
   "  PORT, EMISSIONS_PORT  Override dashboard or sidecar localhost ports",
+  "  GRAMLY_ESTIMATOR      Force 'auto' (default), 'python', or 'js' estimator backend",
   "  PYTHON_BIN            Override the Python 3.11+ executable path",
   "  NO_COLOR              Disable terminal colour output",
 ].join("\n");
@@ -52,6 +54,7 @@ const SUBCOMMAND_SCRIPTS = {
   label: "label.py",
 };
 const isSubcommand = Object.prototype.hasOwnProperty.call(SUBCOMMAND_SCRIPTS, subcommand);
+let forceJs = process.env.GRAMLY_ESTIMATOR === "js";
 if (!isSubcommand) {
   if (args.includes("-h") || args.includes("--help")) {
     console.log(HELP_TEXT);
@@ -61,25 +64,31 @@ if (!isSubcommand) {
     console.log(`gramly ${readVersion()}`);
     process.exit(0);
   }
-  if (args.length > 0) {
-    console.error(`gramly: unknown argument '${args[0]}'. Run 'gramly --help' for usage.`);
+  const unknown = args.filter(a => a !== "--js");
+  if (args.includes("--js")) forceJs = true;
+  if (unknown.length > 0) {
+    console.error(`gramly: unknown argument '${unknown[0]}'. Run 'gramly --help' for usage.`);
     process.exit(2);
   }
 }
 const python = (process.env.PYTHON_BIN ? [process.env.PYTHON_BIN] :
   ["python3", "python3.14", "python3.13", "python3.12", "python3.11"]).find(bin =>
     spawnSync(bin, ["-c", "import sys; sys.exit(sys.version_info < (3,11))"]).status === 0);
-if (!python) {
-  console.error("Install Python 3.11+ or set PYTHON_BIN to its executable path.");
-  process.exit(1);
-}
 if (isSubcommand) {
+  if (!python) {
+    console.error(`gramly ${subcommand} requires Python 3.11+. Install Python 3.11+ or set PYTHON_BIN.`);
+    process.exit(1);
+  }
   const scriptName = SUBCOMMAND_SCRIPTS[subcommand];
   const res = spawnSync(python, [join(root, "..", scriptName), ...args.slice(1)], {
     stdio: "inherit",
     env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
   });
   process.exit(res.status ?? 1);
+}
+const useJsFallback = forceJs || !python;
+if (!python && !forceJs) {
+  console.error("Python 3.11+ not found; starting Gramly dashboard with built-in JS estimator fallback (offline annual grids).");
 }
 
 async function port(requested, preferred, exclude) {
@@ -115,7 +124,10 @@ try {
 const child = spawn(bun, [join(root, "src/server.ts")], {
   stdio: "inherit",
   env: {
-    ...process.env, PYTHON_BIN: python, PORT: String(web), EMISSIONS_PORT: String(estimator),
+    ...process.env,
+    ...(python ? { PYTHON_BIN: python } : {}),
+    GRAMLY_ESTIMATOR: useJsFallback ? "js" : (process.env.GRAMLY_ESTIMATOR || "auto"),
+    PORT: String(web), EMISSIONS_PORT: String(estimator),
     TOKEN_TRACE_DB: process.env.TOKEN_TRACE_DB || join(data, "token-trace.sqlite"),
     CUSTOM_SIZES_PATH: process.env.CUSTOM_SIZES_PATH || join(data, "custom_sizes.json"),
     PYTHONDONTWRITEBYTECODE: "1",
