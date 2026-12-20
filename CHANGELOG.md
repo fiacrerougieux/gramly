@@ -4,6 +4,10 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Compared frozen load forecasts with simpler baselines on Kestrel, with separate GPU energy checks. Production estimates are unchanged.
+
+- Added research-only joint holdouts and local vLLM replay with telemetry and audited server meter exports.
+
 - Added an offline server pilot planner and paired AC energy analysis for controlled concurrency and arrival rates.
 
 - Added an offline hybrid throughput study with grouped holdouts and server energy intervals. Production estimates are unchanged.

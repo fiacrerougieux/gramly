@@ -71,3 +71,57 @@ For optional prospective scoring, add estimator_revision and forecasts to the co
 Observed batch is the unweighted mean across decode steps. The scorer interpolates adjacent frozen predictions at that mean. Positive improvement means lower absolute log error than default. Bias is the geometric mean predicted/measured ratio. Typical error is the exponential of mean absolute log error. The cap arm is diagnostic. This is conditional scoring given observed concurrency. It does not forecast queueing from arrival rates. Results are descriptive and require independent confirmation before changing production.
 
 Run the synthetic checks with `python3 scripts/no_network.py -- python3 -m unittest tests.test_server_meter tests.test_server_pilot`.
+
+## Phase 4 transfer tests
+
+See also the [Kestrel transfer benchmark](../kestrel/README.md) and its [measurement audit](../kestrel/measurements.md).
+
+Run `python3 scripts/no_network.py -- python3 -m studies.server_meter.holdout` from the research checkout. This reuses the [Phase 2](../../reports/Load%20validation.md) predictions' methods and source files. All results below are retrospective as of 20 December 2026.
+
+| Test | Runs | Cap only | Mode + cap | Mode + cap bias |
+|---|---:|---:|---:|---:|
+| Joint holdout, generated tokens/s | 18 | 1.345× | 1.503× | 1.262 |
+| Joint holdout, AC J/generated token | 18 | 1.341× | 1.471× | 0.822 |
+| B300, generated tokens/s | 30 | 1.096× | 1.317× | 0.759 |
+
+For each AC target, remove its entire model family (Llama or Mixtral) from both the throughput references and residual calibration. Apply Phase 2's nested GPU exclusions, grouping H100 NVL with H100. Both methods share the reduced training set, hardware assumptions and watts estimate. Typical error weights each run equally. Mode calibration helped in three of five GPU/model pairs but losses on H100/Llama and H200/Mixtral outweighed those gains even with equal weight per pair. Each inner fit can be down to one GPU family and one model family. The five groups share training data and the watts assumptions have seen related measurements. These are stress tests with limited support.
+
+For B300 use all eligible non-B300 throughput references. Derive each scenario multiplier from the geometric mean of measured rate divided by the cap-only prediction on the 18 metered runs, each forecast without its GPU family. Apply it unchanged to the [previously inspected B300 rows](../../reports/Hybrid%20validation.md). With no recorded board cap the baseline reduces to hybrid. No AC result is possible. Both tests argue for retaining cap only as the comparator. Neither establishes prospective performance.
+
+### Public data screen, 20 December 2026
+
+- [MLCommons 6.1 summary](https://github.com/mlcommons/inference_results_v6.1/blob/main/summary.csv), SHA-256 pinned in [Throughput references](../../reports/Throughput%20references.json). Filtering the local CSV for Units containing "token" case-insensitively gave 354 rows, all with has_power=False. The narrower 30-row filter is in scripts/validate_candidate.py.
+- [Wang et al., LLM-PowerTrace, 28 October 2026](https://arxiv.org/pdf/2610.38315), Tables 9 and 10 and inference sweeps in the appendix. Prioritise A100 and Qwen3 as candidates outside the eight-GPU fit. The study reports GPU power, throughput, closed-loop concurrency and separate arrival sweeps. Client limits differ from active decoder counts. The [linked explorer](https://systems-power-review.github.io/training-power-trace-explorer/) returned HTTP 404 during review. Verify raw files, licensing, token definitions and overlapping windows before a GPU-only test.
+- [DGX Spark benchmark card](https://huggingface.co/datasets/Djangodevreng/dgx-spark-benchmarks) describes rate sweeps and peak concurrency. No matched whole-server AC series was established from the card. Reserve for queueing diagnostics pending verification.
+
+No new trace data are redistributed. Preserve a genuinely unseen hardware/model pairing for prospective evaluation.
+
+## Phase 4 collection
+
+Run the client on the dedicated node with Python 3.11+, NVIDIA drivers and vLLM listening on loopback. Commission one engine with prefix caching disabled, no retries, one sequence per request, and the planned server max_num_seqs. Check the engine accepts token-ID completions, ignore_eos, add_special_tokens=false and request_id. Confirm it preserves the submitted identifier at ingress and provides the [two scheduler gauges](https://docs.vllm.ai/en/latest/design/metrics/). Pin the engine and collector revisions in setup.json. Do a disposable rehearsal first. A 256-thread burst may exceed the example 20 ms tolerance. Verify ingress against the frozen schedule before scoring.
+
+1. Store an ordered JSON array of fixed-length integer token-ID arrays in workload.json and the fixed manifest including a string model field in setup.json under PILOT. Hash their exact bytes for the Phase 3 plan. Use private storage with umask 077. Pre-arm all AC channels and the instrumented engine. Choose START as a future UTC ISO timestamp coinciding with a real meter sample, allowing several seconds to prepare. Set RUN to the next plan ID.
+2. Warm up and drain. Run the replay command below. It sends requests independently of responses. It writes timing, HTTP status and token counts without text to raw/RUN/client.json and samples scheduler gauges and nvidia-smi to telemetry.jsonl. The default interval is a one-second pause between samples. Verify monitoring overhead, gauge freshness and GPU identities. Transport errors invalidate the collection. Keep the raw directory for diagnosis.
+3. Drain and stop the meter on a common endpoint. Supply the three instrument files below under raw/RUN. Export after checking clocks, feeds and isolation. The exporter validates with Phase 3 before publishing exports/RUN. Repeat in plan order, then run the Phase 3 analysis.
+
+```sh
+python3 -m studies.server_meter.collect replay "$PILOT" "$FROZEN_SHA256" "$RUN" --start "$START" --port 8000 --interval 1
+python3 -m studies.server_meter.collect export "$PILOT" "$FROZEN_SHA256" "$RUN"
+```
+
+- meter.csv uses the [cumulative Wh schema](synthetic/meter.csv) trimmed to exact endpoints. No interpolation or GPU-to-wall conversion.
+- instrument.json uses the Phase 3 run.json schema above, with the actual cap, observed setup and workload digests, independent attempt and decode-step totals, and verified flags. Use exactly the scheduled start string. Never infer successful isolation from a gauge.
+- engine.jsonl requires a site logger on the server. Emit one JSON object per event, using the following shapes. Keep decode steps ordered. For failures supply the actual status and omit unavailable token fields. IDs follow RUN-index. Use actual server timestamps. These abbreviated synthetic events illustrate the format only.
+
+```jsonl
+{"kind":"step","run_id":"run-0001","step":1,"utc":"2026-01-01T00:00:01Z","active":1}
+{"kind":"attempt","run_id":"run-0001","request_id":"run-0001-0","arrival_utc":"2026-01-01T00:00:00Z","first_token_utc":"2026-01-01T00:00:00.5Z","last_token_utc":"2026-01-01T00:00:01Z","end_utc":"2026-01-01T00:00:01.1Z","status":"success","prompt_tokens":512,"cached_tokens":0,"generated_tokens":256}
+```
+
+The client cannot observe exact decode steps or physical AC feeds through stock vLLM. The integration boundary is a file export from each instrument. diagnostics.json reports unweighted sample means for complete in-window polls and omits GPU and queue summaries if none qualify. Compare these with mean_active, successful_output_tokens_per_s, mean_ac_W and ac_J_per_successful_output_token by run ID. Inspect raw gaps before interpreting averages.
+
+### Partner pilot request
+
+Seek dedicated access to a single engine with independent cumulative AC counters on every feed, server ingress and decoder instrumentation, and a second GPU configuration for replication. Agree on meter uncertainty, clock alignment, privacy and publication of aggregates before scheduling. Reserve commissioning plus five randomised nine-cell blocks over at least two days on each system. Record idle controls separately. Archive the plan and both methods' prospective throughput and AC predictions before measurement. The experimental sequence cap differs from a GPU board power limit. Phase 3's observed-batch score alone cannot test the Phase 2 power-cap baseline. Establish a matching workload and hardware specification for both predictors first.
+
+Require at least 45 valid independent controlled runs, typical throughput and AC energy errors each at most 1.20×, energy bias from 0.95 through 1.05 and reproducible paired gains over cap only on both systems before considering integration. Report block-level differences and failures. Keep second-system outcomes sealed through model selection.

@@ -30,7 +30,7 @@ Dates below use the report's internal `*Generated:*` / `*Snapshot:*` / `*Consoli
 
 [Server transfer and validation](../studies/validation/README.md) describes offline workload replay, a retrospective paired uncertainty check and a protocol for scoring new meter exports. No prospective results are claimed.
 
-The [controlled server pilot](../studies/server_meter/README.md#phase-3-controlled-pilot) implements the fixed-length portion of the [serving experiment](Serving%20experiment.md). Its examples are synthetic.
+The [controlled server pilot](../studies/server_meter/README.md#phase-3-controlled-pilot) implements the fixed-length portion of the [serving experiment](Serving%20experiment.md). Its examples are synthetic. See the [Phase 4 transfer tests](../studies/server_meter/README.md#phase-4-transfer-tests) for retrospective comparisons and collection requirements. The [Kestrel comparison](../studies/kestrel/README.md) is a retrospective study verified against external files outside CI.
 
 [Copilot workloads](Copilot%20workloads.md) (19 December 2026) compares a 40-call example with reported token counts. [Rebuild instructions](../studies/copilot/README.md) cover the external archives. CI checks aggregate consistency and the generated [explorer](../docs/copilot.html) offline. The [facility checks](../studies/facilities/README.md) and [synthetic meter example](../studies/server_meter/README.md) are separate from measured wall validation.
 
