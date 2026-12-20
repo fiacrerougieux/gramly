@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Added an offline server pilot planner and paired AC energy analysis for controlled concurrency and arrival rates.
+
 - Added an offline hybrid throughput study with grouped holdouts and server energy intervals. Production estimates are unchanged.
 - Added offline load-aware throughput experiments with checkpoint and GPU family holdouts. Production estimates are unchanged.
 
