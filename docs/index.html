@@ -26,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./dc-power-viz.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff3ef,#261d19);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5e534f,#b7a9a2);--rule:light-dark(#e3c3b9,#433530);--teal:light-dark(#0a6770,#4fb3bd);--claret:light-dark(#990f3d,#ec6b8d);--tealsoft:light-dark(#b9dcdc,#21474a);--amber:light-dark(#9a4306,#f59e0b)}
 :root[data-theme=light]{color-scheme:light}
@@ -809,7 +810,7 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
 <header class="top"><div class="wrap">
  <a class="mark" href="#" aria-label="grams/token home">grams<span>/</span>token</a>
  <nav class="nav" aria-label="Site">
-  <a href="#why">Why</a><a href="#fp">Drivers</a><a href="#scorecard">Disclosure</a><a href="#tools">Estimate</a><a href="#where">Where</a><a href="#usage">Your usage</a><a href="#method">Method</a><a href="https://github.com/fiacrerougieux/grams-per-token">GitHub</a>
+  <a href="#why">Why</a><a href="#fp">Drivers</a><a href="#scorecard">Disclosure</a><a href="#tools">Estimate</a><a href="#anatomy">Power map</a><a href="#where">Where</a><a href="#usage">Your usage</a><a href="#method">Method</a><a href="https://github.com/fiacrerougieux/grams-per-token">GitHub</a>
  </nav>
 </div></header>
 <main id="main-content" tabindex="-1">
@@ -1118,6 +1119,14 @@ Training: 0 of 3">xAI<small>maker · 8%</small></a></div></div><!-- <<< END GENE
     </div>
    </div>
   </div>
+ </div>
+</section>
+
+<section class="band sec" id="anatomy" aria-labelledby="anat-h">
+ <div class="wrap">
+  <h2 id="anat-h">Inside the data centre: where 1,000 W goes before a token is computed</h2>
+  <p class="lede">Switch cooling regimes, project your call above onto every hardware tier, or reveal the <code>nvidia-smi</code> blind spot.</p>
+  <div id="dc-compact"></div>
  </div>
 </section>
 
@@ -1441,11 +1450,15 @@ python3 token_carbon.py "Explain PUE" \
   <p><b style="color:var(--ink)">These figures are estimates, not measurements.</b> Do not use them for formal emissions reporting. What they leave out is listed under <a href="#limits">Limits</a>.</p>
   <p>Everyday anchors: an average US petrol car emits 393 g CO₂e per mile tailpipe only (<a href="https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references">EPA</a>, tank-to-wheel); an hour of video streaming in Europe emits about 55 g lifecycle (<a href="https://www.carbontrust.com/sites/default/files/documents/resource/public/Carbon-impact-of-video-streaming.pdf">Carbon Trust</a>). Treat these as rough order-of-magnitude anchors against our lifecycle electricity plus embodied hardware figures.</p>
   <p>Scenario sweep: 40-call MiniMax M2.5 session (800k input, 12k output), computed directly by <code>estimator.js</code>. The 2,412 unweighted paths exclude physically invalid pairings (such as GB200 racks in a retail room) and what-ifs (solar with batteries).</p>
-  <p>grams-per-token · <a href="https://github.com/fiacrerougieux/grams-per-token">GitHub</a> · <a href="./label.html">Endpoint Carbon Label</a> · <a href="./disclosure-index.html">Disclosure Index</a> · <a href="./calibration.html">Calibration Leaderboard</a> · <a href="./copilot.html">Copilot Study</a> · <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Performance%20vs%20CO2e%20Pareto.md">Pareto study</a> · <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Benchmark%20and%20estimator%20comparison.md">Benchmark comparison</a> · <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Accuracy%20deep%20research.md">Accuracy research</a> · <a href="https://github.com/fiacrerougieux/grams-per-token/issues/new?template=provider-data-correction.yml">Report provider data</a> · EcoLogits (JOSS 2025) · SemiAnalysis InferenceX (Apache-2.0) · electricitymaps-contrib</p>
+  <p>grams-per-token · <a href="https://github.com/fiacrerougieux/grams-per-token">GitHub</a> · <a href="./datacenter.html">Data Centre Power Map</a> · <a href="./label.html">Endpoint Carbon Label</a> · <a href="./disclosure-index.html">Disclosure Index</a> · <a href="./calibration.html">Calibration Leaderboard</a> · <a href="./copilot.html">Copilot Study</a> · <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Performance%20vs%20CO2e%20Pareto.md">Pareto study</a> · <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Benchmark%20and%20estimator%20comparison.md">Benchmark comparison</a> · <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/reports/Accuracy%20deep%20research.md">Accuracy research</a> · <a href="https://github.com/fiacrerougieux/grams-per-token/issues/new?template=provider-data-correction.yml">Report provider data</a> · EcoLogits (JOSS 2025) · SemiAnalysis InferenceX (Apache-2.0) · electricitymaps-contrib</p>
  </div>
  <div><p>MIT licence. <a href="https://github.com/fiacrerougieux/grams-per-token">source</a>, <a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/CHANGELOG.md">changelog</a></p></div>
 </div></footer>
 
+<script src="./vendor/d3.v7.min.js"></script>
+<script src="./vendor/d3-sankey.min.js"></script>
+<script src="./dc-power-data.js"></script>
+<script src="./dc-power-viz.js"></script>
 <script src="estimator.js"></script>
 <script>
 {
@@ -1506,6 +1519,7 @@ function calc(){
  const[useLo,useHi]=combineLogRss(useMid,[[meterLo,meter,meterHi],[loI,mdI,hiI]]);
  return{m,p,gen,e,zs,meterLo,meter,meterHi,lo:loI,hi:hiI,md:mdI,useLo,useMid,useHi};
 }
+const dcCompact=(typeof window!=="undefined"&&window.DCPowerViz&&$("dc-compact"))?window.DCPowerViz.mountCompactSankey($("dc-compact"),{data:window.DC_POWER_DATA}):null;
 function render(){
  const r=calc(),{m,p,e}=r;
  const lo=r.useLo+e.embLo,mid=r.useMid+e.emb,hi=r.useHi+e.embHi;
@@ -1569,6 +1583,7 @@ function render(){
  $("emb").textContent=`Embodied (${sig(e.hwGpus,2)} × ${String(e.hw.cls).replace(/^(class|mix):/,"").replace(/\+/g," + ").toUpperCase()} GPUs + host chassis + ${infraTxt}, ${sig(e.hwLifeYr,2)} yr life, 1.11× idle): ${sig(e.emb,2)} mg at B=${e.bMid} (band ${sig(e.embLo,2)}–${sig(e.embHi,2)} mg; ~${sig(embShort,2)} mg under a 2.5 yr utilization-driven GPU refresh).`;
  $("zonecap").textContent=`Red: ${p.name} candidates.`;
  for(const el of $("rank").children)el.classList.toggle("sel",+el.dataset.p===S.p);
+ if(dcCompact)dcCompact.updateCall(r.meter,mid/1000);
 }
 // Single-GPU InferenceX check (8k/1k, whole-node IT J/out-tok, no idle, no PUE; Tier-4 parametric dot vs p25-p50-p75)
 {const xs=IX_SHOW.map(([id,gpu,qb])=>{

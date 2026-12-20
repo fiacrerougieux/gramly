@@ -55,7 +55,7 @@ const importPeriod = $("#import-period");
 const importPicker = datePicker("import",importPeriod,updateImportSummary);
 function updateImportSummary() {
   const {label,error} = importPicker.read();
-  $("#import-summary").textContent = error || label+" · Includes whole sessions by local start date. Previously imported sessions stay saved.";
+  $("#import-summary").textContent = error || label+" · Saves full sessions with activity in this range. Totals use only calls on selected dates.";
   $("#btn-import").disabled = !!error || !state.lastScanCount;
 }
 $("#btn-scan").addEventListener("click", async () => {
@@ -73,7 +73,7 @@ $("#btn-scan").addEventListener("click", async () => {
         (a) => `
         <div class="scan-item">
           <label><input type="checkbox" value="${esc(a.agent)}" ${a.fileCount ? "checked" : "disabled"}> ${esc(a.label)}</label>
-          <div class="small muted">${fmtNum(a.fileCount)} transcript file(s)</div>
+          <div class="small muted">${fmtNum(a.fileCount)} usage file(s)</div>
           <div class="small muted">Edited ${a.earliest ? new Date(a.earliest).toLocaleDateString() : "—"} → ${a.latest ? new Date(a.latest).toLocaleDateString() : "—"}</div>
         </div>`,
       )
@@ -99,7 +99,7 @@ $("#btn-import").addEventListener("click", async () => {
       body: JSON.stringify({ agents, range, maxFiles: $("#import-limit").checked ? 100 : undefined }),
     }).then((r) => r.json());
     if (!res.ok) throw Error("Import failed");
-    $("#notice").textContent = `Imported ${res.imported} (${res.skippedUnchanged} unchanged, ${res.errors} failed). ` + (res.errors ? "Check the estimator and retry import." : "");
+    $("#notice").textContent = `Imported ${res.imported} (${res.skippedUnchanged} unchanged, ${res.errors} failed). ${res.skipped} skipped records, ${res.duplicates} duplicates. ` + (res.errors ? "Check the estimator and retry import." : "");
     await ui.reload();
     ui.showImport(periodValue,range);
     $("#btn-import").textContent="Import selected sessions";
@@ -111,6 +111,28 @@ $("#btn-import").addEventListener("click", async () => {
   }
 });
 
+$("#load-export").onclick = async () => {
+  const file = $("#usage-file").files[0], source = $("#export-type").value;
+  if (!file || !file.size || file.size>32*1024*1024) {
+    $("#notice").textContent="Choose a nonempty usage export of up to 32 MiB.";
+    return;
+  }
+  $("#load-export").disabled=true;
+  try {
+    const response=await apiFetch("/api/import-export/"+source,{method:"POST",body:file});
+    if (!response.ok) throw Error();
+    const result=await response.json();
+    $("#notice").textContent=`Imported ${result.imported} usage groups. ${result.skipped} skipped records, ${result.duplicates} duplicates, ${result.errors} failed.`;
+    if (result.imported) {
+      $("#usage-file").value="";
+      await ui.reload();
+      ui.showImport("0");
+    }
+  } catch {
+    $("#notice").textContent="Could not import this file. Check the format and file size.";
+  } finally { $("#load-export").disabled=false; }
+};
+
 // ---- Sessions & Search ----
 async function openSession(id) {
   const data = await apiFetch(`/api/sessions/${encodeURIComponent(id)}`).then((r) => r.json());
@@ -119,7 +141,7 @@ async function openSession(id) {
   $("#session-detail-title").textContent = s.title || s.project;
   const explain = s.explain_json ? JSON.parse(s.explain_json) : {};
   $("#session-detail-meta").innerHTML = `
-    <p>${esc(s.project)} · ${esc(s.agent)} · ${fmtUsd(s.cost_usd)}</p>
+    <p>Full session · ${esc(s.project)} · ${esc(s.agent)} · ${fmtUsd(s.cost_usd)}</p>
     <p>${fmtNum(s.input_tokens)} in · ${fmtNum(s.output_tokens)} out · ${fmtNum(s.cache_read_tokens)} cache read · ${fmtNum(s.cache_write_tokens)} cache write</p>
     ${fmtBand(s.co2e_g_low, s.co2e_g_mid, s.co2e_g_high)}
     <button class="btn secondary small" id="btn-explain-session">Explain</button>

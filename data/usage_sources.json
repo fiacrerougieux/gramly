@@ -1,0 +1,43 @@
+{
+  "sources": {
+    "copilot": {"label":"GitHub Copilot CLI","env":"COPILOT_HOME","roots":["~/.copilot"],"patterns":["session-state/*/events.jsonl"]},
+    "openclaw": {"label":"OpenClaw","env":"OPENCLAW_STATE_DIR","roots":["~/.openclaw","~/.clawdbot","~/.moltbot","~/.moldbot"],"patterns":["agents/*/sessions/*.jsonl","agents/*/sessions/*.jsonl.reset.*","agents/*/sessions/*.jsonl.deleted.*"]},
+    "droid": {"label":"Factory Droid","env":"DROID_SESSIONS_DIR","roots":["~/.factory/sessions"],"patterns":["**/*.settings.json"]},
+    "hermes": {"label":"Hermes Agent","env":"HERMES_HOME","roots":["~/.hermes"],"patterns":["state.db","profiles/*/state.db"]},
+    "goose": {"label":"Goose","env":"GOOSE_PATH_ROOT","roots":["$data/goose","~/Library/Application Support/goose","$appdata/Block/goose","$data/Block/goose"],"patterns":["sessions/sessions.db","data/sessions/sessions.db"]},
+    "qwen": {"label":"Qwen Code","env":"QWEN_DATA_DIR","roots":["~/.qwen"],"patterns":["projects/*/chats/*.jsonl","projects/*/chats/archive/*.jsonl"]},
+    "kimi": {"label":"Kimi","env":"KIMI_DATA_DIR","roots":["~/.kimi","~/.kimi-code"],"patterns":["sessions/**/wire.jsonl"]},
+    "cline": {"label":"Cline","env":"CLINE_DATA_DIR","roots":["~/.cline","$editor/saoudrizwan.claude-dev"],"patterns":["tasks/*/ui_messages.json","data/tasks/*/ui_messages.json","data/sessions/*/*.messages.json","sessions/*/*.messages.json"]},
+    "roo": {"label":"Roo Code","env":"ROO_DATA_DIR","roots":["$editor/rooveterinaryinc.roo-cline"],"patterns":["tasks/*/ui_messages.json"]},
+    "kilo": {"label":"Kilo Code","env":"KILO_DATA_DIR","roots":["$data/kilo","$editor/kilocode.kilo-code"],"patterns":["kilo.db","tasks/*/ui_messages.json"]},
+    "cursor": {"label":"Cursor","flag":"cursor-csv"},
+    "otel": {"label":"OpenTelemetry / OpenInference","flag":"otel-file"}
+  },
+  "counters": {
+    "copilot":["inputTokens","outputTokens","cacheReadTokens","cacheWriteTokens","reasoningTokens"],
+    "openclaw":["input","output","cacheRead","cacheWrite","reasoning"],
+    "qwen":["promptTokenCount","candidatesTokenCount","cachedContentTokenCount","","thoughtsTokenCount","totalTokenCount"],
+    "kimi":["input_other","output","input_cache_read","input_cache_creation","","total"],
+    "kimi-code":["inputOther","output","inputCacheRead","inputCacheCreation","","total"],
+    "editor":["tokensIn","tokensOut","cacheReads","cacheWrites"],
+    "cline-cli":["inputTokens","outputTokens","cacheReadTokens","cacheWriteTokens"],
+    "kilo":["input","output","read","write","reasoning","total"],
+    "hermes":["input_tokens","output_tokens","cache_read_tokens","cache_write_tokens","reasoning_tokens"],
+    "goose":["input_tokens","output_tokens","","","","total_tokens"],
+    "droid":["inputTokens","outputTokens","cacheReadTokens","cacheCreationTokens","thinkingTokens","totalTokens"],
+    "cursor":["input","Output Tokens","Cache Read","write"],
+    "otel":["input","output","read","write","reasoning"]
+  },
+  "exclusive_input":["openclaw","kimi","kimi-code","editor","kilo","hermes","droid","cursor"],
+  "aggregate":["hermes","goose","droid","kimi-code"],
+  "otel": {
+    "input":["gen_ai.usage.input_tokens","gen_ai.usage.prompt_tokens","llm.token_count.prompt"],
+    "output":["gen_ai.usage.output_tokens","gen_ai.usage.completion_tokens","llm.token_count.completion"],
+    "read":["gen_ai.usage.cache_read.input_tokens","gen_ai.usage.cache_read_input_tokens","llm.token_count.prompt_details.cache_read"],
+    "write":["gen_ai.usage.cache_creation.input_tokens","gen_ai.usage.cache_creation_input_tokens","llm.token_count.prompt_details.cache_write"],
+    "reasoning":["gen_ai.usage.reasoning_tokens","gen_ai.usage.output_tokens.reasoning","llm.token_count.completion_details.reasoning"],
+    "model":["gen_ai.response.model","gen_ai.request.model","llm.model_name"],
+    "provider":["gen_ai.provider.name","gen_ai.system","llm.provider"],
+    "request":["github.copilot.service_request_id","gen_ai.response.id","llm.request_id"]
+  }
+}

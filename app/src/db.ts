@@ -111,8 +111,11 @@ export class AppDatabase {
 
   private migrate(): void {
     const { user_version } = this.db.query("PRAGMA user_version").get() as { user_version: number };
-    if (user_version > 1) throw new Error("This database requires a newer version of Gramly");
+    if (user_version > 2) throw new Error("This database requires a newer version of Gramly");
     this.db.exec(`
+      CREATE TABLE IF NOT EXISTS import_stats (
+        id INTEGER PRIMARY KEY, skipped INTEGER, duplicates INTEGER, errors INTEGER
+      );
       CREATE TABLE IF NOT EXISTS imported_files (
         path TEXT PRIMARY KEY,
         agent TEXT NOT NULL,
@@ -149,6 +152,28 @@ export class AppDatabase {
       CREATE INDEX IF NOT EXISTS sessions_project_idx ON sessions(project);
       CREATE INDEX IF NOT EXISTS sessions_started_idx ON sessions(started DESC);
 
+      CREATE TABLE IF NOT EXISTS usage_calls (
+        session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+        call_id TEXT NOT NULL, request_id TEXT, at TEXT, grade TEXT NOT NULL,
+        input_tokens INTEGER NOT NULL, output_tokens INTEGER NOT NULL,
+        cost REAL, low REAL, carbon REAL, high REAL, energy REAL,
+        PRIMARY KEY(session_id,call_id)
+      );
+      CREATE INDEX IF NOT EXISTS usage_calls_time ON usage_calls(at);
+      CREATE VIEW IF NOT EXISTS ranked_usage AS
+        SELECT u.*,row_number() OVER (
+          PARTITION BY coalesce(request_id,call_id) ORDER BY (s.agent='otel'),session_id,call_id
+        ) AS copy FROM usage_calls u JOIN sessions s ON u.session_id=s.id;
+      CREATE VIEW IF NOT EXISTS accounted_usage AS
+        SELECT s.id,s.agent,s.project,s.title,s.size_kind,s.explain_json,u.at AS started,
+          u.input_tokens,u.output_tokens,u.cost AS cost_usd,u.low AS co2e_g_low,
+          u.carbon AS co2e_g_mid,u.high AS co2e_g_high,u.energy AS energy_wh
+        FROM ranked_usage u JOIN sessions s ON s.id=u.session_id
+        WHERE u.copy=1 AND u.grade IN ('A','B')
+        UNION ALL
+        SELECT id,agent,project,title,size_kind,explain_json,started,input_tokens,output_tokens,
+          cost_usd,co2e_g_low,co2e_g_mid,co2e_g_high,energy_wh FROM sessions s
+        WHERE NOT EXISTS (SELECT 1 FROM usage_calls WHERE session_id=s.id);
       CREATE TABLE IF NOT EXISTS messages (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         session_id TEXT NOT NULL,
@@ -230,10 +255,10 @@ export class AppDatabase {
       );
       CREATE INDEX IF NOT EXISTS refinements_trace_idx ON refinements(trace_id);
     `);
-    if (user_version === 0) {
-      // Older imports may have skipped calls or cached a failed estimate.
+    if (user_version < 2) {
+      // Earlier versions stored only session totals, without call timestamps.
       // Invalidate only file fingerprints. Keep the archive until a successful re-import.
-      this.db.exec("BEGIN IMMEDIATE; DELETE FROM imported_files; PRAGMA user_version = 1; COMMIT;");
+      this.db.exec("BEGIN IMMEDIATE; DELETE FROM imported_files; PRAGMA user_version = 2; COMMIT;");
     }
   }
 
@@ -251,6 +276,7 @@ export class AppDatabase {
     session: SessionRow,
     messages: MessageRow[],
     fileMeta?: { path: string; agent: string; mtime_ms: number; size: number },
+    usage: {key:string;request?:string;at:string|null;grade:string;input:number;output:number;energy:number;cost:number;low:number;carbon:number;high:number}[] = [],
   ): void {
     const tx = this.db.transaction(() => {
       // Remove existing messages so FTS5 triggers stay completely clean
@@ -298,6 +324,9 @@ export class AppDatabase {
           session.file_path,
         );
 
+      this.db.query("DELETE FROM usage_calls WHERE session_id=?").run(session.id);
+      const add = this.db.query("INSERT INTO usage_calls VALUES (?,?,?,?,?,?,?,?,?,?,?,?)");
+      for (const u of usage) add.run(session.id,u.key,u.request??null,u.at,u.grade,u.input,u.output,u.cost,u.low,u.carbon,u.high,u.energy);
       const insMsg = this.db.query(
         "INSERT INTO messages (session_id, ts, role, text, model, input_tokens, output_tokens) VALUES (?, ?, ?, ?, ?, ?, ?)",
       );
@@ -328,12 +357,46 @@ export class AppDatabase {
     tx();
   }
 
+  saveImportStats(skipped:number,duplicates:number,errors:number) {
+    this.db.query("INSERT OR REPLACE INTO import_stats VALUES(1,?,?,?)").run(skipped,duplicates,errors);
+  }
+
+  importStats() {
+    const last=this.db.query("SELECT skipped,duplicates,errors FROM import_stats WHERE id=1").get();
+    const matches=this.db.query("SELECT count(*) AS removed FROM ranked_usage WHERE copy>1").get();
+    return {last,matches};
+  }
+
+  // Older archives lack per-call timestamps. Include them only in all-time totals.
+  usageDays() {
+    return this.db.query(`
+      WITH daily AS (
+        SELECT session_id, min(at) AS started, max(at) AS ended,
+          sum(CASE WHEN grade IN ('A','B') THEN input_tokens+output_tokens ELSE 0 END) AS tokens,
+          sum(grade='A') AS complete, sum(grade='B') AS missing,
+          sum(CASE WHEN grade='C' THEN input_tokens+output_tokens ELSE 0 END) AS aggregate_tokens,
+          sum(CASE WHEN grade='D' THEN input_tokens+output_tokens ELSE 0 END) AS unassigned,
+          sum(cost) AS cost,sum(low) AS low,sum(carbon) AS carbon,sum(high) AS high
+        FROM ranked_usage WHERE copy=1 GROUP BY session_id,date(at,'localtime')
+      )
+      SELECT s.id,s.agent,s.title,s.project,d.started,d.ended,d.tokens,d.cost,d.carbon,d.low,d.high,
+             s.size_kind,json_extract(s.explain_json,'$.models') AS models,d.complete,d.missing,
+             d.aggregate_tokens,d.unassigned,0 AS legacy
+      FROM sessions s JOIN daily d ON d.session_id=s.id
+      UNION ALL
+      SELECT id,agent,title,project,started,ended,input_tokens+output_tokens,cost_usd,
+             co2e_g_mid,co2e_g_low,co2e_g_high,size_kind,json_extract(explain_json,'$.models'),0,0,0,0,1
+      FROM sessions s WHERE NOT EXISTS (SELECT 1 FROM usage_calls WHERE session_id=s.id)
+      ORDER BY started DESC
+    `).all();
+  }
+
   analyticsSessions() {
     return this.db.query(`
-      SELECT id, agent, title, project, started, input_tokens + output_tokens AS tokens,
-             cost_usd AS cost, co2e_g_mid AS carbon, co2e_g_low AS low, co2e_g_high AS high,
+      SELECT id, agent, title, project, min(started) AS started, sum(input_tokens + output_tokens) AS tokens,
+             sum(cost_usd) AS cost, sum(co2e_g_mid) AS carbon, sum(co2e_g_low) AS low, sum(co2e_g_high) AS high,
              size_kind, json_extract(explain_json, '$.models') AS models
-      FROM sessions ORDER BY started DESC, id
+      FROM accounted_usage GROUP BY id ORDER BY started DESC, id
     `).all();
   }
 
@@ -464,8 +527,8 @@ export class AppDatabase {
     const totals = this.db
       .query(`
         SELECT
-          COUNT(*) AS sessions,
-          COALESCE(SUM(messages), 0) AS messages,
+          COUNT(DISTINCT id) AS sessions,
+          (SELECT COALESCE(SUM(messages),0) FROM sessions) AS messages,
           COALESCE(SUM(input_tokens), 0) AS input_tokens,
           COALESCE(SUM(output_tokens), 0) AS output_tokens,
           COALESCE(SUM(cost_usd), 0) AS cost_usd,
@@ -473,7 +536,7 @@ export class AppDatabase {
           COALESCE(SUM(co2e_g_mid), 0) AS co2e_g_mid,
           COALESCE(SUM(co2e_g_high), 0) AS co2e_g_high,
           COALESCE(SUM(energy_wh), 0) AS energy_wh
-        FROM sessions
+        FROM accounted_usage
       `)
       .get() as {
       sessions: number;
@@ -490,15 +553,15 @@ export class AppDatabase {
     const byDay = this.db
       .query(`
         SELECT
-          substr(COALESCE(started, 'unknown'), 1, 10) AS day,
-          COUNT(*) AS sessions,
+          COALESCE(date(started,'localtime'), 'unknown') AS day,
+          COUNT(DISTINCT id) AS sessions,
           COALESCE(SUM(input_tokens), 0) AS input_tokens,
           COALESCE(SUM(output_tokens), 0) AS output_tokens,
           COALESCE(SUM(cost_usd), 0) AS cost_usd,
           COALESCE(SUM(co2e_g_low), 0) AS co2e_g_low,
           COALESCE(SUM(co2e_g_mid), 0) AS co2e_g_mid,
           COALESCE(SUM(co2e_g_high), 0) AS co2e_g_high
-        FROM sessions
+        FROM accounted_usage
         GROUP BY day
         ORDER BY day DESC
         LIMIT 60
@@ -519,14 +582,14 @@ export class AppDatabase {
         SELECT
           project,
           agent,
-          COUNT(*) AS sessions,
+          COUNT(DISTINCT id) AS sessions,
           COALESCE(SUM(input_tokens), 0) AS input_tokens,
           COALESCE(SUM(output_tokens), 0) AS output_tokens,
           COALESCE(SUM(cost_usd), 0) AS cost_usd,
           COALESCE(SUM(co2e_g_low), 0) AS co2e_g_low,
           COALESCE(SUM(co2e_g_mid), 0) AS co2e_g_mid,
           COALESCE(SUM(co2e_g_high), 0) AS co2e_g_high
-        FROM sessions
+        FROM accounted_usage
         GROUP BY project, agent
         ORDER BY (input_tokens + output_tokens) DESC
         LIMIT 50
@@ -547,12 +610,12 @@ export class AppDatabase {
       .query(`
         SELECT
           agent,
-          COUNT(*) AS sessions,
+          COUNT(DISTINCT id) AS sessions,
           COALESCE(SUM(input_tokens), 0) AS input_tokens,
           COALESCE(SUM(output_tokens), 0) AS output_tokens,
           COALESCE(SUM(cost_usd), 0) AS cost_usd,
           COALESCE(SUM(co2e_g_mid), 0) AS co2e_g_mid
-        FROM sessions
+        FROM accounted_usage
         GROUP BY agent
         ORDER BY sessions DESC
       `)

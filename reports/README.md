@@ -64,3 +64,5 @@ These documents record evidence gathering and design rationale at the date shown
 | [`Benchmark and estimator comparison.md`](./Benchmark%20and%20estimator%20comparison.md) | 2026-12-05 | Cross-checks against ML.ENERGY v3, MLPerf Power, InferenceX, Google, Epoch AI, OpenAI and peer tools (`v0.3.0` snapshot). |
 | [`Accuracy deep research.md`](./Accuracy%20deep%20research.md) | 2026-12-04 | Consolidated research on provider fleets, long-context KV scaling and marginal grid APIs. |
 | [`OpenRouter provider data centre locations.md`](./OpenRouter%20provider%20data%20centre%20locations.md) | 2026-12-04 | Primary-source notes behind provider-to-grid-zone mappings in `data/provider_zones.json`. |
+
+Personal usage reports are generated locally with [grams-report](../README.md#offline-usage-report). Keep exports and reports private. The usage coverage table separates aggregate tokens from modelled calls.

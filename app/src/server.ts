@@ -6,7 +6,8 @@ import path from "node:path";
 import { AgentManager, listAvailableModels, listProviderStatuses, saveProviderKey } from "./agent.ts";
 import { AppDatabase } from "./db.ts";
 import { EmissionsClient } from "./emissions.ts";
-import { importLocalSessions, scanLocalSessions } from "./importers/index.ts";
+import usageSpec from "../../data/usage_sources.json";
+import { ALL_AGENTS, importLocalSessions, scanLocalSessions } from "./importers/index.ts";
 import {
   applyRefinement,
   compareRefinementTraces,
@@ -100,10 +101,12 @@ export function createApp(options?: AppServerOptions) {
   app.post("/api/import", async (c) => {
     const body = (await c.req.json().catch(() => null)) as {
       range?: { start: number; endExclusive: number };
-      agents?: Array<"claude-code" | "codex" | "pi" | "opencode" | "gemini-cli" | "antigravity">;
+      agents?: typeof ALL_AGENTS;
       maxFiles?: number;
     };
     if (!body || typeof body !== "object" || Array.isArray(body)) return c.json({ok:false},400);
+    if (body.agents !== undefined && (!Array.isArray(body.agents) || body.agents.some(a=>!ALL_AGENTS.includes(a))))
+      return c.json({ok:false,error:"Invalid agent"},400);
     const range = body.range;
     if (range !== undefined && (!range || !Number.isSafeInteger(range.start) ||
         !Number.isSafeInteger(range.endExclusive) || range.start >= range.endExclusive)) {
@@ -117,6 +120,19 @@ export function createApp(options?: AppServerOptions) {
     return c.json({ ok: true, ...result });
   });
 
+  // Accept file contents only. Uploaded strings are never treated as paths.
+  app.post("/api/import-export/:source", async c=>{
+    const agent=c.req.param("source");
+    if(agent!=="cursor" && agent!=="otel") return c.json({ok:false},400);
+    const max=32*1024*1024;
+    const length=Number(c.req.header("content-length"));
+    if(!Number.isSafeInteger(length)||length<1||length>max) return c.json({ok:false},413);
+    const text=await c.req.text();
+    const result=await importLocalSessions(db,emissions,{upload:{agent,text}});
+    return c.json({ok:true,...result});
+  });
+  app.get("/api/usage-days",c=>c.json({sessions:db.usageDays(),diagnostics:db.importStats(),labels:Object.fromEntries(
+    Object.entries(usageSpec.sources).map(([key,cfg])=>[key,cfg.label]))}));
   app.get("/api/analytics/search", (c) => c.json({ ids: db.matchingSessions(c.req.query("q") || "") }));
   app.get("/api/analytics", (c) => c.json({ sessions: db.analyticsSessions() }));
 

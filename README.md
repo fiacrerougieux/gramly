@@ -8,7 +8,7 @@
 
 **Your AI footprint, in grams.**
 
-Gramly (`grams-per-token`) is an open scenario, sensitivity and disclosure tool that models the climate impact of cloud LLM calls and AI coding agents in grams of CO₂e (with conditional low, mid and high bands) and rough scale anchors (1 kg CO₂e ≈ 4 km tailpipe driving in an average US petrol vehicle, using the [US EPA conversion](https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references)). It runs locally with no API key required across Claude Code, Codex CLI, OpenCode, pi, Gemini CLI, Antigravity CLI and cloud API responses.
+Gramly (`grams-per-token`) is an open scenario, sensitivity and disclosure tool that models the climate impact of cloud LLM calls and AI coding agents in grams of CO₂e (with conditional low, mid and high bands) and rough scale anchors (1 kg CO₂e ≈ 4 km tailpipe driving in an average US petrol vehicle, using the [US EPA conversion](https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references)). It scans [16 local coding tools](#offline-usage-report) without an API key and accepts usage exports. Some tools record only session totals, which Gramly shows separately.
 
 [Quick start](#quick-start) · [Ways to use Gramly](#ways-to-use-gramly) · [Try the calculator online](https://fiacrerougieux.github.io/grams-per-token/) · [Methodology](https://github.com/fiacrerougieux/grams-per-token/blob/main/METHODOLOGY.md)
 
@@ -26,7 +26,7 @@ Gramly (`grams-per-token`) is an open scenario, sensitivity and disclosure tool 
 | **Endpoint Carbon Label & RFP** | `grams-label` (or [online generator](https://fiacrerougieux.github.io/grams-per-token/label.html)) | Producing appliance-style SVG/JSON/Markdown Endpoint Carbon Labels and RFP multi-endpoint comparison sheets with band-separation checks |
 | **Python library, OTel & SDK adapters** | `pip install grams-per-token` | Estimating OpenAI, Anthropic, Google GenAI, OpenRouter or OpenTelemetry GenAI spans with zero runtime dependencies |
 | **Local MCP server** | `grams-mcp` (or `npx -y gramlyai mcp`) | Letting coding agents (Claude Code, Cursor, Codex, Antigravity) query footprints, comparisons and reduction levers offline |
-| **Browser calculator** | [fiacrerougieux.github.io/grams-per-token](https://fiacrerougieux.github.io/grams-per-token/) ([`llms.txt`](https://fiacrerougieux.github.io/grams-per-token/llms.txt)) | Exploring open-weight serving scenarios interactively, viewing the [AI Inference Disclosure Index](https://fiacrerougieux.github.io/grams-per-token/disclosure-index.html) and [Calibration Leaderboard](https://fiacrerougieux.github.io/grams-per-token/calibration.html) (nothing to install) |
+| **Browser calculator & power map** | [fiacrerougieux.github.io/grams-per-token](https://fiacrerougieux.github.io/grams-per-token/) ([Power map](https://fiacrerougieux.github.io/grams-per-token/datacenter.html), [`llms.txt`](https://fiacrerougieux.github.io/grams-per-token/llms.txt)) | Exploring open-weight serving scenarios interactively, tracing 1,000 W from utility substation to Tensor Cores in D3, and viewing the [AI Inference Disclosure Index](https://fiacrerougieux.github.io/grams-per-token/disclosure-index.html) and [Calibration Leaderboard](https://fiacrerougieux.github.io/grams-per-token/calibration.html) (nothing to install) |
 
 ## Quick start
 
@@ -109,12 +109,32 @@ grams-report
 | Source | Default location | Flags |
 | :--- | :--- | :--- |
 | Claude Code | `$CLAUDE_CONFIG_DIR/projects`, `~/.claude/projects`, `~/.config/claude/projects` | `--claude-dir`, `--no-claude` |
-| Codex CLI | `$CODEX_HOME/sessions`, `~/.codex/sessions` | `--codex-dir`, `--no-codex` |
+| Codex CLI | `sessions` and `archived_sessions` under `$CODEX_HOME` or `~/.codex` | `--codex-dir`, `--no-codex` |
 | pi | `$PI_AGENT_DIR/sessions`, `~/.pi/agent/sessions` | `--pi-dir`, `--no-pi` |
 | OpenCode | `$OPENCODE_DATA_DIR`, `${XDG_DATA_HOME:-~/.local/share}/opencode` (`opencode.db` and JSON exports) | `--opencode-dir`, `--no-opencode` |
 | Gemini CLI | `$GEMINI_CLI_HOME/.gemini/tmp`, `~/.gemini/tmp` | `--gemini-dir`, `--no-gemini` |
 | Antigravity CLI | `~/.gemini/antigravity-cli/brain` | `--antigravity-dir`, `--no-antigravity` |
+| GitHub Copilot CLI | `~/.copilot/session-state/*/events.jsonl` | `--copilot-dir`, `--no-copilot` |
+| OpenClaw | `~/.openclaw/agents/*/sessions/` JSONL including reset archives | `--openclaw-dir`, `--no-openclaw` |
+| Qwen Code | `~/.qwen/projects/*/chats/` including archives | `--qwen-dir`, `--no-qwen` |
+| Kimi | `~/.kimi` and `~/.kimi-code` session wire JSONL | `--kimi-dir`, `--no-kimi` |
+| Cline | VS Code storage and `~/.cline` task or CLI messages | `--cline-dir`, `--no-cline` |
+| Roo Code | VS Code storage, task `ui_messages.json` | `--roo-dir`, `--no-roo` |
+| Kilo Code | VS Code storage or `~/.local/share/kilo/kilo.db` | `--kilo-dir`, `--no-kilo` |
+| Factory Droid | `~/.factory/sessions/**/*.settings.json` (totals) | `--droid-dir`, `--no-droid` |
+| Hermes Agent | `~/.hermes/state.db` and profile databases (totals) | `--hermes-dir`, `--no-hermes` |
+| Goose | `~/.local/share/goose/sessions/sessions.db` and platform data folders (totals) | `--goose-dir`, `--no-goose` |
+| Cursor | Dashboard usage CSV with input, cache, output and total columns | `--cursor-csv FILE` |
+| OpenTelemetry / OpenInference | OTLP JSON or JSONL spans including Phoenix-style attributes | `--otel-file FILE` |
 | OpenRouter | Exported Activity CSV or generation JSON/JSONL | `--openrouter-csv FILE` |
+
+**Read an export on its own** with `grams-report --no-discovery --cursor-csv usage.csv` or `grams-report --no-discovery --otel-file traces.json`. In the dashboard, open **Import** and select the export format and file (up to 32 MiB). OpenRouter exports remain report-only. No Phoenix installation or account login is required.
+
+**Usage coverage** lists calls, missing cache counts, excluded tokens and skipped records. Grade A calls have cache counters. Grade B calls use the uncached assumption where cache reads are missing. Grade C totals (including Copilot shutdown deltas and Kimi Code turn totals) and grade D records without a usable model stay outside emissions, costs, reduction advice and procurement totals. The observed dates describe the available records. They cannot establish how much activity is missing.
+
+Both tools filter calls by local calendar date. The dashboard keeps full matching sessions for browsing. Reimport older sessions to enable daily accounting. Undated usage appears only in all-time views. Aggregate records are dated by their recorded session or snapshot timestamp when available.
+
+New sources import usage metadata only. The original six dashboard importers still save conversations for local search. Live trace inspection is separate from file import and may retain content. Export model-call spans with stable trace and span IDs. Do not combine exports and logs covering the same activity unless they share request IDs. Gramly cannot reliably reconcile unidentified overlaps.
 
 <details>
 <summary>Report privacy, caching and accounting details</summary>
@@ -122,7 +142,8 @@ grams-report
 - **Private by default:** Lists discovered logs and asks before importing (`--yes` skips the prompt). Only model names, token counts, timestamps and hashed project/session IDs are kept; message text passes through the parser in memory and is never stored, shown or sent. Uses annual grid averages offline unless `--online` is passed. Use `--share` for anonymised output or `--project-names` to display local folder names.
 - **Deduplication and closed models:** Claude Code lines are deduplicated by message and request ID (with cache reads and writes included in prompt tokens); Codex uses per-response usage records. Closed models (Claude, GPT, Gemini) are evaluated across stated tier size pairs in [`data/closed_model_sizes.json`](https://github.com/fiacrerougieux/grams-per-token/blob/main/data/closed_model_sizes.json), with size spread and serving uncertainty combined in log space.
 - **Totals and counterfactual advice:** Totals add low, mid and high across calls separately (never from summed tokens), with embodied hardware on its own line and API list prices from [`data/list_prices.json`](https://github.com/fiacrerougieux/grams-per-token/blob/main/data/list_prices.json). Advice reruns your own calls to quantify compacting contexts over 100k tokens, routing subagents to a mid-tier model and preserving prompt cache across short breaks.
-- **Fast re-runs:** Normalised calls and estimates are cached in `~/.cache/grams-per-token/usage_report.sqlite` keyed by hashed IDs (no raw paths or session IDs). Set `GPT_OFFLINE=1` for offline mode across all tools.
+- Use `--no-discovery` to limit any run to named sources. Supplying a Cursor or telemetry file or a new adapter directory also limits discovery to explicitly named inputs. For compatibility, original source flags retain their existing discovery behaviour for the original six tools. The additional ten adapters scan defaults only when no input paths are given. See [directory overrides and supported file patterns](data/usage_sources.json).
+- **Fast re-runs:** The original parsers cache normalised calls. Additional sources are read afresh. Estimates are cached in `~/.cache/grams-per-token/usage_report.sqlite` keyed by hashed IDs (no raw paths or session IDs). Set `GPT_OFFLINE=1` for offline mode across all tools.
 
 </details>
 

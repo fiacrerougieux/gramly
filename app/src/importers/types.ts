@@ -1,4 +1,4 @@
-export type AgentKind = "claude-code" | "codex" | "pi" | "opencode" | "gemini-cli" | "antigravity";
+export type AgentKind = "claude-code" | "codex" | "pi" | "opencode" | "gemini-cli" | "antigravity" | import("./usage.ts").UsageAgent;
 
 export interface DiscoveredFile {
   agent: AgentKind;
@@ -9,6 +9,10 @@ export interface DiscoveredFile {
 }
 
 export interface ParsedCallUsage {
+  key?: string;
+  request?: string;
+  excluded?: "C" | "D";
+  cacheObserved?: boolean;
   model: string;
   provider: string | null;
   createdAt: string | null;

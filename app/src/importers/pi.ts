@@ -132,6 +132,7 @@ export function parsePiFile(file: DiscoveredFile): ParsedSession | null {
             createdAt: ts,
             inputTokens: inTok,
             outputTokens: outTok,
+            cacheObserved: usage.cacheRead != null,
             cacheReadTokens: cacheRead,
             cacheWriteTokens: cacheWrite,
             reasoningTokens: 0,

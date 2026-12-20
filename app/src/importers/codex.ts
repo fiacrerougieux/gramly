@@ -1,3 +1,4 @@
+import {hash} from "./usage.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -8,6 +9,8 @@ export function codexRoots(extraRoots?: string[]): string[] {
   const candidates = [
     process.env.CODEX_HOME ? path.join(process.env.CODEX_HOME, "sessions") : "",
     path.join(home, ".codex", "sessions"),
+    process.env.CODEX_HOME ? path.join(process.env.CODEX_HOME, "archived_sessions") : "",
+    path.join(home, ".codex", "archived_sessions"),
     ...(extraRoots ?? []),
   ].filter(Boolean);
   return [...new Set(candidates)].filter((p) => fs.existsSync(p));
@@ -133,8 +136,10 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
       const outputTokens = Math.max(0, Number(usage.output_tokens) || 0);
       if (inputTokens || outputTokens) records.set(key, {
         model: String(payload.model || currentModel), provider, createdAt: ts, inputTokens, outputTokens,
+        request:payload.response_id?hash(payload.response_id):undefined,
+        cacheObserved: usage.cached_input_tokens != null,
         cacheReadTokens: Math.min(inputTokens, Math.max(0, Number(usage.cached_input_tokens) || 0)),
-        cacheWriteTokens: 0,
+        cacheWriteTokens: Math.min(inputTokens, Math.max(0, Number(usage.cache_write_input_tokens)||0)),
         reasoningTokens: Math.min(outputTokens, Math.max(0, Number(usage.reasoning_output_tokens) || 0)),
       });
       continue;
@@ -167,8 +172,9 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
               createdAt: ts,
               inputTokens: inTok,
               outputTokens: outTok,
+              cacheObserved: last.cached_input_tokens != null,
               cacheReadTokens: cached,
-              cacheWriteTokens: 0,
+              cacheWriteTokens: Math.min(inTok,Math.max(0,Number(last.cache_write_input_tokens)||0)),
               reasoningTokens: reasoning,
             });
           }

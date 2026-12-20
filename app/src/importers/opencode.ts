@@ -181,6 +181,7 @@ function extractCallFromData(data: Record<string, unknown>, fallbackTs: unknown)
     createdAt,
     inputTokens: prompt,
     outputTokens: out,
+    cacheObserved: cache.read != null,
     cacheReadTokens: Math.min(cacheRead, prompt),
     cacheWriteTokens: Math.min(cacheWrite, Math.max(0, prompt - cacheRead)),
     reasoningTokens: Math.min(reasoning, out),
