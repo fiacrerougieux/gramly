@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Expand local discovery to 16 coding tools including archived Codex sessions. Import Cursor CSV and OpenTelemetry / OpenInference files. Show excluded usage separately and count individual calls by local date in the dashboard. Existing archives remain available and gain daily accounting on reimport.
+
 - Added a **zero-Python fallback** for the Gramly local dashboard (`npx gramlyai` / `app/src/js_fallback.ts`, `app/src/emissions.ts`, `app/cli.mjs`, `scripts/build_npm.py`): when Python 3.11+ is unavailable (or with `--js` / `GRAMLY_ESTIMATOR=js`), `EmissionsClient` falls back automatically to an in-process engine backed directly by parity-tested `docs/estimator.js` and the curated `data/*.json` files (zero forked formulas), keeping Python 3.11+ optional for the dashboard while preserving the Python sidecar whenever installed.
 
 - Added **Endpoint Carbon Label & RFP Comparison** (`label.py` / `grams_per_token.label`, console script `grams-label`, `npx gramlyai label`, and offline web generator `docs/label.html`): generates appliance-style SVG, JSON, Markdown and terminal labels per `model x provider [x region]` with disclosure tiers, data-quality grades (1-5), disclosed vs. modelled input transparency, and multi-endpoint RFP band-separation checks.

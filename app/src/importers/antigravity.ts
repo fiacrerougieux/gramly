@@ -90,6 +90,7 @@ export function parseAntigravityFile(file: DiscoveredFile): ParsedSession | null
         createdAt: ts,
         inputTokens: prompt,
         outputTokens: out,
+        cacheObserved: obj.cache_read_tokens != null,
         cacheReadTokens: cacheRead,
         cacheWriteTokens: 0,
         reasoningTokens: 0,

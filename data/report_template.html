@@ -291,6 +291,26 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-tertiary); }
   app.appendChild(el("p", { cls: "dek", text: [span, R.sources.map(function (s) { return s.agent + " (" + fmtN(s.calls) + " calls)"; }).join(", "),
     "grams-per-token report " + R.version.report].filter(Boolean).join(" · ") }));
 
+  function coverage() {
+    if (!R.usage_coverage) return;
+    var block = section("usage-coverage", "Usage coverage", "Only observed calls enter estimates. Session totals and records without a usable model are shown separately. Missing cache counts are treated as uncached.");
+    block.appendChild(table([
+      {h:"Source", f:function(r){ return r.agent; }},
+      {h:R.share ? "Weeks" : "Observed dates", f:function(r){ return r.first ? r.first+" to "+r.last : "Unknown"; }},
+      {h:"Calls", num:1, f:function(r){ return fmtN(r.calls); }},
+      {h:"Missing cache", num:1, f:function(r){ return fmtN(r.missing_cache); }},
+      {h:"Aggregate tokens", num:1, f:function(r){ return fmtN(r.aggregate_tokens); }},
+      {h:"Unassigned tokens", num:1, f:function(r){ return fmtN(r.excluded_tokens-r.aggregate_tokens); }},
+      {h:"Duplicates in logs", num:1, f:function(r){ return fmtN(r.duplicate_records); }},
+      {h:"Skipped in logs", num:1, f:function(r){ return fmtN(r.skipped_records); }}
+    ], R.sources));
+  }
+  if (!T.calls && R.usage_coverage) {
+    app.appendChild(el("p",{text:"No eligible model calls. Carbon and cost are unavailable."}));
+    coverage();
+    return;
+  }
+
   // --- summary ---
   var s1 = section("summary", "Summary");
   var u = unitFor(T.mid);
@@ -325,6 +345,7 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-tertiary); }
     ], R.by_agent));
   }
 
+  coverage();
   // --- what the tokens were ---
   var s1b = section("mix", "What the tokens were", "Share of the mid CO₂e estimate and of the list-price cost by token type. Reasoning tokens count as output.");
   var mixTok = [Math.max(0, T.prompt - T.cached - T.write), T.write, T.cached, T.out];

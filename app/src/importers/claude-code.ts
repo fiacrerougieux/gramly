@@ -1,3 +1,4 @@
+import {hash} from "./usage.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -155,6 +156,8 @@ export function parseClaudeCodeFile(file: DiscoveredFile): ParsedSession | null 
             createdAt: ts,
             inputTokens: promptTotal,
             outputTokens: out,
+            request:obj.requestId?hash(obj.requestId):undefined,
+            cacheObserved: usage.cache_read_input_tokens != null,
             cacheReadTokens: cacheRead,
             cacheWriteTokens: cacheWrite,
             reasoningTokens: 0,

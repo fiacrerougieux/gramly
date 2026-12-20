@@ -66,7 +66,7 @@ export function datePicker(prefix, select, onChange) {
 }
 
 export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinements}) {
-  let sessions = [], page = "", metric = "carbon", sort = "started", direction = -1, limit = 100;
+  let diagnostics = {}, sessions = [], page = "", metric = "carbon", sort = "started", direction = -1, limit = 100;
   let matches = null, timer, generation = 0;
   const period = $("#period"), agent = $("#filter-agent"), project = $("#project");
   const picker = datePicker("period",period,()=>{limit=100;render();});
@@ -92,9 +92,15 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
   }
 
   async function reload() {
-    const response = await apiFetch("/api/analytics");
+    const response = await apiFetch("/api/usage-days");
     if (!response.ok) throw Error("Could not load sessions");
-    sessions = (await response.json()).sessions.map(row => ({
+    const data = await response.json();
+    diagnostics=data.diagnostics;
+    for(const [key,label] of Object.entries(data.labels)) {
+      if (!agents[key]) agent.add(new Option(label,key));
+      agents[key]=label;
+    }
+    sessions = data.sessions.map(row => ({
       ...row, started: row.started ? Date.parse(row.started) || 0 : 0,
       model: JSON.parse(row.models || "[]").join(" + ") || "Unknown"
     }));
@@ -183,7 +189,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     const header = `<small>Your AI footprint</small>
       <div class="coverage"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>
       ${coverage}</div>
-      <div class="small muted">${rows.length} ${rows.length===1?"session":"sessions"} · ${active} active ${active===1?"day":"days"}${dated.length<rows.length?" · "+(rows.length-dated.length)+" undated":""}</div>`;
+      <div class="small muted">${groups(rows,"id").length} ${groups(rows,"id").length===1?"session":"sessions"} · ${active} active ${active===1?"day":"days"}${dated.length<rows.length?" · "+(rows.length-dated.length)+" undated":""}</div>`;
     if (!mid) return `<article class="card meaning">${header}No emissions estimated for these sessions.</article>`;
     const [name,total] = groups(rows,"project").map(([name,list])=>[name,sum(list,"carbon")])
       .sort((a,b)=>b[1]-a[1])[0];
@@ -208,6 +214,28 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     </article>`;
   }
 
+  function coverage(days) {
+    if (!days.length) return "";
+    const {last,matches}=diagnostics;
+    const legacy=days.some(d=>d.legacy);
+    const exportWarning=days.some(d=>["otel","cursor"].includes(d.agent)) && groups(days,"agent").length>1;
+    const counts=groups(days,"agent").map(([name,list])=>{
+      const missing=sum(list,"missing"), complete=sum(list,"complete");
+      const totals=sum(list,"aggregate_tokens"), unresolved=sum(list,"unassigned");
+      const dated=list.filter(r=>r.started);
+      const dates=dated.length?calendarSpan(day(new Date(dated.at(-1).started)),day(new Date(dated[0].started))):"Dates unknown";
+      return `<tr><td>${esc(agents[name]||name)}<small>${dates}</small></td><td>${complete.toLocaleString()}</td>
+        <td>${missing.toLocaleString()}</td><td>${totals.toLocaleString()}</td><td>${unresolved.toLocaleString()}</td></tr>`;
+    }).join("");
+    return `<article class="card"><h3>Usage coverage</h3>
+      <div class="scroll"><table><thead><tr><th>Source</th><th>Calls with cache data</th><th>Calls missing cache</th><th>Aggregate tokens</th><th>Unassigned tokens</th></tr></thead>
+      <tbody>${counts}</tbody></table></div>
+      <p class="small muted">Session totals and records without a usable model are excluded from estimates. Missing cache counts are treated as uncached.</p>
+      ${last?`<p class="small muted">Last import · ${last.skipped} skipped records · ${last.duplicates} repeated records · ${last.errors} errors. Across all dates, ${matches.removed} matching requests counted once.</p>`:""}
+      ${legacy?"<p>Reimport older sessions to see call counts and daily estimates.</p>":""}
+      ${exportWarning?"<p>Exports without matching request IDs may overlap local logs. Check the source filter.</p>":""}</article>`;
+  }
+
   function render() {
     if (["chat","import","traces"].includes(page)) return;
     const {range,error,label} = picker.read();
@@ -216,7 +244,13 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       return;
     }
     const filtered = sessions.filter(r => (!agent.value || agent.value===r.agent) && (!project.value || project.value===r.project));
-    const rows = filtered.filter(r => (!range || (r.started && r.started >= range.start && r.started < range.endExclusive)));
+    const selected = filtered.filter(r => !range || (!r.legacy && r.started && r.started >= range.start && r.started < range.endExclusive));
+    const days = selected.filter(r=>r.legacy || r.complete+r.missing>0);
+    const rows = groups(days,"id").map(([,parts])=>{
+      const row={...parts[0]};
+      for (const key of ["tokens","cost","carbon","low","high"]) row[key]=sum(parts,key);
+      return row;
+    });
     const empty = sessions.length ? 'No sessions match these filters. <button class="btn" id="reset">Clear filters</button>' : '<button class="btn" data-go="import">Import sessions</button>';
     if (page === "sessions") {
       const found = matches ? rows.filter(r => matches.has(r.id)) : rows;
@@ -224,7 +258,11 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       return;
     }
     const view = $("#dashboard");
-    if (!rows.length) { view.innerHTML = empty; return; }
+    if (!rows.length) {
+      view.innerHTML = selected.length ? "<p>No call-level estimate available.</p>"+coverage(selected)
+        : empty+(filtered.some(r=>r.legacy)?" Reimport older sessions to filter them by date.":"");
+      return;
+    }
     const footprint = page === "footprint", key = footprint ? "carbon" : metric;
     view.dataset.metric = key;
     const low = sum(rows,"low"), mid = sum(rows,"carbon"), high = sum(rows,"high");
@@ -238,9 +276,9 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       <span>${label}</span><strong>${fmt(k,sum(rows,k))}</strong><small>${k==="carbon" ? estimateRange : k==="tokens" ? rows.length+" sessions" : fmt(k,sum(rows,k)/rows.length)+" per session"}</small></button>`).join("")}</div>`;
     const detail = page==="projects" || page==="models";
     const story = (page==="overview" && key==="carbon") || footprint
-      ? context(rows,mid,low,high,trend(filtered,new Date(range?.start),mid,tokens),range && label) : "";
-    view.innerHTML = story + stats + (detail ? rank(rows,page==="projects"?"project":"model",key, page==="models" ? "Models used together per session" : "Projects",true) :
-      `<article class="card"><h3>${metrics[key]} over time</h3>${chart(rows,key)}</article>
+      ? context(days,mid,low,high,trend(filtered.filter(r=>!r.legacy),new Date(range?.start),mid,tokens),range && label) : "";
+    view.innerHTML = story + stats + (page==="overview" || footprint ? coverage(selected) : "") + (detail ? rank(rows,page==="projects"?"project":"model",key, page==="models" ? "Models used together per session" : "Projects",true) :
+      `<article class="card"><h3>${metrics[key]} over time</h3>${chart(days,key)}</article>
       <div class="split-2">${rank(rows,"project",key,"Top projects")}${rank(rows,"agent",key,"By agent")}</div>
       <article class="card"><div class="card-head"><h3>Recent sessions</h3><button class="btn" data-go="sessions">View all →</button></div>${table(rows,true)}</article>`);
   }

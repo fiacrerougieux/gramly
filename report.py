@@ -43,11 +43,11 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
     from . import provenance
     from . import token_carbon as tc
-    from . import usage_import as ui
+    from . import usage_import as ui, usage_sources
 else:  # run from a checkout
     import provenance
     import token_carbon as tc
-    import usage_import as ui
+    import usage_import as ui, usage_sources
 
 __all__ = [
     "Lever",
@@ -1004,6 +1004,7 @@ def _ask(prompt: str) -> bool:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="grams-report", description=__doc__.split("\n\n")[0])
     ap.add_argument("-V", "--version", action="version", version=f"%(prog)s {tc.__version__}")
+    usage_sources.arguments(ap)
     ap.add_argument("--claude-dir", action="append", default=[], help="Claude Code projects folder (repeatable)")
     ap.add_argument("--codex-dir", action="append", default=[], help="Codex sessions folder (repeatable)")
     ap.add_argument("--openrouter-csv", action="append", default=[],
@@ -1049,13 +1050,16 @@ def main(argv: list[str] | None = None) -> int:
             except ValueError:
                 ap.error(f"{flag} expects YYYY-MM-DD, got {raw_d!r}")
 
+    # Explicit exports and adapter roots must not silently mix in unrelated local usage.
+    if a.cursor_csv or a.otel_file or any(getattr(a, key + "_dir", None) for key in usage_sources.SOURCES):
+        a.no_discovery = True
     found: dict[str, list[Path]] = {}
     summaries = []
-    if not a.no_claude:
+    if not a.no_claude and (a.claude_dir or not a.no_discovery):
         dirs = [Path(d).expanduser() for d in a.claude_dir] or ui.claude_dirs()
         found["claude-code"] = ui.session_files(dirs)
         summaries.append(ui.summarise("claude-code", dirs, found["claude-code"]))
-    if not a.no_codex:
+    if not a.no_codex and (a.codex_dir or not a.no_discovery):
         dirs = [Path(d).expanduser() for d in a.codex_dir] or ui.codex_dirs()
         found["codex"] = ui.session_files(dirs)
         summaries.append(ui.summarise("codex", dirs, found["codex"]))
@@ -1063,7 +1067,7 @@ def main(argv: list[str] | None = None) -> int:
                                         ("opencode", a.no_opencode, a.opencode_dir, ui.opencode_dirs),
                                         ("gemini-cli", a.no_gemini, a.gemini_dir, ui.gemini_dirs),
                                         ("antigravity", a.no_antigravity, a.antigravity_dir, ui.antigravity_dirs)):
-        if flag:
+        if flag or (a.no_discovery and not given):
             continue
         dirs = [Path(d).expanduser() for d in given] or default()
         files = ui.session_files(dirs, agent)
@@ -1073,7 +1077,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.openrouter_csv:
         found["openrouter"] = [Path(p).expanduser() for p in a.openrouter_csv]
         summaries.append(ui.summarise("openrouter", [p.parent for p in found["openrouter"]], found["openrouter"]))
-    if not any(found.values()):
+    extra = list(usage_sources.discover(a))
+    summaries.extend(extra)
+    if not any(s.files for s in summaries):
         print("No usage logs found. Point at them with --claude-dir, --codex-dir or --openrouter-csv.",
               file=sys.stderr)
         return 1
@@ -1105,12 +1111,19 @@ def main(argv: list[str] | None = None) -> int:
         prefix = "\r" if show_tty_prog else ""
         print(f"{prefix}Read {res.files_read} new or changed file(s); {res.files_cached} unchanged from the cache.",
               file=sys.stderr)
-    calls = res.calls
+    records = usage_sources.read({s.agent: s.files for s in extra}, res.stats, res.calls)
+    calls = res.calls + [item["call"] for item in records if "call" in item]
+    excluded = [item for item in records if "excluded" in item]
+    if a.since or a.until:
+        excluded = [item for item in excluded if (day := _local_day(item["at"]))
+                    and (not a.since or day >= date.fromisoformat(a.since))
+                    and (not a.until or day <= date.fromisoformat(a.until))]
     if a.since:
         calls = [c for c in calls if (d := _local_day(c.created_at)) and d >= date.fromisoformat(a.since)]
     if a.until:
         calls = [c for c in calls if (d := _local_day(c.created_at)) and d <= date.fromisoformat(a.until)]
-    if not calls:
+    if not calls and not excluded:
+        store.close()
         print("No model calls in the selected logs and dates.", file=sys.stderr)
         return 1
 
@@ -1136,8 +1149,27 @@ def main(argv: list[str] | None = None) -> int:
         pad = "            " if show_tty_prog else ""
         print(f"{prefix}Estimated {len(calls):,} calls in {time.time() - t0:.0f} s.{pad}", file=sys.stderr)
 
-    sources = [{"agent": ui.AGENT_LABEL[s.agent], "files": len(s.files),
-                "calls": res.stats[s.agent].calls if s.agent in res.stats else 0} for s in summaries]
+    sources = []
+    for summary in summaries:
+        agent = summary.agent
+        rows = [c for c in calls if c.agent == agent]
+        stats = res.stats[agent]
+        omitted = [x for x in excluded if x["agent"] == agent]
+        dates = [d for c in rows if (d := _local_day(c.created_at))]
+        dates.extend(d for x in omitted if (d := _local_day(x["at"])))
+        if a.share:
+            dates = [_week(d) for d in dates]
+        sources.append(dict(agent=ui.AGENT_LABEL[agent], files=len(summary.files),
+            calls=len(rows), sessions=len({c.session_hash for c in rows if c.session_hash}),
+            first=str(min(dates)) if dates else None, last=str(max(dates)) if dates else None,
+            complete=sum(c.cache_observed for c in rows), missing_cache=sum(not c.cache_observed for c in rows),
+            grades={"A": sum(c.cache_observed for c in rows), "B": sum(not c.cache_observed for c in rows),
+                    "C": sum(x["grade"] == "C" for x in omitted), "D": sum(x["grade"] == "D" for x in omitted)},
+            excluded_tokens=sum(x["excluded"] for x in omitted),
+            aggregate_tokens=sum(x["excluded"] for x in omitted if x["grade"] == "C"),
+            duplicate_records=stats.duplicates, skipped_records=stats.skipped))
+    if sum(bool(s["calls"]) for s in sources) > 1 and (a.otel_file or a.openrouter_csv or a.cursor_csv):
+        notes.append("Exports can overlap native logs. Only matching identities are reconciled. Use --no-discovery to isolate exports.")
     skipped = {ui.AGENT_LABEL[k]: {"lines": v.skipped, "reasons": v.skipped_reasons, "duplicate_lines": v.duplicates,
                                    "totals_checked": v.totals_checked, "totals_off": v.totals_off}
                for k, v in res.stats.items()}
@@ -1158,6 +1190,9 @@ def main(argv: list[str] | None = None) -> int:
     rep = build_report(calls, base, advice, sources=sources, skipped=skipped,
                        names=res.project_names if a.project_names else None, share=a.share, notes=notes,
                        method=method, speeds=speeds, timing=timing)
+    rep["usage_coverage"] = {"sources": sources, "estimated_calls": rep["total"]["calls"],
+                             "excluded_tokens": sum(x["excluded"] for x in excluded),
+                             "cross_file_duplicates":res.cross_file_duplicates}
     out = Path(a.out).expanduser()
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -1173,6 +1208,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.json:
         payload = {**rep, "procurement": proc} if proc is not None else rep
         print(json.dumps(payload, indent=2, ensure_ascii=False))
+    elif not calls and not a.quiet:
+        print(f"Only excluded usage recorded. No carbon estimate. Report in {out}")
     elif not a.quiet:
         t = rep["total"]
         print(f"\nUsage emissions, location-based: {fmt_g(t['lo'])} to {fmt_g(t['hi'])} CO2e (mid {fmt_g(t['mid'])}); "

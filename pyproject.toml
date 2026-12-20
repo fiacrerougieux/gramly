@@ -47,7 +47,7 @@ path = "token_carbon.py"
 [tool.hatch.build.targets.wheel]
 only-include = [
     "token_carbon.py", "grid.py", "provenance.py", "router.py", "advisor.py", "report.py",
-    "statusline.py", "usage_import.py", "otel.py", "mcp_server.py", "label.py", "zone_codes.json",
+    "statusline.py", "usage_import.py", "usage_sources.py", "data/usage_sources.json", "otel.py", "mcp_server.py", "label.py", "zone_codes.json",
     "data/annual_intensity.json", "data/closed_model_sizes.json", "data/disclosure.json",
     "data/google_cfe.json", "data/inferencex_power.json", "data/list_prices.json",
     "data/model_speeds.json", "data/pareto_results.json", "data/provider_hardware.json",
@@ -85,6 +85,7 @@ source = [
     "report",
     "statusline",
     "usage_import",
+    "usage_sources",
     "otel",
     "mcp_server",
     "label",

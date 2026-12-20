@@ -77,10 +77,12 @@ __all__ = [
 def _as_dict(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
+USAGE_SPEC: dict[str, Any] = json.loads((Path(__file__).parent / "data" / "usage_sources.json").read_text(encoding="utf-8"))
 SCHEMA_VERSION = 7
 AGENTS = ("claude-code", "codex", "pi", "opencode", "gemini-cli", "antigravity", "openrouter")
-AGENT_LABEL = {"claude-code": "Claude Code", "codex": "Codex CLI", "pi": "pi", "opencode": "OpenCode",
+AGENT_LABEL: dict[str, str] = {"claude-code": "Claude Code", "codex": "Codex CLI", "pi": "pi", "opencode": "OpenCode",
                "gemini-cli": "Gemini CLI", "antigravity": "Antigravity CLI", "openrouter": "OpenRouter"}
+AGENT_LABEL.update({key: cfg["label"] for key, cfg in USAGE_SPEC["sources"].items()})
 MAX_TIMED_S = 1800                    # a reply timed longer than this is treated as untimed (stalled or resumed)
 
 CODEX_PROVIDERS = {"openai": "OpenAI", "azure": "Azure", "openrouter": None}
@@ -126,6 +128,7 @@ class Call:
     cache_observed: bool = True
     endpoint_tag: str | None = None   # provider endpoint tag, e.g. "mistral/eu" (OpenRouter records)
     data_region: str | None = None    # requested data region, "us" or "europe" (OpenRouter records)
+    request_hash: str | None = None   # optional telemetry reconciliation key
 
 
 @dataclass
@@ -222,6 +225,7 @@ def codex_dirs() -> list[Path]:
     if os.environ.get("CODEX_HOME"):
         cands.append(Path(os.environ["CODEX_HOME"]).expanduser() / "sessions")
     cands.append(_home() / ".codex" / "sessions")
+    cands.extend(d.parent / "archived_sessions" for d in list(cands))
     return _unique_existing(cands)
 
 
@@ -410,9 +414,11 @@ def parse_claude_code(path: Path, *, provider: str = "Anthropic", file_key: str 
         if names is not None:
             names.setdefault(p_hash, Path(cwd).name or cwd)
         calls[cid] = Call(
+            request_hash=short_hash(str(o["requestId"]), 24) if o.get("requestId") else None,
             call_id=cid, agent="claude-code", model_raw=str(model), model=model_slug(str(model), "anthropic"),
             provider=provider, created_at=_iso(o.get("timestamp")),
             tokens_prompt=_int(usage.get("input_tokens")) + cache_read + cache_write,
+            cache_observed=usage.get("cache_read_input_tokens") is not None,
             tokens_cached=cache_read, tokens_cache_write=cache_write, tokens_out=out,
             tokens_reasoning=min(_int(det.get("thinking_tokens") or det.get("reasoning_tokens")), out),
             project_hash=p_hash, session_hash=short_hash(str(o.get("sessionId") or path)),
@@ -539,8 +545,10 @@ def parse_codex(path: Path, *, file_key: str = "",
         out = _int(u.get("output_tokens"))
         prompt = _int(u.get("input_tokens"))
         calls[cid] = Call(
+            request_hash=short_hash(cid.removeprefix("codex:"), 24) if records else None,
             call_id=cid, agent="codex", model_raw=mdl, model=model_slug(mdl, "openai"), provider=provider,
             created_at=_iso(ts), tokens_prompt=prompt,
+            cache_observed=u.get("cached_input_tokens") is not None,
             tokens_cached=min(_int(u.get("cached_input_tokens")), prompt),
             tokens_cache_write=min(_int(u.get("cache_write_input_tokens")), prompt),
             tokens_out=out, tokens_reasoning=min(_int(u.get("reasoning_output_tokens")), out),
@@ -623,6 +631,7 @@ def parse_gemini_cli(path: Path, *, file_key: str = "",
         calls[cid] = Call(
             call_id=cid, agent="gemini-cli", model_raw=str(m["model"]), model=slug, provider="Google",
             created_at=_iso(m.get("timestamp")), tokens_prompt=prompt,
+            cache_observed=t.get("cached") is not None,
             tokens_cached=min(_int(t.get("cached")), prompt), tokens_out=out, tokens_reasoning=thoughts,
             project_hash=p_hash, session_hash=short_hash(session), file_key=file_key)
     st.calls = len(calls)
@@ -661,6 +670,7 @@ def parse_antigravity(path: Path, *, file_key: str = "",
         calls[cid] = Call(
             call_id=cid, agent="antigravity", model_raw=str(o["model"]), model=slug, provider="Google",
             created_at=_iso(o.get("created_at")), tokens_prompt=_int(o.get("input_tokens")) + cache_read,
+            cache_observed=o.get("cache_read_tokens") is not None,
             tokens_cached=cache_read, tokens_out=_int(o.get("output_tokens")),
             project_hash=short_hash(conv), session_hash=short_hash(conv), file_key=file_key)
     st.calls = len(calls)
@@ -766,6 +776,7 @@ def parse_pi(path: Path, *, file_key: str = "",
         calls[cid] = Call(
             call_id=cid, agent="pi", model_raw=str(model), model=slug, provider=provider,
             created_at=_iso(o.get("timestamp") or msg.get("timestamp")),
+            cache_observed=usage.get("cacheRead") is not None,
             tokens_prompt=prompt, tokens_cached=cache_read, tokens_cache_write=cache_write,
             tokens_out=out, tokens_reasoning=reasoning,
             project_hash=p_hash, session_hash=short_hash(session), file_key=file_key,
@@ -833,6 +844,7 @@ def _opencode_call_from_msg(
         provider=provider,
         created_at=_iso(t_created),
         tokens_prompt=prompt,
+        cache_observed=cache.get("read") is not None,
         tokens_cached=min(cache_read, prompt),
         tokens_cache_write=min(cache_write, max(0, prompt - cache_read)),
         tokens_out=out,
@@ -1008,6 +1020,7 @@ def parse_openrouter(path: Path, *, file_key: str = "",
         if names is not None:
             names.setdefault(p_hash, app)
         calls[cid] = Call(
+            request_hash=short_hash(str(gid), 24),
             call_id=cid, agent="openrouter", model_raw=n.raw_model, model=n.model, provider=n.provider,
             created_at=n.created_at, tokens_prompt=n.tokens_in, tokens_cached=n.tokens_cached,
             tokens_out=n.tokens_out, tokens_reasoning=n.tokens_reasoning,
@@ -1082,6 +1095,8 @@ class UsageStore:
             CREATE TABLE IF NOT EXISTS estimates (call_id TEXT, method TEXT, variant TEXT, call_hash TEXT,
                                                   payload TEXT, PRIMARY KEY (call_id, method, variant));
         """)
+        if "request_hash" not in {col[1] for col in self.db.execute("PRAGMA table_info(calls)")}:
+            self.db.execute("ALTER TABLE calls ADD COLUMN request_hash TEXT")
         self.db.execute("INSERT OR REPLACE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
         self.db.commit()
 
@@ -1243,7 +1258,7 @@ def call_hash(c: Call) -> str:
 
 def parse_settings(agent: str, claude_provider: str) -> str:
     """The parser settings a file's cached calls depend on; a change forces a re-read."""
-    d: dict = {"parser": agent, "schema": SCHEMA_VERSION}
+    d: dict = {"parser": agent, "schema": SCHEMA_VERSION, "cache_presence": 1}
     if agent == "claude-code":
         d["provider"] = claude_provider
         d["usage_revision"] = 2

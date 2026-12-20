@@ -1,5 +1,7 @@
+import spec from "../../../data/usage_sources.json";
+import { discoverUsage, hash, native, parseUsage, usageRoots, type NativeAgent } from "./usage.ts";
 import type { AppDatabase, SessionRow } from "../db.ts";
-import type { EmissionRequest, EmissionsClient } from "../emissions.ts";
+import type { EmissionRequest, EmissionResult, EmissionsClient } from "../emissions.ts";
 import { antigravityRoots, discoverAntigravityFiles, parseAntigravityFile } from "./antigravity.ts";
 import { claudeCodeRoots, discoverClaudeCodeFiles, parseClaudeCodeFile } from "./claude-code.ts";
 import { codexRoots, discoverCodexFiles, parseCodexFile } from "./codex.ts";
@@ -15,9 +17,11 @@ export const ALL_AGENTS: AgentKind[] = [
   "opencode",
   "gemini-cli",
   "antigravity",
+  ...native,
 ];
 
 export interface ScanOptions {
+  usageRoots?: Partial<Record<NativeAgent, string[]>>;
   claudeRoots?: string[];
   codexRoots?: string[];
   piRoots?: string[];
@@ -26,7 +30,14 @@ export interface ScanOptions {
   antigravityRoots?: string[];
 }
 
+// Explicit root sets are isolated from auto-discovery (including developer test machines).
+function selectedRoots(options: ScanOptions | undefined, agent: NativeAgent) {
+  if (options && Object.keys(options).some((k) => k.endsWith("Roots"))) return options.usageRoots?.[agent] ?? [];
+  return usageRoots(agent);
+}
+
 export interface ImportOptions extends ScanOptions {
+  upload?: { agent: "cursor" | "otel"; text: string };
   agents?: AgentKind[];
   maxFiles?: number;
   range?: { start: number; endExclusive: number };
@@ -38,6 +49,8 @@ export interface ImportResult {
   skippedUnchanged: number;
   skippedEmpty: number;
   errors: number;
+  skipped: number;
+  duplicates: number;
 }
 
 function summarize(agent: AgentKind, label: string, roots: string[], files: DiscoveredFile[]): AgentScanSummary {
@@ -90,16 +103,21 @@ export function scanLocalSessions(options?: ScanOptions): {
     summarize("opencode", "OpenCode", oRoots, oFiles),
     summarize("gemini-cli", "Gemini CLI", gRoots, gFiles),
     summarize("antigravity", "Antigravity CLI", aRoots, aFiles),
+    ...native.map((agent) => {
+      const dirs = selectedRoots(options, agent);
+      return summarize(agent, spec.sources[agent].label, dirs, discoverUsage(agent, dirs));
+    }),
   ];
 
   return {
     agents,
-    totalFiles: cFiles.length + xFiles.length + pFiles.length + oFiles.length + gFiles.length + aFiles.length,
-    privacyNote: "Everything stays on this computer. Transcripts are indexed into a local SQLite database only after you click Import.",
+    totalFiles: agents.reduce((n, a) => n + a.fileCount, 0),
+    privacyNote:
+      "Everything stays on this computer. Transcripts are indexed into a local SQLite database only after you click Import.",
   };
 }
 
-function parseFile(file: DiscoveredFile): ParsedSession[] {
+function parseFile(file: DiscoveredFile, result: ImportResult, upload?: string): ParsedSession[] {
   switch (file.agent) {
     case "claude-code": {
       const s = parseClaudeCodeFile(file);
@@ -123,6 +141,8 @@ function parseFile(file: DiscoveredFile): ParsedSession[] {
       const s = parseAntigravityFile(file);
       return s ? [s] : [];
     }
+    default:
+      return parseUsage(file, result, upload);
   }
 }
 
@@ -131,7 +151,7 @@ export async function importLocalSessions(
   emissions: EmissionsClient,
   options?: ImportOptions,
 ): Promise<ImportResult> {
-  const enabled = new Set<AgentKind>(options?.agents ?? ALL_AGENTS);
+  const enabled = new Set<AgentKind>(options?.upload ? [] : (options?.agents ?? ALL_AGENTS));
   const files: DiscoveredFile[] = [];
 
   if (enabled.has("claude-code")) files.push(...discoverClaudeCodeFiles(options?.claudeRoots));
@@ -141,9 +161,19 @@ export async function importLocalSessions(
   if (enabled.has("gemini-cli")) files.push(...discoverGeminiCliFiles(options?.geminiRoots));
   if (enabled.has("antigravity")) files.push(...discoverAntigravityFiles(options?.antigravityRoots));
 
+  for (const agent of native)
+    if (enabled.has(agent)) files.push(...discoverUsage(agent, selectedRoots(options, agent)));
+  if (options?.upload)
+    files.push({
+      agent: options.upload.agent,
+      filePath: "",
+      size: options.upload.text.length,
+      mtimeMs: 0,
+      project: "",
+    });
+
   // Newest first when maxFiles is specified
   files.sort((a, b) => b.mtimeMs - a.mtimeMs);
-
 
   const result: ImportResult = {
     scanned: 0,
@@ -151,29 +181,29 @@ export async function importLocalSessions(
     skippedUnchanged: 0,
     skippedEmpty: 0,
     errors: 0,
+    skipped: 0,
+    duplicates: 0,
   };
 
+  const importedSessions = new Set<string>();
   for (const file of files) {
     if (options?.maxFiles && result.scanned >= options.maxFiles) break;
     // File modification order can differ from the session start date.
     const range = options?.range;
-    const isMultiSessionDb = file.agent === "opencode" && file.filePath.toLowerCase().endsWith(".db");
+    const isMultiSessionDb = file.filePath.toLowerCase().endsWith(".db");
+    const metadataOnly = Object.hasOwn(spec.sources, file.agent);
+    const fingerprint = metadataOnly ? hash(file.filePath) : file.filePath;
     if (!range) result.scanned++;
-    const prev = db.getImportedFile(file.filePath);
+    const prev = db.getImportedFile(fingerprint);
     const unchanged = prev && prev.mtime_ms === file.mtimeMs && prev.size === file.size;
-    if (unchanged && (!isMultiSessionDb || !range)) {
-      if (range) {
-        const started = Date.parse(prev.started ?? "");
-        if (!(started >= range.start && started < range.endExclusive)) continue;
-        result.scanned++;
-      }
+    if (unchanged && !isMultiSessionDb && !range && !options?.upload && file.agent !== "codex") {
       result.skippedUnchanged += 1;
       continue;
     }
 
     let parsedList: ParsedSession[];
     try {
-      parsedList = parseFile(file);
+      parsedList = parseFile(file, result, options?.upload?.text);
     } catch {
       result.errors += 1;
       continue;
@@ -187,8 +217,10 @@ export async function importLocalSessions(
     let matchedSessions = parsedList;
     if (range) {
       matchedSessions = parsedList.filter((s) => {
-        const started = Date.parse(s.started ?? "");
-        return started >= range.start && started < range.endExclusive;
+        return s.calls.some((c) => {
+          const at = Date.parse(c.createdAt ?? "");
+          return at >= range.start && at < range.endExclusive;
+        });
       });
       if (matchedSessions.length === 0) continue;
       result.scanned++;
@@ -199,9 +231,24 @@ export async function importLocalSessions(
 
     for (let sIdx = 0; sIdx < matchedSessions.length; sIdx++) {
       const parsed = matchedSessions[sIdx];
+      if ((file.agent === "codex" || metadataOnly) && importedSessions.has(parsed.id)) {
+        result.duplicates += parsed.calls.length;
+        continue;
+      }
+      if (
+        unchanged &&
+        file.agent === "codex" &&
+        prev?.session_id === parsed.id &&
+        db.getSession(parsed.id).session?.file_path === file.filePath
+      ) {
+        importedSessions.add(parsed.id);
+        result.skippedUnchanged++;
+        continue;
+      }
+      const eligible = parsed.calls.filter((c) => !c.excluded);
 
       // Batch emissions & cost estimation for all calls in this session
-      const emReqs: EmissionRequest[] = parsed.calls.map((c, idx) => ({
+      const emReqs: EmissionRequest[] = eligible.map((c, idx) => ({
         id: `${parsed.id}:${idx}`,
         agent: parsed.agent,
         model: c.model,
@@ -214,9 +261,14 @@ export async function importLocalSessions(
         created_at: c.createdAt,
       }));
 
-      const emResults = await emissions.estimateBatch(emReqs).catch(() => []);
+      const emResults: EmissionResult[] = [];
+      // Long sessions can exceed the sidecar body or timeout limits in one batch.
+      for (let offset = 0; offset < emReqs.length; offset += 256) {
+        const batch = await emissions.estimateBatch(emReqs.slice(offset, offset + 256)).catch(() => []);
+        emResults.push(...batch);
+      }
       // Never replace an existing estimate or mark the file complete after a failed batch.
-      if (emResults.length !== emReqs.length || emResults.some(item => !item.ok)) {
+      if (emResults.length !== emReqs.length || emResults.some((item) => !item.ok)) {
         result.errors++;
         fileHadError = true;
         continue;
@@ -239,8 +291,8 @@ export async function importLocalSessions(
       const zones = new Set<string>();
       const notesSet = new Set<string>();
 
-      for (let i = 0; i < parsed.calls.length; i++) {
-        const c = parsed.calls[i];
+      for (let i = 0; i < eligible.length; i++) {
+        const c = eligible[i];
         const em = emResults[i];
         inputTokens += c.inputTokens;
         outputTokens += c.outputTokens;
@@ -300,12 +352,29 @@ export async function importLocalSessions(
           size_kind: sizeKind,
           size_tiers: [...tiers],
           zones: [...zones],
-          call_count: parsed.calls.length,
+          call_count: eligible.length,
           notes: [...notesSet],
         }),
-        file_path: file.filePath,
+        file_path: metadataOnly ? null : file.filePath,
       };
 
+      let next = 0;
+      const usage = parsed.calls.map((c, index) => {
+        const em = c.excluded ? null : emResults[next++];
+        return {
+          key: c.key ?? hash([parsed.id, index]),
+          request: c.request,
+          at: c.createdAt,
+          grade: c.excluded ?? (c.cacheObserved ? "A" : "B"),
+          input: c.inputTokens,
+          output: c.outputTokens,
+          energy: em?.energy_wh ?? 0,
+          cost: em?.cost_usd ?? 0,
+          low: em?.co2e_g_low ?? 0,
+          carbon: em?.co2e_g_mid ?? 0,
+          high: em?.co2e_g_high ?? 0,
+        };
+      });
       const isLast = sIdx === matchedSessions.length - 1;
       db.upsertSessionWithMessages(
         row,
@@ -318,18 +387,21 @@ export async function importLocalSessions(
           input_tokens: m.inputTokens ?? 0,
           output_tokens: m.outputTokens ?? 0,
         })),
-        recordFileMeta && isLast && !fileHadError
+        !options?.upload && recordFileMeta && isLast && !fileHadError
           ? {
-              path: file.filePath,
+              path: fingerprint,
               agent: file.agent,
               mtime_ms: file.mtimeMs,
               size: file.size,
             }
           : undefined,
+        usage,
       );
+      importedSessions.add(parsed.id);
       result.imported += 1;
     }
   }
 
+  db.saveImportStats(result.skipped, result.duplicates, result.errors);
   return result;
 }

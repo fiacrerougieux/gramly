@@ -1,3 +1,4 @@
+import {traceUsage} from "../importers/usage.ts";
 import type { AppDatabase, SpanRow } from "../db.ts";
 import type { EmissionsClient } from "../emissions.ts";
 import { redactSecrets } from "../security/jail.ts";
@@ -38,7 +39,9 @@ function inferKind(name: string, attrs: Record<string, unknown>): string {
   if (oi === "agent") return "agent";
   if (oi === "chain") return "chain";
   if (attrs["security.blocked"] === true || name.toLowerCase().includes("security")) return "security";
-  if (attrs["gen_ai.request.model"] || attrs["llm.model_name"]) return "llm";
+  if (attrs["gen_ai.operation.name"] === "invoke_agent") return "agent";
+  if (attrs["gen_ai.operation.name"] === "execute_tool") return "tool";
+  if (traceUsage(attrs).model) return "llm";
   if (attrs["tool.name"] || name.startsWith("tool:")) return "tool";
   return "other";
 }
@@ -99,34 +102,12 @@ export async function ingestOtlpJson(
           status = "error";
         }
 
-        const model =
-          (attrs["gen_ai.request.model"] as string | undefined) ??
-          (attrs["gen_ai.response.model"] as string | undefined) ??
-          (attrs["llm.model_name"] as string | undefined) ??
-          null;
-        const provider =
-          (attrs["gen_ai.provider.name"] as string | undefined) ??
-          (attrs["gen_ai.system"] as string | undefined) ??
-          (attrs["llm.provider"] as string | undefined) ??
-          null;
-
-        const inputTokens = num(attrs["gen_ai.usage.input_tokens"] ?? attrs["llm.token_count.prompt"]);
-        const outputTokens = num(attrs["gen_ai.usage.output_tokens"] ?? attrs["llm.token_count.completion"]);
-        const cacheReadTokens = num(
-          attrs["gen_ai.usage.cache_read.input_tokens"] ??
-          attrs["gen_ai.usage.cache_read_input_tokens"] ??
-          attrs["llm.token_count.prompt_details.cache_read"],
-        );
-        const cacheWriteTokens = num(
-          attrs["gen_ai.usage.cache_creation.input_tokens"] ??
-          attrs["gen_ai.usage.cache_creation_input_tokens"] ??
-          0,
-        );
-        const reasoningTokens = num(
-          attrs["gen_ai.usage.reasoning_tokens"] ??
-          attrs["gen_ai.usage.output_tokens.reasoning"] ??
-          attrs["llm.token_count.completion_details.reasoning"],
-        );
+        const usage=traceUsage(attrs);
+        const model=typeof usage.model==="string"?usage.model:null;
+        const provider=typeof usage.provider==="string"?usage.provider:null;
+        const inputTokens=num(usage.input),outputTokens=num(usage.output);
+        const cacheReadTokens=num(usage.read),cacheWriteTokens=num(usage.write);
+        const reasoningTokens=num(usage.reasoning);
 
         const durationMs = Math.max(0, (endNs - startNs) / 1_000_000);
 

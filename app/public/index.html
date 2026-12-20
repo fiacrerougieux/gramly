@@ -35,9 +35,15 @@
 <section class="panel" id="tab-import">
 <div class="welcome"><div class="art" aria-hidden="true"></div>
 <h2>Your AI footprint, in grams.</h2>
-<p class="muted">Explore sessions, costs and estimated emissions from Claude Code, Codex CLI, pi, OpenCode, Gemini CLI and Antigravity CLI. Transcript analysis runs locally.</p>
+<p class="muted">Scan 16 coding tools for local usage or choose an export. Processing stays on this computer.</p>
 <button class="btn primary" id="btn-scan">Scan for local sessions</button>
 <button class="btn" data-go="chat">Start a chat →</button>
+<details class="card"><summary>Import a Cursor or telemetry export</summary>
+<p>Choose a Cursor usage CSV or OTLP JSON / JSONL file. Only usage metadata is saved. Import each workload once. Exports without shared request IDs may overlap local logs.</p>
+<label>Format <select id="export-type"><option value="cursor">Cursor CSV</option><option value="otel">OpenTelemetry / OpenInference</option></select></label>
+<input id="usage-file" type="file" accept=".csv,.json,.jsonl" aria-label="Usage export">
+<button id="load-export" class="btn">Import export</button>
+<p class="small muted">Up to 32 MiB. All available dates are imported. Filter by day on Overview.</p></details>
 <div id="scan-results" class="scan-grid"></div>
 <div id="limit-label" class="hidden">
 <label>Import sessions from <select id="import-period"><option value="0">All time</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="custom">Custom dates</option></select></label>

@@ -109,6 +109,7 @@ export function parseGeminiCliFile(file: DiscoveredFile): ParsedSession | null {
           createdAt: ts,
           inputTokens: prompt,
           outputTokens: out,
+          cacheObserved: tokens.cached != null,
           cacheReadTokens: cached,
           cacheWriteTokens: 0,
           reasoningTokens: thoughts,
