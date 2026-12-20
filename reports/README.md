@@ -1,5 +1,7 @@
 # Reports index
 
+[Gramly Research](../research/README.md) connects these reports to the scientific roadmap and [benchmark targets](../research/benchmarks/README.md).
+
 This index covers all git-tracked files in `reports/` (local untracked drafts are omitted). The directory contains three distinct kinds of documents with different verification guarantees:
 
 1. **CI-verified generated reports:** rebuilt mechanically from repository code and vendored data; CI fails if the checked-in report drifts from a fresh offline run.

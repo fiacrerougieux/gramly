@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Added Gramly Research with six projects, a dataset catalogue and an interactive validation scorecard.
+
 - Compared frozen load forecasts with simpler baselines on Kestrel, with separate GPU energy checks. Production estimates are unchanged.
 
 - Added research-only joint holdouts and local vLLM replay with telemetry and audited server meter exports.

@@ -1,5 +1,7 @@
 # Contributing
 
+For research changes follow the [study lifecycle](research/METHODOLOGY.md) and [reproduction checks](research/experiments/README.md). Update the web and Markdown scorecards together.
+
 Thanks for helping. This project publishes estimates that other people quote, so a change is judged first by whether its evidence holds up and second by its code.
 
 ## Before you start

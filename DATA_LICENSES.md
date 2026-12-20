@@ -1,5 +1,7 @@
 # Third-Party Data Licenses & Provenance
 
+The [research catalogue](research/datasets/README.md) maps existing sources to their experimental roles. External Kestrel archives remain outside this repository.
+
 The source code authored in this repository is licensed under the MIT License (see [`LICENSE`](./LICENSE)). Vendored datasets, reference constants, and runtime-downloaded maps are governed by their respective upstream licenses and provenance terms below.
 
 The regenerated router replay, model validation and Pareto reports use the existing snapshots below. The wall measurements are independent of the GPU calibration data.

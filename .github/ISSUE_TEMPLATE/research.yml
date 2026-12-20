@@ -1,0 +1,20 @@
+name: Research collaboration
+description: Propose a replication, protocol review or measurement study.
+title: "[Research] "
+body:
+  - type: markdown
+    attributes:
+      value: This is public. Omit private infrastructure details, identifiers, raw logs and credentials.
+  - type: input
+    id: project
+    attributes:
+      label: Roadmap project ID
+      placeholder: GR-06
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed contribution and measurement capabilities
+    validations:
+      required: true
