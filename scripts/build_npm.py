@@ -14,7 +14,7 @@ if out.is_symlink():
 manifest = json.loads((app / "package.json").read_text())
 wheel = tomllib.loads((root / "pyproject.toml").read_text())["tool"]["hatch"]["build"]["targets"]["wheel"]
 files = [
-    *wheel["only-include"], "LICENSE", "DATA_LICENSES.md", "app/cli.mjs",
+    *wheel["only-include"], "docs/estimator.js", "LICENSE", "DATA_LICENSES.md", "app/cli.mjs",
     "app/sidecar/emissions_server.py",
     *(f.relative_to(root).as_posix() for f in (app / "src").rglob("*.ts")),
     *(f.relative_to(root).as_posix() for f in (app / "public").glob("*") if f.suffix in {".html", ".css", ".js", ".svg"}),

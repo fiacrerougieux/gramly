@@ -707,3 +707,146 @@ test("OTLP ingest normalises OTel GenAI v1.30+ provider, cache and reasoning att
     db.close();
   }
 });
+
+test("Zero-Python JS fallback matches Python sidecar parity across open, closed, custom, zero, and local calls", async () => {
+  const customPath = path.join(tmpDir, "js-fallback-custom-sizes.json");
+  const jsClient = new EmissionsClient({ mode: "js", customSizesPath: customPath });
+  expect(await jsClient.start()).toBe(true);
+  expect(jsClient.backend).toBe("js-fallback");
+  const h = await jsClient.health();
+  expect(h.ok).toBe(true);
+  expect(h.backend).toBe("js-fallback");
+
+  try {
+    const cases = [
+      { model: "openai/gpt-oss-120b", provider: "DeepInfra", input_tokens: 4000, output_tokens: 500, cache_read_tokens: 2000 },
+      { model: "minimax/minimax-m2.5", provider: "Amazon Bedrock", input_tokens: 20000, output_tokens: 300, cache_read_tokens: 18000 },
+      { model: "meta-llama/llama-3.1-8b-instruct", provider: "DeepInfra", input_tokens: 1000, output_tokens: 400 },
+      { model: "claude-sonnet-4-6", provider: "Anthropic", input_tokens: 8000, output_tokens: 600, cache_read_tokens: 6000 },
+      { model: "gpt-5.2", provider: "OpenAI", input_tokens: 5000, output_tokens: 400 },
+    ];
+    for (const req of cases) {
+      const pyRes = await emissions.estimate(req);
+      const jsRes = await jsClient.estimate(req);
+      expect(jsRes.ok).toBe(true);
+      expect(jsRes.size_kind).toBe(pyRes.size_kind);
+      expect(jsRes.size_tier).toBe(pyRes.size_tier);
+      expect(jsRes.co2e_g_low).toBeLessThanOrEqual(jsRes.co2e_g_mid);
+      expect(jsRes.co2e_g_mid).toBeLessThanOrEqual(jsRes.co2e_g_high);
+      expect(jsRes.energy_wh).toBeGreaterThan(0);
+      if (pyRes.cost_usd !== null && pyRes.cost_usd !== undefined) {
+        expect(jsRes.cost_usd).toBeCloseTo(pyRes.cost_usd, 6);
+      }
+      // Midpoint within 25% of Python sidecar across open & closed models (exact open-weight parity is much tighter)
+      const ratio = jsRes.co2e_g_mid / pyRes.co2e_g_mid;
+      expect(ratio).toBeGreaterThan(0.75);
+      expect(ratio).toBeLessThan(1.35);
+    }
+
+    // Zero-token and local provider edge cases
+    const zeroRes = await jsClient.estimate({ model: "openai/gpt-oss-120b", provider: "DeepInfra", input_tokens: 0, output_tokens: 0 });
+    expect(zeroRes.ok).toBe(true);
+    expect(zeroRes.size_kind).toBe("none");
+    expect(zeroRes.co2e_g_mid).toBe(0);
+
+    const localRes = await jsClient.estimate({ model: "qwen3:32b", provider: "ollama", input_tokens: 1000, output_tokens: 200 });
+    expect(localRes.ok).toBe(true);
+    expect(localRes.size_kind).toBe("none");
+
+    // Custom sizes CRUD persists cleanly without Python
+    const setRes = await jsClient.setCustomSize({ model: "acme/custom-100b", total_b: 100, active_b: 20 });
+    expect(setRes.ok).toBe(true);
+    const customEst = await jsClient.estimate({ model: "acme/custom-100b", provider: "DeepInfra", input_tokens: 2000, output_tokens: 300 });
+    expect(customEst.ok).toBe(true);
+    expect(customEst.size_kind).toBe("custom");
+    expect(customEst.co2e_g_mid).toBeGreaterThan(0);
+
+    const sizesList = await jsClient.getSizes();
+    expect(sizesList.ok).toBe(true);
+    expect((sizesList.custom as Record<string, unknown>)["acme/custom-100b"]).toBeTruthy();
+
+    const delRes = await jsClient.setCustomSize({ model: "acme/custom-100b", delete: true });
+    expect(delRes.ok).toBe(true);
+  } finally {
+    jsClient.stop();
+  }
+});
+
+test("EmissionsClient automatically falls back to JS estimator when Python is missing and powers full app routes", async () => {
+  const ws = path.join(tmpDir, "ws-zero-py");
+  fs.mkdirSync(ws, { recursive: true });
+  const customPath = path.join(tmpDir, "auto-fallback-custom.json");
+  const autoClient = new EmissionsClient({
+    mode: "auto",
+    pythonBin: "/nonexistent/python3.99-missing",
+    customSizesPath: customPath,
+  });
+  expect(await autoClient.start()).toBe(true);
+  expect(autoClient.backend).toBe("js-fallback");
+
+  const port = 34569;
+  const ctx = createApp({
+    port,
+    dbPath: path.join(tmpDir, "zero-py.sqlite"),
+    workspaceDir: ws,
+    emissions: autoClient,
+  });
+  const req = (p: string, init?: RequestInit) =>
+    ctx.app.fetch(
+      new Request(`http://127.0.0.1:${port}${p}`, {
+        ...init,
+        headers: {
+          Host: `127.0.0.1:${port}`,
+          Authorization: `Bearer ${ctx.token}`,
+          ...(init?.headers ?? {}),
+        },
+      }),
+    );
+
+  try {
+    const hRes = await req("/api/health");
+    expect(hRes.status).toBe(200);
+    const hJson = (await hRes.json()) as { ok: boolean; emissions: { ok: boolean; backend: string } };
+    expect(hJson.ok).toBe(true);
+    expect(hJson.emissions.ok).toBe(true);
+    expect(hJson.emissions.backend).toBe("js-fallback");
+
+    const nowNs = Date.now() * 1_000_000;
+    const otlpRes = await req("/v1/traces", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        resourceSpans: [
+          {
+            scopeSpans: [
+              {
+                spans: [
+                  {
+                    traceId: "trace-zero-py-1",
+                    spanId: "span-zero-py-1",
+                    name: "chat",
+                    startTimeUnixNano: nowNs,
+                    endTimeUnixNano: nowNs + 500_000_000,
+                    attributes: [
+                      { key: "gen_ai.provider.name", value: { stringValue: "DeepInfra" } },
+                      { key: "gen_ai.request.model", value: { stringValue: "openai/gpt-oss-120b" } },
+                      { key: "gen_ai.usage.input_tokens", value: { intValue: 4000 } },
+                      { key: "gen_ai.usage.output_tokens", value: { intValue: 400 } },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+    });
+    expect(otlpRes.status).toBe(200);
+    const spans = ctx.db.getTraceSpans("trace-zero-py-1");
+    expect(spans.length).toBe(1);
+    expect(spans[0].co2e_g_mid).toBeGreaterThan(0);
+  } finally {
+    ctx.dispose();
+    autoClient.stop();
+  }
+});

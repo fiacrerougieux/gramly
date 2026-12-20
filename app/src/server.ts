@@ -396,7 +396,7 @@ if (import.meta.main) {
   const ctx = createApp({ port });
 
   const sidecarOk = await ctx.emissions.start();
-  console.log(`Emissions sidecar: ${sidecarOk ? "ready" : "unavailable (degraded mode)"}`);
+  console.log(`Emissions estimator: ${sidecarOk ? ctx.emissions.backend : "unavailable (degraded mode)"}`);
 
   const server = Bun.serve({
     hostname: "127.0.0.1",

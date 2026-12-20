@@ -30,13 +30,13 @@ Gramly (`grams-per-token`) is an open scenario, sensitivity and disclosure tool 
 
 ## Quick start
 
-On macOS or Linux, install [Node.js 22 or later](https://nodejs.org/) and [Python 3.11 or later](https://www.python.org/downloads/). With `python3` available in your terminal, run:
+On macOS or Linux, install [Node.js 22 or later](https://nodejs.org/) and run:
 
 ```sh
 npx gramlyai
 ```
 
-Approve installation of [gramlyai](https://www.npmjs.com/package/gramlyai) if prompted and open the local URL printed in the terminal (port `3187` by default). Press Ctrl+C to stop, and run the same command to reopen Gramly.
+Python 3.11+ is optional for the local dashboard: when `python3` is available, Gramly uses the Python estimator sidecar (including live grid API keys); when Python is absent (or with `npx gramlyai --js`), it falls back automatically to the built-in offline JS estimator (`docs/estimator.js`). Approve installation of [gramlyai](https://www.npmjs.com/package/gramlyai) if prompted and open the local URL printed in the terminal (port `3187` by default). Press Ctrl+C to stop, and run the same command to reopen Gramly.
 
 <details>
 <summary>Run from source with Bun</summary>
