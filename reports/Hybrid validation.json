@@ -1,0 +1,1327 @@
+{
+  "b300": {
+    "Candidate": {
+      "bias": 1.2426331,
+      "factor": 1.2426331,
+      "mdape": 0.24854437,
+      "n": 30,
+      "worst": 1.3875008
+    },
+    "Hybrid": {
+      "bias": 0.97701777,
+      "factor": 1.0961,
+      "mdape": 0.093621246,
+      "n": 30,
+      "worst": 1.2147296
+    },
+    "Peak compute": {
+      "bias": 1.8770726,
+      "factor": 1.8770726,
+      "mdape": 0.89492294,
+      "n": 30,
+      "worst": 2.1416454
+    },
+    "Unscaled": {
+      "bias": 0.33211178,
+      "factor": 3.0110344,
+      "mdape": 0.69017393,
+      "n": 30,
+      "worst": 3.4745668
+    }
+  },
+  "coefficients": [
+    0.25104464,
+    -0.1230243,
+    -0.0064944196,
+    0.056300077,
+    -0.017865992,
+    0.0028799186,
+    -0.51134224,
+    -0.22583821,
+    -0.20549244
+  ],
+  "holdouts": {
+    "GPU": {
+      "groups": {
+        "b200": {
+          "bias": 1.2525881,
+          "factor": 1.2548615,
+          "mdape": 0.14865171,
+          "n": 74,
+          "worst": 1.9418457
+        },
+        "h100": {
+          "bias": 1.0328332,
+          "factor": 1.1658525,
+          "mdape": 0.097137422,
+          "n": 24,
+          "worst": 1.5028218
+        },
+        "h200": {
+          "bias": 0.9621502,
+          "factor": 1.1462335,
+          "mdape": 0.089922905,
+          "n": 99,
+          "worst": 1.3945831
+        }
+      },
+      "overall": {
+        "bias": 1.0715892,
+        "factor": 1.1883435,
+        "mdape": 0.11520489,
+        "n": 197,
+        "worst": 1.9418457
+      }
+    },
+    "Generation": {
+      "groups": {
+        "Blackwell": {
+          "bias": 1.2525881,
+          "factor": 1.2548615,
+          "mdape": 0.14865171,
+          "n": 74,
+          "worst": 1.9418457
+        },
+        "Hopper": {
+          "bias": 0.79275692,
+          "factor": 1.3234736,
+          "mdape": 0.24096825,
+          "n": 123,
+          "worst": 1.8208059
+        }
+      },
+      "overall": {
+        "bias": 0.94138374,
+        "factor": 1.2972713,
+        "mdape": 0.2230429,
+        "n": 197,
+        "worst": 1.9418457
+      }
+    },
+    "Model family": {
+      "groups": {
+        "llama": {
+          "bias": 0.98112354,
+          "factor": 1.589286,
+          "mdape": 0.38983535,
+          "n": 169,
+          "worst": 3.3533313
+        },
+        "mixtral": {
+          "bias": 0.95407519,
+          "factor": 1.1551391,
+          "mdape": 0.14841826,
+          "n": 28,
+          "worst": 1.4697152
+        }
+      },
+      "overall": {
+        "bias": 0.97723285,
+        "factor": 1.5188229,
+        "mdape": 0.3500282,
+        "n": 197,
+        "worst": 3.3533313
+      }
+    },
+    "Vendor": {
+      "groups": {
+        "ASUSTeK": {
+          "bias": 0.99102152,
+          "factor": 1.1431226,
+          "mdape": 0.12937604,
+          "n": 10,
+          "worst": 1.2804303
+        },
+        "Broadcom_Supermicro": {
+          "bias": 0.90048242,
+          "factor": 1.1105159,
+          "mdape": 0.098836414,
+          "n": 2,
+          "worst": 1.1545587
+        },
+        "Cisco": {
+          "bias": 1.0205051,
+          "factor": 1.1388713,
+          "mdape": 0.12353693,
+          "n": 14,
+          "worst": 1.2844271
+        },
+        "Dell": {
+          "bias": 0.99621914,
+          "factor": 1.1352827,
+          "mdape": 0.11687141,
+          "n": 34,
+          "worst": 1.4339215
+        },
+        "GigaComputing": {
+          "bias": 0.9853509,
+          "factor": 1.1335097,
+          "mdape": 0.12822242,
+          "n": 14,
+          "worst": 1.2919421
+        },
+        "Google": {
+          "bias": 1.0654991,
+          "factor": 1.159257,
+          "mdape": 0.13383554,
+          "n": 19,
+          "worst": 1.4044824
+        },
+        "HPE": {
+          "bias": 0.98846975,
+          "factor": 1.1360605,
+          "mdape": 0.11720143,
+          "n": 18,
+          "worst": 1.374597
+        },
+        "Lambda": {
+          "bias": 0.95447048,
+          "factor": 1.1223923,
+          "mdape": 0.10833214,
+          "n": 8,
+          "worst": 1.2443724
+        },
+        "Nebius": {
+          "bias": 0.95908568,
+          "factor": 1.1411125,
+          "mdape": 0.12003462,
+          "n": 8,
+          "worst": 1.2633538
+        },
+        "Oracle": {
+          "bias": 0.9919007,
+          "factor": 1.0943155,
+          "mdape": 0.087136574,
+          "n": 8,
+          "worst": 1.1676543
+        },
+        "Quanta_Cloud_Technology": {
+          "bias": 1.0016642,
+          "factor": 1.1312746,
+          "mdape": 0.10200852,
+          "n": 12,
+          "worst": 1.3438125
+        },
+        "Supermicro": {
+          "bias": 0.9613102,
+          "factor": 1.13248,
+          "mdape": 0.10814558,
+          "n": 44,
+          "worst": 1.3915173
+        },
+        "Sustainable_Metal_Cloud": {
+          "bias": 0.99063178,
+          "factor": 1.0801929,
+          "mdape": 0.082449238,
+          "n": 4,
+          "worst": 1.12561
+        },
+        "coreweave": {
+          "bias": 1.0270057,
+          "factor": 1.0864744,
+          "mdape": 0.085275409,
+          "n": 2,
+          "worst": 1.1158154
+        }
+      },
+      "overall": {
+        "bias": 0.99076877,
+        "factor": 1.1334052,
+        "mdape": 0.11256797,
+        "n": 197,
+        "worst": 1.4339215
+      }
+    }
+  },
+  "penalty": 1.0,
+  "rows": [
+    {
+      "actual": {
+        "energy": 0.33528797,
+        "rate": 17561.6,
+        "watts": 5888.1932
+      },
+      "cap_w": 450,
+      "energy": {
+        "Candidate (matched)": 0.2221741,
+        "Hybrid": 0.18613734,
+        "Original candidate": 0.2221741,
+        "Peak compute": 0.2183381,
+        "Production": 1.1654443,
+        "Unscaled": 0.10238378
+      },
+      "gpu": "h100",
+      "hybrid": {
+        "energy": 0.18613734,
+        "rate": 32556.605,
+        "watts": 6060.0
+      },
+      "interval": {
+        "energy": [
+          0.13652567,
+          0.25377726
+        ],
+        "rate": [
+          21789.371,
+          48644.475
+        ],
+        "watts": [
+          5452.1799,
+          6735.5811
+        ]
+      },
+      "mode": "Offline",
+      "rate": {
+        "Candidate (matched)": 27275.906,
+        "Hybrid": 32556.605,
+        "Original candidate": 27275.906,
+        "Peak compute": 27755.12,
+        "Unscaled": 59189.063
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": {
+        "energy": 0.38151911,
+        "rate": 15487.46,
+        "watts": 5908.762
+      },
+      "cap_w": 450,
+      "energy": {
+        "Candidate (matched)": 0.22975771,
+        "Hybrid": 0.22236587,
+        "Original candidate": 0.22975771,
+        "Peak compute": 0.22579077,
+        "Production": 1.1654443,
+        "Unscaled": 0.10587851
+      },
+      "gpu": "h100",
+      "hybrid": {
+        "energy": 0.22236587,
+        "rate": 27252.383,
+        "watts": 6060.0
+      },
+      "interval": {
+        "energy": [
+          0.16309812,
+          0.30317078
+        ],
+        "rate": [
+          18239.38,
+          40719.168
+        ],
+        "watts": [
+          5452.1799,
+          6735.5811
+        ]
+      },
+      "mode": "Server",
+      "rate": {
+        "Candidate (matched)": 26375.611,
+        "Hybrid": 27252.383,
+        "Original candidate": 26375.611,
+        "Peak compute": 26839.007,
+        "Unscaled": 57235.411
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": {
+        "energy": 0.24356583,
+        "rate": 25262.1,
+        "watts": 6152.9844
+      },
+      "cap_w": 500,
+      "energy": {
+        "Candidate (matched)": 0.20152107,
+        "Hybrid": 0.17834304,
+        "Original candidate": 0.20152107,
+        "Peak compute": 0.25133476,
+        "Production": 0.99062767,
+        "Unscaled": 0.11785668
+      },
+      "gpu": "h200",
+      "hybrid": {
+        "energy": 0.17834304,
+        "rate": 37007.331,
+        "watts": 6600.0
+      },
+      "interval": {
+        "energy": [
+          0.099714049,
+          0.31897451
+        ],
+        "rate": [
+          17777.539,
+          77037.805
+        ],
+        "watts": [
+          5938.0177,
+          7335.7814
+        ]
+      },
+      "mode": "Offline",
+      "rate": {
+        "Candidate (matched)": 32750.918,
+        "Hybrid": 37007.331,
+        "Original candidate": 32750.918,
+        "Peak compute": 26259.798,
+        "Unscaled": 56000.221
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": {
+        "energy": 0.27171618,
+        "rate": 23113.14,
+        "watts": 6280.214
+      },
+      "cap_w": 500,
+      "energy": {
+        "Candidate (matched)": 0.20627803,
+        "Hybrid": 0.21311374,
+        "Original candidate": 0.20627803,
+        "Peak compute": 0.25726759,
+        "Production": 0.99062767,
+        "Unscaled": 0.12063872
+      },
+      "gpu": "h200",
+      "hybrid": {
+        "energy": 0.21311374,
+        "rate": 30969.378,
+        "watts": 6600.0
+      },
+      "interval": {
+        "energy": [
+          0.11915483,
+          0.38116347
+        ],
+        "rate": [
+          14877.034,
+          64468.654
+        ],
+        "watts": [
+          5938.0177,
+          7335.7814
+        ]
+      },
+      "mode": "Server",
+      "rate": {
+        "Candidate (matched)": 31995.651,
+        "Hybrid": 30969.378,
+        "Original candidate": 31995.651,
+        "Peak compute": 25654.222,
+        "Unscaled": 54708.803
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": {
+        "energy": 0.12563926,
+        "rate": 48987.9,
+        "watts": 6154.8035
+      },
+      "cap_w": 500,
+      "energy": {
+        "Candidate (matched)": 0.13739471,
+        "Hybrid": 0.11519364,
+        "Original candidate": 0.13739471,
+        "Peak compute": 0.1752776,
+        "Production": 0.89767757,
+        "Unscaled": 0.08219172
+      },
+      "gpu": "h200",
+      "hybrid": {
+        "energy": 0.11519364,
+        "rate": 57294.832,
+        "watts": 6600.0
+      },
+      "interval": {
+        "energy": [
+          0.064406348,
+          0.20602897
+        ],
+        "rate": [
+          27523.225,
+          119270.1
+        ],
+        "watts": [
+          5938.0177,
+          7335.7814
+        ]
+      },
+      "mode": "Offline",
+      "rate": {
+        "Candidate (matched)": 48036.784,
+        "Hybrid": 57294.832,
+        "Original candidate": 48036.784,
+        "Peak compute": 37654.554,
+        "Unscaled": 80300.06
+      },
+      "workload": "mixtral-8x7b"
+    },
+    {
+      "actual": {
+        "energy": 0.13572111,
+        "rate": 45496.95,
+        "watts": 6174.8963
+      },
+      "cap_w": 500,
+      "energy": {
+        "Candidate (matched)": 0.13635388,
+        "Hybrid": 0.1376524,
+        "Original candidate": 0.13635388,
+        "Peak compute": 0.17394979,
+        "Production": 0.89767757,
+        "Unscaled": 0.081569075
+      },
+      "gpu": "h200",
+      "hybrid": {
+        "energy": 0.1376524,
+        "rate": 47946.858,
+        "watts": 6600.0
+      },
+      "interval": {
+        "energy": [
+          0.07696335,
+          0.24619747
+        ],
+        "rate": [
+          23032.656,
+          99810.513
+        ],
+        "watts": [
+          5938.0177,
+          7335.7814
+        ]
+      },
+      "mode": "Server",
+      "rate": {
+        "Candidate (matched)": 48403.465,
+        "Hybrid": 47946.858,
+        "Original candidate": 48403.465,
+        "Peak compute": 37941.984,
+        "Unscaled": 80913.017
+      },
+      "workload": "mixtral-8x7b"
+    },
+    {
+      "actual": {
+        "energy": 0.064208288,
+        "rate": 146960.0,
+        "watts": 9436.05
+      },
+      "cap_w": null,
+      "energy": {
+        "Candidate (matched)": 0.052345633,
+        "Hybrid": 0.044007633,
+        "Original candidate": 0.052345633,
+        "Peak compute": 0.039554453,
+        "Production": 0.12997987,
+        "Unscaled": 0.17988382
+      },
+      "gpu": "b200",
+      "hybrid": {
+        "energy": 0.044007633,
+        "rate": 238322.29,
+        "watts": 10488.0
+      },
+      "interval": {
+        "energy": [
+          0.026576506,
+          0.072871573
+        ],
+        "rate": [
+          145003.46,
+          391697.66
+        ],
+        "watts": [
+          9780.5424,
+          11246.63
+        ]
+      },
+      "mode": "Offline",
+      "rate": {
+        "Candidate (matched)": 200360.55,
+        "Hybrid": 238322.29,
+        "Original candidate": 200360.55,
+        "Peak compute": 265153.46,
+        "Unscaled": 58304.3
+      },
+      "workload": "llama3.1-8b"
+    },
+    {
+      "actual": {
+        "energy": 0.070022069,
+        "rate": 128689.0,
+        "watts": 9011.07
+      },
+      "cap_w": null,
+      "energy": {
+        "Candidate (matched)": 0.052647136,
+        "Hybrid": 0.055148836,
+        "Original candidate": 0.052647136,
+        "Peak compute": 0.03978228,
+        "Production": 0.12997987,
+        "Unscaled": 0.18091992
+      },
+      "gpu": "b200",
+      "hybrid": {
+        "energy": 0.055148836,
+        "rate": 190176.27,
+        "watts": 10488.0
+      },
+      "interval": {
+        "energy": [
+          0.033304753,
+          0.091320122
+        ],
+        "rate": [
+          115709.77,
+          312566.65
+        ],
+        "watts": [
+          9780.5424,
+          11246.63
+        ]
+      },
+      "mode": "Server",
+      "rate": {
+        "Candidate (matched)": 199213.12,
+        "Hybrid": 190176.27,
+        "Original candidate": 199213.12,
+        "Peak compute": 263634.97,
+        "Unscaled": 57970.4
+      },
+      "workload": "llama3.1-8b"
+    },
+    {
+      "actual": {
+        "energy": 0.13178137,
+        "rate": 37713.6,
+        "watts": 4969.95
+      },
+      "cap_w": null,
+      "energy": {
+        "Candidate (matched)": 0.12497689,
+        "Hybrid": 0.098821778,
+        "Original candidate": 0.096028971,
+        "Peak compute": 0.14165423,
+        "Production": 1.3398173,
+        "Unscaled": 0.056070171
+      },
+      "gpu": "h100_nvl",
+      "hybrid": {
+        "energy": 0.098821778,
+        "rate": 49738.024,
+        "watts": 4915.2
+      },
+      "interval": {
+        "energy": [
+          0.07248255,
+          0.13473234
+        ],
+        "rate": [
+          33288.492,
+          74316.105
+        ],
+        "watts": [
+          4422.2038,
+          5463.1565
+        ]
+      },
+      "mode": "Offline",
+      "rate": {
+        "Candidate (matched)": 39328.871,
+        "Hybrid": 49738.024,
+        "Original candidate": 51184.553,
+        "Peak compute": 34698.575,
+        "Unscaled": 87661.584
+      },
+      "workload": "mixtral-8x7b"
+    },
+    {
+      "actual": {
+        "energy": 0.1338175,
+        "rate": 37934.5,
+        "watts": 5076.3
+      },
+      "cap_w": null,
+      "energy": {
+        "Candidate (matched)": 0.1268135,
+        "Hybrid": 0.11805579,
+        "Original candidate": 0.099965945,
+        "Peak compute": 0.14373593,
+        "Production": 1.3398173,
+        "Unscaled": 0.056894157
+      },
+      "gpu": "h100_nvl",
+      "hybrid": {
+        "energy": 0.11805579,
+        "rate": 41634.553,
+        "watts": 4915.2
+      },
+      "interval": {
+        "energy": [
+          0.086590071,
+          0.16095575
+        ],
+        "rate": [
+          27865.029,
+          62208.297
+        ],
+        "watts": [
+          4422.2038,
+          5463.1565
+        ]
+      },
+      "mode": "Server",
+      "rate": {
+        "Candidate (matched)": 38759.28,
+        "Hybrid": 41634.553,
+        "Original candidate": 49168.745,
+        "Peak compute": 34196.043,
+        "Unscaled": 86392.0
+      },
+      "workload": "mixtral-8x7b"
+    },
+    {
+      "actual": {
+        "energy": 0.10106988,
+        "rate": 102909.0,
+        "watts": 10401.0
+      },
+      "cap_w": null,
+      "energy": {
+        "Candidate (matched)": 0.085866823,
+        "Hybrid": 0.080567387,
+        "Original candidate": 0.085866823,
+        "Peak compute": 0.070057916,
+        "Production": 0.61912033,
+        "Unscaled": 0.31860598
+      },
+      "gpu": "b200",
+      "hybrid": {
+        "energy": 0.080567387,
+        "rate": 130176.74,
+        "watts": 10488.0
+      },
+      "interval": {
+        "energy": [
+          0.048655187,
+          0.13341032
+        ],
+        "rate": [
+          79203.996,
+          213953.65
+        ],
+        "watts": [
+          9780.5424,
+          11246.63
+        ]
+      },
+      "mode": "Offline",
+      "rate": {
+        "Candidate (matched)": 122142.64,
+        "Hybrid": 130176.74,
+        "Original candidate": 122142.64,
+        "Peak compute": 149704.71,
+        "Unscaled": 32918.403
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": {
+        "energy": 0.10530792,
+        "rate": 99159.3,
+        "watts": 10442.26
+      },
+      "cap_w": null,
+      "energy": {
+        "Candidate (matched)": 0.0894766,
+        "Hybrid": 0.10096425,
+        "Original candidate": 0.0894766,
+        "Peak compute": 0.073003098,
+        "Production": 0.61912033,
+        "Unscaled": 0.33199994
+      },
+      "gpu": "b200",
+      "hybrid": {
+        "energy": 0.10096425,
+        "rate": 103878.36,
+        "watts": 10488.0
+      },
+      "interval": {
+        "energy": [
+          0.060972988,
+          0.16718517
+        ],
+        "rate": [
+          63203.155,
+          170730.6
+        ],
+        "watts": [
+          9780.5424,
+          11246.63
+        ]
+      },
+      "mode": "Server",
+      "rate": {
+        "Candidate (matched)": 117215.0,
+        "Hybrid": 103878.36,
+        "Original candidate": 117215.0,
+        "Peak compute": 143665.14,
+        "Unscaled": 31590.367
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": {
+        "energy": 0.27382236,
+        "rate": 18084.9,
+        "watts": 4952.05
+      },
+      "cap_w": null,
+      "energy": {
+        "Candidate (matched)": 0.18494162,
+        "Hybrid": 0.15277604,
+        "Original candidate": 0.16994982,
+        "Peak compute": 0.2097961,
+        "Production": 1.1654443,
+        "Unscaled": 0.083042369
+      },
+      "gpu": "h100_nvl",
+      "hybrid": {
+        "energy": 0.15277604,
+        "rate": 32172.585,
+        "watts": 4915.2
+      },
+      "interval": {
+        "energy": [
+          0.11205624,
+          0.20829288
+        ],
+        "rate": [
+          21532.356,
+          48070.691
+        ],
+        "watts": [
+          4422.2038,
+          5463.1565
+        ]
+      },
+      "mode": "Offline",
+      "rate": {
+        "Candidate (matched)": 26577.036,
+        "Hybrid": 32172.585,
+        "Original candidate": 28921.478,
+        "Peak compute": 23428.463,
+        "Unscaled": 59189.063
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": {
+        "energy": 0.31198074,
+        "rate": 15553.3,
+        "watts": 4852.33
+      },
+      "cap_w": null,
+      "energy": {
+        "Candidate (matched)": 0.18994274,
+        "Hybrid": 0.20192297,
+        "Original candidate": 0.17177484,
+        "Peak compute": 0.21755619,
+        "Production": 1.1654443,
+        "Unscaled": 0.086114001
+      },
+      "gpu": "h100_nvl",
+      "hybrid": {
+        "energy": 0.20192297,
+        "rate": 24341.956,
+        "watts": 4915.2
+      },
+      "interval": {
+        "energy": [
+          0.14810391,
+          0.27529918
+        ],
+        "rate": [
+          16291.5,
+          36370.551
+        ],
+        "watts": [
+          4422.2038,
+          5463.1565
+        ]
+      },
+      "mode": "Offline",
+      "rate": {
+        "Candidate (matched)": 25877.272,
+        "Hybrid": 24341.956,
+        "Original candidate": 28614.202,
+        "Peak compute": 22592.784,
+        "Unscaled": 57077.826
+      },
+      "workload": "llama2-70b-interactive"
+    },
+    {
+      "actual": {
+        "energy": 0.29641988,
+        "rate": 16848.6,
+        "watts": 4994.26
+      },
+      "cap_w": null,
+      "energy": {
+        "Candidate (matched)": 0.19125435,
+        "Hybrid": 0.18251134,
+        "Original candidate": 0.17891589,
+        "Peak compute": 0.2169572,
+        "Production": 1.1654443,
+        "Unscaled": 0.085876906
+      },
+      "gpu": "h100_nvl",
+      "hybrid": {
+        "energy": 0.18251134,
+        "rate": 26930.929,
+        "watts": 4915.2
+      },
+      "interval": {
+        "energy": [
+          0.13386612,
+          0.24883362
+        ],
+        "rate": [
+          18024.238,
+          40238.866
+        ],
+        "watts": [
+          4422.2038,
+          5463.1565
+        ]
+      },
+      "mode": "Server",
+      "rate": {
+        "Candidate (matched)": 25699.808,
+        "Hybrid": 26930.929,
+        "Original candidate": 27472.126,
+        "Peak compute": 22655.16,
+        "Unscaled": 57235.411
+      },
+      "workload": "llama2-70b"
+    },
+    {
+      "actual": {
+        "energy": 0.44904768,
+        "rate": 11041.5,
+        "watts": 4958.16
+      },
+      "cap_w": null,
+      "energy": {
+        "Candidate (matched)": 0.31531189,
+        "Hybrid": 0.24122391,
+        "Original candidate": 0.32315076,
+        "Peak compute": 0.36115123,
+        "Production": 1.1654443,
+        "Unscaled": 0.14295239
+      },
+      "gpu": "h100_nvl",
+      "hybrid": {
+        "energy": 0.24122391,
+        "rate": 20376.09,
+        "watts": 4915.2
+      },
+      "interval": {
+        "energy": [
+          0.17692987,
+          0.32888158
+        ],
+        "rate": [
+          13637.238,
+          30444.949
+        ],
+        "watts": [
+          4422.2038,
+          5463.1565
+        ]
+      },
+      "mode": "Server",
+      "rate": {
+        "Candidate (matched)": 15588.375,
+        "Hybrid": 20376.09,
+        "Original candidate": 15210.238,
+        "Peak compute": 13609.811,
+        "Unscaled": 34383.475
+      },
+      "workload": "llama2-70b-interactive"
+    },
+    {
+      "actual": {
+        "energy": 6.0422085,
+        "rate": 1637.11,
+        "watts": 9891.76
+      },
+      "cap_w": null,
+      "energy": {
+        "Candidate (matched)": 5.4028336,
+        "Hybrid": 6.0382968,
+        "Original candidate": 5.4028336,
+        "Peak compute": 4.7981409,
+        "Production": 11.108615,
+        "Unscaled": 21.820752
+      },
+      "gpu": "b200",
+      "hybrid": {
+        "energy": 6.0382968,
+        "rate": 1736.9136,
+        "watts": 10488.0
+      },
+      "interval": {
+        "energy": [
+          3.646568,
+          9.9987242
+        ],
+        "rate": [
+          1056.7978,
+          2854.7267
+        ],
+        "watts": [
+          9780.5424,
+          11246.63
+        ]
+      },
+      "mode": "Offline",
+      "rate": {
+        "Candidate (matched)": 1941.2036,
+        "Hybrid": 1736.9136,
+        "Original candidate": 1941.2036,
+        "Peak compute": 2185.8466,
+        "Unscaled": 480.64338
+      },
+      "workload": "llama3.1-405b"
+    },
+    {
+      "actual": {
+        "energy": 7.658826,
+        "rate": 1249.04,
+        "watts": 9566.18
+      },
+      "cap_w": null,
+      "energy": {
+        "Candidate (matched)": 9.2685686,
+        "Hybrid": 7.5669836,
+        "Original candidate": 9.2685686,
+        "Peak compute": 8.2312174,
+        "Production": 11.108615,
+        "Unscaled": 37.43353
+      },
+      "gpu": "b200",
+      "hybrid": {
+        "energy": 7.5669836,
+        "rate": 1386.0212,
+        "watts": 10488.0
+      },
+      "interval": {
+        "energy": [
+          4.5697523,
+          12.530053
+        ],
+        "rate": [
+          843.30287,
+          2278.013
+        ],
+        "watts": [
+          9780.5424,
+          11246.63
+        ]
+      },
+      "mode": "Server",
+      "rate": {
+        "Candidate (matched)": 1131.5663,
+        "Hybrid": 1386.0212,
+        "Original candidate": 1131.5663,
+        "Peak compute": 1274.1736,
+        "Unscaled": 280.17662
+      },
+      "workload": "llama3.1-405b"
+    }
+  ],
+  "sha256": {
+    "data/inferencex_power.json": "de2ccfc9ffe0ca2c3fff73f4643a497a38a1ef174c97d4e18cbf54ea44db30bc",
+    "data/mlperf_power.json": "a4652faad959bfe15c50f4ddfdc2355819a70206d4508f728034db0baa6e2dff",
+    "reports/Throughput references.json": "e4274e209de462a5b34c775e55d726be4b00156dae1698ee4fd78e8c29e46edd",
+    "reports/Wall measurements.json": "27725f802f984def3dd5716b571407b374003358a6ebd26dc7766a0fc123448e",
+    "scripts/hybrid_candidate.py": "a31e7a5ff554f2f3a42fcac84daa442e04a0d0bc1cf1eda82b2e9b3e427b95fb",
+    "scripts/serving_candidate.py": "b69e7649d2c4e290c0c725a17d4c071e5c81060f106a2164a85241ed21dea1d0",
+    "scripts/validate_candidate.py": "bd0eeeb4102eaa0e1da3c19db7e999b181bad6ad0ddefbb0e649963e3ed9724d",
+    "scripts/validate_hybrid.py": "c20264bda36bad0a9fc54557eb41a8f1e9acc258bdf17f5e0ccc0cb01a03d143",
+    "token_carbon.py": "4d15498b6a735ad4a813e10bd0e1a5386077ee874d247e5cc523635daecf5c19"
+  },
+  "source_sha256": {
+    "5.0": "5a9edf18b4272a85eaac8e15a96680b1562dee73d2fdae95efdfcd29ca63e570",
+    "5.1": "68c19b46cf5a87f535beae81154d61c3d981fe850ae3d09af530c769b6e0cc68",
+    "6.1": "87980a2dfba85139ca806b63634305bcbc4ad6803bf2d520351e022ba905065a"
+  },
+  "strata": {
+    "generation": {
+      "Blackwell": {
+        "energy": {
+          "bias": 0.86098112,
+          "factor": 1.1614657,
+          "mdape": 0.12205099,
+          "n": 6,
+          "worst": 1.4590262
+        },
+        "rate": {
+          "bias": 1.2458268,
+          "factor": 1.2458268,
+          "mdape": 0.18731934,
+          "n": 6,
+          "worst": 1.6216814
+        },
+        "watts": {
+          "bias": 1.0726333,
+          "factor": 1.0726333,
+          "mdape": 0.078319413,
+          "n": 6,
+          "worst": 1.1639017
+        }
+      },
+      "Hopper": {
+        "energy": {
+          "bias": 0.69920715,
+          "factor": 1.4335633,
+          "mdape": 0.31027702,
+          "n": 12,
+          "worst": 1.8615389
+        },
+        "rate": {
+          "bias": 1.4600153,
+          "factor": 1.4600153,
+          "mdape": 0.51500091,
+          "n": 12,
+          "worst": 1.8538519
+        },
+        "watts": {
+          "bias": 1.0208531,
+          "factor": 1.0337724,
+          "mdape": 0.027386865,
+          "n": 12,
+          "worst": 1.0726502
+        }
+      }
+    },
+    "workload": {
+      "llama2-70b": {
+        "energy": {
+          "bias": 0.6855506,
+          "factor": 1.4586815,
+          "mdape": 0.32603202,
+          "n": 8,
+          "worst": 1.8012934
+        },
+        "rate": {
+          "bias": 1.4887269,
+          "factor": 1.4887269,
+          "mdape": 0.53167119,
+          "n": 8,
+          "worst": 1.8538519
+        },
+        "watts": {
+          "bias": 1.0205976,
+          "factor": 1.0265922,
+          "mdape": 0.02071286,
+          "n": 8,
+          "worst": 1.0726502
+        }
+      },
+      "llama2-70b-interactive": {
+        "energy": {
+          "bias": 0.58964812,
+          "factor": 1.6959267,
+          "mdape": 0.40779054,
+          "n": 2,
+          "worst": 1.8615389
+        },
+        "rate": {
+          "bias": 1.6994674,
+          "factor": 1.6994674,
+          "mdape": 0.70523825,
+          "n": 2,
+          "worst": 1.8454096
+        },
+        "watts": {
+          "bias": 1.0020878,
+          "factor": 1.0108462,
+          "mdape": 0.010810583,
+          "n": 2,
+          "worst": 1.0129567
+        }
+      },
+      "llama3.1-405b": {
+        "energy": {
+          "bias": 0.99366426,
+          "factor": 1.0063761,
+          "mdape": 0.0063195547,
+          "n": 2,
+          "worst": 1.0121373
+        },
+        "rate": {
+          "bias": 1.085043,
+          "factor": 1.085043,
+          "mdape": 0.085316262,
+          "n": 2,
+          "worst": 1.1096692
+        },
+        "watts": {
+          "bias": 1.0781685,
+          "factor": 1.0781685,
+          "mdape": 0.078319413,
+          "n": 2,
+          "worst": 1.0963624
+        }
+      },
+      "llama3.1-8b": {
+        "energy": {
+          "bias": 0.73471544,
+          "factor": 1.3610712,
+          "mdape": 0.26350956,
+          "n": 2,
+          "worst": 1.4590262
+        },
+        "rate": {
+          "bias": 1.5480686,
+          "factor": 1.5480686,
+          "mdape": 0.54973938,
+          "n": 2,
+          "worst": 1.6216814
+        },
+        "watts": {
+          "bias": 1.1373899,
+          "factor": 1.1373899,
+          "mdape": 0.13769188,
+          "n": 2,
+          "worst": 1.1639017
+        }
+      },
+      "mixtral-8x7b": {
+        "energy": {
+          "bias": 0.88563165,
+          "factor": 1.137143,
+          "mdape": 0.10046247,
+          "n": 4,
+          "worst": 1.3335256
+        },
+        "rate": {
+          "bias": 1.1557227,
+          "factor": 1.1557227,
+          "mdape": 0.13355452,
+          "n": 4,
+          "worst": 1.3188352
+        },
+        "watts": {
+          "bias": 1.0235446,
+          "factor": 1.0459604,
+          "mdape": 0.050289784,
+          "n": 4,
+          "worst": 1.0723332
+        }
+      }
+    }
+  },
+  "wall": {
+    "energy": {
+      "Candidate (matched)": {
+        "bias": 0.80908906,
+        "factor": 1.2757037,
+        "mdape": 0.19746704,
+        "n": 18,
+        "worst": 1.660528
+      },
+      "Hybrid": {
+        "bias": 0.74943698,
+        "covered": 12,
+        "factor": 1.3364315,
+        "mdape": 0.23289166,
+        "n": 18,
+        "worst": 1.8615389
+      },
+      "Original candidate": {
+        "bias": 0.77699405,
+        "factor": 1.3283987,
+        "mdape": 0.2444839,
+        "n": 18,
+        "worst": 1.816219
+      },
+      "Peak compute": {
+        "bias": 0.83019076,
+        "factor": 1.3206679,
+        "mdape": 0.2748728,
+        "n": 18,
+        "worst": 1.7601321
+      },
+      "Production": {
+        "bias": 3.9038394,
+        "factor": 3.9038394,
+        "mdape": 2.8336819,
+        "n": 18,
+        "worst": 10.16697
+      },
+      "Unscaled": {
+        "bias": 0.78459365,
+        "factor": 2.8197757,
+        "mdape": 0.70350766,
+        "n": 18,
+        "worst": 4.887633
+      }
+    },
+    "rate": {
+      "Candidate (matched)": {
+        "bias": 1.2827133,
+        "factor": 1.2996966,
+        "mdape": 0.32990637,
+        "n": 18,
+        "worst": 1.7030301
+      },
+      "Hybrid": {
+        "bias": 1.384812,
+        "covered": 12,
+        "factor": 1.384812,
+        "mdape": 0.4024192,
+        "n": 18,
+        "worst": 1.8538519
+      },
+      "Original candidate": {
+        "bias": 1.3356979,
+        "factor": 1.3533827,
+        "mdape": 0.3602794,
+        "n": 18,
+        "worst": 1.8397512
+      },
+      "Peak compute": {
+        "bias": 1.2501095,
+        "factor": 1.3410178,
+        "mdape": 0.31532855,
+        "n": 18,
+        "worst": 2.0486208
+      },
+      "Unscaled": {
+        "bias": 1.3227603,
+        "factor": 2.7927987,
+        "mdape": 1.2470837,
+        "n": 18,
+        "worst": 4.4580451
+      }
+    },
+    "watts": {
+      "Hybrid": {
+        "bias": 1.0378293,
+        "covered": 15,
+        "factor": 1.046567,
+        "mdape": 0.030456948,
+        "n": 18,
+        "worst": 1.1639017
+      }
+    }
+  }
+}
