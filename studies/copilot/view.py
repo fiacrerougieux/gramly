@@ -21,6 +21,9 @@ def render(source=ROOT / "results"):
         "holdout": rows("holdout"),
     }
     page = (ROOT / "viewer.html.in").read_text(encoding="utf-8")
+    # Keep the viewer usable when copied away from the rest of the site.
+    for name in ("theme.css", "navigation.js"):
+        page = page.replace(f"/*{name}*/", (DEST.parent / name).read_text(encoding="utf-8"))
     return page.replace("/*DATA*/", json.dumps(payload).replace("<", r"\u003c"))
 
 

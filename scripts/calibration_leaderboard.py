@@ -694,39 +694,21 @@ def render_html(board: dict[str, Any]) -> str:
 <title>Open LLM Energy Calibration Leaderboard | Gramly</title>
 <meta name="description" content="Reproducible offline calibration leaderboard comparing Gramly, EcoLogits, green-ai, and Token-Energy Law against 470 audited AC wall-power and ML.ENERGY v3 GPU runs.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<style>{(ROOT / "docs/theme.css").read_text(encoding="utf-8")}</style>
 <style>
-*{{box-sizing:border-box}}
-body{{margin:0;font:16px/1.52 system-ui,-apple-system,sans-serif;background:#f7f6f1;color:#183a3a}}
-main{{max-width:1040px;margin:auto;padding:32px 24px 60px}}
-header{{padding:0 0 20px;border-bottom:2px solid #204e49}}
-.eyebrow,small{{font:600 12px/1.5 system-ui;text-transform:uppercase;letter-spacing:.09em;color:#326660}}
-h1,h2,h3{{font-family:Georgia,serif;font-weight:normal;line-height:1.12;margin:14px 0}}
-h1{{font-size:clamp(34px,4.8vw,52px);max-width:820px;letter-spacing:-.025em}}
-h2{{font-size:28px;letter-spacing:-.015em}}
-p{{max-width:78ch;margin:8px 0 14px}}
-section{{padding:22px 0 26px;border-bottom:1px solid #bac9c2}}
-a{{color:#00675e}}
-a:focus-visible,button:focus-visible,select:focus-visible{{outline:2px solid #00675e;outline-offset:2px}}
-.nav-links{{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:14px}}
 .stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}}
-.stats>div{{border-top:2px solid #007c72;background:#fff;padding:14px 16px}}
-.stats b{{display:block;font:normal 32px/1.15 Georgia,serif;color:#00665d}}
 .controls{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 16px}}
-select{{min-width:0;max-width:100%;padding:8px 11px;background:#fff;color:#153b39;font:inherit;font-size:14px;border:1px solid #748984;border-radius:4px}}
-.btn{{display:inline-block;padding:8px 13px;border:1px solid #204e49;background:#fff;color:#183a3a;text-decoration:none;border-radius:4px;font-size:14px;font-weight:600}}
-.btn:hover{{background:#e6f0ec}}
 .wrap{{overflow-x:auto}}
 table{{border-collapse:collapse;width:100%;font-size:14px;text-align:left}}
-th,td{{border-bottom:1px solid #d6deda;padding:9px 8px;font-variant-numeric:tabular-nums}}
+th,td{{border-bottom:1px solid var(--rule);padding:9px 8px;font-variant-numeric:tabular-nums}}
 th.num,td.num{{text-align:right}}
-th{{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#355956;background:#eef3f0}}
-tr.diag td{{color:#5b6d6b;font-style:italic;background:#f2f4f2}}
+th{{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);background:var(--faint)}}
+tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
 .pill{{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}}
 .p-oos{{background:#d8ede6;color:#0d5c54}}
 .p-xfer{{background:#e3ecf5;color:#1d4e78}}
 .p-ins{{background:#f2ead8;color:#6d4c16}}
 .p-diag{{background:#e3e5e4;color:#475452}}
-.note{{color:#4f6361;font-size:14px}}
 .bar-row{{display:grid;grid-template-columns:230px 1fr 78px;gap:10px;align-items:center;margin:7px 0;font-size:13px;font-variant-numeric:tabular-nums}}
 .bar-rail{{position:relative;height:16px;background:#e4ece8;border-radius:2px}}
 .bar-zero{{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#204e49}}
@@ -734,22 +716,33 @@ tr.diag td{{color:#5b6d6b;font-style:italic;background:#f2f4f2}}
 .bar-hi{{background:#b84a27}}
 .bar-lo{{background:#1c7c71}}
 .eq-list{{display:grid;gap:10px;margin:14px 0}}
-.eq-card{{min-width:0;overflow-wrap:anywhere;background:#fff;border:1px solid #d6deda;padding:12px 14px}}
+.eq-card{{min-width:0;overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--rule);padding:12px 14px}}
 .eq-card code{{font-size:13px;word-break:break-word}}
-footer{{font-size:14px;padding-top:18px;color:#425b59}}
-@media(max-width:760px){{.stats{{grid-template-columns:repeat(2,1fr)}}.bar-row{{grid-template-columns:140px 1fr 64px}}main{{padding:22px 14px}}}}
+@media(max-width:760px){{.stats{{grid-template-columns:repeat(2,1fr)}}.bar-row{{grid-template-columns:140px 1fr 64px}}}}
 </style>
 </head>
-<body>
+<body class="tool-page">
+<div class="site-bar">
+ <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
+ <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
+ <nav id="site-links" aria-label="Site">
+  <a href="./index.html#tools">Calculator</a>
+  <a href="./label.html">Carbon label</a>
+  <a href="./datacenter.html">Power map</a>
+  <a href="./disclosure-index.html">Disclosure</a>
+  <a href="./calibration.html" aria-current="page">Calibration</a>
+  <a href="./research.html">Research</a>
+  <a href="./copilot.html">Copilot study</a>
+  <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
+ </nav>
+</div>
+<script>{(ROOT / "docs/navigation.js").read_text(encoding="utf-8")}</script>
 <main>
 <header>
   <div class="eyebrow">Gramly &nbsp; / &nbsp; Open Benchmark &nbsp; / &nbsp; v{ver}</div>
   <h1>LLM Energy Calibration Leaderboard</h1>
   <p>Head-to-head offline evaluation of Gramly and published peer estimators (EcoLogits, green-ai, Token-Energy Law) across {total} pinned measurements: 18 audited 8-GPU AC wall-power runs and 452 ML.ENERGY v3 GPU runs.</p>
   <div class="nav-links">
-    <a href="./index.html">Calculator &amp; overview</a>
-    <a href="./disclosure-index.html">AI Disclosure Index</a>
-    <a href="./copilot.html">Copilot workload study</a>
     <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Calibration%20leaderboard.md">Full Markdown report</a>
   </div>
   <div style="margin-top:14px">
@@ -799,7 +792,7 @@ footer{{font-size:14px;padding-top:18px;color:#425b59}}
 </section>
 
 <footer>
-  <a href="./index.html">Gramly calculator</a> · <a href="./disclosure-index.html">AI Disclosure Index</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences</a><br>
+  <a href="./index.html#tools">Gramly calculator</a> · <a href="./disclosure-index.html">AI Disclosure Index</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences</a><br>
   Reproducible offline build generated by <code>scripts/calibration_leaderboard.py</code>. No external scripts or network calls.
 </footer>
 </main>

@@ -933,38 +933,21 @@ def render_html(index: dict[str, Any], history: dict[str, Any]) -> str:
 <title>AI Inference Disclosure Index | Gramly</title>
 <meta name="description" content="Versioned open dataset of AI provider disclosure grades, 73 mapped inference endpoints, 51 harmonised grid zones, PUE bands, and longitudinal disclosure changelog.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<style>{(ROOT / "docs/theme.css").read_text(encoding="utf-8")}</style>
 <style>
-*{{box-sizing:border-box}}
-body{{margin:0;font:16px/1.52 system-ui,-apple-system,sans-serif;background:#f7f6f1;color:#183a3a}}
-main{{max-width:1040px;margin:auto;padding:32px 24px 60px}}
-header{{padding:0 0 20px;border-bottom:2px solid #204e49}}
-.eyebrow,small{{font:600 12px/1.5 system-ui;text-transform:uppercase;letter-spacing:.09em;color:#326660}}
-h1,h2,h3{{font-family:Georgia,serif;font-weight:normal;line-height:1.12;margin:14px 0}}
-h1{{font-size:clamp(34px,4.8vw,52px);max-width:820px;letter-spacing:-.025em}}
-h2{{font-size:28px;letter-spacing:-.015em}}
 h3{{font-size:20px}}
-p{{max-width:78ch;margin:8px 0 14px}}
-section{{padding:22px 0 26px;border-bottom:1px solid #bac9c2}}
-a{{color:#00675e}}
-a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{{outline:2px solid #00675e;outline-offset:2px}}
-.nav-links{{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:14px}}
 .stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}}
-.stats>div{{border-top:2px solid #007c72;background:#fff;padding:14px 16px}}
-.stats b{{display:block;font:normal 32px/1.15 Georgia,serif;color:#00665d}}
 .downloads{{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}}
-.btn{{display:inline-block;padding:8px 13px;border:1px solid #204e49;background:#fff;color:#183a3a;text-decoration:none;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer}}
-.btn:hover{{background:#e6f0ec}}
 .controls{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 16px}}
-select,input[type="search"]{{padding:8px 11px;background:#fff;color:#153b39;font:inherit;font-size:14px;border:1px solid #748984;border-radius:4px}}
 input[type="search"]{{min-width:220px}}
 .tier-grid{{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}}
-.tier-card{{background:#fff;border:1px solid #cfd9d4;padding:10px 12px;border-top:3px solid #007c72}}
+.tier-card{{background:var(--surface);border:1px solid var(--rule);padding:10px 12px;border-top:3px solid var(--accent)}}
 .tier-card b{{font:600 26px/1.1 Georgia,serif;display:block}}
-.tier-card span{{font-size:12px;color:#4f6361;display:block;margin-top:4px}}
+.tier-card span{{font-size:12px;color:var(--secondary);display:block;margin-top:4px}}
 .badge{{display:inline-block;padding:2px 7px;border-radius:3px;font-size:12px;font-weight:700;letter-spacing:.03em}}
 .t-S{{background:#0d5c54;color:#fff}}
 .t-A{{background:#1c7c71;color:#fff}}
-.t-B{{background:#3f9188;color:#fff}}
+.t-B{{background:#276960;color:#fff}}
 .t-C{{background:#d4e5df;color:#183a3a}}
 .t-D{{background:#ead9c5;color:#5a3713}}
 .t-F{{background:#e6c9c1;color:#6c2414}}
@@ -975,34 +958,44 @@ input[type="search"]{{min-width:220px}}
 .conf-unknown{{background:#e3e5e4;color:#475452}}
 .wrap{{overflow-x:auto}}
 table{{border-collapse:collapse;width:100%;font-size:14px;text-align:left}}
-th,td{{border-bottom:1px solid #d6deda;padding:9px 8px;vertical-align:top;font-variant-numeric:tabular-nums}}
+th,td{{border-bottom:1px solid var(--rule);padding:9px 8px;vertical-align:top;font-variant-numeric:tabular-nums}}
 th.num,td.num{{text-align:right}}
-th{{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#355956;background:#eef3f0}}
+th{{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);background:var(--faint)}}
 tr:last-child td{{border-bottom:0}}
-.note{{color:#4f6361;font-size:14px}}
 .dots{{display:inline-flex;gap:3px;vertical-align:middle}}
-.dots i{{width:8px;height:8px;border-radius:50%;background:#d6deda;display:inline-block}}
-.dots i.on{{background:#00766c}}
+.dots i{{width:8px;height:8px;border-radius:50%;background:var(--rule);display:inline-block}}
+.dots i.on{{background:var(--accent)}}
 .timeline{{list-style:none;padding:0;margin:14px 0}}
-.timeline>li{{background:#fff;border:1px solid #d6deda;border-left:3px solid #007c72;padding:12px 16px;margin-bottom:12px}}
+.timeline>li{{background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);padding:12px 16px;margin-bottom:12px}}
 .timeline ul{{margin:6px 0 0;padding-left:18px;font-size:14px}}
-pre.cite{{background:#fff;border:1px solid #cfd9d4;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.45;border-radius:4px}}
-details.ev summary{{cursor:pointer;color:#00675e;font-size:13px}}
+pre.cite{{background:var(--surface);border:1px solid var(--rule);padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.45;border-radius:4px}}
+details.ev summary{{cursor:pointer;color:var(--accent);font-size:13px}}
 details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
-footer{{font-size:14px;padding-top:18px;color:#425b59}}
-@media(max-width:760px){{.stats{{grid-template-columns:repeat(2,1fr)}}.tier-grid{{grid-template-columns:repeat(3,1fr)}}main{{padding:22px 14px}}}}
+@media(max-width:760px){{.stats{{grid-template-columns:repeat(2,1fr)}}.tier-grid{{grid-template-columns:repeat(3,1fr)}}}}
 </style>
 </head>
-<body>
+<body class="tool-page">
+<div class="site-bar">
+ <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
+ <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
+ <nav id="site-links" aria-label="Site">
+  <a href="./index.html#tools">Calculator</a>
+  <a href="./label.html">Carbon label</a>
+  <a href="./datacenter.html">Power map</a>
+  <a href="./disclosure-index.html" aria-current="page">Disclosure</a>
+  <a href="./calibration.html">Calibration</a>
+  <a href="./research.html">Research</a>
+  <a href="./copilot.html">Copilot study</a>
+  <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
+ </nav>
+</div>
+<script>{(ROOT / "docs/navigation.js").read_text(encoding="utf-8")}</script>
 <main>
 <header>
-  <div class="eyebrow">Gramly &nbsp; / &nbsp; Versioned Data Product &nbsp; / &nbsp; {as_of}</div>
+  <div class="eyebrow">Gramly &nbsp; / &nbsp; Provider data &nbsp; / &nbsp; {as_of}</div>
   <h1>AI Inference Disclosure Index</h1>
-  <p>A provenance-pinned, schema-validated open dataset of what AI model makers and API hosts publicly disclose about serving locations, PUE, accelerator hardware, model sizes, per-request energy, renewable accounting, water/embodied impacts, and training footprints.</p>
+  <p>See what AI providers disclose about where they run models, which hardware they use and how much energy each request takes. Filter by company or explore the infrastructure behind each endpoint.</p>
   <div class="nav-links">
-    <a href="./index.html">Calculator &amp; overview</a>
-    <a href="./calibration.html">Calibration leaderboard</a>
-    <a href="./copilot.html">Copilot workload study</a>
     <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md">Markdown changelog</a>
     <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Submit provider correction</a>
   </div>
@@ -1085,7 +1078,7 @@ footer{{font-size:14px;padding-top:18px;color:#425b59}}
 </section>
 
 <footer>
-  <a href="./index.html">Gramly calculator</a> · <a href="./calibration.html">Calibration leaderboard</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences &amp; provenance</a><br>
+  <a href="./index.html#tools">Gramly calculator</a> · <a href="./calibration.html">Calibration leaderboard</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences &amp; provenance</a><br>
   Self-contained offline snapshot generated by <code>scripts/build_disclosure_index.py</code>. No external scripts or network requests.
 </footer>
 </main>

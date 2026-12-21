@@ -31,8 +31,6 @@ def check(browser):
             page.emulate_media(color_scheme="dark" if width % 3 else "light")
             page.goto(BASE + name + ".html")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (name, width)
-            if name not in ("index", "research"):
-                continue
             if width <= 1088:
                 assert not nav.is_visible()
                 menu.tap()
@@ -40,7 +38,7 @@ def check(browser):
             assert nav.evaluate("""nav => [...nav.children].every(a => {
               const r = a.getBoundingClientRect();
               return r.height >= 44 && r.left >= 0 && r.right <= innerWidth &&
-                (!a.hash || document.getElementById(a.hash.slice(1))) &&
+                (a.pathname !== location.pathname || !a.hash || document.getElementById(a.hash.slice(1))) &&
                 [...nav.children].every(b => {
                   const s = b.getBoundingClientRect();
                   return a === b || r.right <= s.left || r.left >= s.right ||
@@ -51,9 +49,19 @@ def check(browser):
                 nav.locator("a").first.focus()
                 page.keyboard.press("Escape")
                 assert not nav.is_visible() and menu.evaluate("b => b === document.activeElement")
+        if name != "index":
+            nav.get_by_text("Calculator", exact=True).click()
+            page.wait_for_url(BASE + "index.html#tools")
+            assert page.locator("#big").inner_text()
         print(name, "layout OK", flush=True)
 
     page.set_viewport_size({"width": 360, "height": 740})
+    page.goto(BASE)
+    assert page.locator("#start img").evaluate("img => img.naturalWidth > 0")
+    assert page.locator("#launch-command").inner_text() == "npx gramlyai"
+    assert page.locator("#start h1").bounding_box()["y"] < 300
+    page.locator("#start .try").tap()
+    assert page.url.endswith("#tools")
     page.goto(BASE)
     menu.tap()
     nav.get_by_text("Research", exact=True).tap()
@@ -117,7 +125,7 @@ def check(browser):
     page.close()
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
     static.route("**/*", serve)
-    for name in ("index", "research"):
+    for name in ("index", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
         static.goto(BASE + name + ".html")
         assert static.locator("#site-links").is_visible()
         assert not static.locator(".site-bar button").is_visible()

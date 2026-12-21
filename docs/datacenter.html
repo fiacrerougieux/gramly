@@ -8,46 +8,26 @@
 <link rel="canonical" href="https://fiacrerougieux.github.io/gramly/datacenter.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Gramly (grams-per-token)">
+<meta property="og:site_name" content="Gramly">
 <meta property="og:title" content="Where 1,000 Watts Go: Interactive AI Data Centre Power Map">
 <meta property="og:description" content="Follow electricity through all 8 layers of an AI data centre, from 34.5 kV substation to 0.8 V Tensor Cores.">
 <meta property="og:image" content="https://fiacrerougieux.github.io/gramly/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./theme.css">
 <link rel="stylesheet" href="./dc-power-viz.css">
 <style>
-:root{
-  color-scheme:light dark;
-  --bg:light-dark(#ffffff,#121417);
-  --paper:light-dark(#ffffff,#121417);
-  --ink:light-dark(#111316,#eceae6);
-  --ink2:light-dark(#3b3f45,#c3c1bc);
-  --mute:light-dark(#5d636b,#9a9893);
-  --rule:light-dark(#dfe1e4,#2c2f34);
-  --faint:light-dark(#f3f4f5,#1a1d21);
-  --claret:light-dark(#d9381e,#ff6a4a);
-}
+:root{--paper:var(--bg);--ink2:var(--ink);--mute:var(--secondary);--claret:var(--wine)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--mute)}
 a:hover{color:var(--claret)}
 :focus-visible{outline:2px solid var(--claret);outline-offset:3px}
 .wrap{max-width:1200px;margin:0 auto;padding-inline:max(4.5vw,16px)}
-header.top{padding-block:16px;border-bottom:1px solid var(--ink)}
-header.top .wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px}
-.mark{font:600 19px/1 Newsreader,Georgia,serif;letter-spacing:-.01em;text-decoration:none;margin-right:auto}
-.mark span{color:var(--claret)}
-.nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px}
-.nav a{text-decoration:none;color:var(--ink2);padding:6px 0}
-.nav a:hover,.nav a[aria-current]{color:var(--ink)}
-.nav a[aria-current]{font-weight:600}
 .jump{display:flex;flex-wrap:wrap;gap:6px 18px;padding-block:10px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--mute)}
 .jump a{text-decoration:none;color:var(--ink2)}
 .jump a:hover{color:var(--claret)}
 .hero-head{padding:32px 0 12px}
-h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;letter-spacing:-.018em;margin:0;text-wrap:balance}
+h1,h2{font-family:var(--serif);font-weight:600;letter-spacing:-.018em;margin:0;text-wrap:balance}
 h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;max-width:18em}
 h2{font-size:clamp(24px,2.7vw,34px);line-height:1.1}
 .cap{margin:6px 0 0;font-size:15px;color:var(--mute);max-width:62ch}
@@ -65,17 +45,21 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="mark" href="./index.html" aria-label="grams/token home">grams<span>/</span>token</a>
-  <nav class="nav" aria-label="Site">
-    <a href="./index.html">Calculator</a>
-    <a href="./datacenter.html" aria-current="page">Power map</a>
-    <a href="./label.html">Endpoint label</a>
-    <a href="./disclosure-index.html">Disclosure index</a>
-    <a href="./calibration.html">Calibration</a>
-    <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
-  </nav>
-</div></header>
+<div class="site-bar">
+ <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
+ <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
+ <nav id="site-links" aria-label="Site">
+  <a href="./index.html#tools">Calculator</a>
+  <a href="./label.html">Carbon label</a>
+  <a href="./datacenter.html" aria-current="page">Power map</a>
+  <a href="./disclosure-index.html">Disclosure</a>
+  <a href="./calibration.html">Calibration</a>
+  <a href="./research.html">Research</a>
+  <a href="./copilot.html">Copilot study</a>
+  <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
+ </nav>
+</div>
+<script src="./navigation.js"></script>
 
 <div class="wrap">
   <nav class="jump" aria-label="Tour sections">
@@ -202,7 +186,7 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
 
 <footer class="foot"><div class="wrap">
   <div>Sources: ISO/IEC 30134-2:2026 · LBNL 2024 · Elsworth et al. (Google, arXiv:2508.15734) · NVIDIA SuperPOD &amp; ORv3 · Patel et al. (ISCA 2024) · xPU-athalon (ISPASS 2026). <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/dc_power_hierarchy.json">Raw JSON dataset</a></div>
-  <div><a href="./index.html">Back to Gramly calculator</a> · <a href="./label.html">Endpoint label</a> · <a href="./disclosure-index.html">Disclosure index</a></div>
+  <div><a href="./index.html#tools">Back to Gramly calculator</a> · <a href="./label.html">Endpoint label</a> · <a href="./disclosure-index.html">Disclosure index</a></div>
 </div></footer>
 
 <script src="./vendor/d3.v7.min.js"></script>

@@ -21,14 +21,34 @@ class ResearchTests(unittest.TestCase):
 
     def test_shared_navigation(self):
         self.assertTrue((ROOT / "docs/navigation.js").is_file())
-        for page in (PAGE, (ROOT / "docs/index.html").read_text()):
+        for path in (ROOT / "docs").glob("*.html"):
+            if path.name == "calculator.html":  # redirect
+                continue
+            page = path.read_text()
+            if path.stem in {"disclosure-index", "calibration", "copilot"}:
+                for asset in ("theme.css", "navigation.js"):
+                    self.assertIn((ROOT / "docs" / asset).read_text(), page)
+            else:
+                self.assertIn('<link rel="stylesheet" href="./theme.css">', page)
+                self.assertIn('<script src="./navigation.js"></script>', page)
             self.assertIn('aria-label="Gramly home">Gramly</a>', page)
             self.assertIn('hidden aria-expanded="false" aria-controls="site-links"', page)
             self.assertEqual(page.count('id="site-links"'), 1)
-            self.assertIn('<script src="./navigation.js"></script>', page)
             nav = page.split('<nav id="site-links"', 1)[1].split("</nav>", 1)[0]
+            self.assertEqual(re.findall(r'>([^<]+)</a>', nav), [
+                'Calculator', 'Carbon label', 'Power map', 'Disclosure', 'Calibration',
+                'Research', 'Copilot study', 'GitHub',
+            ], path)
             for target in re.findall('href="#([^"]+)"', nav):
                 self.assertIn(f'id="{target}"', page)
+
+    def test_dashboard_introduction(self):
+        page = (ROOT / "docs/index.html").read_text()
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertLess(page.index("npx gramlyai"), page.index('id="why"'))
+        self.assertIn('href="#tools"', page)
+        self.assertEqual((ROOT / "docs/dashboard.png").read_bytes(),
+                         (ROOT / "app/screenshots/overview.png").read_bytes())
 
     def test_scorecards(self):
         load = json.loads((ROOT / "reports/Load validation.json").read_text())
