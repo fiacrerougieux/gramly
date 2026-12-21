@@ -268,8 +268,11 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     const low = sum(rows,"low"), mid = sum(rows,"carbon"), high = sum(rows,"high"), energyWh = sum(rows,"energy");
     const estimateRange = fmt("carbon",low)+" – "+fmt("carbon",high);
     const tokens = sum(rows,"tokens");
+    const racks = new Set(rows.filter(r => r.energy > 0).map(r => r.rack_profile));
+    const rack = racks.size === 1 ? [...racks][0] : null;
+    const archetype = {air_node:"dgx_h100_air", liquid_orv3:"gb200_nvl72_liquid", tpu_pod:"google_tpu_pod"}[rack];
     const powerMapCard = footprint
-      ? `<article class="card dc-dash-card"><h3>Where the electricity went (L0-L7 data centre power map)</h3><p class="small muted">Traces your filtered sessions (${energyWh >= 1 ? energyWh.toFixed(2)+" Wh" : (energyWh*1000).toFixed(1)+" mWh"} · ${fmt("carbon",mid)} CO₂e) from the utility substation through cooling, power shelves, host CPUs, VRMs and HBM to Tensor Core math. Switch cooling regimes or toggle the <code>nvidia-smi</code> blind spot.</p><div id="app-dc-power-map"></div></article>`
+      ? `<article class="card dc-dash-card"><h3>Illustrative data centre power map (L0-L7)</h3><p class="small muted">Filtered sessions (${energyWh >= 1 ? energyWh.toFixed(2)+" Wh" : (energyWh*1000).toFixed(1)+" mWh"} · ${fmt("carbon",mid)} CO₂e). Component shares use the selected reference facility. ${archetype ? "The initial selection follows the estimated rack type." : "Mixed or unknown hardware. The air-cooled example is illustrative."} The external tour opens without your session totals.</p><div id="app-dc-power-map"></div></article>`
       : "";
     const stats = footprint ? `<article class="card footprint"><small>Estimate breakdown</small><div class="interval"><i style="left:${high>low ? 100*(mid-low)/(high-low) : 50}%"></i></div>
       <div class="axis"><span>Low · ${fmt(key,low)}</span><span>High · ${fmt(key,high)}</span></div>
@@ -289,7 +292,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       if (host) {
         window.DCPowerViz.mountCompactSankey(host, {
           data: window.DC_POWER_DATA,
-          archetypeId: "dgx_h100_air",
+          archetypeId: archetype || "dgx_h100_air",
           unitMode: energyWh > 0 ? "call" : "watts",
           requestWh: energyWh > 0 ? energyWh : null,
           requestG: mid > 0 ? mid : null,

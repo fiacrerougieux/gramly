@@ -150,6 +150,11 @@ class TestDataCentrePowerHierarchy(unittest.TestCase):
             "const d = globalThis.DC_POWER_DATA;"
             "const v = globalThis.DCPowerViz;"
             "if (!d || !v || typeof v.buildSankeyGraph !== 'function') process.exit(2);"
+            "const base='https://example.org/tour';"
+            "const state={archetypeId:'google_tpu_pod', requestWh:0.00001, requestG:0};"
+            "if (v.tourLink(base,true,state)!==base) process.exit(4);"
+            "const q=new URL(v.tourLink(base,false,state)).searchParams;"
+            "if (+q.get('wh')!==state.requestWh || q.get('g')!=='0' || q.get('arch')!==state.archetypeId) process.exit(5);"
             "for (const arch of d.archetypes) {"
             "  for (const compact of [true, false]) {"
             "    for (const includeIdle of [false, true]) {"
@@ -167,6 +172,54 @@ class TestDataCentrePowerHierarchy(unittest.TestCase):
         res = subprocess.run(["node", "-e", probe], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, f"Sankey graph probe failed:\n{res.stderr}\n{res.stdout}")
         self.assertEqual(res.stdout.strip(), "OK")
+
+    @unittest.skipUnless(shutil.which("node"), "node binary not available")
+    def test_label_shares_match_python(self) -> None:
+        import token_carbon as tc
+
+        html = (ROOT / "docs/label.html").read_text()
+        script = html.split('<script src="dc-power-data.js"></script>')[1].split("<script>")[1].split("</script>")[0]
+        probe = """
+        for (const hw of ["h100", "gb200", "tpu_v6e"]) {
+          for (const regime of ["single_node", "large_ep"]) {
+            const r = evalEndpoint(MODELS[0], PROV[0], hw, regime);
+            console.log(JSON.stringify([hw, regime, r.archId, r.pue[1], r.pbShares]));
+          }
+        }
+        """
+        js = "\n".join([DC_DATA_JS.read_text(), (ROOT / "docs/estimator.js").read_text(),
+                        script.split("function buildSvg")[0], probe])
+        result = subprocess.run(["node"], input=js, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr[-1000:])
+        self.assertEqual(len(result.stdout.splitlines()), 6)
+        for row in result.stdout.splitlines():
+            hw, regime, arch, pue, shares = json.loads(row)
+            pb = tc.power_breakdown(1, pue, hardware_class=hw, serving_regime=regime)
+            self.assertEqual(arch, pb["archetype_id"])
+            for name, value in pb["shares_of_utility"].items():
+                self.assertAlmostEqual(value, shares[name], delta=.000051)
+
+    def test_server_boundary_and_rack_selection(self) -> None:
+        import token_carbon as tc
+        from unittest.mock import patch
+
+        for source in ("server_ac", "server_rate", "server_forecast"):
+            pb = tc.power_breakdown(10, 1.25, energy_source=source, meter_g=5)
+            self.assertEqual(pb["cluster_fabric_wh"], 0)
+            self.assertEqual(pb["co2e_g"]["cluster_fabric"], 0)
+            self.assertEqual(pb["fleet_idle_wh"], 0)
+            self.assertAlmostEqual(sum(pb[k + "_wh"] for k in ("rack_host", "active_silicon", "vrm_pdn")), 10)
+            self.assertAlmostEqual(pb["active_silicon_wh"], 10 * .377 / .744)
+        self.assertGreater(tc.power_breakdown(10, 1.25, serving_regime="large_ep")["cluster_fabric_wh"], 0)
+        with patch.dict(tc.PROVIDER_ZONES, {"example": {"pue_category": "PUE_3"}}):
+            self.assertFalse(tc.pue_meter_boundary("example")["pdu_whip_gap_possible"])
+            override = tc.pue_meter_boundary("example", "user")
+            self.assertTrue(override["pdu_whip_gap_possible"])
+            self.assertEqual(override["pue_category"], "user_supplied")
+            self.assertNotIn("aligned", override["note"])
+        self.assertEqual(tc.hw_it_to_gpu_band("gb200"), tc.it_to_gpu_band(
+            tc.PROVIDER_HARDWARE["hardware"]["gb200"]["tdp_w"], "liquid_orv3"))
+        self.assertEqual(tc._rack_profile_for_hardware("mix:tpu_v6e+tpu_v7"), "tpu_pod")
 
     def test_estimator_power_breakdown_rack_profiles_and_meter_boundaries(self) -> None:
         import mcp_server

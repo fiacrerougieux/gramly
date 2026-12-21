@@ -1782,9 +1782,9 @@
     },
     "full": {
      "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.01402,
-     "mid": 0.06579,
-     "hi": 0.51156,
+     "lo": 0.01334,
+     "mid": 0.061,
+     "hi": 0.47141,
      "zones": [
       "US-SW-AZPS"
      ],
@@ -1799,7 +1799,7 @@
    "spread": {
     "name_only": 34.02,
     "today": 34.63,
-    "full": 36.49
+    "full": 35.34
    }
   },
   {

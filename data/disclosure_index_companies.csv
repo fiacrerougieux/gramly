@@ -10,7 +10,7 @@ CoreWeave,host,CoreWeave,D,3,18,16.7,3,6,yes,34.02,27.03,12.1,0,undisclosed,undi
 Fireworks,host,Fireworks,D,3,18,16.7,2,6,yes,34.02,38.34,12.2,0,undisclosed,undisclosed,2,0,1,na,0,0,0,na
 DeepInfra,host,DeepInfra,D,2,18,11.1,2,6,yes,34.02,18.2,6.28,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 Together,host,Together,D,2,18,11.1,2,6,yes,34.02,28.54,11.89,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-Google (Gemini),maker,Google AI Studio,A,11,24,45.8,6,8,no,34.02,34.63,36.49,2,undisclosed,point_a_incl_idle,1,2,1,0,2,3,2,0
+Google (Gemini),maker,Google AI Studio,A,11,24,45.8,6,8,no,34.02,34.63,35.34,2,undisclosed,point_a_incl_idle,1,2,1,0,2,3,2,0
 Alibaba (Qwen),maker,Alibaba,C,7,24,29.2,5,8,no,34.02,7.1,6.51,0,undisclosed,undisclosed,2,1,1,0,0,2,1,0
 Mistral,maker,Mistral,C,7,24,29.2,4,8,yes,34.02,18.13,12.2,0,undisclosed,headline_only_unbounded,1,0,0,3,1,0,2,0
 OpenAI,maker,OpenAI,C,7,24,29.2,5,8,no,34.02,23.43,12.09,1,undisclosed,published_method,1,0,1,0,2,1,2,0

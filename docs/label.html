@@ -204,14 +204,15 @@ function evalEndpoint(m, p, hwSel, reg) {
   const dqMean = Math.round((dqVals.reduce((a, b) => a + b, 0) / dqVals.length) * 10) / 10;
   const dqWorst = Math.max(...dqVals);
   const hwLow = String(sess.hwCls || '').toLowerCase();
-  const rackProfile = hwLow.startsWith('tpu') ? 'tpu_pod' : (['gb200','gb300','mi355x','trainium3','ascend_910c','vr200','maia200'].includes(hwLow) ? 'liquid_orv3' : 'air_node');
+  const racks = new Set(hwLow.replace(/^mix:/, '').split('+').map(key => HW[key]?.rackProfile));
+  const rackProfile = (racks.size === 1 && [...racks][0]) || 'air_node';
   const archId = rackProfile === 'tpu_pod' ? 'google_tpu_pod' : rackProfile === 'liquid_orv3' ? 'gb200_nvl72_liquid' : 'dgx_h100_air';
   const meterBnd = sess.tier <= 2 ? 'point_d_pue3_modeled' : (sess.tier === 3 ? 'nvml_to_point_d' : 'parametric_point_d');
-  const pbShares = computePowerShares(archId, pue[1]);
+  const pbShares = computePowerShares(archId, pue[1], reg);
   return { m, p, hwSel, reg, gLo, gMid, gHi, pue, sess, m1, disc, costSess, dq, dqMean, dqWorst, rackProfile, archId, meterBnd, pbShares };
 }
 
-function computePowerShares(archId, pueVal) {
+function computePowerShares(archId, pueVal, regime) {
   const dc = (typeof DC_POWER_DATA !== 'undefined' && DC_POWER_DATA && DC_POWER_DATA.archetypes) || [];
   const arch = dc.find(a => a.id === archId) || dc[0];
   const map = {};
@@ -220,14 +221,16 @@ function computePowerShares(archId, pueVal) {
     map[n.id] = Number(n.share_of_facility_active || 0);
     (n.children || []).forEach(walk);
   })(arch && arch.tree);
-  const itTot = map.it_equipment || 0.8;
+  const fabric = map.cluster_fabric ?? 0.056;
+  const distributed = regime === 'large_ep';
+  const itTot = (map.it_equipment || 0.8) - (distributed ? 0 : fabric);
   const uWh = pueVal;
   const fac = (pueVal - 1) / uWh;
   const idle = (1 - 1 / 1.11) / uWh;
   const activeIt = (1 / 1.11) / uWh;
   const sil = activeIt * ((map.active_silicon || 0.377) / itTot);
   const vrm = activeIt * ((map.gpu_vrm_pdn || 0.061) / itTot);
-  const fab = activeIt * ((map.cluster_fabric || 0.056) / itTot);
+  const fab = distributed ? activeIt * fabric / itTot : 0;
   const host = Math.max(0, activeIt - sil - vrm - fab);
   return { facility: fac, fleet_idle: idle, active_silicon: sil, rack_host: host, vrm_pdn: vrm, cluster_fabric: fab };
 }
@@ -359,7 +362,8 @@ function renderAll() {
   const dcLink = el('btn-dc-map');
   if (dcLink) {
     const sessWh = currentRes.sess.meterKwh * 1000;
-    dcLink.href = './datacenter.html?wh=' + encodeURIComponent(sessWh.toFixed(3)) + '&g=' + encodeURIComponent(currentRes.sess.mid.toFixed(3));
+    const params = new URLSearchParams({arch: currentRes.archId, wh: String(sessWh), g: String(currentRes.sess.uMid)});
+    dcLink.href = './datacenter.html?' + params;
   }
   const provName = p.name.split(' · ')[0];
   const zoneFlag = p.src && p.src.length === 1 ? ' --zone ' + p.src[0] : '';

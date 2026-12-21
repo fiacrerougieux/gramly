@@ -599,6 +599,11 @@ def _tree_share_map(node: dict) -> dict[str, float]:
 
 def _rack_profile_for_hardware(hardware_class: str | None) -> str:
     hw_key = (hardware_class or "").lower().strip()
+    if hw_key.startswith("mix:"):
+        racks = {PROVIDER_HARDWARE["hardware"].get(key, {}).get("rack_profile")
+                 for key in hw_key[4:].split("+")}
+        if len(racks) == 1 and None not in racks:
+            return str(racks.pop())
     if hw_key in PROVIDER_HARDWARE.get("hardware", {}):
         rp = PROVIDER_HARDWARE["hardware"][hw_key].get("rack_profile")
         if rp in RACK_PROFILES:
@@ -614,13 +619,13 @@ def pue_meter_boundary(provider: str | None, pue_source: str | None = None) -> d
     """Return ISO/IEC 30134-2 PUE category metadata for a provider/source."""
     p_entry = PROVIDER_ZONES.get(provider or "") or {}
     raw_cat = p_entry.get("pue_category")
-    if isinstance(raw_cat, str) and raw_cat in {"PUE_1", "PUE_2", "PUE_3"}:
-        cat = raw_cat
-    elif pue_source == "user":
+    if pue_source == "user":
         cat = "user_supplied"
+    elif isinstance(raw_cat, str) and raw_cat in {"PUE_1", "PUE_2", "PUE_3"}:
+        cat = raw_cat
     else:
         cat = "undisclosed"
-    has_gap = cat in {"PUE_1", "PUE_2", "undisclosed"}
+    has_gap = cat != "PUE_3"
     return {
         "pue_category": cat,
         "pdu_whip_gap_possible": has_gap,
@@ -653,7 +658,7 @@ def power_breakdown(
     """
     it_val = max(0.0, float(it_wh))
     pue_val = max(1.0, float(pue))
-    idle_val = max(1.0, float(idle_overhead))
+    idle_val = 1.0 if (energy_source or "").startswith("server_") else max(1.0, float(idle_overhead))
     utility_wh = it_val * pue_val
     facility_wh = utility_wh - it_val
     active_it_wh = it_val / idle_val
@@ -670,7 +675,13 @@ def power_breakdown(
     misc_f = max(0.0, 1.0 - cool_f - elec_f)
 
     it_tot = shares.get("it_equipment", 0.800) or 1.0
-    l3_f = shares.get("cluster_fabric", 0.056) / it_tot
+    # A node input excludes external switches. Condition the reference shares
+    # on the equipment inside that boundary, preserving the original IT Wh.
+    distributed = serving_regime == "large_ep" and not (energy_source or "").startswith("server_")
+    fabric = shares.get("cluster_fabric", 0.056)
+    if not distributed:
+        it_tot -= fabric
+    l3_f = fabric / it_tot if distributed else 0.0
     psu_f = shares.get("rack_psu_conversion", 0.060) / it_tot
     fan_f = shares.get("chassis_fans", 0.052) / it_tot
     nvs_f = shares.get("nvswitch_fabric", 0.060) / it_tot
@@ -747,8 +758,8 @@ def power_breakdown(
             "active_silicon": round(active_silicon_wh / utility_wh, 4) if utility_wh > 0 else 0.0,
         },
         "l3_fabric_note": (
-            "L3 scale-out cluster fabric (~3-8% of utility draw) is attributed from the reference "
-            "archetype decomposition; single-node AC/NVML benchmarks do not meter external leaf/spine switches."
+            "Illustrative cluster fabric allocation from the distributed reference archetype."
+            if distributed else "External cluster switches excluded from the server input."
         ),
     }
     if provider in NON_GPU_IDLE_FLOORS:
@@ -1461,12 +1472,12 @@ def hw_it_to_gpu_band(gpu_family: str | None) -> tuple[float, float, float]:
     """Whole-server IT / GPU energy (lo, mid, hi) for a hardware family.
 
     A measured fleet ratio in data/provider_hardware.json (`it_to_gpu_ratio`, Google TPUs) wins, with
-    the TDP-model spread around it; otherwise the base-plus-slope model at the family's TDP.
+    the rack profile spread around it; otherwise the base-plus-slope model at the family's TDP.
     """
     spec = PROVIDER_HARDWARE.get("hardware", {}).get((gpu_family or "").lower()) if gpu_family else None
     if not spec:
         return IT_TO_GPU_RATIO_BAND
-    band = it_to_gpu_band(float(spec.get("tdp_w") or 700.0))
+    band = it_to_gpu_band(float(spec.get("tdp_w") or 700.0), spec.get("rack_profile"))
     if spec.get("it_to_gpu_ratio"):
         mid = float(spec["it_to_gpu_ratio"])
         return (round(mid * band[0] / band[1], 3), mid, round(mid * band[2] / band[1], 3))

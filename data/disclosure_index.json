@@ -8,7 +8,7 @@
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.7.0, snapshot 2026-12-18). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
       "data/disclosure.json": "62936d86c24ae9888af1f1b9be3bd0a8f9465e73842d86a1c6b26a2c84a9d11d",
-      "data/scorecard.json": "34949f70524c426be2313f47bd4b225b3d4015978d07c3cc83f879e68ba862f0",
+      "data/scorecard.json": "978c28d91dfd8b0f606d5bee4d0cfc32b6691b09bd092df43c5a48c34e44401c",
       "data/provider_zones.json": "fadaa5b0bb9e2a4d3251024f730f427f3916e2bf702eacc931fba7fc65e16c73",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
@@ -996,7 +996,7 @@
       "own_models_estimable": false,
       "spread_name_only": 34.02,
       "spread_today": 34.63,
-      "spread_full": 36.49,
+      "spread_full": 35.34,
       "grades": {
         "location": {
           "g": 1,

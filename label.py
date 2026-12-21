@@ -253,8 +253,9 @@ def _run_footprint(
 
 def _band_dict(fp: tc.Footprint, *, scale: float = 1.0) -> dict[str, float]:
     emb = round(float(fp.embodied_g) * scale, 4)
-    it_wh = float(fp.energy_wh) * scale
-    meter_kwh = it_wh * float(fp.pue) / 1000.0
+    meter_wh = float(fp.energy_wh) * scale
+    it_wh = meter_wh / float(fp.pue)
+    meter_kwh = meter_wh / 1000.0
     u_lo = float(fp.usage_g_low) * scale
     u_mid = float(fp.usage_g_mid) * scale
     u_hi = float(fp.usage_g_high) * scale
@@ -273,7 +274,7 @@ def _band_dict(fp: tc.Footprint, *, scale: float = 1.0) -> dict[str, float]:
 
 def _effective_grid_band(fp: tc.Footprint) -> dict[str, float]:
     intensities = [float(z["carbonIntensity"]) for z in fp.zones if z.get("carbonIntensity") is not None]
-    meter_kwh = float(fp.energy_wh) * float(fp.pue) / 1000.0
+    meter_kwh = float(fp.energy_wh) / 1000.0
     if meter_kwh > 0 and fp.usage_g_mid > 0:
         eff_mid = float(fp.usage_g_mid) / meter_kwh
     elif intensities:
@@ -499,11 +500,11 @@ def endpoint_label(
     prov_hash = hashlib.sha256(hash_payload.encode("utf-8")).hexdigest()[:16]
 
     sess_pb = tc.power_breakdown(
-        sess_band["it_wh_mid"],
+        fp_sess.energy_wh * sess_calls / fp_sess.pue,
         float(fp_sess.pue),
         hardware_class=hw_class,
         idle_overhead=float(fp_sess.idle_overhead),
-        meter_g=sess_band["usage_g_mid"],
+        meter_g=fp_sess.usage_g_mid * sess_calls,
         serving_regime=regime,
         provider=provider,
         energy_source=fp_sess.provenance.get("energy_source"),

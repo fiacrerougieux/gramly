@@ -6,7 +6,7 @@ import path from "node:path";
 import { safeResources } from "../src/agent.ts";
 import { AppDatabase } from "../src/db.ts";
 import { EmissionsClient } from "../src/emissions.ts";
-import { importLocalSessions, scanLocalSessions } from "../src/importers/index.ts";
+import { importLocalSessions, scanLocalSessions, sessionRackProfile } from "../src/importers/index.ts";
 import { ApprovalManager } from "../src/security/approvals.ts";
 import {
   cleanToolEnv,
@@ -18,6 +18,14 @@ import {
 } from "../src/security/jail.ts";
 import { createApp } from "../src/server.ts";
 import { ingestOtlpJson } from "../src/tracing/otlp.ts";
+
+test("session rack inference requires a consistent known hardware profile", () => {
+  expect(sessionRackProfile(new Set(["mix:tpu_v6e+tpu_v7"]))).toBe("tpu_pod");
+  expect(sessionRackProfile(new Set(["gb200", "gb300"]))).toBe("liquid_orv3");
+  expect(sessionRackProfile(new Set(["mix:gb200+h100"]))).toBeNull();
+  expect(sessionRackProfile(new Set(["unknown"]))).toBeNull();
+  expect(sessionRackProfile(new Set())).toBeNull();
+});
 
 let tmpDir: string;
 let emissions: EmissionsClient;

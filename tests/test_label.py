@@ -20,6 +20,18 @@ import report  # noqa: E402
 
 
 class EndpointLabelTests(unittest.TestCase):
+    def test_meter_energy_includes_pue_once(self):
+        args = ("minimax/minimax-m2.5", "Amazon Bedrock")
+        base = label.endpoint_label(*args, pue=1.0)
+        raised = label.endpoint_label(*args, pue=1.5)
+        self.assertEqual(base.grid_g_per_kwh, raised.grid_g_per_kwh)
+        self.assertEqual(base.per_coding_session["it_wh_mid"], raised.per_coding_session["it_wh_mid"])
+        self.assertAlmostEqual(raised.per_coding_session["meter_kwh_mid"],
+                               base.per_coding_session["meter_kwh_mid"] * 1.5, delta=0.000002)
+        pb = raised.power_breakdown
+        self.assertAlmostEqual(pb["utility_wh"], raised.per_coding_session["meter_kwh_mid"] * 1000, delta=.00051)
+        self.assertAlmostEqual(pb["co2e_g"]["utility"], raised.per_coding_session["usage_g_mid"], places=4)
+
     def test_open_weight_label_structure_and_invariants(self):
         lbl = label.endpoint_label(
             "minimax/minimax-m2.5",

@@ -1,3 +1,4 @@
+import hardwareDb from "../../../data/provider_hardware.json";
 import spec from "../../../data/usage_sources.json";
 import { discoverUsage, hash, native, parseUsage, usageRoots, type NativeAgent } from "./usage.ts";
 import type { AppDatabase, SessionRow } from "../db.ts";
@@ -9,6 +10,20 @@ import { discoverGeminiCliFiles, geminiCliRoots, parseGeminiCliFile } from "./ge
 import { discoverOpenCodeFiles, opencodeRoots, parseOpenCodeFile } from "./opencode.ts";
 import { discoverPiFiles, parsePiFile, piRoots } from "./pi.ts";
 import type { AgentKind, AgentScanSummary, DiscoveredFile, ParsedSession } from "./types.ts";
+
+const hardwareSpecs: Record<string, { rack_profile: string }> = hardwareDb.hardware;
+
+export function sessionRackProfile(hardware: Set<string>): string | null {
+  const racks = new Set<string>();
+  for (const cls of hardware) {
+    for (const key of cls.replace(/^mix:/, "").split("+")) {
+      const rack = hardwareSpecs[key]?.rack_profile;
+      if (!rack) return null;
+      racks.add(rack);
+    }
+  }
+  return racks.size === 1 ? [...racks][0] : null;
+}
 
 export const ALL_AGENTS: AgentKind[] = [
   "claude-code",
@@ -289,6 +304,7 @@ export async function importLocalSessions(
       const tiers = new Set<string>();
       const models = new Set<string>();
       const zones = new Set<string>();
+      const hardware = new Set<string>();
       const energyMethods = new Set<string>();
       const notesSet = new Set<string>();
 
@@ -312,6 +328,7 @@ export async function importLocalSessions(
             co2High += em.co2e_g_high;
             embodied += em.embodied_g;
             energyWh += em.energy_wh;
+            if (em.energy_wh > 0) hardware.add(em.hardware ?? "unknown");
             if (em.size_kind && em.size_kind !== "none") sizeKinds.add(em.size_kind);
             if (em.size_tier) tiers.add(em.size_tier);
             for (const z of em.zones ?? []) zones.add(z);
@@ -355,6 +372,7 @@ export async function importLocalSessions(
           size_tiers: [...tiers],
           zones: [...zones],
           call_count: eligible.length,
+          rack_profile: sessionRackProfile(hardware),
           energy_methods: [...energyMethods],
           notes: [...notesSet],
         }),

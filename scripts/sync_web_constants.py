@@ -262,6 +262,7 @@ def build_generated_block() -> str:
             "lbl": HW_SHORT_LABELS.get(k, sp["label"]),
             "memGb": sp["mem_gb"],
             "itRatio": tc.hw_it_to_gpu_ratio(k),
+            "rackProfile": sp["rack_profile"],
             "gpuEmbKg": sp["gpu_embodied_kg"],
             "srvEmbKg": sp["server_embodied_kg"],
             "lifeYr": sp.get("lifetime_years", tc.LIFETIME_YEARS_BAND[1]),
