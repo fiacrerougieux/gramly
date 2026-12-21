@@ -134,6 +134,55 @@ def _latest_as_of(*dates: str) -> str:
     return max(valid) if valid else "2026-12-18"
 
 
+def _boundary_transparency(raw_co: dict[str, Any], zones_entry: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate ISO/IEC 30134-2 PUE category & per-request meter boundary disclosure."""
+    grades = raw_co.get("grades", {})
+    pue_g = grades.get("pue", {}).get("g")
+    req_entry = grades.get("per_request_energy", {})
+    req_g = req_entry.get("g")
+    req_blob = " ".join(str(req_entry.get(k, "")) for k in ("note", "quote", "src")).lower()
+
+    raw_cat = zones_entry.get("pue_category")
+    pue_cat = str(raw_cat) if raw_cat in {"PUE_1", "PUE_2", "PUE_3"} else "undisclosed"
+    pue_disclosed = isinstance(pue_g, int) and pue_g >= 2
+
+    if isinstance(req_g, int) and req_g >= 2:
+        if "2508.15734" in req_blob or ("idle" in req_blob and "pue" in req_blob):
+            req_boundary = "point_a_incl_idle"
+        else:
+            req_boundary = "published_method"
+    elif isinstance(req_g, int) and req_g == 1:
+        req_boundary = "headline_only_unbounded"
+    else:
+        req_boundary = "undisclosed"
+
+    score = (
+        (1 if pue_disclosed else 0)
+        + (1 if pue_cat != "undisclosed" else 0)
+        + (1 if req_boundary in {"point_a_incl_idle", "published_method"} else 0)
+    )
+    missing_parts: list[str] = []
+    if pue_cat == "undisclosed":
+        missing_parts.append("ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3)")
+    if not pue_disclosed:
+        missing_parts.append("site or region PUE")
+    if req_boundary not in {"point_a_incl_idle", "published_method"}:
+        missing_parts.append("per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)")
+    rfp_q = (
+        "Ask vendor to disclose " + "; ".join(missing_parts) + "."
+        if missing_parts
+        else "Request assured site-level PUE_3 and per-endpoint API energy telemetry."
+    )
+    return {
+        "pue_category": pue_cat,
+        "pue_boundary_disclosed": pue_disclosed,
+        "per_request_boundary": req_boundary,
+        "boundary_score": score,
+        "max_boundary_score": 3,
+        "rfp_question": rfp_q,
+    }
+
+
 def build_index() -> dict[str, Any]:
     """Compile the normalized AI Inference Disclosure Index strictly offline."""
     disc = json.loads((ROOT / "data" / "disclosure.json").read_text(encoding="utf-8"))
@@ -165,6 +214,8 @@ def build_index() -> dict[str, Any]:
         share = row["points"] / row["max_points"] if row["max_points"] else 0.0
         t_code, t_label = tier_for_share(share)
         company_by_zones_key[zones_key] = (name, t_code)
+        pz_entry = pz.get("providers", {}).get(zones_key, {})
+        bt = _boundary_transparency(raw_co, pz_entry)
         companies.append({
             "name": name,
             "role": row["role"],
@@ -182,6 +233,7 @@ def build_index() -> dict[str, Any]:
             "spread_full": row["spread"]["full"],
             "grades": row["grades"],
             "published_figures": row.get("published_figures", []),
+            "boundary_transparency": bt,
         })
 
     # Build zones array
@@ -299,6 +351,7 @@ def build_index() -> dict[str, Any]:
         hardware_list.append({
             "id": hid,
             "label": str(hw["label"]),
+            "rack_profile": str(hw.get("rack_profile", "air_node")),
             "mem_gb": float(hw["mem_gb"]),
             "tdp_w": float(hw["tdp_w"]),
             "fp4_native": bool(hw.get("fp4_native", False)),
@@ -455,11 +508,15 @@ def render_companies_csv(index: dict[str, Any]) -> str:
         "spread_name_only",
         "spread_today",
         "spread_full",
+        "boundary_score",
+        "pue_category",
+        "per_request_boundary",
         *criteria,
     ]
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(cols)
     for c in index["companies"]:
+        bt = c["boundary_transparency"]
         w.writerow([
             c["name"],
             c["role"],
@@ -474,6 +531,9 @@ def render_companies_csv(index: dict[str, Any]) -> str:
             "" if c["spread_name_only"] is None else c["spread_name_only"],
             "" if c["spread_today"] is None else c["spread_today"],
             "" if c["spread_full"] is None else c["spread_full"],
+            bt["boundary_score"],
+            bt["pue_category"],
+            bt["per_request_boundary"],
             *[c["grades"].get(crit, {}).get("g", "") for crit in criteria],
         ])
     return buf.getvalue()
@@ -1121,21 +1181,27 @@ function renderCompanies() {{
     location: 'Loc', pue: 'PUE', hardware: 'HW', model_size: 'Size',
     per_request_energy: 'Req E', accounting: 'Acct', water_embodied: 'W/Emb', training: 'Train'
   }};
-  const head = ['Company', 'Role', 'Tier', 'Score', ...M.criteria.map(k => critLabels[k] || k), 'Spread (today -> full)'];
+  const head = ['Company', 'Role', 'Tier', 'Score', 'ISO Boundary', ...M.criteria.map(k => critLabels[k] || k), 'Spread (today -> full)'];
   const body = rows.map(c => {{
+    const bt = c.boundary_transparency || {{}};
     const evItems = M.criteria.map(k => {{
       const g = c.grades[k] || {{}};
       if (!g.src && !g.note) return '';
       const link = g.src ? ' <a href="' + esc(g.src) + '" target="_blank" rel="noopener">source</a>' : '';
       return '<li><b>' + esc(k) + ' (' + esc(g.g) + '):</b> ' + esc(g.note || g.quote || '') + link + '</li>';
     }}).filter(Boolean).join('');
-    const details = evItems ? '<details class="ev"><summary>Evidence</summary><ul>' + evItems + '</ul></details>' : '';
+    const rfpLi = bt.rfp_question ? '<li><b>RFP boundary check:</b> ' + esc(bt.rfp_question) + ' (<a href="./datacenter.html">See ISO 30134-2 meter boundaries</a>)</li>' : '';
+    const details = (evItems || rfpLi) ? '<details class="ev"><summary>Evidence &amp; RFP check</summary><ul>' + rfpLi + evItems + '</ul></details>' : '';
     const sp = (c.spread_today ? c.spread_today + 'x' : 'n/a') + ' -> ' + (c.spread_full ? c.spread_full + 'x' : 'n/a');
+    const bScore = bt.boundary_score ?? 0;
+    const bCls = bScore >= 2 ? 'conf-official' : bScore === 1 ? 'conf-reported' : 'conf-unknown';
+    const bTitle = 'PUE cat: ' + (bt.pue_category || 'undisclosed') + ' | Per-req: ' + (bt.per_request_boundary || 'undisclosed');
     return '<tr>' +
       '<td><b>' + esc(c.name) + '</b>' + details + '</td>' +
       '<td>' + esc(c.role) + '</td>' +
       '<td><span class="badge t-' + esc(c.tier) + '">' + esc(c.tier) + '</span></td>' +
       '<td class="num">' + esc(c.points) + '/' + esc(c.max_points) + ' (' + esc(c.share_pct) + '%)</td>' +
+      '<td><span class="badge ' + bCls + '" title="' + esc(bTitle) + '">' + esc(bScore) + '/3</span></td>' +
       M.criteria.map(k => '<td>' + dots((c.grades[k] || {{}}).g) + '</td>').join('') +
       '<td class="num">' + esc(sp) + '</td></tr>';
   }}).join('');

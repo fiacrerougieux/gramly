@@ -1296,8 +1296,6 @@ def build_report(res: dict) -> str:
     best_cascade = max(res["cascades"], key=lambda c: (c["resolved_pct"], -c["g_per_solved"]))
     grid_ratio = res["pjm_g_kwh"] / res["fi_g_kwh"]
 
-    kimi_row = next(r for r in open_rows if r["key"] == "kimi-k2.5")
-    glm5_row = next(r for r in open_rows if r["key"] == "glm-5")
     mm2_row = next(r for r in open_rows if r["key"] == "minimax-m2")
     mm25_row = next(r for r in open_rows if r["key"] == "minimax-m2.5")
 
@@ -1321,9 +1319,8 @@ def build_report(res: dict) -> str:
         f"2. **Within the frontier open-weight cohort (`>= 70%` full-500 Verified), model choice alone creates a "
         f"`{hi_spread:.1f}x` carbon gap:** {hi_clean['label']} (`{hi_clean['resolved_500_pct']:.1f}%` full-500) emits "
         f"**`{hi_clean['std_pjm_g_per_solved']:.2f} g/solved`** versus **`{hi_dirty['std_pjm_g_per_solved']:.2f} g/solved`** "
-        f"for {hi_dirty['label']} (`{hi_dirty['resolved_500_pct']:.1f}%` full-500), with Kimi K2.5 "
-        f"(`{kimi_row['std_pjm_g_per_solved']:.2f} g/solved`) and GLM 5 (`{glm5_row['std_pjm_g_per_solved']:.2f} g/solved`) "
-        f"in between. Active parameter count (`10B` vs `37-40B`), prompt-cache hit rate, and reasoning-token verbosity drive the spread.",
+        f"for {hi_dirty['label']} (`{hi_dirty['resolved_500_pct']:.1f}%` full-500). "
+        "Active parameter count, prompt-cache hit rate and reasoning-token volume contribute to the spread.",
         f"3. **The cheapest model is *not* the lowest-carbon model:** `{cheapest_open['label']}` is the cheapest option in "
         f"the entire 15-model suite (`\\${cheapest_open['cost_per_solved_usd']:.3f}/solved`, sitting on the Cost Pareto "
         f"frontier), yet emits **`{cheap_vs_clean_std:.1f}x` more CO2e per solved task** than `{lowest_g_solved['label']}` "
@@ -1331,8 +1328,7 @@ def build_report(res: dict) -> str:
         f"and **`{cheap_vs_clean_act:.0f}x` more** on actual logged providers) because it generates "
         f"`{cheapest_open['mean_output_k']:.1f}k` output tokens (`{cheapest_open['mean_reason_k']:.1f}k` reasoning) on a `671B/37B` model.",
         f"4. **Single-model Carbon Pareto frontier (`gCO2e/solved`, standardized H200):** "
-        f"`{', '.join(SPEC_BY_KEY[k]['short'] for k in res['pareto']['std_pjm_per_solved'])}` dominates all 9 other open "
-        f"models under literal logged telemetry. Under inferred prefix caching for APIs that omit `cached_tokens` "
+        f"`{', '.join(SPEC_BY_KEY[k]['short'] for k in res['pareto']['std_pjm_per_solved'])}` under literal logged telemetry. Under inferred prefix caching for APIs that omit `cached_tokens` "
         f"(Mistral Devstral), the frontier widens to "
         f"`{', '.join(SPEC_BY_KEY[k]['short'] for k in res['pareto']['std_pjm_inferred_cache_solved'])}`.",
         f"5. **Grid siting (`{grid_ratio:.1f}x`, US-PJM `{res['pjm_g_kwh']}` vs Finland `{res['fi_g_kwh']} g/kWh`) stacks "

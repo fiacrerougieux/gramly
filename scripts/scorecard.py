@@ -80,7 +80,8 @@ def _run(entry: dict | None, hw_defaults: dict | None, *, zones=None, pue=None, 
             mock.patch("grid.intensity", return_value=None), mock.patch("grid.data_centers", return_value=_dcs()):
         fp = tc.footprint(gen, zones=zones, pue=pue, hardware=hardware)
     emb = fp.embodied_g
-    return {"lo": round(fp.usage_g_low + emb, 5), "mid": round(fp.usage_g_mid + emb, 5),
+    return {"energy_method": fp.provenance["energy_method"],
+            "lo": round(fp.usage_g_low + emb, 5), "mid": round(fp.usage_g_mid + emb, 5),
             "hi": round(fp.usage_g_high + emb, 5),
             "zones": sorted({z["zone"] for z in fp.zones}), "pue": [round(x, 3) for x in fp.pue_band]}
 
@@ -162,11 +163,13 @@ def to_csv(sc: dict) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["provider", "role", "published", "applicable", "points", "max_points"] + CRITERIA
-               + ["name_only_lo_g", "name_only_hi_g", "today_lo_g", "today_hi_g", "full_lo_g", "full_hi_g"])
+               + ["name_only_lo_g", "name_only_hi_g", "today_lo_g", "today_hi_g", "full_lo_g", "full_hi_g"]
+               + [k + "_energy_method" for k in ("name_only", "today", "full")])
     for r in sc["rows"]:
         w.writerow([r["name"], r["role"], r["published"], r["applicable"], r["points"], r["max_points"]]
                    + [r["grades"][c].get("g", "") for c in CRITERIA]
-                   + [r["bars"][k][x] for k in ("name_only", "today", "full") for x in ("lo", "hi")])
+                   + [r["bars"][k][x] for k in ("name_only", "today", "full") for x in ("lo", "hi")]
+                   + [r["bars"][k]["energy_method"] for k in ("name_only", "today", "full")])
     return buf.getvalue()
 
 

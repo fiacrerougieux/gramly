@@ -603,19 +603,40 @@
   /* =========================================================================
    * 1. COMPACT MAIN-PAGE SANKEY (docs/index.html #anatomy)
    * ========================================================================= */
+  function tourLink(base, external, state) {
+    // The external tour must never receive local session data.
+    if (external) return base;
+    const params = new URLSearchParams({arch: state.archetypeId});
+    if (Number.isFinite(state.requestWh) && state.requestWh > 0) {
+      params.set("wh", String(state.requestWh));
+      if (Number.isFinite(state.requestG) && state.requestG >= 0) {
+        params.set("g", String(state.requestG));
+      }
+    }
+    return base + "?" + params;
+  }
+
   function mountCompactSankey(rootEl, opts) {
     const data = (opts && opts.data) || global.DC_POWER_DATA;
     if (!rootEl || !data || !global.d3 || !global.d3.sankey) return null;
 
+    const callLabel = (opts && opts.callLabel) || "Your call";
+    const deepBase = (opts && opts.deepLinkBase) || "./datacenter.html";
+    const deepExternal = Boolean(opts && opts.deepLinkExternal);
+    const hasInitialCall = Boolean(opts && Number.isFinite(opts.requestWh) && opts.requestWh > 0);
     const state = {
       data,
       archetypeId: (opts && opts.archetypeId) || "dgx_h100_air",
-      unitMode: "watts",
+      unitMode: (opts && opts.unitMode) || "watts",
       requestWh: (opts && opts.requestWh) || null,
       requestG: (opts && opts.requestG) || null,
       showNvmlCut: false,
       includeIdle: false,
     };
+
+    const initialCallText = hasInitialCall
+      ? callLabel + " (" + (state.requestWh >= 1 ? state.requestWh.toFixed(2) + " Wh" : (state.requestWh * 1000).toFixed(1) + " mWh") + ")"
+      : callLabel;
 
     rootEl.innerHTML =
       '<div class="dcp-bar">' +
@@ -628,8 +649,8 @@
         .join("") +
       "  </div>" +
       '  <div class="dcp-seg" role="group" aria-label="Display unit">' +
-      '    <button type="button" data-unit="watts" aria-pressed="true">1,000 W</button>' +
-      '    <button type="button" data-unit="call" aria-pressed="false" id="dcp-unit-call">Your call</button>' +
+      `    <button type="button" data-unit="watts" aria-pressed="${state.unitMode === "watts"}">1,000 W</button>` +
+      `    <button type="button" data-unit="call" aria-pressed="${state.unitMode === "call"}" id="dcp-unit-call">${initialCallText}</button>` +
       "  </div>" +
       '  <div class="dcp-seg">' +
       '    <button type="button" data-cut="toggle" aria-pressed="false">Show nvidia-smi blind spot</button>' +
@@ -644,7 +665,7 @@
       '    <span><i class="dcp-sw memory"></i>HBM memory</span>' +
       '    <span><i class="dcp-sw compute"></i>Tensor Core math</span>' +
       "  </span>" +
-      '  <a class="dcp-deep" id="dcp-deep-link" href="./datacenter.html">Open full 8-layer data centre tour -></a>' +
+      `  <a class="dcp-deep" id="dcp-deep-link" href="${deepBase}"${deepExternal ? ' target="_blank" rel="noopener noreferrer"' : ""}>Open full 8-layer data centre tour -></a>` +
       "</div>";
 
     const stage = rootEl.querySelector(".dcp-stage");
@@ -666,17 +687,7 @@
         `<div class="dcp-kpi"><span>Active silicon</span><b>${formatShortVal(silShare, state.unitMode, state)}</b><small>${(silShare * 100).toFixed(1)}% reaches die + HBM</small></div>` +
         `<div class="dcp-kpi hi"><span>Tensor Core math</span><b>${formatShortVal(tenShare, state.unitMode, state)}</b><small>${(tenShare * 100).toFixed(1)}% does arithmetic</small></div>`;
 
-      if (deepLink) {
-        const params = new URLSearchParams();
-        params.set("arch", state.archetypeId);
-        if (Number.isFinite(state.requestWh) && state.requestWh > 0) {
-          params.set("wh", state.requestWh.toFixed(4));
-        }
-        if (Number.isFinite(state.requestG) && state.requestG > 0) {
-          params.set("g", state.requestG.toFixed(4));
-        }
-        deepLink.href = "./datacenter.html?" + params.toString();
-      }
+      if (deepLink) deepLink.href = tourLink(deepBase, deepExternal, state);
       if (callBtn) {
         callBtn.disabled = !(Number.isFinite(state.requestWh) && state.requestWh > 0);
       }
@@ -711,10 +722,15 @@
     });
 
     let rTimer = null;
-    window.addEventListener("resize", () => {
+    function onResize() {
+      if (!rootEl.isConnected) {
+        window.removeEventListener("resize", onResize);
+        return;
+      }
       clearTimeout(rTimer);
       rTimer = setTimeout(syncAndRender, 120);
-    });
+    }
+    window.addEventListener("resize", onResize);
 
     syncAndRender();
 
@@ -724,7 +740,7 @@
         state.requestG = requestG;
         if (callBtn && Number.isFinite(requestWh) && requestWh > 0) {
           const eStr = requestWh >= 1 ? requestWh.toFixed(2) + " Wh" : (requestWh * 1000).toFixed(1) + " mWh";
-          callBtn.textContent = "Your call (" + eStr + ")";
+          callBtn.textContent = callLabel + " (" + eStr + ")";
         }
         updateKpis();
         if (state.unitMode === "call") renderer.render(state);
@@ -754,7 +770,7 @@
       includeIdle: false,
       unitMode: hasCall ? "call" : "watts",
       requestWh: hasCall ? paramWh : 0.245,
-      requestG: Number.isFinite(paramG) && paramG > 0 ? paramG : 0.088,
+      requestG: hasCall ? (Number.isFinite(paramG) && paramG >= 0 ? paramG : null) : 0.088,
       meterIdx: 4, // default to NVML (nvidia-smi) so the user immediately sees the blind spot!
       phaseId: "batched",
       utilizationPct: 50,
@@ -1668,6 +1684,7 @@
   }
 
   global.DCPowerViz = {
+    tourLink,
     mountCompactSankey,
     mountFullTour,
     buildSankeyGraph,

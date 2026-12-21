@@ -20,6 +20,18 @@ import report  # noqa: E402
 
 
 class EndpointLabelTests(unittest.TestCase):
+    def test_meter_energy_includes_pue_once(self):
+        args = ("minimax/minimax-m2.5", "Amazon Bedrock")
+        base = label.endpoint_label(*args, pue=1.0)
+        raised = label.endpoint_label(*args, pue=1.5)
+        self.assertEqual(base.grid_g_per_kwh, raised.grid_g_per_kwh)
+        self.assertEqual(base.per_coding_session["it_wh_mid"], raised.per_coding_session["it_wh_mid"])
+        self.assertAlmostEqual(raised.per_coding_session["meter_kwh_mid"],
+                               base.per_coding_session["meter_kwh_mid"] * 1.5, delta=0.000002)
+        pb = raised.power_breakdown
+        self.assertAlmostEqual(pb["utility_wh"], raised.per_coding_session["meter_kwh_mid"] * 1000, delta=.00051)
+        self.assertAlmostEqual(pb["co2e_g"]["utility"], raised.per_coding_session["usage_g_mid"], places=4)
+
     def test_open_weight_label_structure_and_invariants(self):
         lbl = label.endpoint_label(
             "minimax/minimax-m2.5",
@@ -96,12 +108,25 @@ class EndpointLabelTests(unittest.TestCase):
         root = ET.fromstring(svg)
         self.assertTrue(root.tag.endswith("svg"))
         self.assertIn("MODELLED SCENARIO", svg)
+        self.assertIn("ISO 30134-2 BOUNDARY:", svg)
         self.assertIn(lbl.provenance_hash, svg)
+        self.assertTrue(lbl.energy_method)
+        self.assertIn("it_boundary", lbl.meter_boundary)
+        self.assertIsNotNone(lbl.power_breakdown)
+        pb = lbl.power_breakdown
+        assert pb is not None
+        self.assertAlmostEqual(
+            pb["facility_wh"] + pb["fleet_idle_wh"] + pb["cluster_fabric_wh"]
+            + pb["rack_host_wh"] + pb["vrm_pdn_wh"] + pb["active_silicon_wh"],
+            pb["utility_wh"],
+            places=4,
+        )
 
         for out in (svg, md, txt, qtxt):
             self.assertNotIn("\u2014", out)
         self.assertEqual(len(qtxt.splitlines()), 1)
         self.assertIn("Tier D", md)
+        self.assertIn("ISO 30134-2", md)
 
     def test_rfp_comparison_detects_clean_separation_and_exports_csv(self):
         comp = label.compare_endpoints(

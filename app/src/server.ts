@@ -54,7 +54,17 @@ export function createApp(options?: AppServerOptions) {
 
   const app = new Hono();
 
-  const assets = new Set(["/", "/index.html", "/app.js", "/api.js", "/dashboard.js", "/styles.css", "/mark.svg"]);
+  const dcAssets: Record<string, string> = {
+    "/dc/d3.v7.min.js": "vendor/d3.v7.min.js",
+    "/dc/d3-sankey.min.js": "vendor/d3-sankey.min.js",
+    "/dc/dc-power-data.js": "dc-power-data.js",
+    "/dc/dc-power-viz.js": "dc-power-viz.js",
+    "/dc/dc-power-viz.css": "dc-power-viz.css",
+  };
+  const assets = new Set([
+    "/", "/index.html", "/app.js", "/api.js", "/dashboard.js", "/styles.css", "/mark.svg",
+    ...Object.keys(dcAssets),
+  ]);
   app.use("*", async (c, next) => {
     const host = c.req.header("host");
     const origin = c.req.header("origin");
@@ -372,6 +382,7 @@ export function createApp(options?: AppServerOptions) {
 
   // ---- Static UI ----
   const publicDir = path.resolve(import.meta.dir, "..", "public");
+  const docsDir = path.resolve(import.meta.dir, "..", "..", "docs");
   const mimeTypes: Record<string, string> = {
     ".html": "text/html; charset=utf-8",
     ".svg": "image/svg+xml",
@@ -381,9 +392,11 @@ export function createApp(options?: AppServerOptions) {
   };
 
   app.get("/*", (c) => {
-    const reqPath = c.req.path === "/" ? "/index.html" : c.req.path;
-    const safeFile = path.resolve(publicDir, "." + reqPath);
-    if (!assets.has(c.req.path) || !safeFile.startsWith(publicDir + path.sep) ||
+    const dcRel = dcAssets[c.req.path];
+    const baseDir = dcRel ? docsDir : publicDir;
+    const reqPath = dcRel ? "/" + dcRel : (c.req.path === "/" ? "/index.html" : c.req.path);
+    const safeFile = path.resolve(baseDir, "." + reqPath);
+    if (!assets.has(c.req.path) || !safeFile.startsWith(baseDir + path.sep) ||
         !fs.lstatSync(safeFile, { throwIfNoEntry: false })?.isFile()) return c.text("Not found", 404);
     const ext = path.extname(safeFile);
     return c.body(fs.readFileSync(safeFile), 200, {

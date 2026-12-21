@@ -12,6 +12,7 @@
   "hardware": {
     "h100": {
       "label": "NVIDIA H100 SXM (80 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 80,
       "tdp_w": 700,
       "fp4_native": false,
@@ -29,6 +30,7 @@
     },
     "h800": {
       "label": "NVIDIA H800 SXM (80 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 80,
       "tdp_w": 700,
       "fp4_native": false,
@@ -44,6 +46,7 @@
     },
     "h200": {
       "label": "NVIDIA H200 SXM (141 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 141,
       "tdp_w": 700,
       "fp4_native": false,
@@ -60,6 +63,7 @@
     },
     "b200": {
       "label": "NVIDIA B200 (180 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 180,
       "tdp_w": 1000,
       "fp4_native": true,
@@ -78,6 +82,7 @@
     },
     "b300": {
       "label": "NVIDIA B300 (288 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 288,
       "tdp_w": 1200,
       "fp4_native": true,
@@ -93,6 +98,7 @@
     },
     "gb200": {
       "label": "NVIDIA GB200 NVL72 (188 GB/GPU)",
+      "rack_profile": "liquid_orv3",
       "mem_gb": 188,
       "tdp_w": 1200,
       "fp4_native": true,
@@ -109,6 +115,7 @@
     },
     "gb300": {
       "label": "NVIDIA GB300 NVL72 (288 GB/GPU)",
+      "rack_profile": "liquid_orv3",
       "mem_gb": 288,
       "tdp_w": 1400,
       "fp4_native": true,
@@ -124,6 +131,7 @@
     },
     "mi355x": {
       "label": "AMD Instinct MI355X (288 GB)",
+      "rack_profile": "liquid_orv3",
       "mem_gb": 288,
       "tdp_w": 1400,
       "fp4_native": true,
@@ -140,6 +148,7 @@
     },
     "mi300x": {
       "label": "AMD Instinct MI300X (192 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 192,
       "tdp_w": 750,
       "fp4_native": false,
@@ -156,6 +165,7 @@
     },
     "mi325x": {
       "label": "AMD Instinct MI325X (256 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 256,
       "tdp_w": 1000,
       "fp4_native": false,
@@ -172,6 +182,7 @@
     },
     "tpu_v4": {
       "label": "Google TPU v4 (32 GB)",
+      "rack_profile": "tpu_pod",
       "mem_gb": 32,
       "tdp_w": 170,
       "tdp_w_note": "Unsourced rated figure; Google LCA (arXiv 2502.01671) measured fleet mean 164 W per TPU. Node IT ratio 1.43 from Gemini paper (arXiv 2508.15734), up to 1.78 on measured v6e machines.",
@@ -190,6 +201,7 @@
     },
     "tpu_v5e": {
       "label": "Google TPU v5e (16 GB)",
+      "rack_profile": "tpu_pod",
       "mem_gb": 16,
       "tdp_w": 150,
       "tdp_w_note": "Unsourced rated figure; Google LCA (arXiv 2502.01671) measured fleet mean 66 W per TPU. Node IT ratio 1.43 from Gemini paper (arXiv 2508.15734), up to 1.78 on measured v6e machines.",
@@ -208,6 +220,7 @@
     },
     "tpu_v5p": {
       "label": "Google TPU v5p (95 GB)",
+      "rack_profile": "tpu_pod",
       "mem_gb": 95,
       "tdp_w": 450,
       "tdp_w_note": "Unsourced rated figure; Google LCA (arXiv 2502.01671) measured fleet mean 331 W per TPU. Node IT ratio 1.43 from Gemini paper (arXiv 2508.15734), up to 1.78 on measured v6e machines.",
@@ -226,6 +239,7 @@
     },
     "tpu_v6e": {
       "label": "Google TPU v6e Trillium (32 GB)",
+      "rack_profile": "tpu_pod",
       "mem_gb": 32,
       "tdp_w": 250,
       "tdp_w_note": "Unsourced rated figure; Google LCA (arXiv 2502.01671) measured fleet mean 153 W per TPU. Node IT ratio 1.43 from Gemini paper (arXiv 2508.15734), up to 1.78 on measured v6e machines.",
@@ -242,13 +256,13 @@
         "https://arxiv.org/html/2502.01671v1"
       ]
     },
-    "tpu_v7": {"label": "Google TPU v7 Ironwood (192 GB)", "mem_gb": 192, "tdp_w": 800, "tdp_w_note": "Not published. Google's 9,216-chip pod 'spans nearly 10 MW' (~1.08 kW per chip all-in); chip estimates 500-1,000 W.", "fp4_native": false, "mult_moe": [0.22, 0.35, 0.65], "mult_dense": [0.3, 0.45, 0.8], "it_to_gpu_ratio": 1.43, "gpu_embodied_kg": 1450, "gpu_embodied_kg_band": [1200, 1700], "server_embodied_kg": 0, "lifetime_years": 6.0, "embodied_includes_host_and_dc": true, "embodied_basis": "derived_from_lca_ratio", "evidence_grade": "D", "basis": "Energy: InferenceX preview (9,364 tok/s/chip on Qwen3.5-397B FP8 vs B200 8,903) at 1.207 kW provisioned vs ~1.71 kW for B200, cross-checked with AgentX ratios vs GB300 and Google's 2x perf/W over Trillium. Embodied: v5p 1,101 kg x 5x utilised FLOPs / 3.8x better embodied CCI (Google, 2026). Not metered.", "sources": ["https://cloud.google.com/blog/topics/systems/ironwood-tpus-deliver-37x-carbon-efficiency-gains", "https://arxiv.org/abs/2606.15870", "https://arxiv.org/html/2502.01671v1", "https://docs.cloud.google.com/tpu/docs/tpu7x"]},
-    "trainium2": {"label": "AWS Trainium2 (96 GB)", "mem_gb": 96, "tdp_w": 500, "tdp_w_note": "Not published by AWS; SemiAnalysis ~500 W chip, ~750 W all-in (24 kW per 32-chip rack).", "fp4_native": false, "mult_moe": [0.6, 0.95, 1.4], "mult_dense": [0.6, 0.9, 1.3], "gpu_embodied_kg": 200, "gpu_embodied_kg_band": [140, 260], "server_embodied_kg": 5700, "lifetime_years": 5.0, "embodied_basis": "component_extrapolated", "embodied_components_kg": {"ic": 45, "hbm": 75, "other": 80}, "evidence_grade": "D", "basis": "No measured energy. Decode is bandwidth-bound: 2.9 TB/s at ~0.75 kW all-in gives ~3.9 TB/s per kW vs H100's ~3.4, so near H100; upper tail for the less mature Neuron stack. Embodied from the B200 decomposition (HBM 0.78 kg/GB). Amazon cut server life to 5 years from 2025.", "sources": ["https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/trainium2.html", "https://newsletter.semianalysis.com/p/amazons-ai-self-sufficiency-trainium2-architecture-networking", "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"]},
-    "trainium3": {"label": "AWS Trainium3 (144 GB)", "mem_gb": 144, "tdp_w": 900, "tdp_w_note": "Not published; InferenceX assumes 1.2 kW all-in per chip (unsourced).", "fp4_native": true, "mult_moe": [0.2, 0.38, 0.65], "mult_dense": [0.3, 0.5, 0.8], "gpu_embodied_kg": 240, "gpu_embodied_kg_band": [170, 310], "server_embodied_kg": 5700, "lifetime_years": 5.0, "embodied_basis": "component_extrapolated", "embodied_components_kg": {"ic": 45, "hbm": 112, "other": 83}, "evidence_grade": "D", "basis": "InferenceX AgentX preview (25 Nov 2026) at 1.2 kW vs GB300 at 2.12 kW: ~0.57x GB300 J/token at P90 interactivity, ~1.16x at peak throughput, mapped through GB300's mid. AWS's '>5x tokens per MW' claim is not used.", "sources": ["https://aws.amazon.com/ec2/instance-types/trn3/", "https://inferencex.semianalysis.com/"]},
-    "ascend_910c": {"label": "Huawei Ascend 910C (128 GB)", "mem_gb": 128, "tdp_w": 600, "fp4_native": false, "mult_moe": [0.6, 1.2, 2.5], "mult_dense": [0.7, 1.3, 2.5], "gpu_embodied_kg": 315, "gpu_embodied_kg_band": [220, 410], "server_embodied_kg": 5700, "embodied_basis": "component_extrapolated", "embodied_components_kg": {"ic": 100, "hbm": 100, "other": 115}, "evidence_grade": "D energy, E embodied", "basis": "Huawei CloudMatrix-Infer: DeepSeek-R1 INT8 at 1,943 decode tok/s per NPU (TPOT < 50 ms); CloudMatrix 384 ~559 kW all-in (SemiAnalysis) gives ~0.75 J per decode token in a tuned lab setting, ~2.7 J at 15 ms TPOT; 2.3-2.6x worse FLOP/W than GB200. Embodied unpublished; two 7 nm dies plus 128 GB HBM2E, before CloudMatrix optics.", "sources": ["https://arxiv.org/abs/2506.12708", "https://newsletter.semianalysis.com/p/huawei-ai-cloudmatrix-384-chinas-answer-to-nvidia-gb200-nvl72"]},
-    "vr200": {"label": "NVIDIA Vera Rubin VR200 (288 GB)", "mem_gb": 288, "tdp_w": 2300, "fp4_native": true, "mult_moe": [0.12, 0.25, 0.45], "mult_dense": [0.15, 0.3, 0.55], "gpu_embodied_kg": 420, "gpu_embodied_kg_band": [350, 550], "server_embodied_kg": 5700, "embodied_basis": "component_extrapolated", "evidence_grade": "E", "opt_in": true, "basis": "Opt-in placeholder, in no provider default. NVIDIA's unreviewed AgentX ratios: 2x tokens per MW over GB300 at 110 tok/s/user (30x only at 160). 1.8-2.3 kW per GPU (SemiAnalysis).", "sources": ["https://blogs.nvidia.com/", "https://newsletter.semianalysis.com/"]},
-    "h20": {"label": "NVIDIA H20 (96 GB)", "mem_gb": 96, "tdp_w": 400, "fp4_native": false, "mult_moe": [0.6, 1.0, 2.0], "mult_dense": [0.7, 1.2, 2.5], "gpu_embodied_kg": 180, "server_embodied_kg": 5700, "embodied_basis": "component_extrapolated", "evidence_grade": "E", "opt_in": true, "basis": "Opt-in placeholder. China-market Hopper: 4.0 TB/s like H100 but ~15% of its compute, so decode near H100 and prefill several times worse. No measured energy.", "sources": ["https://flopper.io/gpu/nvidia-h20-96gb"]},
-    "maia200": {"label": "Microsoft Maia 200 (216 GB)", "mem_gb": 216, "tdp_w": 750, "fp4_native": true, "mult_moe": [0.35, 0.55, 0.9], "mult_dense": [0.4, 0.6, 0.95], "gpu_embodied_kg": 295, "server_embodied_kg": 5700, "embodied_basis": "component_extrapolated", "evidence_grade": "E", "opt_in": true, "basis": "Opt-in placeholder; Azure default stays NVIDIA (Microsoft gives no fleet share). 750 W SoC, 7 TB/s: about twice H100's bandwidth per watt, so B200-like.", "sources": ["https://blogs.microsoft.com/blog/2026/01/26/maia-200-the-ai-accelerator-built-for-inference/"]}
+    "tpu_v7": {"label": "Google TPU v7 Ironwood (192 GB)", "rack_profile": "tpu_pod", "mem_gb": 192, "tdp_w": 800, "tdp_w_note": "Not published. Google's 9,216-chip pod 'spans nearly 10 MW' (~1.08 kW per chip all-in); chip estimates 500-1,000 W.", "fp4_native": false, "mult_moe": [0.22, 0.35, 0.65], "mult_dense": [0.3, 0.45, 0.8], "it_to_gpu_ratio": 1.43, "gpu_embodied_kg": 1450, "gpu_embodied_kg_band": [1200, 1700], "server_embodied_kg": 0, "lifetime_years": 6.0, "embodied_includes_host_and_dc": true, "embodied_basis": "derived_from_lca_ratio", "evidence_grade": "D", "basis": "Energy: InferenceX preview (9,364 tok/s/chip on Qwen3.5-397B FP8 vs B200 8,903) at 1.207 kW provisioned vs ~1.71 kW for B200, cross-checked with AgentX ratios vs GB300 and Google's 2x perf/W over Trillium. Embodied: v5p 1,101 kg x 5x utilised FLOPs / 3.8x better embodied CCI (Google, 2026). Not metered.", "sources": ["https://cloud.google.com/blog/topics/systems/ironwood-tpus-deliver-37x-carbon-efficiency-gains", "https://arxiv.org/abs/2606.15870", "https://arxiv.org/html/2502.01671v1", "https://docs.cloud.google.com/tpu/docs/tpu7x"]},
+    "trainium2": {"label": "AWS Trainium2 (96 GB)", "rack_profile": "air_node", "mem_gb": 96, "tdp_w": 500, "tdp_w_note": "Not published by AWS; SemiAnalysis ~500 W chip, ~750 W all-in (24 kW per 32-chip rack).", "fp4_native": false, "mult_moe": [0.6, 0.95, 1.4], "mult_dense": [0.6, 0.9, 1.3], "gpu_embodied_kg": 200, "gpu_embodied_kg_band": [140, 260], "server_embodied_kg": 5700, "lifetime_years": 5.0, "embodied_basis": "component_extrapolated", "embodied_components_kg": {"ic": 45, "hbm": 75, "other": 80}, "evidence_grade": "D", "basis": "No measured energy. Decode is bandwidth-bound: 2.9 TB/s at ~0.75 kW all-in gives ~3.9 TB/s per kW vs H100's ~3.4, so near H100; upper tail for the less mature Neuron stack. Embodied from the B200 decomposition (HBM 0.78 kg/GB). Amazon cut server life to 5 years from 2025.", "sources": ["https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/trainium2.html", "https://newsletter.semianalysis.com/p/amazons-ai-self-sufficiency-trainium2-architecture-networking", "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"]},
+    "trainium3": {"label": "AWS Trainium3 (144 GB)", "rack_profile": "liquid_orv3", "mem_gb": 144, "tdp_w": 900, "tdp_w_note": "Not published; InferenceX assumes 1.2 kW all-in per chip (unsourced).", "fp4_native": true, "mult_moe": [0.2, 0.38, 0.65], "mult_dense": [0.3, 0.5, 0.8], "gpu_embodied_kg": 240, "gpu_embodied_kg_band": [170, 310], "server_embodied_kg": 5700, "lifetime_years": 5.0, "embodied_basis": "component_extrapolated", "embodied_components_kg": {"ic": 45, "hbm": 112, "other": 83}, "evidence_grade": "D", "basis": "InferenceX AgentX preview (25 Nov 2026) at 1.2 kW vs GB300 at 2.12 kW: ~0.57x GB300 J/token at P90 interactivity, ~1.16x at peak throughput, mapped through GB300's mid. AWS's '>5x tokens per MW' claim is not used.", "sources": ["https://aws.amazon.com/ec2/instance-types/trn3/", "https://inferencex.semianalysis.com/"]},
+    "ascend_910c": {"label": "Huawei Ascend 910C (128 GB)", "rack_profile": "liquid_orv3", "mem_gb": 128, "tdp_w": 600, "fp4_native": false, "mult_moe": [0.6, 1.2, 2.5], "mult_dense": [0.7, 1.3, 2.5], "gpu_embodied_kg": 315, "gpu_embodied_kg_band": [220, 410], "server_embodied_kg": 5700, "embodied_basis": "component_extrapolated", "embodied_components_kg": {"ic": 100, "hbm": 100, "other": 115}, "evidence_grade": "D energy, E embodied", "basis": "Huawei CloudMatrix-Infer: DeepSeek-R1 INT8 at 1,943 decode tok/s per NPU (TPOT < 50 ms); CloudMatrix 384 ~559 kW all-in (SemiAnalysis) gives ~0.75 J per decode token in a tuned lab setting, ~2.7 J at 15 ms TPOT; 2.3-2.6x worse FLOP/W than GB200. Embodied unpublished; two 7 nm dies plus 128 GB HBM2E, before CloudMatrix optics.", "sources": ["https://arxiv.org/abs/2506.12708", "https://newsletter.semianalysis.com/p/huawei-ai-cloudmatrix-384-chinas-answer-to-nvidia-gb200-nvl72"]},
+    "vr200": {"label": "NVIDIA Vera Rubin VR200 (288 GB)", "rack_profile": "liquid_orv3", "mem_gb": 288, "tdp_w": 2300, "fp4_native": true, "mult_moe": [0.12, 0.25, 0.45], "mult_dense": [0.15, 0.3, 0.55], "gpu_embodied_kg": 420, "gpu_embodied_kg_band": [350, 550], "server_embodied_kg": 5700, "embodied_basis": "component_extrapolated", "evidence_grade": "E", "opt_in": true, "basis": "Opt-in placeholder, in no provider default. NVIDIA's unreviewed AgentX ratios: 2x tokens per MW over GB300 at 110 tok/s/user (30x only at 160). 1.8-2.3 kW per GPU (SemiAnalysis).", "sources": ["https://blogs.nvidia.com/", "https://newsletter.semianalysis.com/"]},
+    "h20": {"label": "NVIDIA H20 (96 GB)", "rack_profile": "air_node", "mem_gb": 96, "tdp_w": 400, "fp4_native": false, "mult_moe": [0.6, 1.0, 2.0], "mult_dense": [0.7, 1.2, 2.5], "gpu_embodied_kg": 180, "server_embodied_kg": 5700, "embodied_basis": "component_extrapolated", "evidence_grade": "E", "opt_in": true, "basis": "Opt-in placeholder. China-market Hopper: 4.0 TB/s like H100 but ~15% of its compute, so decode near H100 and prefill several times worse. No measured energy.", "sources": ["https://flopper.io/gpu/nvidia-h20-96gb"]},
+    "maia200": {"label": "Microsoft Maia 200 (216 GB)", "rack_profile": "liquid_orv3", "mem_gb": 216, "tdp_w": 750, "fp4_native": true, "mult_moe": [0.35, 0.55, 0.9], "mult_dense": [0.4, 0.6, 0.95], "gpu_embodied_kg": 295, "server_embodied_kg": 5700, "embodied_basis": "component_extrapolated", "evidence_grade": "E", "opt_in": true, "basis": "Opt-in placeholder; Azure default stays NVIDIA (Microsoft gives no fleet share). 750 W SoC, 7 TB/s: about twice H100's bandwidth per watt, so B200-like.", "sources": ["https://blogs.microsoft.com/blog/2026/01/26/maia-200-the-ai-accelerator-built-for-inference/"]}
   },
   "provider_model_overrides": [
     {

@@ -4,7 +4,15 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Refresh the SWE-bench carbon study after rack conversion changes. Kimi K2.5 and MiniMax M2.5 now share the standardized H200 Pareto frontier under logged cache usage.
+
+- Correct endpoint label energy so PUE applies once. Keep external switches outside single-node estimates, treat custom PUE boundaries as unknown and use rack-specific ratios for GPU-only benchmarks. The dashboard selects a reference rack for consistent hardware and keeps session totals out of external links.
+
 - Add offline checks for absolute energy error, comparative accuracy and routing regret across throughput holdouts and private meter exports. Production estimates and routing stay unchanged.
+
+- Wired the 8-tier data centre power hierarchy (`L0`-`L7`) and ISO/IEC 30134-2 meter boundaries across the estimator, Disclosure Index, Endpoint Carbon Labels, and local dashboard: added `rack_profile` (`air_node`, `liquid_orv3`, `tpu_pod`) in `data/provider_hardware.json` and `it_to_gpu_band()`, conserving `power_breakdown()` on `Footprint` / `otel.py` / `mcp_server.py`, `METER_BOUNDARIES`, `NON_GPU_IDLE_FLOORS`, `boundary_transparency` + RFP checks in `data/disclosure_index.json` / `docs/disclosure-index.html`, meter-boundary & `L0`-`L7` split badges in `label.py` / `docs/label.html`, and the compact interactive Power Map inside the `Footprint` tab of the local `app/` dashboard (and `scripts/build_npm.py`).
+
+- Add explicit eight-GPU server profiles to the offline CLI, Python API and browser. Choose between transferred throughput, measured aggregate throughput and paired AC readings. Show the energy method in ordinary estimates, session details, reports, comparisons, routing, advice, provider scorecards, MCP and OpenTelemetry. Server profiles require explicit selection.
 
 - Put the local dashboard, launch command and calculator link first on the homepage. All seven public pages now share navigation, typography and light and dark colours.
 

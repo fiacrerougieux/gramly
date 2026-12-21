@@ -85,6 +85,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)
         <button class="btn pri" id="btn-svg" type="button">Download SVG</button>
         <button class="btn" id="btn-md" type="button">Copy Markdown</button>
         <button class="btn" id="btn-json" type="button">Download JSON</button>
+        <a class="btn" id="btn-dc-map" href="./datacenter.html">Power map &rarr;</a>
       </div>
       <p class="note" id="copy-msg" aria-live="polite" style="min-height:20px;margin:8px 0 0"></p>
     </div>
@@ -113,6 +114,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)
 </footer>
 </main>
 <script src="estimator.js"></script>
+<script src="dc-power-data.js"></script>
 <script>
 const el = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -172,6 +174,8 @@ function evalEndpoint(m, p, hwSel, reg) {
     const emb = it.emb;
     return {
       tier: it.tier,
+      source: it.source,
+      method: it.method,
       hwCls: it.hw.cls,
       hwSrc: it.hw.src,
       uLo: uLo * calls,
@@ -199,7 +203,36 @@ function evalEndpoint(m, p, hwSel, reg) {
   const dqVals = Object.values(dq);
   const dqMean = Math.round((dqVals.reduce((a, b) => a + b, 0) / dqVals.length) * 10) / 10;
   const dqWorst = Math.max(...dqVals);
-  return { m, p, hwSel, reg, gLo, gMid, gHi, pue, sess, m1, disc, costSess, dq, dqMean, dqWorst };
+  const hwLow = String(sess.hwCls || '').toLowerCase();
+  const racks = new Set(hwLow.replace(/^mix:/, '').split('+').map(key => HW[key]?.rackProfile));
+  const rackProfile = (racks.size === 1 && [...racks][0]) || 'air_node';
+  const archId = rackProfile === 'tpu_pod' ? 'google_tpu_pod' : rackProfile === 'liquid_orv3' ? 'gb200_nvl72_liquid' : 'dgx_h100_air';
+  const meterBnd = sess.tier <= 2 ? 'point_d_pue3_modeled' : (sess.tier === 3 ? 'nvml_to_point_d' : 'parametric_point_d');
+  const pbShares = computePowerShares(archId, pue[1], reg);
+  return { m, p, hwSel, reg, gLo, gMid, gHi, pue, sess, m1, disc, costSess, dq, dqMean, dqWorst, rackProfile, archId, meterBnd, pbShares };
+}
+
+function computePowerShares(archId, pueVal, regime) {
+  const dc = (typeof DC_POWER_DATA !== 'undefined' && DC_POWER_DATA && DC_POWER_DATA.archetypes) || [];
+  const arch = dc.find(a => a.id === archId) || dc[0];
+  const map = {};
+  (function walk(n) {
+    if (!n) return;
+    map[n.id] = Number(n.share_of_facility_active || 0);
+    (n.children || []).forEach(walk);
+  })(arch && arch.tree);
+  const fabric = map.cluster_fabric ?? 0.056;
+  const distributed = regime === 'large_ep';
+  const itTot = (map.it_equipment || 0.8) - (distributed ? 0 : fabric);
+  const uWh = pueVal;
+  const fac = (pueVal - 1) / uWh;
+  const idle = (1 - 1 / 1.11) / uWh;
+  const activeIt = (1 / 1.11) / uWh;
+  const sil = activeIt * ((map.active_silicon || 0.377) / itTot);
+  const vrm = activeIt * ((map.gpu_vrm_pdn || 0.061) / itTot);
+  const fab = distributed ? activeIt * fabric / itTot : 0;
+  const host = Math.max(0, activeIt - sil - vrm - fab);
+  return { facility: fac, fleet_idle: idle, active_silicon: sil, rack_host: host, vrm_pdn: vrm, cluster_fabric: fab };
 }
 
 function buildSvg(r) {
@@ -226,8 +259,9 @@ function buildSvg(r) {
   const gridStr = Math.round(r.gMid) + ' g/kWh' + (Math.round(r.gLo) !== Math.round(r.gHi) ? ' (' + Math.round(r.gLo) + '-' + Math.round(r.gHi) + ')' : '');
   const tierCap = active ? 'Disclosure tier ' + active + ' (' + r.disc.pts + '/' + r.disc.max + ' pts, ' + r.disc.pct + '%)' : 'Disclosure tier: Ungraded';
   const costTxt = r.costSess !== null ? '$' + r.costSess.toFixed(3) : 'n/a';
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 460" width="540" height="460" role="img" aria-label="AI Endpoint Carbon Label">' +
-    '<rect x="1" y="1" width="538" height="458" rx="10" fill="#f7f6f1" stroke="#204e49" stroke-width="2"/>' +
+  const pbLine = 'L0-L7 split: Silicon ' + Math.round(r.pbShares.active_silicon * 100) + '% | Rack/Host ' + Math.round(r.pbShares.rack_host * 100) + '% | Facility ' + Math.round(r.pbShares.facility * 100) + '% | Idle ' + Math.round(r.pbShares.fleet_idle * 100) + '% | VRM/Fabric ' + Math.round((r.pbShares.vrm_pdn + r.pbShares.cluster_fabric) * 100) + '%';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 500" width="540" height="500" role="img" aria-label="AI Endpoint Carbon Label">' +
+    '<rect x="1" y="1" width="538" height="498" rx="10" fill="#f7f6f1" stroke="#204e49" stroke-width="2"/>' +
     '<rect x="2" y="2" width="536" height="54" rx="8" fill="#183a3a"/>' +
     '<text x="24" y="27" font-family="system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#a8d5ce">AI ENDPOINT CARBON LABEL</text>' +
     '<text x="24" y="45" font-family="Georgia,serif" font-size="17" fill="#ffffff">' + esc(r.m[1]) + '</text>' +
@@ -235,7 +269,7 @@ function buildSvg(r) {
     '<text x="444" y="31" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">MODELLED SCENARIO</text>' +
     '<text x="24" y="80" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#183a3a">Endpoint: ' + esc(r.p.name) + '</text>' +
     '<text x="24" y="100" font-family="system-ui,sans-serif" font-size="12" fill="#425b59">Zones: ' + esc(zPrev) + ' | Grid: ' + esc(gridStr) + '</text>' +
-    '<text x="24" y="118" font-family="system-ui,sans-serif" font-size="12" fill="#425b59">Hardware: ' + esc(r.sess.hwCls) + ' | PUE: ' + r.pue[1].toFixed(2) + ' (' + r.pue[0].toFixed(2) + '-' + r.pue[2].toFixed(2) + ') | Regime: ' + esc(r.reg) + '</text>' +
+    '<text x="24" y="118" font-family="system-ui,sans-serif" font-size="12" fill="#425b59">Hardware: ' + esc(r.sess.hwCls) + ' (' + esc(r.rackProfile) + ') | PUE: ' + r.pue[1].toFixed(2) + ' (' + r.pue[0].toFixed(2) + '-' + r.pue[2].toFixed(2) + ') | Regime: ' + esc(r.reg) + '</text>' +
     '<line x1="24" y1="132" x2="516" y2="132" stroke="#cfd9d4"/>' + boxes +
     '<text x="24" y="198" font-family="system-ui,sans-serif" font-size="11.5" fill="#425b59">' + esc(tierCap) + '</text>' +
     '<rect x="24" y="210" width="240" height="82" rx="6" fill="#ffffff" stroke="#cfd9d4"/>' +
@@ -247,11 +281,14 @@ function buildSvg(r) {
     '<text x="288" y="259" font-family="Georgia,serif" font-size="26" font-weight="700" fill="#183a3a">' + esc(fmtG(r.m1.mid)) + ' CO2e</text>' +
     '<text x="288" y="279" font-family="system-ui,sans-serif" font-size="11.5" fill="#425b59">Range: ' + esc(fmtG(r.m1.lo)) + ' to ' + esc(fmtG(r.m1.hi)) + '</text>' +
     '<text x="24" y="304" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#355956">DATA QUALITY (1=MEASURED, 5=DEFAULT) | MEAN ' + r.dqMean.toFixed(1) + ' | WORST ' + r.dqWorst + '/5</text>' + dqItems +
-    '<line x1="24" y1="362" x2="516" y2="362" stroke="#cfd9d4"/>' +
-    '<text x="24" y="382" font-family="system-ui,sans-serif" font-size="11" fill="#183a3a">Location-based lifecycle electricity + embodied hardware. Renewable claims not subtracted.</text>' +
-    '<text x="24" y="400" font-family="system-ui,sans-serif" font-size="11" fill="#425b59">Not a metered GHG certificate. Ranges are conditional sensitivity bands, not confidence intervals.</text>' +
-    '<text x="24" y="424" font-family="monospace" font-size="10.5" fill="#425b59">Gramly Endpoint Carbon Label Spec v1.0.0 | Prices ' + esc(PRICES_AS_OF) + ' | Offline estimator.js</text>' +
-    '<text x="24" y="442" font-family="system-ui,sans-serif" font-size="10.5" fill="#00675e">https://fiacrerougieux.github.io/gramly/label.html</text></svg>';
+    '<rect x="24" y="356" width="492" height="40" rx="5" fill="#eef3f0" stroke="#cfd9d4"/>' +
+    '<text x="34" y="372" font-family="monospace" font-size="10.5" font-weight="700" fill="#183a3a">ISO 30134-2 BOUNDARY: ' + esc(r.meterBnd) + ' -&gt; Point A | PUE cat: undisclosed</text>' +
+    '<text x="34" y="388" font-family="system-ui,sans-serif" font-size="10.5" fill="#355956">' + esc(pbLine) + '</text>' +
+    '<line x1="24" y1="408" x2="516" y2="408" stroke="#cfd9d4"/>' +
+    '<text x="24" y="426" font-family="system-ui,sans-serif" font-size="11" fill="#183a3a">Location-based lifecycle electricity + embodied hardware. Renewable claims not subtracted.</text>' +
+    '<text x="24" y="444" font-family="system-ui,sans-serif" font-size="11" fill="#425b59">Not a metered GHG certificate. Ranges are conditional sensitivity bands, not confidence intervals.</text>' +
+    '<text x="24" y="466" font-family="monospace" font-size="10.5" fill="#425b59">Gramly Endpoint Carbon Label Spec v1.0.0 | Prices ' + esc(PRICES_AS_OF) + ' | Offline estimator.js</text>' +
+    '<text x="24" y="484" font-family="system-ui,sans-serif" font-size="10.5" fill="#00675e">https://fiacrerougieux.github.io/gramly/label.html</text></svg>';
 }
 
 function buildMarkdown(r) {
@@ -267,6 +304,7 @@ function buildMarkdown(r) {
     '| **1M output + 1M fresh input** (0% cached) | ' + fmtG(r.m1.lo) + ' | **' + fmtG(r.m1.mid) + '** | ' + fmtG(r.m1.hi) + ' |',
     '',
     '- **Disclosure tier:** ' + t,
+    '- **Energy method & ISO 30134-2 boundary:** `' + (r.sess.method || 'Modelled') + '` (`' + r.meterBnd + '` -> Point A utility; rack `' + r.rackProfile + '`)',
     '- **Data quality (1=measured, 5=default):** mean `' + r.dqMean.toFixed(1) + '`, worst `' + r.dqWorst + '`',
     '- **Grid / PUE / Hardware:** `' + Math.round(r.gMid) + ' gCO2e/kWh` · PUE `' + r.pue[1].toFixed(2) + '` · `' + r.sess.hwCls + '`',
   ].join('\n');
@@ -321,6 +359,12 @@ function renderAll() {
     : 'Endpoint served catalogue unchecked; shown as a scenario.';
 
   el('svg-host').innerHTML = buildSvg(currentRes);
+  const dcLink = el('btn-dc-map');
+  if (dcLink) {
+    const sessWh = currentRes.sess.meterKwh * 1000;
+    const params = new URLSearchParams({arch: currentRes.archId, wh: String(sessWh), g: String(currentRes.sess.uMid)});
+    dcLink.href = './datacenter.html?' + params;
+  }
   const provName = p.name.split(' · ')[0];
   const zoneFlag = p.src && p.src.length === 1 ? ' --zone ' + p.src[0] : '';
   const hwFlag = hwSel !== 'auto' ? ' --hardware ' + hwSel : '';

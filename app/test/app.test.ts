@@ -6,7 +6,7 @@ import path from "node:path";
 import { safeResources } from "../src/agent.ts";
 import { AppDatabase } from "../src/db.ts";
 import { EmissionsClient } from "../src/emissions.ts";
-import { importLocalSessions, scanLocalSessions } from "../src/importers/index.ts";
+import { importLocalSessions, scanLocalSessions, sessionRackProfile } from "../src/importers/index.ts";
 import { ApprovalManager } from "../src/security/approvals.ts";
 import {
   cleanToolEnv,
@@ -18,6 +18,14 @@ import {
 } from "../src/security/jail.ts";
 import { createApp } from "../src/server.ts";
 import { ingestOtlpJson } from "../src/tracing/otlp.ts";
+
+test("session rack inference requires a consistent known hardware profile", () => {
+  expect(sessionRackProfile(new Set(["mix:tpu_v6e+tpu_v7"]))).toBe("tpu_pod");
+  expect(sessionRackProfile(new Set(["gb200", "gb300"]))).toBe("liquid_orv3");
+  expect(sessionRackProfile(new Set(["mix:gb200+h100"]))).toBeNull();
+  expect(sessionRackProfile(new Set(["unknown"]))).toBeNull();
+  expect(sessionRackProfile(new Set())).toBeNull();
+});
 
 let tmpDir: string;
 let emissions: EmissionsClient;
@@ -59,6 +67,8 @@ test("estimator rejects requests outside its authenticated client", async () => 
   const b = await emissions.estimate({ ...req, provider: "openai", cache_read_tokens: 200 });
   expect(a.ok && b.ok).toBe(true);
   expect(a.energy_wh).toBeGreaterThan(0);
+  expect(a.energy_method).toBeTruthy();
+  expect(a.energy_method).not.toMatch(/server power|throughput/i);
   expect(a.energy_wh).toEqual(b.energy_wh);
   expect(a.zones).toEqual(b.zones);
 });
@@ -271,6 +281,7 @@ describe("Phase A: Importers, FTS5 search, and offline emissions", () => {
     expect(claudeSess.input_tokens).toBe(1700);
     expect(claudeSess.output_tokens).toBe(250);
     expect(claudeSess.size_kind).toBe("estimated");
+    expect(JSON.parse(claudeSess.explain_json!).energy_methods.length).toBeGreaterThan(0);
     expect(claudeSess.co2e_g_low).toBeGreaterThan(0);
     expect(claudeSess.co2e_g_mid).toBeGreaterThan(claudeSess.co2e_g_low);
     expect(claudeSess.co2e_g_high).toBeGreaterThan(claudeSess.co2e_g_mid);
@@ -703,6 +714,7 @@ test("OTLP ingest normalises OTel GenAI v1.30+ provider, cache and reasoning att
     expect(spans[0].cache_write_tokens).toBe(200);
     expect(spans[0].reasoning_tokens).toBe(150);
     expect(spans[0].co2e_g_mid).toBeGreaterThan(0);
+    expect(JSON.parse(spans[0].notes!).energy_method).toBeTruthy();
   } finally {
     db.close();
   }
@@ -845,6 +857,15 @@ test("EmissionsClient automatically falls back to JS estimator when Python is mi
     const spans = ctx.db.getTraceSpans("trace-zero-py-1");
     expect(spans.length).toBe(1);
     expect(spans[0].co2e_g_mid).toBeGreaterThan(0);
+
+    // Offline Data Centre Power Map static assets serve under strict allowlist and reject traversal
+    for (const assetPath of ["/dc/d3.v7.min.js", "/dc/d3-sankey.min.js", "/dc/dc-power-data.js", "/dc/dc-power-viz.js", "/dc/dc-power-viz.css"]) {
+      const aRes = await req(assetPath);
+      expect(aRes.status).toBe(200);
+      expect((await aRes.text()).length).toBeGreaterThan(100);
+    }
+    const travRes = await req("/dc/../README.md");
+    expect(travRes.status).toBe(404);
   } finally {
     ctx.dispose();
     autoClient.stop();

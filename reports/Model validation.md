@@ -1,6 +1,6 @@
 # Model validation report
 
-*Generated: 2026-12-19 (`grams-per-token v0.7.0`) by `scripts/validate_model.py`.*
+*Generated: 2026-12-21 (`grams-per-token v0.7.0`) by `scripts/validate_model.py`.*
 
 Offline, non-circular validation across vendored ML.ENERGY v3 (453 rows), SemiAnalysis InferenceX (78 rows), and MLPerf Inference Power v5.0/v5.1 (12 rows).
 
@@ -22,16 +22,16 @@ Fitting `(a_w, c)` by relative least squares on 8 models and predicting the held
 
 ## 2. Leave-One-Family-Out (LOMO) CV: MoE routing-aware decode (InferenceX)
 
-Fitting `kappa_moe` on 5 MoE families and predicting the 6th held-out family across `n = 60` non-CDNA3-FP4 rows gives OOS `p50` geometric mean **`1.02×`** (`log-SD = 0.310`) and matched-interactivity `@75 tok/s` **`0.81×`** (`log-SD = 0.563`).
+Fitting `kappa_moe` on 5 MoE families and predicting the 6th held-out family across `n = 60` non-CDNA3-FP4 rows gives OOS `p50` geometric mean **`1.02×`** (`log-SD = 0.318`) and matched-interactivity `@75 tok/s` **`0.81×`** (`log-SD = 0.563`).
 
 | Held-out MoE family | Rows | Train `kappa` (`@60` / `p50`) | OOS `p50` geom (min–max) | OOS `@75 tok/s` geom |
 |---|---:|---|---:|---:|
-| `deepseek/deepseek-r1` | 9 | 4.10 / 5.65 | 0.91× (0.81×–1.16×) | 0.63× |
-| `minimax/minimax-m2.5` | 16 | 4.45 / 6.00 | 1.18× (0.77×–2.31×) | 0.84× |
-| `moonshotai/kimi-k2.5` | 6 | 4.20 / 5.55 | 0.76× (0.42×–1.03×) | 0.65× |
-| `openai/gpt-oss-120b` | 6 | 4.30 / 5.50 | 0.72× (0.58×–0.86×) | 1.29× |
-| `qwen/qwen3.5-397b-a17b` | 16 | 4.95 / 6.10 | 1.24× (0.85×–2.05×) | 1.24× |
-| `z-ai/glm-5` | 7 | 3.95 / 5.65 | 0.91× (0.63×–1.39×) | 0.30× |
+| `deepseek/deepseek-r1` | 9 | 4.10 / 5.45 | 0.91× (0.79×–1.21×) | 0.63× |
+| `minimax/minimax-m2.5` | 16 | 4.45 / 5.80 | 1.17× (0.75×–2.23×) | 0.84× |
+| `moonshotai/kimi-k2.5` | 6 | 4.20 / 5.35 | 0.76× (0.41×–1.08×) | 0.65× |
+| `openai/gpt-oss-120b` | 6 | 4.30 / 5.35 | 0.72× (0.60×–0.90×) | 1.29× |
+| `qwen/qwen3.5-397b-a17b` | 16 | 4.95 / 5.90 | 1.24× (0.82×–2.17×) | 1.24× |
+| `z-ai/glm-5` | 7 | 3.95 / 5.50 | 0.92× (0.62×–1.47×) | 0.30× |
 
 ## 3. True out-of-sample Tier-3 transfer check (5 ML.ENERGY MoEs absent from InferenceX)
 
@@ -77,7 +77,7 @@ These groups reuse calibration data. The shared GPU-to-IT conversion cannot vali
 |---|---:|---:|---:|---:|---:|
 | ML.ENERGY dense H100 (`B ∈ [16, 256]`) | 64 | **95.3%** (61/64) | 0.91× | 4.7× | -0.20 |
 | ML.ENERGY dense B200 (`B ∈ [16, 256]`) | 51 | **78.4%** (40/51) | 0.64× | 5.22× | -0.16 |
-| InferenceX MoE `p50` via Tier-4 only (bypassing T1/T2) | 60 | **96.7%** (58/60) | 0.64× | 5.6× | -0.08 |
+| InferenceX MoE `p50` via Tier-4 only (bypassing T1/T2) | 60 | **98.3%** (59/60) | 0.66× | 5.6× | -0.08 |
 
 **Cross-dataset IT / GPU ratios (reference default `1.599×`, band `1.35–1.86×`)**
 
