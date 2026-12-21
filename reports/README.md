@@ -14,6 +14,8 @@ Dates below use the report's internal `*Generated:*` / `*Snapshot:*` / `*Consoli
 
 ## 1. CI-verified generated reports
 
+The [comparative review](../studies/validation/README.md#review-a-candidate-for-reporting-or-routing) reuses the candidate inputs. Its offline results are a separate exploratory study.
+
 | File | Date | Verification / regeneration | Scope |
 |---|---|---|---|
 | [`Model validation.md`](./Model%20validation.md) | 2026-12-19 | Check: `python3 scripts/no_network.py -- python3 scripts/validate_model.py --check` (CI step); regenerate: `--write-report` | Offline cross-validation and consistency checks. Section 5 measures in-sample coverage. Section 7a lists model and batch combinations above nominal GPU power. See the wall report for independent AC measurements. |

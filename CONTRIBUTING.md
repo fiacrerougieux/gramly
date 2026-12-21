@@ -6,6 +6,8 @@ Thanks for helping. This project publishes estimates that other people quote, so
 
 ## Before you start
 
+For estimator changes, run the [comparative review](studies/validation/README.md#review-a-candidate-for-reporting-or-routing). Report unsupported pairs and abstentions alongside error and regret.
+
 - **A data correction** (a provider's regions, PUE, hardware, a scorecard grade, training figures): open the [Provider data correction](./.github/ISSUE_TEMPLATE/provider-data-correction.yml) issue with a primary source. Press coverage alone is not enough to change a figure.
 - **A bug** (a crash, a wrong number, a mismatch between the web page and Python): open a [Bug report](./.github/ISSUE_TEMPLATE/bug-report.yml) issue with the command or input that shows it.
 - **A method change** (a new energy model, band or factor): open an issue first. Say which outputs move, by how much, and what measurement supports it.

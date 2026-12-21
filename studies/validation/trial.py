@@ -127,7 +127,7 @@ def transfer(refs, generation=False, model_family=False):
     return dict(scored=len(rows), unsupported=unsupported, metrics=metrics, rows=rows)
 
 
-def score(folder):
+def meter_run(folder):
     config = json.loads((folder / "run.json").read_text())
     require(type(config.get("synthetic")) is bool, "Specify synthetic status")
     require(isinstance(config.get("case"), dict), "Missing benchmark configuration")
@@ -141,18 +141,29 @@ def score(folder):
         measured and math.isfinite(measured) and measured > 0,
         "Need positive delivered tokens and AC energy",
     )
+    return config, case, actual
+
+
+def matches_shape(case, actual):
+    shape = WORK[case.workload]
+    tasks = actual["successful_tasks"]
+    return (
+        actual["successful_cached_tokens"] == 0
+        and actual["successful_prompt_tokens"] == tasks * shape.prompt
+        and actual["successful_output_tokens"] == tasks * shape.output
+    )
+
+
+def score(folder):
+    config, case, actual = meter_run(folder)
+    measured = actual["ac_J_per_successful_output_token"]
     refs = references(json.loads(SNAP.read_text()))
     predicted = predictions(case, refs)
     groups = calibration(refs)
     known = groups.pop((case.gpu, case.workload, case.cap_w), None) is not None
     spread = factor(groups.values(), 0.8)
     shape = WORK[case.workload]
-    tasks = actual["successful_tasks"]
-    matches = (
-        actual["successful_cached_tokens"] == 0
-        and actual["successful_prompt_tokens"] == tasks * shape.prompt
-        and actual["successful_output_tokens"] == tasks * shape.output
-    )
+    matches = matches_shape(case, actual)
     ratios = {k: v / measured for k, v in predicted.items()}
     covered = None
     if spread is not None and matches and not actual["synthetic"]:
