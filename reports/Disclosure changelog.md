@@ -81,7 +81,7 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 
 - Machine-readable index: [`data/disclosure_index.json`](../data/disclosure_index.json) (validated against [`data/disclosure_index.schema.json`](../data/disclosure_index.schema.json)).
 - Tabular exports: [`data/disclosure_index_companies.csv`](../data/disclosure_index_companies.csv) and [`data/disclosure_index_providers.csv`](../data/disclosure_index_providers.csv).
-- Interactive explorer: [AI Inference Disclosure Index](https://fiacrerougieux.github.io/grams-per-token/disclosure-index.html).
+- Interactive explorer: [AI Inference Disclosure Index](https://fiacrerougieux.github.io/gramly/disclosure-index.html).
 - Verify offline: `python3 scripts/no_network.py -- python3 scripts/build_disclosure_index.py --check`.
 - Compare two snapshots: `python3 scripts/build_disclosure_index.py --diff old.json new.json`.
-- Provider corrections: open a [Provider data correction issue](https://github.com/fiacrerougieux/grams-per-token/issues/new?template=provider-data-correction.yml) with a primary public URL and quote.
+- Provider corrections: open a [Provider data correction issue](https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml) with a primary public URL and quote.

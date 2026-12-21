@@ -1,6 +1,6 @@
 # What a coding session looks like in the Copilot release
 
-[Explore the data offline](https://fiacrerougieux.github.io/grams-per-token/copilot.html) · [Methods and reproduction](../studies/copilot/README.md) · [Facility checks](../studies/facilities/README.md) · [Server pilot](../studies/server_meter/README.md)
+[Explore the data offline](https://fiacrerougieux.github.io/gramly/copilot.html) · [Methods and reproduction](../studies/copilot/README.md) · [Facility checks](../studies/facilities/README.md) · [Server pilot](../studies/server_meter/README.md)
 
 **The 90% cache share in Gramly’s example is plausible for a long coding session.** One user turn can trigger many model calls. The public trace reports token counts and timing only, so this study cannot validate the electricity estimates or infer the actual serving hardware.
 

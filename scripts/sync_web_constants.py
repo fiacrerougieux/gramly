@@ -721,9 +721,9 @@ def build_static_html_blocks() -> dict[str, str]:
             "PUE and chip disclosure would leave. The red range is the energy model's own uncertainty, which only a measured per-request "
             "figure would close. Hover a square for the quote that earned it; click for the source. The page re-reads every source monthly "
             "and flags changes for review. Data: "
-            '<a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/data/scorecard.csv">CSV</a> · '
-            '<a href="https://github.com/fiacrerougieux/grams-per-token/blob/main/data/disclosure.json">grades and quotes</a> · '
-            'Missed something? <a href="https://github.com/fiacrerougieux/grams-per-token/issues/new?template=provider-data-correction.yml">Send a correction</a>.'
+            '<a href="https://github.com/fiacrerougieux/gramly/blob/main/data/scorecard.csv">CSV</a> · '
+            '<a href="https://github.com/fiacrerougieux/gramly/blob/main/data/disclosure.json">grades and quotes</a> · '
+            'Missed something? <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Send a correction</a>.'
         )
 
     # 2. SWE-bench Verified Pareto table rows (from data/pareto_results.json)

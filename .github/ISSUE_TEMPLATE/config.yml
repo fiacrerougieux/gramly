@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability privately
-    url: https://github.com/fiacrerougieux/grams-per-token/security/advisories/new
+    url: https://github.com/fiacrerougieux/gramly/security/advisories/new
     about: Please report security issues privately through GitHub Security Advisories (see SECURITY.md) instead of opening a public issue.
   - name: Methodology, documentation and provider data guide
-    url: https://github.com/fiacrerougieux/grams-per-token/blob/main/CONTRIBUTING.md
+    url: https://github.com/fiacrerougieux/gramly/blob/main/CONTRIBUTING.md
     about: Read CONTRIBUTING.md and DATA_LICENSES.md before proposing new provider data or estimator changes.

@@ -39,7 +39,7 @@ package = {
     "description": "Local dashboard for AI coding sessions, costs and estimated carbon emissions",
     "repository": {
         "type": "git",
-        "url": "https://github.com/fiacrerougieux/grams-per-token.git",
+        "url": "https://github.com/fiacrerougieux/gramly.git",
     },
     "license": "MIT",
     "bin": {"gramly": "app/cli.mjs"}, "files": sorted(files),

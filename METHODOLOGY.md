@@ -89,7 +89,7 @@ See [`reports/README.md`](./reports/README.md) for the full index of git-tracked
 - [`reports/OpenRouter provider data centre locations.md`](./reports/OpenRouter%20provider%20data%20centre%20locations.md): source notes for the 73 provider location mappings.
 - [`LICENSE`](./LICENSE) & [`DATA_LICENSES.md`](./DATA_LICENSES.md): MIT code license and third-party dataset/AGPL boundary provenance.
 
-`tests/test_calibration.py` warns if any reference JSON file is more than 180 days old. If you run an OpenRouter endpoint and want to correct its hardware, regions, PUE, or power source, open a [Provider Data Correction](https://github.com/fiacrerougieux/grams-per-token/issues/new?template=provider-data-correction.yml) issue.
+`tests/test_calibration.py` warns if any reference JSON file is more than 180 days old. If you run an OpenRouter endpoint and want to correct its hardware, regions, PUE, or power source, open a [Provider Data Correction](https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml) issue.
 
 ## Limitations
 
@@ -152,7 +152,7 @@ Machine-readable citation metadata lives in [`CITATION.cff`](./CITATION.cff) (CF
 
 Plain-text citation:
 
-> Rougieux, F. (2026). *Gramly (grams-per-token)* (Version 0.6.0) [Computer software]. https://github.com/fiacrerougieux/grams-per-token
+> Rougieux, F. (2026). *Gramly (grams-per-token)* (Version 0.6.0) [Computer software]. https://github.com/fiacrerougieux/gramly
 
 BibTeX:
 
@@ -163,7 +163,7 @@ BibTeX:
   version = {0.6.0},
   year    = {2026},
   license = {MIT},
-  url     = {https://github.com/fiacrerougieux/grams-per-token}
+  url     = {https://github.com/fiacrerougieux/gramly}
 }
 ```
 

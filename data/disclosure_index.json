@@ -3,9 +3,9 @@
     "schema_version": "1.0.0",
     "index_version": "0.7.0-2026-12-18",
     "as_of": "2026-12-18",
-    "repository": "https://github.com/fiacrerougieux/grams-per-token",
+    "repository": "https://github.com/fiacrerougieux/gramly",
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
-    "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.7.0, snapshot 2026-12-18). https://github.com/fiacrerougieux/grams-per-token",
+    "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.7.0, snapshot 2026-12-18). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
       "data/disclosure.json": "62936d86c24ae9888af1f1b9be3bd0a8f9465e73842d86a1c6b26a2c84a9d11d",
       "data/scorecard.json": "34ca69b9214f99c89d0211e7a396931a035dad9ec8cd4affde194f39214467d6",
