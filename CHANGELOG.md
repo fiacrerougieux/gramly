@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Refresh the SWE-bench carbon study after rack conversion changes. Kimi K2.5 and MiniMax M2.5 now share the standardized H200 Pareto frontier under logged cache usage.
+
 - Correct endpoint label energy so PUE applies once. Keep external switches outside single-node estimates, treat custom PUE boundaries as unknown and use rack-specific ratios for GPU-only benchmarks. The dashboard selects a reference rack for consistent hardware and keeps session totals out of external links.
 
 - Add offline checks for absolute energy error, comparative accuracy and routing regret across throughput holdouts and private meter exports. Production estimates and routing stay unchanged.
