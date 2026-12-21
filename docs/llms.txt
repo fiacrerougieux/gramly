@@ -1,12 +1,14 @@
-# Gramly (grams-per-token)
+# Gramly
 
 > Zero-dependency Python estimator, local coding-agent dashboard, and interactive web calculator for operational and embodied CO2e emissions of LLM calls, with explicit low/mid/high sensitivity bands.
 
 Important epistemic limits: Gramly outputs modelled sensitivity scenarios, not wall-plug measurements. Against six power-limited 8-GPU AC wall-power benchmarks (reports/Wall validation.md), default estimates ran 3.05 to 7.14 times high with 0/6 measurements inside the reported energy band. Closed models (Claude, GPT, Gemini, Grok) have no published parameter counts; `footprint()` refuses silent guesswork unless `total_b`/`active_b` are supplied explicitly, while `report.py` and the dashboard opt into documented tier ranges (`data/closed_model_sizes.json`). Do not use these figures for formal GHG accounting.
 
+Run the local dashboard with `npx gramlyai` on macOS or Linux using Node.js 22 or newer.
+
 ## Web & Interactive Tools
 
-- [Interactive Carbon Calculator & Provider Scorecard](https://fiacrerougieux.github.io/gramly/): Browser-based scenario sweep, calculator, compact D3 data-centre power map, provider disclosure scorecard, and SWE-bench Pareto view (aligned with Python via `tests/test_calculator_parity.py`).
+- [Interactive Carbon Calculator & Provider Scorecard](https://fiacrerougieux.github.io/gramly/#tools): Browser-based scenario sweep, calculator, compact D3 data-centre power map, provider disclosure scorecard, and SWE-bench Pareto view (aligned with Python via `tests/test_calculator_parity.py`).
 - [AI Data Centre Power Map](https://fiacrerougieux.github.io/gramly/datacenter.html): Interactive 5-beat D3 visual tour tracing 1,000 W from 34.5 kV substation to 0.8 V Tensor Cores (animated particle Sankey, 8-layer zoomable icicle, ISO/IEC 30134-2 meter blind-spot scrubber, prefill vs. decode & non-GPU idle-floor morph, and silicon hop physics), backed by `data/dc_power_hierarchy.json`.
 - [Endpoint Carbon Label & RFP Comparator](https://fiacrerougieux.github.io/gramly/label.html): Offline appliance-style SVG/JSON/Markdown Endpoint Carbon Label generator and RFP multi-endpoint comparison tool (`grams-label` / `npx gramlyai label`), paired with `grams-report --procurement` for modelled Scope 3 / ISO 14064-1 screening exports.
 - [AI Inference Disclosure Index](https://fiacrerougieux.github.io/gramly/disclosure-index.html): Versioned, schema-validated open dataset (`data/disclosure_index.json`, `data/disclosure_index.schema.json`, CSV exports) and longitudinal disclosure changelog covering 21 companies, 73 inference providers, and 51 lifecycle grid zones.

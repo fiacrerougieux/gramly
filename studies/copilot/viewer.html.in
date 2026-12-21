@@ -1,37 +1,40 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Copilot sessions | Gramly research</title>
+<style>/*theme.css*/</style>
 <style>
-*{box-sizing:border-box} body{margin:0;font:16px/1.52 system-ui,sans-serif;background:#f7f6f1;color:#183a3a}
-main{max-width:960px;margin:auto;padding:32px 25px 52px}
-header{padding:0 0 18px;border-bottom:2px solid #204e49}
-.eyebrow,small{font:600 12px/1.5 system-ui;text-transform:uppercase;letter-spacing:.1em;color:#326660}
-h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.09;margin:15px 0}
-h1{font-size:clamp(36px,5vw,56px);max-width:770px;letter-spacing:-.025em}
-h2{font-size:30px;letter-spacing:-.02em}
-p{max-width:78ch;margin:9px 0 14px}
-section{padding:18px 0 22px;border-bottom:1px solid #bac9c2}
-a{color:#00675e}
-select{padding:9px 12px;background:white;color:#153b39;font:inherit;border:1px solid #748984;border-radius:4px;max-width:100%}
+
 label{display:block;margin:10px 0}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
-.stats>div{border-top:2px solid #007c72;background:#fff;padding:16px}
-.stats b{display:block;font:normal 36px/1.2 Georgia,serif;color:#00665d}
-.note{color:#4f6361;font-size:14px}
 table{border-collapse:collapse;width:100%;text-align:right;font-size:15px}
-th,td{border-bottom:1px solid #d6deda;padding:9px 6px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:9px 6px;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
 tr:last-child td{border:0}
 .wrap{overflow:auto}
 .plot{display:grid;grid-template-columns:110px 1fr 68px;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums;margin-top:18px}
-.rail{background:#dfeae4;height:15px;position:relative}
-.track{height:100%;background:#00766c}
+.rail{background:var(--rule);height:15px;position:relative}
+.track{height:100%;background:var(--accent)}
 .plot b{text-align:right}
-.accent{color:#973e1b}
-footer{font-size:14px;padding-top:16px}
-@media(max-width:620px){main{padding:24px 15px}.stats{gap:6px}.stats>div{padding:8px;font-size:12px}.stats b{font-size:25px}
+.accent{color:var(--wine)}
+@media(max-width:620px){.stats{gap:6px}.stats>div{padding:8px;font-size:12px}.stats b{font-size:25px}
 .plot{grid-template-columns:91px 1fr 56px;gap:6px}table{font-size:13px}th,td{padding:8px 4px}}
 </style>
+<body class="tool-page">
+<div class="site-bar">
+ <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
+ <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
+ <nav id="site-links" aria-label="Site">
+  <a href="./index.html#tools">Calculator</a>
+  <a href="./label.html">Carbon label</a>
+  <a href="./datacenter.html">Power map</a>
+  <a href="./disclosure-index.html">Disclosure</a>
+  <a href="./calibration.html">Calibration</a>
+  <a href="./research.html">Research</a>
+  <a href="./copilot.html" aria-current="page">Copilot study</a>
+  <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
+ </nav>
+</div>
+<script>/*navigation.js*/</script>
 <main>
 <header><div class="eyebrow">Gramly &nbsp; / &nbsp; Workload study &nbsp; / &nbsp; 1–7 June 2026</div>
 <h1>How much of a coding session comes from cache?</h1>
@@ -51,7 +54,7 @@ footer{font-size:14px;padding-top:16px}
 <select aria-label="Holdout sample" id="hold"><option value="observed">Any positive observed prompt total</option><option value="complete">Complete reporting and positive input</option></select>
 <div id="score" aria-live="polite"></div>
 <p class="note">Bias compares total predicted uncached tokens with the observed total. Absolute error sums the absolute token errors across sessions before dividing by observed uncached tokens. A small overall bias can hide large individual misses. This is one weekend in one product.</p></section>
-<footer><a href="./index.html">Gramly calculator</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/copilot/README.md">Methods</a><br>Source · Microsoft, <a href="https://github.com/Azure/AzurePublicDataset/releases/tag/ghcp-coding-agent-2026">GitHub Copilot coding agent traces</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Derived aggregates and comparisons by Gramly. No external scripts or data requests.</footer>
+<footer><a href="./index.html">Gramly home</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/copilot/README.md">Methods</a><br>Source · Microsoft, <a href="https://github.com/Azure/AzurePublicDataset/releases/tag/ghcp-coding-agent-2026">GitHub Copilot coding agent traces</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Derived aggregates and comparisons by Gramly. No external scripts or data requests.</footer>
 </main>
 <script>
 const data=/*DATA*/;

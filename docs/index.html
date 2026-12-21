@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gramly: LLM carbon per token calculator</title>
-<meta name="description" content="Open-weight LLM carbon scenario model, 21-company AI disclosure scorecard, log advisor and exploratory endpoint attribution comparison.">
+<title>Gramly | AI usage, costs and carbon estimates</title>
+<meta name="description" content="Explore AI coding sessions and costs on your computer. Estimate carbon emissions, compare models and check provider disclosures with Gramly.">
 <link rel="canonical" href="https://fiacrerougieux.github.io/gramly/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff3ef">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Gramly: Your AI footprint, in grams.">
 <meta name="twitter:description" content="Model open-weight LLM CO2e per token with empirical GPU benchmarks, grid intensity and conditional uncertainty bands, plus a 21-company AI disclosure scorecard.">
 <meta name="twitter:image" content="https://fiacrerougieux.github.io/gramly/og-card.png">
-<meta name="twitter:image:alt" content="Gramly (grams-per-token): Your AI footprint, in grams.">
+<meta name="twitter:image:alt" content="Gramly: Your AI footprint, in grams.">
 <link rel="stylesheet" href="./theme.css">
 <link rel="stylesheet" href="./dc-power-viz.css">
 <style>
@@ -307,7 +307,7 @@ p{max-width:64ch}
 code,pre{font-family:ui-monospace,monospace}
 code{background:var(--faint);border-radius:0}
 pre{background:var(--faint);border:0;border-radius:0}
-.site-bar{margin-inline:max(5vw,16px)}
+
 .ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-right:5px;color:var(--mute)}
 .toc{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:13.5px;color:var(--mute);padding:10px 0 0}
 .toc a{text-decoration:none;color:var(--ink2);padding:6px 0}.toc a:hover{color:var(--ink);text-decoration:underline}
@@ -667,7 +667,7 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
 #fp-eq .sh{display:none}
 @media(max-width:600px){#fp-eq{grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr))}#fp-eq b{font-size:18px}#fp-eq .r .lg{display:none}#fp-eq .r .sh{display:inline}}
 #why .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px 56px;padding-top:clamp(20px,3vw,40px)}
-#why h1{grid-column:1/-1;font-size:clamp(36px,4.6vw,64px);line-height:1.02;max-width:17em;margin-bottom:12px}
+#why h2{grid-column:1/-1;font-size:clamp(36px,4.6vw,64px);line-height:1.02;max-width:17em;margin-bottom:12px}
 #why .facts{margin-top:4px!important}
 #usage .use-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px 48px;margin:22px 0 14px;border-top:1px solid var(--ink);padding-top:20px}
 #usage pre{margin:0;align-self:start}
@@ -678,14 +678,23 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
 #router .rt-cli{margin-top:16px}
 #fp .fp-sum{margin-top:18px}
 @media(max-width:900px){#usage .use-grid{grid-template-columns:minmax(0,1fr)}}
-#why .entry{grid-column:1/-1;list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;border-top:1px solid var(--ink)}
-#why .entry a{display:block;padding:14px 0 4px;text-decoration:none;color:var(--ink2)}
-#why .entry b{display:block;font:600 20px/1.2 var(--serif);color:var(--ink);margin-bottom:4px}
-#why .entry b::after{content:" →";color:var(--mute)}
-#why .entry a:hover b{text-decoration:underline}
-#why .entry span{font-size:14px;line-height:1.45;display:block}
-#why .entry code{font-size:13px}
-@media(max-width:900px){#why .entry{grid-template-columns:minmax(0,1fr)}#why .entry li+li{border-top:1px solid var(--rule)}}
+#start{padding-block:clamp(32px,5vw,82px) 18px}
+#start>.wrap:first-child{display:grid;grid-template-columns:0.9fr 1.1fr;gap:5vw;align-items:center}
+#start .kicker{color:var(--wine);font:600 13px/1.5 var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:0 0 18px}
+#start h1{font-size:clamp(44px,5.3vw,78px);letter-spacing:-.045em;line-height:1.02;text-wrap:initial}
+#start em{display:block;font-weight:400;color:var(--accent)}
+#start p{font:normal clamp(17px,1.4vw,21px)/1.5 var(--sans);max-width:46ch;margin:20px 0}
+#start .launch{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--ink);color:var(--bg);padding:6px 6px 6px 18px;border-radius:10px;max-width:390px;min-height:56px}
+#start code{background:transparent;color:inherit;font-size:16px;user-select:all}
+#start button{border:0;border-radius:6px;background:var(--bg);color:var(--ink);padding:0 15px;min-height:44px;font:600 14px var(--sans);cursor:pointer}
+#start button:hover{background:var(--faint)}
+#start .setup,#start figcaption{font:14px/1.45 var(--sans);color:var(--secondary);margin:10px 0 0;max-width:54ch}
+#start .try{display:inline-block;color:var(--accent);font-weight:600;padding:16px 0}
+#start figure{margin:0}
+#start figure a{display:block;box-shadow:0 18px 44px -20px #261d1944;border-radius:12px;border:1px solid var(--rule);overflow:hidden}
+#start img{display:block;width:100%;height:auto;aspect-ratio:1.23;object-fit:cover;object-position:top}
+#start nav{margin-top:clamp(22px,4vw,60px);border-block:1px solid var(--rule)}
+@media(max-width:850px){#start>.wrap:first-child{grid-template-columns:1fr;gap:18px}#start h1{font-size:clamp(40px,10vw,64px)}}
 #why{padding-bottom:clamp(28px,4vw,56px)}
 #why p{margin:0;font-size:17px;max-width:66ch}
 #why p+p{margin-top:14px}
@@ -800,28 +809,41 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
  <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
  <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
  <nav id="site-links" aria-label="Site">
-  <a href="#why">Why</a><a href="#fp">Drivers</a><a href="./research.html">Research</a><a href="#scorecard">Disclosure</a><a href="#tools">Estimate</a><a href="#anatomy">Power map</a><a href="#where">Where</a><a href="#usage">Your usage</a><a href="#method">Method</a><a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
+  <a href="#tools">Calculator</a>
+  <a href="./label.html">Carbon label</a>
+  <a href="./datacenter.html">Power map</a>
+  <a href="./disclosure-index.html">Disclosure</a>
+  <a href="./calibration.html">Calibration</a>
+  <a href="./research.html">Research</a>
+  <a href="./copilot.html">Copilot study</a>
+  <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
  </nav>
 </div>
 <script src="./navigation.js"></script>
 <main id="main-content" tabindex="-1">
-<section class="band why" id="why"><div class="wrap">
- <h1>AI has model efficiency scores. It still lacks infrastructure disclosure.</h1>
- <div>
-  <ul class="facts">
-   <li><svg class="ic" aria-hidden="true"><use href="#i-fridge"/></svg><b>5% → 61%</b><span>A-rated fridges in EU sales, 1995 to 2005 (labels alongside mandatory efficiency bans and a standard test cycle; scale later re-graded)</span></li>
-   <li><svg class="ic" aria-hidden="true"><use href="#i-factory"/></svg><b>−8%</b><span>Direct EU ETS installation emissions at 24 UK-listed firms vs. EU peers after mandatory 2013 corporate reporting</span></li>
-  </ul></div>
- <div>
-<p>Appliance labels and mandatory corporate reporting are different policy mechanisms, and both required measured data first. In Europe, fridge energy labels worked alongside mandatory minimum efficiency standards (removing classes D to G from 1999) and a standardised test cycle on a fixed product, taking A-rated units from <a href="https://www.iea-4e.org/wp-content/uploads/2010/01/Factors_influencing_the_penetration_of_energy_efficient_electrical_appliances_into_national_markets_in_Europe-1_1_.pdf#page=76">under 5% of EU sales in 1995 to 61% in 2005</a> (before the scale was re-graded A+ to A+++). In the UK, requiring listed companies to report Scope 1 and 2 emissions in annual reports coincided with <a href="https://doi.org/10.1007/s11142-021-09611-x">about an 8% drop in direct EU ETS emissions across 24 treated firms relative to European peers</a> (with no significant change in gross margins after controls), by making already-measured installation data visible to investors.</p>
-<p>Model-level ratings already exist (such as Hugging Face's AI Energy Score), and the EU consulted on an AI energy label in 2026. What is missing is <b>provider-side operational disclosure</b>: where each request ran, data-centre PUE, serving chip and metered energy per request. Without it, a consumer label is premature. Gramly is an open <b>scenario, sensitivity and disclosure tool</b>, not a validated carbon meter: against six power-limited 8-GPU AC wall-power benchmarks (<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">Wall validation</a>), default estimates ran 3.05–7.14× high (0/6 in band; 3.90× typical across 18 runs in <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Candidate%20validation.md">Candidate validation</a>). Use it to see which assumptions dominate and what providers still withhold, not for formal GHG reporting.</p>
+<section class="band" id="start">
+ <div class="wrap">
+  <div class="intro">
+   <p class="kicker">Open-source dashboard</p>
+   <h1>Your AI footprint, <em>in grams.</em></h1>
+   <p>Compare token use, estimated cost and carbon emissions across projects in Claude Code, Codex and other coding agents.</p>
+   <div class="launch">
+    <code id="launch-command">npx gramlyai</code>
+    <button type="button" hidden id="copy-command" aria-live="polite" title="Copy dashboard command">Copy</button>
+   </div>
+   <p class="setup">Run in a terminal on macOS or Linux with Node.js 22+. The dashboard stores imported conversations on your computer. <a href="https://github.com/fiacrerougieux/gramly#quick-start">Setup and privacy</a></p>
+   <a class="try" href="#tools">Try the browser calculator <span aria-hidden="true">↓</span></a>
+  </div>
+  <figure>
+   <a href="./dashboard.png" aria-label="View the full Gramly dashboard screenshot"><img src="./dashboard.png" width="1860" height="2616" fetchpriority="high" alt="Gramly dashboard showing estimated emissions over time and a breakdown by project"></a>
+   <figcaption>Example dashboard · Project names and dates changed for privacy.</figcaption>
+  </figure>
  </div>
- <ul class="entry" aria-label="Ways to use Gramly">
-  <li><a href="#tools"><b>Explore one call</b><span>Model an open-weight API call across chip, concurrency, PUE and grid in the browser. Conditional sensitivity estimate, not metered kWh.</span></a></li>
-  <li><a href="#usage"><b>Inspect your own logs</b><span><code>python3 report.py</code> parses local Claude Code, Codex, Gemini CLI and other agent logs in memory; message text is discarded and never stored or sent.</span></a></li>
-  <li><a href="#router"><b>See where endpoints overlap</b><span><code>python3 router.py</code> compares OpenRouter endpoints by attributed Scope 2 intensity. Declines to pick on 15 of 17 models under today's disclosure.</span></a></li>
- </ul>
-</div></section>
+ <nav class="wrap section-links" aria-label="On this page">
+  <a href="#fp">What affects emissions</a><a href="#where">Grid regions</a><a href="#usage">Usage reports</a><a href="#advisor">Analyse logs</a><a href="#method">Methodology</a><a href="#why">Why disclosure matters</a>
+ </nav>
+</section>
+<script src="./launch.js"></script>
 
 <section class="band" style="padding-block:0">
  <div class="wrap">
@@ -896,6 +918,19 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
   <h2>Reference path by grid region</h2>
   <p class="sub">MiniMax M2.5 on H200, batched shared API (B=64), neocloud/colocation PUE 1.25, 90% input cached.</p>
   <ul class="gr" id="gr"></ul><div class="ax" id="gax" aria-hidden="true"></div>
+ </div>
+</div></section>
+
+<section class="band why" id="why"><div class="wrap">
+ <h2>Why provider disclosure matters</h2>
+ <div>
+  <ul class="facts">
+   <li><svg class="ic" aria-hidden="true"><use href="#i-fridge"/></svg><b>5% → 61%</b><span>A-rated fridges in EU sales, 1995 to 2005 (labels alongside mandatory efficiency bans and a standard test cycle; scale later re-graded)</span></li>
+   <li><svg class="ic" aria-hidden="true"><use href="#i-factory"/></svg><b>−8%</b><span>Direct EU ETS installation emissions at 24 UK-listed firms vs. EU peers after mandatory 2013 corporate reporting</span></li>
+  </ul></div>
+ <div>
+<p>Appliance labels and mandatory corporate reporting are different policy mechanisms, and both required measured data first. In Europe, fridge energy labels worked alongside mandatory minimum efficiency standards (removing classes D to G from 1999) and a standardised test cycle on a fixed product, taking A-rated units from <a href="https://www.iea-4e.org/wp-content/uploads/2010/01/Factors_influencing_the_penetration_of_energy_efficient_electrical_appliances_into_national_markets_in_Europe-1_1_.pdf#page=76">under 5% of EU sales in 1995 to 61% in 2005</a> (before the scale was re-graded A+ to A+++). In the UK, requiring listed companies to report Scope 1 and 2 emissions in annual reports coincided with <a href="https://doi.org/10.1007/s11142-021-09611-x">about an 8% drop in direct EU ETS emissions across 24 treated firms relative to European peers</a> (with no significant change in gross margins after controls), by making already-measured installation data visible to investors.</p>
+<p>Model-level ratings already exist (such as Hugging Face's AI Energy Score), and the EU consulted on an AI energy label in 2026. What is missing is <b>provider-side operational disclosure</b>: where each request ran, data-centre PUE, serving chip and metered energy per request. Without it, a consumer label is premature. Gramly is an open <b>scenario, sensitivity and disclosure tool</b>, not a validated carbon meter: against six power-limited 8-GPU AC wall-power benchmarks (<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">Wall validation</a>), default estimates ran 3.05–7.14× high (0/6 in band; 3.90× typical across 18 runs in <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Candidate%20validation.md">Candidate validation</a>). Use it to see which assumptions dominate and what providers still withhold, not for formal GHG reporting.</p>
  </div>
 </div></section>
 
