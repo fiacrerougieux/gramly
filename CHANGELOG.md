@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Add offline checks for absolute energy error, comparative accuracy and routing regret across throughput holdouts and private meter exports. Production estimates and routing stay unchanged.
+
 - Put the local dashboard, launch command and calculator link first on the homepage. All seven public pages now share navigation, typography and light and dark colours.
 
 - Unified the calculator and Research pages with a Gramly header and an accessible mobile menu. Fixed narrow-screen overflow in the calibration selector and power maps.
