@@ -1,0 +1,135 @@
+"""Optional offline site checks. Run with Python and Playwright browsers installed."""
+import json
+from pathlib import Path
+import sys
+from urllib.parse import urlsplit
+
+DOCS = Path(__file__).resolve().parents[1] / "docs"
+BASE = "http://localhost/gramly/"
+
+
+def serve(route):
+    url = route.request.url
+    if url.startswith(BASE):
+        path = (DOCS / (urlsplit(url).path[len("/gramly/"):] or "index.html")).resolve()
+        if path.is_relative_to(DOCS) and path.is_file():
+            return route.fulfill(path=path)
+    route.abort()
+
+
+def check(browser):
+    errors = []
+    page = browser.new_page(has_touch=True, reduced_motion="reduce")
+    page.route("**/*", serve)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(5000)
+    menu = page.locator(".site-bar button")
+    nav = page.locator("#site-links")
+    for name in ("index", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
+        for width in (320, 390, 768, 1088, 1089, 1440):
+            page.set_viewport_size({"width": width, "height": 800})
+            page.emulate_media(color_scheme="dark" if width % 3 else "light")
+            page.goto(BASE + name + ".html")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (name, width)
+            if name not in ("index", "research"):
+                continue
+            if width <= 1088:
+                assert not nav.is_visible()
+                menu.tap()
+            assert nav.is_visible()
+            assert nav.evaluate("""nav => [...nav.children].every(a => {
+              const r = a.getBoundingClientRect();
+              return r.height >= 44 && r.left >= 0 && r.right <= innerWidth &&
+                (!a.hash || document.getElementById(a.hash.slice(1))) &&
+                [...nav.children].every(b => {
+                  const s = b.getBoundingClientRect();
+                  return a === b || r.right <= s.left || r.left >= s.right ||
+                         r.top >= s.bottom || r.bottom <= s.top;
+                });
+            })"""), (name, width)
+            if width <= 1088:
+                nav.locator("a").first.focus()
+                page.keyboard.press("Escape")
+                assert not nav.is_visible() and menu.evaluate("b => b === document.activeElement")
+        print(name, "layout OK", flush=True)
+
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.goto(BASE)
+    menu.tap()
+    nav.get_by_text("Research", exact=True).tap()
+    page.wait_for_url(BASE + "research.html")
+    for summary in page.locator("summary").all():
+        summary.focus()
+        page.keyboard.press("Enter")
+        assert summary.evaluate("s => s.parentElement.open")
+    page.go_back()
+    menu.focus()
+    page.keyboard.press("Enter")
+    nav.locator('[href="#tools"]').click()
+    assert page.url.endswith("#tools") and not nav.is_visible()
+    output = page.locator("#big")
+    page.locator("#out").press("Home")
+    low = output.inner_text()
+    page.locator("#out").press("End")
+    assert low and output.inner_text() != low
+    page.locator("#advDemo").click()
+    page.locator("#advRun").click()
+    assert page.locator("#advKpis").inner_text()
+    page.locator("#advInput").fill("not a usage record")
+    page.locator("#advRun").click()
+    assert not page.locator("#advKpis").inner_text()
+    page.goto(BASE + "label.html")
+    with page.expect_download() as result:
+        page.locator("#btn-json").click()
+    assert json.loads(result.value.path().read_text())
+    page.goto(BASE + "calculator.html")
+    page.wait_for_url(BASE + "#tools")
+    page.goto(BASE + "disclosure-index.html")
+    search = page.locator("#co-search")
+    rows = page.locator("#co-table tbody tr")
+    total = rows.count()
+    search.fill("absent-company-123456")
+    assert rows.count() < total
+    search.fill("")
+    assert rows.count() == total
+    for name, selector, result_id in (
+        ("copilot", "#scope", "#report"),
+        ("calibration", "#suite-sel", "#suite-desc"),
+    ):
+        page.goto(BASE + name + ".html")
+        result = page.locator(result_id)
+        before = result.inner_text()
+        page.locator(selector).select_option(index=1)
+        assert result.inner_text() != before, name
+    page.goto(BASE + "datacenter.html")
+    percent = page.locator('#beat-sankey-unit [data-unit="pct"]')
+    percent.click()
+    assert percent.get_attribute("aria-pressed") == "true"
+    for name in ("index", "research"):
+        page.goto(BASE + name + ".html")
+        page.add_style_tag(content="html { font-size: 200% !important }")
+        menu.click()
+        assert nav.is_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
+        for link in nav.locator("a").all():
+            assert link.evaluate("a => a.scrollWidth <= a.clientWidth")
+    assert not errors, errors
+    page.close()
+    static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
+    static.route("**/*", serve)
+    for name in ("index", "research"):
+        static.goto(BASE + name + ".html")
+        assert static.locator("#site-links").is_visible()
+        assert not static.locator(".site-bar button").is_visible()
+        assert static.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    static.close()
+
+
+if __name__ == "__main__":
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        for engine in sys.argv[1:] or ["chromium"]:
+            with getattr(playwright, engine).launch() as browser:
+                check(browser)
+                print(engine, "passed")

@@ -4,7 +4,7 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
-- Matched the main calculator page to Research with shared colours and typography.
+- Unified the calculator and Research pages with a Gramly header and an accessible mobile menu. Fixed narrow-screen overflow in the calibration selector and power maps.
 
 - Added Gramly Research with six projects, a dataset catalogue and an interactive validation scorecard.
 
