@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Unified the calculator and Research pages with a Gramly header and an accessible mobile menu. Fixed narrow-screen overflow in the calibration selector and power maps.
+
 - Added Gramly Research with six projects, a dataset catalogue and an interactive validation scorecard.
 
 - Moved the repository to [fiacrerougieux/gramly](https://github.com/fiacrerougieux/gramly) and the [calculator and research site](https://fiacrerougieux.github.io/gramly/) to the new Pages path. Existing npm and Python installation commands still work.

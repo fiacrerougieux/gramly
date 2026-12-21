@@ -13,6 +13,23 @@ RESEARCH = ROOT / "research"
 
 
 class ResearchTests(unittest.TestCase):
+    def test_shared_theme(self):
+        self.assertTrue((ROOT / "docs/theme.css").is_file())
+        for page in (PAGE, (ROOT / "docs/index.html").read_text()):
+            self.assertIn('<link rel="stylesheet" href="./theme.css">', page)
+            self.assertNotRegex(page, r"--(?:bg|ink|rule|wine|accent)\s*:")
+
+    def test_shared_navigation(self):
+        self.assertTrue((ROOT / "docs/navigation.js").is_file())
+        for page in (PAGE, (ROOT / "docs/index.html").read_text()):
+            self.assertIn('aria-label="Gramly home">Gramly</a>', page)
+            self.assertIn('hidden aria-expanded="false" aria-controls="site-links"', page)
+            self.assertEqual(page.count('id="site-links"'), 1)
+            self.assertIn('<script src="./navigation.js"></script>', page)
+            nav = page.split('<nav id="site-links"', 1)[1].split("</nav>", 1)[0]
+            for target in re.findall('href="#([^"]+)"', nav):
+                self.assertIn(f'id="{target}"', page)
+
     def test_scorecards(self):
         load = json.loads((ROOT / "reports/Load validation.json").read_text())
         rate = load["wall_rates"]["Mode + cap"]

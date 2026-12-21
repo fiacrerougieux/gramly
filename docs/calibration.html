@@ -24,7 +24,7 @@ a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #006
 .stats>div{border-top:2px solid #007c72;background:#fff;padding:14px 16px}
 .stats b{display:block;font:normal 32px/1.15 Georgia,serif;color:#00665d}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 16px}
-select{padding:8px 11px;background:#fff;color:#153b39;font:inherit;font-size:14px;border:1px solid #748984;border-radius:4px}
+select{min-width:0;max-width:100%;padding:8px 11px;background:#fff;color:#153b39;font:inherit;font-size:14px;border:1px solid #748984;border-radius:4px}
 .btn{display:inline-block;padding:8px 13px;border:1px solid #204e49;background:#fff;color:#183a3a;text-decoration:none;border-radius:4px;font-size:14px;font-weight:600}
 .btn:hover{background:#e6f0ec}
 .wrap{overflow-x:auto}
@@ -46,7 +46,7 @@ tr.diag td{color:#5b6d6b;font-style:italic;background:#f2f4f2}
 .bar-hi{background:#b84a27}
 .bar-lo{background:#1c7c71}
 .eq-list{display:grid;gap:10px;margin:14px 0}
-.eq-card{background:#fff;border:1px solid #d6deda;padding:12px 14px}
+.eq-card{min-width:0;overflow-wrap:anywhere;background:#fff;border:1px solid #d6deda;padding:12px 14px}
 .eq-card code{font-size:13px;word-break:break-word}
 footer{font-size:14px;padding-top:18px;color:#425b59}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.bar-row{grid-template-columns:140px 1fr 64px}main{padding:22px 14px}}

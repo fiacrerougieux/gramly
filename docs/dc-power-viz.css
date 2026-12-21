@@ -101,6 +101,10 @@
   display: block;
   width: 100%;
 }
+.dcp-stage > svg,
+.dcp-canvas {
+  max-width: 100%;
+}
 .dcp-canvas {
   position: absolute;
   inset: 0;
