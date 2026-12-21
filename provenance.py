@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent
 
 # Files the estimator and router read at import, as repo-relative paths.
 ESTIMATOR_INPUTS = (
+    "data/server_profiles.json",
     "data/provider_zones.json",
     "data/provider_hardware.json",
     "data/annual_intensity.json",

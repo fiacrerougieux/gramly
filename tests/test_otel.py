@@ -154,6 +154,7 @@ class SpanEnrichmentAndProcessors(unittest.TestCase):
         self.assertIsNotNone(fp)
         attrs = span.attributes
         self.assertIn("gen_ai.carbon.co2e.operational_g_mid", attrs)
+        self.assertIn(attrs["gen_ai.carbon.energy.method"], tc.ENERGY_METHODS.values())
         self.assertEqual(attrs["gen_ai.carbon.estimator.version"], tc.__version__)
         self.assertIs(attrs["gen_ai.carbon.estimator.is_modelled"], True)
         self.assertIs(attrs["gen_ai.carbon.model.size_assumed"], False)

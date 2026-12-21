@@ -125,6 +125,7 @@ class McpProtocolAndToolsTests(unittest.TestCase):
         self.assertFalse(by_id[4]["isError"])
         fp_data = by_id[4]["structuredContent"]
         self.assertTrue(fp_data["is_modelled"])
+        self.assertTrue(fp_data["energy_method"])
         self.assertLessEqual(fp_data["usage_g_low"], fp_data["usage_g_mid"])
         self.assertLessEqual(fp_data["usage_g_mid"], fp_data["usage_g_high"])
 

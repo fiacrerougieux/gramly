@@ -154,17 +154,17 @@
   "sha256": {
     "data/mlenergy_v3.json": "bb4f8796ccb9a107c7d16a76a9db579cb52433433fbbc6bc633ac64d44dc1666",
     "data/mlperf_power.json": "a4652faad959bfe15c50f4ddfdc2355819a70206d4508f728034db0baa6e2dff",
-    "reports/Hybrid validation.json": "4d2aac33a8f419066ed4cf345c6f9e70f686ebe96dd12a4317022034beed1d35",
+    "reports/Hybrid validation.json": "cdcf2e656e1eddb47a6578ed47d1f78dbd666ad1b18847f4faeac13e4e6f97af",
     "reports/Throughput references.json": "e4274e209de462a5b34c775e55d726be4b00156dae1698ee4fd78e8c29e46edd",
     "reports/Wall measurements.json": "27725f802f984def3dd5716b571407b374003358a6ebd26dc7766a0fc123448e",
     "scripts/hybrid_candidate.py": "a31e7a5ff554f2f3a42fcac84daa442e04a0d0bc1cf1eda82b2e9b3e427b95fb",
     "scripts/load_candidate.py": "9eb1d3c768678d22362dcb5c2b6f5b73784772a3907a81966fb361269935eb29",
     "scripts/serving_candidate.py": "b69e7649d2c4e290c0c725a17d4c071e5c81060f106a2164a85241ed21dea1d0",
-    "scripts/validate_candidate.py": "bd0eeeb4102eaa0e1da3c19db7e999b181bad6ad0ddefbb0e649963e3ed9724d",
+    "scripts/validate_candidate.py": "b7ebfc245375a0ac5908cb0f1055349a913dd9f7cf23c9e856b876ee15523096",
     "scripts/validate_hybrid.py": "c20264bda36bad0a9fc54557eb41a8f1e9acc258bdf17f5e0ccc0cb01a03d143",
     "scripts/validate_load.py": "b10adae5c8734f002718ab847e0fe9d17d764ce1e0502f3a81197f7d15dc7d9c",
     "scripts/validate_serving.py": "fdd047121a19dbe5e1724e21e28786ddf60723892cd109daf8a6b4ce0fc2c446",
-    "token_carbon.py": "4d15498b6a735ad4a813e10bd0e1a5386077ee874d247e5cc523635daecf5c19"
+    "token_carbon.py": "9274500eabf1817c348ba9e7629ab48cb6fa3029e5d26b213a3a6e8decec524b"
   },
   "sweeps": [
     {

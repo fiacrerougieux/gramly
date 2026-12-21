@@ -53,10 +53,20 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertEqual(len(co_rows), summary["company_count"])
         self.assertEqual(len(pr_rows), summary["provider_count"])
 
-        # Every company's tier matches the shared S/A/B/C/D/F rubric
+        # Every company's tier matches the shared S/A/B/C/D/F rubric and carries ISO boundary transparency
         for co in index["companies"]:
             expected_tier, _ = bdi.tier_for_share(co["points"] / co["max_points"])
             self.assertEqual(co["tier"], expected_tier, co["name"])
+            bt = co["boundary_transparency"]
+            self.assertIn(bt["pue_category"], {"PUE_1", "PUE_2", "PUE_3", "undisclosed"})
+            self.assertGreaterEqual(bt["boundary_score"], 0)
+            self.assertLessEqual(bt["boundary_score"], 3)
+            self.assertTrue(bt["rfp_question"])
+        google = next(c for c in index["companies"] if c["name"] == "Google (Gemini)")
+        self.assertEqual(google["boundary_transparency"]["per_request_boundary"], "point_a_incl_idle")
+        self.assertEqual(google["boundary_transparency"]["boundary_score"], 2)
+        for hw in index["hardware"]:
+            self.assertIn(hw["rack_profile"], {"air_node", "liquid_orv3", "tpu_pod"})
 
     def test_diff_engine_and_cli_detect_changes(self):
         old_idx = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))

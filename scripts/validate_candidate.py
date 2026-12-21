@@ -19,12 +19,14 @@ from scripts.serving_candidate import (
     DEVICES,
     WORK,
     forecast,
+    node_watts,
     baseline,
     estimate,
     with_rate,
 )
 
 SNAP = ROOT / "reports/Throughput references.json"
+PROFILES = ROOT / "data/server_profiles.json"
 REPORT = ROOT / "reports/Candidate validation.md"
 ACCEL = {
     "NVIDIA H100-SXM-80GB": "h100",
@@ -123,6 +125,23 @@ def wall_rows():
         )
 
 
+def profiles(data):
+    """Freeze only comparable operating points. No target watts or speeds in the runtime table."""
+    refs = references(data)
+    result = {}
+    for c, _, _ in wall_rows():
+        key = f"{c.gpu}-{c.workload}-{c.mode.lower()}"
+        if key in result:
+            raise ValueError(f"Ambiguous operating point {key}")
+        x = WORK[c.workload]
+        result[key] = dict(
+            model=x.name, total=x.total, active=x.active, prompt=x.prompt, output=x.output,
+            batch=x.batch, gpu=c.gpu, bits=DEVICES[c.gpu].bits, mode=c.mode, cap_w=c.cap_w,
+            watts=node_watts(c), output_tps=round(forecast(c, refs), 6),
+        )
+    return result
+
+
 def score(ratios):
     logs = [math.log(r) for r in ratios]
     return (
@@ -150,7 +169,7 @@ def report(data):
     add(
         f"The experimental forecast was closer than the current default in **{wins} of {len(cases)} runs**. "
         f"Its typical error factor was **{err:.2f}×**. It underestimated {below} runs and the geometric mean forecast was {bias:.0%} of measured energy. "
-        "Keep this model experimental. Its strongest use case is a familiar benchmark on another accelerator."
+        "Gramly uses this experimental forecast only for explicitly selected eight-GPU server profiles. Ordinary requests retain the default baseline."
     )
     add("")
     add("## Electricity at the server input")
@@ -330,9 +349,13 @@ if __name__ == "__main__":
     else:
         data = json.loads(SNAP.read_text(encoding="utf-8"))
     md = report(data)
+    table = json.dumps(profiles(data), indent=2, sort_keys=True) + "\n"
     if args.write:
+        PROFILES.write_text(table, encoding="utf-8")
         REPORT.write_text(md, encoding="utf-8")
     elif args.check:
+        if PROFILES.read_text(encoding="utf-8") != table:
+            sys.exit("Server profiles are stale")
         if REPORT.read_text(encoding="utf-8") != md:
             sys.exit("Candidate report is stale")
     else:

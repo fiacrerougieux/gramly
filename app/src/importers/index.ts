@@ -289,6 +289,7 @@ export async function importLocalSessions(
       const tiers = new Set<string>();
       const models = new Set<string>();
       const zones = new Set<string>();
+      const energyMethods = new Set<string>();
       const notesSet = new Set<string>();
 
       for (let i = 0; i < eligible.length; i++) {
@@ -314,6 +315,7 @@ export async function importLocalSessions(
             if (em.size_kind && em.size_kind !== "none") sizeKinds.add(em.size_kind);
             if (em.size_tier) tiers.add(em.size_tier);
             for (const z of em.zones ?? []) zones.add(z);
+            if (em.energy_method) energyMethods.add(em.energy_method);
             for (const n of em.notes ?? []) notesSet.add(n);
           }
         }
@@ -353,6 +355,7 @@ export async function importLocalSessions(
           size_tiers: [...tiers],
           zones: [...zones],
           call_count: eligible.length,
+          energy_methods: [...energyMethods],
           notes: [...notesSet],
         }),
         file_path: metadataOnly ? null : file.filePath,

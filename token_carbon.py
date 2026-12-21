@@ -48,6 +48,12 @@ __all__ = [
     "normalize_response",
     "energy",
     "estimate_it_energy",
+    "server_footprint",
+    "SERVER_PROFILES",
+    "METER_BOUNDARIES",
+    "RACK_PROFILES",
+    "NON_GPU_IDLE_FLOORS",
+    "power_breakdown",
     "grid_intensity",
     "provider_zones",
     "candidate_zones",
@@ -163,12 +169,43 @@ SERVER_BASE_W_PER_GPU_BAND = (100.0, 150.0, 200.0)
 GPU_LOAD_FRACTION_BAND = (0.95, 0.86, 0.70)    # (low energy, mid, high energy)
 SERVER_GPU_SLOPE = SERVER_GPU_SLOPE_BAND[1]
 
+# Cooling and rack power-delivery regimes from data/dc_power_hierarchy.json:
+# - air_node: 8U/10U air-cooled HGX node (~10% PSU loss, ~7% chassis fans -> ~1.60-1.70x at 700 W)
+# - liquid_orv3: ORv3 48-54V Titanium shelf + direct-to-chip cold plates (~4% shelf, ~2% aux air)
+# - tpu_pod: Google TPU Pod measured fleet IT/accelerator ratio (1.43, arXiv:2508.15734)
+RACK_PROFILES: dict[str, dict[str, tuple[float, float, float] | str]] = {
+    "air_node": {
+        "label": "Air-cooled 8-GPU node (node PSUs + high-CFM fans)",
+        "slope_band": SERVER_GPU_SLOPE_BAND,
+        "base_w_band": SERVER_BASE_W_PER_GPU_BAND,
+        "archetype_id": "dgx_h100_air",
+    },
+    "liquid_orv3": {
+        "label": "Direct-to-chip liquid ORv3 rack (48-54V Titanium shelves + cold plates)",
+        "slope_band": (1.14, 1.25, 1.34),
+        "base_w_band": (90.0, 130.0, 175.0),
+        "archetype_id": "gb200_nvl72_liquid",
+    },
+    "tpu_pod": {
+        "label": "Liquid-cooled TPU Pod with optical circuit switching (OCS)",
+        "fixed_band": (1.36, 1.43, 1.50),
+        "archetype_id": "google_tpu_pod",
+    },
+}
 
-def it_to_gpu_band(tdp_w: float) -> tuple[float, float, float]:
+
+def it_to_gpu_band(tdp_w: float, rack_profile: str | None = None) -> tuple[float, float, float]:
     """Whole-server IT energy / GPU energy (lo, mid, hi) for an accelerator of this TDP under batched serving."""
+    prof_key = (rack_profile or "air_node").lower().strip()
+    if prof_key not in RACK_PROFILES:
+        raise ValueError(f"Unknown rack_profile {rack_profile!r}; expected one of {sorted(RACK_PROFILES)}")
+    prof = RACK_PROFILES[prof_key]
+    fixed = prof.get("fixed_band")
+    if isinstance(fixed, tuple):
+        return fixed
     tdp = max(float(tdp_w), 1.0)
-    b0, b1, b2 = SERVER_GPU_SLOPE_BAND
-    a0, a1, a2 = SERVER_BASE_W_PER_GPU_BAND
+    b0, b1, b2 = prof["slope_band"]  # type: ignore[misc]
+    a0, a1, a2 = prof["base_w_band"]  # type: ignore[misc]
     u0, u1, u2 = GPU_LOAD_FRACTION_BAND
     return (
         round(b0 + a0 / (u0 * tdp), 3),
@@ -474,6 +511,261 @@ INFERENCEX_ALIASES: dict[str, str] = _IX_DB.get("aliases", {})
 
 _HW_PATH = DATA / "provider_hardware.json"
 PROVIDER_HARDWARE: dict = json.loads(_HW_PATH.read_text()) if _HW_PATH.exists() else {}
+
+_DC_PATH = DATA / "dc_power_hierarchy.json"
+DC_POWER_HIERARCHY: dict = json.loads(_DC_PATH.read_text(encoding="utf-8")) if _DC_PATH.exists() else {}
+_DC_ARCHETYPES: dict[str, dict] = {
+    str(a["id"]): a for a in DC_POWER_HIERARCHY.get("archetypes", []) if isinstance(a, dict) and a.get("id")
+}
+_NON_GPU_FLOOR_KEY = {
+    "cerebras_cs3": "Cerebras",
+    "groq_lpu_v1": "Groq",
+    "sambanova_sn40l": "SambaNova",
+    "tenstorrent_galaxy": "Tenstorrent",
+}
+NON_GPU_IDLE_FLOORS: dict[str, float] = {
+    _NON_GPU_FLOOR_KEY[str(row["id"])]: round(float(row["idle_pct"]) / 100.0, 3)
+    for row in DC_POWER_HIERARCHY.get("non_gpu_idle_floors", [])
+    if isinstance(row, dict) and str(row.get("id")) in _NON_GPU_FLOOR_KEY
+}
+
+# ISO/IEC 30134-2 physical meter boundaries for every Gramly energy_source.
+# Point A = Utility meter (E_DC = IT x PUE); Point D = PUE Cat 3 (server AC wall input);
+# NVML = GPU board module input (misses PSU/fans/host/fabric/PUE unless escalated).
+METER_BOUNDARIES: dict[str, dict[str, str]] = {
+    "server_ac": {
+        "it_boundary": "point_d_pue3",
+        "utility_boundary": "point_a_utility",
+        "label": "Point D / PUE Cat 3 (measured whole-server AC wall power)",
+    },
+    "server_rate": {
+        "it_boundary": "point_d_pue3_modeled",
+        "utility_boundary": "point_a_utility",
+        "label": "Point D / PUE Cat 3 (measured throughput x modelled server AC watts)",
+    },
+    "server_forecast": {
+        "it_boundary": "point_d_pue3_modeled",
+        "utility_boundary": "point_a_utility",
+        "label": "Point D / PUE Cat 3 (benchmark throughput x modelled server AC watts)",
+    },
+    "tier1_empirical_exact": {
+        "it_boundary": "point_d_pue3_modeled",
+        "utility_boundary": "point_a_utility",
+        "label": "Point D / PUE Cat 3 (InferenceX modelled whole-node IT)",
+    },
+    "tier2_empirical_scaled": {
+        "it_boundary": "point_d_pue3_modeled",
+        "utility_boundary": "point_a_utility",
+        "label": "Point D / PUE Cat 3 (hardware-scaled InferenceX whole-node IT)",
+    },
+    "tier3_arch_interpolated": {
+        "it_boundary": "nvml_to_point_d",
+        "utility_boundary": "point_a_utility",
+        "label": "NVML board telemetry escalated to Point D IT via IT/GPU model",
+    },
+    "tier3_moe_routing_physics": {
+        "it_boundary": "nvml_to_point_d",
+        "utility_boundary": "point_a_utility",
+        "label": "NVML physics (MoE routing) escalated to Point D IT via IT/GPU model",
+    },
+    "tier3_moe_routing_large_ep": {
+        "it_boundary": "nvml_to_point_d",
+        "utility_boundary": "point_a_utility",
+        "label": "NVML physics (large-EP fleet) escalated to Point D IT via IT/GPU model",
+    },
+    "tier4_parametric_hw": {
+        "it_boundary": "parametric_point_d",
+        "utility_boundary": "point_a_utility",
+        "label": "Parametric GPU law escalated to Point D IT via IT/GPU model",
+    },
+    "tier5_parametric_h100_fallback": {
+        "it_boundary": "parametric_point_d",
+        "utility_boundary": "point_a_utility",
+        "label": "Parametric H100 fallback escalated to Point D IT via IT/GPU model",
+    },
+}
+
+
+def _tree_share_map(node: dict) -> dict[str, float]:
+    out: dict[str, float] = {}
+    nid = node.get("id")
+    if isinstance(nid, str):
+        out[nid] = float(node.get("share_of_facility_active", 0.0))
+    for child in node.get("children", []) or []:
+        if isinstance(child, dict):
+            out.update(_tree_share_map(child))
+    return out
+
+
+def _rack_profile_for_hardware(hardware_class: str | None) -> str:
+    hw_key = (hardware_class or "").lower().strip()
+    if hw_key in PROVIDER_HARDWARE.get("hardware", {}):
+        rp = PROVIDER_HARDWARE["hardware"][hw_key].get("rack_profile")
+        if rp in RACK_PROFILES:
+            return str(rp)
+    if hw_key.startswith("tpu"):
+        return "tpu_pod"
+    if hw_key in {"gb200", "gb300", "mi355x", "trainium3", "ascend_910c", "vr200", "maia200"}:
+        return "liquid_orv3"
+    return "air_node"
+
+
+def pue_meter_boundary(provider: str | None, pue_source: str | None = None) -> dict[str, str | bool]:
+    """Return ISO/IEC 30134-2 PUE category metadata for a provider/source."""
+    p_entry = PROVIDER_ZONES.get(provider or "") or {}
+    raw_cat = p_entry.get("pue_category")
+    if isinstance(raw_cat, str) and raw_cat in {"PUE_1", "PUE_2", "PUE_3"}:
+        cat = raw_cat
+    elif pue_source == "user":
+        cat = "user_supplied"
+    else:
+        cat = "undisclosed"
+    has_gap = cat in {"PUE_1", "PUE_2", "undisclosed"}
+    return {
+        "pue_category": cat,
+        "pdu_whip_gap_possible": has_gap,
+        "note": (
+            "ISO/IEC 30134-2 PUE category undisclosed or upstream of server receptacle (Point B/C vs Point D); "
+            "2-4% floor PDU and whip losses may sit between reported PUE and server IT input."
+            if has_gap else
+            "PUE boundary aligned with ISO/IEC 30134-2 IT equipment input (Point D / PUE_3)."
+        ),
+    }
+
+
+def power_breakdown(
+    it_wh: float,
+    pue: float,
+    *,
+    hardware_class: str | None = None,
+    idle_overhead: float = IDLE_OVERHEAD_MID,
+    meter_g: float | None = None,
+    serving_regime: str = "single_node",
+    provider: str | None = None,
+    energy_source: str | None = None,
+    pue_source: str | None = None,
+    rack_profile: str | None = None,
+) -> dict:
+    """Decompose total utility-meter energy (Wh, and optional gCO2e) across the L0-L7 DC hierarchy.
+
+    Backed directly by data/dc_power_hierarchy.json so shares strictly conserve:
+      facility_wh + fleet_idle_wh + cluster_fabric_wh + rack_host_wh + vrm_pdn_wh + active_silicon_wh == utility_wh.
+    """
+    it_val = max(0.0, float(it_wh))
+    pue_val = max(1.0, float(pue))
+    idle_val = max(1.0, float(idle_overhead))
+    utility_wh = it_val * pue_val
+    facility_wh = utility_wh - it_val
+    active_it_wh = it_val / idle_val
+    fleet_idle_wh = it_val - active_it_wh
+
+    rp = rack_profile if rack_profile in RACK_PROFILES else _rack_profile_for_hardware(hardware_class)
+    arch_id = str(RACK_PROFILES[rp]["archetype_id"])
+    arch: dict = _DC_ARCHETYPES.get(arch_id) or next(iter(_DC_ARCHETYPES.values()), {}) or {}
+    shares = _tree_share_map(arch.get("tree", {})) if arch else {}
+
+    fac_tot = shares.get("facility_overhead", 0.200) or 1.0
+    cool_f = shares.get("cooling_plant", 0.135) / fac_tot
+    elec_f = shares.get("electrical_losses", 0.055) / fac_tot
+    misc_f = max(0.0, 1.0 - cool_f - elec_f)
+
+    it_tot = shares.get("it_equipment", 0.800) or 1.0
+    l3_f = shares.get("cluster_fabric", 0.056) / it_tot
+    psu_f = shares.get("rack_psu_conversion", 0.060) / it_tot
+    fan_f = shares.get("chassis_fans", 0.052) / it_tot
+    nvs_f = shares.get("nvswitch_fabric", 0.060) / it_tot
+    host_f = shares.get("host_subsystems", 0.134) / it_tot
+    vrm_f = shares.get("gpu_vrm_pdn", 0.061) / it_tot
+    sil_f = max(0.0, 1.0 - (l3_f + psu_f + fan_f + nvs_f + host_f + vrm_f))
+
+    sil_tot = shares.get("active_silicon", 0.377) or 1.0
+    tc_f = shares.get("tensor_compute", 0.170) / sil_tot
+    hbm_f = shares.get("hbm_memory", 0.102) / sil_tot
+    sram_f = shares.get("on_die_sram", 0.049) / sil_tot
+    serdes_f = max(0.0, 1.0 - (tc_f + hbm_f + sram_f))
+
+    cooling_wh = facility_wh * cool_f
+    electrical_losses_wh = facility_wh * elec_f
+    building_misc_wh = facility_wh * misc_f
+
+    cluster_fabric_wh = active_it_wh * l3_f
+    rack_psu_wh = active_it_wh * psu_f
+    chassis_fans_wh = active_it_wh * fan_f
+    nvswitch_wh = active_it_wh * nvs_f
+    host_subsystems_wh = active_it_wh * host_f
+    rack_host_wh = rack_psu_wh + chassis_fans_wh + nvswitch_wh + host_subsystems_wh
+    vrm_pdn_wh = active_it_wh * vrm_f
+    active_silicon_wh = active_it_wh * sil_f
+
+    def _r(x: float) -> float:
+        return round(x, 8)
+
+    mb = METER_BOUNDARIES.get(str(energy_source or ""), {
+        "it_boundary": "point_d_pue3_modeled",
+        "utility_boundary": "point_a_utility",
+        "label": "Point D / PUE Cat 3 (modelled IT)",
+    })
+    pue_mb = pue_meter_boundary(provider, pue_source)
+
+    out: dict = {
+        "archetype_id": arch_id,
+        "archetype_label": arch.get("label", arch_id),
+        "rack_profile": rp,
+        "serving_regime": serving_regime,
+        "meter_boundary": mb,
+        "pue_meter_boundary": pue_mb,
+        "utility_wh": _r(utility_wh),
+        "facility_wh": _r(facility_wh),
+        "facility_detail_wh": {
+            "cooling_plant": _r(cooling_wh),
+            "electrical_losses": _r(electrical_losses_wh),
+            "building_misc": _r(building_misc_wh),
+        },
+        "fleet_idle_wh": _r(fleet_idle_wh),
+        "cluster_fabric_wh": _r(cluster_fabric_wh),
+        "rack_host_wh": _r(rack_host_wh),
+        "rack_host_detail_wh": {
+            "rack_psu_conversion": _r(rack_psu_wh),
+            "chassis_fans": _r(chassis_fans_wh),
+            "nvswitch_fabric": _r(nvswitch_wh),
+            "host_subsystems": _r(host_subsystems_wh),
+        },
+        "vrm_pdn_wh": _r(vrm_pdn_wh),
+        "active_silicon_wh": _r(active_silicon_wh),
+        "active_silicon_detail_wh": {
+            "tensor_compute": _r(active_silicon_wh * tc_f),
+            "hbm_memory": _r(active_silicon_wh * hbm_f),
+            "on_die_sram": _r(active_silicon_wh * sram_f),
+            "serdes_leakage": _r(active_silicon_wh * serdes_f),
+        },
+        "shares_of_utility": {
+            "facility": round(facility_wh / utility_wh, 4) if utility_wh > 0 else 0.0,
+            "fleet_idle": round(fleet_idle_wh / utility_wh, 4) if utility_wh > 0 else 0.0,
+            "cluster_fabric": round(cluster_fabric_wh / utility_wh, 4) if utility_wh > 0 else 0.0,
+            "rack_host": round(rack_host_wh / utility_wh, 4) if utility_wh > 0 else 0.0,
+            "vrm_pdn": round(vrm_pdn_wh / utility_wh, 4) if utility_wh > 0 else 0.0,
+            "active_silicon": round(active_silicon_wh / utility_wh, 4) if utility_wh > 0 else 0.0,
+        },
+        "l3_fabric_note": (
+            "L3 scale-out cluster fabric (~3-8% of utility draw) is attributed from the reference "
+            "archetype decomposition; single-node AC/NVML benchmarks do not meter external leaf/spine switches."
+        ),
+    }
+    if provider in NON_GPU_IDLE_FLOORS:
+        out["non_gpu_idle_floor_pct"] = round(NON_GPU_IDLE_FLOORS[provider] * 100.0, 1)
+    if meter_g is not None:
+        g_val = max(0.0, float(meter_g))
+        ratio = (g_val / utility_wh) if utility_wh > 0 else 0.0
+        out["co2e_g"] = {
+            "utility": _r(g_val),
+            "facility": _r(facility_wh * ratio),
+            "fleet_idle": _r(fleet_idle_wh * ratio),
+            "cluster_fabric": _r(cluster_fabric_wh * ratio),
+            "rack_host": _r(rack_host_wh * ratio),
+            "vrm_pdn": _r(vrm_pdn_wh * ratio),
+            "active_silicon": _r(active_silicon_wh * ratio),
+        }
+    return out
 
 DEFAULT_CANDIDATES = list(_DB["groups"]["GLOBAL"])
 
@@ -1552,6 +1844,77 @@ def _transfer_empirical_row(row: dict, ref_tot_b: float, ref_act_b: float,
     return act_lo, act_mid, act_hi, act_mid * prefill_share, basis_label, op_tps
 
 
+# The profile is an explicit assertion about a loaded, single eight-GPU node.
+# Request timing and provider fleet priors cannot establish that operating point.
+SERVER_PROFILES = json.loads((DATA / "server_profiles.json").read_text(encoding="utf-8"))
+ENERGY_METHODS = {
+    "server_ac": "Measured server power and throughput",
+    "server_rate": "Measured throughput with modelled server power",
+    "server_forecast": "Experimental benchmark throughput",
+    "tier1_empirical_exact": "Matched InferenceX benchmark",
+    "tier2_empirical_scaled": "Hardware-scaled InferenceX benchmark",
+    "tier3_arch_interpolated": "Similar architecture benchmark",
+    "tier3_moe_routing_physics": "Modelled expert routing",
+    "tier3_moe_routing_large_ep": "Modelled fleet expert routing",
+    "tier4_parametric_hw": "Hardware and model estimate",
+    "tier5_parametric_h100_fallback": "Hardware proxy estimate",
+}
+# Explicit sensitivity scenarios, not statistical prediction intervals. Meter
+# readings are taken as supplied, with no assumption about instrument accuracy.
+SERVER_SPREAD = {"server_forecast": 2.0, "server_rate": 1.25, "server_ac": 1.0}
+
+
+def _profile(key: str) -> dict:
+    if key not in SERVER_PROFILES:
+        raise ValueError(f"Unknown eight-GPU server profile {key!r}")
+    return SERVER_PROFILES[key]
+
+
+def _server_energy(key: str, aggregate_tps: float | None, ac_w: float | None,
+                   provider: str | None) -> dict:
+    x = _profile(key)
+    for value in (aggregate_tps, ac_w):
+        if value is not None and (not _finite(value) or value <= 0):
+            raise ValueError("Server readings must be finite and positive")
+    if ac_w is not None and aggregate_tps is None:
+        raise ValueError("AC watts require aggregate output tokens/s from the same window")
+    source = "server_ac" if ac_w is not None else "server_rate" if aggregate_tps is not None else "server_forecast"
+    watts = x["watts"] if ac_w is None else ac_w
+    rate = x["output_tps"] if aggregate_tps is None else aggregate_tps
+    seconds = x["output"] / rate
+    wh = watts * seconds / 3600
+    spread = SERVER_SPREAD[source]
+    if not (0 < wh < math.inf and math.isfinite(wh * spread) and 0 < seconds < math.inf):
+        raise ValueError("Server readings outside numerical range")
+    # Amortise all eight boards and the host over the same share of node time.
+    gpu = "h100" if x["gpu"] == "h100_nvl" else x["gpu"]
+    emb = _embodied_profile_detailed(x["total"], x["bits"], {gpu: 1.0}, provider=provider)
+    scale = 8 / emb["gpus"]
+    life = emb["lifetime_years"] * 365 * 86400
+    rate_spread = spread if aggregate_tps is None else 1.0
+    kg = scale * emb["emb_kg_mid"]
+    return {
+        "it_wh_low": wh / spread, "it_wh_mid": wh, "it_wh_high": wh * spread,
+        "energy_source": source, "energy_method": ENERGY_METHODS[source],
+        "energy_basis": "whole_server_ac", "energy_tier": 0,
+        "server": {"profile": key, "aggregate_tps": rate, "ac_w": watts, "cap_w": x["cap_w"],
+                   "mode": x["mode"], "it_sensitivity_factor": spread, "embodied_gpu": gpu},
+        "embodied_g_low": seconds / rate_spread * scale * emb["emb_kg_low"] * 1000 / max(life, LIFETIME_S_LOW),
+        "embodied_g_mid": seconds * kg * 1000 / life,
+        "embodied_g_high": seconds * rate_spread * scale * emb["emb_kg_high"] * 1000 / min(life, LIFETIME_S_HIGH),
+        "hw_gpus": 8, "embodied_kg": round(kg, 1),
+        "embodied_infra_kg": round(scale * emb["infra_kg_mid"], 1),
+        "embodied_basis": emb["embodied_basis"], "embodied_lifetime_years": emb["lifetime_years"],
+        "hardware_class": x["gpu"], "hardware_source": "user", "hardware_multiplier": None,
+        "serving_regime": "single_node", "batch": x["batch"], "speculative_mode": "none",
+        "speculative_mult": 1.0, "context_prefill_mult": 1.0, "context_decode_mult": 1.0,
+        "prefill_it_wh": None, "cache_read_share_of_prefill": None, "kv_bytes_per_tok": None,
+        "inferencex_row": None, "inferencex_run_id": None, "inferencex_scenario": None,
+        "operating_tps": None, "streamed_speed_sensitivity_j": None,
+        "token_energy_time_j": None, "token_energy_law_j": None,
+    }
+
+
 def estimate_it_energy(model: str, provider: str | None, total_b: float, active_b: float,
                        t_out: int, t_in_uncached: int, t_cached: int, gen_s: float,
                        q_bits: int, quant_source: str, widen_quant: bool,
@@ -1560,8 +1923,10 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
                        is_unlisted_model: bool = False,
                        serving_regime: str = "single_node",
                        batch: int | None = None,
-                       speculative: str | None = None) -> dict:
-    """5-tier empirical-to-parametric IT energy estimator (Wh, excl. PUE) with log-RSS uncertainty.
+                       speculative: str | None = None,
+                       server_profile: str | None = None, aggregate_tps: float | None = None,
+                       ac_w: float | None = None) -> dict:
+    """Explicit loaded server profile, otherwise the 5-tier empirical-to-parametric IT energy estimator (Wh, excl. PUE) with log-RSS uncertainty.
 
     serving_regime:
       - 'single_node' (default): InferenceX / vLLM single-node serving (B=64, band 16-256).
@@ -1584,6 +1949,17 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
     spec_mode = (speculative or "none").lower().strip()
     if spec_mode not in SPECULATIVE_MODES:
         raise ValueError(f"Unknown speculative mode {speculative!r}; expected one of {sorted(SPECULATIVE_MODES)}")
+    if server_profile is not None:
+        x = _profile(server_profile)
+        if ((model, total_b, active_b, t_in_uncached, t_out, q_bits) !=
+                (x["model"], x["total"], x["active"], x["prompt"], x["output"], x["bits"])
+                or hardware != x["gpu"] or t_cached or serving_regime != "single_node"
+                or spec_mode != "none" or batch not in (None, x["batch"]) or widen_quant
+                or quant_source != "user" or provider in NON_GPU_PROVIDERS):
+            raise ValueError("Request conflicts with the selected eight-GPU server profile")
+        return _server_energy(server_profile, aggregate_tps, ac_w, provider)
+    if aggregate_tps is not None or ac_w is not None:
+        raise ValueError("Server readings require an explicit server_profile")
     l_star, l_kv = model_context_profile(model, total_b, active_b)
     kv_bytes = model_kv_bytes_per_tok(model, total_b, active_b)
     kv_local = model_kv_local(model)
@@ -1926,6 +2302,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         "embodied_lifetime_years": emb_prof["lifetime_years"],
         "energy_tier": tier,
         "energy_source": energy_source,
+        "energy_method": ENERGY_METHODS[energy_source],
         "energy_basis": energy_basis,
         "hardware_class": hw["hardware_class"],
         "hardware_source": hw["hardware_source"],
@@ -2011,7 +2388,7 @@ class Footprint:
     pue: float = DEFAULT_PUE
     energy_wh_low: float = 0.0            # busy saturated, 1.00x idle, low PUE
     energy_wh_high: float = 0.0           # high concurrency/idle/quant candidate, high PUE
-    prefill_wh: float = 0.0               # meter-level prefill+cache-read share (incl. mid PUE & idle)
+    prefill_wh: float | None = 0.0        # meter-level prefill+cache-read share (incl. mid PUE & idle)
     inferencex_benchmark: dict | None = None
     pue_band: tuple[float, float, float] = DEFAULT_PUE_BAND
     idle_overhead: float = IDLE_OVERHEAD_MID
@@ -2023,6 +2400,7 @@ class Footprint:
     grid_factor: dict = field(default_factory=dict)     # emission-factor provenance (basis, sources, years, losses)
     data_quality: dict = field(default_factory=dict)    # 1 (measured for this case) .. 5 (rough default) per input
     training: dict | None = None          # amortised training, separate line (never in usage_g_* / embodied_g)
+    power_breakdown: dict | None = None   # L0-L7 physical power hierarchy breakdown (conserving Wh & operational gCO2e)
 
     def summary(self) -> str:
         z = ", ".join(f"{x['zone']}={x['carbonIntensity']:.0f} ({x['source'].split()[0]})" for x in self.zones
@@ -2049,7 +2427,7 @@ class Footprint:
             q_bits = pr.get("quant_bits", QUANT_BITS)
             q_tag = f"{q_bits}b→16b high" if pr.get("quant_widened_to_16bit") else f"{q_bits}b"
             hw_s = f"{pr.get('hardware_class', '?')} ({pr.get('hardware_source', '?')})"
-            ix_ref = " +PowerX ref" if pr.get("has_empirical_benchmark") else ""
+            ix_ref = " +PowerX ref" if self.inferencex_benchmark else ""
             prov_line = (f"\n  provenance: grid {pr.get('grid_live_zones', 0)}/{pr.get('grid_total_zones', 0)} "
                          f"live ({pct}%), PUE {pr.get('pue_source')}, quant {pr.get('quant_source')} ({q_tag}), "
                          f"hw {hw_s}, energy T{pr.get('energy_tier', '?')}:{pr.get('energy_source')}{ix_ref}")
@@ -2074,7 +2452,11 @@ class Footprint:
                        + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in self.data_quality.items()))
         cov = (f"  [energy range held the measured value in {RANGE_COVERAGE[0]*100:.0f}–{RANGE_COVERAGE[1]*100:.0f}% "
                f"of in-sample cases by group, 0/6 in separate AC wall tests]")
-        return (f"{self.model}{est_tag} via {self.provider}: {self.tokens_out} out / {self.tokens_in} in{cache_s} tokens\n"
+        if self.provenance.get("server"):
+            cov = "  [server sensitivity only, no calibrated coverage or meter error model]"
+        elif self.provenance.get("energy_method"):
+            cov = f"  {self.provenance['energy_method']}. No matched whole-server run.\n" + cov
+        return (f"{self.model}{est_tag} via {self.provider or 'unspecified provider'}: {self.tokens_out} out / {self.tokens_in} in{cache_s} tokens\n"
                 f"  energy {self.energy_wh*1000:.2f} mWh{e_rng}  |  grid gCO2e/kWh: {z}\n"
                 f"  usage, location-based {self.usage_g_low*1000:.3f}–{self.usage_g_high*1000:.3f} mg (mid {self.usage_g_mid*1000:.3f})"
                 f"  + embodied {self.embodied_g*1000:.3f} mg\n"
@@ -2126,10 +2508,11 @@ def data_quality(provenance: dict, location_confidence: str) -> dict[str, int]:
         hw_q = 4
     emb_basis = str(provenance.get("embodied_basis", ""))
     emb_q = max((_DQ_EMBODIED.get(b, 3) for b in emb_basis.removeprefix("mixed_").split("+")), default=3)
-    size_q = {"published": 1, "user_override": 2}.get(provenance.get("model_size_source", ""), 4)
+    size_q = {"published": 1, "benchmark_profile": 2, "user_override": 2}.get(provenance.get("model_size_source", ""), 4)
     raw_tier = provenance.get("energy_tier")
     return {
-        "energy": _DQ_TIER.get(raw_tier, 4) if isinstance(raw_tier, int) else 4,
+        "energy": {"server_ac": 1, "server_rate": 2, "server_forecast": 3}.get(
+            str(provenance.get("energy_source")), _DQ_TIER.get(raw_tier, 4) if isinstance(raw_tier, int) else 4),
         "grid": min(grid_q, 5),
         "location": loc_q,
         "PUE": 3 if pue_src.startswith("class:") else _DQ_PUE.get(pue_src, 4),
@@ -2439,13 +2822,29 @@ def _check_time(at) -> None:
         raise ValueError(f"created_at must be an ISO 8601 timestamp, got {at!r}") from None
 
 
+def server_footprint(profile: str, *, aggregate_tps: float | None = None, ac_w: float | None = None,
+                     zones: list[str] | None = None, pue: float | None = None,
+                     provider: str | None = None, offline: bool = True) -> Footprint:
+    """One representative request on a loaded eight-GPU server.
+
+    Supply only whole-node readings covering the same workload and time window.
+    Provider describes the facility scenario. Never pass single-stream decode speed.
+    """
+    x = _profile(profile)
+    gen = {"model": x["model"], "provider_name": provider, "tokens_prompt": x["prompt"],
+           "tokens_completion": x["output"]}
+    return footprint(gen, server_profile=profile, aggregate_tps=aggregate_tps, ac_w=ac_w,
+                     zones=zones, pue=pue, offline=offline)
+
+
 def _footprint(gen: dict, total_b: float | None = None, active_b: float | None = None,
               zones: list[str] | None = None, pue: float | None = None,
               endpoint_tag: str | None = None, quantization: str | None = None,
               usage: dict | None = None, hardware: str | None = None,
               serving_regime: str = "single_node",
               batch: int | None = None,
-              speculative: str | None = None) -> Footprint:
+              speculative: str | None = None, server_profile: str | None = None,
+              aggregate_tps: float | None = None, ac_w: float | None = None) -> Footprint:
     """Build a footprint from an OpenRouter /generation record."""
     raw_model = gen["model"]
     model = resolve_model_id(raw_model)
@@ -2458,6 +2857,17 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     is_unlisted_model = model not in MODELS
     user_sized = (total_b is not None) or (active_b is not None)
     model_size_source = "user_estimated" if is_unlisted_model else ("user_override" if user_sized else "published")
+    if server_profile is not None:
+        x = _profile(server_profile)
+        precision = f"fp{x['bits']}"
+        for q in (quantization, gen.get("quantization"), _quant_from_tag(endpoint_tag)):
+            if q and str(q).lower() not in ("unknown", precision):
+                raise ValueError("Precision conflicts with the selected server profile")
+        quantization = precision
+        hardware = x["gpu"] if hardware is None else hardware
+        total_b = x["total"] if total_b is None else total_b
+        active_b = x["active"] if active_b is None else active_b
+        model_size_source = "benchmark_profile"
     if total_b is None:
         if is_unlisted_model:
             raise ValueError(f"No parameter count for {raw_model!r}; pass total_b= and active_b=.")
@@ -2514,7 +2924,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     widen_quant = quant_source == "model_native" and q_bits < QUANT_BITS
     if widen_quant and q_str:
         notes.append(f"serving precision unreported; low/mid sized for native {q_str.upper()} ({q_bits}-bit), high allows 16-bit sizing")
-    elif q_bits != QUANT_BITS and q_str:
+    elif q_bits != QUANT_BITS and q_str and server_profile is None:
         notes.append(f"GPU count sized for reported {q_str.upper()} ({q_bits}-bit) weights ({quant_source})")
 
     # Empirical OpenRouter probes:
@@ -2532,7 +2942,9 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     # Observed decode speed is only meaningful on streamed calls (where generation_time excludes TTFT/queueing)
     # and is reported purely as sensitivity in provenance rather than shifting the core estimate.
     streamed_tps: float | None = None
-    if not gen_s:
+    if server_profile is not None:
+        gen_s = 0.0  # Never use individual response timing for a loaded node.
+    elif not gen_s:
         gen_s = pred_s
         notes.append("no generation_time from OpenRouter; used EcoLogits fallback fit")
     elif pred_s > 0 and gen_s > pred_s:
@@ -2572,6 +2984,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         q_bits, quant_source, widen_quant, user_sized=user_sized, hardware=hardware,
         streamed_tps=streamed_tps, is_unlisted_model=is_unlisted_model,
         serving_regime=serving_regime, batch=batch, speculative=speculative,
+        server_profile=server_profile, aggregate_tps=aggregate_tps, ac_w=ac_w,
     )
 
     # Combine IT energy band and PUE band in log space via root-sum-square (prevents worst-corner stacking)
@@ -2648,7 +3061,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     ])
     denom = t_out if t_out > 0 else None
 
-    if is_unlisted_model:
+    if is_unlisted_model and server_profile is None:
         notes.append("closed/unlisted model: parameter counts are user-estimated (widened -35%/+55% size band via log-RSS)")
     if btm_applied_zones and btm_spec is not None:
         f_lo, f_hi = btm_spec["f_btm"]
@@ -2662,9 +3075,13 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         prof = PROVIDER_HARDWARE.get("non_gpu_profiles", {}).get(provider, {})
         chip_lbl = prof.get("label", NON_GPU_PROVIDERS[provider])
         mb = est["hardware_mult_band"]
+        idle_floor = NON_GPU_IDLE_FLOORS.get(provider)
+        floor_s = (f"; measured idle power floor ~{int(round(idle_floor * 100))}% TDP (arXiv:2604.10852) "
+                   f"raises off-peak sensitivity beyond the 10% GPU/TPU fleet idle assumption"
+                   if idle_floor is not None else "")
         notes.append(
             f"{provider} runs {chip_lbl}; no audited MLPerf Power / InferenceX batched curve exists "
-            f"(evidenced {mb[0]:.2f}-{mb[2]:.2f}x H100 proxy, mid {mb[1]:.2f}x; see reports/Non-GPU accelerators.md)"
+            f"(evidenced {mb[0]:.2f}-{mb[2]:.2f}x H100 proxy, mid {mb[1]:.2f}x{floor_s}; see reports/Non-GPU accelerators.md)"
         )
     if active_b > 200 and est["energy_tier"] >= 4:
         notes.append("active params >200B: outside EcoLogits fit range")
@@ -2690,16 +3107,38 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         )
     infra_s = ("racks/network/building +25–40%" if est["embodied_infra_kg"] > 0
                else "facility already inside the hardware LCA, no infrastructure uplift")
-    notes.append(
-        f"Tier-{est['energy_tier']} ({est['energy_source']}, hw {est['hardware_class']}) operational + amortized embodied (GPUs, host, "
-        f"{infra_s}; {est['embodied_lifetime_years']:g}-year life; excludes water, and training, which is a separate line); idle headroom 1.00–1.11x "
-        f"(high never stacks 1.25x on low-batch), PUE {pue_source}"
-    )
+    if server_profile is not None:
+        run = est["server"]
+        notes.append(f"{est['energy_method']} for {server_profile}, eight GPUs, {run['ac_w']:.1f} W / "
+                     f"{run['aggregate_tps']:.1f} aggregate output tokens/s. Includes prompt and host energy. "
+                     f"No additional idle uplift. PUE {pue_source} and embodied emissions modelled separately.")
+        if est["hardware_class"] == "h100_nvl":
+            notes.append("Embodied emissions use the H100 proxy for H100 NVL.")
+    else:
+        notes.append(
+            f"Tier-{est['energy_tier']} ({est['energy_source']}, hw {est['hardware_class']}) operational + amortized embodied (GPUs, host, "
+            f"{infra_s}; {est['embodied_lifetime_years']:g}-year life; excludes water, and training, which is a separate line); idle headroom 1.00–1.11x "
+            f"(high never stacks 1.25x on low-batch), PUE {pue_source}"
+        )
 
     cviews = None if conf == "user-specified" else contract_views(
         provider, list(zip(zones, raw_grid_vals)), (e_req_low, e_req, e_req_high), btm_spec, at)
 
     p_entry = PROVIDER_ZONES.get(provider or "") or {}
+    rack_prof = _rack_profile_for_hardware(est["hardware_class"])
+    used_idle = 1.0 if server_profile else IDLE_OVERHEAD_MID
+    pb = power_breakdown(
+        est["it_wh_mid"],
+        used_pue,
+        hardware_class=est["hardware_class"],
+        idle_overhead=used_idle,
+        meter_g=mid,
+        serving_regime=est["serving_regime"],
+        provider=provider,
+        energy_source=est["energy_source"],
+        pue_source=pue_source,
+        rack_profile=rack_prof,
+    )
     provenance = {
         "grid_live_zones": live_n,
         "grid_total_zones": len(valid_grid),
@@ -2707,11 +3146,15 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         "grid_missing_zones": missing,
         "pue_source": pue_source,
         "pue_class": p_entry.get("pue_class"),
+        "pue_meter_boundary": pb["pue_meter_boundary"]["pue_category"],
         "quant_source": quant_source,
         "quant_bits": q_bits,
         "quant_widened_to_16bit": widen_quant,
         "energy_tier": est["energy_tier"],
         "energy_source": est["energy_source"],
+        "energy_method": est["energy_method"],
+        "meter_boundary": pb["meter_boundary"]["it_boundary"],
+        "server": est.get("server"),
         "energy_basis": est["energy_basis"],
         "serving_regime": est["serving_regime"],
         "batch": est["batch"],
@@ -2719,9 +3162,11 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         "speculative_mode": est["speculative_mode"],
         "speculative_mult": est["speculative_mult"],
         "hardware_class": est["hardware_class"],
+        "rack_profile": rack_prof,
         "hardware_source": est["hardware_source"],
         "hardware_multiplier": est["hardware_multiplier"],
         "hw_gpus": est["hw_gpus"],
+        "non_gpu_idle_floor_pct": pb.get("non_gpu_idle_floor_pct"),
         "embodied_kg": est["embodied_kg"],
         "embodied_basis": est["embodied_basis"],
         "embodied_lifetime_years": est["embodied_lifetime_years"],
@@ -2737,9 +3182,9 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         "uncertainty_method": "log_rss",
         "grid_weighting": ("capacity_prior" if used_zone_weights else "equal"),
         "btm_blended": bool(btm_applied_zones),
-        "has_empirical_benchmark": est["inferencex_row"] is not None,
+        "has_empirical_benchmark": est["inferencex_row"] is not None or est["energy_source"] == "server_forecast",
         "embodied_infra_kg": est["embodied_infra_kg"],
-        "range_coverage": RANGE_COVERAGE,
+        "range_coverage": None if server_profile else RANGE_COVERAGE,
         "lca_scope": "inference_operational_and_infrastructure_embodied",
     }
 
@@ -2747,8 +3192,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     # (prefill to prompt tokens, cache reads to cached prompt tokens, decode to generated tokens,
     # generated split between visible output and reasoning by token count). The ML.ENERGY dense tier
     # folds ~0.75 prompt tokens per output token into decode, so there the split leans toward output.
-    pre_share = min(1.0, max(0.0, est["prefill_it_wh"] / est["it_wh_mid"])) if est["it_wh_mid"] > 0 else 0.0
-    cr_share = est["cache_read_share_of_prefill"]
+    pre_share = min(1.0, max(0.0, (est["prefill_it_wh"] or 0.0) / est["it_wh_mid"])) if est["it_wh_mid"] > 0 else 0.0
+    cr_share = est["cache_read_share_of_prefill"] or 0.0
     out_share = 1.0 - pre_share
     tot_mid = mid + est["embodied_g_mid"]
     tot_lo = lo + est["embodied_g_low"]
@@ -2786,18 +3231,19 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         pue=used_pue,
         energy_wh_low=e_req_low,
         energy_wh_high=e_req_high,
-        prefill_wh=used_pue * est["prefill_it_wh"],
+        prefill_wh=None if server_profile else used_pue * est["prefill_it_wh"],
         inferencex_benchmark=est["inferencex_row"],
         pue_band=pue_band,
-        idle_overhead=IDLE_OVERHEAD_MID,
+        idle_overhead=used_idle,
         provenance=provenance,
         contract_views=cviews,
         tokens_reasoning=t_reason,
-        token_split_g=token_split,
-        g_per_mtok=g_per_mtok,
+        token_split_g={} if server_profile else token_split,
+        g_per_mtok={} if server_profile else g_per_mtok,
         grid_factor=_grid_factor_provenance(valid_grid),
         data_quality=data_quality(provenance, conf),
         training=training_view(model, t_in + t_out),
+        power_breakdown=pb,
     )
 
 
@@ -2898,10 +3344,15 @@ class CarbonOpenRouter:
 
 def main(argv: list[str] | None = None) -> int:
     import argparse
-    p = argparse.ArgumentParser(description="Carbon per token for one OpenRouter call")
+    p = argparse.ArgumentParser(description="Carbon per token for one OpenRouter call or an offline eight-GPU server scenario")
     p.add_argument("prompt", nargs="?", default=None, help="Prompt text, '-' to read stdin, or pipe on stdin")
     p.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}")
-    p.add_argument("--model", default="meta-llama/llama-3.1-8b-instruct")
+    p.add_argument("--server-profile", choices=sorted(SERVER_PROFILES),
+                   help="Estimate one representative request offline on the specified loaded eight-GPU node")
+    p.add_argument("--aggregate-tps", type=float, help="Measured output tokens/s across that entire node")
+    p.add_argument("--ac-w", type=float, help="Measured input watts for the same node and time window")
+    p.add_argument("--pue", type=float, help="Facility PUE for a server profile")
+    p.add_argument("--model", help="OpenRouter model (default meta-llama/llama-3.1-8b-instruct)")
     p.add_argument("--zones", help="comma-separated Electricity Maps zones, e.g. SE-SE3,FR")
     p.add_argument("--max-tokens", type=int, default=200)
     p.add_argument("--quantization", help="override weight precision, e.g. fp8, fp4, bf16")
@@ -2919,25 +3370,39 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--claims", action="store_true",
                    help="also print the provider's renewable-contract claim (accounting overlay; headline unchanged)")
     a = p.parse_args(argv)
-    prompt = a.prompt
-    if prompt == "-" or (prompt is None and not sys.stdin.isatty()):
-        prompt = sys.stdin.read().strip()
-    if not prompt:
-        p.error("Provide a prompt argument or pipe prompt text on stdin.")
-    kw: dict[str, Any] = {"max_tokens": a.max_tokens}
-    if a.provider:
-        kw["provider"] = {"only": [a.provider], "allow_fallbacks": False}
-    try:
-        resp, fp = CarbonOpenRouter().chat(a.model, [{"role": "user", "content": prompt}],
-                                           zones=a.zones.split(",") if a.zones else None,
-                                           quantization=a.quantization, hardware=a.hardware,
-                                           serving_regime=a.regime, batch=a.batch,
-                                           speculative=a.speculative, **kw)
-    except KeyboardInterrupt:
-        return 130
-    except (ValueError, RuntimeError, OSError, FootprintError) as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 1
+    if a.server_profile:
+        if (a.prompt is not None or a.model or a.hardware or a.quantization or a.batch is not None
+                or a.provider or a.regime != "single_node" or a.speculative != "none"):
+            p.error("The server profile fixes the workload and hardware. Use --zones and --pue for the site.")
+        try:
+            fp = server_footprint(a.server_profile, aggregate_tps=a.aggregate_tps, ac_w=a.ac_w,
+                                  zones=a.zones.split(",") if a.zones else None, pue=a.pue)
+        except ValueError as exc:
+            p.error(str(exc))
+        resp = None
+    else:
+        if any(x is not None for x in (a.aggregate_tps, a.ac_w, a.pue)):
+            p.error("Provide a prompt or use --server-profile for offline server readings")
+        a.model = a.model or "meta-llama/llama-3.1-8b-instruct"
+        prompt = a.prompt
+        if prompt == "-" or (prompt is None and not sys.stdin.isatty()):
+            prompt = sys.stdin.read().strip()
+        if not prompt:
+            p.error("Provide a prompt argument or pipe prompt text on stdin.")
+        kw: dict[str, Any] = {"max_tokens": a.max_tokens}
+        if a.provider:
+            kw["provider"] = {"only": [a.provider], "allow_fallbacks": False}
+        try:
+            resp, fp = CarbonOpenRouter().chat(a.model, [{"role": "user", "content": prompt}],
+                                               zones=a.zones.split(",") if a.zones else None,
+                                               quantization=a.quantization, hardware=a.hardware,
+                                               serving_regime=a.regime, batch=a.batch,
+                                               speculative=a.speculative, **kw)
+        except KeyboardInterrupt:
+            return 130
+        except (ValueError, RuntimeError, OSError, FootprintError) as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
     if a.json:
         if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
             from . import provenance
@@ -2946,7 +3411,7 @@ def main(argv: list[str] | None = None) -> int:
         # Footprint.provenance is this estimate's own record; the run's code and input hashes sit beside it.
         print(json.dumps({**asdict(fp), "run_provenance": provenance.record()}, indent=2))
     else:
-        if not a.quiet:
+        if resp is not None and not a.quiet:
             print(resp["choices"][0]["message"]["content"].strip(), "\n", file=sys.stderr)
         print(fp.summary())
         if a.training:

@@ -22,7 +22,7 @@ import html
 import io
 import json
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -331,6 +331,9 @@ def _disclosed_vs_modelled(
 
     energy_tier = prov.get("energy_tier")
     energy_basis = str(prov.get("energy_basis") or f"Tier {energy_tier}")
+    energy_method = str(prov.get("energy_method") or energy_basis)
+    meter_bnd = str(prov.get("meter_boundary") or "point_d_pue3_modeled")
+    pue_cat = str(prov.get("pue_meter_boundary") or "undisclosed")
 
     p_entry = tc.PROVIDER_ZONES.get(provider or "", {})
     raw_proc = p_entry.get("procurement")
@@ -340,10 +343,10 @@ def _disclosed_vs_modelled(
 
     return [
         {"field": "Location & grid", "status": loc_status, "value": f"{zones_str} ({grid_band['mid']:.0f} g/kWh)", "basis": loc_conf},
-        {"field": "Facility PUE", "status": pue_status, "value": pue_val, "basis": pue_src},
+        {"field": "Facility PUE", "status": pue_status, "value": pue_val, "basis": f"{pue_src} (ISO cat: {pue_cat})"},
         {"field": "Accelerator hardware", "status": hw_status, "value": hw_val, "basis": hw_src or "fallback"},
         {"field": "Model parameters", "status": size_status, "value": param_label, "basis": size_src or "unknown"},
-        {"field": "Per-request energy", "status": "modelled", "value": energy_basis, "basis": f"Tier {energy_tier} (no provider meter)"},
+        {"field": "Per-request energy", "status": "modelled", "value": energy_method, "basis": f"Tier {energy_tier} ({meter_bnd}, no provider meter)"},
         {"field": "Renewable contracts", "status": proc_status, "value": proc_str, "basis": "Shown separately; never subtracted"},
     ]
 
@@ -378,6 +381,10 @@ class EndpointLabel:
     provenance_hash: str
     estimator_version: str
     grid_vintage: str
+    energy_method: str = "Modelled estimate"
+    rack_profile: str = "air_node"
+    meter_boundary: dict[str, Any] = field(default_factory=dict)
+    power_breakdown: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -491,6 +498,24 @@ def endpoint_label(
     )
     prov_hash = hashlib.sha256(hash_payload.encode("utf-8")).hexdigest()[:16]
 
+    sess_pb = tc.power_breakdown(
+        sess_band["it_wh_mid"],
+        float(fp_sess.pue),
+        hardware_class=hw_class,
+        idle_overhead=float(fp_sess.idle_overhead),
+        meter_g=sess_band["usage_g_mid"],
+        serving_regime=regime,
+        provider=provider,
+        energy_source=fp_sess.provenance.get("energy_source"),
+        pue_source=fp_sess.provenance.get("pue_source"),
+        rack_profile=fp_sess.provenance.get("rack_profile"),
+    )
+    meter_bnd = {
+        **sess_pb["meter_boundary"],
+        "pue_category": sess_pb["pue_meter_boundary"]["pue_category"],
+        "pdu_whip_gap_possible": sess_pb["pue_meter_boundary"]["pdu_whip_gap_possible"],
+    }
+
     return EndpointLabel(
         spec_version=LABEL_SPEC_VERSION,
         is_modelled=True,
@@ -530,6 +555,10 @@ def endpoint_label(
         provenance_hash=prov_hash,
         estimator_version=est_ver,
         grid_vintage=grid_vintage,
+        energy_method=str(fp_sess.provenance.get("energy_method") or "Modelled estimate"),
+        rack_profile=str(sess_pb["rack_profile"]),
+        meter_boundary=meter_bnd,
+        power_breakdown=sess_pb,
     )
 
 
@@ -607,6 +636,9 @@ def compare_endpoints(
             "session_g_high": sess["total_g_high"],
             "per_1m_uncached_g_mid": lbl.per_1m_uncached["total_g_mid"],
             "session_kwh_mid": sess["meter_kwh_mid"],
+            "energy_method": lbl.energy_method,
+            "meter_boundary": lbl.meter_boundary.get("it_boundary", "unknown"),
+            "pue_category": lbl.meter_boundary.get("pue_category", "undisclosed"),
             "comparison_status": status,
             "provenance_hash": lbl.provenance_hash,
         })
@@ -704,11 +736,22 @@ def render_label_svg(lbl: EndpointLabel) -> str:
 
     disclosed_count = sum(1 for d in lbl.disclosed_vs_modelled if d["status"] == "disclosed")
     total_dims = len(lbl.disclosed_vs_modelled)
+    mb_it = str(lbl.meter_boundary.get("it_boundary") or "point_d_pue3_modeled")
+    mb_pue = str(lbl.meter_boundary.get("pue_category") or "undisclosed")
+    pb_shares = (lbl.power_breakdown or {}).get("shares_of_utility", {})
+    pb_line = (
+        f"L0-L7 split: Silicon {pb_shares.get('active_silicon', 0)*100:.0f}% | "
+        f"Rack/Host {pb_shares.get('rack_host', 0)*100:.0f}% | "
+        f"Facility {pb_shares.get('facility', 0)*100:.0f}% | "
+        f"Idle {pb_shares.get('fleet_idle', 0)*100:.0f}% | "
+        f"VRM/Fabric {(pb_shares.get('vrm_pdn', 0)+pb_shares.get('cluster_fabric', 0))*100:.0f}%"
+        if pb_shares else f"Method: {lbl.energy_method}"
+    )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 460" width="540" height="460" role="img" aria-labelledby="lbl-title lbl-desc">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 500" width="540" height="500" role="img" aria-labelledby="lbl-title lbl-desc">
   <title id="lbl-title">AI Endpoint Carbon Label: {e(lbl.model)} on {e(lbl.provider)}</title>
   <desc id="lbl-desc">{e(lbl.statement)} Estimated {_fmt_g(sess['total_g_mid'])} CO2e ({_fmt_g(sess['total_g_low'])} to {_fmt_g(sess['total_g_high'])}) per 40-call coding session.</desc>
-  <rect x="1" y="1" width="538" height="458" rx="10" fill="#f7f6f1" stroke="#204e49" stroke-width="2"/>
+  <rect x="1" y="1" width="538" height="498" rx="10" fill="#f7f6f1" stroke="#204e49" stroke-width="2"/>
   <rect x="2" y="2" width="536" height="54" rx="8" fill="#183a3a"/>
   <text x="24" y="27" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#a8d5ce">AI ENDPOINT CARBON LABEL</text>
   <text x="24" y="45" font-family="Georgia,serif" font-size="17" fill="#ffffff">{e(lbl.model)}</text>
@@ -717,7 +760,7 @@ def render_label_svg(lbl: EndpointLabel) -> str:
 
   <text x="24" y="80" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="700" fill="#183a3a">Provider: {e(lbl.provider)}</text>
   <text x="24" y="100" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#425b59">Zones: {e(zones_preview)} | Grid: {e(grid_str)}</text>
-  <text x="24" y="118" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#425b59">Hardware: {e(lbl.hardware)} | PUE: {lbl.pue_band[1]:.2f} ({lbl.pue_band[0]:.2f}-{lbl.pue_band[2]:.2f}) | Regime: {e(lbl.serving_regime)}</text>
+  <text x="24" y="118" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#425b59">Hardware: {e(lbl.hardware)} ({e(lbl.rack_profile)}) | PUE: {lbl.pue_band[1]:.2f} ({lbl.pue_band[0]:.2f}-{lbl.pue_band[2]:.2f}) | Regime: {e(lbl.serving_regime)}</text>
 
   <line x1="24" y1="132" x2="516" y2="132" stroke="#cfd9d4" stroke-width="1"/>
   {"".join(tier_boxes)}
@@ -736,11 +779,15 @@ def render_label_svg(lbl: EndpointLabel) -> str:
   <text x="24" y="304" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#355956">DATA QUALITY (1=MEASURED, 5=DEFAULT) | MEAN {lbl.data_quality_mean:.1f} | DISCLOSED {disclosed_count}/{total_dims}</text>
   {"".join(dq_items)}
 
-  <line x1="24" y1="362" x2="516" y2="362" stroke="#cfd9d4" stroke-width="1"/>
-  <text x="24" y="382" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#183a3a">Location-based lifecycle electricity + embodied hardware. Renewable claims not subtracted.</text>
-  <text x="24" y="400" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#425b59">Not a metered GHG certificate. Ranges are conditional sensitivity bands, not confidence intervals.</text>
-  <text x="24" y="424" font-family="monospace" font-size="10.5" fill="#425b59">Gramly v{e(lbl.estimator_version)} | Spec v{e(lbl.spec_version)} | Grid {e(lbl.grid_vintage)} | Hash {e(lbl.provenance_hash)}</text>
-  <text x="24" y="442" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" fill="#00675e">https://fiacrerougieux.github.io/gramly/label.html</text>
+  <rect x="24" y="356" width="492" height="40" rx="5" fill="#eef3f0" stroke="#cfd9d4"/>
+  <text x="34" y="372" font-family="monospace" font-size="10.5" font-weight="700" fill="#183a3a">ISO 30134-2 BOUNDARY: {e(mb_it)} -&gt; Point A | PUE cat: {e(mb_pue)}</text>
+  <text x="34" y="388" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" fill="#355956">{e(pb_line)}</text>
+
+  <line x1="24" y1="408" x2="516" y2="408" stroke="#cfd9d4" stroke-width="1"/>
+  <text x="24" y="426" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#183a3a">Location-based lifecycle electricity + embodied hardware. Renewable claims not subtracted.</text>
+  <text x="24" y="444" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#425b59">Not a metered GHG certificate. Ranges are conditional sensitivity bands, not confidence intervals.</text>
+  <text x="24" y="466" font-family="monospace" font-size="10.5" fill="#425b59">Gramly v{e(lbl.estimator_version)} | Spec v{e(lbl.spec_version)} | Grid {e(lbl.grid_vintage)} | Hash {e(lbl.provenance_hash)}</text>
+  <text x="24" y="484" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" fill="#00675e">https://fiacrerougieux.github.io/gramly/label.html</text>
 </svg>
 """
 
@@ -776,6 +823,7 @@ def render_label_markdown(lbl: EndpointLabel) -> str:
     lines.extend([
         "",
         f"- **Disclosure tier:** {tier_str}",
+        f"- **Energy method & ISO 30134-2 boundary:** `{lbl.energy_method}` (`{lbl.meter_boundary.get('it_boundary', 'unknown')}` -> Point A utility; PUE cat `{lbl.meter_boundary.get('pue_category', 'undisclosed')}`; rack `{lbl.rack_profile}`)",
         f"- **Data quality (1 = measured, 5 = default):** mean `{lbl.data_quality_mean:.1f}`, worst `{lbl.data_quality_worst}` "
         + "(" + ", ".join(f"{k}={v}" for k, v in lbl.data_quality.items()) + ")",
         f"- **Provenance:** Gramly `v{lbl.estimator_version}` · spec `{lbl.spec_version}` · grid vintage `{lbl.grid_vintage}` · hash `{lbl.provenance_hash}`",
@@ -802,7 +850,8 @@ def render_label_text(lbl: EndpointLabel, *, quiet: bool = False) -> str:
         f"AI Endpoint Carbon Label: {lbl.model} @ {lbl.provider}",
         f"  Status:     {'SIZE ASSUMED - ' if lbl.size_assumed else ''}{lbl.statement}",
         f"  Zones:      {', '.join(lbl.zones)} (grid {lbl.grid_g_per_kwh['mid']:.0f} gCO2e/kWh, {lbl.location_confidence})",
-        f"  Infra:      hardware={lbl.hardware}, PUE={lbl.pue_band[1]:.2f} ({lbl.pue_band[0]:.2f}-{lbl.pue_band[2]:.2f}), regime={lbl.serving_regime}",
+        f"  Infra:      hardware={lbl.hardware} ({lbl.rack_profile}), PUE={lbl.pue_band[1]:.2f} ({lbl.pue_band[0]:.2f}-{lbl.pue_band[2]:.2f}), regime={lbl.serving_regime}",
+        f"  Boundary:   {lbl.energy_method} | ISO 30134-2 {lbl.meter_boundary.get('it_boundary', 'unknown')} -> Point A (PUE cat {lbl.meter_boundary.get('pue_category', 'undisclosed')})",
         f"  Disclosure: tier {tier} | data quality mean {lbl.data_quality_mean:.1f}/5 (worst {lbl.data_quality_worst}/5)",
         f"  Session:    {_fmt_g(sess['total_g_mid'])} CO2e ({_fmt_g(sess['total_g_low'])} to {_fmt_g(sess['total_g_high'])}) per 40-call coding session",
         f"  Per 1M tok: {_fmt_g(lbl.per_1m_uncached['total_g_mid'])} CO2e (1M out + 1M fresh in) | {_fmt_g(lbl.per_1m_cached_90pct['total_g_mid'])} (90% cached)",

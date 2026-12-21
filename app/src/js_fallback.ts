@@ -10,6 +10,8 @@ const REPO_ROOT = path.resolve(import.meta.dir, "..", "..");
 const DATA_DIR = path.join(REPO_ROOT, "data");
 
 interface EstimatorITResult {
+  source?: string;
+  method?: string;
   tier: number;
   hw: { cls: string; src: string; nonGpu: boolean };
   itLo: number;
@@ -434,6 +436,7 @@ export class JsFallbackEstimator {
     gridMap: Record<string, [number, string | null]>;
     hwCls: string;
     tier: number;
+    energyMethod?: string;
   } {
     const activeB = Number(modelTuple[3]);
     const qBits = Number(modelTuple[4]);
@@ -484,6 +487,7 @@ export class JsFallbackEstimator {
       gridMap,
       hwCls: it.hw.cls,
       tier: it.tier,
+      energyMethod: it.method,
     };
   }
 
@@ -583,6 +587,7 @@ export class JsFallbackEstimator {
       gridMap: Record<string, [number, string | null]>;
       hwCls: string;
       tier: number;
+      energyMethod?: string;
     };
     let sizeKind = "published";
     let sizeTier: string | null = null;
@@ -647,6 +652,7 @@ export class JsFallbackEstimator {
       data_quality: dq,
       hardware: res.hwCls,
       grid_weighting: prov.gridWeighting,
+      energy_method: res.energyMethod,
       notes,
     };
   }

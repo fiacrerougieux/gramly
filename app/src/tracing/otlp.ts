@@ -147,6 +147,7 @@ export async function ingestOtlpJson(
             locationConfidence = est.location_confidence;
             notesJson = JSON.stringify({
               notes: est.notes,
+              energy_method: est.energy_method,
               size_tier: est.size_tier,
               zones: est.zones,
               grid: est.grid,

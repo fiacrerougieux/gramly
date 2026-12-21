@@ -1,6 +1,6 @@
 # Can Gramly predict energy on another inference server?
 
-The experimental forecast was closer than the current default in **18 of 18 runs**. Its typical error factor was **1.33×**. It underestimated 15 runs and the geometric mean forecast was 78% of measured energy. Keep this model experimental. Its strongest use case is a familiar benchmark on another accelerator.
+The experimental forecast was closer than the current default in **18 of 18 runs**. Its typical error factor was **1.33×**. It underestimated 15 runs and the geometric mean forecast was 78% of measured energy. Gramly uses this experimental forecast only for explicitly selected eight-GPU server profiles. Ordinary requests retain the default baseline.
 
 ## Electricity at the server input
 

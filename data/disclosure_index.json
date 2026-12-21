@@ -8,9 +8,9 @@
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.7.0, snapshot 2026-12-18). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
       "data/disclosure.json": "62936d86c24ae9888af1f1b9be3bd0a8f9465e73842d86a1c6b26a2c84a9d11d",
-      "data/scorecard.json": "34ca69b9214f99c89d0211e7a396931a035dad9ec8cd4affde194f39214467d6",
+      "data/scorecard.json": "34949f70524c426be2313f47bd4b225b3d4015978d07c3cc83f879e68ba862f0",
       "data/provider_zones.json": "fadaa5b0bb9e2a4d3251024f730f427f3916e2bf702eacc931fba7fc65e16c73",
-      "data/provider_hardware.json": "8244034e306cbd9f7e1e1710be8742fcdbfe06a1af803b63368bdf51154be08e",
+      "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
     },
@@ -206,7 +206,15 @@
           "note": "Training belongs to the model's trainer; hosts do not grade training."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": true,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 1,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Nebius",
@@ -281,7 +289,15 @@
           "note": "Training belongs to the model's trainer; hosts do not grade training."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": true,
+        "per_request_boundary": "headline_only_unbounded",
+        "boundary_score": 1,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Google Cloud (Vertex)",
@@ -352,7 +368,15 @@
           "note": "Training belongs to the model's trainer; hosts do not grade training."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": true,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 1,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Azure",
@@ -422,7 +446,15 @@
           "note": "Training belongs to the model's trainer; hosts do not grade training."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "headline_only_unbounded",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Crusoe",
@@ -495,7 +527,15 @@
           "note": "Training belongs to the model's trainer; hosts do not grade training."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Cerebras",
@@ -566,7 +606,15 @@
           "note": "Training belongs to the model's trainer; hosts do not grade training."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "headline_only_unbounded",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Groq",
@@ -632,7 +680,15 @@
           "note": "Training belongs to the model's trainer; hosts do not grade training."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "headline_only_unbounded",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "CoreWeave",
@@ -700,7 +756,15 @@
           "note": "Training belongs to the model's trainer; hosts do not grade training."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Fireworks",
@@ -763,7 +827,15 @@
           "note": "Training belongs to the model's trainer; hosts do not grade training."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "DeepInfra",
@@ -827,7 +899,15 @@
           "note": "Training belongs to the model's trainer; hosts do not grade training."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Together",
@@ -892,7 +972,15 @@
           "note": "Training belongs to the model's trainer; hosts do not grade training."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Google (Gemini)",
@@ -987,7 +1075,15 @@
           "date": "2025-08-21",
           "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"
         }
-      ]
+      ],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": true,
+        "per_request_boundary": "point_a_incl_idle",
+        "boundary_score": 2,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3)."
+      }
     },
     {
       "name": "Alibaba (Qwen)",
@@ -1061,7 +1157,15 @@
           "note": "No GPU-hours, energy or CO2e for any Qwen model."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Mistral",
@@ -1140,7 +1244,15 @@
           "date": "2025-07-22",
           "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai"
         }
-      ]
+      ],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "headline_only_unbounded",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "OpenAI",
@@ -1241,7 +1353,15 @@
           "date": "2025-06-10",
           "src": "https://blog.samaltman.com/the-gentle-singularity"
         }
-      ]
+      ],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "published_method",
+        "boundary_score": 1,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE."
+      }
     },
     {
       "name": "DeepSeek",
@@ -1309,7 +1429,15 @@
           "note": "V4 technical report (arXiv 2606.19348) and V4.1-Flash card give tokens but no GPU-hours. V3 (Dec 2024) gave 2.788M H800-hours by stage, excluding ablations, and R1 its RL hours (would be a 1). Noted, not graded."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "MiniMax",
@@ -1374,7 +1502,15 @@
           "note": "MiniMax-M3 card, blog and MSA report: token budgets only, no compute, energy or CO2e."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Z.AI",
@@ -1438,7 +1574,15 @@
           "note": "GLM-5 report (arXiv 2602.15763) gives 28.5T tokens and chip platforms for inference, no GPU-hours, energy or CO2e."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Moonshot AI",
@@ -1500,7 +1644,15 @@
           "note": "Kimi K3 card: no training compute, energy or CO2e (technical report not read in full)."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "Anthropic",
@@ -1565,7 +1717,15 @@
           "note": "No model-level training energy or emissions; company-wide inventory only, which does not count."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     },
     {
       "name": "xAI",
@@ -1630,7 +1790,15 @@
           "note": "Nothing published. Epoch AI's Grok 4 estimate (~150 kt) is third-party."
         }
       },
-      "published_figures": []
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
     }
   ],
   "providers": [
@@ -5723,6 +5891,7 @@
     {
       "id": "ascend_910c",
       "label": "Huawei Ascend 910C (128 GB)",
+      "rack_profile": "liquid_orv3",
       "mem_gb": 128.0,
       "tdp_w": 600.0,
       "fp4_native": false,
@@ -5747,6 +5916,7 @@
     {
       "id": "b200",
       "label": "NVIDIA B200 (180 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 180.0,
       "tdp_w": 1000.0,
       "fp4_native": true,
@@ -5773,6 +5943,7 @@
     {
       "id": "b300",
       "label": "NVIDIA B300 (288 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 288.0,
       "tdp_w": 1200.0,
       "fp4_native": true,
@@ -5796,6 +5967,7 @@
     {
       "id": "gb200",
       "label": "NVIDIA GB200 NVL72 (188 GB/GPU)",
+      "rack_profile": "liquid_orv3",
       "mem_gb": 188.0,
       "tdp_w": 1200.0,
       "fp4_native": true,
@@ -5820,6 +5992,7 @@
     {
       "id": "gb300",
       "label": "NVIDIA GB300 NVL72 (288 GB/GPU)",
+      "rack_profile": "liquid_orv3",
       "mem_gb": 288.0,
       "tdp_w": 1400.0,
       "fp4_native": true,
@@ -5843,6 +6016,7 @@
     {
       "id": "h100",
       "label": "NVIDIA H100 SXM (80 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 80.0,
       "tdp_w": 700.0,
       "fp4_native": false,
@@ -5869,6 +6043,7 @@
     {
       "id": "h20",
       "label": "NVIDIA H20 (96 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 96.0,
       "tdp_w": 400.0,
       "fp4_native": false,
@@ -5892,6 +6067,7 @@
     {
       "id": "h200",
       "label": "NVIDIA H200 SXM (141 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 141.0,
       "tdp_w": 700.0,
       "fp4_native": false,
@@ -5916,6 +6092,7 @@
     {
       "id": "h800",
       "label": "NVIDIA H800 SXM (80 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 80.0,
       "tdp_w": 700.0,
       "fp4_native": false,
@@ -5940,6 +6117,7 @@
     {
       "id": "maia200",
       "label": "Microsoft Maia 200 (216 GB)",
+      "rack_profile": "liquid_orv3",
       "mem_gb": 216.0,
       "tdp_w": 750.0,
       "fp4_native": true,
@@ -5963,6 +6141,7 @@
     {
       "id": "mi300x",
       "label": "AMD Instinct MI300X (192 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 192.0,
       "tdp_w": 750.0,
       "fp4_native": false,
@@ -5987,6 +6166,7 @@
     {
       "id": "mi325x",
       "label": "AMD Instinct MI325X (256 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 256.0,
       "tdp_w": 1000.0,
       "fp4_native": false,
@@ -6011,6 +6191,7 @@
     {
       "id": "mi355x",
       "label": "AMD Instinct MI355X (288 GB)",
+      "rack_profile": "liquid_orv3",
       "mem_gb": 288.0,
       "tdp_w": 1400.0,
       "fp4_native": true,
@@ -6035,6 +6216,7 @@
     {
       "id": "tpu_v4",
       "label": "Google TPU v4 (32 GB)",
+      "rack_profile": "tpu_pod",
       "mem_gb": 32.0,
       "tdp_w": 170.0,
       "fp4_native": false,
@@ -6058,6 +6240,7 @@
     {
       "id": "tpu_v5e",
       "label": "Google TPU v5e (16 GB)",
+      "rack_profile": "tpu_pod",
       "mem_gb": 16.0,
       "tdp_w": 150.0,
       "fp4_native": false,
@@ -6081,6 +6264,7 @@
     {
       "id": "tpu_v5p",
       "label": "Google TPU v5p (95 GB)",
+      "rack_profile": "tpu_pod",
       "mem_gb": 95.0,
       "tdp_w": 450.0,
       "fp4_native": false,
@@ -6104,6 +6288,7 @@
     {
       "id": "tpu_v6e",
       "label": "Google TPU v6e Trillium (32 GB)",
+      "rack_profile": "tpu_pod",
       "mem_gb": 32.0,
       "tdp_w": 250.0,
       "fp4_native": false,
@@ -6127,6 +6312,7 @@
     {
       "id": "tpu_v7",
       "label": "Google TPU v7 Ironwood (192 GB)",
+      "rack_profile": "tpu_pod",
       "mem_gb": 192.0,
       "tdp_w": 800.0,
       "fp4_native": false,
@@ -6153,6 +6339,7 @@
     {
       "id": "trainium2",
       "label": "AWS Trainium2 (96 GB)",
+      "rack_profile": "air_node",
       "mem_gb": 96.0,
       "tdp_w": 500.0,
       "fp4_native": false,
@@ -6178,6 +6365,7 @@
     {
       "id": "trainium3",
       "label": "AWS Trainium3 (144 GB)",
+      "rack_profile": "liquid_orv3",
       "mem_gb": 144.0,
       "tdp_w": 900.0,
       "fp4_native": true,
@@ -6202,6 +6390,7 @@
     {
       "id": "vr200",
       "label": "NVIDIA Vera Rubin VR200 (288 GB)",
+      "rack_profile": "liquid_orv3",
       "mem_gb": 288.0,
       "tdp_w": 2300.0,
       "fp4_native": true,

@@ -6,6 +6,10 @@ All notable changes to `grams-per-token` are documented in this file.
 
 - Add offline checks for absolute energy error, comparative accuracy and routing regret across throughput holdouts and private meter exports. Production estimates and routing stay unchanged.
 
+- Wired the 8-tier data centre power hierarchy (`L0`-`L7`) and ISO/IEC 30134-2 meter boundaries across the estimator, Disclosure Index, Endpoint Carbon Labels, and local dashboard: added `rack_profile` (`air_node`, `liquid_orv3`, `tpu_pod`) in `data/provider_hardware.json` and `it_to_gpu_band()`, conserving `power_breakdown()` on `Footprint` / `otel.py` / `mcp_server.py`, `METER_BOUNDARIES`, `NON_GPU_IDLE_FLOORS`, `boundary_transparency` + RFP checks in `data/disclosure_index.json` / `docs/disclosure-index.html`, meter-boundary & `L0`-`L7` split badges in `label.py` / `docs/label.html`, and the compact interactive Power Map inside the `Footprint` tab of the local `app/` dashboard (and `scripts/build_npm.py`).
+
+- Add explicit eight-GPU server profiles to the offline CLI, Python API and browser. Choose between transferred throughput, measured aggregate throughput and paired AC readings. Show the energy method in ordinary estimates, session details, reports, comparisons, routing, advice, provider scorecards, MCP and OpenTelemetry. Ordinary request estimates remain unchanged.
+
 - Put the local dashboard, launch command and calculator link first on the homepage. All seven public pages now share navigation, typography and light and dark colours.
 
 - Unified the calculator and Research pages with a Gramly header and an accessible mobile menu. Fixed narrow-screen overflow in the calibration selector and power maps.

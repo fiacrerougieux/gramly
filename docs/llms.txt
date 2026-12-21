@@ -6,6 +6,8 @@ Important epistemic limits: Gramly outputs modelled sensitivity scenarios, not w
 
 Run the local dashboard with `npx gramlyai` on macOS or Linux using Node.js 22 or newer.
 
+For a known, loaded eight-GPU workload, use the [server calculator](https://fiacrerougieux.github.io/gramly/#server-lab) or `server_footprint(profile, aggregate_tps=None, ac_w=None)`. The experimental forecast applies only to the benchmark profiles. Supply aggregate output tokens/s across the node and optionally mean server AC watts for the same interval. Never use a single stream’s decode speed. Ordinary API and session estimates retain their existing methods.
+
 ## Web & Interactive Tools
 
 - [Interactive Carbon Calculator & Provider Scorecard](https://fiacrerougieux.github.io/gramly/#tools): Browser-based scenario sweep, calculator, compact D3 data-centre power map, provider disclosure scorecard, and SWE-bench Pareto view (aligned with Python via `tests/test_calculator_parity.py`).

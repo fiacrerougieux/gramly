@@ -196,6 +196,7 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
                 "data_quality": fp.data_quality,
                 "hardware": fp.provenance.get("hardware_class"),
                 "grid_weighting": fp.provenance.get("grid_weighting", "equal"),
+                "energy_method": fp.provenance["energy_method"],
                 "notes": fp.notes,
             }
         except Exception as e:
@@ -230,6 +231,7 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
         "energy_wh": est["wh_mid"],
         "energy_wh_low": est["wh_lo"],
         "energy_wh_high": est["wh_hi"],
+        "energy_method": est["energy_method"],
         "size_kind": est["kind"],
         "size_tier": est["tier"],
         "location_confidence": est.get("loc", "unknown"),

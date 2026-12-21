@@ -96,12 +96,25 @@ class EndpointLabelTests(unittest.TestCase):
         root = ET.fromstring(svg)
         self.assertTrue(root.tag.endswith("svg"))
         self.assertIn("MODELLED SCENARIO", svg)
+        self.assertIn("ISO 30134-2 BOUNDARY:", svg)
         self.assertIn(lbl.provenance_hash, svg)
+        self.assertTrue(lbl.energy_method)
+        self.assertIn("it_boundary", lbl.meter_boundary)
+        self.assertIsNotNone(lbl.power_breakdown)
+        pb = lbl.power_breakdown
+        assert pb is not None
+        self.assertAlmostEqual(
+            pb["facility_wh"] + pb["fleet_idle_wh"] + pb["cluster_fabric_wh"]
+            + pb["rack_host_wh"] + pb["vrm_pdn_wh"] + pb["active_silicon_wh"],
+            pb["utility_wh"],
+            places=4,
+        )
 
         for out in (svg, md, txt, qtxt):
             self.assertNotIn("\u2014", out)
         self.assertEqual(len(qtxt.splitlines()), 1)
         self.assertIn("Tier D", md)
+        self.assertIn("ISO 30134-2", md)
 
     def test_rfp_comparison_detects_clean_separation_and_exports_csv(self):
         comp = label.compare_endpoints(

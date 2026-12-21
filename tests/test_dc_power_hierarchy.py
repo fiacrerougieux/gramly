@@ -168,6 +168,69 @@ class TestDataCentrePowerHierarchy(unittest.TestCase):
         self.assertEqual(res.returncode, 0, f"Sankey graph probe failed:\n{res.stderr}\n{res.stdout}")
         self.assertEqual(res.stdout.strip(), "OK")
 
+    def test_estimator_power_breakdown_rack_profiles_and_meter_boundaries(self) -> None:
+        import mcp_server
+        import otel
+        import token_carbon as tc
+
+        # Every ENERGY_METHODS key has an explicit ISO/IEC 30134-2 meter boundary mapping
+        for key in tc.ENERGY_METHODS:
+            self.assertIn(key, tc.METER_BOUNDARIES, f"Missing METER_BOUNDARIES entry for {key}")
+            mb = tc.METER_BOUNDARIES[key]
+            self.assertTrue(mb["it_boundary"])
+            self.assertEqual(mb["utility_boundary"], "point_a_utility")
+
+        # Rack profiles distinguish liquid ORv3 and TPU pods from air-cooled nodes
+        air = tc.it_to_gpu_band(1200.0, "air_node")
+        liq = tc.it_to_gpu_band(1200.0, "liquid_orv3")
+        tpu = tc.it_to_gpu_band(450.0, "tpu_pod")
+        self.assertLess(liq[1], air[1])
+        self.assertEqual(tpu, (1.36, 1.43, 1.50))
+        with self.assertRaises(ValueError):
+            tc.it_to_gpu_band(700.0, "unknown_rack")
+
+        # power_breakdown strictly conserves Wh and gCO2e across all rack profiles
+        for rp in ("air_node", "liquid_orv3", "tpu_pod"):
+            pb = tc.power_breakdown(10.0, 1.25, rack_profile=rp, idle_overhead=1.11, meter_g=5.0)
+            total_wh = (
+                pb["facility_wh"]
+                + pb["fleet_idle_wh"]
+                + pb["cluster_fabric_wh"]
+                + pb["rack_host_wh"]
+                + pb["vrm_pdn_wh"]
+                + pb["active_silicon_wh"]
+            )
+            self.assertAlmostEqual(total_wh, pb["utility_wh"], places=5)
+            self.assertAlmostEqual(sum(pb["shares_of_utility"].values()), 1.0, places=3)
+            g = pb["co2e_g"]
+            total_g = g["facility"] + g["fleet_idle"] + g["cluster_fabric"] + g["rack_host"] + g["vrm_pdn"] + g["active_silicon"]
+            self.assertAlmostEqual(total_g, g["utility"], places=5)
+
+        # Footprint attaches power_breakdown, meter_boundary, rack_profile, and non-GPU idle floor
+        fp = tc.footprint(
+            {"model": "deepseek/deepseek-r1", "provider_name": "DeepInfra", "native_tokens_prompt": 1000, "native_tokens_completion": 200},
+            offline=True,
+        )
+        self.assertIsNotNone(fp.power_breakdown)
+        self.assertIn(fp.provenance["meter_boundary"], {m["it_boundary"] for m in tc.METER_BOUNDARIES.values()})
+        self.assertIn(fp.provenance["rack_profile"], tc.RACK_PROFILES)
+
+        fp_cb = tc.footprint(
+            {"model": "meta-llama/llama-3.3-70b-instruct", "provider_name": "Cerebras", "native_tokens_prompt": 200, "native_tokens_completion": 100},
+            offline=True,
+        )
+        self.assertEqual(fp_cb.provenance["non_gpu_idle_floor_pct"], 80.0)
+        self.assertTrue(any("80% TDP" in n for n in fp_cb.notes))
+
+        # OTel attributes and MCP server carry meter_boundary and power_breakdown
+        attrs = otel.carbon_attributes(fp)
+        self.assertEqual(attrs["gramly.energy.meter_boundary"], fp.provenance["meter_boundary"])
+        mcp_out = mcp_server._tool_estimate_footprint(
+            {"model": "deepseek/deepseek-r1", "provider": "DeepInfra", "prompt_tokens": 1000, "output_tokens": 200}
+        )
+        self.assertEqual(mcp_out["meter_boundary"], fp.provenance["meter_boundary"])
+        self.assertIsNotNone(mcp_out["power_breakdown"])
+
 
 if __name__ == "__main__":
     unittest.main()

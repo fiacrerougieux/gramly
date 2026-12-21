@@ -1,6 +1,6 @@
 # Model validation report
 
-*Generated: 2026-12-19 (`grams-per-token v0.7.0`) by `scripts/validate_model.py`.*
+*Generated: 2026-12-21 (`grams-per-token v0.7.0`) by `scripts/validate_model.py`.*
 
 Offline, non-circular validation across vendored ML.ENERGY v3 (453 rows), SemiAnalysis InferenceX (78 rows), and MLPerf Inference Power v5.0/v5.1 (12 rows).
 

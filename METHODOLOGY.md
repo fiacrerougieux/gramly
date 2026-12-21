@@ -22,11 +22,27 @@ This document covers the physical model, data sources, grid backends, validation
 | Datacenter cooling water (WUE) | No | Rarely disclosed at site level |
 | Marginal grid intensity (MOER / SRMER) | No | Routing and accounting use average grid carbon intensity |
 
-Energy is measured GPU benchmark energy for the model and tokens, times host and facility overhead (PUE), times the carbon intensity of the grid where the request probably ran, plus a share of the hardware's manufacturing footprint. Accuracy against external measurements is checked in [`tests/test_calibration.py`](./tests/test_calibration.py) and [`scripts/validate_model.py`](./scripts/validate_model.py).
+For ordinary API calls, Gramly estimates server electricity using InferenceX measurements where available and a hardware and model calculation otherwise. Operational emissions multiply this energy by facility PUE and grid intensity. Hardware manufacturing adds a separate share. Accuracy against external measurements is checked in [`tests/test_calibration.py`](./tests/test_calibration.py) and [`scripts/validate_model.py`](./scripts/validate_model.py).
 
 When a provider may serve a request from several grid zones, the range always spans the lowest to highest candidate zone intensity. Providers without a published traffic split use the unweighted mean as the midpoint, while broad regional pools (`@US`, `@EU`, `@GLOBAL`) and `Azure` EU weight the midpoint by open operating-capacity / metered-electricity priors (`group_weights` / `zone_weights` in `data/provider_zones.json`).
 
 Every entry point (`footprint()`, the router, the advisor and the usage report) finds those zones with one function, `candidate_zones()`: the endpoint tag first (`mistral/eu`), then a `data_region` of `us` or `europe`, then the provider's listed sites that were serving on the call's date. `CarbonOpenRouter.chat()` checks the PUE, model sizes, batch and speculative-decoding mode before it sends the paid request. With `--json`, the estimate's own record stays under `provenance` and the run's code and input hashes go under `run_provenance`.
+
+### Loaded server profiles
+
+Use `server_footprint(profile, aggregate_tps=None, ac_w=None)` for a representative request on a loaded eight-GPU node. Select a profile only when the model, GPU variant, precision, workload, power cap and MLPerf mode match. The browser keeps this calculation separate from API comparisons. The lower-level `footprint(..., server_profile=...)` rejects conflicting token counts, sizes, precision, hardware, cache reuse, batch or serving options. No profile is inferred from a provider, batch setting, individual response time or streamed token rate. Ordinary calls use the existing five tiers. Each result records its energy method.
+
+| Evidence for the same node and time window | Server energy method | IT sensitivity assumption |
+| --- | --- | --- |
+| Mean AC watts and aggregate output tokens/s | Divide the two supplied readings | Use readings as supplied. Instrument uncertainty is unknown. |
+| Aggregate output tokens/s alone | Divide modelled server watts by measured throughput | Divide and multiply by 1.25 |
+| Matching profile alone | Divide modelled server watts by forecast aggregate throughput | Divide and multiply by 2 |
+
+These round factors are illustrative stress tests. The [18 retrospective cases](./reports/Candidate%20validation.md) had worst errors of 1.16× with throughput supplied and 1.82× with throughput forecast. They informed the choices and provide no independent coverage guarantee. Forecasts were low in 15 cases. The original baseline remains available for comparison. B300 lacks matched wall-power validation.
+
+The result in joules per generated token already includes prefill, host overhead and idle time within the run. Multiply by representative output length and divide by 3,600 for server Wh. Apply PUE once. There is no extra idle uplift, per-stage split or allocation for downtime outside the run. Amortise all eight GPUs and host over the request's share of node time (output length divided by aggregate rate), using H100 manufacturing data as a proxy for H100 NVL. Throughput uncertainty affects this time only when forecast. Grid, PUE and embodied assumptions remain separate even with a meter.
+
+The [profile generator](./scripts/validate_candidate.py) uses configuration identifiers from the measured runs. Forecasts exclude target speeds and AC readings. The [validation report](./reports/Candidate%20validation.md) documents the 197 reference submissions, vendor exclusions, assumed batch sizes and transfer model.
 
 ### Qwen3 Coder estimates
 
