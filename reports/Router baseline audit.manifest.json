@@ -15,12 +15,12 @@
   "provenance": {
     "estimator_version": "0.7.0",
     "code": {
-      "commit": "dc69c0a1e9554127450d79af4cbce516b3a64ad7",
+      "commit": "574625c486664602d157e45280921d7e0c21d3a4",
       "dirty": true
     },
     "inputs": {
       "data/server_profiles.json": "86eb5bf79a1ecaf465e9c27b47cb543d7e4c95502bd1ed52346fa21ba6d93421",
-      "data/provider_zones.json": "fadaa5b0bb9e2a4d3251024f730f427f3916e2bf702eacc931fba7fc65e16c73",
+      "data/provider_zones.json": "5f271027a2c1f661a01e53efb68dd2151ae1fb300d901701f572bc91601906d3",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
       "data/inferencex_power.json": "de2ccfc9ffe0ca2c3fff73f4643a497a38a1ef174c97d4e18cbf54ea44db30bc",
@@ -36,7 +36,7 @@
     "provenance.py": "b4a12502edbab08dcc6e41733598b3839c048ca0e31f10ba832ce9f7b730094d",
     "scripts/audit_router_baselines.py": "7712ba802ef07b47939090ba148c9f75c45fe11e8c31e0a6d0e008a0b1aef67b"
   },
-  "result_digest": "f6a2356d3c3356cf9f990d85b2c67db677043c6d7d8f6bdb9625785be421a538",
+  "result_digest": "00406ea4e2160a0c558da7d3e2f2ecabafc5d0aaa96797e6b291cca18cc88db7",
   "headline": {
     "strategy": "high",
     "n_models": 17,

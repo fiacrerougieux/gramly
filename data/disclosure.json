@@ -1,7 +1,7 @@
 {
  "_meta": {
   "version": "1.0",
-  "as_of": "2026-12-11",
+  "as_of": "2026-12-22",
   "scope": "Public, linkable documents by the company itself. Third-party estimates and press reports do not earn grades.",
   "rubric": {
    "location": [
@@ -1617,6 +1617,1594 @@
      "criterion": "all",
      "from": null,
      "to": 5,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Meta (Llama)": {
+   "role": "maker",
+   "zones_key": "Meta",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://sustainability.atmeta.com/",
+     "quote": "across 28 U.S. states and 7 countries",
+     "checked": "2026-12-22",
+     "note": "US-anchored fleet; Meta Llama API does not expose per-request region or site selection."
+    },
+    "pue": {
+     "g": 1,
+     "src": "https://sustainability.atmeta.com/",
+     "quote": "average data center PUE of 1.08",
+     "checked": "2026-12-22",
+     "note": "Fleet-wide average PUE 1.08 in 2025/2026 Sustainability Report; site-by-site PUE not itemized in main report."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+     "quote": "NVIDIA H100-80GB",
+     "checked": "2026-12-22",
+     "note": "Fleet-level GPU disclosure; no per-endpoint serving hardware."
+    },
+    "model_size": {
+     "g": 3,
+     "src": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+     "quote": "400 billion total parameters with 17 billion active parameters",
+     "checked": "2026-12-22",
+     "note": "Open-weight flagship Llama 4 Maverick (400B/17B active) and Scout (109B/17B active) disclose both total and active parameters."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 2,
+     "src": "https://sustainability.atmeta.com/",
+     "quote": "100% of its annual electricity use with clean and renewable energy purchases",
+     "checked": "2026-12-22",
+     "note": "Publishes both location-based and market-based Scope 2 emissions plus 100% annual renewable match; no hourly CFE share published."
+    },
+    "water_embodied": {
+     "g": 1,
+     "src": "https://sustainability.atmeta.com/",
+     "quote": "fleet-wide data center WUE of 0.14",
+     "checked": "2026-12-22",
+     "note": "Fleet water consumption (753M gal data centers) and Scope 3 capital goods reported; no per-request water or embodied figure."
+    },
+    "training": {
+     "g": 1,
+     "src": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+     "quote": "7.38 million GPU hours",
+     "checked": "2026-12-22",
+     "note": "Llama 4 model cards disclose 7.38M H100 GPU-hours and ~1,999 tCO2e location-based pretraining emissions (market-based 0 tCO2e)."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://sustainability.atmeta.com/",
+    "https://huggingface.co/meta-llama"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 10,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Tencent (Hunyuan)": {
+   "role": "maker",
+   "zones_key": "Tencent",
+   "grades": {
+    "location": {
+     "g": 2,
+     "src": "https://openrouter.ai/api/v1/providers",
+     "quote": "datacenters: [SG]",
+     "checked": "2026-12-22",
+     "note": "Official Singapore (SG) serving zone in provider_zones.json and OpenRouter metadata."
+    },
+    "pue": {
+     "g": 1,
+     "src": "https://www.tencent.com/en-us/esg.html",
+     "quote": "owned data centres year-over-year from 1.257 to 1.246",
+     "checked": "2026-12-22",
+     "note": "Owned data center fleet average PUE 1.246 in Tencent ESG Report; no per-site PUE table."
+    },
+    "hardware": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No serving hardware disclosed per model or fleet for API endpoints."
+    },
+    "model_size": {
+     "g": 3,
+     "src": "https://www.tencent.com/en-us/esg.html",
+     "quote": "Tencent Hunyuan 3.0: 295B total, 21B active; Hunyuan-Large: 389B total, 52B active",
+     "checked": "2026-12-22",
+     "note": "Open-weight Hunyuan flagship releases disclose total and active MoE parameters; note that closed TurboS API checkpoints are not separately sized."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 2,
+     "src": "https://www.tencent.com/en-us/esg.html",
+     "quote": "Location-based Scope 2 emissions 4,906,182.6 tCO2e; market-based 2,548,941.3 tCO2e",
+     "checked": "2026-12-22",
+     "note": "Publishes both location-based and market-based Scope 2 emissions and 82.9% owned data center green electricity share."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No fleet data center water or per-request embodied disclosure verified."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No model-level location-based training energy or CO2e disclosed for Hunyuan flagships."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://www.tencent.com/en-us/esg.html"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 8,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Baidu (ERNIE)": {
+   "role": "maker",
+   "zones_key": "Baidu",
+   "country_zones": [
+    "CN"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://esg.baidu.com/",
+     "quote": "Baidu cloud infrastructure and data centers in China",
+     "checked": "2026-12-22",
+     "note": "China-hosted Qianfan/ERNIE infrastructure; no per-request region or grid zone exposed on API."
+    },
+    "pue": {
+     "g": 1,
+     "src": "https://esg.baidu.com/",
+     "quote": "average PUE of 1.19 in 2023",
+     "checked": "2026-12-22",
+     "note": "Baidu ESG Reports disclose fleet average PUE (1.161 in 2022, 1.19 in 2023); no per-site assured PUE."
+    },
+    "hardware": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-model or fleet serving hardware disclosed for API endpoints."
+    },
+    "model_size": {
+     "g": 3,
+     "src": "https://yiyan.baidu.com/",
+     "quote": "ERNIE 4.5 300B-424B total parameters, 47B active parameters",
+     "checked": "2026-12-22",
+     "note": "ERNIE 4.5 technical report and open-weight releases disclose both total and active MoE parameters."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 2,
+     "src": "https://esg.baidu.com/",
+     "quote": "Location-based Scope 2: 781,831.8 tonnes CO2e; market-based: 693,053.2 tonnes CO2e",
+     "checked": "2026-12-22",
+     "note": "Publishes both location-based and market-based Scope 2 emissions in Baidu ESG Report."
+    },
+    "water_embodied": {
+     "g": 1,
+     "src": "https://esg.baidu.com/",
+     "quote": "total annual water consumption 1.3 million to 1.5 million tons",
+     "checked": "2026-12-22",
+     "note": "Fleet enterprise water consumption and facility WUE examples (Dingxing 0.92) reported; no per-request figure."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No model-level location-based training energy or CO2e disclosed for ERNIE 4.5."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://esg.baidu.com/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 8,
+     "note": "First graded."
+    }
+   ]
+  },
+  "NVIDIA (Nemotron / NIM)": {
+   "role": "maker",
+   "zones_key": "Nvidia",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://openrouter.ai/api/v1/providers",
+     "quote": "datacenters: [US]",
+     "checked": "2026-12-22",
+     "note": "OpenRouter declared US for NVIDIA NIM hosted endpoints; no per-request grid zone."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "FY25 Sustainability Report applies Uptime 1.56 industry average for estimates rather than metered own fleet PUE."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://build.nvidia.com/",
+     "quote": "NVIDIA accelerated computing infrastructure",
+     "checked": "2026-12-22",
+     "note": "Fleet-level NVIDIA GPU disclosure; no per-endpoint chip breakdown on hosted NIM API."
+    },
+    "model_size": {
+     "g": 3,
+     "src": "https://build.nvidia.com/",
+     "quote": "Nemotron open-weight model family",
+     "checked": "2026-12-22",
+     "note": "Open-weight Nemotron flagship releases disclose total and active parameter counts."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published for NIM endpoints."
+    },
+    "accounting": {
+     "g": 2,
+     "src": "https://www.nvidia.com/en-us/sustainability/",
+     "quote": "Scope 2 Location-Based: 228,378 MT CO2e; Market-Based: 0 MT CO2e",
+     "checked": "2026-12-22",
+     "note": "FY25 Sustainability Report publishes both location-based and market-based Scope 2 emissions with 100% renewable match."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No corporate fleet data center water total or per-request embodied figure published."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No model-level location-based training CO2e disclosed for flagship Nemotron releases."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://www.nvidia.com/en-us/sustainability/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 7,
+     "note": "First graded."
+    }
+   ]
+  },
+  "ByteDance (Seed)": {
+   "role": "maker",
+   "zones_key": "Seed",
+   "grades": {
+    "location": {
+     "g": 2,
+     "src": "https://seed.bytedance.com/",
+     "quote": "Malaysia (MY-WM) and Ireland (IE) international serving zones",
+     "checked": "2026-12-22",
+     "note": "Official international serving zones (MY-WM, IE) recorded in provider_zones.json."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "Privately held; no public fleet or site PUE disclosed."
+    },
+    "hardware": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No serving hardware disclosed for Seed/Doubao API endpoints."
+    },
+    "model_size": {
+     "g": 3,
+     "src": "https://seed.bytedance.com/",
+     "quote": "Seed1.6: 230B total parameters, 23B active parameters",
+     "checked": "2026-12-22",
+     "note": "Seed 1.6 technical disclosure specifies both total (230B) and active (23B) MoE parameters."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No public Scope 2 inventory or renewable matching claim published."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied emissions figures published."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No model-level training energy or CO2e disclosed for Seed flagships."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://seed.bytedance.com/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 5,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Cohere": {
+   "role": "maker",
+   "zones_key": "Cohere",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://cohere.com/blog/command-a",
+     "quote": "deployed across cloud infrastructure in North America",
+     "checked": "2026-12-22",
+     "note": "US/North America default cloud hosting; no per-request region or grid zone on default API."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No standalone PUE disclosure."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://cohere.com/blog/command-a",
+     "quote": "requires only two GPUs (such as NVIDIA A100s or H100s)",
+     "checked": "2026-12-22",
+     "note": "Fleet/deployment hardware class noted in Command A release; no per-endpoint serving chip."
+    },
+    "model_size": {
+     "g": 3,
+     "src": "https://cohere.com/blog/command-a",
+     "quote": "Command A: 111 billion parameters",
+     "checked": "2026-12-22",
+     "note": "Flagship Command A discloses 111B dense parameters (total = active = 111B)."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No corporate Scope 2 inventory or renewable claim published."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied emissions figures published."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No model-level training energy or CO2e disclosed for Command A."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://cohere.com/blog/command-a"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 5,
+     "note": "First graded."
+    }
+   ]
+  },
+  "StepFun": {
+   "role": "maker",
+   "zones_key": "StepFun",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://openrouter.ai/api/v1/providers",
+     "quote": "datacenters: [US]",
+     "checked": "2026-12-22",
+     "note": "OpenRouter declared US endpoint; no per-request grid zone."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No PUE disclosure found."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://huggingface.co/stepfun-ai",
+     "quote": "optimized on NVIDIA Hopper GPUs",
+     "checked": "2026-12-22",
+     "note": "Step-3 technical report describes Hopper GPU serving architecture at fleet level."
+    },
+    "model_size": {
+     "g": 3,
+     "src": "https://huggingface.co/stepfun-ai",
+     "quote": "Step-3: 321B total parameters (316B LLM MoE), 38B active parameters",
+     "checked": "2026-12-22",
+     "note": "Step-3 technical paper and model card disclose both total and active MoE parameters."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or emissions inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No model-level training energy or CO2e disclosed for Step-3."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://huggingface.co/stepfun-ai"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 5,
+     "note": "First graded."
+    }
+   ]
+  },
+  "AI21 Labs (Jamba)": {
+   "role": "maker",
+   "zones_key": "AI21",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://www.ai21.com/blog/announcing-jamba-model-family/",
+     "quote": "hosted on AWS US East",
+     "checked": "2026-12-22",
+     "note": "US AWS-hosted infrastructure; no per-request region selection on direct API."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No standalone PUE disclosure."
+    },
+    "hardware": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No serving hardware disclosed for AI21 API endpoints."
+    },
+    "model_size": {
+     "g": 3,
+     "src": "https://www.ai21.com/blog/announcing-jamba-model-family/",
+     "quote": "Jamba 1.5 Large: 398B total, 94B active; Mini: 52B total, 12B active",
+     "checked": "2026-12-22",
+     "note": "Jamba 1.5 model cards disclose both total and active hybrid SSM-Transformer MoE parameters."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or emissions inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No model-level training energy or CO2e disclosed for Jamba 1.5."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://www.ai21.com/blog/announcing-jamba-model-family/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 4,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Amazon Nova": {
+   "role": "maker",
+   "zones_key": "Amazon Nova",
+   "grades": {
+    "location": {
+     "g": 2,
+     "src": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html",
+     "quote": "available in US East (N. Virginia) us-east-1 and US West (Oregon) us-west-2",
+     "checked": "2026-12-22",
+     "note": "Served in named AWS Bedrock regions; cross-region inference profiles span multiple regions."
+    },
+    "pue": {
+     "g": 2,
+     "src": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
+     "quote": "AWS global fleet PUE 1.14 with regional PUE breakdown",
+     "checked": "2026-12-22",
+     "note": "Inherits AWS published regional PUE table (fleet 1.14)."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://docs.aws.amazon.com/bedrock/",
+     "quote": "optimized on AWS Trainium and Inferentia",
+     "checked": "2026-12-22",
+     "note": "Fleet-level custom silicon disclosure; no per-endpoint serving hardware."
+    },
+    "model_size": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "Amazon Nova Micro, Lite, Pro and Premier parameter counts are proprietary and undisclosed."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 2,
+     "src": "https://sustainability.aboutamazon.com/",
+     "quote": "100% annual renewable match with location- and market-based Scope 2",
+     "checked": "2026-12-22",
+     "note": "Inherits Amazon corporate sustainability report (location- and market-based Scope 2; no hourly CFE)."
+    },
+    "water_embodied": {
+     "g": 1,
+     "src": "https://sustainability.aboutamazon.com/",
+     "quote": "AWS fleet WUE and water replenishment reporting",
+     "checked": "2026-12-22",
+     "note": "Fleet-level water reporting only; no per-request figure."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No model-level training compute, energy or CO2e disclosed for Amazon Nova."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://docs.aws.amazon.com/bedrock/",
+    "https://sustainability.aboutamazon.com/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 8,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Perplexity": {
+   "role": "maker",
+   "zones_key": "Perplexity",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://docs.perplexity.ai/",
+     "quote": "hosted in the United States",
+     "checked": "2026-12-22",
+     "note": "US-hosted Sonar API infrastructure; no multi-region or grid zone selection."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No PUE disclosure found."
+    },
+    "hardware": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No serving hardware disclosed."
+    },
+    "model_size": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "Parameter counts for Sonar, Sonar Pro and Sonar Reasoning Pro are undisclosed."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or emissions inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No model-level training compute, energy or CO2e disclosed for Sonar."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://docs.perplexity.ai/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 1,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Nscale": {
+   "role": "host",
+   "grades": {
+    "location": {
+     "g": 2,
+     "src": "https://www.nscale.com/",
+     "quote": "AI factory sites in Glomfjord and Narvik, Northern Norway",
+     "checked": "2026-12-22",
+     "note": "Named Norwegian hydroelectric data center sites (NO)."
+    },
+    "pue": {
+     "g": 1,
+     "src": "https://www.nscale.com/",
+     "quote": "closed-loop direct-to-chip liquid cooling targeting PUE 1.10-1.15",
+     "checked": "2026-12-22",
+     "note": "Design target PUE band published for Arctic liquid-cooled sites; no assured operational site PUE yet."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://www.nscale.com/",
+     "quote": "NVIDIA H100, B200 and B300 GPU clusters",
+     "checked": "2026-12-22",
+     "note": "Fleet-level NVIDIA Hopper/Blackwell disclosure; no per-endpoint chip mapping."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 1,
+     "src": "https://www.nscale.com/",
+     "quote": "100% renewable Norwegian hydroelectric power",
+     "checked": "2026-12-22",
+     "note": "Site-level 100% renewable hydro claim; no full corporate Scope 2 inventory."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "Closed-loop liquid cooling noted qualitatively; no water or embodied figures published."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://www.nscale.com/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 5,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Databricks (Mosaic AI)": {
+   "role": "host",
+   "zones_key": "Databricks",
+   "grades": {
+    "location": {
+     "g": 2,
+     "src": "https://docs.databricks.com/",
+     "quote": "deployed in customer-selected AWS, Azure, and Google Cloud regions",
+     "checked": "2026-12-22",
+     "note": "Region selectable per workspace/serving deployment on hyperscale clouds."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "Private SaaS platform; no standalone corporate PUE or ESG report published."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://docs.databricks.com/",
+     "quote": "NVIDIA GPU clusters via Mosaic AI Model Serving",
+     "checked": "2026-12-22",
+     "note": "Fleet-level GPU disclosure; no per-endpoint serving chip on OpenRouter."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No standalone corporate Scope 2 inventory or renewable claim published."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures published."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://docs.databricks.com/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 3,
+     "note": "First graded."
+    }
+   ]
+  },
+  "DigitalOcean (Gradient AI)": {
+   "role": "host",
+   "zones_key": "DigitalOcean",
+   "grades": {
+    "location": {
+     "g": 2,
+     "src": "https://www.digitalocean.com/products/gradient",
+     "quote": "GPU Droplets across named regional data centers",
+     "checked": "2026-12-22",
+     "note": "Named regional data centers for GPU Droplets and Gradient AI."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No standalone annual ESG report or fleet PUE published."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://www.digitalocean.com/products/gradient",
+     "quote": "NVIDIA and AMD GPU Droplets",
+     "checked": "2026-12-22",
+     "note": "Fleet-level GPU disclosure; no per-endpoint serverless chip mapping."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No standalone Scope 2 inventory or renewable percentage published."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures published."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://www.digitalocean.com/products/gradient"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 3,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Cloudflare (Workers AI)": {
+   "role": "host",
+   "zones_key": "Cloudflare",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://developers.cloudflare.com/workers-ai/",
+     "quote": "GPUs across 100+ cities with EU and US jurisdiction controls",
+     "checked": "2026-12-22",
+     "note": "Global edge routing with country/jurisdiction controls; no per-request grid zone returned."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "Impact Report does not publish a fleet PUE number."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://developers.cloudflare.com/workers-ai/",
+     "quote": "NVIDIA GPUs deployed across Cloudflare edge PoPs",
+     "checked": "2026-12-22",
+     "note": "Fleet-level NVIDIA GPU disclosure; no per-model or per-endpoint chip."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 2,
+     "src": "https://www.cloudflare.com/impact/",
+     "quote": "Scope 2 location-based 62,782 MT CO2e; market-based 0 MT CO2e (100% renewable match)",
+     "checked": "2026-12-22",
+     "note": "ISO 14064 verified Impact Report publishes both location-based and market-based Scope 2."
+    },
+    "water_embodied": {
+     "g": 1,
+     "src": "https://www.cloudflare.com/impact/",
+     "quote": "Scope 3 supply chain and network equipment emissions 43,071 MT CO2e",
+     "checked": "2026-12-22",
+     "note": "Corporate Scope 3 infrastructure footprint reported; no per-request figure."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://www.cloudflare.com/impact/",
+    "https://developers.cloudflare.com/workers-ai/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 5,
+     "note": "First graded."
+    }
+   ]
+  },
+  "SambaNova": {
+   "role": "host",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://sambanova.ai/",
+     "quote": "hosted in certified US and European partner data centers",
+     "checked": "2026-12-22",
+     "note": "Country-level partner colocation disclosure; no per-request region or site selection."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No fleet PUE published (only ~10 kW SambaRack IT power spec)."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://sambanova.ai/",
+     "quote": "SambaNova SN40L RDU SambaRack fleet",
+     "checked": "2026-12-22",
+     "note": "Uniform SN40L RDU fleet; consistent with Groq/Cerebras grading (no per-endpoint statement, so 1)."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "Relative tokens-per-watt benchmarks only; no per-request energy figure with boundary."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or Scope 2 inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://sambanova.ai/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 2,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Tenstorrent": {
+   "role": "host",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://openrouter.ai/api/v1/providers",
+     "quote": "datacenters: [US]",
+     "checked": "2026-12-22",
+     "note": "OpenRouter declared US; hosted via partner neoclouds without per-request grid zone."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No fleet PUE published."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://tenstorrent.com/",
+     "quote": "Tenstorrent Wormhole and Blackhole Tensix accelerators",
+     "checked": "2026-12-22",
+     "note": "Fleet-level Wormhole/Blackhole disclosure; consistent with Groq/Cerebras grading."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or Scope 2 inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://tenstorrent.com/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 2,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Baseten": {
+   "role": "host",
+   "zones_key": "BaseTen",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://www.baseten.co/",
+     "quote": "Multi-cloud Capacity Management across North America and Europe",
+     "checked": "2026-12-22",
+     "note": "US/EU multi-cloud footprint; serverless OpenRouter traffic does not expose grid zone."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No standalone PUE disclosure."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://www.baseten.co/",
+     "quote": "NVIDIA H100, H200 and B200 GPUs",
+     "checked": "2026-12-22",
+     "note": "Fleet-level NVIDIA GPU disclosure; no per-endpoint chip mapping on OpenRouter."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or Scope 2 inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://www.baseten.co/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 2,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Novita AI": {
+   "role": "host",
+   "zones_key": "Novita",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://novita.ai/",
+     "quote": "globally distributed GPU cloud across US, Europe and Asia-Pacific",
+     "checked": "2026-12-22",
+     "note": "Country-level multi-region footprint; serverless API does not expose region per request."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No PUE disclosure found."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://novita.ai/",
+     "quote": "NVIDIA H200, H100, B200, A100, L40S and RTX 4090/5090 GPUs",
+     "checked": "2026-12-22",
+     "note": "Fleet-level GPU inventory listed; no per-endpoint serving chip."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or Scope 2 inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://novita.ai/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 2,
+     "note": "First graded."
+    }
+   ]
+  },
+  "SiliconFlow": {
+   "role": "host",
+   "zones_key": "SiliconFlow",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://openrouter.ai/api/v1/providers",
+     "quote": "datacenters: [US]",
+     "checked": "2026-12-22",
+     "note": "OpenRouter declared US gateway; no per-request grid zone."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No PUE disclosure found."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://www.siliconflow.com/",
+     "quote": "NVIDIA H100, H200, RTX 4090 and AMD MI300 accelerators",
+     "checked": "2026-12-22",
+     "note": "Fleet-level heterogeneous GPU disclosure; no per-endpoint chip."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or Scope 2 inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://www.siliconflow.com/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 2,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Modal": {
+   "role": "host",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://modal.com/",
+     "quote": "US multi-cloud serverless GPU infrastructure",
+     "checked": "2026-12-22",
+     "note": "US multi-cloud footprint; no per-request grid zone."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No standalone PUE disclosure."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://modal.com/",
+     "quote": "NVIDIA H100, A100, L40S and T4 GPU fleets",
+     "checked": "2026-12-22",
+     "note": "Fleet-level NVIDIA GPU disclosure; no per-endpoint chip on OpenRouter."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or Scope 2 inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://modal.com/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 2,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Venice AI": {
+   "role": "host",
+   "zones_key": "Venice",
+   "country_zones": [
+    "@US"
+   ],
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://openrouter.ai/api/v1/providers",
+     "quote": "datacenters: [US]",
+     "checked": "2026-12-22",
+     "note": "OpenRouter declared US; no per-request grid zone."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No PUE disclosure found."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://venice.ai/",
+     "quote": "partner NVIDIA H100 and A100 GPU clusters",
+     "checked": "2026-12-22",
+     "note": "Fleet-level GPU disclosure; no per-endpoint chip."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or Scope 2 inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://venice.ai/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 2,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Parasail": {
+   "role": "host",
+   "grades": {
+    "location": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "Global bare-metal aggregator across partner facilities; OpenRouter endpoints do not disclose location."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No PUE disclosure found."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://www.parasail.io/",
+     "quote": "NVIDIA H100, H200, Blackwell and d-Matrix Corsair accelerators",
+     "checked": "2026-12-22",
+     "note": "Fleet-level heterogeneous accelerator disclosure; no per-endpoint chip."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or Scope 2 inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://www.parasail.io/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 1,
+     "note": "First graded."
+    }
+   ]
+  },
+  "FriendliAI": {
+   "role": "host",
+   "zones_key": "Friendli",
+   "grades": {
+    "location": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "Global multi-cloud serverless inference; OpenRouter endpoints do not disclose location."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No PUE disclosure found."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://friendli.ai/",
+     "quote": "NVIDIA A100, H100 and L-series GPUs",
+     "checked": "2026-12-22",
+     "note": "Fleet-level GPU disclosure; no per-endpoint chip."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or Scope 2 inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://friendli.ai/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 1,
+     "note": "First graded."
+    }
+   ]
+  },
+  "Chutes": {
+   "role": "host",
+   "grades": {
+    "location": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "Decentralized Bittensor Subnet 64 network of independent global GPU miners; physical location is structurally unknowable."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No PUE disclosure possible without miner facility telemetry."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://chutes.ai/",
+     "quote": "NVIDIA H100 and RTX/A6000 miner fleet",
+     "checked": "2026-12-22",
+     "note": "Heterogeneous fleet-level GPU disclosure; no per-endpoint verified chip."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or Scope 2 inventory."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-22",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://chutes.ai/"
+   ],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "criterion": "all",
+     "from": null,
+     "to": 1,
      "note": "First graded."
     }
    ]

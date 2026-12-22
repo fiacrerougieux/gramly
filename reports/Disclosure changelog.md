@@ -1,19 +1,19 @@
 # AI Inference Disclosure Changelog
 
-*Index version:* `0.7.0-2026-12-18` (schema `1.0.0`, data as of `2026-12-18`).
+*Index version:* `0.7.0-2026-12-22` (schema `1.0.0`, data as of `2026-12-22`).
 
-This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **21 graded companies**, **73 mapped endpoints**, and **51 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
+This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **45 graded companies**, **78 mapped endpoints**, and **51 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
 
 ## Current index snapshot
 
 | Metric | Value |
 | :--- | ---: |
-| Graded companies (makers / hosts) | 21 (10 / 11) |
+| Graded companies (makers / hosts) | 45 (20 / 25) |
 | Companies reaching Tier S (>=75% of disclosure points) | 0 |
-| Mean company disclosure score | 29.9% |
-| Mapped inference providers / endpoints | 73 |
-| Providers with official location docs | 14 |
-| Providers with published PUE | 7 |
+| Mean company disclosure score | 26.3% |
+| Mapped inference providers / endpoints | 78 |
+| Providers with official location docs | 15 |
+| Providers with published PUE | 11 |
 | Providers with documented on-site fossil gas (BTM) | 4 |
 | Providers with hourly CFE disclosures | 2 |
 | Harmonised lifecycle grid zones | 51 |
@@ -23,11 +23,11 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | Tier | Threshold | Meaning | Companies |
 | :--- | :--- | :--- | ---: |
 | **S** | >= 75% | Labels every request | 0 |
-| **A** | >= 40% | Where, how efficient, what it emits | 4 |
-| **B** | >= 30% | Where it runs, plus a renewables claim | 5 |
-| **C** | >= 20% | One strong item or one headline figure | 7 |
-| **D** | >= 15% | Little beyond the model card | 3 |
-| **F** | < 10% | Close to nothing | 2 |
+| **A** | >= 40% | Where, how efficient, what it emits | 6 |
+| **B** | >= 30% | Where it runs, plus a renewables claim | 11 |
+| **C** | >= 20% | One strong item or one headline figure | 12 |
+| **D** | >= 15% | Little beyond the model card | 10 |
+| **F** | < 10% | Close to nothing | 6 |
 
 ## Longitudinal changelog
 
