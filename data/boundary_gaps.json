@@ -1,0 +1,208 @@
+{
+  "_meta": {
+    "schema_version": "1.0",
+    "as_of": "2026-12-23",
+    "license": "MIT",
+    "description": "Structured uncertainty budget of excluded or separately reported boundary items: what is not counted, rough order-of-magnitude impact, direction of bias on headline gCO2e, and how a reader can act on it.",
+    "bias_legend": {
+      "undercount": "Undercounts (-): headline CO2e is lower than a wider boundary that includes this item.",
+      "overcount": "Overcounts (+): default headline CO2e can be higher than actual emissions when this applies.",
+      "either": "Either (+/-): sign depends on local grid margin, disposal/recycling, or workload.",
+      "separate_impact": "Not in CO2e: different environmental impact category (water, litres), not a CO2e bias."
+    }
+  },
+  "gaps": [
+    {
+      "id": "cooling_water",
+      "item": "Cooling water (WUE)",
+      "category": "boundary",
+      "status": "Excluded (defensible)",
+      "magnitude": "0-1.8 L/kWh on-site WUE plus ~1-4 L/kWh power-plant cooling (~0.2-5 mL per short prompt; up to ~45 mL in Mistral's 400-token LCA)",
+      "bias_code": "separate_impact",
+      "bias_label": "Not in CO2e (separate impact)",
+      "rationale": "Site-level WUE and evaporative vs. closed-loop cooling are rarely disclosed per endpoint; water is measured in litres, not gCO2e.",
+      "action": "Track water separately where site WUE is disclosed (see AI Inference Disclosure Index criterion water_embodied).",
+      "sources": [
+        "Mistral AI LCA (2025)",
+        "Google Environmental Report (2025)"
+      ]
+    },
+    {
+      "id": "marginal_grid",
+      "item": "Marginal grid intensity (MOER / SRMER)",
+      "category": "boundary",
+      "status": "Excluded by design",
+      "magnitude": "0.5x to 2.5x average grid intensity (up to >5x in nuclear/hydro grids when gas sets the margin)",
+      "bias_code": "either",
+      "bias_label": "Either (+/-)",
+      "rationale": "Gramly uses attributional average grid intensity (ISO 14064 Scope 2 location-based). Free global marginal APIs retired in 2025; short-run marginal signals are unreliable for standard customer routing.",
+      "action": "Treat figures as Scope 2 attribution, not avoided physical emissions; router.py reports attributed CO2e differences rather than 'CO2e saved'.",
+      "sources": [
+        "Sukprasert et al. (2024)",
+        "Wiesner & Kao (2025)"
+      ]
+    },
+    {
+      "id": "td_losses",
+      "item": "Grid T&D losses",
+      "category": "boundary",
+      "status": "Excluded",
+      "magnitude": "+4% to +8% on operational electricity in OECD grids (EIA/IEA ~5% US, ~6-8% EU/AU; up to ~15% in emerging grids)",
+      "bias_code": "undercount",
+      "bias_label": "Undercounts (-)",
+      "rationale": "Follows ISO/TS 14064-4 Scope 2 / Category 2 vs. Category 4.1 separation (grid_factor['td_losses'] == 'excluded').",
+      "action": "Multiply operational CO2e by ~1.05-1.08 if you need a full generation-to-plug ITU-T L.1801 or Scope 3 Cat 3 boundary.",
+      "sources": [
+        "ISO/TS 14064-4:2025 (5.2.3.2.2)",
+        "US EIA / IEA grid loss statistics"
+      ]
+    },
+    {
+      "id": "network_transmission",
+      "item": "Network transmission (WAN / ISP)",
+      "category": "boundary",
+      "status": "Excluded",
+      "magnitude": "<1% for text API calls (~0.01-0.06 kWh/GB; 10 KB JSON is <0.001 Wh); ~1-5% for multi-MB image or video uploads",
+      "bias_code": "undercount",
+      "bias_label": "Undercounts (-)",
+      "rationale": "Not metered per API call and negligible for text prompts and coding-agent transcripts.",
+      "action": "Safe to ignore for text and coding agents; estimate separately only for high-bitrate video or large-file pipelines.",
+      "sources": [
+        "IEA / Aslan et al. network energy intensity",
+        "ISO/IEC 21031:2024 (clause 7)"
+      ]
+    },
+    {
+      "id": "end_user_devices",
+      "item": "End-user devices (laptop, monitor, phone)",
+      "category": "boundary",
+      "status": "Excluded",
+      "magnitude": "10-60 W active draw (0.03-0.5 Wh per 10-30 s turn), comparable to a small-model cloud call though shared across open apps",
+      "bias_code": "undercount",
+      "bias_label": "Undercounts (-)",
+      "rationale": "Outside the cloud provider boundary and highly dependent on user hardware, screen brightness and local grid.",
+      "action": "Meter local client draw separately with CodeCarbon or powermetrics if reporting full end-to-end user footprints.",
+      "sources": [
+        "ISO/IEC 21031:2024 (clause 7)"
+      ]
+    },
+    {
+      "id": "end_of_life",
+      "item": "Hardware end-of-life (EoL)",
+      "category": "boundary",
+      "status": "Excluded",
+      "magnitude": "+/-1% to 4% of embodied hardware emissions (<0.5% of total operational + embodied CO2e)",
+      "bias_code": "either",
+      "bias_label": "Either (+/-)",
+      "rationale": "NVIDIA ISO 14067 PCFs and OCP server boundaries are cradle-to-gate; Google's TPU cradle-to-grave LCA notes EoL is small (up to 4% recycling credit not claimed).",
+      "action": "Negligible relative to operational energy and server manufacturing uncertainty.",
+      "sources": [
+        "NVIDIA HGX B200 PCF Summary (2025)",
+        "arXiv:2502.01671 (Google TPU LCA)",
+        "arXiv:2608.06733"
+      ]
+    },
+    {
+      "id": "model_training",
+      "item": "Model training amortisation",
+      "category": "boundary",
+      "status": "Separate opt-in line",
+      "magnitude": "+2% to +150% of inference CO2e depending on lifetime tokens (~4 mg mid, 0.7-73 mg/1k tok for gpt-oss-120b vs ~46 mg inference)",
+      "bias_code": "undercount",
+      "bias_label": "Undercounts (-) vs cradle-to-grave",
+      "rationale": "Kept off the headline per ITU-T L.1801 and SCI for AI Consumer boundary; lifetime token denominators are unpublished.",
+      "action": "Pass --training (or open 'Model training' in the calculator) for open models in data/training.json.",
+      "sources": [
+        "reports/Amortised model training per token.md",
+        "ITU-T L.1801 (02/2026)"
+      ]
+    },
+    {
+      "id": "embeddings",
+      "item": "Embeddings & rerankers",
+      "category": "workload",
+      "status": "Excluded",
+      "magnitude": "<1% to 5% of a typical coding/RAG session (small 0.1-7B encoder models run prefill-only at high batch); higher for bulk indexing",
+      "bias_code": "undercount",
+      "bias_label": "Undercounts (-)",
+      "rationale": "Agent transcripts and MODELS cover generative chat/completion models, not standalone embedding endpoints.",
+      "action": "For million-document RAG indexing, estimate embedding passes separately as prefill-only tokens on a small dense model.",
+      "sources": [
+        "METHODOLOGY.md"
+      ]
+    },
+    {
+      "id": "fine_tuning",
+      "item": "Fine-tuning, LoRA & post-training",
+      "category": "workload",
+      "status": "Excluded",
+      "magnitude": "0% for base API users; +10% to >10x inference CO2e for bespoke SFT/RLHF/LoRA jobs amortised over small traffic",
+      "bias_code": "undercount",
+      "bias_label": "Undercounts (-)",
+      "rationale": "Custom training and post-training jobs do not appear in inference API logs.",
+      "action": "Meter fine-tuning GPU-hours directly on your cluster (e.g. CodeCarbon or DCGM) and report on a separate training line.",
+      "sources": [
+        "METHODOLOGY.md"
+      ]
+    },
+    {
+      "id": "batch_api",
+      "item": "Batch-API discounts & off-peak concurrency",
+      "category": "workload",
+      "status": "Not auto-detected",
+      "magnitude": "0.2x to 0.5x of default interactive per-token energy (2-5x lower energy at high concurrency with no interactive idle headroom)",
+      "bias_code": "overcount",
+      "bias_label": "Overcounts (+)",
+      "rationale": "Default estimates assume interactive single-node concurrency (B=16-256, mid B=64); 24-hour Batch APIs pack far larger batches.",
+      "action": "Pass --batch 256 or --regime large_ep when estimating asynchronous Batch API jobs.",
+      "sources": [
+        "reports/Wall validation.md",
+        "reports/Serving validation.md"
+      ]
+    },
+    {
+      "id": "multimodal_tokens",
+      "item": "Multimodal tokens (images, video, audio)",
+      "category": "workload",
+      "status": "Text-token proxy only",
+      "magnitude": "1.1x to 5.2x text J/token for image inputs and 1.3x to 15.0x for video inputs (ML.ENERGY v3 multimodal); diffusion generation excluded",
+      "bias_code": "undercount",
+      "bias_label": "Undercounts (-)",
+      "rationale": "Vision/audio encoder compute and multimodal attention overhead are not modelled separately; all prompt tokens use text-token laws.",
+      "action": "Treat vision-heavy or video-heavy session totals as lower bounds; do not use text estimators for image or video generation.",
+      "sources": [
+        "arXiv:2601.22076v2 (ML.ENERGY multimodal)"
+      ]
+    },
+    {
+      "id": "tool_use_overhead",
+      "item": "Tool-use & agentic execution overhead",
+      "category": "workload",
+      "status": "Excluded",
+      "magnitude": "+5% to +100%+ of LLM electricity for build/test/CI-heavy coding agents running local builds or cloud sandboxes (tool-output tokens alone are ~3-6% of LLM cost)",
+      "bias_code": "undercount",
+      "bias_label": "Undercounts (-)",
+      "rationale": "Only LLM API tokens are counted; Docker sandboxes, test runners, web search and local compilation triggered by tool calls are outside API logs.",
+      "action": "Account for CI runners, cloud sandboxes and local build CPU time separately when auditing autonomous agents.",
+      "sources": [
+        "arXiv:2607.12161v5 (Weinberger & Hozez)"
+      ]
+    },
+    {
+      "id": "retries_truncation",
+      "item": "Retries, failed attempts & truncation",
+      "category": "workload",
+      "status": "Partially missed",
+      "magnitude": "+5% to +50%+ per completed task (thinking-mode cap truncation rises 3% to 17% in arXiv:2610.14389; aggressive tool truncation raised cost +6.8% in arXiv:2607.12161v5)",
+      "bias_code": "undercount",
+      "bias_label": "Undercounts (-)",
+      "rationale": "Unlogged HTTP 429/5xx retries, aborted streams, abandoned sessions and truncation re-queries are missed; default counterfactuals assume equal task completion.",
+      "action": "Use report.py --retry-rate and --output-multiplier for sensitivity, and compare emissions per completed task rather than per call.",
+      "sources": [
+        "arXiv:2610.14389",
+        "arXiv:2607.12161v5",
+        "arXiv:2610.15093 (TurnCost)"
+      ]
+    }
+  ]
+}

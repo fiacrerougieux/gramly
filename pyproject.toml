@@ -48,7 +48,7 @@ path = "token_carbon.py"
 only-include = [
     "token_carbon.py", "grid.py", "provenance.py", "router.py", "advisor.py", "report.py",
     "statusline.py", "usage_import.py", "usage_sources.py", "data/usage_sources.json", "otel.py", "mcp_server.py", "label.py", "zone_codes.json",
-    "data/annual_intensity.json", "data/closed_model_sizes.json", "data/dc_power_hierarchy.json", "data/disclosure.json",
+    "data/annual_intensity.json", "data/boundary_gaps.json", "data/closed_model_sizes.json", "data/dc_power_hierarchy.json", "data/disclosure.json",
     "data/google_cfe.json", "data/inferencex_power.json", "data/list_prices.json",
     "data/model_speeds.json", "data/pareto_results.json", "data/provider_hardware.json",
     "data/server_profiles.json",
