@@ -1,10 +1,48 @@
 # Open LLM Energy Calibration Leaderboard
 
-*Gramly version:* `0.7.0` · *Total measured runs:* **470** (18 whole-server AC wall runs + 202 dense GPU runs + 250 MoE GPU runs).
+*Gramly version:* `0.7.0` · *Default serving regime:* `single-node B=16-256 (default B=64)` · *Total measured runs:* **470** (18 MLPerf AC wall runs + 0 operator paired meter exports + 202 dense GPU runs + 250 MoE GPU runs).
 
 This leaderboard evaluates Gramly and published peer methodologies head-to-head on pinned, open-licensed measurements, strictly offline. Every method is scored on the exact physical boundary of each suite (whole-server AC/IT J/output token for Suite 1; GPU-only J/output token for Suites 2 and 3) with in-sample calibration vs. out-of-sample transfer labelled explicitly.
 
 **Scoring rule:** Typical error = exp(mean(|log(pred/measured)|)), so 0.5x and 2.0x incur identical 2.00x error. Geometric bias = exp(mean(log(pred/measured))); values < 1 underestimate and > 1 overestimate.
+
+## Closing the 0/6 wall-power gap: Metered ground-truth roadmap
+
+Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--regime single_node`). Against the 6 power-limited MLPerf MaxQ AC wall-power runs, defaults ran 3.05 to 7.14x high with **0/6** in band. Across all **18** standing whole-server AC/IT rows (18 MLPerf + 0 operator paired exports), the default sits at **3.90x typical error** (3.90x geometric bias, **1/18** in band). Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.
+
+| Stage | Milestone | Status | Detail |
+| :--- | :--- | :--- | :--- |
+| **Stage 1** | Whole-server AC audit and settlement meter-scope logic | `done` | Audited 6 MaxQ runs (0/6 in band, 3.05 to 7.14x high) and 12 MLPerf 5.0/5.1 AC wall runs (1/18 in band, 3.90x typical error). Built settlement meter-scope checks (facility / it / gpu x request / allocated / shared_window) in router.py and private AC reconciliation in studies/server_meter/reconcile.py. |
+| **Stage 2** | Operator-contributed paired meter exports across serving regimes | `open` | Currently 0 of 10 target operator wall/IT windows ingested in data/metered_exports.json (0 of 3 target non-benchmark serving regimes: interactive, single_node, large_ep; 0 GPU-only evidence records held separately). |
+| **Stage 3** | Regime-calibrated default and unseen-hardware holdout | `blocked_on_stage_2` | Recalibrate the default single_node (B=16-256) energy curve and per-regime uncertainty bands against multi-regime AC wall ground truth, holding out at least one unseen GPU/model family before changing defaults. |
+
+**How operators contribute paired meter exports:**
+1. Capture a drained window with `studies/server_meter/reconcile.py` or a `router.py` settlement ledger with `--metered-scope` (`facility`, `it`, or `gpu`) and `--metered-attribution` (`request`, `allocated`, or `shared_window` with `--metered-share`).
+2. Validate and format the record with `python3 scripts/ingest_meter_export.py --from-reconcile <summary.json> ...` (or `--validate` after appending to `data/metered_exports.json`). GPU-only readings are retained as GPU-boundary evidence and never replace whole-server AC wall power.
+3. Run `python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py` and open a PR. The standing Observed vs Predicted table below updates automatically.
+
+### Standing Observed vs Predicted (Whole-Server AC / IT)
+
+| ID | Source | Regime | Scope / Attr. | Observed J/tok | Default pred (B=64) | Default band | Pred / Obs | In band |
+| :--- | :--- | :--- | :--- | ---: | ---: | :--- | ---: | :--- |
+| `h100-llama2-70b-offline` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.3353 | 1.1654 | 0.744 to 2.486 | 3.48x | no |
+| `h100-llama2-70b-server` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.3815 | 1.1654 | 0.744 to 2.486 | 3.06x | no |
+| `h200-llama2-70b-offline` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.2436 | 0.9906 | 0.629 to 2.130 | 4.07x | no |
+| `h200-llama2-70b-server` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.2717 | 0.9906 | 0.629 to 2.130 | 3.65x | no |
+| `h200-mixtral-8x7b-offline` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.1256 | 0.8977 | 0.418 to 2.686 | 7.15x | no |
+| `h200-mixtral-8x7b-server` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.1357 | 0.8977 | 0.418 to 2.686 | 6.62x | no |
+| `b200-llama3.1-8b-offline` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.0642 | 0.1300 | 0.078 to 0.229 | 2.02x | no |
+| `b200-llama3.1-8b-server` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.0700 | 0.1300 | 0.078 to 0.229 | 1.86x | no |
+| `h100_nvl-mixtral-8x7b-offline` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.1318 | 1.3398 | 0.625 to 3.849 | 10.16x | no |
+| `h100_nvl-mixtral-8x7b-server` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.1338 | 1.3398 | 0.625 to 3.849 | 10.01x | no |
+| `b200-llama2-70b-offline` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.1011 | 0.6191 | 0.375 to 1.156 | 6.12x | no |
+| `b200-llama2-70b-server` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.1053 | 0.6191 | 0.375 to 1.156 | 5.88x | no |
+| `h100_nvl-llama2-70b-offline` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.2738 | 1.1654 | 0.744 to 2.486 | 4.26x | no |
+| `h100_nvl-llama2-70b-interactive-offline` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.3120 | 1.1654 | 0.744 to 2.486 | 3.73x | no |
+| `h100_nvl-llama2-70b-server` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.2964 | 1.1654 | 0.744 to 2.486 | 3.93x | no |
+| `h100_nvl-llama2-70b-interactive-server` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 0.4490 | 1.1654 | 0.744 to 2.486 | 2.60x | no |
+| `b200-llama3.1-405b-offline` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 6.0422 | 11.1086 | 6.659 to 19.092 | 1.84x | no |
+| `b200-llama3.1-405b-server` | MLPerf AC wall | `saturated_benchmark` | `it / allocated` | 7.6588 | 11.1086 | 6.659 to 19.092 | 1.45x | yes |
 
 ## 1. Whole-Server AC Wall Power (N = 18 audited 8-GPU MLPerf runs)
 

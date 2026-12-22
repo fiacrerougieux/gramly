@@ -375,6 +375,9 @@ button.list-item,button.span-row {width:100%;text-align:left}
 .assumption-table tbody tr {cursor:default}
 .assumption-table td:last-child {color:inherit}
 .assumption-table td.tier-active {color:var(--amber);font-weight:600}
+.regime-caveat {margin:10px 0 8px;padding:9px 12px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:rgba(16,17,19,.45);font-size:12.5px;line-height:1.45;color:#bcc9c6}
+.regime-caveat strong {color:var(--text)}
+.regime-caveat a {color:var(--accent)}
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after {animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
 }

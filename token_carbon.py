@@ -2469,7 +2469,15 @@ class Footprint:
         if self.data_quality:
             dq_line = ("\n  data quality (1 measured – 5 rough default): "
                        + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in self.data_quality.items()))
-        cov = (f"  [energy range held the measured value in {RANGE_COVERAGE[0]*100:.0f}–{RANGE_COVERAGE[1]*100:.0f}% "
+        regime = self.provenance.get("serving_regime") or "single_node"
+        regime_label = {
+            "single_node": "single-node B=16–256 (default B=64)",
+            "interactive": "interactive B=8 (4–16)",
+            "single_stream": "single-stream B=1",
+            "agentic_single_stream": "dedicated single-stream B=1 + host/idle",
+            "large_ep": "disaggregated EP fleet B=4096 (1024–16384)",
+        }.get(regime, regime)
+        cov = (f"  [regime: {regime_label}; energy range held the measured value in {RANGE_COVERAGE[0]*100:.0f}–{RANGE_COVERAGE[1]*100:.0f}% "
                f"of in-sample GPU cases by group, 0/6 in separate AC wall tests]")
         if self.provenance.get("server"):
             cov = "  [server sensitivity only, no calibrated coverage or meter error model]"

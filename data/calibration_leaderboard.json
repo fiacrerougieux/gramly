@@ -1,15 +1,18 @@
 {
   "_meta": {
-    "schema_version": "1.0.0",
+    "schema_version": "1.1.0",
     "gramly_version": "0.7.0",
     "total_measured_runs": 470,
+    "default_serving_regime": "single_node",
+    "default_serving_regime_label": "single-node B=16-256 (default B=64)",
     "metric_definition": "Typical error = exp(mean(|log(pred/measured)|)), so 0.5x and 2.0x incur identical 2.00x error. Geometric bias = exp(mean(log(pred/measured))); values < 1 underestimate and > 1 overestimate.",
     "input_hashes": {
       "reports/Wall measurements.json": "27725f802f984def3dd5716b571407b374003358a6ebd26dc7766a0fc123448e",
       "reports/Throughput references.json": "e4274e209de462a5b34c775e55d726be4b00156dae1698ee4fd78e8c29e46edd",
       "data/mlperf_power.json": "a4652faad959bfe15c50f4ddfdc2355819a70206d4508f728034db0baa6e2dff",
       "data/mlenergy_v3.json": "bb4f8796ccb9a107c7d16a76a9db579cb52433433fbbc6bc633ac64d44dc1666",
-      "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63"
+      "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
+      "data/metered_exports.json": "01128d00b9b48476af17b02b176ead8fc8d55c91505926969c671799b72fd7c9"
     }
   },
   "suites": {
@@ -1607,6 +1610,384 @@
           ]
         }
       }
+    }
+  },
+  "standing_observed_vs_predicted": {
+    "default_serving_regime": "single_node",
+    "default_serving_regime_label": "single-node B=16-256 (default B=64)",
+    "n_total": 18,
+    "n_mlperf": 18,
+    "n_operator_wall": 0,
+    "n_operator_gpu_only": 0,
+    "maxq_6_in_band": 0,
+    "regimes_covered": [
+      "saturated_benchmark"
+    ],
+    "operator_regimes_covered": [],
+    "summary_default_vs_observed": {
+      "n": 18,
+      "typical_error_x": 3.904,
+      "median_error_x": 3.832,
+      "geometric_bias": 3.904,
+      "worst_error_x": 10.17,
+      "underestimates": 0,
+      "within_2x": 3,
+      "within_2x_pct": 16.7,
+      "within_1_5x": 1,
+      "within_1_5x_pct": 5.6,
+      "in_band": 1,
+      "in_band_pct": 5.6
+    },
+    "rows": [
+      {
+        "id": "h100-llama2-70b-offline",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama2-70b",
+        "hardware": "H100",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.3353,
+        "predicted_default_j": 1.1654,
+        "predicted_band_j": [
+          0.7435,
+          2.486
+        ],
+        "ratio_pred_to_obs": 3.476,
+        "in_band": false
+      },
+      {
+        "id": "h100-llama2-70b-server",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama2-70b",
+        "hardware": "H100",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.3815,
+        "predicted_default_j": 1.1654,
+        "predicted_band_j": [
+          0.7435,
+          2.486
+        ],
+        "ratio_pred_to_obs": 3.055,
+        "in_band": false
+      },
+      {
+        "id": "h200-llama2-70b-offline",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama2-70b",
+        "hardware": "H200",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.2436,
+        "predicted_default_j": 0.9906,
+        "predicted_band_j": [
+          0.6294,
+          2.1304
+        ],
+        "ratio_pred_to_obs": 4.067,
+        "in_band": false
+      },
+      {
+        "id": "h200-llama2-70b-server",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama2-70b",
+        "hardware": "H200",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.2717,
+        "predicted_default_j": 0.9906,
+        "predicted_band_j": [
+          0.6294,
+          2.1304
+        ],
+        "ratio_pred_to_obs": 3.646,
+        "in_band": false
+      },
+      {
+        "id": "h200-mixtral-8x7b-offline",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "mixtral-8x7b",
+        "hardware": "H200",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.1256,
+        "predicted_default_j": 0.8977,
+        "predicted_band_j": [
+          0.4185,
+          2.6856
+        ],
+        "ratio_pred_to_obs": 7.147,
+        "in_band": false
+      },
+      {
+        "id": "h200-mixtral-8x7b-server",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "mixtral-8x7b",
+        "hardware": "H200",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.1357,
+        "predicted_default_j": 0.8977,
+        "predicted_band_j": [
+          0.4185,
+          2.6856
+        ],
+        "ratio_pred_to_obs": 6.615,
+        "in_band": false
+      },
+      {
+        "id": "b200-llama3.1-8b-offline",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama3.1-8b",
+        "hardware": "B200",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.0642,
+        "predicted_default_j": 0.13,
+        "predicted_band_j": [
+          0.0782,
+          0.2291
+        ],
+        "ratio_pred_to_obs": 2.025,
+        "in_band": false
+      },
+      {
+        "id": "b200-llama3.1-8b-server",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama3.1-8b",
+        "hardware": "B200",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.07,
+        "predicted_default_j": 0.13,
+        "predicted_band_j": [
+          0.0782,
+          0.2291
+        ],
+        "ratio_pred_to_obs": 1.857,
+        "in_band": false
+      },
+      {
+        "id": "h100_nvl-mixtral-8x7b-offline",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "mixtral-8x7b",
+        "hardware": "H100_NVL",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.1318,
+        "predicted_default_j": 1.3398,
+        "predicted_band_j": [
+          0.6251,
+          3.8493
+        ],
+        "ratio_pred_to_obs": 10.165,
+        "in_band": false
+      },
+      {
+        "id": "h100_nvl-mixtral-8x7b-server",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "mixtral-8x7b",
+        "hardware": "H100_NVL",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.1338,
+        "predicted_default_j": 1.3398,
+        "predicted_band_j": [
+          0.6251,
+          3.8493
+        ],
+        "ratio_pred_to_obs": 10.013,
+        "in_band": false
+      },
+      {
+        "id": "b200-llama2-70b-offline",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama2-70b",
+        "hardware": "B200",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.1011,
+        "predicted_default_j": 0.6191,
+        "predicted_band_j": [
+          0.3746,
+          1.1558
+        ],
+        "ratio_pred_to_obs": 6.124,
+        "in_band": false
+      },
+      {
+        "id": "b200-llama2-70b-server",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama2-70b",
+        "hardware": "B200",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.1053,
+        "predicted_default_j": 0.6191,
+        "predicted_band_j": [
+          0.3746,
+          1.1558
+        ],
+        "ratio_pred_to_obs": 5.879,
+        "in_band": false
+      },
+      {
+        "id": "h100_nvl-llama2-70b-offline",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama2-70b",
+        "hardware": "H100_NVL",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.2738,
+        "predicted_default_j": 1.1654,
+        "predicted_band_j": [
+          0.7435,
+          2.486
+        ],
+        "ratio_pred_to_obs": 4.256,
+        "in_band": false
+      },
+      {
+        "id": "h100_nvl-llama2-70b-interactive-offline",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama2-70b-interactive",
+        "hardware": "H100_NVL",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.312,
+        "predicted_default_j": 1.1654,
+        "predicted_band_j": [
+          0.7435,
+          2.486
+        ],
+        "ratio_pred_to_obs": 3.735,
+        "in_band": false
+      },
+      {
+        "id": "h100_nvl-llama2-70b-server",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama2-70b",
+        "hardware": "H100_NVL",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.2964,
+        "predicted_default_j": 1.1654,
+        "predicted_band_j": [
+          0.7435,
+          2.486
+        ],
+        "ratio_pred_to_obs": 3.932,
+        "in_band": false
+      },
+      {
+        "id": "h100_nvl-llama2-70b-interactive-server",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama2-70b-interactive",
+        "hardware": "H100_NVL",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 0.449,
+        "predicted_default_j": 1.1654,
+        "predicted_band_j": [
+          0.7435,
+          2.486
+        ],
+        "ratio_pred_to_obs": 2.596,
+        "in_band": false
+      },
+      {
+        "id": "b200-llama3.1-405b-offline",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama3.1-405b",
+        "hardware": "B200",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 6.0422,
+        "predicted_default_j": 11.1086,
+        "predicted_band_j": [
+          6.6589,
+          19.0916
+        ],
+        "ratio_pred_to_obs": 1.839,
+        "in_band": false
+      },
+      {
+        "id": "b200-llama3.1-405b-server",
+        "source": "MLPerf AC wall",
+        "operator": "MLCommons submission",
+        "model": "llama3.1-405b",
+        "hardware": "B200",
+        "serving_regime": "saturated_benchmark",
+        "metered_scope": "it",
+        "metered_attribution": "allocated",
+        "observed_j": 7.6588,
+        "predicted_default_j": 11.1086,
+        "predicted_band_j": [
+          6.6589,
+          19.0916
+        ],
+        "ratio_pred_to_obs": 1.45,
+        "in_band": true
+      }
+    ],
+    "gpu_only_operator_records": [],
+    "roadmap": {
+      "target_operator_windows": 10,
+      "target_operator_regimes": 3,
+      "milestones": [
+        {
+          "stage": "Stage 1",
+          "title": "Whole-server AC audit and settlement meter-scope logic",
+          "status": "done",
+          "detail": "Audited 6 MaxQ runs (0/6 in band, 3.05 to 7.14x high) and 12 MLPerf 5.0/5.1 AC wall runs (1/18 in band, 3.90x typical error). Built settlement meter-scope checks (facility / it / gpu x request / allocated / shared_window) in router.py and private AC reconciliation in studies/server_meter/reconcile.py."
+        },
+        {
+          "stage": "Stage 2",
+          "title": "Operator-contributed paired meter exports across serving regimes",
+          "status": "open",
+          "detail": "Currently 0 of 10 target operator wall/IT windows ingested in data/metered_exports.json (0 of 3 target non-benchmark serving regimes: interactive, single_node, large_ep; 0 GPU-only evidence records held separately)."
+        },
+        {
+          "stage": "Stage 3",
+          "title": "Regime-calibrated default and unseen-hardware holdout",
+          "status": "blocked_on_stage_2",
+          "detail": "Recalibrate the default single_node (B=16-256) energy curve and per-regime uncertainty bands against multi-regime AC wall ground truth, holding out at least one unseen GPU/model family before changing defaults."
+        }
+      ]
     }
   }
 }
