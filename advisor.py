@@ -771,7 +771,7 @@ def _group_sessions(scored: list[ScoredCall], max_gap_s: float = 600.0,
 
 
 def _lognormal_mean_from_band(lo: float, mid: float, hi: float) -> float:
-    """Convert 90% lognormal band (lo, mid, hi) to expected mean = median * exp(sigma^2 / 2)."""
+    """Approximate a mean by treating scenario limits as lognormal 5th and 95th percentiles."""
     if mid <= 0:
         return 0.0
     if lo > 0 and hi > lo:
@@ -1304,7 +1304,7 @@ def analyze_logs(
             saved_pct=_pct(rs_g_mid),
             saved_energy_wh=rs_wh,
             saved_usd=None,
-            summary=f"{rs_affected}/{len(scored)} calls could move to a lower-carbon model clearing {task} quality >= {q_floor:.2f} (top swap: {top_swap}).",
+            summary=f"{rs_affected}/{len(scored)} calls could move to a lower-carbon model clearing {task} quality >= {q_floor:.2f} (top swap: {top_swap}). Assumes equal token counts, retries and task completion.",
             recommendation=f"Route {task} traffic via `router.py --models ... --task {task} --min-quality {q_floor:.2f}` to optimise gCO2e per resolved task.",
             details={"swaps": dict(rs_swaps), "task": task, "min_quality": q_floor},
         ))
@@ -1470,6 +1470,7 @@ def analyze_logs(
     if scored:
         notes.append("Energy methods used without whole-server telemetry include " +
                      ", ".join(sorted({s.energy_method for s in scored})) + ".")
+    notes.append("Advisor scenarios assume unchanged task success and no extra retries or cache retention energy.")
     notes.append("Individual levers can overlap; use the stacking-safe combined physical total rather than summing levers directly.")
 
     return AdvisorReport(

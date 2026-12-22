@@ -1,10 +1,10 @@
 {
  "_meta": {
-  "version": "2026-12-12",
+  "version": "2026-12-21",
   "status": "assumption",
   "purpose": "Low, mid and high (total_b, active_b) pairs for models whose makers publish no parameter counts. The usage report runs footprint() once at each pair; the size spread (low and high runs against the mid run) is then combined with the serving spread in quadrature.",
   "how_a_model_gets_a_tier": "A model named in 'models' keeps its listed row. Otherwise the first matching 'families' pattern gives it a per-family row (from the report 'Closed model sizes by family', 2026-12-12). Any other closed model falls back to a size class from its list price per million output tokens: flagship at $20 or more, mid at $5 or more, small below that; with no price it falls into 'unknown', which spans the small class's low to the flagship class's high. Where 'floors' gives a published lower bound on a model's total parameters, any pair below it is raised to it (total parameters only).",
-  "caveat": "No closed-model maker publishes parameter counts. The family rows combine knowledge-probe estimates (about 3x either way on total parameters), memorisation lower bounds, same-vendor speed and price ratios, and lineage; active parameters stay uncertain by roughly 4-8x per family. Low and high are meant as P5 and P95. They are not estimates any maker has confirmed.",
+  "caveat": "No closed-model maker publishes parameter counts. The family rows combine knowledge-probe estimates (about 3x either way on total parameters), memorisation lower bounds, same-vendor speed and price ratios, and lineage; active parameters stay uncertain by roughly 4-8x per family. Low and high describe size scenarios with no calibrated probability. They are not estimates any maker has confirmed.",
   "open_weight_anchors": [
    {"model": "moonshotai/kimi-k2.5", "total_b": 1000, "active_b": 32, "source": "https://huggingface.co/moonshotai/Kimi-K2-Instruct"},
    {"model": "z-ai/glm-5", "total_b": 744, "active_b": 40, "source": "token_carbon.MODELS"},
@@ -166,7 +166,7 @@
   {"pattern": "^anthropic/claude-sonnet-5(\\.5)?$", "tier": "claude-sonnet-5", "why": "Sonnet 5.x."},
   {"pattern": "^anthropic/claude-(?:[0-9.]+-)?haiku", "tier": "claude-haiku", "why": "Haiku line."},
   {"pattern": "^google/gemini-4-neon", "tier": "gemini-4-neon", "why": "Priced like a mid model but Pro-class or larger."},
-  {"pattern": "^google/gemini-3(\\.1)?-pro-preview(-customtools)?$", "tier": "gemini-3-pro", "why": "Gemini Pro is priced like a mid model; Gemini 3 Pro preview has no list price."},
+  {"pattern": "^google/gemini-3(\\.1)?-pro(-preview(-customtools)?)?$", "tier": "gemini-3-pro", "why": "Gemini Pro is priced like a mid model; Gemini 3 Pro preview has no list price."},
   {"pattern": "^google/gemini-3-flash(-preview)?$", "tier": "gemini-3-flash", "why": "Priced like a small model, but its lower bound is 405B."},
   {"pattern": "^google/gemini-[0-9.]+-flash-lite", "tier": "small", "why": "Priced like small models; floors of 27B (2.5 Flash Lite) to 124B (3.1 Flash Lite) are applied per model."},
   {"pattern": "^google/gemini-[0-9.]+-flash(?!-lite)", "tier": "mid", "why": "Priced like small models, but Gemini 3 Flash's memorisation lower bound (405B) is above the whole small tier and Gemini 2.5 Flash's (104B) is above its mid pair."}

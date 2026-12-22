@@ -7,6 +7,7 @@ import json
 import os
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import token_carbon as tc
 
@@ -397,7 +398,7 @@ class CalibrationTests(unittest.TestCase):
         self.assertGreater(wh_r1, 3.0)
 
     def test_held_out_lomo_and_unseen_moe_validation(self):
-        """Genuinely out-of-sample LOMO cross-validation (dense + MoE) and unseen Tier-3 MoE gate.
+        """Partial refits and Tier-3 calibration checks.
 
         Imports scripts/validate_model.py directly so CI enforces held-out accuracy rather than
         only in-sample regression checks.
@@ -424,9 +425,11 @@ class CalibrationTests(unittest.TestCase):
         self.assertLessEqual(m_lomo["oos_p50_gmean"], 1.25)
         self.assertLessEqual(m_lomo["oos_p50_log_sd"], 0.45)
 
-        # 3. True unseen Tier-3 MoE check on 5 ML.ENERGY MoEs absent from InferenceX
+        # 3. Tier-3 calibration check on 5 ML.ENERGY MoEs absent from InferenceX
         unseen = vm.run_unseen_tier3_moe(ml_rows)
-        self.assertGreaterEqual(len(unseen["rows"]), 10)
+        self.assertEqual(len(unseen["rows"]), 14)
+        self.assertEqual({r["B"] for r in unseen["rows"]}, {64})
+        self.assertEqual(len({r["model"] for r in unseen["rows"]}), 5)
         self.assertGreaterEqual(unseen["gmean_ratio"], 0.75)
         self.assertLessEqual(unseen["gmean_ratio"], 1.50)
         self.assertLessEqual(unseen["log_sd"], 0.45)
@@ -439,6 +442,101 @@ class CalibrationTests(unittest.TestCase):
         self.assertGreaterEqual(gpqa["gmean_err"], 0.90)
         self.assertLessEqual(gpqa["gmean_err"], 1.15)
         self.assertLessEqual(gpqa["log_sd"], 0.15)
+
+    def test_nested_family_holdouts_exclude_targets_across_sources(self):
+        from scripts import validate_model as vm
+
+        ml = json.loads((DATA / "mlenergy_v3.json").read_text())["rows"]
+        ix = json.loads((DATA / "inferencex_power.json").read_text())["models"]
+        baseline = vm.run_grouped_cv(ml, ix)
+        for r in ml:
+            if r["model_id"].lower().startswith("qwen/"):
+                r["energy_per_token_joules"] *= 10
+        for model, entry in ix.items():
+            if model.startswith("qwen/"):
+                for r in entry["rows"]:
+                    r["gpu_j_p50"] *= 10
+        changed = vm.run_grouped_cv(ml, ix)
+        for name, count, groups in [("dense", 174, 3), ("moe", 61, 6)]:
+            result = baseline[name]
+            self.assertEqual(result["n"], count)
+            self.assertEqual(len(result["folds"]), groups)
+            self.assertEqual(sum(f["n"] for f in result["folds"]), count)
+            for fold in result["folds"]:
+                self.assertEqual(fold["inner_n"], count - fold["n"])
+                self.assertFalse(set(fold["unseen_gpus"]) & fold["fit"]["hardware"].keys())
+            before, after = (next(f for f in run[name]["folds"] if f["group"] == "qwen")
+                             for run in (baseline, changed))
+            self.assertEqual(before["fit"], after["fit"])
+            self.assertEqual(before["factor"], after["factor"])
+            self.assertAlmostEqual(before["bias"], after["bias"] * 10)
+        self.assertEqual(baseline["moe"]["unseen"]["n"], 7)
+        self.assertNotEqual(baseline["moe"]["folds"][0]["fit"], changed["moe"]["folds"][0]["fit"])
+
+    def test_grouped_fits_do_not_use_production_calibration(self):
+        from scripts import validate_model as vm
+
+        ml = json.loads((DATA / "mlenergy_v3.json").read_text())["rows"]
+        ix = json.loads((DATA / "inferencex_power.json").read_text())["models"]
+        expected = vm.run_grouped_cv(ml, ix)
+        with mock.patch.multiple(tc, DENSE_A_W_J_PER_GB=None, DENSE_C_J_PER_B_TOK_H100=None,
+                                 KAPPA_MOE_GPU=None, KAPPA_MOE_BAND=None, DENSE_FIT_RESIDUAL_BAND=None,
+                                 _hw_mult=None, PROVIDER_HARDWARE=None):
+            self.assertEqual(vm.run_grouped_cv(ml, ix), expected)
+            with self.assertRaises(ValueError):
+                vm._fit_dense_two_term_rls([])
+
+    def test_grouped_moe_components_match_gpu_physics(self):
+        from scripts import validate_model as vm
+
+        ix = json.loads((DATA / "inferencex_power.json").read_text())["models"]
+        fit = dict(a=tc.DENSE_A_W_J_PER_GB, c=tc.DENSE_C_J_PER_B_TOK_H100, kappa=tc.KAPPA_MOE_GPU)
+        for model, entry in ix.items():
+            for r in entry["rows"]:
+                _, rows = vm.grouped_rows([], {model: {"rows": [r]}})
+                if not rows:
+                    continue
+                bits = tc.QUANT_TO_BITS[r["precision"]]
+                prompt = 1000 if r["scenario"] == "1k/1k" else 8000
+                _, mid, _ = vm.gpu_band_j(model, *tc.MODELS[model], 1000, prompt, bits, "h100")
+                self.assertAlmostEqual(vm._base_j(rows[0], fit), mid)
+
+    def test_gpu_scores_ignore_host_conversion_and_modelled_it(self):
+        from scripts import validate_model as vm
+
+        ml = json.loads((DATA / "mlenergy_v3.json").read_text())["rows"]
+        ix = json.loads((DATA / "inferencex_power.json").read_text())["models"]
+        hw = tc.PROVIDER_HARDWARE["hardware"]
+
+        def scores():
+            return (vm.run_unseen_tier3_moe(ml), vm.run_moe_lomo(ix, hw),
+                    vm.run_boundary_checks(ml, ix, [], hw))
+
+        baseline = scores()
+        for entry in ix.values():
+            for row in entry["rows"]:
+                row.update(it_j_p50=999, curve_it=[[10, 999], [100, 999]])
+                if row["basis"] == "gpu_tdp_provisioned":
+                    row["gpu_j_p50"] = 999
+        with mock.patch.object(tc, "IT_TO_GPU_RATIO", 7), \
+                mock.patch.object(tc, "IT_TO_GPU_RATIO_BAND", (1, 7, 100)), \
+                mock.patch.object(tc, "_row_it_j", side_effect=AssertionError):
+            self.assertEqual(scores(), baseline)
+        self.assertEqual(baseline[1]["all_n"], 60)
+        self.assertTrue(all(r["boundary"] == "gpu" for r in baseline[0]["rows"]))
+        groups = [baseline[2][k] for k in ("dense_h100_B16_256", "dense_b200_B16_256",
+                                           "inferencex_moe_tier4_p50")]
+        rates = [round(g["hits"] / g["n"], 2) for g in groups]
+        self.assertEqual((min(rates), max(rates)), tc.RANGE_COVERAGE)
+
+    def test_server_uses_ac_watts_per_output_rate_and_facility_is_unscored(self):
+        from scripts import validate_model as vm
+
+        with mock.patch.object(vm.validate_wall, "predict", return_value=(1, 2, 3)):
+            result = vm.run_boundary_checks([], {}, [{"mean_w": 400, "tokens_s": 200}], {})
+        self.assertEqual(result["server_ac"]["hits"], 1)
+        self.assertEqual(result["server_ac"]["gmean_mid_over_true"], 1)
+        self.assertIsNone(result["facility"]["coverage_pct"])
 
     def test_external_2026_benchmarks_and_conservation_invariants(self):
         """Enforce external 2026 accuracy benchmarks and Berget node-draw conservation invariants."""

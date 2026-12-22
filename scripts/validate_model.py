@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Offline non-circular model validation suite for grams-per-token.
+"""Offline model validation suite for grams-per-token.
 
-Runs six independent validation checks against vendored empirical datasets
+Runs calibration, cross-validation and consistency checks against vendored empirical datasets
 (ML.ENERGY v3, SemiAnalysis InferenceX, MLPerf Inference Power) using Python
 standard library only:
 
+  Nested publisher holdouts across both GPU datasets, followed by diagnostics:
   1. Leave-One-Model-Out (LOMO) cross-validation for dense two-term decode
   2. Leave-One-Model-Out (LOMO) cross-validation for MoE routing-aware decode
-  3. True out-of-sample Tier-3 transfer check on 5 ML.ENERGY MoEs absent from InferenceX
-  4. Out-of-sample long-output context scaling check (ML.ENERGY GPQA vs. lm-arena-chat)
-  5. Cross-dataset IT/GPU bridge check & uncertainty band coverage + sharpness audit
+  3. Tier-3 calibration check on 5 ML.ENERGY MoEs absent from InferenceX
+  4. Long-output context scaling check (ML.ENERGY GPQA vs. lm-arena-chat)
+  5. Boundary-specific GPU and server AC coverage and sharpness
   6. Component-share check (vs. Google Aug 2025) & log-variance attribution (Tornado)
 
 Run:
@@ -32,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import token_carbon as tc  # noqa: E402
+from scripts import validate_wall  # noqa: E402
 
 DATA = ROOT / "data"
 REPORT_PATH = ROOT / "reports" / "Model validation.md"
@@ -65,7 +67,7 @@ def _fit_dense_two_term_rls(pts: list[tuple[float, float, float, float]]) -> tup
         b2 += w * x2 * j_m
     det = s11 * s22 - s12 * s12
     if abs(det) < 1e-18:
-        return (tc.DENSE_A_W_J_PER_GB, tc.DENSE_C_J_PER_B_TOK_H100)
+        raise ValueError("Dense training data do not identify both coefficients")
     a_w = (s22 * b1 - s12 * b2) / det
     c = (s11 * b2 - s12 * b1) / det
     return (max(a_w, 1e-4), max(c, 1e-5))
@@ -127,9 +129,163 @@ def run_dense_lomo(ml_rows: list[dict]) -> dict:
     }
 
 
+def measured_ix_gpu(row: dict) -> bool:
+    return row["basis"] in {"gpu_measured", "both"} and row.get("gpu_j_p50") is not None
+
+
+def grouped_rows(ml_rows: list[dict], ix_models: dict) -> tuple[list[dict], list[dict]]:
+    """Use the publisher namespace as a conservative family key across both sources."""
+    dense = []
+    for r in ml_rows:
+        if (r["basis"] != "gpu_measured" or r.get("known_artefact") or not r["is_dense"]
+                or r["task"] != "lm-arena-chat" or r["gpu_model"] not in {"H100", "B200"}):
+            continue
+        p = float(r["total_params_b"])
+        dense.append(dict(group=r["model_id"].split("/")[0].lower(), gpu=r["gpu_model"].lower(),
+                          p=p, bpp=BPP[r["precision"]], batch=r["max_num_seqs"],
+                          measured=r["energy_per_token_joules"]))
+
+    moe = []
+    for model, entry in ix_models.items():
+        if model not in tc.MOE_ROUTING:
+            continue
+        total, active = tc.MODELS[model]
+        experts, top_k, _, _ = tc.MOE_ROUTING[model]
+        star, _ = tc.model_context_profile(model, total, active)
+        kv = tc.model_kv_bytes_per_tok(model, total, active)
+        local, window = tc.model_kv_local(model)
+        ref = tc.kv_attended_bytes(kv, tc.MLENERGY_REF_CONTEXT, 0, local, window)
+        for r in entry["rows"]:
+            gpu = r["gpu_family"]
+            if not measured_ix_gpu(r) or (gpu == "mi325x" and r["precision"] == "fp4"):
+                continue
+            bits = tc.QUANT_TO_BITS[r["precision"]]
+            bpp = tc.QUANT_TO_BYTES[bits]
+            prompt = {"1k/1k": 1000, "8k/1k": 8000}[r["scenario"]]
+            gb = tc.moe_weight_gb(total, active, experts, top_k, bpp, 2.0 if bits <= 4 else bpp, batch=64)
+            attended = tc.kv_attended_bytes(kv, prompt, 1000, local, window)
+            # Both scenarios exceed the reference context, so the negative KV floor is inactive.
+            delta = tc.KV_BETA_J_PER_GB * (attended - ref) / 1e9
+            prefill = (tc.PREFILL_WH_PER_B_ACTIVE_BF16 * active * (1 if bits >= 16 else 0.5)
+                       * prompt * (1 + prompt / star) * 3.6)
+            moe.append(dict(group=model.split("/")[0].lower(), gpu=gpu, weight=gb / 64,
+                            p=active, extra=delta + prefill, measured=r["gpu_j_p50"]))
+    return dense, moe
+
+
+def _base_j(row: dict, fit: dict) -> float:
+    if "weight" in row:
+        return fit["kappa"] * (fit["a"] * row["weight"] + fit["c"] * row["p"]) + row["extra"]
+    return row["p"] * (fit["a"] * row["bpp"] / row["batch"] + fit["c"])
+
+
+def _fit_grouped(dense: list[dict], train: list[dict], moe: bool) -> dict:
+    """Fit dense physics, then routing on the reference GPU, then hardware offsets."""
+    a, c = _fit_dense_two_term_rls([(r["p"], r["bpp"], r["batch"], r["measured"])
+                                   for r in dense if r["gpu"] == "h100"])
+    fit: dict = {"a": a, "c": c}
+    anchor = "b200" if moe else "h100"
+    if moe:
+        # B200 spans every MoE family. H100 is absent when MiniMax is held out.
+        ref = [r for r in train if r["gpu"] == anchor]
+        if not ref:
+            raise ValueError("No training observations for the MoE reference GPU")
+
+        def loss(k: float) -> float:
+            trial = dict(fit, kappa=k)
+            return sum(math.log(_base_j(r, trial) / r["measured"]) ** 2 for r in ref)
+
+        fit["kappa"] = min((i / 20 for i in range(1, 401)), key=loss)
+    offsets: dict[str, list[float]] = {}
+    for r in train:
+        offsets.setdefault(r["gpu"], []).append(r["measured"] / _base_j(r, fit))
+    fit["hardware"] = {gpu: 1.0 if gpu == anchor else _gmean(vals) for gpu, vals in sorted(offsets.items())}
+    fit["unseen"] = _gmean([x for vals in offsets.values() for x in vals])
+    return fit
+
+
+def _group_ratio(row: dict, fit: dict) -> float:
+    scale = fit["hardware"].get(row["gpu"], fit["unseen"])
+    return _base_j(row, fit) * scale / row["measured"]
+
+
+def _group_metrics(ratios: list[float]) -> dict:
+    return {"n": len(ratios), "bias": _gmean(ratios) if ratios else None,
+            "median_factor": statistics.median(max(x, 1 / x) for x in ratios) if ratios else None}
+
+
+def run_grouped_cv(ml_rows: list[dict], ix_models: dict) -> dict:
+    """Nested publisher holdouts. Inner out-of-fold residuals set the outer band's width."""
+    dense, moe = grouped_rows(ml_rows, ix_models)
+    results = {}
+    for name, rows in [("dense", dense), ("moe", moe)]:
+        groups = sorted({r["group"] for r in rows})
+        if len(groups) < 3:
+            raise ValueError("Nested validation needs at least three groups")
+        folds = []
+        ratios, seen, unseen = [], [], []
+        for held in groups:
+            train = [r for r in rows if r["group"] != held]
+            test = [r for r in rows if r["group"] == held]
+            base = [r for r in dense if r["group"] != held]
+            fit = _fit_grouped(base, train, name == "moe")
+            errors = []
+            for inner in groups:
+                if inner == held:
+                    continue
+                subfit = _fit_grouped([r for r in base if r["group"] != inner],
+                                      [r for r in train if r["group"] != inner], name == "moe")
+                errors.extend(abs(math.log(_group_ratio(r, subfit))) for r in train if r["group"] == inner)
+            # Empirical nearest-rank 90th percentile, without a coverage guarantee.
+            factor = math.exp(sorted(errors)[math.ceil(0.9 * len(errors)) - 1])
+            values = [_group_ratio(r, fit) for r in test]
+            ratios.extend(values)
+            for r, value in zip(test, values):
+                (seen if r["gpu"] in fit["hardware"] else unseen).append(value)
+            folds.append(dict(group=held, fit=fit, factor=factor, inner_n=len(errors),
+                              hits=sum(1 / factor <= v <= factor for v in values),
+                              unseen_gpus=sorted({r["gpu"] for r in test} - fit["hardware"].keys()),
+                              **_group_metrics(values)))
+        results[name] = dict(folds=folds, seen=_group_metrics(seen), unseen=_group_metrics(unseen),
+                             group_bias=_gmean([f["bias"] for f in folds]), hits=sum(f["hits"] for f in folds),
+                             width=_gmean([f["factor"] ** 2 for f in folds for _ in range(f["n"])]),
+                             **_group_metrics(ratios))
+    return results
+
+
+def gpu_band_j(model: str, total: float, active: float, out: int, prompt: int,
+               bits: int, gpu: str) -> tuple[float, float, float]:
+    """Parametric single-node GPU J/output token at known precision, before host and idle."""
+    moe = active < 0.99 * total
+    routing = tc.MOE_ROUTING[model] if moe else None
+    ls, lk = tc.model_context_profile(model, total, active)
+    local, window = tc.model_kv_local(model)
+    kv = tc.model_kv_bytes_per_tok(model, total, active)
+    batch, (small, large) = tc.SERVING_REGIME_BATCH["single_node"]
+
+    def predict(b: int, mfu: float, mode: str = "skewed") -> float:
+        e = tc.energy(total, active, out, 0.0, quant_bits=bits, uncached_in_tokens=prompt,
+                      batch=b, prefill_mfu=mfu, l_star=ls, l_kv=lk, routing=routing,
+                      routing_mode=mode, kv_bytes_per_tok=kv, kv_local_bytes_per_tok=local,
+                      kv_window=window, use_ecologits_decode=not moe and total < tc.DENSE_MIN_PARAMS_B)
+        return e.gpu_wh * 3600 / out
+
+    mfu = tc.PREFILL_MFU_BAND
+    mid = predict(batch, mfu[1])
+    hw = tc._hw_mult(gpu, moe, quant_bits=bits)
+    factors = [(predict(large, mfu[0]), mid, predict(small, mfu[2])), hw]
+    if moe:
+        factors.extend([tc.KAPPA_MOE_BAND, (mid, mid, max(mid, predict(batch, mfu[1], "uniform")))])
+    elif total >= tc.DENSE_MIN_PARAMS_B:
+        factors.append(tc.DENSE_FIT_RESIDUAL_BAND)
+    center = mid * hw[1]
+    lo, hi = tc._combine_log_rss(center, factors)
+    return lo, center, hi
+
+
 def run_moe_lomo(ix_models: dict, hw_db: dict) -> dict:
     """Section 2: Leave-One-Family-Out CV for KAPPA_MOE_GPU across all 6 InferenceX MoE families."""
-    # Precompute raw unscaled MoE decode + prefill + host terms for every non-CDNA3-FP4 measured row
+    # Precompute raw unscaled MoE decode + prefill terms for every non-CDNA3-FP4 measured row
     records: list[dict] = []
     for m, entry in ix_models.items():
         if m not in tc.MOE_ROUTING:
@@ -139,25 +295,23 @@ def run_moe_lomo(ix_models: dict, hw_db: dict) -> dict:
         routing = tc.MOE_ROUTING[m]
         for r in entry["rows"]:
             g = r["gpu_family"]
-            if g not in hw_db or r["basis"] == "gpu_tdp_provisioned":
+            if g not in hw_db or not measured_ix_gpu(r):
                 continue
             prec, scen = r["precision"], r["scenario"]
             if prec == "fp4" and g == "mi325x":
                 continue
             qb = tc.QUANT_TO_BITS[prec]
             u = 1000 if scen == "1k/1k" else 8000
-            _, p50_j, _, _, _ = tc._row_it_j(r)
-            use_it = r["basis"] in {"both", "it_modeled"} and r.get("it_j_p50") is not None
-            mult = 1.0 if use_it else tc.IT_TO_GPU_RATIO
-            cv = (r.get("curve_it") if use_it else r.get("curve_gpu")) or []
+            p50_j = r["gpu_j_p50"]
+            cv = r.get("curve_gpu") or []
             unclamped60 = len(cv) >= 2 and cv[0][0] <= 60.0 <= cv[-1][0]
-            iso60_j = tc._interp_curve(cv, 60.0) * mult if unclamped60 else None
+            iso60_j = tc._interp_curve(cv, 60.0) if unclamped60 else None
             cl75 = max(cv[0][0], min(cv[-1][0], 75.0)) if len(cv) >= 2 else 75.0
-            iso75_j = (tc._interp_curve(cv, cl75) * mult) if len(cv) >= 2 else p50_j
+            iso75_j = (tc._interp_curve(cv, cl75)) if len(cv) >= 2 else p50_j
 
             gs = tc._pred_duration_s(act_b, 1000, u, 0, qb, ls)
             kv_b = tc.model_kv_bytes_per_tok(m, tot_b, act_b)
-            # Get raw decode (kappa=1.0), prefill, and host separately
+            # Get raw decode (kappa=1.0), prefill, and additive KV separately
             e_full = tc.energy(tot_b, act_b, 1000, gs, quant_bits=qb, uncached_in_tokens=u,
                                batch=64, l_star=ls, l_kv=lk, idle_overhead=1.0, routing=routing,
                                kv_bytes_per_tok=kv_b)
@@ -166,15 +320,12 @@ def run_moe_lomo(ix_models: dict, hw_db: dict) -> dict:
             kv_delta_j = tc.KV_BETA_J_PER_GB * kv_b * (u + 500.0 - tc.MLENERGY_REF_CONTEXT) / 1e9
             dec_raw_wh = 1000 * (base_dec_j / tc.KAPPA_MOE_GPU) / 3600.0
             kv_add_wh = 1000 * max(-0.15 * base_dec_j, kv_delta_j) / 3600.0
-            # Production applies the IT/GPU ratio to the whole GPU energy, so host draw moves with kappa:
-            # keep the GPU-only remainder and the ratio separately and recompute host for every trial kappa.
             gpu_other_wh = kv_add_wh + e_full.prefill_wh
-            it_ratio = (e_full.server_wh / e_full.gpu_wh) if e_full.gpu_wh > 0 else 1.0
             hw_m = tc._hw_mult(g, True, quant_bits=qb)[1]
             records.append({
                 "model": m, "gpu": g, "prec": prec, "scen": scen,
                 "p50_j": p50_j, "iso60_j": iso60_j, "iso75_j": iso75_j,
-                "dec_raw_wh": dec_raw_wh, "gpu_other_wh": gpu_other_wh, "it_ratio": it_ratio, "hw_m": hw_m,
+                "dec_raw_wh": dec_raw_wh, "gpu_other_wh": gpu_other_wh, "hw_m": hw_m,
             })
 
     def fit_kappa(recs: list[dict], target_key: str) -> float:
@@ -188,7 +339,7 @@ def run_moe_lomo(ix_models: dict, hw_db: dict) -> dict:
                 tgt = x[target_key]
                 if tgt is None:
                     continue
-                pred = (k * x["dec_raw_wh"] + x["gpu_other_wh"]) * x["it_ratio"] * x["hw_m"] * 3.6
+                pred = (k * x["dec_raw_wh"] + x["gpu_other_wh"]) * x["hw_m"] * 3.6
                 loss += math.log(pred / tgt) ** 2
                 n += 1
             if n and loss < best_loss:
@@ -207,8 +358,8 @@ def run_moe_lomo(ix_models: dict, hw_db: dict) -> dict:
         p50_rats = []
         iso75_rats = []
         for x in test:
-            pred_iso = (k_iso60 * x["dec_raw_wh"] + x["gpu_other_wh"]) * x["it_ratio"] * x["hw_m"] * 3.6
-            pred_p50 = (k_p50 * x["dec_raw_wh"] + x["gpu_other_wh"]) * x["it_ratio"] * x["hw_m"] * 3.6
+            pred_iso = (k_iso60 * x["dec_raw_wh"] + x["gpu_other_wh"]) * x["hw_m"] * 3.6
+            pred_p50 = (k_p50 * x["dec_raw_wh"] + x["gpu_other_wh"]) * x["hw_m"] * 3.6
             r_p50 = pred_p50 / x["p50_j"]
             r_75 = pred_iso / x["iso75_j"]
             p50_rats.append(r_p50)
@@ -235,7 +386,7 @@ def run_moe_lomo(ix_models: dict, hw_db: dict) -> dict:
 
 
 def run_unseen_tier3_moe(ml_rows: list[dict]) -> dict:
-    """Section 3: True out-of-sample Tier-3 check on ML.ENERGY MoEs absent from InferenceX."""
+    """Section 3: Tier-3 calibration check on ML.ENERGY MoEs absent from InferenceX."""
     unseen_ids = {
         "meta-llama/llama-4-maverick",
         "meta-llama/llama-4-scout",
@@ -243,51 +394,41 @@ def run_unseen_tier3_moe(ml_rows: list[dict]) -> dict:
         "qwen/qwen3-30b-a3b",
         "openai/gpt-oss-20b",
     }
-    groups: dict[tuple[str, str, str, str], list[dict]] = {}
-    for r in ml_rows:
-        if r["openrouter_id"] in unseen_ids and not r.get("known_artefact"):
-            # Prefer chat where available, else gpqa (gpt-oss-20b only has gpqa)
-            groups.setdefault((r["openrouter_id"], r["task"], r["precision"], r["gpu_model"]), []).append(r)
-
     results = []
     b64_ratios = []
-    band_hits = 0
-    band_total = 0
-    for (or_id, task, prec, gpu), grp in sorted(groups.items()):
-        # Skip gpqa for Qwen3 models that already have chat (we test gpqa/chat in Section 4)
-        if task == "gpqa" and or_id.startswith("qwen/"):
+    per_model: dict[str, list[float]] = {}
+    band_total = band_hits = 0
+    # Keep every eligible deployment at the target concurrency, including repeated GPU counts.
+    for ref_row in sorted(ml_rows, key=lambda r: (r["openrouter_id"] or "", r["task"], r["precision"], r["gpu_model"], r["num_gpus"])):
+        or_id = ref_row["openrouter_id"]
+        if ref_row["basis"] != "gpu_measured" or or_id not in unseen_ids or ref_row.get("known_artefact") or ref_row["max_num_seqs"] != 64:
             continue
-        b64_rows = [r for r in grp if r["max_num_seqs"] == 64]
-        ref_row = min(b64_rows, key=lambda x: x["energy_per_token_joules"]) if b64_rows else min(grp, key=lambda x: abs(x["max_num_seqs"] - 64))
+        task, prec, gpu = ref_row["task"], ref_row["precision"], ref_row["gpu_model"]
+        if task != ("gpqa" if or_id == "openai/gpt-oss-20b" else "lm-arena-chat"):
+            continue
         tot_b, act_b = tc.MODELS[or_id]
         qb = tc.QUANT_TO_BITS.get(prec, 16)
         out_len = int(round(ref_row.get("avg_output_len") or 500))
         u_in = 300
-        gs = tc._pred_duration_s(act_b, out_len, u_in, 0, qb, tc.model_context_profile(or_id, tot_b, act_b)[0])
-        hw_name = gpu.lower()
-        est = tc.estimate_it_energy(
-            or_id, None, tot_b, act_b, out_len, u_in, 0, gs, qb, "user", False,
-            hardware=hw_name, apply_idle=False,
-        )
-        pred_lo_j = est["it_wh_low"] * 3600.0 / out_len
-        pred_mid_j = est["it_wh_mid"] * 3600.0 / out_len
-        pred_hi_j = est["it_wh_high"] * 3600.0 / out_len
-        meas_it_j = float(ref_row["energy_per_token_joules"]) * tc.IT_TO_GPU_RATIO
-        in_band = pred_lo_j <= meas_it_j <= pred_hi_j
-        b64_ratios.append(pred_mid_j / meas_it_j)
+        pred_lo_j, pred_mid_j, pred_hi_j = gpu_band_j(or_id, tot_b, act_b, out_len, u_in, qb, gpu.lower())
+        meas_gpu_j = float(ref_row["energy_per_token_joules"])
+        in_band = pred_lo_j <= meas_gpu_j <= pred_hi_j
+        b64_ratios.append(pred_mid_j / meas_gpu_j)
+        per_model.setdefault(or_id, []).append(pred_mid_j / meas_gpu_j)
         band_total += 1
         if in_band:
             band_hits += 1
         results.append({
             "model": or_id, "task": task, "prec": prec, "gpu": gpu,
-            "B": ref_row["max_num_seqs"], "tier": est["energy_tier"],
-            "meas_it_j": round(meas_it_j, 3),
+            "num_gpus": ref_row["num_gpus"], "B": ref_row["max_num_seqs"], "boundary": "gpu",
+            "meas_gpu_j": round(meas_gpu_j, 3),
             "pred_lo": round(pred_lo_j, 3), "pred_mid": round(pred_mid_j, 3), "pred_hi": round(pred_hi_j, 3),
-            "ratio": round(pred_mid_j / meas_it_j, 2),
+            "ratio": round(pred_mid_j / meas_gpu_j, 2),
             "in_band": in_band,
         })
     return {
         "rows": results,
+        "model_gmean": round(_gmean([_gmean(v) for v in per_model.values()]), 2) if per_model else None,
         "gmean_ratio": round(_gmean(b64_ratios), 2) if b64_ratios else None,
         "log_sd": round(_log_sd(b64_ratios), 3) if b64_ratios else None,
         "coverage": f"{band_hits}/{band_total} ({100*band_hits/max(band_total,1):.0f}%)",
@@ -328,7 +469,7 @@ def run_gpqa_vs_chat_context(ml_rows: list[dict]) -> dict:
                        l_star=ls, l_kv=lk, routing=rt, kv_bytes_per_tok=kv_b)
         eg = tc.energy(tot_b, act_b, og, 60.0, quant_bits=qb, uncached_in_tokens=300, batch=b_match,
                        l_star=ls, l_kv=lk, routing=rt, kv_bytes_per_tok=kv_b)
-        pred_ratio = (eg.decode_wh / og) / (ec.decode_wh / oc)
+        pred_ratio = (eg.gpu_wh / og) / (ec.gpu_wh / oc)
         meas_ratio = rg["energy_per_token_joules"] / rc["energy_per_token_joules"]
         err = pred_ratio / meas_ratio
         err_ratios.append(err)
@@ -346,41 +487,8 @@ def run_gpqa_vs_chat_context(ml_rows: list[dict]) -> dict:
     }
 
 
-def run_coverage_and_bridge(ml_rows: list[dict], ix_models: dict, mlperf_rows: list[dict], hw_db: dict) -> dict:
-    """Section 5: Cross-dataset IT/GPU bridge check & empirical band coverage + sharpness."""
-    # 5a. Cross-dataset IT/GPU bridge where ML.ENERGY (GPU) and InferenceX (IT) or MLPerf (node_ac) overlap
-    bridges = []
-    # Llama-3.1-8B B200 min: ML.ENERGY GPU vs MLPerf Offline node_ac
-    ml_8b_b200 = min(
-        (r for r in ml_rows if r["openrouter_id"] == "meta-llama/llama-3.1-8b-instruct" and r["gpu_model"] == "B200"),
-        key=lambda x: x["energy_per_token_joules"],
-    )
-    mp_8b_b200 = next(r for r in mlperf_rows if r["mlperf_model"] == "llama3.1-8b" and r["scenario"] == "Offline")
-    bridges.append({
-        "pair": "Llama-3.1-8B B200 min (ML.ENERGY BF16 GPU vs MLPerf FP4 node_ac)",
-        "gpu_j": round(ml_8b_b200["energy_per_token_joules"], 4),
-        "it_j": round(mp_8b_b200["node_ac_j_per_out_tok"], 4),
-        "implied_it_over_gpu": round(mp_8b_b200["node_ac_j_per_out_tok"] / ml_8b_b200["energy_per_token_joules"], 2),
-    })
-    # DeepSeek-R1 H200 / B200 & gpt-oss-120b B200 / H200: ML.ENERGY GPQA (GPU) vs InferenceX 8k/1k (IT)
-    for or_id, gpu_u, prec in [
-        ("openai/gpt-oss-120b", "B200", "fp4"),
-        ("deepseek/deepseek-r1", "B200", "fp4"),
-    ]:
-        ml_sub = [r for r in ml_rows if r["openrouter_id"] == or_id and r["gpu_model"] == gpu_u and not r.get("known_artefact")]
-        ix_sub = [r for r in ix_models[or_id]["rows"] if r["gpu_family"] == gpu_u.lower() and r["scenario"] == "8k/1k"]
-        if ml_sub and ix_sub:
-            ml_b64 = min(ml_sub, key=lambda r: abs(r["max_num_seqs"] - 64))
-            ix_r = ix_sub[0]
-            _, ix_it, _, _, _ = tc._row_it_j(ix_r)
-            bridges.append({
-                "pair": f"{or_id} {gpu_u} (ML.ENERGY GPQA B={ml_b64['max_num_seqs']} GPU vs InferenceX 8k/1k p50 IT)",
-                "gpu_j": round(ml_b64["energy_per_token_joules"], 3),
-                "it_j": round(ix_it, 3),
-                "implied_it_over_gpu": round(ix_it / ml_b64["energy_per_token_joules"], 2),
-            })
-
-    # 5b. Band coverage & sharpness across dense ML.ENERGY sweeps (B in [16, 256]) and Tier-4 InferenceX p50
+def run_boundary_checks(ml_rows: list[dict], ix_models: dict, wall_rows: list[dict], hw_db: dict) -> dict:
+    """Section 5. Score each source at its recorded meter boundary."""
     def audit_bucket(items: list[tuple[float, float, float, float]]) -> dict:
         # each item: (meas, lo, mid, hi)
         hits = sum(1 for m, lo, _, hi in items if lo <= m <= hi)
@@ -399,20 +507,16 @@ def run_coverage_and_bridge(ml_rows: list[dict], ix_models: dict, mlperf_rows: l
     # Dense H100 & B200 coverage across serving batches B in [16, 256]
     dense_h100_pts, dense_b200_pts = [], []
     for r in ml_rows:
-        if not (r["is_dense"] and r["task"] == "lm-arena-chat" and 16 <= r["max_num_seqs"] <= 256 and not r.get("known_artefact")):
+        if not (r["basis"] == "gpu_measured" and r["is_dense"] and r["task"] == "lm-arena-chat" and 16 <= r["max_num_seqs"] <= 256 and not r.get("known_artefact")):
             continue
         or_id = r["openrouter_id"]
         p_b = float(r["total_params_b"])
-        qb = 8 if r["precision"] == "fp8" else 16
+        qb = tc.QUANT_TO_BITS[r["precision"]]
         out_len = int(round(r.get("avg_output_len") or 400))
-        ls, _ = tc.model_context_profile(or_id, p_b, p_b)
-        gs = tc._pred_duration_s(p_b, out_len, 300, 0, qb, ls)
-        est = tc.estimate_it_energy(
-            or_id, None, p_b, p_b, out_len, 300, 0, gs, qb, "user", False,
-            hardware=r["gpu_model"].lower(), apply_idle=False,
-        )
-        meas_it = float(r["energy_per_token_joules"]) * tc.IT_TO_GPU_RATIO
-        tup = (meas_it, est["it_wh_low"] * 3600 / out_len, est["it_wh_mid"] * 3600 / out_len, est["it_wh_high"] * 3600 / out_len)
+        if r["gpu_model"] not in {"H100", "B200"}:
+            continue
+        band = gpu_band_j(or_id, p_b, p_b, out_len, 300, qb, r["gpu_model"].lower())
+        tup = (float(r["energy_per_token_joules"]), *band)
         (dense_h100_pts if r["gpu_model"] == "H100" else dense_b200_pts).append(tup)
 
     # InferenceX Tier-4 parametric coverage (bypassing Tier 1/2!) across all 60 non-CDNA3-FP4 p50 rows
@@ -421,27 +525,21 @@ def run_coverage_and_bridge(ml_rows: list[dict], ix_models: dict, mlperf_rows: l
         if m not in tc.MOE_ROUTING:
             continue
         tot_b, act_b = tc.MODELS[m]
-        ls, lk = tc.model_context_profile(m, tot_b, act_b)
         for r in entry["rows"]:
             g = r["gpu_family"]
-            if g not in hw_db or r["basis"] == "gpu_tdp_provisioned":
+            if g not in hw_db or not measured_ix_gpu(r):
                 continue
             if r["precision"] == "fp4" and g == "mi325x":
                 continue
             qb = tc.QUANT_TO_BITS[r["precision"]]
             u = 1000 if r["scenario"] == "1k/1k" else 8000
-            gs = tc._pred_duration_s(act_b, 1000, u, 0, qb, ls)
-            # Bypass Tier 1/2 by passing an unlisted alias with same routing via direct call
-            with mock.patch.object(tc, "_canonical_ix_model", return_value=None):
-                est = tc.estimate_it_energy(
-                    m, None, tot_b, act_b, 1000, u, 0, gs, qb, "user", False,
-                    hardware=g, apply_idle=False, user_sized=True,
-                )
-            _, p50_j, _, _, _ = tc._row_it_j(r)
-            ix_t4_pts.append((p50_j, est["it_wh_low"] * 3.6, est["it_wh_mid"] * 3.6, est["it_wh_high"] * 3.6))
+            band = gpu_band_j(m, tot_b, act_b, 1000, u, qb, g)
+            ix_t4_pts.append((r["gpu_j_p50"], *band))
 
+    wall = [(r["mean_w"] / r["tokens_s"], *validate_wall.predict(r)) for r in wall_rows]
     return {
-        "bridges": bridges,
+        "server_ac": audit_bucket(wall),
+        "facility": {"n": 0, "coverage_pct": None},
         "dense_h100_B16_256": audit_bucket(dense_h100_pts),
         "dense_b200_B16_256": audit_bucket(dense_b200_pts),
         "inferencex_moe_tier4_p50": audit_bucket(ix_t4_pts),
@@ -774,12 +872,70 @@ def run_external_2026_validation(hw_db: dict) -> dict:
     }
 
 
+def grouped_markdown(results: dict) -> list[str]:
+    lines = [
+        "## Grouped transfer across model families",
+        "",
+        "Each outer fold withholds one publisher namespace across both datasets, including all sizes, "
+        "precisions and deployments. For example, the Qwen MoE fold excludes Qwen dense measurements too. "
+        "Only three dense and six MoE groups are available. Repeated rows within a family are dependent.",
+        "",
+        "| GPU observations | Groups | Rows | Predicted/measured (row geom) | Equal-group geom | Median error factor | Band hits | Geom high/low |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for name, result in results.items():
+        lines.append(f"| {name} | {len(result['folds'])} | {result['n']} | {result['bias']:.3f}× | "
+                     f"{result['group_bias']:.3f}× | {result['median_factor']:.2f}× | "
+                     f"{result['hits']}/{result['n']} ({100 * result['hits'] / result['n']:.1f}%) | "
+                     f"{result['width']:.2f}× |")
+    lines += [
+        "",
+        "The error factor is the larger of predicted/measured and its inverse. For each outer fit, "
+        "inner folds leave out each remaining group in turn and refit every coefficient. "
+        "The band divides and multiplies the prediction by the nearest-rank 90th percentile of inner error factors. "
+        "The hit rate measures held-out agreement. These few groups cannot establish a calibrated 90% interval.",
+        "",
+        "| Sample | Held-out publisher | Rows | Dense a | Dense c | B200 κ | Band factor | Hits | Predicted/measured | GPUs unseen in training |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    for name, result in results.items():
+        for fold in result["folds"]:
+            fit = fold["fit"]
+            k = f"{fit['kappa']:.2f}" if "kappa" in fit else "n/a"
+            lines.append(f"| {name} | {fold['group']} | {fold['n']} | {fit['a']:.4f} | {fit['c']:.5f} | "
+                         f"{k} | {fold['factor']:.2f}× | {fold['hits']} | {fold['bias']:.3f}× | "
+                         f"{', '.join(fold['unseen_gpus']) or 'none'} |")
+    lines += [
+        "",
+        "Dense fits use relative least squares on ML.ENERGY H100 chat sweeps, with maximum sequences as a batch proxy. "
+        "B200 gets a separate multiplier. Known artefacts are excluded. The MoE fit uses InferenceX GPU medians "
+        "at assumed batch 64, excluding provisioned TDP and MI325X FP4. It includes RTX 6000 Pro even though "
+        "the production hardware catalogue lacks that entry.",
+        "",
+        "MoE decode uses the refitted dense coefficients and a routing scale fitted on B200, which spans all six families. "
+        "The grid from 0.05 to 20 in steps of 0.05 minimises squared log error including prefill and KV. "
+        "This B200 scale has a different reference from production κ. Architecture, the external Qwen expert-coverage curve, "
+        "prefill and KV assumptions stay fixed. The test assesses this refitted estimator on held-out energy data. "
+        "It cannot establish independent physical validation of production estimates.",
+        "",
+        "Each non-reference GPU multiplier is the geometric mean measured/base ratio on training rows for that GPU. "
+        "An unseen GPU uses the pooled training ratio for its sample. Per-fold multipliers are in `--json` under `grouped_cv`.",
+        "",
+    ]
+    for key, label in [("seen", "seen"), ("unseen", "unseen")]:
+        part = results["moe"][key]
+        if part["n"]:
+            lines.append(f"- MoE hardware {label} in training ({part['n']} rows) had a median error factor of "
+                         f"{part['median_factor']:.2f}× and geometric mean predicted/measured of {part['bias']:.3f}×.")
+    return lines + [""]
+
+
 def format_markdown(res: dict) -> str:
     d = res["dense_lomo"]
     m = res["moe_lomo"]
     t3 = res["unseen_tier3"]
     ctx = res["gpqa_vs_chat"]
-    cov = res["coverage_and_bridge"]
+    cov = res["boundary_checks"]
     ct = res["component_and_tornado"]
 
     lines = [
@@ -787,7 +943,12 @@ def format_markdown(res: dict) -> str:
         "",
         f"*Generated: {dt.date.today().isoformat()} (`grams-per-token v{tc.__version__}`) by `scripts/validate_model.py`.*",
         "",
-        "Offline, non-circular validation across vendored ML.ENERGY v3 (453 rows), SemiAnalysis InferenceX (78 rows), and MLPerf Inference Power v5.0/v5.1 (12 rows).",
+        "Offline calibration and validation across vendored ML.ENERGY v3, SemiAnalysis InferenceX and MLCommons MaxQ wall measurements.",
+        "",
+        *grouped_markdown(res["grouped_cv"]),
+        "## Additional diagnostics",
+        "",
+        "Sections 1 and 2 refit selected coefficients. Sections 3 and 5 report in-sample GPU agreement. Section 5 separately scores whole-server AC measurements. These checks do not validate the closed-model EcoLogits fallback.",
         "",
         "## 1. Leave-One-Model-Out (LOMO) CV: dense two-term decode (ML.ENERGY v3 H100)",
         "",
@@ -802,11 +963,13 @@ def format_markdown(res: dict) -> str:
 
     lines += [
         "",
-        "## 2. Leave-One-Family-Out (LOMO) CV: MoE routing-aware decode (InferenceX)",
+        "## 2. Partial refit with fixed hardware multipliers (InferenceX)",
         "",
-        f"Fitting `kappa_moe` on 5 MoE families and predicting the 6th held-out family across `n = {m['all_n']}` non-CDNA3-FP4 rows gives OOS `p50` geometric mean **`{m['oos_p50_gmean']:.2f}×`** (`log-SD = {m['oos_p50_log_sd']:.3f}`) and matched-interactivity `@75 tok/s` **`{m['oos_iso75_gmean']:.2f}×`** (`log-SD = {m['oos_iso75_log_sd']:.3f}`).",
+        "Only the routing coefficient is refitted. Targets use measured GPU medians and GPU curves, excluding provisioned TDP and modelled IT. Hardware multipliers retain information from InferenceX, including held-out families.",
         "",
-        "| Held-out MoE family | Rows | Train `kappa` (`@60` / `p50`) | OOS `p50` geom (min–max) | OOS `@75 tok/s` geom |",
+        f"Fitting `kappa_moe` on 5 MoE families and predicting the 6th held-out family across `n = {m['all_n']}` non-CDNA3-FP4 rows gives a `p50` geometric mean **`{m['oos_p50_gmean']:.2f}×`** (`log-SD = {m['oos_p50_log_sd']:.3f}`) and curve estimates at `75 tok/s` (clamped to available rates, median if missing) **`{m['oos_iso75_gmean']:.2f}×`** (`log-SD = {m['oos_iso75_log_sd']:.3f}`).",
+        "",
+        "| Held-out MoE family | Rows | Train `kappa` (`@60` / `p50`) | Fold `p50` geom (min–max) | Fold `@75 tok/s` geom |",
         "|---|---:|---|---:|---:|",
     ]
     for r in m["per_family"]:
@@ -815,25 +978,27 @@ def format_markdown(res: dict) -> str:
 
     lines += [
         "",
-        "## 3. True out-of-sample Tier-3 transfer check (5 ML.ENERGY MoEs absent from InferenceX)",
+        "## 3. Tier-3 calibration check (5 ML.ENERGY MoEs absent from InferenceX)",
         "",
-        f"Evaluates `estimate_it_energy` (Tier 3 routing-aware transfer, no idle) on MoE models that have **no** rows in InferenceX (`ML.ENERGY GPU J/tok × {tc.IT_TO_GPU_RATIO:.3f}` reference). Geometric mean `pred / meas`: **`{t3['gmean_ratio']}×`** (`log-SD = {t3['log_sd']}`), band coverage: **`{t3['coverage']}`**.",
+        "The routing coefficient uses both ML.ENERGY and InferenceX. Each eligible B=64 row counts once, using chat for Llama and Qwen and GPQA for GPT-OSS. Known artefacts are excluded. The GPU prediction includes prefill for an assumed 300-token prompt and decode at the reported mean output length. The range varies batch, prefill efficiency, routing and hardware, excluding host, idle and cooling.",
         "",
-        f"| Unseen MoE model | Task · Prec · GPU | `B` | Tier | Derived IT (`×{tc.IT_TO_GPU_RATIO:.3f}`) | Pred `[low / mid / high]` | Ratio | In band? |",
+        f"Both columns use GPU joules per output token. Geometric mean `pred / meas`: **`{t3['gmean_ratio']}×`** (`log-SD = {t3['log_sd']}`), band coverage: **`{t3['coverage']}`**. Giving each model equal weight yields a geometric mean ratio of **`{t3['model_gmean']}×`**.",
+        "",
+        "| MoE model | Task · Prec · GPU | `B` | Boundary | Measured GPU | Pred `[low / mid / high]` | Ratio | In band? |",
         "|---|---|---:|---:|---:|---|---:|---|",
     ]
     for r in t3["rows"]:
         lines.append(
-            f"| `{r['model']}` | {r['task']} · {r['prec']} · {r['gpu']} | {r['B']} | T{r['tier']} | "
-            f"{r['meas_it_j']:.3f} | {r['pred_lo']:.3f} / **{r['pred_mid']:.3f}** / {r['pred_hi']:.3f} | "
+            f"| `{r['model']}` | {r['task']} · {r['prec']} · {r['num_gpus']}x {r['gpu']} | {r['B']} | GPU | "
+            f"{r['meas_gpu_j']:.3f} | {r['pred_lo']:.3f} / **{r['pred_mid']:.3f}** / {r['pred_hi']:.3f} | "
             f"{r['ratio']:.2f}× | {'Yes' if r['in_band'] else 'No'} |"
         )
 
     lines += [
         "",
-        "## 4. Out-of-sample long-output context scaling (`GPQA` vs. `lm-arena-chat`)",
+        "## 4. Long-output context scaling (`GPQA` vs. `lm-arena-chat`)",
         "",
-        f"Tests the additive model-config KV decode law (`KV_BETA_J_PER_GB = {tc.KV_BETA_J_PER_GB} J/GB` × verified HF `config.json` KV bytes/tok) on models with both short chat (`~400–600` out) and long reasoning (`~5k–8k` out) at the same batch size in ML.ENERGY v3. Geometric mean `pred_ratio / meas_ratio`: **`{ctx['gmean_err']}×`** (`log-SD = {ctx['log_sd']}`).",
+        f"Compares total GPU energy per output token including an assumed 300-token prompt. Tests the additive model-config KV decode law (`KV_BETA_J_PER_GB = {tc.KV_BETA_J_PER_GB} J/GB` × verified HF `config.json` KV bytes/tok) on models with both short chat (`~400–600` out) and long reasoning (`~5k–8k` out) at the same batch size in ML.ENERGY v3. Geometric mean `pred_ratio / meas_ratio`: **`{ctx['gmean_err']}×`** (`log-SD = {ctx['log_sd']}`).",
         "",
         "| Model | Prec · GPU | `B` | Out (chat → GPQA) | KV KB/tok | Measured `GPQA/chat` | Predicted `GPQA/chat` | Pred / Meas |",
         "|---|---|---:|---|---:|---:|---:|---:|",
@@ -846,10 +1011,10 @@ def format_markdown(res: dict) -> str:
 
     lines += [
         "",
-        "## 5. In-sample uncertainty band coverage, sharpness & IT/GPU bridge",
+        "## 5. Coverage and sharpness by measurement boundary",
         "",
-        "These groups reuse calibration data. The shared GPU-to-IT conversion cannot validate host power independently. "
-        "See [whole-server AC validation](Wall%20validation.md) for independent measurements.",
+        "GPU calibration uses raw joules per output token. The parametric predictor uses the default single-node batch range with known precision. "
+        "ML.ENERGY uses an assumed 300-token prompt. InferenceX uses the scenario lengths and measured GPU medians, bypassing empirical lookup. Hardware multipliers remain fixed.",
         "",
         "| Validation bucket | `n` | Empirical coverage (`meas ∈ [lo, hi]`) | Geom `mid / meas` | Geom sharpness (`hi / lo`) | Center offset (`log`) |",
         "|---|---:|---:|---:|---:|---:|",
@@ -857,7 +1022,7 @@ def format_markdown(res: dict) -> str:
     for name, key in [
         ("ML.ENERGY dense H100 (`B ∈ [16, 256]`)", "dense_h100_B16_256"),
         ("ML.ENERGY dense B200 (`B ∈ [16, 256]`)", "dense_b200_B16_256"),
-        ("InferenceX MoE `p50` via Tier-4 only (bypassing T1/T2)", "inferencex_moe_tier4_p50"),
+        ("InferenceX MoE GPU `p50`", "inferencex_moe_tier4_p50"),
     ]:
         b = cov[key]
         lines.append(
@@ -867,12 +1032,21 @@ def format_markdown(res: dict) -> str:
 
     lines += [
         "",
-        f"**Cross-dataset IT / GPU ratios (reference default `{tc.IT_TO_GPU_RATIO:.3f}×`, "
-        f"band `{tc.IT_TO_GPU_RATIO_BAND[0]:.2f}–{tc.IT_TO_GPU_RATIO_BAND[2]:.2f}×`)**",
+        "### External whole-server AC measurements",
+        "",
+        "The [wall audit](Wall%20validation.md) compares default active server IT predictions with measured AC watts divided by output tokens/s. "
+        "These power-limited runs use an assumed 500-token prompt. Differences in serving conditions limit transfer. No PUE is applied.",
         "",
     ]
-    for br in cov["bridges"]:
-        lines.append(f"- {br['pair']}: GPU `{br['gpu_j']}` J vs IT `{br['it_j']}` J → **`{br['implied_it_over_gpu']}×`**")
+    ac = cov["server_ac"]
+    lines += [
+        f"Band hits **{ac['hits']}/{ac['n']}**, geometric mean predicted/measured **{ac['gmean_mid_over_true']}×**, geometric mean high/low **{ac['gmean_hi_over_lo']}×**.",
+        "",
+        "### Facility energy",
+        "",
+        "No matched facility measurements are available in these inputs. Section 6 compares component shares for context only. "
+        "Unpaired GPU and server runs cannot establish a host overhead ratio.",
+    ]
 
     cs = ct["component_shares"]
     gr = cs["google_ref"]
@@ -1013,7 +1187,7 @@ def check_report(md: str, path: Path = REPORT_PATH) -> int:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Run offline non-circular model validation")
+    p = argparse.ArgumentParser(description="Run offline model validation")
     p.add_argument("--write-report", action="store_true", help=f"Write markdown report to {REPORT_PATH}")
     p.add_argument("--json", action="store_true", help="Output raw JSON metrics")
     p.add_argument("--check", action="store_true",
@@ -1022,15 +1196,17 @@ def main() -> None:
 
     ml_rows = json.loads((DATA / "mlenergy_v3.json").read_text())["rows"]
     ix_models = json.loads((DATA / "inferencex_power.json").read_text())["models"]
-    mlperf_rows = json.loads((DATA / "mlperf_power.json").read_text())["rows"]
+    wall_rows = json.loads(validate_wall.SNAP.read_text())
     hw_db = json.loads((DATA / "provider_hardware.json").read_text())["hardware"]
 
+    ml_rows = [r for r in ml_rows if r["basis"] == "gpu_measured"]
     res = {
+        "grouped_cv": run_grouped_cv(ml_rows, ix_models),
         "dense_lomo": run_dense_lomo(ml_rows),
         "moe_lomo": run_moe_lomo(ix_models, hw_db),
         "unseen_tier3": run_unseen_tier3_moe(ml_rows),
         "gpqa_vs_chat": run_gpqa_vs_chat_context(ml_rows),
-        "coverage_and_bridge": run_coverage_and_bridge(ml_rows, ix_models, mlperf_rows, hw_db),
+        "boundary_checks": run_boundary_checks(ml_rows, ix_models, wall_rows, hw_db),
         "component_and_tornado": run_component_and_tornado(),
         "external_2026": run_external_2026_validation(hw_db),
     }

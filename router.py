@@ -158,6 +158,7 @@ class EndpointScore:
 
     # Billing variants such as :free must survive canonicalisation for energy lookup.
     requested_model: str | None = None
+    grid_accounting: list[str] = field(default_factory=list)
 
     def provider_preference(self, allow_fallbacks: bool = False) -> dict:
         """OpenRouter `provider` request dict pinning this endpoint."""
@@ -492,7 +493,8 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
         hardware_source=hw_src,
         energy_tier=e_tier,
         energy_source=e_src,
-        energy_method=tc.ENERGY_METHODS.get(e_src) if e_src else None,
+        energy_method=core["est"]["energy_method"] if core else None,
+        grid_accounting=sorted({g["accounting"] for g in unique_valid if g.get("accounting")}),
         it_wh_low=it_lo,
         it_wh_mid=it_mid,
         it_wh_high=it_hi,
@@ -791,7 +793,7 @@ def _paired_log_sigma(a: EndpointScore, b: EndpointScore, use_carbon: bool) -> t
 
 
 def paired_prob_lower(a: EndpointScore, b: EndpointScore) -> float:
-    """Approximate P(attributed CO2e(a) < attributed CO2e(b)), cancelling identical model/HW terms."""
+    """Uncalibrated comparison score under a lognormal approximation to scenario ranges."""
     use_carbon = a.carbon_g_mid is not None and b.carbon_g_mid is not None
     mid_a, mid_b, sigma = _paired_log_sigma(a, b, use_carbon)
     if mid_a <= 0 or mid_b <= 0:
@@ -1039,6 +1041,8 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
                 f"{s.confidence_base:10s} {'yes' if s.pinned else 'no':4s} {s.quantization or '-'}{btm}{gap}"
             )
 
+    if {"production", "consumption"}.issubset({basis for score in scores for basis in score.grid_accounting}):
+        lines.append("Warning: endpoints mix production and consumption grid accounting.")
     methods = sorted({f"T{s.energy_tier} {s.energy_method}" for s in scores if s.energy_method})
     if has_carbon and methods:
         lines.append("Without whole-server telemetry, energy uses " + ", ".join(methods) + ".")

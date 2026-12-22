@@ -35,7 +35,7 @@ import statistics
 import sys
 import time
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -89,7 +89,7 @@ SPEEDS_FILE = DATA / "model_speeds.json"
 TEMPLATE_FILE = DATA / "report_template.html"
 REPORT_VERSION = "0.1.0"
 # Bump when the per-call estimate payload or its rules change; cached estimates under another key are ignored.
-ESTIMATE_RULES = "6"
+ESTIMATE_RULES = "7"
 
 SIZES = json.loads(SIZES_FILE.read_text(encoding="utf-8"))
 PRICES = json.loads(PRICES_FILE.read_text(encoding="utf-8"))
@@ -242,7 +242,6 @@ def speed_table(calls: list[ui.Call]) -> dict[str, dict]:
 
 def fill_speeds(calls: list[ui.Call], table: dict[str, dict]) -> tuple[list[ui.Call], dict[str, int]]:
     """Give untimed calls a duration from their model's speed; returns the calls and how each was timed."""
-    from dataclasses import replace
     out: list[ui.Call] = []
     how: defaultdict[str, int] = defaultdict(int)
     for c in calls:
@@ -271,8 +270,8 @@ def _gen(c: ui.Call, v: dict) -> tuple[dict, dict]:
     write = min(v.get("cache_write", c.tokens_cache_write), max(0, prompt - cached))
     gen = {"model": c.model, "provider_name": c.provider, "created_at": c.created_at,
            "native_tokens_prompt": prompt, "native_tokens_cached": cached,
-           "native_tokens_completion": c.tokens_out, "native_tokens_reasoning": c.tokens_reasoning}
-    if c.generation_time_ms and "prompt" not in v:
+           "native_tokens_completion": v.get("output", c.tokens_out), "native_tokens_reasoning": c.tokens_reasoning}
+    if c.generation_time_ms and "prompt" not in v and "output" not in v:
         gen["generation_time"] = c.generation_time_ms
         if c.latency_ms:
             gen["latency"] = c.latency_ms
@@ -305,6 +304,20 @@ def combine_bands(size_lo: float, serve_lo: float, mid: float, serve_hi: float, 
     return mid * math.exp(-down), mid * math.exp(up)
 
 
+def combine_size_runs(runs: dict[str, tc.Footprint]) -> tc.Footprint:
+    """Combine conditional scenario estimates once across all footprint consumers."""
+    low, m, high = runs["low"], runs["mid"], runs["high"]
+    lo, hi = combine_bands(low.usage_g_mid, m.usage_g_low, m.usage_g_mid, m.usage_g_high, high.usage_g_mid)
+    wh_lo, wh_hi = combine_bands(low.energy_wh, m.energy_wh_low, m.energy_wh, m.energy_wh_high, high.energy_wh)
+    per_lo, per_hi = m.g_per_out_token_low, m.g_per_out_token_high
+    if (low.g_per_out_token_mid is not None and high.g_per_out_token_mid is not None
+            and m.g_per_out_token_mid is not None and per_lo is not None and per_hi is not None):
+        per_lo, per_hi = combine_bands(low.g_per_out_token_mid, per_lo, m.g_per_out_token_mid,
+                                       per_hi, high.g_per_out_token_mid)
+    return replace(m, usage_g_low=lo, usage_g_high=hi, energy_wh_low=wh_lo, energy_wh_high=wh_hi,
+                   g_per_out_token_low=per_lo, g_per_out_token_high=per_hi)
+
+
 def estimate_call(c: ui.Call, variant: dict | None = None, *, offline: bool = True) -> dict:
     """Low/mid/high usage gCO2e and Wh for one call (or a what-if variant of it)."""
     v = variant or {}
@@ -318,18 +331,15 @@ def estimate_call(c: ui.Call, variant: dict | None = None, *, offline: bool = Tr
         else:
             tier = v.get("tier") or size_tier(c.model, c.created_at)
             pairs = tier_pairs(tier, None if "tier" in v else c.model)   # a what-if row is another model: no floor
-            runs = {k: tc.footprint(gen, total_b=p[0], active_b=p[1], usage=usage, hardware=c.hardware,
+            runs = {k: tc.footprint(gen, total_b=p[0], active_b=p[1], size_scenario=True, usage=usage, hardware=c.hardware,
                                     endpoint_tag=c.endpoint_tag, offline=offline)
                     for k, p in pairs.items()}
             kind = "estimated"
     except (ValueError, RuntimeError, KeyError) as e:
         return {"err": f"{type(e).__name__}: {e}"[:200]}
-    m = runs["mid"]
-    lo, hi = combine_bands(runs["low"].usage_g_mid, m.usage_g_low, m.usage_g_mid, m.usage_g_high,
-                           runs["high"].usage_g_mid)
-    wh_lo, wh_hi = combine_bands(runs["low"].energy_wh, m.energy_wh_low, m.energy_wh, m.energy_wh_high,
-                                 runs["high"].energy_wh)
-    out = {"lo": lo, "mid": m.usage_g_mid, "hi": hi, "wh_lo": wh_lo, "wh_mid": m.energy_wh, "wh_hi": wh_hi,
+    m = combine_size_runs(runs) if kind == "estimated" else runs["mid"]
+    out = {"lo": m.usage_g_low, "mid": m.usage_g_mid, "hi": m.usage_g_high,
+           "wh_lo": m.energy_wh_low, "wh_mid": m.energy_wh, "wh_hi": m.energy_wh_high,
            # the old envelope: smallest model at the best serving case, largest at the worst
            "env_lo": runs["low"].usage_g_low, "env_hi": runs["high"].usage_g_high,
            "energy_method": m.provenance["energy_method"], "energy_source": m.provenance["energy_source"],
@@ -337,6 +347,8 @@ def estimate_call(c: ui.Call, variant: dict | None = None, *, offline: bool = Tr
            # footprint()'s split shares usage + embodied grams; keep only the usage part
            "split": [m.token_split_g.get(k, 0.0) * _usage_frac(m) for k in SPLIT_KEYS]}
     if not v:
+        out["grid_accounting"] = m.provenance["grid_accounting"]
+        out["hardware_class"] = m.provenance["hardware_class"]
         out["zones"] = sorted({z["zone"]: z for z in m.zones if z.get("carbonIntensity") is not None})
         out["grid"] = {z["zone"]: [round(z["carbonIntensity"], 1), z.get("source")] for z in m.zones
                        if z.get("carbonIntensity") is not None}
@@ -421,7 +433,10 @@ class Lever:
     variants: dict[str, dict]
 
 
-def find_levers(calls: list[ui.Call]) -> list[Lever]:
+def find_levers(calls: list[ui.Call], *, output_multiplier: float = 1.0) -> list[Lever]:
+    """Apply an output-length scenario to model switches and compacted prompts."""
+    if not math.isfinite(output_multiplier) or output_multiplier <= 0:
+        raise ValueError("Output multiplier must be finite and positive")
     levers: list[Lever] = []
     sub = {c.call_id: {"tier": subagent_row(c.model)} for c in calls
            if c.subagent and not is_published(c.model) and size_class(c.model, c.created_at) == "flagship"}
@@ -430,7 +445,7 @@ def find_levers(calls: list[ui.Call]) -> list[Lever]:
             "subagent_mid_tier", "Run subagents on a mid-tier model",
             f"{len(sub):,} subagent calls ran on a flagship-tier model. Search, file reading and summarising "
             "subagents rarely need it; set the subagent model to a mid-tier one (for example Sonnet instead of Opus).",
-            "Saving assumes the mid-tier model does those tasks in the same number of tokens.", sub))
+            "Assumes the same task completion rate and unchanged prompt length.", sub))
     big = {}
     for c in calls:
         if c.tokens_prompt > CONTEXT_CAP:
@@ -443,7 +458,7 @@ def find_levers(calls: list[ui.Call]) -> list[Lever]:
             f"{len(big):,} calls sent more than {CONTEXT_CAP:,} prompt tokens. Every turn re-reads the whole "
             "context; compacting or starting a fresh session at a natural break keeps it shorter.",
             f"Saving assumes compaction keeps {CONTEXT_CAP:,} tokens with the same cached share; "
-            "dropped context can cost extra turns.", big))
+            "summary generation is excluded.", big))
     warm = {}
     by_sess: dict[tuple[str, str], list[ui.Call]] = defaultdict(list)
     for c in calls:
@@ -466,23 +481,42 @@ def find_levers(calls: list[ui.Call]) -> list[Lever]:
             "option, or compacting before a break, avoids re-processing the whole context.",
             "Saving assumes the rebuilt tokens would have been cache reads; the 1-hour cache costs more to write.",
             warm))
+    for lever in levers:
+        if lever.key == "warm_cache":
+            continue
+        lever.caveat += f" Assumes {output_multiplier:g}x output tokens, including reasoning."
+        if output_multiplier != 1:
+            for c in calls:
+                if c.call_id in lever.variants:
+                    lever.variants[c.call_id]["output"] = round(c.tokens_out * output_multiplier)
     return levers
 
 
-def lever_savings(lever: Lever, base: dict[str, dict], alt: dict[str, dict], total_mid: float) -> dict:
-    lo = mid = hi = 0.0
+def lever_savings(lever: Lever, base: dict[str, dict], alt: dict[str, dict], total_mid: float,
+                  *, retry_rate: float = 0.0, cache_overhead: float = 0.0) -> dict:
+    """A retry repeats one alternative call. Retention overhead scales warm-call emissions."""
+    cache = lever.key == "warm_cache"
+    extra = cache_overhead if cache else retry_rate
+    if not math.isfinite(extra) or extra < 0 or (not cache and extra > 1):
+        raise ValueError("Invalid counterfactual overhead")
+    assumption = (f"Retention adds {extra:.1%} of warm-call emissions." if cache else
+                  f"One extra attempt on {extra:.1%} of changed calls.")
+    lo = mid = hi = alt_mid = 0.0
     n = 0
     for cid in lever.variants:
         b, a = base.get(cid), alt.get(cid)
         if not b or not a or "err" in b or "err" in a:
             continue
         n += 1
-        lo += b["lo"] - a["lo"]
-        mid += b["mid"] - a["mid"]
-        hi += b["hi"] - a["hi"]
-    lo, hi = sorted((max(0.0, lo), max(0.0, hi)))
+        alt_mid += a["mid"]
+        lo += b["lo"] - a["lo"] * (1 + extra)
+        mid += b["mid"] - a["mid"] * (1 + extra)
+        hi += b["hi"] - a["hi"] * (1 + extra)
+    if alt_mid and mid + alt_mid * extra > 0:
+        assumption += f" Savings disappear at {(mid / alt_mid + extra):.1%} extra emissions over the alternative."
+    lo, hi = min(lo, mid, hi), max(lo, mid, hi)
     return {"key": lever.key, "title": lever.title, "recommendation": lever.recommendation,
-            "caveat": lever.caveat, "calls": n, "saved_g": [lo, max(0.0, mid), hi],
+            "caveat": f"{lever.caveat} {assumption}", "calls": n, "saved_g": [lo, mid, hi],
             "saved_pct": round(100 * mid / total_mid, 1) if total_mid else 0.0, "source": "report"}
 
 
@@ -589,6 +623,8 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
     model_meta: dict[str, dict] = {}
     errors: dict[str, int] = defaultdict(int)
     cost_basis: dict[str, int] = defaultdict(int)
+    notes = list(notes)
+    accounting: set[str] = set()
     est_mid = 0.0
     first = last = None
     for c in calls:
@@ -600,6 +636,7 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
         cost_basis[basis] += 1
         us = cost_split(c) if basis == "list" else None
         d = _local_day(c.created_at)
+        accounting.update(e.get("grid_accounting", []))
         _add(total, c, e, usd, us)
         if d:
             first = min(first or d, d)
@@ -684,7 +721,10 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
                   "week": [{"start": k.isoformat(), **v} for k, v in sorted(by_week.items())]}
 
     used_tiers = sorted({t for r in models_out for t in ([r["tier"]] if r["tier"] else []) + list(r["other_tiers"])})
+    if {"production", "consumption"}.issubset(accounting):
+        notes.append("This report mixes production and consumption grid accounting.")
     rep = {
+        "grid_accounting": sorted(accounting),
         "title": "Your AI usage footprint",
         "generated": datetime.now(timezone.utc).date().isoformat() if share else ui.now_iso(),
         "version": {"report": REPORT_VERSION, "estimator": provenance.record().get("estimator_version"), "method_key": method,
@@ -1033,6 +1073,12 @@ def main(argv: list[str] | None = None) -> int:
                     help="show project folder names (default: short hashes); never with --share")
     ap.add_argument("--share", action="store_true",
                     help="shareable export: projects as letters, dates to week level, no session ids")
+    ap.add_argument("--output-multiplier", type=float, default=1.0,
+                    help="Output length factor for subagent switches and compaction (default 1)")
+    ap.add_argument("--retry-rate", type=float, default=0.0,
+                    help="Fraction of switched or compacted calls repeated once (0 to 1)")
+    ap.add_argument("--cache-overhead", type=float, default=0.0,
+                    help="Extra retention emissions as a fraction of warm-call emissions (default 0)")
     ap.add_argument("--online", action="store_true",
                     help="allow live and historical grid lookups (network; keys from env or keychain)")
     ap.add_argument("--cache", help="SQLite cache path (default ~/.cache/grams-per-token/usage_report.sqlite)")
@@ -1044,6 +1090,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-q", "--quiet", action="store_true", help="suppress non-error progress and summary output")
     ap.add_argument("--yes", "-y", action="store_true", help="import without asking")
     a = ap.parse_args(argv)
+    if not (0 < a.output_multiplier < math.inf and 0 <= a.retry_rate <= 1 and 0 <= a.cache_overhead < math.inf):
+        ap.error("Use a positive finite output multiplier, retry rate in [0,1] and nonnegative finite cache overhead")
     if a.share and a.project_names:
         ap.error("--share hides project names; drop --project-names")
     for flag, raw_d in (("--since", a.since), ("--until", a.until)):
@@ -1137,11 +1185,12 @@ def main(argv: list[str] | None = None) -> int:
     base = estimate_all(store, calls, method=method, offline=not a.online, progress=prog)
     total_mid = sum(e["mid"] for e in base.values() if "err" not in e)
     advice = []
-    for lv in find_levers(calls):
+    for lv in find_levers(calls, output_multiplier=a.output_multiplier):
         sub = [c for c in calls if c.call_id in lv.variants]
         alt = estimate_all(store, sub, lv.variants, method=method, offline=not a.online, progress=prog)
-        advice.append(lever_savings(lv, base, alt, total_mid))
-    notes: list[str] = []
+        advice.append(lever_savings(lv, base, alt, total_mid, retry_rate=a.retry_rate, cache_overhead=a.cache_overhead))
+    notes = [f"{item['title']} would save no emissions under these assumptions. {item['caveat']}"
+             for item in advice if item["calls"] and item["saved_g"][1] <= 0]
     adv, adv_notes = advisor_levers(calls)
     advice += adv
     notes += adv_notes
@@ -1193,6 +1242,8 @@ def main(argv: list[str] | None = None) -> int:
     rep = build_report(calls, base, advice, sources=sources, skipped=skipped,
                        names=res.project_names if a.project_names else None, share=a.share, notes=notes,
                        method=method, speeds=speeds, timing=timing)
+    rep["levers_settings"].update(output_multiplier=a.output_multiplier, retry_rate=a.retry_rate,
+                                   cache_overhead=a.cache_overhead)
     rep["usage_coverage"] = {"sources": sources, "estimated_calls": rep["total"]["calls"],
                              "excluded_tokens": sum(x["excluded"] for x in excluded),
                              "cross_file_duplicates":res.cross_file_duplicates}

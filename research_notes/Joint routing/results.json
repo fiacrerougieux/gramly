@@ -1,0 +1,2294 @@
+{
+  "audit": "f6a2356d3c3356cf9f990d85b2c67db677043c6d7d8f6bdb9625785be421a538",
+  "draws": 10000,
+  "seed": 20261222,
+  "models": {
+    "deepseek/deepseek-chat": {
+      "endpoints": [
+        {
+          "p_best": 0.4822,
+          "regret_mg": 54.1124664327,
+          "tag": "deepinfra/fp4/flex",
+          "mean_mg": 225.2546854117,
+          "usd": 0.00074
+        },
+        {
+          "p_best": 0.4791,
+          "regret_mg": 54.0229889283,
+          "tag": "deepinfra/fp4",
+          "mean_mg": 225.2546854117,
+          "usd": 0.000925
+        },
+        {
+          "p_best": 0.0387,
+          "regret_mg": 790.3815919688,
+          "tag": "streamlake",
+          "mean_mg": 964.2286513107,
+          "usd": 0.00090045
+        }
+      ],
+      "sampled_pair": 0.5019,
+      "mean_ties": 2,
+      "paired": 0.5,
+      "pick": 0,
+      "likely": 0,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "StreamLake",
+          "zones": [
+            "CN"
+          ],
+          "value_mg": 0.0
+        }
+      ]
+    },
+    "deepseek/deepseek-r1-0528": {
+      "endpoints": [
+        {
+          "p_best": 0.397,
+          "regret_mg": 79.9046959749,
+          "tag": "deepinfra/fp4/flex",
+          "mean_mg": 225.2546854117,
+          "usd": 0.00146
+        },
+        {
+          "p_best": 0.3855,
+          "regret_mg": 79.7625163206,
+          "tag": "deepinfra/fp4",
+          "mean_mg": 225.2546854117,
+          "usd": 0.001825
+        },
+        {
+          "p_best": 0.1915,
+          "regret_mg": 257.6331475467,
+          "tag": "siliconflow/fp8",
+          "mean_mg": 398.8245743282,
+          "usd": 0.00184
+        },
+        {
+          "p_best": 0.026,
+          "regret_mg": 821.9332826719,
+          "tag": "streamlake",
+          "mean_mg": 964.2286513107,
+          "usd": 0.0019995
+        }
+      ],
+      "sampled_pair": 0.5029,
+      "mean_ties": 2,
+      "paired": 0.5,
+      "pick": 0,
+      "likely": 0,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 0.8896911034
+        },
+        {
+          "provider": "SiliconFlow",
+          "zones": [
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 10.0285427201
+        },
+        {
+          "provider": "StreamLake",
+          "zones": [
+            "CN"
+          ],
+          "value_mg": 0.0
+        }
+      ]
+    },
+    "google/gemma-3-12b-it": {
+      "endpoints": [
+        {
+          "p_best": 0.6892,
+          "regret_mg": 1.218031709,
+          "tag": "nextbit/int4",
+          "mean_mg": 8.1616421974,
+          "usd": 0.00075
+        },
+        {
+          "p_best": 0.1027,
+          "regret_mg": 13.0896270723,
+          "tag": "deepinfra/bf16/flex",
+          "mean_mg": 20.2280831247,
+          "usd": 0.00012
+        },
+        {
+          "p_best": 0.1002,
+          "regret_mg": 13.0308511831,
+          "tag": "deepinfra/bf16",
+          "mean_mg": 20.2280831247,
+          "usd": 0.00015
+        },
+        {
+          "p_best": 0.1079,
+          "regret_mg": 13.0560358844,
+          "tag": "deepinfra/bf16/priority",
+          "mean_mg": 20.2280831247,
+          "usd": 0.000225
+        }
+      ],
+      "sampled_pair": 0.7229,
+      "mean_ties": 1,
+      "paired": 0.859,
+      "pick": 0,
+      "likely": 0,
+      "budget": 1,
+      "fast": null,
+      "premium_mg": 12.0664409273,
+      "disclosures": [
+        {
+          "provider": "NextBit",
+          "zones": [
+            "ES"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 0.7862493815
+        }
+      ]
+    },
+    "google/gemma-3-27b-it": {
+      "endpoints": [
+        {
+          "p_best": 0.2545,
+          "regret_mg": 9.1026216416,
+          "tag": "nextbit/fp8",
+          "mean_mg": 17.5614169746,
+          "usd": 0.000295
+        },
+        {
+          "p_best": 0.482,
+          "regret_mg": 12.8579688919,
+          "tag": "nebius/fp8",
+          "mean_mg": 21.3331537791,
+          "usd": 0.0003
+        },
+        {
+          "p_best": 0.0713,
+          "regret_mg": 19.7743353573,
+          "tag": "deepinfra/fp8/flex",
+          "mean_mg": 28.52364212,
+          "usd": 0.00016
+        },
+        {
+          "p_best": 0.0685,
+          "regret_mg": 19.8763779178,
+          "tag": "deepinfra/fp8",
+          "mean_mg": 28.52364212,
+          "usd": 0.0002
+        },
+        {
+          "p_best": 0.0686,
+          "regret_mg": 19.7795958894,
+          "tag": "deepinfra/fp8/priority",
+          "mean_mg": 28.52364212,
+          "usd": 0.0003
+        },
+        {
+          "p_best": 0.0551,
+          "regret_mg": 37.1466862094,
+          "tag": "parasail/fp8",
+          "mean_mg": 45.452136997,
+          "usd": 0.000345
+        }
+      ],
+      "sampled_pair": 0.4495,
+      "mean_ties": 1,
+      "paired": 0.577,
+      "pick": 0,
+      "likely": 1,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "NextBit",
+          "zones": [
+            "ES"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "Nebius",
+          "zones": [
+            "FI",
+            "FR",
+            "GB",
+            "IS",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM"
+          ],
+          "value_mg": 6.5805370719
+        },
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 3.1262499097
+        },
+        {
+          "provider": "Parasail",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.0338712583
+        }
+      ]
+    },
+    "meta-llama/llama-3.1-8b-instruct": {
+      "endpoints": [
+        {
+          "p_best": 0.5527,
+          "regret_mg": 2.9109441449,
+          "tag": "deepinfra/fp8",
+          "mean_mg": 9.4569230538,
+          "usd": 5e-05
+        },
+        {
+          "p_best": 0.1531,
+          "regret_mg": 10.7088238888,
+          "tag": "coreweave/bf16",
+          "mean_mg": 17.1737535514,
+          "usd": 0.00044
+        },
+        {
+          "p_best": 0.0865,
+          "regret_mg": 11.783354349,
+          "tag": "amazon-bedrock/us-east-1",
+          "mean_mg": 18.2799383574,
+          "usd": 0.00044
+        },
+        {
+          "p_best": 0.2077,
+          "regret_mg": 42.6776368733,
+          "tag": "groq",
+          "mean_mg": 49.2770825553,
+          "usd": 0.000115
+        }
+      ],
+      "sampled_pair": 0.7599,
+      "mean_ties": 1,
+      "paired": 0.7,
+      "pick": 0,
+      "likely": 0,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "CoreWeave",
+          "zones": [
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 0.8620187937
+        },
+        {
+          "provider": "Amazon Bedrock",
+          "zones": [
+            "US-MIDA-PJM"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "Groq",
+          "zones": [
+            "AU-NSW",
+            "CA-AB",
+            "CA-BC",
+            "CA-QC",
+            "FI",
+            "GB",
+            "SA",
+            "US-MIDW-MISO",
+            "US-NW-AVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.0219728836
+        }
+      ]
+    },
+    "meta-llama/llama-3.3-70b-instruct": {
+      "endpoints": [
+        {
+          "p_best": 0.3848,
+          "regret_mg": 31.0774748734,
+          "tag": "deepinfra/turbo",
+          "mean_mg": 66.5188650519,
+          "usd": 0.00031
+        },
+        {
+          "p_best": 0.0813,
+          "regret_mg": 72.8616811572,
+          "tag": "cloudflare/fp8",
+          "mean_mg": 107.7246086474,
+          "usd": 0.001566
+        },
+        {
+          "p_best": 0.1279,
+          "regret_mg": 71.1799375527,
+          "tag": "akashml/fp8",
+          "mean_mg": 105.9971428088,
+          "usd": 0.00056
+        },
+        {
+          "p_best": 0.1223,
+          "regret_mg": 71.6470001174,
+          "tag": "parasail/fp8",
+          "mean_mg": 105.9971428088,
+          "usd": 0.00058
+        },
+        {
+          "p_best": 0.0969,
+          "regret_mg": 94.2458253711,
+          "tag": "coreweave/fp16",
+          "mean_mg": 128.7576790871,
+          "usd": 0.00142
+        },
+        {
+          "p_best": 0.0311,
+          "regret_mg": 102.4591412389,
+          "tag": "amazon-bedrock/us-east-1",
+          "mean_mg": 137.051136183,
+          "usd": 0.00144
+        },
+        {
+          "p_best": 0.1557,
+          "regret_mg": 332.426796572,
+          "tag": "groq",
+          "mean_mg": 369.4476436379,
+          "usd": 0.00128
+        }
+      ],
+      "sampled_pair": 0.7174,
+      "mean_ties": 1,
+      "paired": 0.641,
+      "pick": 0,
+      "likely": 0,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 2.2256972742
+        },
+        {
+          "provider": "Cloudflare",
+          "zones": [
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 3.0436691849
+        },
+        {
+          "provider": "AkashML",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 5.0372845858
+        },
+        {
+          "provider": "Parasail",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 5.0372845858
+        },
+        {
+          "provider": "CoreWeave",
+          "zones": [
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 5.9149812705
+        },
+        {
+          "provider": "Amazon Bedrock",
+          "zones": [
+            "US-MIDA-PJM"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "Groq",
+          "zones": [
+            "AU-NSW",
+            "CA-AB",
+            "CA-BC",
+            "CA-QC",
+            "FI",
+            "GB",
+            "SA",
+            "US-MIDW-MISO",
+            "US-NW-AVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 6.3471852913
+        }
+      ]
+    },
+    "meta-llama/llama-4-scout": {
+      "endpoints": [
+        {
+          "p_best": 0.3294,
+          "regret_mg": 12.6689296378,
+          "tag": "deepinfra/fp8/flex",
+          "mean_mg": 61.5465844225,
+          "usd": 0.00024
+        },
+        {
+          "p_best": 0.3377,
+          "regret_mg": 12.6852126452,
+          "tag": "deepinfra/fp8",
+          "mean_mg": 61.5465844225,
+          "usd": 0.0003
+        },
+        {
+          "p_best": 0.3329,
+          "regret_mg": 12.5754396496,
+          "tag": "deepinfra/fp8/priority",
+          "mean_mg": 61.5465844225,
+          "usd": 0.00045
+        }
+      ],
+      "sampled_pair": 0.4959,
+      "mean_ties": 3,
+      "paired": 0.5,
+      "pick": 0,
+      "likely": 1,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 0.0
+        }
+      ]
+    },
+    "mistralai/mistral-nemo": {
+      "endpoints": [
+        {
+          "p_best": 0.7538,
+          "regret_mg": 0.3044526195,
+          "tag": "mistral/eu",
+          "mean_mg": 3.2301320801,
+          "usd": 0.0003
+        },
+        {
+          "p_best": 0.0047,
+          "regret_mg": 4.7726563106,
+          "tag": "nextbit/int4",
+          "mean_mg": 7.6918876096,
+          "usd": 6e-05
+        },
+        {
+          "p_best": 0.0688,
+          "regret_mg": 10.7223524306,
+          "tag": "deepinfra/fp8/flex",
+          "mean_mg": 13.7852413044,
+          "usd": 4.68e-05
+        },
+        {
+          "p_best": 0.0704,
+          "regret_mg": 10.7407009624,
+          "tag": "deepinfra/fp8",
+          "mean_mg": 13.7852413044,
+          "usd": 5.85e-05
+        },
+        {
+          "p_best": 0.0495,
+          "regret_mg": 19.1773749982,
+          "tag": "io-net/fp8",
+          "mean_mg": 21.9666434485,
+          "usd": 3.762e-05
+        },
+        {
+          "p_best": 0.0528,
+          "regret_mg": 19.1362710922,
+          "tag": "parasail/fp8",
+          "mean_mg": 21.9666434485,
+          "usd": 6e-05
+        }
+      ],
+      "sampled_pair": 0.8697,
+      "mean_ties": 1,
+      "paired": 0.955,
+      "pick": 0,
+      "likely": 0,
+      "budget": 1,
+      "fast": null,
+      "premium_mg": 4.4617555296,
+      "disclosures": [
+        {
+          "provider": "Mistral",
+          "zones": [
+            "FR"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "NextBit",
+          "zones": [
+            "ES"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 0.0639370127
+        },
+        {
+          "provider": "Io Net",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 0.0475460391
+        },
+        {
+          "provider": "Parasail",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 0.0475460391
+        }
+      ]
+    },
+    "moonshotai/kimi-k2.5": {
+      "endpoints": [
+        {
+          "p_best": 0.5823,
+          "regret_mg": 70.4980053277,
+          "tag": "siliconflow/int4",
+          "mean_mg": 290.827100053,
+          "usd": 0.002
+        },
+        {
+          "p_best": 0.4177,
+          "regret_mg": 148.9813910637,
+          "tag": "amazon-bedrock/us-east-2",
+          "mean_mg": 372.6013517431,
+          "usd": 0.0024
+        }
+      ],
+      "sampled_pair": 0.5823,
+      "mean_ties": 1,
+      "paired": 0.582,
+      "pick": 0,
+      "likely": 0,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "SiliconFlow",
+          "zones": [
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "Amazon Bedrock",
+          "zones": [
+            "US-MIDA-PJM"
+          ],
+          "value_mg": 0.0
+        }
+      ]
+    },
+    "openai/gpt-oss-120b": {
+      "endpoints": [
+        {
+          "p_best": 0.3423,
+          "regret_mg": 18.1183097723,
+          "tag": "nebius/fp4",
+          "mean_mg": 23.7916015399,
+          "usd": 0.000525
+        },
+        {
+          "p_best": 0.0232,
+          "regret_mg": 43.990540451,
+          "tag": "siliconflow/fp8",
+          "mean_mg": 49.6888838651,
+          "usd": 0.000525
+        },
+        {
+          "p_best": 0.2061,
+          "regret_mg": 39.7322849372,
+          "tag": "crusoe/bf16",
+          "mean_mg": 44.9527563756,
+          "usd": 0.0002
+        },
+        {
+          "p_best": 0.058,
+          "regret_mg": 35.9438324766,
+          "tag": "coreweave/fp4",
+          "mean_mg": 41.5851357007,
+          "usd": 0.00013
+        },
+        {
+          "p_best": 0.0199,
+          "regret_mg": 41.9903427963,
+          "tag": "baseten/fp4",
+          "mean_mg": 47.3904291368,
+          "usd": 0.0004
+        },
+        {
+          "p_best": 0.0211,
+          "regret_mg": 41.7005867532,
+          "tag": "baseten/fp4/us",
+          "mean_mg": 47.3904291368,
+          "usd": 0.0004
+        },
+        {
+          "p_best": 0.0084,
+          "regret_mg": 66.2406168967,
+          "tag": "venice/int4",
+          "mean_mg": 71.0227559428,
+          "usd": 0.00012
+        },
+        {
+          "p_best": 0.0045,
+          "regret_mg": 54.0862142516,
+          "tag": "amazon-bedrock/eu-west-1",
+          "mean_mg": 59.5352161825,
+          "usd": 0.00062
+        },
+        {
+          "p_best": 0.0219,
+          "regret_mg": 64.9666921571,
+          "tag": "near-ai/fp4",
+          "mean_mg": 69.8838389749,
+          "usd": 0.00012
+        },
+        {
+          "p_best": 0.0219,
+          "regret_mg": 65.318847104,
+          "tag": "akashml/fp4",
+          "mean_mg": 69.8838389749,
+          "usd": 0.0001385
+        },
+        {
+          "p_best": 0.0215,
+          "regret_mg": 64.4364026741,
+          "tag": "primeintellect/fp4",
+          "mean_mg": 69.8838389749,
+          "usd": 0.00027
+        },
+        {
+          "p_best": 0.0123,
+          "regret_mg": 64.7020351548,
+          "tag": "parasail/fp4",
+          "mean_mg": 69.8838389749,
+          "usd": 0.000525
+        },
+        {
+          "p_best": 0.0127,
+          "regret_mg": 64.8578109667,
+          "tag": "parasail/fast",
+          "mean_mg": 69.8838389749,
+          "usd": 0.0006
+        },
+        {
+          "p_best": 0.0266,
+          "regret_mg": 56.6180484026,
+          "tag": "deepinfra/bf16",
+          "mean_mg": 63.1449979171,
+          "usd": 0.0001405
+        },
+        {
+          "p_best": 0.0368,
+          "regret_mg": 41.5143732024,
+          "tag": "together",
+          "mean_mg": 47.3904291368,
+          "usd": 0.000525
+        },
+        {
+          "p_best": 0.0318,
+          "regret_mg": 56.0103392356,
+          "tag": "google-vertex/global",
+          "mean_mg": 60.9387075861,
+          "usd": 0.000315
+        },
+        {
+          "p_best": 0.0242,
+          "regret_mg": 65.4706654853,
+          "tag": "digitalocean",
+          "mean_mg": 69.8838389749,
+          "usd": 0.0003
+        },
+        {
+          "p_best": 0.0004,
+          "regret_mg": 85.1980095144,
+          "tag": "amazon-bedrock",
+          "mean_mg": 91.1181344928,
+          "usd": 0.000525
+        },
+        {
+          "p_best": 0.0155,
+          "regret_mg": 50.7995982411,
+          "tag": "sambanova",
+          "mean_mg": 56.6469759194,
+          "usd": 0.000685
+        },
+        {
+          "p_best": 0.0761,
+          "regret_mg": 119.9908122361,
+          "tag": "groq",
+          "mean_mg": 126.3053736543,
+          "usd": 0.00085
+        },
+        {
+          "p_best": 0.0148,
+          "regret_mg": 343.9710412473,
+          "tag": "cerebras/fp16",
+          "mean_mg": 352.1013846272,
+          "usd": 0.0009
+        }
+      ],
+      "sampled_pair": 0.6538,
+      "mean_ties": 1,
+      "paired": 0.656,
+      "pick": 0,
+      "likely": 0,
+      "budget": 3,
+      "fast": null,
+      "premium_mg": 17.7935341608,
+      "disclosures": [
+        {
+          "provider": "Nebius",
+          "zones": [
+            "FI",
+            "FR",
+            "GB",
+            "IS",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM"
+          ],
+          "value_mg": 3.2659172426
+        },
+        {
+          "provider": "SiliconFlow",
+          "zones": [
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 0.9973617121
+        },
+        {
+          "provider": "Crusoe",
+          "zones": [
+            "IS",
+            "NO",
+            "US-MIDA-PJM",
+            "US-NW-NEVP",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 7.5018401979
+        },
+        {
+          "provider": "CoreWeave",
+          "zones": [
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 2.1988569659
+        },
+        {
+          "provider": "BaseTen",
+          "zones": [
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.0161578776
+        },
+        {
+          "provider": "Venice",
+          "zones": [
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 0.8228988507
+        },
+        {
+          "provider": "Amazon Bedrock",
+          "zones": [
+            "IE"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "Near AI",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.3135840817
+        },
+        {
+          "provider": "AkashML",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.3135840817
+        },
+        {
+          "provider": "PrimeIntellect",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.3135840817
+        },
+        {
+          "provider": "Parasail",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.3135840817
+        },
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 1.8923322267
+        },
+        {
+          "provider": "Together",
+          "zones": [
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.0161578776
+        },
+        {
+          "provider": "Google",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.407343269
+        },
+        {
+          "provider": "DigitalOcean",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.3135840817
+        },
+        {
+          "provider": "Amazon Bedrock",
+          "zones": [
+            "US-MIDA-PJM",
+            "US-NW-PACW"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "SambaNova",
+          "zones": [
+            "US-CAL-CISO"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "Groq",
+          "zones": [
+            "AU-NSW",
+            "CA-AB",
+            "CA-BC",
+            "CA-QC",
+            "FI",
+            "GB",
+            "SA",
+            "US-MIDW-MISO",
+            "US-NW-AVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 2.4850663747
+        },
+        {
+          "provider": "Cerebras",
+          "zones": [
+            "CA-QC",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDW-MISO",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 0.0
+        }
+      ]
+    },
+    "openai/gpt-oss-20b": {
+      "endpoints": [
+        {
+          "p_best": 0.1603,
+          "regret_mg": 7.7525912356,
+          "tag": "amazon-bedrock/eu-west-1",
+          "mean_mg": 13.1786076561,
+          "usd": 0.000295
+        },
+        {
+          "p_best": 0.1547,
+          "regret_mg": 11.2333753436,
+          "tag": "coreweave/fp4",
+          "mean_mg": 16.5584667161,
+          "usd": 0.00011
+        },
+        {
+          "p_best": 0.022,
+          "regret_mg": 14.731401089,
+          "tag": "amazon-bedrock",
+          "mean_mg": 20.1697452673,
+          "usd": 0.000255
+        },
+        {
+          "p_best": 0.0803,
+          "regret_mg": 19.0852227247,
+          "tag": "darkbloom/fp4",
+          "mean_mg": 24.6642023977,
+          "usd": 6.8e-05
+        },
+        {
+          "p_best": 0.0817,
+          "regret_mg": 19.4317150484,
+          "tag": "akashml/fp4",
+          "mean_mg": 24.6642023977,
+          "usd": 7.2e-05
+        },
+        {
+          "p_best": 0.0777,
+          "regret_mg": 19.3947272734,
+          "tag": "parasail/fp4",
+          "mean_mg": 24.6642023977,
+          "usd": 0.00012
+        },
+        {
+          "p_best": 0.0779,
+          "regret_mg": 19.3117415264,
+          "tag": "primeintellect/fp4",
+          "mean_mg": 24.6642023977,
+          "usd": 0.00045
+        },
+        {
+          "p_best": 0.0369,
+          "regret_mg": 28.0983653856,
+          "tag": "siliconflow/fp8",
+          "mean_mg": 33.4570767975,
+          "usd": 0.00015
+        },
+        {
+          "p_best": 0.0802,
+          "regret_mg": 24.4962214572,
+          "tag": "deepinfra/bf16/flex",
+          "mean_mg": 30.2732136309,
+          "usd": 9.2e-05
+        },
+        {
+          "p_best": 0.0711,
+          "regret_mg": 24.3045392758,
+          "tag": "deepinfra/bf16",
+          "mean_mg": 30.2732136309,
+          "usd": 0.000115
+        },
+        {
+          "p_best": 0.1572,
+          "regret_mg": 54.3884691487,
+          "tag": "groq",
+          "mean_mg": 60.2759416308,
+          "usd": 0.000435
+        }
+      ],
+      "sampled_pair": 0.6162,
+      "mean_ties": 1,
+      "paired": 0.584,
+      "pick": 0,
+      "likely": 0,
+      "budget": 1,
+      "fast": null,
+      "premium_mg": 3.37985906,
+      "disclosures": [
+        {
+          "provider": "Amazon Bedrock",
+          "zones": [
+            "IE"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "CoreWeave",
+          "zones": [
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.338697521
+        },
+        {
+          "provider": "Amazon Bedrock",
+          "zones": [
+            "US-MIDA-PJM",
+            "US-NW-PACW"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "Darkbloom",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 0.8748402355
+        },
+        {
+          "provider": "AkashML",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 0.8748402355
+        },
+        {
+          "provider": "Parasail",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 0.8748402355
+        },
+        {
+          "provider": "PrimeIntellect",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 0.8748402355
+        },
+        {
+          "provider": "SiliconFlow",
+          "zones": [
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 0.5039345727
+        },
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 1.4980117697
+        },
+        {
+          "provider": "Groq",
+          "zones": [
+            "AU-NSW",
+            "CA-AB",
+            "CA-BC",
+            "CA-QC",
+            "FI",
+            "GB",
+            "SA",
+            "US-MIDW-MISO",
+            "US-NW-AVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.7333391524
+        }
+      ]
+    },
+    "qwen/qwen-2.5-72b-instruct": {
+      "endpoints": [
+        {
+          "p_best": 0.4917,
+          "regret_mg": 6.8076671339,
+          "tag": "deepinfra/fp8/flex",
+          "mean_mg": 68.8377013263,
+          "usd": 0.000592
+        },
+        {
+          "p_best": 0.5083,
+          "regret_mg": 6.6450448326,
+          "tag": "deepinfra/fp8",
+          "mean_mg": 68.8377013263,
+          "usd": 0.00074
+        }
+      ],
+      "sampled_pair": 0.4917,
+      "mean_ties": 2,
+      "paired": 0.5,
+      "pick": 0,
+      "likely": 1,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 0.0
+        }
+      ]
+    },
+    "qwen/qwen3-14b": {
+      "endpoints": [
+        {
+          "p_best": 0.6381,
+          "regret_mg": 1.7634988239,
+          "tag": "nextbit/int4",
+          "mean_mg": 8.9112109977,
+          "usd": 0.000425
+        },
+        {
+          "p_best": 0.1213,
+          "regret_mg": 8.7103729059,
+          "tag": "deepinfra/fp8/flex",
+          "mean_mg": 16.0410178252,
+          "usd": 0.00024
+        },
+        {
+          "p_best": 0.1205,
+          "regret_mg": 8.6401080799,
+          "tag": "deepinfra/fp8",
+          "mean_mg": 16.0410178252,
+          "usd": 0.0003
+        },
+        {
+          "p_best": 0.1201,
+          "regret_mg": 8.693419798,
+          "tag": "deepinfra/fp8/priority",
+          "mean_mg": 16.0410178252,
+          "usd": 0.00045
+        }
+      ],
+      "sampled_pair": 0.6637,
+      "mean_ties": 1,
+      "paired": 0.763,
+      "pick": 0,
+      "likely": 0,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "NextBit",
+          "zones": [
+            "ES"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 1.4364911944
+        }
+      ]
+    },
+    "qwen/qwen3-30b-a3b": {
+      "endpoints": [
+        {
+          "p_best": 0.3302,
+          "regret_mg": 3.8636766404,
+          "tag": "deepinfra/fp8/flex",
+          "mean_mg": 19.6470868594,
+          "usd": 0.000344
+        },
+        {
+          "p_best": 0.3372,
+          "regret_mg": 3.8755914616,
+          "tag": "deepinfra/fp8",
+          "mean_mg": 19.6470868594,
+          "usd": 0.00043
+        },
+        {
+          "p_best": 0.3326,
+          "regret_mg": 3.972509142,
+          "tag": "deepinfra/fp8/priority",
+          "mean_mg": 19.6470868594,
+          "usd": 0.000645
+        }
+      ],
+      "sampled_pair": 0.4942,
+      "mean_ties": 3,
+      "paired": 0.5,
+      "pick": 0,
+      "likely": 1,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 0.0
+        }
+      ]
+    },
+    "qwen/qwen3-32b": {
+      "endpoints": [
+        {
+          "p_best": 0.2682,
+          "regret_mg": 8.4850459387,
+          "tag": "deepinfra/fp8/flex",
+          "mean_mg": 33.5781984702,
+          "usd": 0.000208
+        },
+        {
+          "p_best": 0.2636,
+          "regret_mg": 8.6792569959,
+          "tag": "deepinfra/fp8",
+          "mean_mg": 33.5781984702,
+          "usd": 0.00026
+        },
+        {
+          "p_best": 0.2464,
+          "regret_mg": 8.564265924,
+          "tag": "deepinfra/fp8/priority",
+          "mean_mg": 33.5781984702,
+          "usd": 0.00039
+        },
+        {
+          "p_best": 0.1767,
+          "regret_mg": 28.444402373,
+          "tag": "siliconflow/fp8",
+          "mean_mg": 53.073448075,
+          "usd": 0.000495
+        },
+        {
+          "p_best": 0.0451,
+          "regret_mg": 93.0388273397,
+          "tag": "tenstorrent/fp8",
+          "mean_mg": 117.7024520859,
+          "usd": 0.00041
+        }
+      ],
+      "sampled_pair": 0.5061,
+      "mean_ties": 3,
+      "paired": 0.5,
+      "pick": 0,
+      "likely": 0,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 1.1956933737
+        },
+        {
+          "provider": "SiliconFlow",
+          "zones": [
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.5470928445
+        },
+        {
+          "provider": "Tenstorrent",
+          "zones": [
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 1.018573646
+        }
+      ]
+    },
+    "qwen/qwen3.5-397b-a17b": {
+      "endpoints": [
+        {
+          "p_best": 0.1952,
+          "regret_mg": 52.0197694009,
+          "tag": "deepinfra/fp8/flex",
+          "mean_mg": 95.943410439,
+          "usd": 0.00174
+        },
+        {
+          "p_best": 0.2002,
+          "regret_mg": 51.1907789737,
+          "tag": "deepinfra/fp8",
+          "mean_mg": 95.943410439,
+          "usd": 0.002175
+        },
+        {
+          "p_best": 0.1992,
+          "regret_mg": 52.9254808231,
+          "tag": "deepinfra/fp8/priority",
+          "mean_mg": 95.943410439,
+          "usd": 0.0032625
+        },
+        {
+          "p_best": 0.1776,
+          "regret_mg": 97.0836224193,
+          "tag": "parasail/fp8",
+          "mean_mg": 140.6408345131,
+          "usd": 0.00255
+        },
+        {
+          "p_best": 0.1576,
+          "regret_mg": 98.8791192823,
+          "tag": "venice",
+          "mean_mg": 142.9328985318,
+          "usd": 0.003375
+        },
+        {
+          "p_best": 0.0452,
+          "regret_mg": 214.3216760177,
+          "tag": "alibaba",
+          "mean_mg": 255.9278192461,
+          "usd": 0.001755
+        },
+        {
+          "p_best": 0.025,
+          "regret_mg": 277.055765575,
+          "tag": "streamlake",
+          "mean_mg": 323.8878512136,
+          "usd": 0.0027
+        }
+      ],
+      "sampled_pair": 0.4969,
+      "mean_ties": 3,
+      "paired": 0.5,
+      "pick": 0,
+      "likely": 1,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "DeepInfra",
+          "zones": [
+            "CA-ON",
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-SE-SOCO"
+          ],
+          "value_mg": 5.2509029005
+        },
+        {
+          "provider": "Parasail",
+          "zones": [
+            "AU-NSW",
+            "DE",
+            "FI",
+            "FR",
+            "GB",
+            "IE",
+            "IN",
+            "JP",
+            "KR",
+            "NL",
+            "SE-SE3",
+            "SG",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 7.9800365595
+        },
+        {
+          "provider": "Venice",
+          "zones": [
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 4.4917931182
+        },
+        {
+          "provider": "Alibaba",
+          "zones": [
+            "SG"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "StreamLake",
+          "zones": [
+            "CN"
+          ],
+          "value_mg": 0.0
+        }
+      ]
+    },
+    "z-ai/glm-5": {
+      "endpoints": [
+        {
+          "p_best": 0.399,
+          "regret_mg": 170.8742158678,
+          "tag": "siliconflow/fp8",
+          "mean_mg": 460.4380480186,
+          "usd": 0.0027
+        },
+        {
+          "p_best": 0.2037,
+          "regret_mg": 281.1131715619,
+          "tag": "z-ai/fp8",
+          "mean_mg": 566.5108515197,
+          "usd": 0.0031
+        },
+        {
+          "p_best": 0.3294,
+          "regret_mg": 249.8520790351,
+          "tag": "amazon-bedrock",
+          "mean_mg": 543.3367019663,
+          "usd": 0.0031
+        },
+        {
+          "p_best": 0.0333,
+          "regret_mg": 784.1107204423,
+          "tag": "streamlake/fp8",
+          "mean_mg": 1069.0151101506,
+          "usd": 0.00186
+        },
+        {
+          "p_best": 0.0346,
+          "regret_mg": 778.0909800035,
+          "tag": "baidu/fp8",
+          "mean_mg": 1069.0151101506,
+          "usd": 0.00217
+        }
+      ],
+      "sampled_pair": 0.5606,
+      "mean_ties": 1,
+      "paired": 0.553,
+      "pick": 0,
+      "likely": 0,
+      "budget": 0,
+      "fast": null,
+      "premium_mg": 0.0,
+      "disclosures": [
+        {
+          "provider": "SiliconFlow",
+          "zones": [
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 4.8531532925
+        },
+        {
+          "provider": "Z.AI",
+          "zones": [
+            "SG"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "Amazon Bedrock",
+          "zones": [
+            "US-MIDA-PJM",
+            "US-NW-PACW"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "StreamLake",
+          "zones": [
+            "CN"
+          ],
+          "value_mg": 0.0
+        },
+        {
+          "provider": "Baidu",
+          "zones": [
+            "CN"
+          ],
+          "value_mg": 0.0
+        }
+      ]
+    }
+  },
+  "portfolio": {
+    "mean_mg": 1619.8665537897,
+    "p05_mg": 565.3165241333,
+    "p95_mg": 3256.7296281203
+  },
+  "shuffled": {
+    "mean_mg": 1619.8665537897,
+    "p05_mg": 907.4236199573,
+    "p95_mg": 2674.5123823062
+  },
+  "sensitivity": {
+    "equal_weights": {
+      "deepseek/deepseek-chat": {
+        "pick": 0,
+        "p_best": 0.4798,
+        "high_p_best": 0.4798
+      },
+      "deepseek/deepseek-r1-0528": {
+        "pick": 0,
+        "p_best": 0.3809,
+        "high_p_best": 0.3809
+      },
+      "google/gemma-3-12b-it": {
+        "pick": 0,
+        "p_best": 0.7014,
+        "high_p_best": 0.7014
+      },
+      "google/gemma-3-27b-it": {
+        "pick": 0,
+        "p_best": 0.2319,
+        "high_p_best": 0.2319
+      },
+      "meta-llama/llama-3.1-8b-instruct": {
+        "pick": 0,
+        "p_best": 0.5521,
+        "high_p_best": 0.5521
+      },
+      "meta-llama/llama-3.3-70b-instruct": {
+        "pick": 0,
+        "p_best": 0.2971,
+        "high_p_best": 0.2971
+      },
+      "meta-llama/llama-4-scout": {
+        "pick": 0,
+        "p_best": 0.3332,
+        "high_p_best": 0.3332
+      },
+      "mistralai/mistral-nemo": {
+        "pick": 0,
+        "p_best": 0.6625,
+        "high_p_best": 0.6625
+      },
+      "moonshotai/kimi-k2.5": {
+        "pick": 0,
+        "p_best": 0.6204,
+        "high_p_best": 0.6204
+      },
+      "openai/gpt-oss-120b": {
+        "pick": 0,
+        "p_best": 0.2959,
+        "high_p_best": 0.2959
+      },
+      "openai/gpt-oss-20b": {
+        "pick": 0,
+        "p_best": 0.0978,
+        "high_p_best": 0.0978
+      },
+      "qwen/qwen-2.5-72b-instruct": {
+        "pick": 0,
+        "p_best": 0.5019,
+        "high_p_best": 0.5019
+      },
+      "qwen/qwen3-14b": {
+        "pick": 0,
+        "p_best": 0.6495,
+        "high_p_best": 0.6495
+      },
+      "qwen/qwen3-30b-a3b": {
+        "pick": 0,
+        "p_best": 0.3327,
+        "high_p_best": 0.3327
+      },
+      "qwen/qwen3-32b": {
+        "pick": 0,
+        "p_best": 0.2516,
+        "high_p_best": 0.2516
+      },
+      "qwen/qwen3.5-397b-a17b": {
+        "pick": 0,
+        "p_best": 0.1728,
+        "high_p_best": 0.1728
+      },
+      "z-ai/glm-5": {
+        "pick": 0,
+        "p_best": 0.4376,
+        "high_p_best": 0.4376
+      }
+    },
+    "independent_locations": {
+      "deepseek/deepseek-chat": {
+        "pick": 0,
+        "p_best": 0.491,
+        "high_p_best": 0.491
+      },
+      "deepseek/deepseek-r1-0528": {
+        "pick": 0,
+        "p_best": 0.4272,
+        "high_p_best": 0.4272
+      },
+      "google/gemma-3-12b-it": {
+        "pick": 0,
+        "p_best": 0.4194,
+        "high_p_best": 0.4194
+      },
+      "google/gemma-3-27b-it": {
+        "pick": 0,
+        "p_best": 0.1299,
+        "high_p_best": 0.1299
+      },
+      "meta-llama/llama-3.1-8b-instruct": {
+        "pick": 0,
+        "p_best": 0.5476,
+        "high_p_best": 0.5476
+      },
+      "meta-llama/llama-3.3-70b-instruct": {
+        "pick": 0,
+        "p_best": 0.3759,
+        "high_p_best": 0.3759
+      },
+      "meta-llama/llama-4-scout": {
+        "pick": 0,
+        "p_best": 0.3396,
+        "high_p_best": 0.3396
+      },
+      "mistralai/mistral-nemo": {
+        "pick": 0,
+        "p_best": 0.6897,
+        "high_p_best": 0.6897
+      },
+      "moonshotai/kimi-k2.5": {
+        "pick": 0,
+        "p_best": 0.5866,
+        "high_p_best": 0.5866
+      },
+      "openai/gpt-oss-120b": {
+        "pick": 0,
+        "p_best": 0.3357,
+        "high_p_best": 0.3357
+      },
+      "openai/gpt-oss-20b": {
+        "pick": 0,
+        "p_best": 0.1419,
+        "high_p_best": 0.1419
+      },
+      "qwen/qwen-2.5-72b-instruct": {
+        "pick": 0,
+        "p_best": 0.497,
+        "high_p_best": 0.497
+      },
+      "qwen/qwen3-14b": {
+        "pick": 0,
+        "p_best": 0.3198,
+        "high_p_best": 0.3198
+      },
+      "qwen/qwen3-30b-a3b": {
+        "pick": 0,
+        "p_best": 0.3422,
+        "high_p_best": 0.3422
+      },
+      "qwen/qwen3-32b": {
+        "pick": 0,
+        "p_best": 0.2936,
+        "high_p_best": 0.2936
+      },
+      "qwen/qwen3.5-397b-a17b": {
+        "pick": 0,
+        "p_best": 0.2559,
+        "high_p_best": 0.2559
+      },
+      "z-ai/glm-5": {
+        "pick": 0,
+        "p_best": 0.3957,
+        "high_p_best": 0.3957
+      }
+    }
+  }
+}

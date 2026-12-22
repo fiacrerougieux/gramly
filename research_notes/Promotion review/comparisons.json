@@ -1,0 +1,72 @@
+[
+  {
+    "sample": "dense",
+    "fit": "offset",
+    "median_delta": -0.0028080921,
+    "bias_delta": 0.0155622032,
+    "worst_delta": -0.014142097,
+    "hits_delta": -1,
+    "width_delta": 0.0248690656,
+    "gpu_regret_delta": 0.0
+  },
+  {
+    "sample": "dense",
+    "fit": "hardware",
+    "median_delta": -0.0041128808,
+    "bias_delta": 0.0141466486,
+    "worst_delta": 0.0116972723,
+    "hits_delta": -5,
+    "width_delta": -0.263938747,
+    "gpu_regret_delta": 0.0
+  },
+  {
+    "sample": "dense",
+    "fit": "precision",
+    "median_delta": -0.0028080921,
+    "bias_delta": 0.0152251153,
+    "worst_delta": -0.014142097,
+    "hits_delta": -1,
+    "width_delta": 0.0248690656,
+    "gpu_regret_delta": 0.0
+  },
+  {
+    "sample": "dense",
+    "fit": "both",
+    "median_delta": -0.0041742198,
+    "bias_delta": 0.0134258364,
+    "worst_delta": 0.0116972723,
+    "hits_delta": -4,
+    "width_delta": -0.263938747,
+    "gpu_regret_delta": 0.0
+  },
+  {
+    "sample": "pooled",
+    "fit": "hardware",
+    "median_delta": -0.0009862785,
+    "bias_delta": -0.00081701,
+    "worst_delta": -0.0063146185,
+    "hits_delta": 1,
+    "width_delta": 0.0352877925,
+    "gpu_regret_delta": -0.0055402439
+  },
+  {
+    "sample": "pooled",
+    "fit": "precision",
+    "median_delta": -0.0005966319,
+    "bias_delta": -0.0011720059,
+    "worst_delta": -0.0031731562,
+    "hits_delta": 0,
+    "width_delta": -0.1040714922,
+    "gpu_regret_delta": 0.0
+  },
+  {
+    "sample": "pooled",
+    "fit": "both",
+    "median_delta": -0.0046631641,
+    "bias_delta": -0.0010409241,
+    "worst_delta": -0.004566168,
+    "hits_delta": -1,
+    "width_delta": -0.0851063611,
+    "gpu_regret_delta": -0.0055402439
+  }
+]
