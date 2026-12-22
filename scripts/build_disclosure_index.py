@@ -64,10 +64,10 @@ OUT_HTML = ROOT / "docs" / "disclosure-index.html"
 
 TIERS: list[tuple[str, str, float]] = [
     ("S", "Labels every request", 0.75),
-    ("A", "Where, how efficient, what it emits", 0.40),
-    ("B", "Where it runs, plus a renewables claim", 0.30),
-    ("C", "One strong item or one headline figure", 0.20),
-    ("D", "Little beyond the model card", 0.15),
+    ("A", "Estimable inference, broadest disclosure", 0.40),
+    ("B", "Estimable core, major gaps remain", 0.30),
+    ("C", "Partial disclosure, or flagship size hidden", 0.20),
+    ("D", "Country and fleet chips only", 0.15),
     ("F", "Close to nothing", 0.00),
 ]
 
@@ -1088,7 +1088,7 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
   <h2 id="sec-summary">Index snapshot</h2>
   <div class="stats" id="stats"></div>
   <div class="tier-grid" id="tier-grid"></div>
-  <p class="note">No company currently reaches Tier S (75% or more of available disclosure points). All grades rest strictly on public, linkable primary documents published by the company itself; third-party estimates never earn disclosure points.</p>
+  <p class="note">These eight criteria cover the inputs needed to estimate a request's electricity and carbon footprint. Scores are weighted by their impact on the final CO2e number: serving location, model size and per-request energy carry 4x weight, hardware carries 2x, and PUE, carbon accounting, water/embodied and training carry 1x; makers that hide their flagship model size without API-level energy are capped at Tier C. No company currently reaches Tier S (75% or more), and all grades rest strictly on public, linkable primary documents published by the company itself.</p>
 </section>
 
 <section aria-labelledby="sec-companies">

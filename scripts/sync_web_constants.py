@@ -633,10 +633,10 @@ def build_static_html_blocks() -> dict[str, str]:
 
         tiers = [
             ("S", "Labels every request", 0.75, 88),
-            ("A", "Where, how efficient, what it emits", 0.40, 70),
-            ("B", "Where it runs, plus a renewables claim", 0.30, 52),
-            ("C", "One strong item or one headline figure", 0.20, 36),
-            ("D", "Little beyond the model card", 0.15, 24),
+            ("A", "Estimable inference, broadest disclosure", 0.40, 70),
+            ("B", "Estimable core, major gaps remain", 0.30, 52),
+            ("C", "Partial disclosure, or flagship size hidden", 0.20, 36),
+            ("D", "Country and fleet chips only", 0.15, 24),
             ("F", "Close to nothing", 0.0, 14),
         ]
 
@@ -701,11 +701,16 @@ def build_static_html_blocks() -> dict[str, str]:
         )
         blocks["SC_TIER"] = "".join(tier_html)
         blocks["SC_TIER_NOTE"] = _esc(
-            f"Tier = share of public disclosure points available to each company, from its own published documents as of {_fmt_dmy(as_of)}: "
-            "S 75% and up, A 40%, B 30%, C 20%, D 10%, F under 10%. Grades measure transparency, not physical cleanliness "
-            "(a transparent operator on a coal grid can outrank an opaque operator on hydro, and non-disclosure can reflect NDA or procurement rules). "
-            "Model makers are graded on eight items, clouds and hosts on six (model size and training don't apply to them). Hover a name for its grades; click for the detail."
+            f"Tier = impact-weighted share of public disclosure points as of {_fmt_dmy(as_of)}: "
+            "model size, per-request energy and inference location carry 4x weight (biggest drivers of CO2e uncertainty), "
+            "hardware carries 2x, and PUE, Scope 2 accounting, water/embodied and training carry 1x. "
+            "Thresholds: S 75%+, A 40%, B 30%, C 20%, D 15%, F under 15%. "
+            "Makers whose own flagship models cannot be estimated (neither model size nor per-request API energy disclosed) "
+            "are capped at Tier C. Hover a name for its grades; click for the detail."
         )
+        pz_path = ROOT / "data" / "provider_zones.json"
+        pz_count = len(json.loads(pz_path.read_text(encoding="utf-8")).get("providers", {})) if pz_path.exists() else 0
+        blocks["PROV_COUNT"] = f"{pz_count} mapped"
         blocks["SC_MAKER"] = sc_table("maker", crit)
         blocks["SC_HOST"] = sc_table("host", [c for c in crit if c not in ("model_size", "training")])
 

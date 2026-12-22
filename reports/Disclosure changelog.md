@@ -23,10 +23,10 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | Tier | Threshold | Meaning | Companies |
 | :--- | :--- | :--- | ---: |
 | **S** | >= 75% | Labels every request | 0 |
-| **A** | >= 40% | Where, how efficient, what it emits | 6 |
-| **B** | >= 30% | Where it runs, plus a renewables claim | 11 |
-| **C** | >= 20% | One strong item or one headline figure | 12 |
-| **D** | >= 15% | Little beyond the model card | 10 |
+| **A** | >= 40% | Estimable inference, broadest disclosure | 6 |
+| **B** | >= 30% | Estimable core, major gaps remain | 11 |
+| **C** | >= 20% | Partial disclosure, or flagship size hidden | 12 |
+| **D** | >= 15% | Country and fleet chips only | 10 |
 | **F** | < 10% | Close to nothing | 6 |
 
 ## Longitudinal changelog

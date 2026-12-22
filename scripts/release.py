@@ -38,9 +38,13 @@ ROOT = Path(__file__).resolve().parent.parent
 CHANGELOG = ROOT / "CHANGELOG.md"
 VERSION_FILE = ROOT / "token_carbon.py"
 CITATION_FILE = ROOT / "CITATION.cff"
+README_FILE = ROOT / "README.md"
+METHODOLOGY_FILE = ROOT / "METHODOLOGY.md"
 VERSION_RE = re.compile(r'^__version__ = "(\d+)\.(\d+)\.(\d+)"$', re.M)
 CITATION_VERSION_RE = re.compile(r'^version:\s*"[^"]+"$', re.M)
 CITATION_DATE_RE = re.compile(r'^date-released:\s*"[^"]+"$', re.M)
+BIBTEX_VERSION_RE = re.compile(r'^(\s*version\s*=\s*\{)\d+\.\d+\.\d+(\},?)$', re.M)
+PLAIN_CITATION_VERSION_RE = re.compile(r'(\*Gramly \(grams-per-token\)\* \(Version )\d+\.\d+\.\d+(\))')
 
 TYPES = {"feat": "minor", "fix": "patch", "perf": "patch", "data": "patch",
          "docs": None, "test": None, "ci": None, "build": None, "refactor": None,
@@ -173,15 +177,26 @@ def write_version(version: str) -> None:
     VERSION_FILE.write_text(VERSION_RE.sub(f'__version__ = "{version}"', text, count=1))
 
 
-def write_citation(version: str, date: str) -> None:
-    if not CITATION_FILE.exists():
-        return
-    text = CITATION_FILE.read_text(encoding="utf-8")
-    if not CITATION_VERSION_RE.search(text) or not CITATION_DATE_RE.search(text):
-        sys.exit(f"{CITATION_FILE.name} is missing version or date-released lines")
-    text = CITATION_VERSION_RE.sub(f'version: "{version}"', text, count=1)
-    text = CITATION_DATE_RE.sub(f'date-released: "{date}"', text, count=1)
-    CITATION_FILE.write_text(text, encoding="utf-8")
+def write_citation(version: str, date: str) -> list[Path]:
+    updated: list[Path] = []
+    if CITATION_FILE.exists():
+        text = CITATION_FILE.read_text(encoding="utf-8")
+        if not CITATION_VERSION_RE.search(text) or not CITATION_DATE_RE.search(text):
+            sys.exit(f"{CITATION_FILE.name} is missing version or date-released lines")
+        text = CITATION_VERSION_RE.sub(f'version: "{version}"', text, count=1)
+        text = CITATION_DATE_RE.sub(f'date-released: "{date}"', text, count=1)
+        CITATION_FILE.write_text(text, encoding="utf-8")
+        updated.append(CITATION_FILE)
+    for doc_path in (README_FILE, METHODOLOGY_FILE):
+        if not doc_path.exists():
+            continue
+        orig = doc_path.read_text(encoding="utf-8")
+        new_text = BIBTEX_VERSION_RE.sub(rf"\g<1>{version}\g<2>", orig)
+        new_text = PLAIN_CITATION_VERSION_RE.sub(rf"\g<1>{version}\g<2>", new_text)
+        if new_text != orig:
+            doc_path.write_text(new_text, encoding="utf-8")
+            updated.append(doc_path)
+    return updated
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -236,10 +251,8 @@ def main(argv: list[str] | None = None) -> int:
     date = a.date or dt.datetime.now(dt.timezone.utc).date().isoformat()
     write_changelog(new, date, release_notes(commits))
     write_version(new)
-    write_citation(new, date)
-    paths = [str(CHANGELOG), str(VERSION_FILE)]
-    if CITATION_FILE.exists():
-        paths.append(str(CITATION_FILE))
+    citation_paths = write_citation(new, date)
+    paths = [str(CHANGELOG), str(VERSION_FILE)] + [str(p) for p in citation_paths]
     git("add", *paths)
     git("commit", "-q", "-m", f"chore(release): v{new}", *[x for t in a.trailer for x in ("--trailer", t)])
     git("tag", "-a", f"v{new}", "-m", f"v{new}")

@@ -137,6 +137,42 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertIn("provider-data-correction.yml", md)
         self.assertIn("provider-data-correction.yml", html)
 
+    def test_docs_and_readme_counts_and_versions_stay_in_sync(self):
+        import token_carbon
+
+        idx = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
+        summary = idx["summary"]
+        as_of = idx["_meta"]["as_of"]
+        co_n = summary["company_count"]
+        pr_n = summary["provider_count"]
+        zn_n = summary["zone_count"]
+        ver = token_carbon.__version__
+
+        eg = json.loads((ROOT / "data" / "energy_gallery.json").read_text(encoding="utf-8"))
+        gal_n = len(eg["models"])
+
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"{co_n}-company disclosure scorecard", readme)
+        self.assertIn(f"covering {co_n} graded companies, {pr_n} mapped inference providers and {zn_n} lifecycle grid zones", readme)
+        self.assertIn(f"comparing {gal_n} open-weight and closed models", readme)
+        self.assertIn(f"version = {{{ver}}}", readme)
+
+        llms = (ROOT / "docs" / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn(f"covering {co_n} companies, {pr_n} inference providers, and {zn_n} lifecycle grid zones", llms)
+        self.assertIn(f"visual gallery of {gal_n} open-weight and closed models", llms)
+
+        methodology = (ROOT / "METHODOLOGY.md").read_text(encoding="utf-8")
+        self.assertIn(f"(Version {ver})", methodology)
+        self.assertIn(f"version = {{{ver}}}", methodology)
+
+        index_html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertIn(f">{pr_n} mapped<", index_html)
+        for code, label, _ in bdi.TIERS:
+            self.assertIn(f'["{code}","{label}"', index_html)
+
+        gallery_html = (ROOT / "docs" / "gallery.html").read_text(encoding="utf-8")
+        self.assertIn(f"Latest Disclosure Index snapshot ({as_of}, {co_n} companies):", gallery_html)
+
 
 if __name__ == "__main__":
     unittest.main()
