@@ -380,14 +380,28 @@ export class AppDatabase {
         FROM ranked_usage WHERE copy=1 GROUP BY session_id,date(at,'localtime')
       )
       SELECT s.id,s.agent,s.title,s.project,d.started,d.ended,d.tokens,d.cost,d.carbon,d.low,d.high,d.energy,
-             s.size_kind,json_extract(s.explain_json,'$.models') AS models,
-             json_extract(s.explain_json,'$.rack_profile') AS rack_profile,d.complete,d.missing,
+             s.size_kind,s.co2e_g_mid AS session_carbon,
+             json_extract(s.explain_json,'$.models') AS models,
+             json_extract(s.explain_json,'$.rack_profile') AS rack_profile,
+             json_extract(s.explain_json,'$.size_tiers') AS size_tiers,
+             json_extract(s.explain_json,'$.size_assumptions') AS size_assumptions,
+             json_extract(s.explain_json,'$.size_co2e_g_low') AS size_low,
+             json_extract(s.explain_json,'$.size_co2e_g_high') AS size_high,
+             json_extract(s.explain_json,'$.estimated_co2e_share') AS estimated_share,
+             d.complete,d.missing,
              d.aggregate_tokens,d.unassigned,0 AS legacy
       FROM sessions s JOIN daily d ON d.session_id=s.id
       UNION ALL
       SELECT id,agent,title,project,started,ended,input_tokens+output_tokens,cost_usd,
-             co2e_g_mid,co2e_g_low,co2e_g_high,energy_wh,size_kind,json_extract(explain_json,'$.models'),
-             json_extract(explain_json,'$.rack_profile'),0,0,0,0,1
+             co2e_g_mid,co2e_g_low,co2e_g_high,energy_wh,size_kind,co2e_g_mid,
+             json_extract(explain_json,'$.models'),
+             json_extract(explain_json,'$.rack_profile'),
+             json_extract(explain_json,'$.size_tiers'),
+             json_extract(explain_json,'$.size_assumptions'),
+             json_extract(explain_json,'$.size_co2e_g_low'),
+             json_extract(explain_json,'$.size_co2e_g_high'),
+             json_extract(explain_json,'$.estimated_co2e_share'),
+             0,0,0,0,1
       FROM sessions s WHERE NOT EXISTS (SELECT 1 FROM usage_calls WHERE session_id=s.id)
       ORDER BY started DESC
     `).all();

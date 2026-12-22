@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Surface **closed-model size assumptions** as a first-class default in the Gramly local dashboard (`report.py`, `app/sidecar/emissions_server.py`, `app/src/js_fallback.ts`, `app/src/importers/index.ts`, `app/src/db.ts`, `app/public/dashboard.js`, `app/public/app.js`, `app/public/styles.css`): every closed-model session now shows its assumed size row, evidence grade, parameter pairs, and interactive Low / Mid / High tier totals across Overview, Footprint, Models, Sessions, and the Session Inspector.
+
 - Expand the **AI Inference Disclosure Index** and scorecard from 21 to 45 companies (adding 10 major OpenRouter LLM makers including Meta, Tencent, Baidu, NVIDIA, ByteDance/Seed, Cohere, StepFun, AI21, Amazon Nova and Perplexity, plus 14 inference hosts including Nscale, Databricks, DigitalOcean, Cloudflare, SambaNova, Tenstorrent, Baseten, Novita AI, SiliconFlow, Modal, Venice AI, Parasail, FriendliAI and Chutes) and map 5 newly added providers in `data/provider_zones.json` (73 to 78 providers), with companion audit notes in `research_notes/OpenRouter missing providers/`.
 
 - Weight the **AI Inference Disclosure Index** and scorecard tiers by impact on per-request CO2e uncertainty (`per_request_energy`, `model_size`, and `location` at 4x; `hardware` at 2x; `pue`, `accounting`, `water_embodied`, and `training` at 1x) and cap makers at `Tier C` when their own flagship models cannot be estimated (`scripts/scorecard.py`, `scripts/build_disclosure_index.py`, `label.py`, `scripts/sync_web_constants.py`, `docs/index.html`, `docs/disclosure-index.html`, `docs/gallery.html`).

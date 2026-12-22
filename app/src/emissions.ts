@@ -18,6 +18,12 @@ export interface EmissionRequest {
   active_b?: number;
 }
 
+export interface SizePairs {
+  low: [number, number];
+  mid: [number, number];
+  high: [number, number];
+}
+
 export interface EmissionResult {
   ok: boolean;
   error?: string;
@@ -32,6 +38,13 @@ export interface EmissionResult {
   energy_wh_high?: number;
   size_kind: string; // "published" | "estimated" | "custom" | "none" | "unavailable"
   size_tier?: string | null;
+  size_co2e_g_low?: number;
+  size_co2e_g_high?: number;
+  size_evidence?: string | null;
+  size_class?: string | null;
+  size_pairs?: SizePairs | null;
+  size_basis?: string | null;
+  size_floor?: number | null;
   energy_method?: string;
   location_confidence: string;
   zones?: string[];
@@ -208,6 +221,13 @@ export class EmissionsClient {
         size_kind: data.size_kind ?? "unavailable",
         energy_method: data.energy_method,
         size_tier: data.size_tier ?? null,
+        size_co2e_g_low: data.size_co2e_g_low,
+        size_co2e_g_high: data.size_co2e_g_high,
+        size_evidence: data.size_evidence ?? null,
+        size_class: data.size_class ?? null,
+        size_pairs: data.size_pairs ?? null,
+        size_basis: data.size_basis ?? null,
+        size_floor: data.size_floor ?? null,
         location_confidence: data.location_confidence ?? "unknown",
         zones: data.zones ?? [],
         grid: data.grid ?? {},
@@ -249,6 +269,13 @@ export class EmissionsClient {
         size_kind: r.size_kind ?? "unavailable",
         energy_method: r.energy_method,
         size_tier: r.size_tier ?? null,
+        size_co2e_g_low: r.size_co2e_g_low,
+        size_co2e_g_high: r.size_co2e_g_high,
+        size_evidence: r.size_evidence ?? null,
+        size_class: r.size_class ?? null,
+        size_pairs: r.size_pairs ?? null,
+        size_basis: r.size_basis ?? null,
+        size_floor: r.size_floor ?? null,
         location_confidence: r.location_confidence ?? "unknown",
         zones: r.zones ?? [],
         grid: r.grid ?? {},

@@ -126,6 +126,27 @@ input, select, textarea {
 .badge.pub { background: #132e24; color: #34d399; }
 .badge.err { background: #3b1d23; color: #f87171; }
 .badge.blk { background: #3d2415; color: #fb923c; }
+.badge.ev-mod { background: #14322a; color: #5ddeb0; }
+.badge.ev-weak { background: #332713; color: #fbbf24; }
+.badge.ev-spec { background: #3b1d23; color: #fca5a5; }
+.mono { font-family: var(--mono); }
+.assumption-card { border-color: #4a3b1f; background: linear-gradient(120deg, #211d15, var(--card) 60%); }
+.assumption-card .card-head { align-items: flex-start; }
+.assumption-card p { margin: 4px 0 0; }
+.tier-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+.tier-btn { background: #151618; border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; text-align: left; min-width: 112px; display: flex; flex-direction: column; gap: 2px; }
+.tier-btn:hover { border-color: var(--amber); }
+.tier-btn[aria-pressed="true"] { border-color: var(--amber); background: #2c2414; }
+.tier-btn span { font-size: 11px; color: var(--muted); }
+.tier-btn strong { font-size: 15px; color: var(--text); }
+.tier-btn small { font-size: 11px; color: var(--amber); }
+.assumption-table td, .assumption-table th { padding: 9px 8px; }
+.assumption-table td:nth-child(n+4), .assumption-table th:nth-child(n+4) { text-align: right; }
+.session-assumption { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; }
+.tier-sub { display: block; font-size: 11px; font-weight: 400; margin-top: 2px; }
+.session-assumption-box { margin: 12px 0; padding: 12px 14px; border-radius: 10px; background: #191815; border: 1px solid #4a3b1f; display: flex; flex-direction: column; gap: 10px; }
+.assumption-rows { display: flex; flex-direction: column; gap: 8px; }
+.assumption-row { padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; }
 
 .messages-view, .chat-stream {
   display: flex;
@@ -351,6 +372,9 @@ main {padding-top:20px}
 .skip-link {position:absolute;left:-9999px;top:8px;z-index:100;background:var(--accent);color:#101113;padding:8px 14px;border-radius:8px;font-weight:600;text-decoration:none}
 .skip-link:focus {left:12px}
 button.list-item,button.span-row {width:100%;text-align:left}
+.assumption-table tbody tr {cursor:default}
+.assumption-table td:last-child {color:inherit}
+.assumption-table td.tier-active {color:var(--amber);font-weight:600}
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after {animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
 }

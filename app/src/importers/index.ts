@@ -300,6 +300,9 @@ export async function importLocalSessions(
       let co2High = 0;
       let embodied = 0;
       let energyWh = 0;
+      let sizeCo2Low = 0;
+      let sizeCo2High = 0;
+      let estimatedCo2Mid = 0;
       const sizeKinds = new Set<string>();
       const tiers = new Set<string>();
       const models = new Set<string>();
@@ -307,6 +310,22 @@ export async function importLocalSessions(
       const hardware = new Set<string>();
       const energyMethods = new Set<string>();
       const notesSet = new Set<string>();
+      const assumptionMap = new Map<
+        string,
+        {
+          tier: string;
+          models: Set<string>;
+          evidence: string;
+          size_class: string;
+          pairs: { low: [number, number]; mid: [number, number]; high: [number, number] } | null;
+          basis: string;
+          floor: number | null;
+          calls: number;
+          co2e_g_low_tier: number;
+          co2e_g_mid_tier: number;
+          co2e_g_high_tier: number;
+        }
+      >();
 
       for (let i = 0; i < eligible.length; i++) {
         const c = eligible[i];
@@ -328,9 +347,42 @@ export async function importLocalSessions(
             co2High += em.co2e_g_high;
             embodied += em.embodied_g;
             energyWh += em.energy_wh;
+            const sLo = typeof em.size_co2e_g_low === "number" ? em.size_co2e_g_low : em.co2e_g_mid;
+            const sHi = typeof em.size_co2e_g_high === "number" ? em.size_co2e_g_high : em.co2e_g_mid;
+            sizeCo2Low += sLo;
+            sizeCo2High += sHi;
             if (em.energy_wh > 0) hardware.add(em.hardware ?? "unknown");
             if (em.size_kind && em.size_kind !== "none") sizeKinds.add(em.size_kind);
             if (em.size_tier) tiers.add(em.size_tier);
+            if (em.size_kind === "estimated") {
+              estimatedCo2Mid += em.co2e_g_mid;
+              const tierKey = em.size_tier || "unknown";
+              let entry = assumptionMap.get(tierKey);
+              if (!entry) {
+                entry = {
+                  tier: tierKey,
+                  models: new Set<string>(),
+                  evidence: em.size_evidence || "unclassified",
+                  size_class: em.size_class || tierKey,
+                  pairs: em.size_pairs ?? null,
+                  basis: em.size_basis || "",
+                  floor: em.size_floor ?? null,
+                  calls: 0,
+                  co2e_g_low_tier: 0,
+                  co2e_g_mid_tier: 0,
+                  co2e_g_high_tier: 0,
+                };
+                assumptionMap.set(tierKey, entry);
+              }
+              entry.models.add(em.model_slug || c.model);
+              entry.calls += 1;
+              entry.co2e_g_low_tier += sLo;
+              entry.co2e_g_mid_tier += em.co2e_g_mid;
+              entry.co2e_g_high_tier += sHi;
+              if (em.size_floor != null && (entry.floor == null || em.size_floor > entry.floor)) {
+                entry.floor = em.size_floor;
+              }
+            }
             for (const z of em.zones ?? []) zones.add(z);
             if (em.energy_method) energyMethods.add(em.energy_method);
             for (const n of em.notes ?? []) notesSet.add(n);
@@ -345,6 +397,22 @@ export async function importLocalSessions(
           : sizeKinds.has("published")
             ? "published"
             : "none";
+
+      const sizeAssumptions = [...assumptionMap.values()]
+        .sort((a, b) => b.co2e_g_mid_tier - a.co2e_g_mid_tier)
+        .map((a) => ({
+          tier: a.tier,
+          models: [...a.models].sort(),
+          evidence: a.evidence,
+          class: a.size_class,
+          pairs: a.pairs,
+          basis: a.basis,
+          floor: a.floor,
+          calls: a.calls,
+          co2e_g_low_tier: a.co2e_g_low_tier,
+          co2e_g_mid_tier: a.co2e_g_mid_tier,
+          co2e_g_high_tier: a.co2e_g_high_tier,
+        }));
 
       const row: SessionRow = {
         id: parsed.id,
@@ -370,6 +438,10 @@ export async function importLocalSessions(
           models: [...models],
           size_kind: sizeKind,
           size_tiers: [...tiers],
+          size_co2e_g_low: sizeCo2Low,
+          size_co2e_g_high: sizeCo2High,
+          estimated_co2e_share: co2Mid > 0 ? estimatedCo2Mid / co2Mid : 0,
+          size_assumptions: sizeAssumptions,
           zones: [...zones],
           call_count: eligible.length,
           rack_profile: sessionRackProfile(hardware),

@@ -55,7 +55,7 @@ const MODEL_SUFFIXES = new Set([":free", ":nitro", ":floor", ":exacto", ":extend
 interface ClosedSizesDb {
   _meta?: { caveat?: string };
   price_rule?: { flagship_at_or_above?: number; mid_at_or_above?: number };
-  tiers: Record<string, { low: [number, number]; mid: [number, number]; high: [number, number]; class?: string }>;
+  tiers: Record<string, { low: [number, number]; mid: [number, number]; high: [number, number]; class?: string; evidence?: string; basis?: string }>;
   families?: Array<{ pattern: string; before?: string; tier: string }>;
   floors?: Record<string, number>;
   models?: Record<string, string>;
@@ -536,6 +536,13 @@ export class JsFallbackEstimator {
         energy_wh_high: 0,
         size_kind: "none",
         size_tier: null,
+        size_co2e_g_low: 0,
+        size_co2e_g_high: 0,
+        size_evidence: null,
+        size_class: null,
+        size_pairs: null,
+        size_basis: null,
+        size_floor: null,
         location_confidence: "none",
         zones: [],
         grid: {},
@@ -591,21 +598,33 @@ export class JsFallbackEstimator {
     };
     let sizeKind = "published";
     let sizeTier: string | null = null;
+    let sizeCo2Low = 0;
+    let sizeCo2High = 0;
+    let sizeEvidence: string | null = null;
+    let sizeClass: string | null = null;
+    let sizePairs: { low: [number, number]; mid: [number, number]; high: [number, number] } | null = null;
+    let sizeBasis: string | null = null;
+    let sizeFloor: number | null = null;
 
     if (totalB != null && activeB != null) {
       sizeKind = "custom";
       sizeTier = `custom (${totalB}B/${activeB}B)`;
       res = this.runOnePair(syntheticTuple(Number(totalB), Number(activeB), 16), prov, outTokens, uncachedTokens, cachedTokens, genMs);
+      sizeCo2Low = res.usageMid;
+      sizeCo2High = res.usageMid;
       notes.push(`Custom model size override (${totalB}B total / ${activeB}B active).`);
     } else if (this.modelsBySlug.has(slug)) {
       const m = this.modelsBySlug.get(slug)!;
       sizeKind = "published";
       res = this.runOnePair(m, prov, outTokens, uncachedTokens, cachedTokens, genMs);
+      sizeCo2Low = res.usageMid;
+      sizeCo2High = res.usageMid;
       notes.push("Published open-weight model parameter counts.");
       if (this.est.MODEL_CAVEATS?.[slug]) notes.push(this.est.MODEL_CAVEATS[slug]);
     } else {
       sizeKind = "estimated";
       sizeTier = this.resolveClosedTier(slug, createdAt);
+      const row = this.sizesDb.tiers[sizeTier] ?? this.sizesDb.tiers.unknown;
       const pairs = this.tierPairs(sizeTier, slug);
       const rLo = this.runOnePair(syntheticTuple(pairs.low[0], pairs.low[1], 16), prov, outTokens, uncachedTokens, cachedTokens, genMs);
       const rMid = this.runOnePair(syntheticTuple(pairs.mid[0], pairs.mid[1], 16), prov, outTokens, uncachedTokens, cachedTokens, genMs);
@@ -613,6 +632,13 @@ export class JsFallbackEstimator {
       const [uLo, uHi] = combineBandsQuadrature(rLo.usageMid, rMid.usageLo, rMid.usageMid, rMid.usageHi, rHi.usageMid);
       const [whLo, whHi] = combineBandsQuadrature(rLo.whMid, rMid.whLo, rMid.whMid, rMid.whHi, rHi.whMid);
       res = { ...rMid, usageLo: uLo, usageHi: uHi, whLo, whHi };
+      sizeCo2Low = rLo.usageMid;
+      sizeCo2High = rHi.usageMid;
+      sizeEvidence = row.evidence ?? (["flagship", "mid", "small"].includes(sizeTier) ? "price class" : "unclassified");
+      sizeClass = row.class ?? sizeTier;
+      sizePairs = pairs;
+      sizeBasis = row.basis ?? "";
+      sizeFloor = this.sizesDb.floors?.[slug] ?? null;
       notes.push(`Estimated closed-model size (tier: ${sizeTier}); size & serving spreads combined in quadrature.`);
     }
 
@@ -645,6 +671,13 @@ export class JsFallbackEstimator {
       energy_wh_high: res.whHi,
       size_kind: sizeKind,
       size_tier: sizeTier,
+      size_co2e_g_low: sizeCo2Low,
+      size_co2e_g_high: sizeCo2High,
+      size_evidence: sizeEvidence,
+      size_class: sizeClass,
+      size_pairs: sizePairs,
+      size_basis: sizeBasis,
+      size_floor: sizeFloor,
       location_confidence: prov.conf,
       zones: prov.zones,
       grid: res.gridMap,

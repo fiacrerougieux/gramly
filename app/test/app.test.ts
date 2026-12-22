@@ -871,3 +871,105 @@ test("EmissionsClient automatically falls back to JS estimator when Python is mi
     autoClient.stop();
   }
 });
+
+test("Closed-model sessions expose assumed size rows, evidence grades, and low/high tier totals in both backends", async () => {
+  const jsClient = new EmissionsClient({ mode: "js" });
+  expect(await jsClient.start()).toBe(true);
+  try {
+    const req = { model: "claude-sonnet-5", provider: "Anthropic", input_tokens: 4000, output_tokens: 800 };
+    const pyEst = await emissions.estimate(req);
+    const jsEst = await jsClient.estimate(req);
+    for (const est of [pyEst, jsEst]) {
+      expect(est.ok).toBe(true);
+      expect(est.size_kind).toBe("estimated");
+      expect(est.size_tier).toBe("claude-sonnet-5");
+      expect(est.size_evidence).toBe("weak to moderate");
+      expect(est.size_pairs).toEqual({ low: [350, 25], mid: [700, 50], high: [1500, 100] });
+      expect(est.size_co2e_g_low).toBeGreaterThan(0);
+      expect(est.size_co2e_g_low!).toBeLessThan(est.co2e_g_mid);
+      expect(est.size_co2e_g_high!).toBeGreaterThan(est.co2e_g_mid);
+    }
+    expect(Math.abs(pyEst.size_co2e_g_low! - jsEst.size_co2e_g_low!) / pyEst.size_co2e_g_low!).toBeLessThan(0.15);
+    expect(Math.abs(pyEst.size_co2e_g_high! - jsEst.size_co2e_g_high!) / pyEst.size_co2e_g_high!).toBeLessThan(0.15);
+
+    const openEst = await emissions.estimate({ model: "deepseek/deepseek-v3.1", provider: "DeepSeek", input_tokens: 4000, output_tokens: 800 });
+    expect(openEst.size_kind).toBe("published");
+    expect(openEst.size_evidence).toBeNull();
+    expect(openEst.size_co2e_g_low).toBe(openEst.co2e_g_mid);
+    expect(openEst.size_co2e_g_high).toBe(openEst.co2e_g_mid);
+
+    // Import a closed-model session and verify /api/usage-days and /api/sessions/:id carry size assumptions
+    const root = path.join(tmpDir, "closed-assumptions");
+    const proj = path.join(root, "-Users-dev-closed");
+    fs.mkdirSync(proj, { recursive: true });
+    fs.writeFileSync(
+      path.join(proj, "s-closed.jsonl"),
+      [
+        JSON.stringify({
+          sessionId: "closed-sess-1",
+          timestamp: "2026-12-15T10:00:00Z",
+          cwd: "/Users/dev/closed",
+          message: { role: "user", content: "Refactor auth middleware" },
+        }),
+        JSON.stringify({
+          sessionId: "closed-sess-1",
+          requestId: "req-closed-1",
+          timestamp: "2026-12-15T10:00:05Z",
+          message: {
+            id: "msg-closed-1",
+            role: "assistant",
+            model: "claude-sonnet-5",
+            content: [{ type: "text", text: "Done." }],
+            usage: { input_tokens: 5000, cache_read_input_tokens: 1000, output_tokens: 600 },
+          },
+        }),
+      ].join("\n"),
+    );
+
+    const db = new AppDatabase(":memory:");
+    try {
+      const imp = await importLocalSessions(db, emissions, {
+        claudeRoots: [root],
+        codexRoots: [],
+        piRoots: [],
+        opencodeRoots: [],
+        geminiRoots: [],
+        antigravityRoots: [],
+      });
+      expect(imp.imported).toBe(1);
+      const days = db.usageDays() as Array<{
+        id: string;
+        carbon: number;
+        size_kind: string;
+        size_low: number;
+        size_high: number;
+        estimated_share: number;
+        size_assumptions: string;
+      }>;
+      expect(days).toHaveLength(1);
+      expect(days[0].size_kind).toBe("estimated");
+      expect(days[0].size_low).toBeGreaterThan(0);
+      expect(days[0].size_low).toBeLessThan(days[0].carbon);
+      expect(days[0].size_high).toBeGreaterThan(days[0].carbon);
+      expect(days[0].estimated_share).toBeCloseTo(1, 5);
+      const parsed = JSON.parse(days[0].size_assumptions) as Array<{
+        tier: string;
+        evidence: string;
+        pairs: { low: number[]; mid: number[]; high: number[] };
+        co2e_g_low_tier: number;
+        co2e_g_mid_tier: number;
+        co2e_g_high_tier: number;
+      }>;
+      expect(parsed).toHaveLength(1);
+      expect(parsed[0].tier).toBe("claude-sonnet-5");
+      expect(parsed[0].evidence).toBe("weak to moderate");
+      expect(parsed[0].pairs.mid).toEqual([700, 50]);
+      expect(parsed[0].co2e_g_low_tier).toBeCloseTo(days[0].size_low, 6);
+      expect(parsed[0].co2e_g_high_tier).toBeCloseTo(days[0].size_high, 6);
+    } finally {
+      db.close();
+    }
+  } finally {
+    jsClient.stop();
+  }
+});
