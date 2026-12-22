@@ -25,6 +25,7 @@ tr:last-child td{border:0}
  <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
  <nav id="site-links" aria-label="Site">
   <a href="./index.html#tools">Calculator</a>
+  <a href="./gallery.html">Energy gallery</a>
   <a href="./label.html">Carbon label</a>
   <a href="./datacenter.html">Power map</a>
   <a href="./disclosure-index.html">Disclosure</a>

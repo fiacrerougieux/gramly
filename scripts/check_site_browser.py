@@ -25,7 +25,7 @@ def check(browser):
     page.set_default_timeout(5000)
     menu = page.locator(".site-bar button")
     nav = page.locator("#site-links")
-    for name in ("index", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
+    for name in ("index", "gallery", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
         for width in (320, 390, 768, 1088, 1089, 1440):
             page.set_viewport_size({"width": width, "height": 800})
             page.emulate_media(color_scheme="dark" if width % 3 else "light")
@@ -125,7 +125,7 @@ def check(browser):
     page.close()
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
     static.route("**/*", serve)
-    for name in ("index", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
+    for name in ("index", "gallery", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
         static.goto(BASE + name + ".html")
         assert static.locator("#site-links").is_visible()
         assert not static.locator(".site-bar button").is_visible()

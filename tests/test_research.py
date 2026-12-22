@@ -36,8 +36,8 @@ class ResearchTests(unittest.TestCase):
             self.assertEqual(page.count('id="site-links"'), 1)
             nav = page.split('<nav id="site-links"', 1)[1].split("</nav>", 1)[0]
             self.assertEqual(re.findall(r'>([^<]+)</a>', nav), [
-                'Calculator', 'Carbon label', 'Power map', 'Disclosure', 'Calibration',
-                'Research', 'Copilot study', 'GitHub',
+                'Calculator', 'Energy gallery', 'Carbon label', 'Power map', 'Disclosure',
+                'Calibration', 'Research', 'Copilot study', 'GitHub',
             ], path)
             for target in re.findall('href="#([^"]+)"', nav):
                 self.assertIn(f'id="{target}"', page)
