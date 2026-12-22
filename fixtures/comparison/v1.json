@@ -1,0 +1,17 @@
+{
+  "defaults": ["openai/gpt-4o", "openai/gpt-4o-mini", "openai/gpt-4.1"],
+  "controlled": ["meta-llama/llama-3.1-8b-instruct", "mistralai/mistral-7b-instruct"],
+  "created": 1764590400,
+  "scenarios": {
+    "chat": [100, 100, 0],
+    "summary": [2000, 500, 0],
+    "document": [32000, 500, 0],
+    "cached-document": [32000, 500, 30000],
+    "code": [2000, 4000, 0],
+    "agent": [16000, 300, 12000],
+    "short-answer": [4000, 25, 0],
+    "generation": [500, 8000, 0],
+    "cache-hit": [4096, 128, 4096],
+    "equal": [1024, 1024, 0]
+  }
+}

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare energy estimators | Gramly</title>
+<link rel="stylesheet" href="./theme.css">
+<link rel="icon" href="./favicon.svg">
+<style>
+.field,.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.field label{min-width:0;font-weight:600}
+.field select{display:block;margin-top:5px}
+.stats{font-variant-numeric:tabular-nums}
+.stats span{display:block;height:6px;background:var(--accent);margin:10px 0}
+#drivers div{display:grid;grid-template-columns:9em 1fr 8em;align-items:center;padding:6px 0;font-variant-numeric:tabular-nums}
+#drivers b{text-align:right}
+svg{width:100%;height:26px}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer;color:var(--accent)}
+@media(max-width:660px){.field,.stats{grid-template-columns:1fr}#drivers div{grid-template-columns:7em 1fr 7em;font-size:14px}}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:8px 4px;text-align:right;border-bottom:1px solid var(--rule)}
+tr>:first-child{text-align:left}
+tr:first-child td{color:var(--accent);font-weight:bold}
+#meter{display:block;margin-top:5px;width:100%}
+@media(max-width:500px){table{font-size:13px}td,th{padding:8px 2px}}
+</style>
+</head>
+<body class="tool-page">
+<div class="site-bar">
+ <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
+ <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
+ <nav id="site-links" aria-label="Site">
+  <a href="./index.html#tools">Calculator</a>
+  <a href="./gallery.html">Energy gallery</a>
+  <a href="./label.html">Carbon label</a>
+  <a href="./datacenter.html">Power map</a>
+  <a href="./disclosure-index.html">Disclosure</a>
+  <a href="./calibration.html">Calibration</a>
+  <a href="./research.html">Research</a>
+  <a href="./copilot.html">Copilot study</a>
+  <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
+ </nav>
+</div>
+<script src="./navigation.js"></script>
+<main>
+<header>
+<div class="eyebrow">Gramly Compare · Measured and synthetic runs</div>
+<h1>Which estimate comes closest?</h1>
+<p>Compare native estimators against 18 measured MLPerf runs, or <a href="#synthetic">explore why estimates differ</a> on 50 synthetic requests.</p>
+</header>
+<section>
+<div class="eyebrow">Measured reference · 8-GPU server at the wall</div>
+<h2 id="summary"></h2>
+<div id="scores" class="stats"></div>
+<p class="note">Typical error is the geometric mean of the larger of prediction / meter and meter / prediction. A perfect score is 1×. Each run counts equally. These saturated servers do not establish accuracy for individual API calls.</p>
+<label>Inspect a measured run<select id="meter"></select></label>
+<div aria-live="polite">
+<h2 id="reading"></h2>
+<p id="shape"></p>
+<table aria-label="Native forecasts ordered by multiplicative error">
+<thead><tr><th>Estimator</th><th>J/output token</th><th>Error</th><th>Factor</th></tr></thead>
+<tbody id="forecasts"></tbody></table>
+</div>
+<p class="note">Reference = measured node AC watts divided by output tokens per second. Predictions use representative token counts, assumed precision and batch 64. Gramly models the GPU family with an H100 proxy for NVL. The peers use their own 80 GB GPU curves. No cooling, fleet idle uplift or embodied emissions. Token-Energy Law covers decode only, so it has no whole-server score.</p>
+<p class="note"><a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20measurements.json">First six readings</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/mlperf_power.json">Remaining twelve</a> · <a href="./calibration.html">Calibration leaderboard with equation baselines</a></p>
+</section>
+<section id="synthetic">
+<div class="eyebrow">Synthetic replay · No meter reading</div>
+<h2>Why do estimates differ?</h2>
+<p>These requests have no independent energy measurement. The percentages below show disagreement between tools. They cannot identify the most accurate estimate.</p>
+<div class="field">
+<label>Model<select id="model"></select></label>
+<label>Workload<select id="scenario"></select></label>
+<label>Compare<select id="pair"></select></label>
+</div>
+<p id="counts"></p>
+<div class="stats" id="stats"></div>
+<p class="note" id="track"></p>
+<p class="note">Facility electricity per request. Gramly reports its central estimate. Peers use the midpoint of their returned range. Bands have different meanings. Embodied emissions are separate from electricity.</p>
+</section>
+<section aria-live="polite">
+<div class="eyebrow">Difference in watt-hours</div>
+<h2 id="headline"></h2>
+<div id="drivers"></div>
+<p id="why"></p>
+<p class="note">Each bar shows how a rerun changes the gap. Start with zero input, change batch from 16 to 64 on controlled cases, add uncached input, then apply cache hits. The order assigns interactions to later steps. The residual includes all remaining differences.</p>
+</section>
+<section id="decode" hidden><h2>Decode only · active IT</h2><p id="law"></p>
+<p class="note">Token-Energy Law is a dense-model equation reimplementation assuming 50 output tokens/s per sequence and one H100. Gramly allocates host overhead proportionally and removes idle overhead and PUE. Neither value measures serving speed or power.</p></section>
+<section>
+<h2>Reproduce this request</h2>
+<code id="command"></code>
+<p><a id="permalink">Link to this case</a> · <a id="json" download="comparison.json">Download JSON</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/estimator_comparison.csv">Pairwise CSV</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/comparison/README.md">Setup and methods</a></p>
+<details><summary>Inspect inputs, native outputs and version hashes</summary><pre id="raw"></pre></details>
+</section>
+</main>
+<script>
+const data=DATA_HERE;
+const get=id=>document.getElementById(id), cases=data.cases;
+const initial=cases.find(c=>c.id===new URLSearchParams(location.search).get('case'))||cases[2];
+const fmt=n=>Number(n.toPrecision(4)).toString(), signed=n=>(n>0?'+':'')+fmt(n);
+for(const c of cases){
+  for(const [id,v] of [['model',c.response.model],['scenario',c.scenario]]){
+    const menu=get(id);
+    if(!Array.from(menu.options).some(o=>o.value===v))menu.add(new Option(v,v));
+  }
+}
+get('model').value=initial.response.model;
+get('scenario').value=initial.scenario;
+for(const p of initial.pairs)get('pair').add(new Option(p.a+' vs '+p.b));
+get('pair').selectedIndex=initial.pairs[Number(new URLSearchParams(location.search).get('pair'))]?Number(new URLSearchParams(location.search).get('pair')):0;
+function render(){
+  const c=cases.find(x=>x.response.model===get('model').value&&x.scenario===get('scenario').value);
+  const u=c.response.usage, p=c.pairs[get('pair').selectedIndex];
+  get('counts').textContent=u.prompt_tokens+' input tokens including '+u.prompt_tokens_details.cached_tokens+' cached · '+u.completion_tokens+' output tokens';
+  const max=Math.max(...Object.values(c.results).map(e=>e.wh));
+  get('stats').replaceChildren();
+  for(const [name,e] of Object.entries(c.results)){
+    const card=document.createElement('div'), value=document.createElement('b'), bar=document.createElement('span');
+    value.textContent=fmt(e.wh)+' Wh';
+    bar.style.width=100*e.wh/max+'%';
+    card.append(name+' · native',value,bar,e.band[0]===e.band[1]?'Point estimate':e.band.map(fmt).join(' to ')+' Wh');
+    if(e.operational_g!=null){
+      const line=document.createElement('div');
+      line.textContent=fmt(e.operational_g)+' g operational + '+fmt(e.embodied_g)+' g embodied CO₂e';
+      card.append(line);
+    }
+    get('stats').append(card);
+  }
+  get('track').textContent=c.law?'Controlled · '+c.params_b[0]+'B dense, 16-bit, batch 64, PUE 1.2. Gramly uses H100 and peers use their 80 GB GPU curves.':'Native defaults · Closed model sizes and hosting assumptions differ. Gramly uses '+c.results.Gramly.hardware+'.';
+  get('headline').textContent=p.a+' vs '+p.b+' · '+signed(p.percent)+'% ('+signed(p.delta_wh)+' Wh)';
+  const drivers=[['Residual',p.residual_wh],['Batch',p.batch_wh],['Prompt',p.prompt_wh],['Cache reads',p.cache_wh]].filter(d=>d[1]!=null);
+  const scale=Math.max(...drivers.map(d=>Math.abs(d[1])),1e-12);
+  get('drivers').replaceChildren();
+  for(const [label,n] of drivers){
+    const width=49*Math.abs(n)/scale, row=document.createElement('div');
+    row.innerHTML=label+'<svg aria-hidden="true"><rect x="'+(n<0?50-width:50)+'%" y="4" width="'+width+'%" height="18" fill="var(--'+(n<0?'accent':'wine')+')"/><rect x="50%" width="1" height="26" fill="currentColor"/></svg><b>'+signed(n)+' Wh</b>';
+    get('drivers').append(row);
+  }
+  get('why').textContent=[p.a,p.b].map(name=>{
+    const e=c.results[name];
+    return name+' changed by '+signed(e.prompt_wh)+' Wh with the prompt and '+signed(e.cache_wh)+' Wh with cache reads.';
+  }).join(' ');
+  get('decode').hidden=!c.law;
+  if(c.law){
+    const l=c.law;
+    get('law').textContent='Gramly '+fmt(c.results.Gramly.active_decode_it_wh)+' Wh vs Token-Energy Law '+fmt(l.decode_it_wh)+' Wh ('+signed(l.gramly_minus_law_percent)+'%). Adding context changed the gap by '+signed(l.context_gap_wh)+' Wh. The remaining gap at zero input was '+signed(l.residual_wh)+' Wh.';
+  }
+  get('command').textContent='python3 scripts/build_comparison.py --native --case '+c.id;
+  get('permalink').href='?case='+encodeURIComponent(c.id)+'&pair='+get('pair').selectedIndex;
+  get('raw').textContent=JSON.stringify({manifest:data.manifest,...c},null,2);
+}
+get('json').href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+document.querySelectorAll('.field select').forEach(el=>el.onchange=render);
+render();
+const ranked=Object.entries(data.wall.scores).sort((a,b)=>a[1].typical_factor-b[1].typical_factor);
+get('summary').textContent=ranked[0][0]+' has the lowest typical error across '+data.wall.rows.length+' runs';
+for(const [name,s] of ranked){
+  const card=document.createElement('div'), number=document.createElement('b');
+  number.textContent=s.typical_factor.toFixed(2)+'× typical error';
+  card.append(name,number,s.high+' high · '+s.low+' low');
+  get('scores').append(card);
+}
+for(const row of data.wall.rows)get('meter').add(new Option(row.spec.id));
+function showMeter(){
+  const r=data.wall.rows[get('meter').selectedIndex], spec=r.spec, measured=r.measured_j_per_token;
+  get('reading').textContent='Meter · '+fmt(measured)+' J/output token';
+  get('shape').textContent=r.ac_w.toFixed(1)+' W ÷ '+r.output_tps.toFixed(1)+' output tokens/s. Model inputs use '+spec.prompt+' prompt and '+spec.output+' output tokens at '+spec.bits+' bits.';
+  const table=get('forecasts');
+  table.replaceChildren();
+  const factor=v=>Math.max(v/measured,measured/v);
+  for(const [name,v] of Object.entries(r.predictions).sort((a,b)=>factor(a[1])-factor(b[1]))){
+    const row=table.insertRow();
+    for(const val of [name,fmt(v),signed(r.error_pct[name])+'%',factor(v).toFixed(2)+'×'])row.insertCell().textContent=val;
+  }
+}
+get('meter').onchange=showMeter;
+showMeter();
+</script>
+</body></html>

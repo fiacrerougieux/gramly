@@ -1,0 +1,44 @@
+name: Native estimator comparison
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "47 5 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: estimator-comparison-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: georgiostsokas/green-ai
+          ref: d59bf68d66d6d4d2da7a7872e72fd8b945fdd7df
+          path: local/green-ai
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r studies/comparison/requirements.txt
+      - name: Replay the native estimators with networking disabled
+        env:
+          PYTHONPATH: local/green-ai/src
+        run: python scripts/no_network.py -- python scripts/build_comparison.py --native --check
+      - name: Report new upstream versions for review
+        if: github.event_name == 'schedule'
+        run: |
+          python -m pip list --outdated --format=columns
+          git ls-remote https://github.com/georgiostsokas/green-ai.git HEAD
