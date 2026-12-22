@@ -8,6 +8,29 @@ const fmt = (key, n) => key === "tokens" ? compact.format(n)
   : n >= 1e6 ? rounded(n/1e6)+" t" : n >= 1000 ? rounded(n/1000)+" kg"
   : n > 0 && n < 1 ? rounded(n*1000)+" mg" : rounded(n)+" g";
 const rounded = n => n.toLocaleString("en", {maximumSignificantDigits:3});
+function fmtParam(b) {
+  return b >= 1000 ? (b % 1000 === 0 ? (b / 1000) + "T" : (b / 1000).toFixed(1) + "T") : b + "B";
+}
+function fmtPair(pair) {
+  return Array.isArray(pair) && pair.length === 2 ? `${fmtParam(pair[0])}/${fmtParam(pair[1])}` : "—";
+}
+function fmtDelta(val, base) {
+  if (!base) return "—";
+  const pct = Math.round(((val - base) / base) * 100);
+  if (pct === 0) return "0%";
+  return (pct > 0 ? "+" : "−") + Math.abs(pct) + "%";
+}
+function evidenceClass(ev) {
+  const s = String(ev || "").toLowerCase();
+  if (s === "moderate") return "ev-mod";
+  if (s.includes("speculative") || s.includes("unclassified")) return "ev-spec";
+  return "ev-weak";
+}
+function parseJson(raw, fallback) {
+  if (!raw) return fallback;
+  if (typeof raw !== "string") return raw;
+  try { return JSON.parse(raw); } catch { return fallback; }
+}
 function drivingDistance(grams) {
   const km = grams / 393 * 1.609344;
   return km >= 1 ? rounded(km)+" km" : km > 0 && km < .001 ? "under 1 m" : rounded(km*1000)+" m";
@@ -66,7 +89,7 @@ export function datePicker(prefix, select, onChange) {
 }
 
 export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinements}) {
-  let diagnostics = {}, sessions = [], page = "", metric = "carbon", sort = "started", direction = -1, limit = 100;
+  let diagnostics = {}, sessions = [], page = "", metric = "carbon", sizeTierMode = "mid", sort = "started", direction = -1, limit = 100;
   let matches = null, timer, generation = 0;
   const period = $("#period"), agent = $("#filter-agent"), project = $("#project");
   const picker = datePicker("period",period,()=>{limit=100;render();});
@@ -102,7 +125,9 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     }
     sessions = data.sessions.map(row => ({
       ...row, started: row.started ? Date.parse(row.started) || 0 : 0,
-      model: JSON.parse(row.models || "[]").join(" + ") || "Unknown"
+      model: parseJson(row.models, []).join(" + ") || "Unknown",
+      size_tiers: parseJson(row.size_tiers, []),
+      size_assumptions: parseJson(row.size_assumptions, []),
     }));
     const selected = project.value;
     project.length = 1;
@@ -154,15 +179,107 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     ${rows.length !== dated.length ? '<small>Undated sessions excluded from chart</small>' : ''}`;
   }
 
+  function activeCarbon(r) {
+    if (sizeTierMode === "low" && r.size_low != null) return r.size_low;
+    if (sizeTierMode === "high" && r.size_high != null) return r.size_high;
+    return r.carbon;
+  }
+
+  function assumptionsCard(rows, midTotal) {
+    const estRows = rows.filter(r => r.size_kind === "estimated");
+    if (!estRows.length) return "";
+    const byTier = new Map();
+    let estMidSum = 0;
+    let legacyEstCount = 0;
+    for (const r of rows) {
+      const list = r.size_assumptions || [];
+      if (r.size_kind === "estimated" && !list.length) legacyEstCount += 1;
+      for (const a of list) {
+        estMidSum += a.co2e_g_mid_tier || 0;
+        let agg = byTier.get(a.tier);
+        if (!agg) {
+          agg = {
+            tier: a.tier,
+            models: new Set(),
+            evidence: a.evidence || "unclassified",
+            pairs: a.pairs || null,
+            basis: a.basis || "",
+            floor: a.floor ?? null,
+            sessions: 0,
+            low: 0,
+            mid: 0,
+            high: 0,
+          };
+          byTier.set(a.tier, agg);
+        }
+        for (const m of a.models || []) agg.models.add(m);
+        agg.sessions += 1;
+        agg.low += a.co2e_g_low_tier || 0;
+        agg.mid += a.co2e_g_mid_tier || 0;
+        agg.high += a.co2e_g_high_tier || 0;
+      }
+    }
+    const totalLow = sum(rows, "size_low");
+    const totalHigh = sum(rows, "size_high");
+    const sharePct = midTotal > 0 ? Math.round((estMidSum / midTotal) * 100) : 0;
+    const tierRows = [...byTier.values()].sort((a, b) => b.mid - a.mid);
+    const hasExact = tierRows.length > 0;
+    const tierButtons = [
+      ["low", "Low tier", totalLow, fmtDelta(totalLow, midTotal)],
+      ["mid", "Mid tier (default)", midTotal, "baseline"],
+      ["high", "High tier", totalHigh, fmtDelta(totalHigh, midTotal)],
+    ];
+    return `<article class="card assumption-card">
+      <div class="card-head">
+        <div>
+          <h3>Assumed closed-model sizes</h3>
+          <p class="small muted">${hasExact && midTotal > 0
+            ? `<strong>${sharePct}%</strong> of estimated CO₂e (${estRows.length} of ${rows.length} ${rows.length === 1 ? "session" : "sessions"}) uses unpublished parameter counts from <code>closed_model_sizes.json</code>.`
+            : `${estRows.length} of ${rows.length} ${rows.length === 1 ? "session" : "sessions"} uses unpublished closed-model sizes.`}</p>
+        </div>
+        ${hasExact ? `<div class="tier-switch" role="group" aria-label="Closed-model size tier scenario">${tierButtons.map(([mode, label, val, delta]) =>
+          `<button type="button" class="tier-btn" data-size-tier="${mode}" aria-pressed="${sizeTierMode === mode}">
+            <span>${label}</span><strong>${fmt("carbon", val)}</strong><small>${delta}</small>
+          </button>`).join("")}</div>` : ""}
+      </div>
+      ${tierRows.length ? `<div class="scroll"><table class="assumption-table"><thead><tr>
+        <th>Assumed row</th><th>Evidence</th><th>Assumed size (total / active)</th><th>Low tier</th><th>Mid (default)</th><th>High tier</th>
+      </tr></thead><tbody>${tierRows.map(t => `<tr>
+        <td><strong>${esc(t.tier)}</strong><small class="muted">${esc([...t.models].join(", "))} · ${t.sessions} ${t.sessions === 1 ? "session" : "sessions"}</small></td>
+        <td><span class="badge ${evidenceClass(t.evidence)}">${esc(t.evidence)}</span></td>
+        <td class="mono">${t.pairs ? `L ${fmtPair(t.pairs.low)} · M ${fmtPair(t.pairs.mid)} · H ${fmtPair(t.pairs.high)}` : "—"}</td>
+        <td class="mono${sizeTierMode === "low" ? " tier-active" : ""}">${fmt("carbon", t.low)} <small class="muted">${fmtDelta(t.low, t.mid)}</small></td>
+        <td class="mono${sizeTierMode === "mid" ? " tier-active" : ""}">${fmt("carbon", t.mid)}</td>
+        <td class="mono${sizeTierMode === "high" ? " tier-active" : ""}">${fmt("carbon", t.high)} <small class="muted">${fmtDelta(t.high, t.mid)}</small></td>
+      </tr>`).join("")}</tbody></table></div>` : ""}
+      ${legacyEstCount ? `<p class="small muted">Re-import ${legacyEstCount} older closed-model ${legacyEstCount === 1 ? "session" : "sessions"} to compute exact low/high tier totals.</p>` : ""}
+    </article>`;
+  }
+
   function table(rows, recent=false) {
     const headers = {title:"Session",agent:"Agent",started:"Date",tokens:"Tokens",cost:"Est. cost",carbon:"Est. CO₂e"};
-    const sorted = recent ? rows.slice(0,5) : [...rows].sort((a,b) =>
-      direction * (typeof a[sort] === "string" ? a[sort].localeCompare(b[sort]) : a[sort]-b[sort])).slice(0,limit);
+    const sorted = recent ? rows.slice(0,5) : [...rows].sort((a,b) => {
+      if (sort === "carbon") return direction * (activeCarbon(a) - activeCarbon(b));
+      return direction * (typeof a[sort] === "string" ? a[sort].localeCompare(b[sort]) : a[sort]-b[sort]);
+    }).slice(0,limit);
     return `<div class="scroll"><table><thead><tr>${Object.entries(headers).map(([key,label]) =>
       `<th${!recent && key===sort ? ` aria-sort="${direction===1 ? "ascending" : "descending"}"` : ""}>${recent ? label : `<button data-sort="${key}">${label}${key===sort ? direction===1 ? " ↑" : " ↓" : ""}</button>`}</th>`).join("")}</tr></thead>
-      <tbody>${sorted.map(r => `<tr data-session="${esc(r.id)}"><td><button>${esc(r.title || r.id)}</button><small>${esc(r.project)}</small></td>
-      <td>${esc(agents[r.agent] || r.agent)}</td><td>${r.started ? dateLabel(new Date(r.started)) : "—"}</td>
-      <td>${fmt("tokens",r.tokens)}</td><td>${fmt("cost",r.cost)}</td><td title="${fmt("carbon",r.low)} – ${fmt("carbon",r.high)}">${fmt("carbon",r.carbon)}</td></tr>`).join("")}</tbody></table></div>
+      <tbody>${sorted.map(r => {
+        const primary = (r.size_assumptions || [])[0];
+        const extra = (r.size_assumptions || []).length - 1;
+        const rowTag = r.size_kind === "estimated"
+          ? (primary
+              ? `<span class="session-assumption"><span class="badge ${evidenceClass(primary.evidence)}">${esc(primary.tier)} · ${esc(primary.evidence)}</span>${extra > 0 ? `<small class="muted"> +${extra}</small>` : ""}</span>`
+              : `<span class="session-assumption"><span class="badge est">${esc((r.size_tiers || [])[0] || "estimated size")}</span></span>`)
+          : "";
+        const val = activeCarbon(r);
+        const tierSpread = r.size_kind === "estimated" && primary
+          ? `<small class="muted tier-sub">L ${fmt("carbon", r.size_low)} · H ${fmt("carbon", r.size_high)}</small>`
+          : "";
+        return `<tr data-session="${esc(r.id)}"><td><button>${esc(r.title || r.id)}</button><small>${esc(r.project)}</small>${rowTag}</td>
+        <td>${esc(agents[r.agent] || r.agent)}</td><td>${r.started ? dateLabel(new Date(r.started)) : "—"}</td>
+        <td>${fmt("tokens",r.tokens)}</td><td>${fmt("cost",r.cost)}</td><td title="Quadrature range: ${fmt("carbon",r.low)} – ${fmt("carbon",r.high)}">${fmt("carbon",val)}${tierSpread}</td></tr>`;
+      }).join("")}</tbody></table></div>
       ${!recent && rows.length > limit ? '<button class="btn" id="more">Show more</button>' : ''}`;
   }
 
@@ -182,7 +299,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     return "Estimated emissions are "+change(mid/past)+" compared with the previous "+days+" days ("+fmt("carbon",past)+")."+intensity+" Includes today so far.";
   }
 
-  function context(rows, mid, low, high, comparison, span) {
+  function context(rows, mid, low, high, comparison, span, shownMid = mid) {
     const dated = rows.filter(r=>r.started);
     const active = new Set(dated.map(r=>+day(new Date(r.started)))).size;
     const coverage = span || (active ? calendarSpan(day(new Date(dated.at(-1).started)),day(new Date(dated[0].started))) : "Dates unavailable");
@@ -196,11 +313,15 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     const tip = name !== "Unknown" && total < mid
       ? "<b>"+esc(name)+"</b> accounts for "+rounded(100*total/mid)+"% of this estimate. Start there."
       : "Start with your longest conversations.";
+    const tierNote = sizeTierMode !== "mid"
+      ? `<p class="small">Showing <strong>${sizeTierMode} size tier</strong> scenario (${fmtDelta(shownMid, mid)} vs mid default ${fmt("carbon", mid)}).</p>`
+      : "";
     return `<article class="card meaning">
       ${header}
-      <h2>${fmt("carbon",mid)} CO₂e</h2>
-      <div>Roughly the emissions from driving <strong>${drivingDistance(mid)}</strong> in an average US petrol vehicle.</div>
-      <p>Estimated range of ${fmt("carbon",low)} to ${fmt("carbon",high)} CO₂e · about ${drivingDistance(low)} to ${drivingDistance(high)}</p>
+      <h2>${fmt("carbon",shownMid)} CO₂e</h2>
+      ${tierNote}
+      <div>Roughly the emissions from driving <strong>${drivingDistance(shownMid)}</strong> in an average US petrol vehicle.</div>
+      <p>Full quadrature range of ${fmt("carbon",low)} to ${fmt("carbon",high)} CO₂e · about ${drivingDistance(low)} to ${drivingDistance(high)}</p>
       ${comparison ? `<p>${comparison}</p>` : ""}
       <details><summary>What does this mean?</summary>
         <p>CO₂e means carbon dioxide equivalent. It expresses the warming effect of different gases as the amount of CO₂ with the same effect.</p>
@@ -249,12 +370,24 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     const rows = groups(days,"id").map(([,parts])=>{
       const row={...parts[0]};
       for (const key of ["tokens","cost","carbon","low","high","energy"]) row[key]=sum(parts,key);
+      const ratio = row.session_carbon > 0 ? row.carbon / row.session_carbon : 1;
+      row.size_low = row.size_low != null ? row.size_low * ratio : row.carbon;
+      row.size_high = row.size_high != null ? row.size_high * ratio : row.carbon;
+      row.size_assumptions = (row.size_assumptions || []).map(a => ({
+        ...a,
+        co2e_g_low_tier: (a.co2e_g_low_tier || 0) * ratio,
+        co2e_g_mid_tier: (a.co2e_g_mid_tier || 0) * ratio,
+        co2e_g_high_tier: (a.co2e_g_high_tier || 0) * ratio,
+      }));
       return row;
     });
     const empty = sessions.length ? 'No sessions match these filters. <button class="btn" id="reset">Clear filters</button>' : '<button class="btn" data-go="import">Import sessions</button>';
     if (page === "sessions") {
       const found = matches ? rows.filter(r => matches.has(r.id)) : rows;
-      $("#sessions-list").innerHTML = found.length ? `<h3>${found.length} sessions</h3>${table(found)}` : matches ? "No matching messages in this selection." : empty;
+      const foundMid = sum(found, "carbon");
+      $("#sessions-list").innerHTML = found.length
+        ? `${assumptionsCard(found, foundMid)}<h3>${found.length} sessions</h3>${table(found)}`
+        : matches ? "No matching messages in this selection." : empty;
       return;
     }
     const view = $("#dashboard");
@@ -266,6 +399,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     const footprint = page === "footprint", key = footprint ? "carbon" : metric;
     view.dataset.metric = key;
     const low = sum(rows,"low"), mid = sum(rows,"carbon"), high = sum(rows,"high"), energyWh = sum(rows,"energy");
+    const shownMid = rows.reduce((t, r) => t + activeCarbon(r), 0);
     const estimateRange = fmt("carbon",low)+" – "+fmt("carbon",high);
     const tokens = sum(rows,"tokens");
     const racks = new Set(rows.filter(r => r.energy > 0).map(r => r.rack_profile));
@@ -274,16 +408,17 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     const powerMapCard = footprint
       ? `<article class="card dc-dash-card"><h3>Illustrative data centre power map (L0-L7)</h3><p class="small muted">Filtered sessions (${energyWh >= 1 ? energyWh.toFixed(2)+" Wh" : (energyWh*1000).toFixed(1)+" mWh"} · ${fmt("carbon",mid)} CO₂e). Component shares use the selected reference facility. ${archetype ? "The initial selection follows the estimated rack type." : "Mixed or unknown hardware. The air-cooled example is illustrative."} The external tour opens without your session totals.</p><div id="app-dc-power-map"></div></article>`
       : "";
-    const stats = footprint ? `<article class="card footprint"><small>Estimate breakdown</small><div class="interval"><i style="left:${high>low ? 100*(mid-low)/(high-low) : 50}%"></i></div>
+    const stats = footprint ? `<article class="card footprint"><small>Estimate breakdown</small><div class="interval"><i style="left:${high>low ? 100*(shownMid-low)/(high-low) : 50}%"></i></div>
       <div class="axis"><span>Low · ${fmt(key,low)}</span><span>High · ${fmt(key,high)}</span></div>
-      <p>${tokens ? fmt(key,mid*1e6/tokens)+" CO₂e per million tokens" : "No token counts"} · ${rows.filter(r=>r.size_kind==="estimated").length} sessions with estimated model sizes</p>
+      <p>${tokens ? fmt(key,shownMid*1e6/tokens)+" CO₂e per million tokens" : "No token counts"} · ${rows.filter(r=>r.size_kind==="estimated").length} sessions with estimated model sizes</p>
       <button class="btn" id="method">How estimates work</button></article>${powerMapCard}` :
       `<div class="stats-grid">${Object.entries(metrics).map(([k,label]) => `<button class="stat-card" data-metric="${k}" aria-pressed="${k===key}">
-      <span>${label}</span><strong>${fmt(k,sum(rows,k))}</strong><small>${k==="carbon" ? estimateRange : k==="tokens" ? rows.length+" sessions" : fmt(k,sum(rows,k)/rows.length)+" per session"}</small></button>`).join("")}</div>`;
+      <span>${label}</span><strong>${fmt(k, k==="carbon" ? shownMid : sum(rows,k))}</strong><small>${k==="carbon" ? estimateRange : k==="tokens" ? rows.length+" sessions" : fmt(k,sum(rows,k)/rows.length)+" per session"}</small></button>`).join("")}</div>`;
     const detail = page==="projects" || page==="models";
     const story = (page==="overview" && key==="carbon") || footprint
-      ? context(days,mid,low,high,trend(filtered.filter(r=>!r.legacy),new Date(range?.start),mid,tokens),range && label) : "";
-    view.innerHTML = story + stats + (page==="overview" || footprint ? coverage(selected) : "") + (detail ? rank(rows,page==="projects"?"project":"model",key, page==="models" ? "Models used together per session" : "Projects",true) :
+      ? context(days,mid,low,high,trend(filtered.filter(r=>!r.legacy),new Date(range?.start),mid,tokens),range && label, shownMid) : "";
+    const assumptions = (page === "overview" || footprint || page === "models") ? assumptionsCard(rows, mid) : "";
+    view.innerHTML = story + assumptions + stats + (page==="overview" || footprint ? coverage(selected) : "") + (detail ? rank(rows,page==="projects"?"project":"model",key, page==="models" ? "Models used together per session" : "Projects",true) :
       `<article class="card"><h3>${metrics[key]} over time</h3>${chart(days,key)}</article>
       <div class="split-2">${rank(rows,"project",key,"Top projects")}${rank(rows,"agent",key,"By agent")}</div>
       <article class="card"><div class="card-head"><h3>Recent sessions</h3><button class="btn" data-go="sessions">View all →</button></div>${table(rows,true)}</article>`);
@@ -307,9 +442,10 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
   document.addEventListener("click", e => {
     const target = e.target.closest("button,[data-session]");
     if (!target) return;
-    const {tab,go,metric:key,sort:column} = target.dataset;
+    const {tab,go,metric:key,sort:column,sizeTier} = target.dataset;
     if (tab || go) navigate(tab || go);
     if (key) { metric = key; render(); }
+    if (sizeTier) { sizeTierMode = sizeTier; render(); return; }
     if (column) { direction = sort===column ? -direction : -1; sort=column; render(); }
     if (target.id==="more") { limit+=100; render(); }
     if (target.id==="reset") { picker.set("0"); agent.value=project.value=""; render(); }

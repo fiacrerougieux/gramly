@@ -342,10 +342,20 @@ def estimate_call(c: ui.Call, variant: dict | None = None, *, offline: bool = Tr
            "wh_lo": m.energy_wh_low, "wh_mid": m.energy_wh, "wh_hi": m.energy_wh_high,
            # the old envelope: smallest model at the best serving case, largest at the worst
            "env_lo": runs["low"].usage_g_low, "env_hi": runs["high"].usage_g_high,
+           # midpoint CO2e and Wh if you pick the low or high size pair (equals mid for published models)
+           "size_lo": runs["low"].usage_g_mid, "size_hi": runs["high"].usage_g_mid,
+           "size_wh_lo": runs["low"].energy_wh, "size_wh_hi": runs["high"].energy_wh,
            "energy_method": m.provenance["energy_method"], "energy_source": m.provenance["energy_source"],
            "emb": m.embodied_g, "kind": kind, "tier": tier,
            # footprint()'s split shares usage + embodied grams; keep only the usage part
            "split": [m.token_split_g.get(k, 0.0) * _usage_frac(m) for k in SPLIT_KEYS]}
+    if kind == "estimated" and tier in SIZES["tiers"] and pairs is not None:
+        trow = SIZES["tiers"][tier]
+        out["size_evidence"] = trow.get("evidence") or ("price class" if tier in ("flagship", "mid", "small") else "unclassified")
+        out["size_class"] = trow.get("class", tier)
+        out["size_pairs"] = {k: list(p) for k, p in pairs.items()}
+        out["size_basis"] = trow.get("basis", "")
+        out["size_floor"] = size_floor(None if "tier" in v else c.model)
     if not v:
         out["grid_accounting"] = m.provenance["grid_accounting"]
         out["hardware_class"] = m.provenance["hardware_class"]

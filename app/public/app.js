@@ -14,6 +14,26 @@ const fmtNum = (n) => Number(n || 0).toLocaleString();
 const fmtUsd = (n) => `$${Number(n || 0).toFixed(4)}`;
 const fmtBand = (lo, mid, hi) =>
   `≈ ${Number(mid || 0).toFixed(3)} g CO2e (${Number(lo || 0).toFixed(3)}–${Number(hi || 0).toFixed(3)})`;
+const fmtGrams = (n) => {
+  const v = Number(n || 0);
+  if (v >= 1e6) return (v / 1e6).toLocaleString("en", { maximumSignificantDigits: 3 }) + " t";
+  if (v >= 1000) return (v / 1000).toLocaleString("en", { maximumSignificantDigits: 3 }) + " kg";
+  if (v > 0 && v < 1) return (v * 1000).toLocaleString("en", { maximumSignificantDigits: 3 }) + " mg";
+  return v.toLocaleString("en", { maximumSignificantDigits: 3 }) + " g";
+};
+const fmtParam = (b) => (b >= 1000 ? (b % 1000 === 0 ? `${b / 1000}T` : `${(b / 1000).toFixed(1)}T`) : `${b}B`);
+const fmtPair = (p) => (Array.isArray(p) && p.length === 2 ? `${fmtParam(p[0])}/${fmtParam(p[1])}` : "—");
+const fmtDelta = (val, base) => {
+  if (!base) return "—";
+  const pct = Math.round(((val - base) / base) * 100);
+  return pct === 0 ? "0%" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`;
+};
+const evidenceClass = (ev) => {
+  const s = String(ev || "").toLowerCase();
+  if (s === "moderate") return "ev-mod";
+  if (s.includes("speculative") || s.includes("unclassified")) return "ev-spec";
+  return "ev-weak";
+};
 
 function esc(s) {
   return String(s ?? "")
@@ -140,13 +160,77 @@ async function openSession(id) {
   const s = data.session;
   $("#session-detail-title").textContent = s.title || s.project;
   const explain = s.explain_json ? JSON.parse(s.explain_json) : {};
-  $("#session-detail-meta").innerHTML = `
-    <p>Full session · ${esc(s.project)} · ${esc(s.agent)} · ${fmtUsd(s.cost_usd)}</p>
-    <p>${fmtNum(s.input_tokens)} in · ${fmtNum(s.output_tokens)} out · ${fmtNum(s.cache_read_tokens)} cache read · ${fmtNum(s.cache_write_tokens)} cache write</p>
-    ${fmtBand(s.co2e_g_low, s.co2e_g_mid, s.co2e_g_high)}
-    <button class="btn secondary small" id="btn-explain-session">Explain</button>
-  `;
-  $("#btn-explain-session").addEventListener("click", () => openExplain(explain));
+  const assumptions = Array.isArray(explain.size_assumptions) ? explain.size_assumptions : [];
+  const hasSizeBand = s.size_kind === "estimated" && assumptions.length > 0;
+  const sizeLow = typeof explain.size_co2e_g_low === "number" ? explain.size_co2e_g_low : s.co2e_g_mid;
+  const sizeHigh = typeof explain.size_co2e_g_high === "number" ? explain.size_co2e_g_high : s.co2e_g_mid;
+  const estShare = typeof explain.estimated_co2e_share === "number" ? Math.round(explain.estimated_co2e_share * 100) : 100;
+
+  let sessionTier = "mid";
+  const renderSessionMeta = () => {
+    const shownMid = sessionTier === "low" ? sizeLow : sessionTier === "high" ? sizeHigh : s.co2e_g_mid;
+    const tierPanel = hasSizeBand
+      ? `<div class="session-assumption-box">
+          <div class="row gap" style="justify-content:space-between">
+            <strong>Assumed closed-model size · ${estShare}% of session CO₂e</strong>
+            <span class="small muted">No maker publishes parameter counts</span>
+          </div>
+          <div class="tier-switch" role="group" aria-label="Session size tier sensitivity">
+            ${[
+              ["low", "Low tier", sizeLow, fmtDelta(sizeLow, s.co2e_g_mid)],
+              ["mid", "Mid (default)", s.co2e_g_mid, "baseline"],
+              ["high", "High tier", sizeHigh, fmtDelta(sizeHigh, s.co2e_g_mid)],
+            ]
+              .map(
+                ([mode, label, val, delta]) =>
+                  `<button type="button" class="tier-btn" data-session-tier="${mode}" aria-pressed="${sessionTier === mode}">
+                    <span>${label}</span><strong>${fmtGrams(val)}</strong><small>${delta}</small>
+                  </button>`,
+              )
+              .join("")}
+          </div>
+          <div class="assumption-rows">
+            ${assumptions
+              .map(
+                (a) => `<div class="assumption-row">
+                  <div class="row gap">
+                    <strong>${esc(a.tier)}</strong>
+                    <span class="badge ${evidenceClass(a.evidence)}">${esc(a.evidence)}</span>
+                    <span class="small muted">${esc((a.models || []).join(", "))} · ${a.calls || 0} ${a.calls === 1 ? "call" : "calls"}</span>
+                  </div>
+                  <div class="small mono">
+                    ${a.pairs ? `Low ${fmtPair(a.pairs.low)} · Mid ${fmtPair(a.pairs.mid)} · High ${fmtPair(a.pairs.high)}` : ""}
+                    ${a.floor ? ` · floor ${fmtParam(a.floor)}` : ""}
+                  </div>
+                  <div class="small muted">
+                    Row total: Low ${fmtGrams(a.co2e_g_low_tier)} (${fmtDelta(a.co2e_g_low_tier, a.co2e_g_mid_tier)}) · Mid ${fmtGrams(a.co2e_g_mid_tier)} · High ${fmtGrams(a.co2e_g_high_tier)} (${fmtDelta(a.co2e_g_high_tier, a.co2e_g_mid_tier)})
+                  </div>
+                  ${a.basis ? `<div class="small muted">${esc(a.basis)}</div>` : ""}
+                </div>`,
+              )
+              .join("")}
+          </div>
+        </div>`
+      : s.size_kind === "estimated"
+        ? `<div class="session-assumption-box"><span class="badge est">Assumed size: ${esc((explain.size_tiers || []).join(", ") || "estimated")}</span> <span class="small muted">Re-import this session to see exact low/high tier totals.</span></div>`
+        : "";
+
+    $("#session-detail-meta").innerHTML = `
+      <p>Full session · ${esc(s.project)} · ${esc(s.agent)} · ${fmtUsd(s.cost_usd)}</p>
+      <p>${fmtNum(s.input_tokens)} in · ${fmtNum(s.output_tokens)} out · ${fmtNum(s.cache_read_tokens)} cache read · ${fmtNum(s.cache_write_tokens)} cache write</p>
+      <p><strong>${fmtGrams(shownMid)} CO₂e</strong>${sessionTier !== "mid" ? ` <span class="small muted">(${esc(sessionTier)} tier · ${fmtDelta(shownMid, s.co2e_g_mid)} vs mid)</span>` : ""} · <span class="small muted">full quadrature range ${fmtBand(s.co2e_g_low, s.co2e_g_mid, s.co2e_g_high)}</span>
+      <button class="btn secondary small" id="btn-explain-session">Explain</button></p>
+      ${tierPanel}
+    `;
+    $("#btn-explain-session").addEventListener("click", () => openExplain(explain));
+    for (const btn of $$("[data-session-tier]")) {
+      btn.addEventListener("click", () => {
+        sessionTier = btn.dataset.sessionTier;
+        renderSessionMeta();
+      });
+    }
+  };
+  renderSessionMeta();
 
   $("#inspector").showModal();
   $("#inspector").scrollTop=0;
@@ -309,7 +393,10 @@ $("#chat-form").addEventListener("submit", async (e) => {
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "co2-chip";
-        chip.textContent = `${fmtBand(est.co2e_g_low, est.co2e_g_mid, est.co2e_g_high)}${est.size_kind === "estimated" ? " · est. size" : ""}`;
+        const sizeNote = est.size_kind === "estimated"
+          ? ` · ${est.size_tier || "est. size"}${est.size_evidence ? ` (${est.size_evidence})` : ""}`
+          : "";
+        chip.textContent = `${fmtBand(est.co2e_g_low, est.co2e_g_mid, est.co2e_g_high)}${sizeNote}`;
         chip.addEventListener("click", () => openExplain(est));
         asstDiv.appendChild(chip);
       } else if (ev.type === "refine_proposal" && ev.refinement) {
