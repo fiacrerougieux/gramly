@@ -605,7 +605,7 @@ def _silicon_efficiency_svg() -> str:
 
 
 def _transparency_gap_svg(cards: list[dict]) -> tuple[str, str]:
-    """SVG comparing median 90% uncertainty band across epistemic evidence tiers."""
+    """SVG comparing median 90% energy (Wh) band width across epistemic evidence tiers."""
     groups = [
         ("metered", "Metered (GPU telemetry)", "#08626b"),
         ("open_modelled", "Open weights (modelled)", "#2c6b8e"),
@@ -614,7 +614,11 @@ def _transparency_gap_svg(cards: list[dict]) -> tuple[str, str]:
     ]
     stats = []
     for key, lbl, col in groups:
-        vals = sorted(c["spread_factor"] for c in cards if c["epistemic"] == key)
+        vals = sorted(
+            c["wh_high"] / c["wh_low"]
+            for c in cards
+            if c["epistemic"] == key and c.get("wh_low", 0) > 0
+        )
         if not vals:
             continue
         med = vals[len(vals) // 2]
@@ -637,24 +641,22 @@ def _transparency_gap_svg(cards: list[dict]) -> tuple[str, str]:
         )
     parts.append(
         f'<text x="{pad_l}" y="{h - 6}" font-size="10.5" fill="currentColor" fill-opacity="0.65">'
-        f'Median 90% carbon band width (high / low) and model count</text>'
+        f'Median 90% energy band width (Wh high / low, excl. grid spread) and model count</text>'
     )
     svg = (
         f'<svg class="tl-svg" viewBox="0 0 {w} {h}" role="img" '
-        f'aria-label="Median 90 percent uncertainty band width by epistemic evidence tier">'
+        f'aria-label="Median 90 percent energy uncertainty band width by epistemic evidence tier">'
         + "".join(parts)
         + "</svg>"
     )
 
-    hist = _load_json(DATA_DIR / "disclosure_history.json").get("snapshots", [])
-    latest = hist[-1] if hist else {}
-    tiers: dict[str, int] = {}
-    for comp in latest.get("companies", {}).values():
-        t = str(comp.get("tier", "U"))
-        tiers[t] = tiers.get(t, 0) + 1
+    disc_idx = _load_json(DATA_DIR / "disclosure_index.json")
+    meta = disc_idx.get("_meta", {})
+    summary = disc_idx.get("summary", {})
+    tiers = summary.get("tier_counts", {})
     tier_txt = ", ".join(f"Tier {k}: {tiers[k]}" for k in ("S", "A", "B", "C", "D", "F") if tiers.get(k))
     hist_note = (
-        f"Latest Disclosure Index snapshot ({latest.get('date', 'n/a')}, {len(latest.get('companies', {}))} providers): "
+        f"Latest Disclosure Index snapshot ({meta.get('as_of', 'n/a')}, {summary.get('company_count', 0)} companies): "
         f"{tier_txt}."
     )
     return svg, hist_note
@@ -981,8 +983,8 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
       {silicon_svg}
     </div>
     <div class="tl-card">
-      <h3>The transparency gap (evidence tier vs band width)</h3>
-      <p class="note">Direct GPU telemetry narrows the median 90% band sharply compared with opaque closed models.</p>
+      <h3>The transparency gap (evidence tier vs energy band width)</h3>
+      <p class="note">Direct GPU telemetry narrows the median 90% energy band sharply compared with opaque closed models (excluding grid-location spread).</p>
       {transp_svg}
       <p class="note" style="margin-top:10px">{html.escape(hist_note)} <a href="./disclosure-index.html">Explore full Disclosure Index</a>.</p>
     </div>
