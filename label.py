@@ -76,9 +76,20 @@ TIERS: tuple[tuple[str, str, float], ...] = (
     ("A", "Where, how efficient, what it emits", 0.40),
     ("B", "Where it runs, plus a renewables claim", 0.30),
     ("C", "One strong item or one headline figure", 0.20),
-    ("D", "Little beyond the model card", 0.10),
+    ("D", "Little beyond the model card", 0.15),
     ("F", "Close to nothing", 0.00),
 )
+
+CRITERIA_WEIGHTS: dict[str, int] = {
+    "location": 4,
+    "pue": 1,
+    "hardware": 2,
+    "model_size": 4,
+    "per_request_energy": 4,
+    "accounting": 1,
+    "water_embodied": 1,
+    "training": 1,
+}
 
 _DATA_DIR = Path(__file__).resolve().parent / "data"
 _DISCLOSURE_CACHE: dict[str, Any] | None = None
@@ -114,15 +125,19 @@ def _prices_db() -> dict[str, Any]:
     return _PRICES_CACHE
 
 
-def _tier_for_share(share: float) -> tuple[str, str]:
-    for code, desc, lo in TIERS:
+def _tier_for_share(share: float, *, estimable: bool = True) -> tuple[str, str]:
+    code, desc = "F", "Close to nothing"
+    for c, d, lo in TIERS:
         if share >= lo:
-            return code, desc
-    return "F", "Close to nothing"
+            code, desc = c, d
+            break
+    if not estimable and code in {"S", "A", "B"}:
+        return "C", "Capped: flagship model size & per-request energy undisclosed"
+    return code, desc
 
 
 def _provider_disclosure(provider: str | None) -> dict[str, Any]:
-    """Look up a provider's company disclosure tier and point share from data/disclosure.json."""
+    """Look up a provider's impact-weighted company disclosure tier from data/disclosure.json."""
     if not provider:
         return {"company": None, "tier": None, "tier_label": "Ungraded", "points": None, "max_points": None, "share_pct": None}
     disc = _disclosure_db()
@@ -133,16 +148,24 @@ def _provider_disclosure(provider: str | None) -> dict[str, Any]:
         if p_low in {name.lower(), zkey.lower()}:
             grades = entry.get("grades", {})
             pts = 0
-            applicable = 0
+            max_pts = 0
             for c in criteria:
                 g = grades.get(c, {}).get("g")
+                w = CRITERIA_WEIGHTS.get(c, 1)
                 if g != "na":
-                    applicable += 1
+                    max_pts += 3 * w
                     if isinstance(g, int):
-                        pts += g
-            max_pts = 3 * applicable if applicable else 1
+                        pts += g * w
+            max_pts = max_pts or 1
             share = pts / max_pts
-            t_code, t_label = _tier_for_share(share)
+            ms_g = grades.get("model_size", {}).get("g")
+            pr_g = grades.get("per_request_energy", {}).get("g")
+            estimable = (
+                entry.get("role") != "maker"
+                or (isinstance(ms_g, int) and ms_g >= 2)
+                or (isinstance(pr_g, int) and pr_g >= 3)
+            )
+            t_code, t_label = _tier_for_share(share, estimable=estimable)
             return {
                 "company": name,
                 "tier": t_code,

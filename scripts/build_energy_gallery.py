@@ -743,7 +743,7 @@ def render_html(data: dict) -> str:
       <div class="mcard-maker">{html.escape(c['maker'])}</div>
       <h3 class="mcard-title">{html.escape(c['name'])}</h3>
     </div>
-    <span class="badge t-{html.escape(tier)}" title="Provider disclosure tier ({html.escape(c['disclosure_org'])})">Tier {html.escape(tier)}</span>
+    <span class="badge t-{html.escape(tier)}" title="Maker impact-weighted disclosure tier ({html.escape(c['disclosure_org'])})">Maker: Tier {html.escape(tier)}</span>
   </div>
   <div class="mcard-badges">
     <span class="badge {ep_cls}">{html.escape(c['epistemic_label'])}</span>

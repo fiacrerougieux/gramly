@@ -49,7 +49,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Mistral",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -175,7 +175,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Mistral",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -217,7 +217,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "C",
    "disclosure_org": "Google (Gemini)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -301,7 +301,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "C",
    "disclosure_org": "Google (Gemini)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -385,7 +385,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Mistral",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -427,7 +427,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "C",
    "disclosure_org": "Google (Gemini)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -469,7 +469,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "C",
    "disclosure_org": "Google (Gemini)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -553,7 +553,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "C",
    "disclosure_org": "Google (Gemini)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -595,7 +595,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "C",
    "disclosure_org": "Google (Gemini)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1057,7 +1057,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Mistral",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1141,7 +1141,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "D",
+   "disclosure_tier": "C",
    "disclosure_org": "MiniMax",
    "swe_bench_g_pjm": 12.86,
    "swe_bench_res_pct": 75.8,
@@ -1183,7 +1183,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Mistral",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1225,7 +1225,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Mistral",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1393,7 +1393,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "B",
    "disclosure_org": "DeepSeek",
    "swe_bench_g_pjm": 104.18,
    "swe_bench_res_pct": 60.0,
@@ -1435,7 +1435,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "B",
    "disclosure_org": "DeepSeek",
    "swe_bench_g_pjm": 80.93,
    "swe_bench_res_pct": 70.0,
@@ -1519,7 +1519,7 @@
     "fleet_idle": 0.0901,
     "facility_pue": 0.0909
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "C",
    "disclosure_org": "Google (Gemini)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": 75.8,
@@ -1771,7 +1771,7 @@
     "fleet_idle": 0.0901,
     "facility_pue": 0.0909
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "C",
    "disclosure_org": "Google (Gemini)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1813,7 +1813,7 @@
     "fleet_idle": 0.0901,
     "facility_pue": 0.0909
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "C",
    "disclosure_org": "Google (Gemini)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
