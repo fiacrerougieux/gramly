@@ -12,6 +12,8 @@ CODES = json.loads((HERE / "zone_codes.json").read_text())
 # Zones with data without paid or extra keys: EIA (US), NESO (GB), or a sourced annual fallback value.
 KNOWN = {z for z in CODES["eia"] if z.startswith("US-")} | set(tc.FALLBACK_INTENSITY) | {"GB"}
 SNAPSHOT = HERE / "data" / "openrouter_snapshot_2026-12-04" / "providers.json"
+# Providers added to live OpenRouter /api/v1/providers after the 2026-12-04 snapshot (verified 2026-12-22).
+POST_SNAPSHOT_PROVIDERS = {"Nscale"}
 CONFIDENCE = {"official", "declared", "reported", "inferred", "unknown"}
 
 
@@ -24,7 +26,7 @@ def all_zone_lists(entry):
 class ProviderZones(unittest.TestCase):
     def test_names_match_openrouter(self):
         raw = json.loads(SNAPSHOT.read_text())
-        names = {p["name"] for p in raw.get("data", raw)}
+        names = {p["name"] for p in raw.get("data", raw)} | POST_SNAPSHOT_PROVIDERS
         self.assertEqual([n for n in tc.PROVIDER_ZONES if n not in names], [])
 
     def test_all_declared_providers_are_mapped(self):

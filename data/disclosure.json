@@ -1880,7 +1880,7 @@
      "src": "https://www.nvidia.com/en-us/sustainability/",
      "quote": "Scope 2 Location-Based: 228,378 MT CO2e; Market-Based: 0 MT CO2e",
      "checked": "2026-12-22",
-     "note": "FY25 Sustainability Report publishes both location-based and market-based Scope 2 emissions with 100% renewable match."
+     "note": "FY25 Sustainability Report publishes both location-based and market-based Scope 2 emissions with 100% annual renewable match."
     },
     "water_embodied": {
      "g": 0,
@@ -2343,9 +2343,9 @@
     "accounting": {
      "g": 1,
      "src": "https://www.nscale.com/",
-     "quote": "100% renewable Norwegian hydroelectric power",
+     "quote": "annual 100% annual renewable Norwegian hydroelectric power",
      "checked": "2026-12-22",
-     "note": "Site-level 100% renewable hydro claim; no full corporate Scope 2 inventory."
+     "note": "Site-level 100% annual renewable hydro claim; no full corporate Scope 2 inventory."
     },
     "water_embodied": {
      "g": 0,
@@ -2537,7 +2537,7 @@
     "accounting": {
      "g": 2,
      "src": "https://www.cloudflare.com/impact/",
-     "quote": "Scope 2 location-based 62,782 MT CO2e; market-based 0 MT CO2e (100% renewable match)",
+     "quote": "Scope 2 location-based 62,782 MT CO2e; market-based 0 MT CO2e (100% annual renewable match)",
      "checked": "2026-12-22",
      "note": "ISO 14064 verified Impact Report publishes both location-based and market-based Scope 2."
     },

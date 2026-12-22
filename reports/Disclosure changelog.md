@@ -13,7 +13,7 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | Mean company disclosure score | 26.3% |
 | Mapped inference providers / endpoints | 78 |
 | Providers with official location docs | 15 |
-| Providers with published PUE | 11 |
+| Providers with published PUE | 9 |
 | Providers with documented on-site fossil gas (BTM) | 4 |
 | Providers with hourly CFE disclosures | 2 |
 | Harmonised lifecycle grid zones | 51 |

@@ -10,23 +10,23 @@ Pair is the production score. Sim pair is the weakest head-to-head win frequency
 
 | Model | High pick | Pair | Sim pair | Joint | Mean mg | Regret mg | Most frequent winner |
 |---|---|---:|---:|---:|---:|---:|---|
-| deepseek/deepseek-chat | deepinfra/fp4/flex | 50.0% | 50.2% | 48.2% | 225.25 | 54.11 | deepinfra/fp4/flex |
-| deepseek/deepseek-r1-0528 | deepinfra/fp4/flex | 50.0% | 50.3% | 39.7% | 225.25 | 79.90 | deepinfra/fp4/flex |
-| google/gemma-3-12b-it | nextbit/int4 | 85.9% | 72.3% | 68.9% | 8.16 | 1.22 | nextbit/int4 |
-| google/gemma-3-27b-it | nextbit/fp8 | 57.7% | 45.0% | 25.4% | 17.56 | 9.10 | nebius/fp8 |
-| meta-llama/llama-3.1-8b-instruct | deepinfra/fp8 | 70.0% | 76.0% | 55.3% | 9.46 | 2.91 | deepinfra/fp8 |
-| meta-llama/llama-3.3-70b-instruct | deepinfra/turbo | 64.1% | 71.7% | 38.5% | 66.52 | 31.08 | deepinfra/turbo |
-| meta-llama/llama-4-scout | deepinfra/fp8/flex | 50.0% | 49.6% | 32.9% | 61.55 | 12.67 | deepinfra/fp8 |
-| mistralai/mistral-nemo | mistral/eu | 95.5% | 87.0% | 75.4% | 3.23 | 0.30 | mistral/eu |
-| moonshotai/kimi-k2.5 | siliconflow/int4 | 58.2% | 58.2% | 58.2% | 290.83 | 70.50 | siliconflow/int4 |
-| openai/gpt-oss-120b | nebius/fp4 | 65.6% | 65.4% | 34.2% | 23.79 | 18.12 | nebius/fp4 |
-| openai/gpt-oss-20b | amazon-bedrock/eu-west-1 | 58.4% | 61.6% | 16.0% | 13.18 | 7.75 | amazon-bedrock/eu-west-1 |
-| qwen/qwen-2.5-72b-instruct | deepinfra/fp8/flex | 50.0% | 49.2% | 49.2% | 68.84 | 6.81 | deepinfra/fp8 |
-| qwen/qwen3-14b | nextbit/int4 | 76.3% | 66.4% | 63.8% | 8.91 | 1.76 | nextbit/int4 |
-| qwen/qwen3-30b-a3b | deepinfra/fp8/flex | 50.0% | 49.4% | 33.0% | 19.65 | 3.86 | deepinfra/fp8 |
-| qwen/qwen3-32b | deepinfra/fp8/flex | 50.0% | 50.6% | 26.8% | 33.58 | 8.49 | deepinfra/fp8/flex |
-| qwen/qwen3.5-397b-a17b | deepinfra/fp8/flex | 50.0% | 49.7% | 19.5% | 95.94 | 52.02 | deepinfra/fp8 |
-| z-ai/glm-5 | siliconflow/fp8 | 55.3% | 56.1% | 39.9% | 460.44 | 170.87 | siliconflow/fp8 |
+| deepseek/deepseek-chat | deepinfra/fp4/flex | 50.0% | 50.3% | 48.3% | 225.25 | 53.83 | deepinfra/fp4/flex |
+| deepseek/deepseek-r1-0528 | deepinfra/fp4/flex | 50.0% | 50.4% | 38.9% | 225.25 | 79.26 | deepinfra/fp4/flex |
+| google/gemma-3-12b-it | nextbit/int4 | 85.9% | 73.5% | 70.0% | 8.16 | 1.17 | nextbit/int4 |
+| google/gemma-3-27b-it | nextbit/fp8 | 57.7% | 44.0% | 25.1% | 17.56 | 9.17 | nebius/fp8 |
+| meta-llama/llama-3.1-8b-instruct | deepinfra/fp8 | 70.0% | 75.7% | 55.0% | 9.46 | 3.03 | deepinfra/fp8 |
+| meta-llama/llama-3.3-70b-instruct | deepinfra/turbo | 64.1% | 71.5% | 37.1% | 66.52 | 31.89 | deepinfra/turbo |
+| meta-llama/llama-4-scout | deepinfra/fp8/flex | 50.0% | 50.1% | 33.0% | 61.55 | 12.63 | deepinfra/fp8/priority |
+| mistralai/mistral-nemo | mistral/eu | 95.5% | 87.5% | 76.3% | 3.23 | 0.29 | mistral/eu |
+| moonshotai/kimi-k2.5 | siliconflow/int4 | 58.2% | 58.2% | 58.2% | 290.83 | 71.22 | siliconflow/int4 |
+| openai/gpt-oss-120b | nebius/fp4 | 65.6% | 66.2% | 34.9% | 23.79 | 18.05 | nebius/fp4 |
+| openai/gpt-oss-20b | amazon-bedrock/eu-west-1 | 58.4% | 61.2% | 16.0% | 13.18 | 7.75 | groq |
+| qwen/qwen-2.5-72b-instruct | deepinfra/fp8/flex | 50.0% | 49.8% | 49.8% | 68.84 | 6.94 | deepinfra/fp8 |
+| qwen/qwen3-14b | nextbit/int4 | 76.3% | 67.3% | 64.8% | 8.91 | 1.70 | nextbit/int4 |
+| qwen/qwen3-30b-a3b | deepinfra/fp8/flex | 50.0% | 49.7% | 33.2% | 19.65 | 3.96 | deepinfra/fp8/priority |
+| qwen/qwen3-32b | deepinfra/fp8/flex | 50.0% | 49.6% | 26.2% | 33.58 | 8.69 | deepinfra/fp8/flex |
+| qwen/qwen3.5-397b-a17b | deepinfra/fp8/flex | 50.0% | 49.1% | 19.4% | 95.94 | 51.66 | deepinfra/fp8/priority |
+| z-ai/glm-5 | siliconflow/fp8 | 55.3% | 55.5% | 39.0% | 460.44 | 177.71 | siliconflow/fp8 |
 
 ## Price and latency constraints
 
@@ -57,8 +57,8 @@ One request per model at the fixed minimum-mean picks, regardless of abstention.
 
 | Dependence | Mean g | 5th percentile g | 95th percentile g |
 |---|---:|---:|---:|
-| portfolio | 1.620 | 0.565 | 3.257 |
-| shuffled | 1.620 | 0.907 | 2.675 |
+| portfolio | 1.634 | 0.568 | 3.321 |
+| shuffled | 1.634 | 0.912 | 2.671 |
 
 ## Assumptions and sensitivity
 
@@ -66,9 +66,9 @@ One request per model at the fixed minimum-mean picks, regardless of abstention.
 - For IT energy, interpret log(high/low) divided by 3.29 as a scenario standard deviation. Allocate equal log variance to model, hardware class, provider and endpoint load. Share each of the first three by its label. Independent standard normal components enter with coefficient 0.5 each. Correct the lognormal mean by subtracting half the variance in log space. Load is included once.
 - Share a uniform PUE shock per provider, symmetric around the midpoint up to the nearer band edge with a floor of one. Factor shares, distribution shapes and grid spread are experimental assumptions.
 
-- Equal weights leave 17/17 high picks below threshold. Largest absolute change in joint share is 9.1 percentage points. Minimum-mean choices change for 0 models.
-- Independent locations leave 17/17 high picks below threshold. Largest absolute change in joint share is 31.8 percentage points. Minimum-mean choices change for 0 models.
+- Equal weights leave 17/17 high picks below threshold. Largest absolute change in joint share is 9.7 percentage points. Minimum-mean choices change for 0 models.
+- Independent locations leave 17/17 high picks below threshold. Largest absolute change in joint share is 32.8 percentage points. Minimum-mean choices change for 0 models.
 
 Each scenario uses 10,000 draws with seed 20261222. The maximum Monte Carlo standard error for a single win share is 0.50 percentage points. This excludes uncertainty about the assumptions. Validate against future paired meter readings with recorded locations, prices and latency before changing thresholds.
 
-Run `python3 scripts/no_network.py -- python3 scripts/routing_study.py --check` to replay the audit and simulations. Use `--write` for the report and JSON/CSV under `research_notes/Joint routing/`. Audit result digest is `f6a2356d3c3356cf9f990d85b2c67db677043c6d7d8f6bdb9625785be421a538`.
+Run `python3 scripts/no_network.py -- python3 scripts/routing_study.py --check` to replay the audit and simulations. Use `--write` for the report and JSON/CSV under `research_notes/Joint routing/`. Audit result digest is `0aa2cd573ca02b15863d21361bcafcc01cb6a1a6b77d0dbd3893543e88ff009b`.

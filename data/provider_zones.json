@@ -1463,14 +1463,7 @@
       "basis": "Official international endpoint hunyuan.ap-singapore.tencentcloudapi.com in Singapore; declared ['SG']. Chinese hyperscale PUE class (Tencent FY24 1.246).",
       "sources": [
         "https://www.tencentcloud.com/document/product/1729/101848"
-      ],
-      "pue": 1.246,
-      "pue_band": [
-        1.2,
-        1.246,
-        1.3
-      ],
-      "pue_source": "https://www.tencent.com/en-us/esg.html"
+      ]
     },
     "Nex AGI": {
       "zones": [
@@ -1516,14 +1509,7 @@
       "basis": "HQ plus DNS (Hong Kong edge, CN backend). Uses chinese_hyperscale PUE class (1.18-1.26); previously cited 1.20 PUE could not be verified in FY2025 20-F.",
       "sources": [
         "https://esg.baidu.com/"
-      ],
-      "pue": 1.19,
-      "pue_band": [
-        1.14,
-        1.19,
-        1.25
-      ],
-      "pue_source": "https://esg.baidu.com/"
+      ]
     },
     "StreamLake": {
       "zones": [
