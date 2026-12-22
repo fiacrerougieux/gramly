@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Add the offline-reproducible **LLM Energy Anatomy Gallery** (`scripts/build_energy_gallery.py`, `data/energy_gallery.json`, `data/energy_gallery.csv`, `docs/gallery.html`) profiling 49 open-weight and closed models with shared log-scale uncertainty whiskers, utility electricity anatomy stacks, disclosure badges, an interactive **Model A vs Model B Footprint Diff** (lognormal probabilistic win rate, implied `$/tCO2e` abatement cost, shareable `?a=...&b=...` links), an **Efficiency & Transparency Landscape** (silicon generation J/tok ranges and epistemic uncertainty gaps), one-click SVG/PNG card and diff poster exports, and BibTeX citation, linked from the shared site navigation across all public pages.
+
 - Consolidate the [Phase G to K findings](reports/Sparse%20estimation%20findings.md) and the decision to retain the sparse fallback.
 
 - Evaluate [recorded serving inputs](reports/Sparse%20input%20ablation.md) and [publisher-held-out intervals](reports/Sparse%20interval%20decision.md). Retain the existing sparse fallback and uncertainty descriptions.
