@@ -2,6 +2,8 @@
 
 [Gramly Research](../research/README.md) connects these reports to the scientific roadmap and [benchmark targets](../research/benchmarks/README.md).
 
+[Gramly Compare](../studies/comparison/README.md) complements the calibration leaderboard with [per-request differences](../data/estimator_comparison.csv) from synthetic usage replay. These measure disagreement between tools. The calibration leaderboard evaluates errors against meters.
+
 This index covers all git-tracked files in `reports/` (local untracked drafts are omitted). The directory contains three distinct kinds of documents with different verification guarantees:
 
 1. **CI-verified generated reports:** rebuilt mechanically from repository code and vendored data; CI fails if the checked-in report drifts from a fresh offline run.
