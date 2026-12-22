@@ -1,0 +1,19 @@
+task,held_out,method,calibration_publishers,calibration_runs,runs,hits,coverage,factor,width,log_score
+gpqa,deepseek-ai,legacy,openai qwen,120,5,5,1.0,5.8936712419,34.7353607074,3.5477582086
+gpqa,deepseek-ai,continuous,openai qwen,120,5,1,0.2,2.3084462061,5.3289238866,4.9187371512
+gpqa,deepseek-ai,blend,openai qwen,120,5,4,0.8,3.4020626823,11.5740304945,2.5583510392
+gpqa,openai,legacy,deepseek-ai qwen,60,65,63,0.9692307692,5.6631855277,32.0716703216,3.5732846524
+gpqa,openai,continuous,deepseek-ai qwen,60,65,65,1.0,2.9040713735,8.4336305424,2.1322273486
+gpqa,openai,blend,deepseek-ai qwen,60,65,65,1.0,3.4965568225,12.225909613,2.5035574386
+gpqa,qwen,legacy,deepseek-ai openai,70,55,38,0.6909090909,4.3337092574,18.7810359279,6.3701085446
+gpqa,qwen,continuous,deepseek-ai openai,70,55,51,0.9272727273,2.8761861527,8.272446785,2.520522783
+gpqa,qwen,blend,deepseek-ai openai,70,55,41,0.7454545455,3.1526897767,9.9394528282,4.265476339
+lm-arena-chat,deepseek-ai,legacy,meta-llama qwen,114,11,11,1.0,5.0524388121,25.5271379503,3.2397421196
+lm-arena-chat,deepseek-ai,continuous,meta-llama qwen,114,11,7,0.6363636364,2.0316106004,4.1274416317,3.0104933964
+lm-arena-chat,deepseek-ai,blend,meta-llama qwen,114,11,9,0.8181818182,2.6360006844,6.9484996079,2.4211397543
+lm-arena-chat,meta-llama,legacy,deepseek-ai qwen,96,29,27,0.9310344828,4.0598808138,16.4826322221,3.1075705546
+lm-arena-chat,meta-llama,continuous,deepseek-ai qwen,96,29,29,1.0,2.6166369724,6.8467890453,1.9237797899
+lm-arena-chat,meta-llama,blend,deepseek-ai qwen,96,29,29,1.0,3.2308783335,10.4385748058,2.3455080603
+lm-arena-chat,qwen,legacy,deepseek-ai meta-llama,40,85,60,0.7058823529,3.0323442521,9.195111663,6.104301518
+lm-arena-chat,qwen,continuous,deepseek-ai meta-llama,40,85,81,0.9529411765,2.5711530177,6.6108278404,2.099576842
+lm-arena-chat,qwen,blend,deepseek-ai meta-llama,40,85,66,0.7764705882,2.4796170838,6.1485008823,3.7109835642
