@@ -9,6 +9,15 @@ import token_carbon as tc
 
 
 class NormalizeResponseTests(unittest.TestCase):
+    def test_gemini_resolution(self):
+        for version in ("3-pro", "3.1-pro", "3-pro-preview", "3.1-pro-preview-customtools"):
+            response = {"modelVersion": "gemini-" + version, "usageMetadata": {"candidatesTokenCount": 50}}
+            result = report.estimate_response(response)
+            self.assertEqual(result["tier"], "gemini-3-pro")
+            self.assertEqual(result["hardware_class"], "mix:tpu_v6e+tpu_v7")
+        self.assertEqual(tc.resolve_hardware("Google", "google/gemini-3-pro", 200, 20, "h100")["hardware_class"], "h100")
+        self.assertEqual(tc.resolve_hardware("Google", "google/gemma-3-27b-it", 27, 27)["hardware_class"], "mix:h100+h200")
+
     def test_openai_chat_completions_dict_and_object(self):
         payload = {
             "id": "chatcmpl-1",

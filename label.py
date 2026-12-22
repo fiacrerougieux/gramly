@@ -235,17 +235,8 @@ def _run_footprint(
             runs = {}
             for k in ("low", "mid", "high"):
                 tb, ab = pairs[k]
-                runs[k] = tc.footprint(gen, total_b=tb, active_b=ab, **kw)
-            m = runs["mid"]
-            lo_g, hi_g = report.combine_bands(
-                runs["low"].usage_g_mid,
-                m.usage_g_low,
-                m.usage_g_mid,
-                m.usage_g_high,
-                runs["high"].usage_g_mid,
-            )
-            m.usage_g_low = lo_g
-            m.usage_g_high = hi_g
+                runs[k] = tc.footprint(gen, total_b=tb, active_b=ab, size_scenario=True, **kw)
+            m = report.combine_size_runs(runs)
             m.provenance = dict(m.provenance)
             m.provenance["model_size_source"] = f"assumed_tier:{tier}"
             return m, True, tier

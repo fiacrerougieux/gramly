@@ -52,6 +52,9 @@ class RouterTests(unittest.TestCase):
         self.assertIn("azure/swedencentral", out)
         self.assertIn("PUE", out)
         self.assertIn("Recommended OpenRouter provider filter", out)
+        ranked[0].grid_accounting = ["production"]
+        ranked[1].grid_accounting = ["consumption"]
+        self.assertIn("mix production and consumption", router.format_table(ranked))
 
     @mock.patch("grid.intensity", return_value=None)
     def test_btm_flag_and_pue_on_endpoint(self, *_):

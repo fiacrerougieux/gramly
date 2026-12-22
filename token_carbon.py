@@ -102,7 +102,7 @@ BATCH_LOW_CONCURRENCY = 8        # interactive / low-batch sensitivity bound
 
 # Two-term weight-read + per-token dense decode (H100 GPU-only J/out-tok, fitted to ML.ENERGY v3):
 #   J_gpu(P, b_pp, B) = 0.203 * (P * b_pp) / B + 0.00566 * P
-# GPU count no longer enters decode energy (kept for host power & embodied carbon only).
+# This dense fit excludes GPU count. The legacy EcoLogits fallback still scales decode by GPU count.
 DENSE_A_W_J_PER_GB = 0.203          # J per GB of weights read per decode step (H100 & B200)
 DENSE_C_J_PER_B_TOK_H100 = 0.00566  # J per token per billion params (compute + baseline KV on H100)
 DENSE_DEFAULT_BATCH = 64
@@ -246,8 +246,8 @@ LIFETIME_S = 5 * 365 * 24 * 3600
 # includes host and data centre (Google TPU cradle-to-grave, `embodied_includes_host_and_dc`).
 INFRA_EMBODIED_UPLIFT_BAND = (1.25, 1.325, 1.40)
 # Share of validation cases whose measured energy fell inside the modelled low-high energy range
-# (reports/Model validation.md §5: ML.ENERGY dense B200 78.4%, H100 95.3%, InferenceX MoE 96.7%).
-RANGE_COVERAGE = (0.78, 0.97)
+# (reports/Model validation.md §5: ML.ENERGY dense B200 78.4%, H100 92.2%, InferenceX MoE 95.0%).
+RANGE_COVERAGE = (0.78, 0.95)
 LIFETIME_S_LOW = 6 * 365 * 24 * 3600   # 6 yr -> lower embodied/s
 LIFETIME_S_HIGH = 4 * 365 * 24 * 3600  # 4 yr -> higher embodied/s
 
@@ -1426,6 +1426,12 @@ def resolve_hardware(provider: str | None, model: str, total_b: float, active_b:
             weights = _weights_from_spec(ov["hardware"])
             return _pack_hw(weights, is_moe, "provider_model_override", quant_bits=quant_bits)
 
+    # Google also serves open models on GPUs. Borrow the existing TPU prior only for Gemini.
+    if provider in {"Google", "Google Vertex", "Google Vertex AI", "Vertex AI"} and model.startswith("google/gemini-"):
+        fleet = PROVIDER_HARDWARE["provider_defaults"]["Google AI Studio"]
+        spec = fleet["large_moe"] if is_large_moe else fleet["dense_or_small"]
+        return _pack_hw(_weights_from_spec(spec), is_moe, "gemini_tpu_assumption", quant_bits=quant_bits)
+
     # Provider-class default
     pdef = PROVIDER_HARDWARE.get("provider_defaults", {}).get(provider or "")
     if pdef:
@@ -1496,7 +1502,7 @@ def _row_it_j(row: dict) -> tuple[float, float, float, str, float | None]:
     """Return (lo, mid, hi, basis_label, median_tps) in IT J/out-tok (no PUE, no idle).
 
     Reads every measured row at p50. The p25-p75 spread (p10/p90 if absent) is widened to a
-    5-95% interval so it combines with the other bands on the same quantile basis. Where a row is GPU-only,
+    nominal 5-95% interval for this component. Where a row is GPU-only,
     applies the per-system it_to_gpu_ratio from data/provider_hardware.json.
     """
     # Measured GPU energy plus this estimator's server model wherever a row has it; InferenceX's
@@ -1508,7 +1514,7 @@ def _row_it_j(row: dict) -> tuple[float, float, float, str, float | None]:
     has_iqr = row.get(f"{pref}p25") is not None and row.get(f"{pref}p75") is not None
     p_lo = float(row[f"{pref}p25"] if has_iqr else row[f"{pref}p10"]) * mult_mid
     p_hi = float(row[f"{pref}p75"] if has_iqr else row[f"{pref}p90"]) * mult_mid
-    # Every band combined by _combine_log_rss and compared by the router is a 5-95% interval.
+    # Other factors include scenario bounds, so the combined range has no calibrated coverage.
     # Widen the measured quantiles to that coverage in log space (lognormal assumption):
     # p25/p75 sit 0.6745 sigma from the median, p10/p90 sit 1.2816 sigma.
     k = Z90 / (0.6745 if has_iqr else 1.2816)
@@ -1931,7 +1937,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
                        q_bits: int, quant_source: str, widen_quant: bool,
                        *, user_sized: bool = False, hardware: str | None = None,
                        apply_idle: bool = True, streamed_tps: float | None = None,
-                       is_unlisted_model: bool = False,
+                       is_unlisted_model: bool = False, size_scenario: bool = False,
                        serving_regime: str = "single_node",
                        batch: int | None = None,
                        speculative: str | None = None,
@@ -2253,8 +2259,6 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         rss_factors.append((hw_lo, hw_mid, hw_hi))
         if apply_idle:
             rss_factors.append((IDLE_OVERHEAD_LOW, IDLE_OVERHEAD_MID, IDLE_OVERHEAD_HIGH_B64))
-        if is_unlisted_model:
-            rss_factors.append((0.65, 1.00, 1.55))
     else:
         it_mid = act_mid * idle_mid
         prefill_it_mid = prefill_act_mid * idle_mid
@@ -2263,8 +2267,10 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         if widen_quant:
             # Unreported serving precision on native <16-bit model widens high toward 16-bit via RSS
             rss_factors.append((1.0, 1.0, 1.8 if q_bits >= 8 else 2.5))
-        if is_unlisted_model:
-            rss_factors.append((0.65, 1.00, 1.55))
+
+    # A tier sweep supplies its own size spread outside this conditional estimate.
+    if is_unlisted_model and not size_scenario:
+        rss_factors.append((0.65, 1.00, 1.55))
 
     # Dedicated agentic single-stream host CPU/DRAM + tool-wait idle uplift (arXiv:2609.29707)
     if serving_regime == "agentic_single_stream":
@@ -2313,7 +2319,9 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         "embodied_lifetime_years": emb_prof["lifetime_years"],
         "energy_tier": tier,
         "energy_source": energy_source,
-        "energy_method": ENERGY_METHODS[energy_source],
+        "energy_method": ("Legacy EcoLogits fallback (GPU-count scaled)"
+                          if use_parametric_eval and not (use_two_term_dense or use_routing_moe)
+                          else ENERGY_METHODS[energy_source]),
         "energy_basis": energy_basis,
         "hardware_class": hw["hardware_class"],
         "hardware_source": hw["hardware_source"],
@@ -2462,9 +2470,11 @@ class Footprint:
             dq_line = ("\n  data quality (1 measured – 5 rough default): "
                        + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in self.data_quality.items()))
         cov = (f"  [energy range held the measured value in {RANGE_COVERAGE[0]*100:.0f}–{RANGE_COVERAGE[1]*100:.0f}% "
-               f"of in-sample cases by group, 0/6 in separate AC wall tests]")
+               f"of in-sample GPU cases by group, 0/6 in separate AC wall tests]")
         if self.provenance.get("server"):
             cov = "  [server sensitivity only, no calibrated coverage or meter error model]"
+        elif self.provenance.get("range_coverage") is None:
+            cov = f"  {self.provenance.get('energy_method')}. Scenario range without validated coverage."
         elif self.provenance.get("energy_method"):
             cov = f"  {self.provenance['energy_method']}. No matched whole-server run.\n" + cov
         return (f"{self.model}{est_tag} via {self.provider or 'unspecified provider'}: {self.tokens_out} out / {self.tokens_in} in{cache_s} tokens\n"
@@ -2577,6 +2587,7 @@ def footprint(gen: dict, total_b: float | None = None, active_b: float | None = 
 
     offline=True uses only data/annual_intensity.json and the cached cloud-region map (no network);
     offline=False forces online lookups even when GPT_OFFLINE is set; None follows GPT_OFFLINE.
+    size_scenario=True conditions on one size when combining an explicit low/mid/high sweep.
     Every other argument is passed to _footprint() unchanged.
     """
     if offline is None:
@@ -2855,7 +2866,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
               serving_regime: str = "single_node",
               batch: int | None = None,
               speculative: str | None = None, server_profile: str | None = None,
-              aggregate_tps: float | None = None, ac_w: float | None = None) -> Footprint:
+              aggregate_tps: float | None = None, ac_w: float | None = None,
+              *, size_scenario: bool = False) -> Footprint:
     """Build a footprint from an OpenRouter /generation record."""
     raw_model = gen["model"]
     model = resolve_model_id(raw_model)
@@ -2993,7 +3005,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     est = estimate_it_energy(
         model, provider, total_b, active_b, t_out, t_in_uncached, t_cached, gen_s,
         q_bits, quant_source, widen_quant, user_sized=user_sized, hardware=hardware,
-        streamed_tps=streamed_tps, is_unlisted_model=is_unlisted_model,
+        streamed_tps=streamed_tps, is_unlisted_model=is_unlisted_model, size_scenario=size_scenario,
         serving_regime=serving_regime, batch=batch, speculative=speculative,
         server_profile=server_profile, aggregate_tps=aggregate_tps, ac_w=ac_w,
     )
@@ -3050,6 +3062,9 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
              for g in valid_grid if g.get("basis")}
     if len(bases) > 1:
         notes.append("candidate zones mix lifecycle and direct/operational emission factors")
+    grid_accounting = sorted({g["accounting"] for g in valid_grid if g.get("accounting")})
+    if {"production", "consumption"}.issubset(grid_accounting):
+        notes.append("Candidate zones mix production and consumption grid accounting.")
     lags = [g["lag_minutes"] for g in valid_grid if g.get("lag_minutes") is not None]
     if lags and max(lags) > 90:
         notes.append(f"freshest grid data is up to {max(lags)} min older than the request")
@@ -3073,7 +3088,10 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     denom = t_out if t_out > 0 else None
 
     if is_unlisted_model and server_profile is None:
-        notes.append("closed/unlisted model: parameter counts are user-estimated (widened -35%/+55% size band via log-RSS)")
+        if size_scenario:
+            notes.append("Closed model with assumed size from a low/mid/high scenario sweep.")
+        else:
+            notes.append("closed/unlisted model: parameter counts are user-estimated (widened -35%/+55% size band via log-RSS)")
     if btm_applied_zones and btm_spec is not None:
         f_lo, f_hi = btm_spec["f_btm"]
         notes.append(
@@ -3151,6 +3169,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         rack_profile=rack_prof,
     )
     provenance = {
+        "grid_accounting": grid_accounting,
         "grid_live_zones": live_n,
         "grid_total_zones": len(valid_grid),
         "grid_live_share": round(live_n / len(valid_grid), 3),
@@ -3195,7 +3214,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         "btm_blended": bool(btm_applied_zones),
         "has_empirical_benchmark": est["inferencex_row"] is not None or est["energy_source"] == "server_forecast",
         "embodied_infra_kg": est["embodied_infra_kg"],
-        "range_coverage": None if server_profile else RANGE_COVERAGE,
+        "range_coverage": None if server_profile or is_unlisted_model else RANGE_COVERAGE,
         "lca_scope": "inference_operational_and_infrastructure_embodied",
     }
 

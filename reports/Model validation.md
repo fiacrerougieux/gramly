@@ -1,8 +1,44 @@
 # Model validation report
 
-*Generated: 2026-12-21 (`grams-per-token v0.7.0`) by `scripts/validate_model.py`.*
+*Generated: 2026-12-22 (`grams-per-token v0.7.0`) by `scripts/validate_model.py`.*
 
-Offline, non-circular validation across vendored ML.ENERGY v3 (453 rows), SemiAnalysis InferenceX (78 rows), and MLPerf Inference Power v5.0/v5.1 (12 rows).
+Offline calibration and validation across vendored ML.ENERGY v3, SemiAnalysis InferenceX and MLCommons MaxQ wall measurements.
+
+## Grouped transfer across model families
+
+Each outer fold withholds one publisher namespace across both datasets, including all sizes, precisions and deployments. For example, the Qwen MoE fold excludes Qwen dense measurements too. Only three dense and six MoE groups are available. Repeated rows within a family are dependent.
+
+| GPU observations | Groups | Rows | Predicted/measured (row geom) | Equal-group geom | Median error factor | Band hits | Geom high/low |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| dense | 3 | 174 | 1.032× | 0.965× | 1.16× | 158/174 (90.8%) | 2.93× |
+| moe | 6 | 61 | 1.031× | 0.943× | 1.19× | 56/61 (91.8%) | 4.12× |
+
+The error factor is the larger of predicted/measured and its inverse. For each outer fit, inner folds leave out each remaining group in turn and refit every coefficient. The band divides and multiplies the prediction by the nearest-rank 90th percentile of inner error factors. The hit rate measures held-out agreement. These few groups cannot establish a calibrated 90% interval.
+
+| Sample | Held-out publisher | Rows | Dense a | Dense c | B200 κ | Band factor | Hits | Predicted/measured | GPUs unseen in training |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| dense | google | 29 | 0.1989 | 0.00578 | n/a | 1.66× | 29 | 0.807× | none |
+| dense | meta-llama | 87 | 0.1912 | 0.00717 | n/a | 1.49× | 71 | 1.207× | none |
+| dense | qwen | 58 | 0.2158 | 0.00555 | n/a | 2.14× | 58 | 0.923× | none |
+| moe | deepseek | 9 | 0.2047 | 0.00589 | 2.65 | 1.84× | 8 | 0.848× | mi300x |
+| moe | minimax | 16 | 0.2047 | 0.00589 | 2.90 | 2.22× | 16 | 1.238× | h100 |
+| moe | moonshotai | 6 | 0.2047 | 0.00589 | 2.50 | 1.82× | 4 | 0.711× | none |
+| moe | openai | 6 | 0.2047 | 0.00589 | 2.65 | 2.13× | 6 | 0.788× | none |
+| moe | qwen | 17 | 0.2158 | 0.00555 | 2.70 | 1.97× | 15 | 1.245× | gb200, gb300, rtx6000pro |
+| moe | z-ai | 7 | 0.2047 | 0.00589 | 2.60 | 2.13× | 7 | 0.959× | none |
+
+Dense fits use relative least squares on ML.ENERGY H100 chat sweeps, with maximum sequences as a batch proxy. B200 gets a separate multiplier. Known artefacts are excluded. The MoE fit uses InferenceX GPU medians at assumed batch 64, excluding provisioned TDP and MI325X FP4. It includes RTX 6000 Pro even though the production hardware catalogue lacks that entry.
+
+MoE decode uses the refitted dense coefficients and a routing scale fitted on B200, which spans all six families. The grid from 0.05 to 20 in steps of 0.05 minimises squared log error including prefill and KV. This B200 scale has a different reference from production κ. Architecture, the external Qwen expert-coverage curve, prefill and KV assumptions stay fixed. The test assesses this refitted estimator on held-out energy data. It cannot establish independent physical validation of production estimates.
+
+Each non-reference GPU multiplier is the geometric mean measured/base ratio on training rows for that GPU. An unseen GPU uses the pooled training ratio for its sample. Per-fold multipliers are in `--json` under `grouped_cv`.
+
+- MoE hardware seen in training (54 rows) had a median error factor of 1.13× and geometric mean predicted/measured of 1.017×.
+- MoE hardware unseen in training (7 rows) had a median error factor of 1.85× and geometric mean predicted/measured of 1.147×.
+
+## Additional diagnostics
+
+Sections 1 and 2 refit selected coefficients. Sections 3 and 5 report in-sample GPU agreement. Section 5 separately scores whole-server AC measurements. These checks do not validate the closed-model EcoLogits fallback.
 
 ## 1. Leave-One-Model-Out (LOMO) CV: dense two-term decode (ML.ENERGY v3 H100)
 
@@ -20,70 +56,82 @@ Fitting `(a_w, c)` by relative least squares on 8 models and predicting the held
 | `meta-llama/Llama-3.1-8B-Instruct` | 0.2059 | 0.00564 | 0.81× | 0.80× (0.69×–1.00×) |
 | `meta-llama/Llama-3.3-70B-Instruct` | 0.2047 | 0.00600 | 1.05× | 1.07× (1.04×–1.12×) |
 
-## 2. Leave-One-Family-Out (LOMO) CV: MoE routing-aware decode (InferenceX)
+## 2. Partial refit with fixed hardware multipliers (InferenceX)
 
-Fitting `kappa_moe` on 5 MoE families and predicting the 6th held-out family across `n = 60` non-CDNA3-FP4 rows gives OOS `p50` geometric mean **`1.02×`** (`log-SD = 0.318`) and matched-interactivity `@75 tok/s` **`0.81×`** (`log-SD = 0.563`).
+Only the routing coefficient is refitted. Targets use measured GPU medians and GPU curves, excluding provisioned TDP and modelled IT. Hardware multipliers retain information from InferenceX, including held-out families.
 
-| Held-out MoE family | Rows | Train `kappa` (`@60` / `p50`) | OOS `p50` geom (min–max) | OOS `@75 tok/s` geom |
+Fitting `kappa_moe` on 5 MoE families and predicting the 6th held-out family across `n = 60` non-CDNA3-FP4 rows gives a `p50` geometric mean **`1.02×`** (`log-SD = 0.305`) and curve estimates at `75 tok/s` (clamped to available rates, median if missing) **`0.81×`** (`log-SD = 0.564`).
+
+| Held-out MoE family | Rows | Train `kappa` (`@60` / `p50`) | Fold `p50` geom (min–max) | Fold `@75 tok/s` geom |
 |---|---:|---|---:|---:|
-| `deepseek/deepseek-r1` | 9 | 4.10 / 5.45 | 0.91× (0.79×–1.21×) | 0.63× |
-| `minimax/minimax-m2.5` | 16 | 4.45 / 5.80 | 1.17× (0.75×–2.23×) | 0.84× |
-| `moonshotai/kimi-k2.5` | 6 | 4.20 / 5.35 | 0.76× (0.41×–1.08×) | 0.65× |
-| `openai/gpt-oss-120b` | 6 | 4.30 / 5.35 | 0.72× (0.60×–0.90×) | 1.29× |
-| `qwen/qwen3.5-397b-a17b` | 16 | 4.95 / 5.90 | 1.24× (0.82×–2.17×) | 1.24× |
-| `z-ai/glm-5` | 7 | 3.95 / 5.50 | 0.92× (0.62×–1.47×) | 0.30× |
+| `deepseek/deepseek-r1` | 9 | 4.30 / 6.00 | 0.91× (0.80×–1.13×) | 0.59× |
+| `minimax/minimax-m2.5` | 16 | 4.80 / 6.40 | 1.20× (0.82×–2.29×) | 0.90× |
+| `moonshotai/kimi-k2.5` | 6 | 4.40 / 5.90 | 0.76× (0.43×–1.00×) | 0.66× |
+| `openai/gpt-oss-120b` | 6 | 4.55 / 5.85 | 0.73× (0.57×–0.87×) | 1.36× |
+| `qwen/qwen3.5-397b-a17b` | 16 | 5.10 / 6.45 | 1.22× (0.85×–1.99×) | 1.18× |
+| `z-ai/glm-5` | 7 | 4.20 / 6.00 | 0.91× (0.64×–1.35×) | 0.32× |
 
-## 3. True out-of-sample Tier-3 transfer check (5 ML.ENERGY MoEs absent from InferenceX)
+## 3. Tier-3 calibration check (5 ML.ENERGY MoEs absent from InferenceX)
 
-Evaluates `estimate_it_energy` (Tier 3 routing-aware transfer, no idle) on MoE models that have **no** rows in InferenceX (`ML.ENERGY GPU J/tok × 1.599` reference). Geometric mean `pred / meas`: **`1.37×`** (`log-SD = 0.405`), band coverage: **`10/10 (100%)`**.
+The routing coefficient uses both ML.ENERGY and InferenceX. Each eligible B=64 row counts once, using chat for Llama and Qwen and GPQA for GPT-OSS. Known artefacts are excluded. The GPU prediction includes prefill for an assumed 300-token prompt and decode at the reported mean output length. The range varies batch, prefill efficiency, routing and hardware, excluding host, idle and cooling.
 
-| Unseen MoE model | Task · Prec · GPU | `B` | Tier | Derived IT (`×1.599`) | Pred `[low / mid / high]` | Ratio | In band? |
+Both columns use GPU joules per output token. Geometric mean `pred / meas`: **`1.35×`** (`log-SD = 0.403`), band coverage: **`14/14 (100%)`**. Giving each model equal weight yields a geometric mean ratio of **`1.44×`**.
+
+| MoE model | Task · Prec · GPU | `B` | Boundary | Measured GPU | Pred `[low / mid / high]` | Ratio | In band? |
 |---|---|---:|---:|---:|---|---:|---|
-| `meta-llama/llama-4-maverick` | lm-arena-chat · fp8 · H100 | 64 | T3 | 1.509 | 0.973 / **1.763** / 4.819 | 1.17× | Yes |
-| `meta-llama/llama-4-scout` | lm-arena-chat · bf16 · H100 | 64 | T3 | 1.694 | 1.374 / **3.442** / 8.850 | 2.03× | Yes |
-| `openai/gpt-oss-20b` | gpqa · mxfp4 · B200 | 64 | T3 | 0.128 | 0.065 / **0.150** / 0.409 | 1.18× | Yes |
-| `openai/gpt-oss-20b` | gpqa · mxfp4 · H100 | 64 | T3 | 0.164 | 0.160 / **0.334** / 0.848 | 2.04× | Yes |
-| `qwen/qwen3-235b-a22b` | lm-arena-chat · bf16 · B200 | 64 | T3 | 3.267 | 1.038 / **3.024** / 8.283 | 0.93× | Yes |
-| `qwen/qwen3-235b-a22b` | lm-arena-chat · bf16 · H100 | 64 | T3 | 3.828 | 2.499 / **6.720** / 17.170 | 1.76× | Yes |
-| `qwen/qwen3-235b-a22b` | lm-arena-chat · fp8 · B200 | 64 | T3 | 2.354 | 0.641 / **1.672** / 4.360 | 0.71× | Yes |
-| `qwen/qwen3-235b-a22b` | lm-arena-chat · fp8 · H100 | 64 | T3 | 2.784 | 1.558 / **3.716** / 9.004 | 1.33× | Yes |
-| `qwen/qwen3-30b-a3b` | lm-arena-chat · bf16 · B200 | 64 | T3 | 0.399 | 0.142 / **0.404** / 1.105 | 1.01× | Yes |
-| `qwen/qwen3-30b-a3b` | lm-arena-chat · bf16 · H100 | 64 | T3 | 0.355 | 0.343 / **0.899** / 2.291 | 2.53× | Yes |
+| `meta-llama/llama-4-maverick` | lm-arena-chat · fp8 · 8x H100 | 64 | GPU | 0.944 | 0.624 / **1.103** / 2.980 | 1.17× | Yes |
+| `meta-llama/llama-4-scout` | lm-arena-chat · bf16 · 4x H100 | 64 | GPU | 1.059 | 0.873 / **2.153** / 5.468 | 2.03× | Yes |
+| `meta-llama/llama-4-scout` | lm-arena-chat · bf16 · 8x H100 | 64 | GPU | 1.261 | 0.873 / **2.153** / 5.469 | 1.71× | Yes |
+| `openai/gpt-oss-20b` | gpqa · mxfp4 · 1x B200 | 64 | GPU | 0.080 | 0.041 / **0.094** / 0.253 | 1.18× | Yes |
+| `openai/gpt-oss-20b` | gpqa · mxfp4 · 1x H100 | 64 | GPU | 0.102 | 0.102 / **0.209** / 0.524 | 2.04× | Yes |
+| `qwen/qwen3-235b-a22b` | lm-arena-chat · bf16 · 4x B200 | 64 | GPU | 2.043 | 0.658 / **1.891** / 5.122 | 0.93× | Yes |
+| `qwen/qwen3-235b-a22b` | lm-arena-chat · bf16 · 8x B200 | 64 | GPU | 2.542 | 0.658 / **1.891** / 5.122 | 0.74× | Yes |
+| `qwen/qwen3-235b-a22b` | lm-arena-chat · bf16 · 8x H100 | 64 | GPU | 2.394 | 1.586 / **4.203** / 10.609 | 1.76× | Yes |
+| `qwen/qwen3-235b-a22b` | lm-arena-chat · fp8 · 2x B200 | 64 | GPU | 1.472 | 0.407 / **1.046** / 2.695 | 0.71× | Yes |
+| `qwen/qwen3-235b-a22b` | lm-arena-chat · fp8 · 4x H100 | 64 | GPU | 1.741 | 0.991 / **2.324** / 5.559 | 1.33× | Yes |
+| `qwen/qwen3-235b-a22b` | lm-arena-chat · fp8 · 8x H100 | 64 | GPU | 2.116 | 0.991 / **2.324** / 5.559 | 1.10× | Yes |
+| `qwen/qwen3-30b-a3b` | lm-arena-chat · bf16 · 1x B200 | 64 | GPU | 0.249 | 0.090 / **0.253** / 0.684 | 1.01× | Yes |
+| `qwen/qwen3-30b-a3b` | lm-arena-chat · bf16 · 1x H100 | 64 | GPU | 0.222 | 0.218 / **0.562** / 1.416 | 2.53× | Yes |
+| `qwen/qwen3-30b-a3b` | lm-arena-chat · bf16 · 2x H100 | 64 | GPU | 0.272 | 0.218 / **0.562** / 1.416 | 2.07× | Yes |
 
-## 4. Out-of-sample long-output context scaling (`GPQA` vs. `lm-arena-chat`)
+## 4. Long-output context scaling (`GPQA` vs. `lm-arena-chat`)
 
-Tests the additive model-config KV decode law (`KV_BETA_J_PER_GB = 0.22 J/GB` × verified HF `config.json` KV bytes/tok) on models with both short chat (`~400–600` out) and long reasoning (`~5k–8k` out) at the same batch size in ML.ENERGY v3. Geometric mean `pred_ratio / meas_ratio`: **`1.0×`** (`log-SD = 0.055`).
+Compares total GPU energy per output token including an assumed 300-token prompt. Tests the additive model-config KV decode law (`KV_BETA_J_PER_GB = 0.22 J/GB` × verified HF `config.json` KV bytes/tok) on models with both short chat (`~400–600` out) and long reasoning (`~5k–8k` out) at the same batch size in ML.ENERGY v3. Geometric mean `pred_ratio / meas_ratio`: **`1.0×`** (`log-SD = 0.054`).
 
 | Model | Prec · GPU | `B` | Out (chat → GPQA) | KV KB/tok | Measured `GPQA/chat` | Predicted `GPQA/chat` | Pred / Meas |
 |---|---|---:|---|---:|---:|---:|---:|
 | `qwen/qwen3-14b` | bf16 · B200 | 64 | 609 → 6990 | 160.0 | 1.74× | 1.63× | **0.94×** |
 | `qwen/qwen3-14b` | bf16 · H100 | 64 | 617 → 6711 | 160.0 | 1.67× | 1.60× | **0.96×** |
 | `qwen/qwen3-235b-a22b` | bf16 · B200 | 64 | 869 → 9434 | 188.0 | 0.95× | 1.04× | **1.10×** |
-| `qwen/qwen3-235b-a22b` | bf16 · H100 | 32 | 865 → 8955 | 188.0 | 0.94× | 1.03× | **1.09×** |
-| `qwen/qwen3-235b-a22b` | fp8 · B200 | 64 | 869 → 9158 | 188.0 | 1.14× | 1.08× | **0.95×** |
+| `qwen/qwen3-235b-a22b` | bf16 · H100 | 32 | 865 → 8955 | 188.0 | 0.94× | 1.02× | **1.09×** |
+| `qwen/qwen3-235b-a22b` | fp8 · B200 | 64 | 869 → 9158 | 188.0 | 1.14× | 1.07× | **0.94×** |
 | `qwen/qwen3-235b-a22b` | fp8 · H100 | 64 | 876 → 9020 | 188.0 | 1.09× | 1.07× | **0.98×** |
 | `qwen/qwen3-30b-a3b` | bf16 · B200 | 64 | 929 → 8298 | 96.0 | 1.22× | 1.14× | **0.93×** |
-| `qwen/qwen3-30b-a3b` | bf16 · H100 | 64 | 918 → 8116 | 96.0 | 1.11× | 1.14× | **1.02×** |
-| `qwen/qwen3-32b` | bf16 · B200 | 64 | 631 → 7088 | 256.0 | 1.49× | 1.47× | **0.98×** |
+| `qwen/qwen3-30b-a3b` | bf16 · H100 | 64 | 918 → 8116 | 96.0 | 1.11× | 1.13× | **1.02×** |
+| `qwen/qwen3-32b` | bf16 · B200 | 64 | 631 → 7088 | 256.0 | 1.49× | 1.46× | **0.98×** |
 | `qwen/qwen3-32b` | bf16 · H100 | 64 | 635 → 7058 | 256.0 | 1.46× | 1.46× | **1.00×** |
 | `qwen/qwen3-8b` | bf16 · B200 | 64 | 643 → 8368 | 144.0 | 2.14× | 2.22× | **1.04×** |
 | `qwen/qwen3-8b` | bf16 · H100 | 64 | 644 → 8367 | 144.0 | 2.24× | 2.22× | **0.99×** |
 
-## 5. In-sample uncertainty band coverage, sharpness & IT/GPU bridge
+## 5. Coverage and sharpness by measurement boundary
 
-These groups reuse calibration data. The shared GPU-to-IT conversion cannot validate host power independently. See [whole-server AC validation](Wall%20validation.md) for independent measurements.
+GPU calibration uses raw joules per output token. The parametric predictor uses the default single-node batch range with known precision. ML.ENERGY uses an assumed 300-token prompt. InferenceX uses the scenario lengths and measured GPU medians, bypassing empirical lookup. Hardware multipliers remain fixed.
 
 | Validation bucket | `n` | Empirical coverage (`meas ∈ [lo, hi]`) | Geom `mid / meas` | Geom sharpness (`hi / lo`) | Center offset (`log`) |
 |---|---:|---:|---:|---:|---:|
-| ML.ENERGY dense H100 (`B ∈ [16, 256]`) | 64 | **95.3%** (61/64) | 0.91× | 4.7× | -0.20 |
-| ML.ENERGY dense B200 (`B ∈ [16, 256]`) | 51 | **78.4%** (40/51) | 0.64× | 5.22× | -0.16 |
-| InferenceX MoE `p50` via Tier-4 only (bypassing T1/T2) | 60 | **98.3%** (59/60) | 0.66× | 5.6× | -0.08 |
+| ML.ENERGY dense H100 (`B ∈ [16, 256]`) | 64 | **92.2%** (59/64) | 0.91× | 4.52× | -0.20 |
+| ML.ENERGY dense B200 (`B ∈ [16, 256]`) | 51 | **78.4%** (40/51) | 0.64× | 5.05× | -0.17 |
+| InferenceX MoE GPU `p50` | 60 | **95.0%** (57/60) | 0.61× | 5.43× | -0.09 |
 
-**Cross-dataset IT / GPU ratios (reference default `1.599×`, band `1.35–1.86×`)**
+### External whole-server AC measurements
 
-- Llama-3.1-8B B200 min (ML.ENERGY BF16 GPU vs MLPerf FP4 node_ac): GPU `0.0467` J vs IT `0.0642` J → **`1.37×`**
-- openai/gpt-oss-120b B200 (ML.ENERGY GPQA B=64 GPU vs InferenceX 8k/1k p50 IT): GPU `0.181` J vs IT `0.723` J → **`4.0×`**
-- deepseek/deepseek-r1 B200 (ML.ENERGY GPQA B=64 GPU vs InferenceX 8k/1k p50 IT): GPU `3.859` J vs IT `4.498` J → **`1.17×`**
+The [wall audit](Wall%20validation.md) compares default active server IT predictions with measured AC watts divided by output tokens/s. These power-limited runs use an assumed 500-token prompt. Differences in serving conditions limit transfer. No PUE is applied.
+
+Band hits **0/6**, geometric mean predicted/measured **4.41×**, geometric mean high/low **4.17×**.
+
+### Facility energy
+
+No matched facility measurements are available in these inputs. Section 6 compares component shares for context only. Unpaired GPU and server runs cannot establish a host overhead ratio.
 
 ## 6. Component shares & variance attribution (Tornado)
 

@@ -28,7 +28,6 @@ modelled scenarios with explicit low/mid/high sensitivity bands, not wall-plug m
 """
 from __future__ import annotations
 
-import dataclasses
 import math
 from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
@@ -326,35 +325,14 @@ def _estimate_with_optional_closed_size(
                 gen_norm,
                 total_b=p[0],
                 active_b=p[1],
+                size_scenario=True,
                 offline=offline,
                 **footprint_kwargs,
             )
             for k, p in pairs.items()
         }
-        m = runs["mid"]
-        lo, hi = report.combine_bands(
-            runs["low"].usage_g_mid,
-            m.usage_g_low,
-            m.usage_g_mid,
-            m.usage_g_high,
-            runs["high"].usage_g_mid,
-        )
-        wh_lo, wh_hi = report.combine_bands(
-            runs["low"].energy_wh,
-            m.energy_wh_low,
-            m.energy_wh,
-            m.energy_wh_high,
-            runs["high"].energy_wh,
-        )
-        notes = list(m.notes) + [f"Closed model size assumed from tier '{tier}' (data/closed_model_sizes.json)."]
-        widened = dataclasses.replace(
-            m,
-            usage_g_low=lo,
-            usage_g_high=hi,
-            energy_wh_low=wh_lo,
-            energy_wh_high=wh_hi,
-            notes=notes,
-        )
+        widened = report.combine_size_runs(runs)
+        widened.notes = [*widened.notes, f"Closed model size assumed from tier '{tier}' (data/closed_model_sizes.json)."]
         return widened, True
 
 

@@ -1,6 +1,6 @@
 {
   "manifest_version": 2,
-  "generated": "2026-12-21",
+  "generated": "2026-12-22",
   "command": "python3 scripts/audit_router_baselines.py --offline --write-report",
   "workload": {
     "prompt_tokens": 1500,
@@ -15,7 +15,7 @@
   "provenance": {
     "estimator_version": "0.7.0",
     "code": {
-      "commit": "93c062e2a7da352e49331525561226627d21d21f",
+      "commit": "dc69c0a1e9554127450d79af4cbce516b3a64ad7",
       "dirty": true
     },
     "inputs": {
@@ -30,9 +30,9 @@
     }
   },
   "sources": {
-    "token_carbon.py": "f0439a293f108f596dd0d371713aae121560981e29d6748c63c2ff4357a3047c",
+    "token_carbon.py": "c1e602c5a48740786466fbd36170ed7fdfbab0c3a00c71f9a92979bf04ab6792",
     "grid.py": "0b27bce9c3dcb327930fe7cc10ae98b7728226b5a24947f74ddbdabe116a7d5a",
-    "router.py": "e01f58980bce3792fa6a2e34385121eb625c2bd4dcc16dcb92bc4d30545ff4f9",
+    "router.py": "63ebab942d5b331e2ac3cc55422f14ea41f9b7941a262fdc4c876c9cc6b28150",
     "provenance.py": "b4a12502edbab08dcc6e41733598b3839c048ca0e31f10ba832ce9f7b730094d",
     "scripts/audit_router_baselines.py": "7712ba802ef07b47939090ba148c9f75c45fe11e8c31e0a6d0e008a0b1aef67b"
   },

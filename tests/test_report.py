@@ -399,9 +399,16 @@ class Estimation(unittest.TestCase):
         e = report.estimate_call(c)
         gen, usage = report._gen(c, {})
         pairs = report.tier_pairs(report.size_tier(c.model), c.model)
-        lo = tc.footprint(gen, *pairs["low"], usage=usage, offline=True)
-        mid = tc.footprint(gen, *pairs["mid"], usage=usage, offline=True)
-        hi = tc.footprint(gen, *pairs["high"], usage=usage, offline=True)
+        lo = tc.footprint(gen, *pairs["low"], usage=usage, offline=True, size_scenario=True)
+        mid = tc.footprint(gen, *pairs["mid"], usage=usage, offline=True, size_scenario=True)
+        hi = tc.footprint(gen, *pairs["high"], usage=usage, offline=True, size_scenario=True)
+        point = tc.footprint(gen, *pairs["mid"], usage=usage, offline=True)
+        self.assertEqual(point.energy_wh, mid.energy_wh)
+        self.assertLess(point.energy_wh_low, mid.energy_wh_low)
+        self.assertGreater(point.energy_wh_high, mid.energy_wh_high)
+        self.assertIn("EcoLogits", e["energy_method"])
+        self.assertIsNone(mid.provenance["range_coverage"])
+        self.assertIn("Scenario range without validated coverage", mid.summary())
         self.assertEqual((e["env_lo"], e["mid"], e["env_hi"]), (lo.usage_g_low, mid.usage_g_mid, hi.usage_g_high))
         self.assertEqual((e["lo"], e["hi"]), report.combine_bands(lo.usage_g_mid, mid.usage_g_low, mid.usage_g_mid,
                                                                   mid.usage_g_high, hi.usage_g_mid))
@@ -409,6 +416,16 @@ class Estimation(unittest.TestCase):
         self.assertLess(e["mid"], e["hi"])
         self.assertEqual((e["kind"], e["tier"]), ("estimated", report.size_tier(c.model)))
         self.assertIn("[estimated size]", mid.summary())
+
+    def test_mixed_accounting(self):
+        gen, _ = report._gen(_call(), {})
+        def intensity(zone, at):
+            return dict(zone=zone, source="fixture", carbonIntensity=100, basis="lifecycle",
+                        accounting="consumption" if zone == "GB" else "production")
+        with mock.patch.object(tc, "grid_intensity", intensity):
+            fp = tc.footprint(gen, 1600, 100, zones=["GB", "DE"], offline=True)
+        self.assertEqual(fp.provenance["grid_accounting"], ["consumption", "production"])
+        self.assertTrue(any("mix production and consumption" in note for note in fp.notes))
 
     def test_totals_add_low_mid_high_separately(self):
         calls = [_call(call_id=f"t:{i}", tokens_prompt=20000 + 5000 * i) for i in range(3)]
@@ -441,6 +458,20 @@ class Estimation(unittest.TestCase):
 
 
 class Levers(unittest.TestCase):
+    def test_sensitivity(self):
+        c = _call(subagent=True, tokens_out=100, generation_time_ms=500)
+        lever = report.find_levers([c], output_multiplier=2)[0]
+        gen, _ = report._gen(c, lever.variants[c.call_id])
+        self.assertEqual(gen["native_tokens_completion"], 200)
+        self.assertNotIn("generation_time", gen)
+        base = {c.call_id: dict(lo=8, mid=10, hi=12)}
+        alt = {c.call_id: dict(lo=4, mid=5, hi=6)}
+        result = report.lever_savings(lever, base, alt, 10, retry_rate=0.5)
+        self.assertEqual(result["saved_g"], [2, 2.5, 3])
+        self.assertIn("100.0%", result["caveat"])
+        lever.key = "warm_cache"
+        self.assertEqual(report.lever_savings(lever, base, alt, 10, cache_overhead=1)["saved_g"][1], 0)
+
     def test_cache_rebuild_after_pause(self):
         calls, _ = ui.parse_claude_code(CLAUDE / "-home-dev-alpha" / "s-alpha-1.jsonl")
         levers = {lv.key: lv for lv in report.find_levers(calls)}

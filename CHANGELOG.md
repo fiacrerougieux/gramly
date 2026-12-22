@@ -4,6 +4,25 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Record the [production review](reports/Promotion%20review.md) of Phases A–D. No experimental estimator or routing change met all promotion criteria.
+
+- Compare [joint routing and portfolio scenarios](reports/Joint%20routing.md) with the existing router. Production choices and thresholds remain unchanged.
+
+- Add an offline [task efficiency study](reports/Task%20efficiency.md) covering retry costs, model escalation, reasoning budgets and cache invalidation on 500 shared coding tasks.
+
+- Compare batch-dependent GPU and precision fits, dense prefill allocation and shared device time in the [Phase B study](reports/Batch%20scaling.md). Production defaults remain unchanged.
+
+- Freeze the publisher holdouts and add an offline [architecture masking experiment](reports/Architecture%20masking.md), six-run wall sensitivity analysis and [review of six research memos](research/benchmarks/evidence-review.md). Production calculations are unchanged.
+
+- Add six [research drafts](reports/README.md) on inference energy, data centre power, routing and task completion, with paired JSON and CSV inventories for five of them.
+
+- Add nested, publisher-grouped GPU validation across ML.ENERGY and InferenceX. Each fold refits dense coefficients, MoE routing scale, GPU multipliers and residual bands. The report separates familiar and unseen GPUs. Production estimates are unchanged.
+
+- Score GPU predictions directly against ML.ENERGY and InferenceX GPU measurements. Report whole-server AC results separately. In-sample GPU band coverage ranges from 78% to 95% across three groups.
+
+- Count closed-model size spread once in reports, labels and telemetry. Identify GPU-count-scaled EcoLogits estimates and flag mixed production and consumption grid data. Google-hosted Gemini uses an assumed TPU mix, and Gemini 3 and 3.1 Pro match the Pro size tier with or without the preview suffix.
+- Add report sensitivity options for output length, retries and cache retention. Clarify scenario ranges and include every eligible B=64 deployment in the Tier 3 calibration check, with both row and model weighting.
+
 - Refresh the SWE-bench carbon study after rack conversion changes. Kimi K2.5 and MiniMax M2.5 now share the standardized H200 Pareto frontier under logged cache usage.
 
 - Correct endpoint label energy so PUE applies once. Keep external switches outside single-node estimates, treat custom PUE boundaries as unknown and use rack-specific ratios for GPU-only benchmarks. The dashboard selects a reference rack for consistent hardware and keeps session totals out of external links.

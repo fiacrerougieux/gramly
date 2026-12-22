@@ -319,8 +319,8 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-tertiary); }
   left.appendChild(el("div", { cls: "big" }, [sig(T.lo / u[1]) + "–" + sig(T.hi / u[1]) + " ", el("small", { text: u[0] + " CO₂e" })]));
   left.appendChild(el("p", { cls: "midline" }, ["Mid estimate " + fmtG(T.mid) + ". Electricity used by your calls, location-based. Embodied hardware adds about " + fmtG(T.emb) + " (no range; not included). ",
     el("a", { href: "#method", text: "How was this estimated?" })]));
-  left.appendChild(el("p", { cls: "note", text: "The energy range contained the measured value in " + Math.round(R.coverage[0] * 100) + "–" + Math.round(R.coverage[1] * 100) +
-    "% of held-out validation cases (open-weight models with published sizes)." }));
+  left.appendChild(el("p", { cls: "note", text: "Totals sum per-call scenarios. Open-weight GPU calibration groups had energy band coverage of " + Math.round(R.coverage[0] * 100) + "–" + Math.round(R.coverage[1] * 100) +
+    "%. This does not establish coverage for closed models or portfolio totals." }));
   hero.appendChild(left);
   var costLabel = (R.cost_basis.billed ? "billed + list-price estimate" : "API-equivalent at list price");
   var stats = el("div", { cls: "stats" }, [
@@ -333,7 +333,7 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-tertiary); }
   s1.appendChild(hero);
   s1.appendChild(el("p", { cls: "note basis" }, [el("b", { text: "Basis: " }), R.basis.join(" ")]));
   if (R.estimated_share >= 0.5) {
-    s1.appendChild(el("p", { cls: "flag" }, [Math.round(R.estimated_share * 100) + "% of the mid total comes from closed models whose sizes are assumed, not published. That assumption is the largest part of the range. ",
+    s1.appendChild(el("p", { cls: "flag" }, [Math.round(R.estimated_share * 100) + "% of the mid total comes from closed models whose sizes are assumed, not published. Model details below identify calls using the legacy EcoLogits fallback. ",
       el("a", { href: "#sizes", text: "See the size table." })]));
   }
   if (R.by_agent.length > 1) {
@@ -475,7 +475,7 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-tertiary); }
   // --- method ---
   var s7 = section("method", "Method and assumptions");
   s7.appendChild(el("p", { text: "Each model call goes through grams-per-token's per-request estimator (token_carbon.footprint, v" + R.version.estimator +
-    "): energy from measured GPU sweeps and hardware data for the call's input, cached and output tokens, times the provider's data-centre PUE, times the grid intensity of the provider's likely locations, plus embodied hardware as its own line. Totals add the low, mid and high of every call separately." }));
+    "): energy from benchmark matches or model estimates for the call's input, cached and output tokens, times the provider's data-centre PUE, times the grid intensity of the provider's likely locations, plus embodied hardware as its own line. Totals add the low, mid and high of every call separately." }));
   s7.appendChild(el("p", { text: "Figures are location-based: provider renewable-energy claims are never subtracted. Cost uses list prices from " +
     "OpenRouter as of " + R.version.prices_as_of + " and is an API-equivalent estimate for subscription use, not your bill." }));
   var sz = el("div", { id: "sizes" }, [el("h3", { text: "Closed-model size table (" + R.size_table.meta.status + ", version " + R.version.sizes + ")" }),

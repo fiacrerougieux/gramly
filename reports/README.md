@@ -6,7 +6,7 @@ This index covers all git-tracked files in `reports/` (local untracked drafts ar
 
 1. **CI-verified generated reports:** rebuilt mechanically from repository code and vendored data; CI fails if the checked-in report drifts from a fresh offline run.
 2. **Scripted studies and protocols:** backed by generator scripts or pre-registered protocols, not auto-checked by CI on every commit.
-3. **Point-in-time research memos and audits:** AI-assisted and human-reviewed literature syntheses, source audits and critiques that informed model changes. Their prose figures reflect the repository state on their snapshot date and are not updated when later commits change the estimator.
+3. **Point-in-time research memos and audits:** Literature syntheses (including explicitly marked drafts pending review), source audits and critiques that informed model changes. Their prose figures reflect the repository state on their snapshot date and are not updated when later commits change the estimator.
 
 Dates below use the report's internal `*Generated:*` / `*Snapshot:*` / `*Consolidated:*` date where stated, and its last commit date otherwise. Supporting source notes for many memos live in [`../research_notes/`](../research_notes/); no production code reads `research_notes/`.
 
@@ -18,7 +18,7 @@ The [comparative review](../studies/validation/README.md#review-a-candidate-for-
 
 | File | Date | Verification / regeneration | Scope |
 |---|---|---|---|
-| [`Model validation.md`](./Model%20validation.md) | 2026-12-19 | Check: `python3 scripts/no_network.py -- python3 scripts/validate_model.py --check` (CI step); regenerate: `--write-report` | Offline cross-validation and consistency checks including rack-specific GPU-to-server conversions. Section 5 measures in-sample coverage. Section 7a lists model and batch combinations above nominal GPU power. See the wall report for independent AC measurements. |
+| [`Model validation.md`](./Model%20validation.md) | 2026-12-22 | Check: `python3 scripts/no_network.py -- python3 scripts/validate_model.py --check` (CI step); regenerate: `--write-report` | Nested publisher holdouts refit GPU multipliers, dense coefficients, routing scale and residual bands. Section 2 retains the earlier partial refit for comparison. Section 3 reports calibration agreement across all 14 eligible B=64 deployments using measured GPU energy. Section 5 separates GPU calibration from whole-server AC validation and records the lack of matched facility measurements. Section 7a lists model and batch combinations above nominal GPU power. See the wall report for independent AC measurements. |
 | [`Router baseline audit.md`](./Router%20baseline%20audit.md) ([`Router baseline audit.manifest.json`](./Router%20baseline%20audit.manifest.json)) | 2026-12-18 | Check: `python3 scripts/no_network.py -- python3 scripts/audit_router_baselines.py --verify` (`test_provenance.py`, `test_reproducibility_review.py`); regenerate: `--offline --write-report` | Offline comparison of full attributed carbon routing against grid-only, price, speed and static baselines, pinned by source and input hashes. |
 | [`Wall validation.md`](./Wall%20validation.md) ([`Wall measurements.json`](./Wall%20measurements.json)) | 2026-12-18 | Check: `python3 scripts/no_network.py -- python3 scripts/validate_wall.py --check` (`test_wall_validation.py`); regenerate: `--write` | Default estimator evaluated against 6 power-limited 8-GPU whole-server AC wall-power runs. |
 | [`Serving validation.md`](./Serving%20validation.md) | 2026-12-18 | Check: `python3 scripts/no_network.py -- python3 scripts/validate_serving.py --check` (`test_serving_validation.py`); regenerate: `--write` | Offline analysis of serving sequence-cap and concurrency effects on GPU energy and latency from `data/mlenergy_v3.json`. |
@@ -31,6 +31,16 @@ The [comparative review](../studies/validation/README.md#review-a-candidate-for-
 ---
 
 ## 2. Scripted studies and protocols
+
+[Phase E production review](Promotion%20review.md) records the promotion decisions and remaining validation needs. Rebuild the four studies below before running `python3 scripts/no_network.py -- python3 scripts/promotion_review.py --check`.
+
+[Joint routing](Joint%20routing.md) compares paired and joint scores, expected regret, constraints, location disclosure and portfolio dependence. Reproduce the report and [endpoint metrics](../research_notes/Joint%20routing/results.csv) with `python3 scripts/no_network.py -- python3 scripts/routing_study.py --check`.
+
+[Task efficiency](Task%20efficiency.md) replays SWE-bench failures, escalation and context changes. Verify the report and [aggregate results](../research_notes/Task%20efficiency/results.json) with `python3 scripts/no_network.py -- python3 scripts/task_study.py --check`.
+
+[Batch scaling](Batch%20scaling.md) tests batch interactions, phase allocation and embodied duration on v1. Reproduce with `python3 scripts/no_network.py -- python3 scripts/batch_study.py --check`.
+
+[Architecture masking](Architecture%20masking.md) compares publisher holdouts with the [frozen baseline](../research/benchmarks/architecture-v1.json) and replays six wall measurements. See the [evidence review](../research/benchmarks/evidence-review.md). Reproduce with `python3 scripts/no_network.py -- python3 scripts/architecture_study.py --check`.
 
 [Server transfer and validation](../studies/validation/README.md) describes offline workload replay, a retrospective paired uncertainty check and a protocol for scoring new meter exports. No prospective results are claimed.
 
@@ -54,6 +64,15 @@ These documents record evidence gathering and design rationale at the date shown
 
 | File | Date | Topic |
 |---|---|---|
+| [Repository audit](Repository%20audit%208ce09f0.md) | Revisions 8ce09f0 and de0a1c2 | Historical review of the estimator and routing code. |
+| [Audit research agenda evidence](Audit%20research%20agenda%20evidence.md) | Undated | Historical research priorities and proposed boundary corrections. |
+| [Comparable repositories and validation experiments](Comparable%20repositories%20and%20validation%20experiments.md) | 2026-12-11 | External comparisons and proposed validation designs. |
+| [`Proprietary inference energy.md`](./Proprietary%20inference%20energy.md) | 2026-12-22 | Gemini draft. Provider disclosures and blinded tests with open-weight proxies. |
+| [`Server and facility electricity.md`](./Server%20and%20facility%20electricity.md) | 2026-12-22 | Gemini draft. Possible explanations for the six MLPerf wall measurement discrepancies. |
+| [`Hardware and precision scaling.md`](./Hardware%20and%20precision%20scaling.md) | 2026-12-22 | Gemini draft. How batch size and quantisation affect accelerator comparisons. |
+| [`Routing and portfolio uncertainty.md`](./Routing%20and%20portfolio%20uncertainty.md) | 2026-12-22 | Gemini draft. Decision regret, calibration and shared uncertainty across requests. |
+| [`Task completion and rebound.md`](./Task%20completion%20and%20rebound.md) | 2026-12-22 | Gemini draft. Agent trajectories, emissions per resolution and behavioural rebound. |
+| [`Data centre power hierarchy.md`](./Data%20centre%20power%20hierarchy.md) | 2026-12-20 | Gemini draft. Illustrative power budgets from the utility meter to the chip. |
 | [`AI lab compute contracts.md`](./AI%20lab%20compute%20contracts.md) | 2026-12-12 | Hyperscaler and lab compute contracts behind provider location assumptions. |
 | [`Closed model sizes by family.md`](./Closed%20model%20sizes%20by%20family.md) | 2026-12-12 | Family-level inferred parameter tiers backing `data/closed_model_sizes.json`. |
 | [`Amortised model training per token.md`](./Amortised%20model%20training%20per%20token.md) | 2026-12-11 | Training emissions amortisation arithmetic and lifetime-token assumptions (`Footprint.training`). |

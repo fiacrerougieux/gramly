@@ -754,7 +754,7 @@ class StandardsReportingTests(unittest.TestCase):
         self.assertEqual(dq["energy"], 2)       # Tier 1 empirical row
         self.assertEqual(dq["grid"], 3)         # all annual fallback
         self.assertEqual(dq["model_size"], 1)   # published parameters
-        self.assertIn("78–97%", fp.summary())
+        self.assertIn("78–95%", fp.summary())
         unknown = tc.data_quality({"grid_live_share": 0.0}, "unknown – range over default candidates")
         self.assertEqual(unknown["grid"], 5)
         # Audit 61: live data for every possible zone of an unlocated provider is not a measurement.
