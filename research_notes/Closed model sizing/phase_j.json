@@ -1,0 +1,2575 @@
+{
+  "inputs": {
+    "data/mlenergy_v3.json": "bb4f8796ccb9a107c7d16a76a9db579cb52433433fbbc6bc633ac64d44dc1666",
+    "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
+    "token_carbon.py": "c1e602c5a48740786466fbd36170ed7fdfbab0c3a00c71f9a92979bf04ab6792"
+  },
+  "parallelism": [
+    {
+      "cap": 8,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "precision": "bf16",
+      "spread": 1.3544760767,
+      "task": "gpqa",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 16,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "precision": "bf16",
+      "spread": 1.2850954468,
+      "task": "gpqa",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 32,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "precision": "bf16",
+      "spread": 1.4741177211,
+      "task": "gpqa",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 64,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "precision": "bf16",
+      "spread": 1.327936564,
+      "task": "gpqa",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 128,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "precision": "bf16",
+      "spread": 1.2998315976,
+      "task": "gpqa",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 256,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "precision": "bf16",
+      "spread": 1.2628611791,
+      "task": "gpqa",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 8,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.1174310044,
+      "task": "gpqa",
+      "tp": [
+        2,
+        4
+      ]
+    },
+    {
+      "cap": 16,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.1136119015,
+      "task": "gpqa",
+      "tp": [
+        2,
+        4
+      ]
+    },
+    {
+      "cap": 32,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.1186644329,
+      "task": "gpqa",
+      "tp": [
+        2,
+        4
+      ]
+    },
+    {
+      "cap": 64,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.117908364,
+      "task": "gpqa",
+      "tp": [
+        2,
+        4
+      ]
+    },
+    {
+      "cap": 8,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.2845184945,
+      "task": "gpqa",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 16,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.2881127642,
+      "task": "gpqa",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 32,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.3296697596,
+      "task": "gpqa",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 8,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "precision": "bf16",
+      "spread": 1.0433751482,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 16,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "precision": "bf16",
+      "spread": 1.0022992781,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 8,
+      "gpu": "B200",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.291897343,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 16,
+      "gpu": "B200",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.3032261962,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 32,
+      "gpu": "B200",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.1629546423,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 64,
+      "gpu": "B200",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.1424537703,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 128,
+      "gpu": "B200",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.2692439863,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 256,
+      "gpu": "B200",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.3224275724,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 512,
+      "gpu": "B200",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.4763886376,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 1024,
+      "gpu": "B200",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.6396807298,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 2048,
+      "gpu": "B200",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.5616829094,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 3072,
+      "gpu": "B200",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.5339047139,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 8,
+      "gpu": "H100",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.1430242077,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 16,
+      "gpu": "H100",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.1290927561,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 32,
+      "gpu": "H100",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.1088824453,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 64,
+      "gpu": "H100",
+      "model": "openai/gpt-oss-120b",
+      "precision": "mxfp4",
+      "spread": 1.1136898755,
+      "task": "gpqa",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 8,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.300345219,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 16,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.2265058599,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 32,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.3760150684,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 64,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.2440737532,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 128,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.252602894,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 256,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.3217435335,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 512,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.4559592207,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 1024,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.5775262591,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 1536,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.4807564593,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 2048,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.5688025406,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 4096,
+      "gpu": "B200",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.5534235172,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 8,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.2025240277,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 16,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.1987298711,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 32,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.2110121619,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 64,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.2151319379,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 96,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.2828121919,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 128,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.2392013299,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 192,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "precision": "fp8",
+      "spread": 1.3138746073,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 8,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.2600094928,
+      "task": "lm-arena-chat",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 16,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.2450493016,
+      "task": "lm-arena-chat",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 32,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.2249992553,
+      "task": "lm-arena-chat",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 64,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.2257788197,
+      "task": "lm-arena-chat",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 96,
+      "gpu": "H100",
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "precision": "bf16",
+      "spread": 1.2585140152,
+      "task": "lm-arena-chat",
+      "tp": [
+        1,
+        2
+      ]
+    },
+    {
+      "cap": 8,
+      "gpu": "H100",
+      "model": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "precision": "bf16",
+      "spread": 1.3258650991,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 16,
+      "gpu": "H100",
+      "model": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "precision": "bf16",
+      "spread": 1.2459911051,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 32,
+      "gpu": "H100",
+      "model": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "precision": "bf16",
+      "spread": 1.1908055682,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 64,
+      "gpu": "H100",
+      "model": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "precision": "bf16",
+      "spread": 1.1908488464,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 96,
+      "gpu": "H100",
+      "model": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "precision": "bf16",
+      "spread": 1.2139815561,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 128,
+      "gpu": "H100",
+      "model": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "precision": "bf16",
+      "spread": 1.2353624784,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 192,
+      "gpu": "H100",
+      "model": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "precision": "bf16",
+      "spread": 1.248833201,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 256,
+      "gpu": "H100",
+      "model": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "precision": "bf16",
+      "spread": 1.292056989,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 384,
+      "gpu": "H100",
+      "model": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "precision": "bf16",
+      "spread": 1.3098269761,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    },
+    {
+      "cap": 512,
+      "gpu": "H100",
+      "model": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "precision": "bf16",
+      "spread": 1.344794765,
+      "task": "lm-arena-chat",
+      "tp": [
+        4,
+        8
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "bias": 0.5872007195,
+      "gain": 0.0,
+      "group": "all",
+      "median": 2.2121172045,
+      "method": "legacy",
+      "name": "all",
+      "runs": 125,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9471495316,
+      "gain": 0.3612979308,
+      "group": "all",
+      "median": 1.4128838359,
+      "method": "continuous",
+      "name": "all",
+      "runs": 125,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.1841586085,
+      "gain": 0.3462453446,
+      "group": "all",
+      "median": 1.4461819208,
+      "method": "routing",
+      "name": "all",
+      "runs": 125,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.1591031529,
+      "gain": 0.3773000887,
+      "group": "all",
+      "median": 1.377485187,
+      "method": "context",
+      "name": "all",
+      "runs": 125,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.1591031529,
+      "gain": 0.3773000887,
+      "group": "all",
+      "median": 1.377485187,
+      "method": "length",
+      "name": "all",
+      "runs": 125,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.1614375711,
+      "gain": 0.3762187695,
+      "group": "all",
+      "median": 1.3798771918,
+      "method": "occupancy",
+      "name": "all",
+      "runs": 125,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.948616766,
+      "gain": 0.3572544458,
+      "group": "all",
+      "median": 1.4218284986,
+      "method": "continuous_observed",
+      "name": "all",
+      "runs": 125,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3803230385,
+      "gain": 0.0,
+      "group": "publisher",
+      "median": 2.6307572442,
+      "method": "legacy",
+      "name": "deepseek-ai",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3752361753,
+      "gain": -0.072360069,
+      "group": "publisher",
+      "median": 2.8211190199,
+      "method": "continuous",
+      "name": "deepseek-ai",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5507984971,
+      "gain": 0.2846780791,
+      "group": "publisher",
+      "median": 1.8818383255,
+      "method": "routing",
+      "name": "deepseek-ai",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5205598395,
+      "gain": 0.2540320444,
+      "group": "publisher",
+      "median": 1.9624606032,
+      "method": "context",
+      "name": "deepseek-ai",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5205598395,
+      "gain": 0.2540320444,
+      "group": "publisher",
+      "median": 1.9624606032,
+      "method": "length",
+      "name": "deepseek-ai",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5205636634,
+      "gain": 0.2540320444,
+      "group": "publisher",
+      "median": 1.9624606032,
+      "method": "occupancy",
+      "name": "deepseek-ai",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3752379763,
+      "gain": -0.072360069,
+      "group": "publisher",
+      "median": 2.8211190199,
+      "method": "continuous_observed",
+      "name": "deepseek-ai",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5979244693,
+      "gain": 0.0,
+      "group": "omit",
+      "median": 2.2058221526,
+      "method": "legacy",
+      "name": "deepseek-ai",
+      "runs": 120,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9844038249,
+      "gain": 0.3691863861,
+      "group": "omit",
+      "median": 1.3914626438,
+      "method": "continuous",
+      "name": "deepseek-ai",
+      "runs": 120,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.2225329982,
+      "gain": 0.3573799533,
+      "group": "omit",
+      "median": 1.4175055346,
+      "method": "routing",
+      "name": "deepseek-ai",
+      "runs": 120,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.1984159025,
+      "gain": 0.3794243805,
+      "group": "omit",
+      "median": 1.3688794488,
+      "method": "context",
+      "name": "deepseek-ai",
+      "runs": 120,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.1984159025,
+      "gain": 0.3794243805,
+      "group": "omit",
+      "median": 1.3688794488,
+      "method": "length",
+      "name": "deepseek-ai",
+      "runs": 120,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.2009298003,
+      "gain": 0.3793868688,
+      "group": "omit",
+      "median": 1.3689621929,
+      "method": "occupancy",
+      "name": "deepseek-ai",
+      "runs": 120,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9859921636,
+      "gain": 0.3691838632,
+      "group": "omit",
+      "median": 1.3914682089,
+      "method": "continuous_observed",
+      "name": "deepseek-ai",
+      "runs": 120,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9662835937,
+      "gain": 0.0,
+      "group": "publisher",
+      "median": 1.9035566626,
+      "method": "legacy",
+      "name": "openai",
+      "runs": 65,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.3195774792,
+      "gain": 0.2922530368,
+      "group": "publisher",
+      "median": 1.3472364472,
+      "method": "continuous",
+      "name": "openai",
+      "runs": 65,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.4680202549,
+      "gain": 0.2128492866,
+      "group": "publisher",
+      "median": 1.4983859851,
+      "method": "routing",
+      "name": "openai",
+      "runs": 65,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.4221478516,
+      "gain": 0.2329680992,
+      "group": "publisher",
+      "median": 1.4600886852,
+      "method": "context",
+      "name": "openai",
+      "runs": 65,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.4221478516,
+      "gain": 0.2329680992,
+      "group": "publisher",
+      "median": 1.4600886852,
+      "method": "length",
+      "name": "openai",
+      "runs": 65,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.4229234144,
+      "gain": 0.2328580471,
+      "group": "publisher",
+      "median": 1.4602981757,
+      "method": "occupancy",
+      "name": "openai",
+      "runs": 65,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.3202120208,
+      "gain": 0.2921980731,
+      "group": "publisher",
+      "median": 1.3473410738,
+      "method": "continuous_observed",
+      "name": "openai",
+      "runs": 65,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3423277062,
+      "gain": 0.0,
+      "group": "omit",
+      "median": 2.699432161,
+      "method": "legacy",
+      "name": "openai",
+      "runs": 60,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.6613035293,
+      "gain": 0.4309638122,
+      "group": "omit",
+      "median": 1.5360745861,
+      "method": "continuous",
+      "name": "openai",
+      "runs": 60,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9382333318,
+      "gain": 0.5175545671,
+      "group": "omit",
+      "median": 1.3023287174,
+      "method": "routing",
+      "name": "openai",
+      "runs": 60,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9287472402,
+      "gain": 0.5122077414,
+      "group": "omit",
+      "median": 1.3167621106,
+      "method": "context",
+      "name": "openai",
+      "runs": 60,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9287472402,
+      "gain": 0.5122077414,
+      "group": "omit",
+      "median": 1.3167621106,
+      "method": "length",
+      "name": "openai",
+      "runs": 60,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9320976462,
+      "gain": 0.5122381978,
+      "group": "omit",
+      "median": 1.3166798956,
+      "method": "occupancy",
+      "name": "openai",
+      "runs": 60,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.6630941082,
+      "gain": 0.4318691131,
+      "group": "omit",
+      "median": 1.5336307877,
+      "method": "continuous_observed",
+      "name": "openai",
+      "runs": 60,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3390677953,
+      "gain": 0.0,
+      "group": "publisher",
+      "median": 2.7154564667,
+      "method": "legacy",
+      "name": "qwen",
+      "runs": 55,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.6962628394,
+      "gain": 0.4607680822,
+      "group": "publisher",
+      "median": 1.4642607981,
+      "method": "continuous",
+      "name": "qwen",
+      "runs": 55,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.984781263,
+      "gain": 0.5359156135,
+      "group": "publisher",
+      "median": 1.2602009485,
+      "method": "routing",
+      "name": "qwen",
+      "runs": 55,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9789365076,
+      "gain": 0.5314306092,
+      "group": "publisher",
+      "median": 1.2723797823,
+      "method": "context",
+      "name": "qwen",
+      "runs": 55,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9789365076,
+      "gain": 0.5314306092,
+      "group": "publisher",
+      "median": 1.2723797823,
+      "method": "length",
+      "name": "qwen",
+      "runs": 55,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9827889853,
+      "gain": 0.5314663289,
+      "group": "publisher",
+      "median": 1.2722827871,
+      "method": "occupancy",
+      "name": "qwen",
+      "runs": 55,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.6983194092,
+      "gain": 0.4607680822,
+      "group": "publisher",
+      "median": 1.4642607981,
+      "method": "continuous_observed",
+      "name": "qwen",
+      "runs": 55,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.904022969,
+      "gain": 0.0,
+      "group": "omit",
+      "median": 1.9250901642,
+      "method": "legacy",
+      "name": "qwen",
+      "runs": 70,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.2062174177,
+      "gain": 0.2786446885,
+      "group": "omit",
+      "median": 1.388674015,
+      "method": "continuous",
+      "name": "qwen",
+      "runs": 70,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.368743588,
+      "gain": 0.2192685412,
+      "group": "omit",
+      "median": 1.5029784521,
+      "method": "routing",
+      "name": "qwen",
+      "runs": 70,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.3236343491,
+      "gain": 0.2289106626,
+      "group": "omit",
+      "median": 1.4844164991,
+      "method": "context",
+      "name": "qwen",
+      "runs": 70,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.3236343491,
+      "gain": 0.2289106626,
+      "group": "omit",
+      "median": 1.4844164991,
+      "method": "length",
+      "name": "qwen",
+      "runs": 70,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.3243053099,
+      "gain": 0.2271135192,
+      "group": "omit",
+      "median": 1.4878761622,
+      "method": "occupancy",
+      "name": "qwen",
+      "runs": 70,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.2067564219,
+      "gain": 0.2786084996,
+      "group": "omit",
+      "median": 1.388743682,
+      "method": "continuous_observed",
+      "name": "qwen",
+      "runs": 70,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.4042246613,
+      "gain": 0.0,
+      "group": "model",
+      "median": 2.3045700853,
+      "method": "legacy",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "runs": 18,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.7245059766,
+      "gain": 0.3884582318,
+      "group": "model",
+      "median": 1.4093408648,
+      "method": "continuous",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "runs": 18,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.0362067752,
+      "gain": 0.4713981591,
+      "group": "model",
+      "median": 1.2181999895,
+      "method": "routing",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "runs": 18,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.0144811732,
+      "gain": 0.4730435922,
+      "group": "model",
+      "median": 1.2144079738,
+      "method": "context",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "runs": 18,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.0144811732,
+      "gain": 0.4730435922,
+      "group": "model",
+      "median": 1.2144079738,
+      "method": "length",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "runs": 18,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.0211471584,
+      "gain": 0.4730435922,
+      "group": "model",
+      "median": 1.2144079738,
+      "method": "occupancy",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "runs": 18,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.727827087,
+      "gain": 0.3884669979,
+      "group": "model",
+      "median": 1.4093206627,
+      "method": "continuous_observed",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "runs": 18,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.2682399759,
+      "gain": 0.0,
+      "group": "model",
+      "median": 3.4634297635,
+      "method": "legacy",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "runs": 22,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.547069797,
+      "gain": 0.500773009,
+      "group": "model",
+      "median": 1.7290376193,
+      "method": "continuous",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "runs": 22,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.7670075119,
+      "gain": 0.6367607776,
+      "group": "model",
+      "median": 1.2580535341,
+      "method": "routing",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "runs": 22,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.7450847262,
+      "gain": 0.6326383465,
+      "group": "model",
+      "median": 1.2723312847,
+      "method": "context",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "runs": 22,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.7450847262,
+      "gain": 0.6326383465,
+      "group": "model",
+      "median": 1.2723312847,
+      "method": "length",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "runs": 22,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.746090783,
+      "gain": 0.6351392803,
+      "group": "model",
+      "median": 1.263669476,
+      "method": "occupancy",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "runs": 22,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5476373446,
+      "gain": 0.5007883022,
+      "group": "model",
+      "median": 1.7289846526,
+      "method": "continuous_observed",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "runs": 22,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3872001229,
+      "gain": 0.0,
+      "group": "model",
+      "median": 2.6834078553,
+      "method": "legacy",
+      "name": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "runs": 15,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9454866726,
+      "gain": 0.4868409939,
+      "group": "model",
+      "median": 1.3770149078,
+      "method": "continuous",
+      "name": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "runs": 15,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.3366079193,
+      "gain": 0.3163680179,
+      "group": "model",
+      "median": 1.8344634308,
+      "method": "routing",
+      "name": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "runs": 15,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.3997124725,
+      "gain": 0.2752456517,
+      "group": "model",
+      "median": 1.9448115112,
+      "method": "context",
+      "name": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "runs": 15,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.3997124725,
+      "gain": 0.2752456517,
+      "group": "model",
+      "median": 1.9448115112,
+      "method": "length",
+      "name": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "runs": 15,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.4061141286,
+      "gain": 0.2752050036,
+      "group": "model",
+      "median": 1.9449205867,
+      "method": "occupancy",
+      "name": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "runs": 15,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9490914809,
+      "gain": 0.4868894862,
+      "group": "model",
+      "median": 1.3768847833,
+      "method": "continuous_observed",
+      "name": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "runs": 15,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3803230385,
+      "gain": 0.0,
+      "group": "model",
+      "median": 2.6307572442,
+      "method": "legacy",
+      "name": "deepseek-ai/DeepSeek-R1-0528",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3752361753,
+      "gain": -0.072360069,
+      "group": "model",
+      "median": 2.8211190199,
+      "method": "continuous",
+      "name": "deepseek-ai/DeepSeek-R1-0528",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5507984971,
+      "gain": 0.2846780791,
+      "group": "model",
+      "median": 1.8818383255,
+      "method": "routing",
+      "name": "deepseek-ai/DeepSeek-R1-0528",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5205598395,
+      "gain": 0.2540320444,
+      "group": "model",
+      "median": 1.9624606032,
+      "method": "context",
+      "name": "deepseek-ai/DeepSeek-R1-0528",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5205598395,
+      "gain": 0.2540320444,
+      "group": "model",
+      "median": 1.9624606032,
+      "method": "length",
+      "name": "deepseek-ai/DeepSeek-R1-0528",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5205636634,
+      "gain": 0.2540320444,
+      "group": "model",
+      "median": 1.9624606032,
+      "method": "occupancy",
+      "name": "deepseek-ai/DeepSeek-R1-0528",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3752379763,
+      "gain": -0.072360069,
+      "group": "model",
+      "median": 2.8211190199,
+      "method": "continuous_observed",
+      "name": "deepseek-ai/DeepSeek-R1-0528",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.668483122,
+      "gain": 0.0,
+      "group": "model",
+      "median": 1.720476839,
+      "method": "legacy",
+      "name": "openai/gpt-oss-120b",
+      "runs": 39,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.0772871505,
+      "gain": 0.2546201217,
+      "group": "model",
+      "median": 1.2824088169,
+      "method": "continuous",
+      "name": "openai/gpt-oss-120b",
+      "runs": 39,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.291883778,
+      "gain": 0.1752243916,
+      "group": "model",
+      "median": 1.4190073316,
+      "method": "routing",
+      "name": "openai/gpt-oss-120b",
+      "runs": 39,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.2707805385,
+      "gain": 0.1883768376,
+      "group": "model",
+      "median": 1.3963788528,
+      "method": "context",
+      "name": "openai/gpt-oss-120b",
+      "runs": 39,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.2707805385,
+      "gain": 0.1883768376,
+      "group": "model",
+      "median": 1.3963788528,
+      "method": "length",
+      "name": "openai/gpt-oss-120b",
+      "runs": 39,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.2717145983,
+      "gain": 0.1881596096,
+      "group": "model",
+      "median": 1.3967525886,
+      "method": "occupancy",
+      "name": "openai/gpt-oss-120b",
+      "runs": 39,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.0779642258,
+      "gain": 0.2547442951,
+      "group": "model",
+      "median": 1.2821951795,
+      "method": "continuous_observed",
+      "name": "openai/gpt-oss-120b",
+      "runs": 39,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.6792905526,
+      "gain": 0.0,
+      "group": "model",
+      "median": 2.2454296705,
+      "method": "legacy",
+      "name": "openai/gpt-oss-20b",
+      "runs": 26,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.7889162859,
+      "gain": 0.039489823,
+      "group": "model",
+      "median": 2.1567580503,
+      "method": "continuous",
+      "name": "openai/gpt-oss-20b",
+      "runs": 26,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.7782587408,
+      "gain": 0.0476783486,
+      "group": "model",
+      "median": 2.1383712919,
+      "method": "routing",
+      "name": "openai/gpt-oss-20b",
+      "runs": 26,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.6836663849,
+      "gain": 0.1059647422,
+      "group": "model",
+      "median": 2.0074932943,
+      "method": "context",
+      "name": "openai/gpt-oss-20b",
+      "runs": 26,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.6836663849,
+      "gain": 0.1059647422,
+      "group": "model",
+      "median": 2.0074932943,
+      "method": "length",
+      "name": "openai/gpt-oss-20b",
+      "runs": 26,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.6841056369,
+      "gain": 0.1059062733,
+      "group": "model",
+      "median": 2.0076245822,
+      "method": "occupancy",
+      "name": "openai/gpt-oss-20b",
+      "runs": 26,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.7893804356,
+      "gain": 0.0391709103,
+      "group": "model",
+      "median": 2.1574741463,
+      "method": "continuous_observed",
+      "name": "openai/gpt-oss-20b",
+      "runs": 26,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.6156465599,
+      "gain": 0.0,
+      "group": "all",
+      "median": 1.7200774271,
+      "method": "legacy",
+      "name": "all",
+      "runs": 125,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.9317985023,
+      "gain": 0.1699611993,
+      "group": "all",
+      "median": 1.4277310047,
+      "method": "continuous",
+      "name": "all",
+      "runs": 125,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1643057402,
+      "gain": 0.1828180684,
+      "group": "all",
+      "median": 1.4056161944,
+      "method": "routing",
+      "name": "all",
+      "runs": 125,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1642608196,
+      "gain": 0.1828023746,
+      "group": "all",
+      "median": 1.4056431888,
+      "method": "context",
+      "name": "all",
+      "runs": 125,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1620735538,
+      "gain": 0.1749836521,
+      "group": "all",
+      "median": 1.419091997,
+      "method": "length",
+      "name": "all",
+      "runs": 125,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1650596122,
+      "gain": 0.1755212052,
+      "group": "all",
+      "median": 1.4181673641,
+      "method": "occupancy",
+      "name": "all",
+      "runs": 125,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.9316627836,
+      "gain": 0.1692921757,
+      "group": "all",
+      "median": 1.428881777,
+      "method": "continuous_observed",
+      "name": "all",
+      "runs": 125,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.7850032116,
+      "gain": 0.0,
+      "group": "publisher",
+      "median": 1.7200774271,
+      "method": "legacy",
+      "name": "deepseek-ai",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.5285621409,
+      "gain": 0.0064954713,
+      "group": "publisher",
+      "median": 1.7089047135,
+      "method": "continuous",
+      "name": "deepseek-ai",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6741704634,
+      "gain": 0.1556564389,
+      "group": "publisher",
+      "median": 1.4523363001,
+      "method": "routing",
+      "name": "deepseek-ai",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.674190002,
+      "gain": 0.1557077393,
+      "group": "publisher",
+      "median": 1.4522480594,
+      "method": "context",
+      "name": "deepseek-ai",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6680954677,
+      "gain": 0.139472357,
+      "group": "publisher",
+      "median": 1.4801741742,
+      "method": "length",
+      "name": "deepseek-ai",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6686394931,
+      "gain": 0.1425855149,
+      "group": "publisher",
+      "median": 1.4748193015,
+      "method": "occupancy",
+      "name": "deepseek-ai",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.5273855012,
+      "gain": 0.0039389835,
+      "group": "publisher",
+      "median": 1.7133020705,
+      "method": "continuous_observed",
+      "name": "deepseek-ai",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6013783306,
+      "gain": 0.0,
+      "group": "omit",
+      "median": 1.7310834424,
+      "method": "legacy",
+      "name": "deepseek-ai",
+      "runs": 114,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.9841938635,
+      "gain": 0.195993697,
+      "group": "omit",
+      "median": 1.3918019986,
+      "method": "continuous",
+      "name": "deepseek-ai",
+      "runs": 114,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.2273379079,
+      "gain": 0.1990087745,
+      "group": "omit",
+      "median": 1.3865826479,
+      "method": "routing",
+      "name": "deepseek-ai",
+      "runs": 114,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.2272825544,
+      "gain": 0.1990098848,
+      "group": "omit",
+      "median": 1.3865807259,
+      "method": "context",
+      "name": "deepseek-ai",
+      "runs": 114,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.2258282773,
+      "gain": 0.1985702871,
+      "group": "omit",
+      "median": 1.3873417062,
+      "method": "length",
+      "name": "deepseek-ai",
+      "runs": 114,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.2291859791,
+      "gain": 0.1985334775,
+      "group": "omit",
+      "median": 1.3874054268,
+      "method": "occupancy",
+      "name": "deepseek-ai",
+      "runs": 114,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.9842483123,
+      "gain": 0.1957099093,
+      "group": "omit",
+      "median": 1.3922932589,
+      "method": "continuous_observed",
+      "name": "deepseek-ai",
+      "runs": 114,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.9318044145,
+      "gain": 0.0,
+      "group": "publisher",
+      "median": 1.613009476,
+      "method": "legacy",
+      "name": "meta-llama",
+      "runs": 29,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.5499277061,
+      "gain": 0.0476618268,
+      "group": "publisher",
+      "median": 1.5361304977,
+      "method": "continuous",
+      "name": "meta-llama",
+      "runs": 29,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.5806080605,
+      "gain": -0.0471614098,
+      "group": "publisher",
+      "median": 1.6890812769,
+      "method": "routing",
+      "name": "meta-llama",
+      "runs": 29,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.5805374836,
+      "gain": -0.0470851313,
+      "group": "publisher",
+      "median": 1.688958239,
+      "method": "context",
+      "name": "meta-llama",
+      "runs": 29,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.5799793867,
+      "gain": -0.0458938179,
+      "group": "publisher",
+      "median": 1.6870366392,
+      "method": "length",
+      "name": "meta-llama",
+      "runs": 29,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.5837147798,
+      "gain": -0.0471767218,
+      "group": "publisher",
+      "median": 1.6891059753,
+      "method": "occupancy",
+      "name": "meta-llama",
+      "runs": 29,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.5529755856,
+      "gain": 0.0463176042,
+      "group": "publisher",
+      "median": 1.5382987414,
+      "method": "continuous_observed",
+      "name": "meta-llama",
+      "runs": 29,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.5431983963,
+      "gain": 0.0,
+      "group": "omit",
+      "median": 1.788408877,
+      "method": "legacy",
+      "name": "meta-llama",
+      "runs": 96,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.7990331239,
+      "gain": 0.2212037106,
+      "group": "omit",
+      "median": 1.3928061973,
+      "method": "continuous",
+      "name": "meta-llama",
+      "runs": 96,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.0616058794,
+      "gain": 0.2401629909,
+      "group": "omit",
+      "median": 1.3588992522,
+      "method": "routing",
+      "name": "meta-llama",
+      "runs": 96,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.0615668679,
+      "gain": 0.2401113481,
+      "group": "omit",
+      "median": 1.3589916105,
+      "method": "context",
+      "name": "meta-llama",
+      "runs": 96,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.0590837951,
+      "gain": 0.2399410535,
+      "group": "omit",
+      "median": 1.3592961669,
+      "method": "length",
+      "name": "meta-llama",
+      "runs": 96,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.0618709314,
+      "gain": 0.2403535396,
+      "group": "omit",
+      "median": 1.3585584731,
+      "method": "occupancy",
+      "name": "meta-llama",
+      "runs": 96,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.7984076311,
+      "gain": 0.2207807013,
+      "group": "omit",
+      "median": 1.3935627109,
+      "method": "continuous_observed",
+      "name": "meta-llama",
+      "runs": 96,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.5179214065,
+      "gain": 0.0,
+      "group": "publisher",
+      "median": 1.8834393846,
+      "method": "legacy",
+      "name": "qwen",
+      "runs": 85,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.842927356,
+      "gain": 0.275295984,
+      "group": "publisher",
+      "median": 1.3649360859,
+      "method": "continuous",
+      "name": "qwen",
+      "runs": 85,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1258550652,
+      "gain": 0.2949005295,
+      "group": "publisher",
+      "median": 1.3280121128,
+      "method": "routing",
+      "name": "qwen",
+      "runs": 85,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1258041163,
+      "gain": 0.2948446513,
+      "group": "publisher",
+      "median": 1.3281173559,
+      "method": "context",
+      "name": "qwen",
+      "runs": 85,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1241507528,
+      "gain": 0.2937474008,
+      "group": "publisher",
+      "median": 1.3301839608,
+      "method": "length",
+      "name": "qwen",
+      "runs": 85,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1273737793,
+      "gain": 0.2942203842,
+      "group": "publisher",
+      "median": 1.3292931253,
+      "method": "occupancy",
+      "name": "qwen",
+      "runs": 85,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.8424250731,
+      "gain": 0.2747336644,
+      "group": "publisher",
+      "median": 1.3659951807,
+      "method": "continuous_observed",
+      "name": "qwen",
+      "runs": 85,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.888894252,
+      "gain": 0.0,
+      "group": "omit",
+      "median": 1.6166577522,
+      "method": "legacy",
+      "name": "qwen",
+      "runs": 40,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1529944313,
+      "gain": 0.0295711655,
+      "group": "omit",
+      "median": 1.5688512982,
+      "method": "continuous",
+      "name": "qwen",
+      "runs": 40,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.2504295054,
+      "gain": 0.0391275007,
+      "group": "omit",
+      "median": 1.553401975,
+      "method": "routing",
+      "name": "qwen",
+      "runs": 40,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.250398991,
+      "gain": 0.0391441547,
+      "group": "omit",
+      "median": 1.553375051,
+      "method": "context",
+      "name": "qwen",
+      "runs": 40,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.2469610116,
+      "gain": 0.0372880828,
+      "group": "omit",
+      "median": 1.5563756842,
+      "method": "length",
+      "name": "qwen",
+      "runs": 40,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.2493772967,
+      "gain": 0.0366904285,
+      "group": "omit",
+      "median": 1.5573418865,
+      "method": "occupancy",
+      "name": "qwen",
+      "runs": 40,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.153930378,
+      "gain": 0.0284798443,
+      "group": "omit",
+      "median": 1.5706155912,
+      "method": "continuous_observed",
+      "name": "qwen",
+      "runs": 40,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6268771687,
+      "gain": 0.0,
+      "group": "model",
+      "median": 1.8899951947,
+      "method": "legacy",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.7918957821,
+      "gain": 0.262590587,
+      "group": "model",
+      "median": 1.393700247,
+      "method": "continuous",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.0379239844,
+      "gain": 0.297346302,
+      "group": "model",
+      "median": 1.3280121128,
+      "method": "routing",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.037861745,
+      "gain": 0.2972906177,
+      "group": "model",
+      "median": 1.3281173559,
+      "method": "context",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.0269731746,
+      "gain": 0.2889424561,
+      "group": "model",
+      "median": 1.3438953412,
+      "method": "length",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.0314207239,
+      "gain": 0.2893564489,
+      "group": "model",
+      "median": 1.3431128968,
+      "method": "occupancy",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.7875248423,
+      "gain": 0.2636183965,
+      "group": "model",
+      "median": 1.3917576921,
+      "method": "continuous_observed",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.3156137891,
+      "gain": 0.0,
+      "group": "model",
+      "median": 2.5211933283,
+      "method": "legacy",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "runs": 23,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6595621169,
+      "gain": 0.4664526485,
+      "group": "model",
+      "median": 1.345176023,
+      "method": "continuous",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "runs": 23,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.9277573773,
+      "gain": 0.5392261347,
+      "group": "model",
+      "median": 1.161699995,
+      "method": "routing",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "runs": 23,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.9277356209,
+      "gain": 0.5392130338,
+      "group": "model",
+      "median": 1.161733025,
+      "method": "context",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "runs": 23,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.9263843915,
+      "gain": 0.5384279735,
+      "group": "model",
+      "median": 1.1637123137,
+      "method": "length",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "runs": 23,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.926951957,
+      "gain": 0.5387342718,
+      "group": "model",
+      "median": 1.1629400766,
+      "method": "occupancy",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "runs": 23,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6603123697,
+      "gain": 0.4669908628,
+      "group": "model",
+      "median": 1.3438190805,
+      "method": "continuous_observed",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "runs": 23,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6179330845,
+      "gain": 0.0,
+      "group": "model",
+      "median": 1.6041071066,
+      "method": "legacy",
+      "name": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.0763510836,
+      "gain": 0.1521641408,
+      "group": "model",
+      "median": 1.3600195269,
+      "method": "continuous",
+      "name": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.40980053,
+      "gain": 0.0645661199,
+      "group": "model",
+      "median": 1.5005361348,
+      "method": "routing",
+      "name": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.4097346671,
+      "gain": 0.0646430496,
+      "group": "model",
+      "median": 1.5004127312,
+      "method": "context",
+      "name": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.4204871798,
+      "gain": 0.0517888096,
+      "group": "model",
+      "median": 1.521032309,
+      "method": "length",
+      "name": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.4248608832,
+      "gain": 0.0508730551,
+      "group": "model",
+      "median": 1.5225012774,
+      "method": "occupancy",
+      "name": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.0796465843,
+      "gain": 0.1609813275,
+      "group": "model",
+      "median": 1.3458758151,
+      "method": "continuous_observed",
+      "name": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.7850032116,
+      "gain": 0.0,
+      "group": "model",
+      "median": 1.7200774271,
+      "method": "legacy",
+      "name": "deepseek-ai/DeepSeek-V3.1",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.5285621409,
+      "gain": 0.0064954713,
+      "group": "model",
+      "median": 1.7089047135,
+      "method": "continuous",
+      "name": "deepseek-ai/DeepSeek-V3.1",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6741704634,
+      "gain": 0.1556564389,
+      "group": "model",
+      "median": 1.4523363001,
+      "method": "routing",
+      "name": "deepseek-ai/DeepSeek-V3.1",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.674190002,
+      "gain": 0.1557077393,
+      "group": "model",
+      "median": 1.4522480594,
+      "method": "context",
+      "name": "deepseek-ai/DeepSeek-V3.1",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6680954677,
+      "gain": 0.139472357,
+      "group": "model",
+      "median": 1.4801741742,
+      "method": "length",
+      "name": "deepseek-ai/DeepSeek-V3.1",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6686394931,
+      "gain": 0.1425855149,
+      "group": "model",
+      "median": 1.4748193015,
+      "method": "occupancy",
+      "name": "deepseek-ai/DeepSeek-V3.1",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.5273855012,
+      "gain": 0.0039389835,
+      "group": "model",
+      "median": 1.7133020705,
+      "method": "continuous_observed",
+      "name": "deepseek-ai/DeepSeek-V3.1",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.4938030615,
+      "gain": 0.0,
+      "group": "model",
+      "median": 1.6524813058,
+      "method": "legacy",
+      "name": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
+      "runs": 9,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.3604859228,
+      "gain": 0.1711397897,
+      "group": "model",
+      "median": 1.3696760026,
+      "method": "continuous",
+      "name": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
+      "runs": 9,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1713622873,
+      "gain": 0.3034800028,
+      "group": "model",
+      "median": 1.1509862745,
+      "method": "routing",
+      "name": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
+      "runs": 9,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1713223652,
+      "gain": 0.3034965164,
+      "group": "model",
+      "median": 1.1509589861,
+      "method": "context",
+      "name": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
+      "runs": 9,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.17088016,
+      "gain": 0.3037196888,
+      "group": "model",
+      "median": 1.1505901978,
+      "method": "length",
+      "name": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
+      "runs": 9,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1718678196,
+      "gain": 0.3028643996,
+      "group": "model",
+      "median": 1.1520035472,
+      "method": "occupancy",
+      "name": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
+      "runs": 9,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.3614187838,
+      "gain": 0.1702621972,
+      "group": "model",
+      "median": 1.3711262078,
+      "method": "continuous_observed",
+      "name": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
+      "runs": 9,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.7535097946,
+      "gain": 0.0,
+      "group": "model",
+      "median": 1.4690629428,
+      "method": "legacy",
+      "name": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "runs": 20,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.6435740165,
+      "gain": -0.0909789001,
+      "group": "model",
+      "median": 1.6027166734,
+      "method": "continuous",
+      "name": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "runs": 20,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.8087728143,
+      "gain": -0.2164861288,
+      "group": "model",
+      "median": 1.7870946922,
+      "method": "routing",
+      "name": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "runs": 20,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.8086834462,
+      "gain": -0.216448238,
+      "group": "model",
+      "median": 1.7870390283,
+      "method": "context",
+      "name": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "runs": 20,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.8080646662,
+      "gain": -0.2165250829,
+      "group": "model",
+      "median": 1.7871519182,
+      "method": "length",
+      "name": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "runs": 20,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.8135779353,
+      "gain": -0.2185762427,
+      "group": "model",
+      "median": 1.7901652011,
+      "method": "occupancy",
+      "name": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "runs": 20,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.6477542051,
+      "gain": -0.0927497015,
+      "group": "model",
+      "median": 1.6053180923,
+      "method": "continuous_observed",
+      "name": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "runs": 20,
+      "task": "lm-arena-chat"
+    }
+  ]
+}

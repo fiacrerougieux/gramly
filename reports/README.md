@@ -32,6 +32,14 @@ The [comparative review](../studies/validation/README.md#review-a-candidate-for-
 
 ## 2. Scripted studies and protocols
 
+[Phase J input ablation](Sparse%20input%20ablation.md) and [Phase K interval decision](Sparse%20interval%20decision.md) close the sparse fallback evaluation. Verify both with `python3 scripts/no_network.py -- python3 scripts/sparse_decision.py --check`.
+
+[Phase I hardware transfer](Hardware%20transfer.md) tests held-out publishers and external dense controls. Run `python3 scripts/no_network.py -- python3 scripts/hardware_transfer.py --check`.
+
+[Phase H continuous sparse routing](Continuous%20sparse%20routing.md) checks continuous expert coverage and external trace alignment. Run `python3 scripts/no_network.py -- python3 scripts/continuous_routing.py --check`.
+
+[Phase G production decision](Closed%20model%20production%20decision.md) tests routing across workloads, publisher omissions and fallback boundaries. Verify with `python3 scripts/no_network.py -- python3 scripts/closed_promotion.py --check`.
+
 [Phase F closed-model GPU thresholds](Closed%20model%20GPU%20thresholds.md) compares rounding and routing assumptions. Run `python3 scripts/no_network.py -- python3 scripts/closed_sizing.py --check` or regenerate with `--write`.
 
 [Phase E production review](Promotion%20review.md) records the promotion decisions and remaining validation needs. Rebuild the four studies below before running `python3 scripts/no_network.py -- python3 scripts/promotion_review.py --check`.
@@ -61,6 +69,8 @@ The optional [H100 scheduler study](../CONTRIBUTING.md#reproduce-the-h100-schedu
 ---
 
 ## 3. Point-in-time research memos and audits
+
+[Sparse estimation findings, Phases G to K](Sparse%20estimation%20findings.md) consolidates the rollout decision, benchmark results and evidence needed to reopen the study (22 December 2026).
 
 These documents record evidence gathering and design rationale at the date shown. Check [`../data/`](../data/) and [`../DATA_LICENSES.md`](../DATA_LICENSES.md) for the current parameters active in code.
 

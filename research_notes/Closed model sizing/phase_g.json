@@ -1,0 +1,1243 @@
+{
+  "candidates": {
+    "E256": {
+      "covered": 360,
+      "decision": "hold",
+      "fallback": 24,
+      "gates": {
+        "accuracy": true,
+        "bias": true,
+        "continuity": false,
+        "coverage": true,
+        "families": false,
+        "independent": null,
+        "robustness": false
+      },
+      "probes": [
+        {
+          "batch": 8,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000000857,
+          "total_b": 533.3333333333
+        },
+        {
+          "batch": 8,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.00000012,
+          "total_b": 1066.6666666667
+        },
+        {
+          "batch": 8,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.00000015,
+          "total_b": 2133.3333333333
+        },
+        {
+          "batch": 8,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.9959327185,
+          "total_b": 4266.6666666667
+        },
+        {
+          "batch": 8,
+          "bits": 8,
+          "kind": "switch",
+          "ratio": 0.9640529524,
+          "total_b": 2560.0
+        },
+        {
+          "batch": 64,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000001074,
+          "total_b": 533.3333333333
+        },
+        {
+          "batch": 64,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000001398,
+          "total_b": 1066.6666666667
+        },
+        {
+          "batch": 64,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000001645,
+          "total_b": 2133.3333333333
+        },
+        {
+          "batch": 64,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.9921502157,
+          "total_b": 4266.6666666667
+        },
+        {
+          "batch": 64,
+          "bits": 8,
+          "kind": "switch",
+          "ratio": 1.250097018,
+          "total_b": 2560.0
+        },
+        {
+          "batch": 256,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000000771,
+          "total_b": 533.3333333333
+        },
+        {
+          "batch": 256,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000001113,
+          "total_b": 1066.6666666667
+        },
+        {
+          "batch": 256,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.000000143,
+          "total_b": 2133.3333333333
+        },
+        {
+          "batch": 256,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.9847555947,
+          "total_b": 4266.6666666667
+        },
+        {
+          "batch": 256,
+          "bits": 8,
+          "kind": "switch",
+          "ratio": 1.3197631117,
+          "total_b": 2560.0
+        },
+        {
+          "batch": 8,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.000000091,
+          "total_b": 533.3333333333
+        },
+        {
+          "batch": 8,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001251,
+          "total_b": 1066.6666666667
+        },
+        {
+          "batch": 8,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001539,
+          "total_b": 2133.3333333333
+        },
+        {
+          "batch": 8,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.9965793732,
+          "total_b": 4266.6666666667
+        },
+        {
+          "batch": 8,
+          "bits": 16,
+          "kind": "switch",
+          "ratio": 0.98506416,
+          "total_b": 2560.0
+        },
+        {
+          "batch": 64,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001289,
+          "total_b": 533.3333333333
+        },
+        {
+          "batch": 64,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001568,
+          "total_b": 1066.6666666667
+        },
+        {
+          "batch": 64,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001758,
+          "total_b": 2133.3333333333
+        },
+        {
+          "batch": 64,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.9933942595,
+          "total_b": 4266.6666666667
+        },
+        {
+          "batch": 64,
+          "bits": 16,
+          "kind": "switch",
+          "ratio": 1.3211551015,
+          "total_b": 2560.0
+        },
+        {
+          "batch": 256,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001067,
+          "total_b": 533.3333333333
+        },
+        {
+          "batch": 256,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001392,
+          "total_b": 1066.6666666667
+        },
+        {
+          "batch": 256,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001641,
+          "total_b": 2133.3333333333
+        },
+        {
+          "batch": 256,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.9871563768,
+          "total_b": 4266.6666666667
+        },
+        {
+          "batch": 256,
+          "bits": 16,
+          "kind": "switch",
+          "ratio": 1.4837770547,
+          "total_b": 2560.0
+        }
+      ]
+    },
+    "E512": {
+      "covered": 360,
+      "decision": "hold",
+      "fallback": 0,
+      "gates": {
+        "accuracy": true,
+        "bias": false,
+        "continuity": false,
+        "coverage": true,
+        "families": false,
+        "independent": null,
+        "robustness": false
+      },
+      "probes": [
+        {
+          "batch": 8,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000000534,
+          "total_b": 533.3333333333
+        },
+        {
+          "batch": 8,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000000843,
+          "total_b": 1066.6666666667
+        },
+        {
+          "batch": 8,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000001187,
+          "total_b": 2133.3333333333
+        },
+        {
+          "batch": 8,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000001489,
+          "total_b": 4266.6666666667
+        },
+        {
+          "batch": 8,
+          "bits": 8,
+          "kind": "switch",
+          "ratio": 1.8645984968,
+          "total_b": 5120.0
+        },
+        {
+          "batch": 64,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000000759,
+          "total_b": 533.3333333333
+        },
+        {
+          "batch": 64,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.00000011,
+          "total_b": 1066.6666666667
+        },
+        {
+          "batch": 64,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.000000142,
+          "total_b": 2133.3333333333
+        },
+        {
+          "batch": 64,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000001661,
+          "total_b": 4266.6666666667
+        },
+        {
+          "batch": 64,
+          "bits": 8,
+          "kind": "switch",
+          "ratio": 2.2137480001,
+          "total_b": 5120.0
+        },
+        {
+          "batch": 256,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000000575,
+          "total_b": 533.3333333333
+        },
+        {
+          "batch": 256,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000000893,
+          "total_b": 1066.6666666667
+        },
+        {
+          "batch": 256,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000001235,
+          "total_b": 2133.3333333333
+        },
+        {
+          "batch": 256,
+          "bits": 8,
+          "kind": "gpu",
+          "ratio": 1.0000001527,
+          "total_b": 4266.6666666667
+        },
+        {
+          "batch": 256,
+          "bits": 8,
+          "kind": "switch",
+          "ratio": 2.0898455083,
+          "total_b": 5120.0
+        },
+        {
+          "batch": 8,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000000575,
+          "total_b": 533.3333333333
+        },
+        {
+          "batch": 8,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000000893,
+          "total_b": 1066.6666666667
+        },
+        {
+          "batch": 8,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001235,
+          "total_b": 2133.3333333333
+        },
+        {
+          "batch": 8,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001527,
+          "total_b": 4266.6666666667
+        },
+        {
+          "batch": 8,
+          "bits": 16,
+          "kind": "switch",
+          "ratio": 1.9045295332,
+          "total_b": 5120.0
+        },
+        {
+          "batch": 64,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000000959,
+          "total_b": 533.3333333333
+        },
+        {
+          "batch": 64,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001296,
+          "total_b": 1066.6666666667
+        },
+        {
+          "batch": 64,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001573,
+          "total_b": 2133.3333333333
+        },
+        {
+          "batch": 64,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001761,
+          "total_b": 4266.6666666667
+        },
+        {
+          "batch": 64,
+          "bits": 16,
+          "kind": "switch",
+          "ratio": 2.3260140338,
+          "total_b": 5120.0
+        },
+        {
+          "batch": 256,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000000836,
+          "total_b": 533.3333333333
+        },
+        {
+          "batch": 256,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001179,
+          "total_b": 1066.6666666667
+        },
+        {
+          "batch": 256,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001483,
+          "total_b": 2133.3333333333
+        },
+        {
+          "batch": 256,
+          "bits": 16,
+          "kind": "gpu",
+          "ratio": 1.0000001703,
+          "total_b": 4266.6666666667
+        },
+        {
+          "batch": 256,
+          "bits": 16,
+          "kind": "switch",
+          "ratio": 2.2935094221,
+          "total_b": 5120.0
+        }
+      ]
+    }
+  },
+  "inputs": {
+    "data/closed_model_sizes.json": "9b18ae84da6d4b1e4133a46ce056239da5f927f690e3403a373592a05fb6963d",
+    "data/mlenergy_v3.json": "bb4f8796ccb9a107c7d16a76a9db579cb52433433fbbc6bc633ac64d44dc1666"
+  },
+  "scenarios": 360,
+  "scores": [
+    {
+      "bias": 0.6156465599,
+      "gain": 0.0,
+      "group": "all",
+      "median": 1.7200774271,
+      "method": "legacy",
+      "name": "all",
+      "runs": 125,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.0164856928,
+      "gain": 0.1689776403,
+      "group": "all",
+      "median": 1.4294228024,
+      "method": "E256",
+      "name": "all",
+      "runs": 125,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.8020513247,
+      "gain": 0.1762816439,
+      "group": "all",
+      "median": 1.4168593506,
+      "method": "E512",
+      "name": "all",
+      "runs": 125,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.7850032116,
+      "gain": 0.0,
+      "group": "publisher",
+      "median": 1.7200774271,
+      "method": "legacy",
+      "name": "deepseek-ai",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6741704634,
+      "gain": 0.1556564389,
+      "group": "publisher",
+      "median": 1.4523363001,
+      "method": "E256",
+      "name": "deepseek-ai",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.5423601476,
+      "gain": 0.034983235,
+      "group": "publisher",
+      "median": 1.6599035542,
+      "method": "E512",
+      "name": "deepseek-ai",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6013783306,
+      "gain": 0.0,
+      "group": "omit",
+      "median": 1.7310834424,
+      "method": "legacy",
+      "name": "deepseek-ai",
+      "runs": 114,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.0575689717,
+      "gain": 0.1752005069,
+      "group": "omit",
+      "median": 1.4277967459,
+      "method": "E256",
+      "name": "deepseek-ai",
+      "runs": 114,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.8329087195,
+      "gain": 0.2165341974,
+      "group": "omit",
+      "median": 1.3562446785,
+      "method": "E512",
+      "name": "deepseek-ai",
+      "runs": 114,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.9318044145,
+      "gain": 0.0,
+      "group": "publisher",
+      "median": 1.613009476,
+      "method": "legacy",
+      "name": "meta-llama",
+      "runs": 29,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.6977723838,
+      "gain": -0.0457445837,
+      "group": "publisher",
+      "median": 1.686795923,
+      "method": "E256",
+      "name": "meta-llama",
+      "runs": 29,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.3219788971,
+      "gain": 0.1597602331,
+      "group": "publisher",
+      "median": 1.355314706,
+      "method": "E512",
+      "name": "meta-llama",
+      "runs": 29,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.5431983963,
+      "gain": 0.0,
+      "group": "omit",
+      "median": 1.788408877,
+      "method": "legacy",
+      "name": "meta-llama",
+      "runs": 96,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.8705699868,
+      "gain": 0.2167268282,
+      "group": "omit",
+      "median": 1.4008126935,
+      "method": "E256",
+      "name": "meta-llama",
+      "runs": 96,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6896731553,
+      "gain": 0.2034716306,
+      "group": "omit",
+      "median": 1.4245184066,
+      "method": "E512",
+      "name": "meta-llama",
+      "runs": 96,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.5179214065,
+      "gain": 0.0,
+      "group": "publisher",
+      "median": 1.8834393846,
+      "method": "legacy",
+      "name": "qwen",
+      "runs": 85,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.8998555354,
+      "gain": 0.2740967973,
+      "group": "publisher",
+      "median": 1.3671946813,
+      "method": "E256",
+      "name": "qwen",
+      "runs": 85,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.711456183,
+      "gain": 0.2794168679,
+      "group": "publisher",
+      "median": 1.3571746509,
+      "method": "E512",
+      "name": "qwen",
+      "runs": 85,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.888894252,
+      "gain": 0.0,
+      "group": "omit",
+      "median": 1.6166577522,
+      "method": "legacy",
+      "name": "qwen",
+      "runs": 40,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.3169651587,
+      "gain": 0.053329923,
+      "group": "omit",
+      "median": 1.5304415188,
+      "method": "E256",
+      "name": "qwen",
+      "runs": 40,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.0347058765,
+      "gain": 0.067799017,
+      "group": "omit",
+      "median": 1.5070499458,
+      "method": "E512",
+      "name": "qwen",
+      "runs": 40,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6268771687,
+      "gain": 0.0,
+      "group": "model",
+      "median": 1.8899951947,
+      "method": "legacy",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.8473515958,
+      "gain": 0.2570996926,
+      "group": "model",
+      "median": 1.4040780112,
+      "method": "E256",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6831364783,
+      "gain": 0.222058513,
+      "group": "model",
+      "median": 1.4703056722,
+      "method": "E512",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.3156137891,
+      "gain": 0.0,
+      "group": "model",
+      "median": 2.5211933283,
+      "method": "legacy",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "runs": 23,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.7163957547,
+      "gain": 0.4981616388,
+      "group": "model",
+      "median": 1.2652315281,
+      "method": "E256",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "runs": 23,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.5554122218,
+      "gain": 0.347734783,
+      "group": "model",
+      "median": 1.6444867133,
+      "method": "E512",
+      "name": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+      "runs": 23,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6179330845,
+      "gain": 0.0,
+      "group": "model",
+      "median": 1.6041071066,
+      "method": "legacy",
+      "name": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.1317440718,
+      "gain": 0.1476911512,
+      "group": "model",
+      "median": 1.3671946813,
+      "method": "E256",
+      "name": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.8903713653,
+      "gain": 0.2210990935,
+      "group": "model",
+      "median": 1.2494404794,
+      "method": "E512",
+      "name": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "runs": 31,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.7850032116,
+      "gain": 0.0,
+      "group": "model",
+      "median": 1.7200774271,
+      "method": "legacy",
+      "name": "deepseek-ai/DeepSeek-V3.1",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.6741704634,
+      "gain": 0.1556564389,
+      "group": "model",
+      "median": 1.4523363001,
+      "method": "E256",
+      "name": "deepseek-ai/DeepSeek-V3.1",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.5423601476,
+      "gain": 0.034983235,
+      "group": "model",
+      "median": 1.6599035542,
+      "method": "E512",
+      "name": "deepseek-ai/DeepSeek-V3.1",
+      "runs": 11,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.4938030615,
+      "gain": 0.0,
+      "group": "model",
+      "median": 1.6524813058,
+      "method": "legacy",
+      "name": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
+      "runs": 9,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 2.2944384184,
+      "gain": -0.3631282774,
+      "group": "model",
+      "median": 2.2525439958,
+      "method": "E256",
+      "name": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
+      "runs": 9,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.6141732955,
+      "gain": 0.0213731477,
+      "group": "model",
+      "median": 1.6171625788,
+      "method": "E512",
+      "name": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
+      "runs": 9,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.7535097946,
+      "gain": 0.0,
+      "group": "model",
+      "median": 1.4690629428,
+      "method": "legacy",
+      "name": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "runs": 20,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.4825892322,
+      "gain": -0.0011320534,
+      "group": "model",
+      "median": 1.4707260005,
+      "method": "E256",
+      "name": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "runs": 20,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 1.2083645797,
+      "gain": 0.1656494476,
+      "group": "model",
+      "median": 1.2257134778,
+      "method": "E512",
+      "name": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "runs": 20,
+      "task": "lm-arena-chat"
+    },
+    {
+      "bias": 0.5872007195,
+      "gain": 0.0,
+      "group": "all",
+      "median": 2.2121172045,
+      "method": "legacy",
+      "name": "all",
+      "runs": 125,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.0469491667,
+      "gain": 0.3352536172,
+      "group": "all",
+      "median": 1.47049691,
+      "method": "E256",
+      "name": "all",
+      "runs": 125,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.8835680499,
+      "gain": 0.3295612064,
+      "group": "all",
+      "median": 1.4830891898,
+      "method": "E512",
+      "name": "all",
+      "runs": 125,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3803230385,
+      "gain": 0.0,
+      "group": "publisher",
+      "median": 2.6307572442,
+      "method": "legacy",
+      "name": "deepseek-ai",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5507984971,
+      "gain": 0.2846780791,
+      "group": "publisher",
+      "median": 1.8818383255,
+      "method": "E256",
+      "name": "deepseek-ai",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.389497433,
+      "gain": -0.0348125098,
+      "group": "publisher",
+      "median": 2.7223405065,
+      "method": "E512",
+      "name": "deepseek-ai",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5979244693,
+      "gain": 0.0,
+      "group": "omit",
+      "median": 2.2058221526,
+      "method": "legacy",
+      "name": "deepseek-ai",
+      "runs": 120,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.0753449443,
+      "gain": 0.3358734615,
+      "group": "omit",
+      "median": 1.4649450308,
+      "method": "E256",
+      "name": "deepseek-ai",
+      "runs": 120,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9142444061,
+      "gain": 0.3552626028,
+      "group": "omit",
+      "median": 1.4221760333,
+      "method": "E512",
+      "name": "deepseek-ai",
+      "runs": 120,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.9662835937,
+      "gain": 0.0,
+      "group": "publisher",
+      "median": 1.9035566626,
+      "method": "legacy",
+      "name": "openai",
+      "runs": 65,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.457707828,
+      "gain": 0.211034467,
+      "group": "publisher",
+      "median": 1.5018405969,
+      "method": "E256",
+      "name": "openai",
+      "runs": 65,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.3361063069,
+      "gain": 0.2833664923,
+      "group": "publisher",
+      "median": 1.3641524882,
+      "method": "E512",
+      "name": "openai",
+      "runs": 65,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3423277062,
+      "gain": 0.0,
+      "group": "omit",
+      "median": 2.699432161,
+      "method": "legacy",
+      "name": "openai",
+      "runs": 60,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.7314791715,
+      "gain": 0.4593653788,
+      "group": "omit",
+      "median": 1.4594064839,
+      "method": "E256",
+      "name": "openai",
+      "runs": 60,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5645107824,
+      "gain": 0.3587580936,
+      "group": "omit",
+      "median": 1.730989025,
+      "method": "E512",
+      "name": "openai",
+      "runs": 60,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3390677953,
+      "gain": 0.0,
+      "group": "publisher",
+      "median": 2.7154564667,
+      "method": "legacy",
+      "name": "qwen",
+      "runs": 55,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.7505900488,
+      "gain": 0.4701105533,
+      "group": "publisher",
+      "median": 1.4388917246,
+      "method": "E256",
+      "name": "qwen",
+      "runs": 55,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5838803308,
+      "gain": 0.3784685812,
+      "group": "publisher",
+      "median": 1.6877415105,
+      "method": "E512",
+      "name": "qwen",
+      "runs": 55,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.904022969,
+      "gain": 0.0,
+      "group": "omit",
+      "median": 1.9250901642,
+      "method": "legacy",
+      "name": "qwen",
+      "runs": 70,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.3598130943,
+      "gain": 0.2149976969,
+      "group": "omit",
+      "median": 1.5112002126,
+      "method": "E256",
+      "name": "qwen",
+      "runs": 70,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.2234964082,
+      "gain": 0.2716316844,
+      "group": "omit",
+      "median": 1.4021746802,
+      "method": "E512",
+      "name": "qwen",
+      "runs": 70,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.4042246613,
+      "gain": 0.0,
+      "group": "model",
+      "median": 2.3045700853,
+      "method": "legacy",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "runs": 18,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.7893930917,
+      "gain": 0.4267675334,
+      "group": "model",
+      "median": 1.3210543946,
+      "method": "E256",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "runs": 18,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.6059520279,
+      "gain": 0.2617927694,
+      "group": "model",
+      "median": 1.7012503005,
+      "method": "E512",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "runs": 18,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.2682399759,
+      "gain": 0.0,
+      "group": "model",
+      "median": 3.4634297635,
+      "method": "legacy",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "runs": 22,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5911201233,
+      "gain": 0.5438852244,
+      "group": "model",
+      "median": 1.5797214895,
+      "method": "E256",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "runs": 22,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.468902137,
+      "gain": 0.4015097784,
+      "group": "model",
+      "median": 2.0728288467,
+      "method": "E512",
+      "name": "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8",
+      "runs": 22,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3872001229,
+      "gain": 0.0,
+      "group": "model",
+      "median": 2.6834078553,
+      "method": "legacy",
+      "name": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "runs": 15,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.0029220923,
+      "gain": 0.4557626669,
+      "group": "model",
+      "median": 1.4604107348,
+      "method": "E256",
+      "name": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "runs": 15,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.7703255398,
+      "gain": 0.5546316688,
+      "group": "model",
+      "median": 1.1951048784,
+      "method": "E512",
+      "name": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "runs": 15,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.3803230385,
+      "gain": 0.0,
+      "group": "model",
+      "median": 2.6307572442,
+      "method": "legacy",
+      "name": "deepseek-ai/DeepSeek-R1-0528",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.5507984971,
+      "gain": 0.2846780791,
+      "group": "model",
+      "median": 1.8818383255,
+      "method": "E256",
+      "name": "deepseek-ai/DeepSeek-R1-0528",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.389497433,
+      "gain": -0.0348125098,
+      "group": "model",
+      "median": 2.7223405065,
+      "method": "E512",
+      "name": "deepseek-ai/DeepSeek-R1-0528",
+      "runs": 5,
+      "task": "gpqa"
+    },
+    {
+      "bias": 0.668483122,
+      "gain": 0.0,
+      "group": "model",
+      "median": 1.720476839,
+      "method": "legacy",
+      "name": "openai/gpt-oss-120b",
+      "runs": 39,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.291883778,
+      "gain": 0.1752243916,
+      "group": "model",
+      "median": 1.4190073316,
+      "method": "E256",
+      "name": "openai/gpt-oss-120b",
+      "runs": 39,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.1426567749,
+      "gain": 0.2658598362,
+      "group": "model",
+      "median": 1.2630711484,
+      "method": "E512",
+      "name": "openai/gpt-oss-120b",
+      "runs": 39,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.6792905526,
+      "gain": 0.0,
+      "group": "model",
+      "median": 2.2454296705,
+      "method": "legacy",
+      "name": "openai/gpt-oss-20b",
+      "runs": 26,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.7471936701,
+      "gain": 0.0875288542,
+      "group": "model",
+      "median": 2.0488897842,
+      "method": "E256",
+      "name": "openai/gpt-oss-20b",
+      "runs": 26,
+      "task": "gpqa"
+    },
+    {
+      "bias": 1.6893857893,
+      "gain": 0.1423234141,
+      "group": "model",
+      "median": 1.9258524536,
+      "method": "E512",
+      "name": "openai/gpt-oss-20b",
+      "runs": 26,
+      "task": "gpqa"
+    }
+  ]
+}

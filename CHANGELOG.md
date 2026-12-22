@@ -4,6 +4,16 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Consolidate the [Phase G to K findings](reports/Sparse%20estimation%20findings.md) and the decision to retain the sparse fallback.
+
+- Evaluate [recorded serving inputs](reports/Sparse%20input%20ablation.md) and [publisher-held-out intervals](reports/Sparse%20interval%20decision.md). Retain the existing sparse fallback and uncertainty descriptions.
+
+- Test [hardware calibration across publishers](reports/Hardware%20transfer.md) with five additional A100 controls. Production estimates are unchanged.
+
+- Test [continuous sparse routing](reports/Continuous%20sparse%20routing.md) and compare with public A100 traces. Default estimates remain unchanged.
+
+- Record the [Phase G production decision](reports/Closed%20model%20production%20decision.md). Both routing candidates remain experimental.
+
 - Benchmark [continuous closed-model estimates](reports/Closed%20model%20GPU%20thresholds.md) on sparse open models. Production estimates remain unchanged.
 
 - Record the [production review](reports/Promotion%20review.md) of Phases A–D. No experimental estimator or routing change met all promotion criteria.

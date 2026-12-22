@@ -1,0 +1,64 @@
+{
+  "accessed": "2026-12-22",
+  "changes": "Derived dense prompt means and sliding GPU energy bounds",
+  "credit": "LLM Power Trace Explorer, systems-power-review",
+  "license": "CC BY 4.0",
+  "rows": [
+    {
+      "arrivals": 1472,
+      "declared": 1504,
+      "duration_s": 602,
+      "high_j_per_output": 0.2790417,
+      "low_j_per_output": 0.2317761,
+      "model": "qwen/qwen3-14b",
+      "prompt": 260,
+      "record_sha256": "9f49304258c011a302de8d3d1fb762889e6d4a68dd0c912b479ea5fb5c65af14",
+      "run": "kvquant_a100_qwen3-14b_bf16_b32"
+    },
+    {
+      "arrivals": 734,
+      "declared": 736,
+      "duration_s": 609,
+      "high_j_per_output": 0.609249,
+      "low_j_per_output": 0.5116372,
+      "model": "qwen/qwen3-32b",
+      "prompt": 260,
+      "record_sha256": "738da120efeba22fa235c02c7bb39ec58c856b186d841ad510996278e36e98c6",
+      "run": "kvquant_a100_qwen3-32b_bf16_b32"
+    },
+    {
+      "arrivals": 2598,
+      "declared": 2624,
+      "duration_s": 604,
+      "high_j_per_output": 0.1623497,
+      "low_j_per_output": 0.1331296,
+      "model": "qwen/qwen3-8b",
+      "prompt": 259,
+      "record_sha256": "9502be536ad6ef77176b7109d5d23e103ea9b4dd6238697a50649c04ee06c8c2",
+      "run": "kvquant_a100_qwen3-8b_bf16_b32"
+    },
+    {
+      "arrivals": 1504,
+      "declared": 1504,
+      "duration_s": 601,
+      "high_j_per_output": 0.2731835,
+      "low_j_per_output": 0.2528902,
+      "model": "qwen/qwen3-14b",
+      "prompt": 259,
+      "record_sha256": "25c83de1c2be3e3dcd074a1f56a44b2ace2ab50dbb51eec0095630604cd30ee6",
+      "run": "tp_a100_qwen3-14b_tp1_b32"
+    },
+    {
+      "arrivals": 1504,
+      "declared": 1504,
+      "duration_s": 601,
+      "high_j_per_output": 0.2725749,
+      "low_j_per_output": 0.252033,
+      "model": "qwen/qwen3-14b",
+      "prompt": 259,
+      "record_sha256": "a094f94cf51bc024417534adf5b96206dcfa3647f0bfee1000477f9c13844727",
+      "run": "wquant_a100_qwen3-14b_bf16_b32"
+    }
+  ],
+  "source": "https://systems-power-review.github.io/AI-power-trace-explorer/"
+}
