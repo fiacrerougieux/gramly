@@ -7,7 +7,11 @@
       "fixtures/comparison/v1.json": "37bc2e1ab0d901506e13a99434a2b283241bd4e49d554893017d90613b30a16c",
       "studies/comparison/requirements.txt": "10d3233160511ac24274cebb6b021851d137c687c6de5e9d731b30096b3f195b",
       "studies/comparison/replay.py": "19a22ae00108a37982909f87503fe53b1f0729cf793929d683389d1b057abb7c",
-      "scripts/build_comparison.py": "54e34a674fa7aa8a8f71e3419b352b295ee2feb658aee29e16be251c68eb802d",
+      "studies/comparison/meter.py": "978c811670b4725583c4cf9ec9a5ccec6d54d617a20063c4f39230b8bb9c182e",
+      "scripts/serving_candidate.py": "b69e7649d2c4e290c0c725a17d4c071e5c81060f106a2164a85241ed21dea1d0",
+      "reports/Wall measurements.json": "27725f802f984def3dd5716b571407b374003358a6ebd26dc7766a0fc123448e",
+      "data/mlperf_power.json": "a4652faad959bfe15c50f4ddfdc2355819a70206d4508f728034db0baa6e2dff",
+      "scripts/build_comparison.py": "99b2d1136130dc1ef89ce5f4dfc828410ef5b664faf4d324c73eee25329336c1",
       "token_carbon.py": "9c5288da7498ac1a4e19e9376f4e1a913a1c2e9172ba4050748b9e7febd2f46d",
       "report.py#estimate_call": "e9584112ff07893165e4bcbb3f30a9f213a2f57b2ab128bda5a80901dcf507d1",
       "report.py#estimate_response": "0cb034dcbdb43e3ba8c47c5e0294f619c7a08f21792e45cf2da053a4aeeff4b0"
@@ -5324,5 +5328,476 @@
         }
       ]
     }
-  ]
+  ],
+  "wall": {
+    "rows": [
+      {
+        "spec": {
+          "id": "h100-llama2-70b-offline",
+          "model": "meta-llama/llama-2-70b",
+          "total_b": 70,
+          "active_b": 70,
+          "prompt": 500,
+          "output": 290,
+          "bits": 8,
+          "cap_w": 450
+        },
+        "ac_w": 5888.19322,
+        "output_tps": 17561.6,
+        "measured_j_per_token": 0.3352879703,
+        "predictions": {
+          "Gramly": 1.1654443175,
+          "EcoLogits": 0.9862934893,
+          "green-ai": 0.9942768744
+        },
+        "error_pct": {
+          "Gramly": 247.5950289248,
+          "EcoLogits": 194.1631005392,
+          "green-ai": 196.5441537848
+        }
+      },
+      {
+        "spec": {
+          "id": "h100-llama2-70b-server",
+          "model": "meta-llama/llama-2-70b",
+          "total_b": 70,
+          "active_b": 70,
+          "prompt": 500,
+          "output": 290,
+          "bits": 8,
+          "cap_w": 450
+        },
+        "ac_w": 5908.762,
+        "output_tps": 15487.46,
+        "measured_j_per_token": 0.3815191129,
+        "predictions": {
+          "Gramly": 1.1654443175,
+          "EcoLogits": 0.9862934893,
+          "green-ai": 0.9942768744
+        },
+        "error_pct": {
+          "Gramly": 205.4746874135,
+          "EcoLogits": 158.5174519433,
+          "green-ai": 160.6099775417
+        }
+      },
+      {
+        "spec": {
+          "id": "h200-llama2-70b-offline",
+          "model": "meta-llama/llama-2-70b",
+          "total_b": 70,
+          "active_b": 70,
+          "prompt": 500,
+          "output": 290,
+          "bits": 8,
+          "cap_w": 500
+        },
+        "ac_w": 6152.98444,
+        "output_tps": 25262.1,
+        "measured_j_per_token": 0.2435658334,
+        "predictions": {
+          "Gramly": 0.9906276699,
+          "EcoLogits": 0.9862934893,
+          "green-ai": 0.9942768744
+        },
+        "error_pct": {
+          "Gramly": 306.7186501739,
+          "EcoLogits": 304.9391803118,
+          "green-ai": 308.2168917167
+        }
+      },
+      {
+        "spec": {
+          "id": "h200-llama2-70b-server",
+          "model": "meta-llama/llama-2-70b",
+          "total_b": 70,
+          "active_b": 70,
+          "prompt": 500,
+          "output": 290,
+          "bits": 8,
+          "cap_w": 500
+        },
+        "ac_w": 6280.214,
+        "output_tps": 23113.14,
+        "measured_j_per_token": 0.2717161753,
+        "predictions": {
+          "Gramly": 0.9906276699,
+          "EcoLogits": 0.9862934893,
+          "green-ai": 0.9942768744
+        },
+        "error_pct": {
+          "Gramly": 264.5817805297,
+          "EcoLogits": 262.9866673218,
+          "green-ai": 265.9248012372
+        }
+      },
+      {
+        "spec": {
+          "id": "h200-mixtral-8x7b-offline",
+          "model": "mistralai/mixtral-8x7b-instruct",
+          "total_b": 46.7,
+          "active_b": 12.9,
+          "prompt": 500,
+          "output": 145,
+          "bits": 8,
+          "cap_w": 500
+        },
+        "ac_w": 6154.80355,
+        "output_tps": 48987.9,
+        "measured_j_per_token": 0.1256392609,
+        "predictions": {
+          "Gramly": 0.897677567,
+          "EcoLogits": 0.2852944642,
+          "green-ai": 0.2900489192
+        },
+        "error_pct": {
+          "Gramly": 614.4880990465,
+          "EcoLogits": 127.0742935862,
+          "green-ai": 130.8585047995
+        }
+      },
+      {
+        "spec": {
+          "id": "h200-mixtral-8x7b-server",
+          "model": "mistralai/mixtral-8x7b-instruct",
+          "total_b": 46.7,
+          "active_b": 12.9,
+          "prompt": 500,
+          "output": 145,
+          "bits": 8,
+          "cap_w": 500
+        },
+        "ac_w": 6174.89633,
+        "output_tps": 45496.95,
+        "measured_j_per_token": 0.135721105,
+        "predictions": {
+          "Gramly": 0.897677567,
+          "EcoLogits": 0.2852944642,
+          "green-ai": 0.2900489192
+        },
+        "error_pct": {
+          "Gramly": 561.413393833,
+          "EcoLogits": 110.2064112384,
+          "green-ai": 113.709517847
+        }
+      },
+      {
+        "spec": {
+          "id": "b200-llama3.1-8b-offline",
+          "model": "meta-llama/llama-3.1-8b-instruct",
+          "total_b": 8,
+          "active_b": 8,
+          "prompt": 750,
+          "output": 120,
+          "bits": 4,
+          "cap_w": null
+        },
+        "ac_w": 9436.05,
+        "output_tps": 146960.0,
+        "measured_j_per_token": 0.064208288,
+        "predictions": {
+          "Gramly": 0.1299798722,
+          "EcoLogits": 0.2674577537,
+          "green-ai": 0.2755729803
+        },
+        "error_pct": {
+          "Gramly": 102.4347265912,
+          "EcoLogits": 316.5470878572,
+          "green-ai": 329.1859960989
+        }
+      },
+      {
+        "spec": {
+          "id": "b200-llama3.1-8b-server",
+          "model": "meta-llama/llama-3.1-8b-instruct",
+          "total_b": 8,
+          "active_b": 8,
+          "prompt": 750,
+          "output": 120,
+          "bits": 4,
+          "cap_w": null
+        },
+        "ac_w": 9011.07,
+        "output_tps": 128689.0,
+        "measured_j_per_token": 0.0700220687,
+        "predictions": {
+          "Gramly": 0.1299798722,
+          "EcoLogits": 0.2674577537,
+          "green-ai": 0.2755729803
+        },
+        "error_pct": {
+          "Gramly": 85.6270095954,
+          "EcoLogits": 281.9620851453,
+          "green-ai": 293.551612204
+        }
+      },
+      {
+        "spec": {
+          "id": "h100_nvl-mixtral-8x7b-offline",
+          "model": "mistralai/mixtral-8x7b-instruct",
+          "total_b": 46.7,
+          "active_b": 12.9,
+          "prompt": 500,
+          "output": 145,
+          "bits": 8,
+          "cap_w": null
+        },
+        "ac_w": 4969.95,
+        "output_tps": 37713.6,
+        "measured_j_per_token": 0.1317813733,
+        "predictions": {
+          "Gramly": 1.3398172642,
+          "EcoLogits": 0.2852944642,
+          "green-ai": 0.2900489192
+        },
+        "error_pct": {
+          "Gramly": 916.6969964513,
+          "EcoLogits": 116.4907354209,
+          "green-ai": 120.0985707933
+        }
+      },
+      {
+        "spec": {
+          "id": "h100_nvl-mixtral-8x7b-server",
+          "model": "mistralai/mixtral-8x7b-instruct",
+          "total_b": 46.7,
+          "active_b": 12.9,
+          "prompt": 500,
+          "output": 145,
+          "bits": 8,
+          "cap_w": null
+        },
+        "ac_w": 5076.3,
+        "output_tps": 37934.5,
+        "measured_j_per_token": 0.1338175012,
+        "predictions": {
+          "Gramly": 1.3398172642,
+          "EcoLogits": 0.2852944642,
+          "green-ai": 0.2900489192
+        },
+        "error_pct": {
+          "Gramly": 901.2272326063,
+          "EcoLogits": 113.1966757716,
+          "green-ai": 116.7496153772
+        }
+      },
+      {
+        "spec": {
+          "id": "b200-llama2-70b-offline",
+          "model": "meta-llama/llama-2-70b",
+          "total_b": 70,
+          "active_b": 70,
+          "prompt": 500,
+          "output": 290,
+          "bits": 4,
+          "cap_w": null
+        },
+        "ac_w": 10401.0,
+        "output_tps": 102909.0,
+        "measured_j_per_token": 0.1010698773,
+        "predictions": {
+          "Gramly": 0.6191203268,
+          "EcoLogits": 0.4931467446,
+          "green-ai": 0.4971384372
+        },
+        "error_pct": {
+          "Gramly": 512.5666158125,
+          "EcoLogits": 387.9265295649,
+          "green-ai": 391.8759680205
+        }
+      },
+      {
+        "spec": {
+          "id": "b200-llama2-70b-server",
+          "model": "meta-llama/llama-2-70b",
+          "total_b": 70,
+          "active_b": 70,
+          "prompt": 500,
+          "output": 290,
+          "bits": 4,
+          "cap_w": null
+        },
+        "ac_w": 10442.26,
+        "output_tps": 99159.3,
+        "measured_j_per_token": 0.1053079237,
+        "predictions": {
+          "Gramly": 0.6191203268,
+          "EcoLogits": 0.4931467446,
+          "green-ai": 0.4971384372
+        },
+        "error_pct": {
+          "Gramly": 487.9142850423,
+          "EcoLogits": 368.2902550963,
+          "green-ai": 372.080751062
+        }
+      },
+      {
+        "spec": {
+          "id": "h100_nvl-llama2-70b-offline",
+          "model": "meta-llama/llama-2-70b",
+          "total_b": 70,
+          "active_b": 70,
+          "prompt": 500,
+          "output": 290,
+          "bits": 8,
+          "cap_w": null
+        },
+        "ac_w": 4952.05,
+        "output_tps": 18084.9,
+        "measured_j_per_token": 0.2738223601,
+        "predictions": {
+          "Gramly": 1.1654443175,
+          "EcoLogits": 0.9862934893,
+          "green-ai": 0.9942768744
+        },
+        "error_pct": {
+          "Gramly": 325.6205801144,
+          "EcoLogits": 260.1946491785,
+          "green-ai": 263.1101835772
+        }
+      },
+      {
+        "spec": {
+          "id": "h100_nvl-llama2-70b-interactive-offline",
+          "model": "meta-llama/llama-2-70b",
+          "total_b": 70,
+          "active_b": 70,
+          "prompt": 500,
+          "output": 290,
+          "bits": 8,
+          "cap_w": null
+        },
+        "ac_w": 4852.33,
+        "output_tps": 15553.3,
+        "measured_j_per_token": 0.3119807372,
+        "predictions": {
+          "Gramly": 1.1654443175,
+          "EcoLogits": 0.9862934893,
+          "green-ai": 0.9942768744
+        },
+        "error_pct": {
+          "Gramly": 273.5629090225,
+          "EcoLogits": 216.1392264568,
+          "green-ai": 218.6981617204
+        }
+      },
+      {
+        "spec": {
+          "id": "h100_nvl-llama2-70b-server",
+          "model": "meta-llama/llama-2-70b",
+          "total_b": 70,
+          "active_b": 70,
+          "prompt": 500,
+          "output": 290,
+          "bits": 8,
+          "cap_w": null
+        },
+        "ac_w": 4994.26,
+        "output_tps": 16848.6,
+        "measured_j_per_token": 0.2964198806,
+        "predictions": {
+          "Gramly": 1.1654443175,
+          "EcoLogits": 0.9862934893,
+          "green-ai": 0.9942768744
+        },
+        "error_pct": {
+          "Gramly": 293.1734656952,
+          "EcoLogits": 232.7352697661,
+          "green-ai": 235.428538883
+        }
+      },
+      {
+        "spec": {
+          "id": "h100_nvl-llama2-70b-interactive-server",
+          "model": "meta-llama/llama-2-70b",
+          "total_b": 70,
+          "active_b": 70,
+          "prompt": 500,
+          "output": 290,
+          "bits": 8,
+          "cap_w": null
+        },
+        "ac_w": 4958.16,
+        "output_tps": 11041.5,
+        "measured_j_per_token": 0.4490476837,
+        "predictions": {
+          "Gramly": 1.1654443175,
+          "EcoLogits": 0.9862934893,
+          "green-ai": 0.9942768744
+        },
+        "error_pct": {
+          "Gramly": 159.5368731884,
+          "EcoLogits": 119.6411483717,
+          "green-ai": 121.4189963351
+        }
+      },
+      {
+        "spec": {
+          "id": "b200-llama3.1-405b-offline",
+          "model": "meta-llama/llama-3.1-405b-instruct",
+          "total_b": 405,
+          "active_b": 405,
+          "prompt": 8192,
+          "output": 650,
+          "bits": 4,
+          "cap_w": null
+        },
+        "ac_w": 9891.76,
+        "output_tps": 1637.11,
+        "measured_j_per_token": 6.042208526,
+        "predictions": {
+          "Gramly": 11.1086145217,
+          "EcoLogits": 6.8503812994,
+          "green-ai": 7.2440453078
+        },
+        "error_pct": {
+          "Gramly": 83.8502341304,
+          "EcoLogits": 13.375453196,
+          "green-ai": 19.8906869339
+        }
+      },
+      {
+        "spec": {
+          "id": "b200-llama3.1-405b-server",
+          "model": "meta-llama/llama-3.1-405b-instruct",
+          "total_b": 405,
+          "active_b": 405,
+          "prompt": 8192,
+          "output": 650,
+          "bits": 4,
+          "cap_w": null
+        },
+        "ac_w": 9566.18,
+        "output_tps": 1249.04,
+        "measured_j_per_token": 7.6588259784,
+        "predictions": {
+          "Gramly": 11.1086145217,
+          "EcoLogits": 6.8503812994,
+          "green-ai": 7.2440453078
+        },
+        "error_pct": {
+          "Gramly": 45.0433075918,
+          "EcoLogits": -10.5557259198,
+          "green-ai": -5.4157213093
+        }
+      }
+    ],
+    "scores": {
+      "Gramly": {
+        "typical_factor": 3.9038394405,
+        "high": 18,
+        "low": 0
+      },
+      "EcoLogits": {
+        "typical_factor": 2.7737248518,
+        "high": 17,
+        "low": 1
+      },
+      "green-ai": {
+        "typical_factor": 2.8057304531,
+        "high": 17,
+        "low": 1
+      }
+    }
+  }
 }

@@ -18,6 +18,12 @@ svg{width:100%;height:26px}
 pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
 summary{cursor:pointer;color:var(--accent)}
 @media(max-width:660px){.field,.stats{grid-template-columns:1fr}#drivers div{grid-template-columns:7em 1fr 7em;font-size:14px}}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:8px 4px;text-align:right;border-bottom:1px solid var(--rule)}
+tr>:first-child{text-align:left}
+tr:first-child td{color:var(--accent);font-weight:bold}
+#meter{display:block;margin-top:5px;width:100%}
+@media(max-width:500px){table{font-size:13px}td,th{padding:8px 2px}}
 </style>
 </head>
 <body class="tool-page">
@@ -39,11 +45,30 @@ summary{cursor:pointer;color:var(--accent)}
 <script src="./navigation.js"></script>
 <main>
 <header>
-<div class="eyebrow">Gramly Compare · Synthetic replay v1</div>
-<h1>One request, three energy estimates</h1>
-<p>See how each tool responds to the same token counts. To check accuracy against meters, visit the <a href="./calibration.html">calibration leaderboard</a>.</p>
+<div class="eyebrow">Gramly Compare · Measured and synthetic runs</div>
+<h1>Which estimate comes closest?</h1>
+<p>Compare native estimators against 18 measured MLPerf runs, or <a href="#synthetic">explore why estimates differ</a> on 50 synthetic requests.</p>
 </header>
 <section>
+<div class="eyebrow">Measured reference · 8-GPU server at the wall</div>
+<h2 id="summary"></h2>
+<div id="scores" class="stats"></div>
+<p class="note">Typical error is the geometric mean of the larger of prediction / meter and meter / prediction. A perfect score is 1×. Each run counts equally. These saturated servers do not establish accuracy for individual API calls.</p>
+<label>Inspect a measured run<select id="meter"></select></label>
+<div aria-live="polite">
+<h2 id="reading"></h2>
+<p id="shape"></p>
+<table aria-label="Native forecasts ordered by multiplicative error">
+<thead><tr><th>Estimator</th><th>J/output token</th><th>Error</th><th>Factor</th></tr></thead>
+<tbody id="forecasts"></tbody></table>
+</div>
+<p class="note">Reference = measured node AC watts divided by output tokens per second. Predictions use representative token counts, assumed precision and batch 64. Gramly models the GPU family with an H100 proxy for NVL. The peers use their own 80 GB GPU curves. No cooling, fleet idle uplift or embodied emissions. Token-Energy Law covers decode only, so it has no whole-server score.</p>
+<p class="note"><a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20measurements.json">First six readings</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/mlperf_power.json">Remaining twelve</a> · <a href="./calibration.html">Calibration leaderboard with equation baselines</a></p>
+</section>
+<section id="synthetic">
+<div class="eyebrow">Synthetic replay · No meter reading</div>
+<h2>Why do estimates differ?</h2>
+<p>These requests have no independent energy measurement. The percentages below show disagreement between tools. They cannot identify the most accurate estimate.</p>
 <div class="field">
 <label>Model<select id="model"></select></label>
 <label>Workload<select id="scenario"></select></label>
@@ -127,7 +152,30 @@ function render(){
   get('raw').textContent=JSON.stringify({manifest:data.manifest,...c},null,2);
 }
 get('json').href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-document.querySelectorAll('select').forEach(el=>el.onchange=render);
+document.querySelectorAll('.field select').forEach(el=>el.onchange=render);
 render();
+const ranked=Object.entries(data.wall.scores).sort((a,b)=>a[1].typical_factor-b[1].typical_factor);
+get('summary').textContent=ranked[0][0]+' has the lowest typical error across '+data.wall.rows.length+' runs';
+for(const [name,s] of ranked){
+  const card=document.createElement('div'), number=document.createElement('b');
+  number.textContent=s.typical_factor.toFixed(2)+'× typical error';
+  card.append(name,number,s.high+' high · '+s.low+' low');
+  get('scores').append(card);
+}
+for(const row of data.wall.rows)get('meter').add(new Option(row.spec.id));
+function showMeter(){
+  const r=data.wall.rows[get('meter').selectedIndex], spec=r.spec, measured=r.measured_j_per_token;
+  get('reading').textContent='Meter · '+fmt(measured)+' J/output token';
+  get('shape').textContent=r.ac_w.toFixed(1)+' W ÷ '+r.output_tps.toFixed(1)+' output tokens/s. Model inputs use '+spec.prompt+' prompt and '+spec.output+' output tokens at '+spec.bits+' bits.';
+  const table=get('forecasts');
+  table.replaceChildren();
+  const factor=v=>Math.max(v/measured,measured/v);
+  for(const [name,v] of Object.entries(r.predictions).sort((a,b)=>factor(a[1])-factor(b[1]))){
+    const row=table.insertRow();
+    for(const val of [name,fmt(v),signed(r.error_pct[name])+'%',factor(v).toFixed(2)+'×'])row.insertCell().textContent=val;
+  }
+}
+get('meter').onchange=showMeter;
+showMeter();
 </script>
 </body></html>

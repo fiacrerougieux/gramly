@@ -1,5 +1,6 @@
 import asyncio
 import json
+import math
 import sys
 import unittest
 from types import SimpleNamespace
@@ -39,6 +40,24 @@ class ComparisonTests(unittest.TestCase):
                 self.assertEqual(results["Gramly"]["batch"], 64)
             else:
                 self.assertNotIn("law", case)
+
+    def test_meter_reference(self):
+        wall = build.build(False)["wall"]
+        self.assertEqual(len(wall["rows"]), 18)
+        for name, score in wall["scores"].items():
+            errors = []
+            for row in wall["rows"]:
+                actual = row["ac_w"] / row["output_tps"]
+                self.assertAlmostEqual(actual, row["measured_j_per_token"])
+                ratio = row["predictions"][name] / actual
+                self.assertAlmostEqual(
+                    100 * (ratio - 1), row["error_pct"][name], places=5
+                )
+                errors.append(abs(math.log(ratio)))
+            self.assertAlmostEqual(
+                math.exp(sum(errors) / len(errors)), score["typical_factor"]
+            )
+        self.assertEqual(set(wall["scores"]), {"Gramly", "EcoLogits", "green-ai"})
 
     def test_effects(self):
         r = rp.Request("openai/gpt-4o", 32000, 500, 30000)

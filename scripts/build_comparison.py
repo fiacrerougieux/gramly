@@ -11,7 +11,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from studies.comparison import replay as rp
+from studies.comparison import meter, replay as rp
 
 HERE = ROOT / "studies/comparison"
 INPUT = ROOT / "fixtures/comparison/v1.json"
@@ -69,6 +69,10 @@ def build(native):
         INPUT,
         HERE / "requirements.txt",
         HERE / "replay.py",
+        HERE / "meter.py",
+        ROOT / "scripts/serving_candidate.py",
+        ROOT / "reports/Wall measurements.json",
+        ROOT / "data/mlperf_power.json",
         Path(__file__).resolve(),
         ROOT / "token_carbon.py",
     ]
@@ -115,7 +119,11 @@ def build(native):
             case["law"] = stable(rp.decode_pair(r, batch, results["Gramly"]))
         case.update(results=results, pairs=stable(rp.explain(results)))
         rows.append(case)
-    return dict(manifest=meta, cases=rows)
+    return dict(
+        manifest=meta,
+        cases=rows,
+        wall=stable(meter.benchmark(None if native else previous["wall"])),
+    )
 
 
 def artifacts(data):

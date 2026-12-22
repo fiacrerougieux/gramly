@@ -1,6 +1,14 @@
 # Gramly Compare
 
-Open [the explorer](../../docs/compare.html) locally or inspect [every request and result](../../data/estimator_comparison.json) and the [pairwise CSV](../../data/estimator_comparison.csv). The benchmark measures estimator disagreement. For accuracy against meters, see the [calibration leaderboard](../../reports/Calibration%20leaderboard.md).
+Open [the explorer](../../docs/compare.html) locally or inspect [every request and result](../../data/estimator_comparison.json) and the [pairwise CSV](../../data/estimator_comparison.csv). The explorer starts with 18 measured whole-server runs. The synthetic cases separately measure estimator disagreement.
+
+## Measured reference
+
+The JSON wall section pairs each forecast with measured AC watts divided by measured output tokens/s from [six MaxQ runs](../../reports/Wall%20measurements.json) and [twelve more MLPerf runs](../../data/mlperf_power.json). Each denominator is the throughput of the whole node. No meter readings enter the predictions.
+
+The three native engines use the same representative prompt and output counts, total and active sizes, assumed weight precision and batch 64 from the [serving benchmark](../../scripts/serving_candidate.py). These counts approximate each workload. Gramly uses the IT baseline without fleet idle. EcoLogits and green-ai use PUE 1 and their own GPU allocation rules. Only Gramly varies the GPU family. The [calibration leaderboard](../../reports/Calibration%20leaderboard.md) instead uses published peer equations. Token-Energy Law is excluded from wall scoring because it omits prefill.
+
+Signed error is 100 × (prediction / measured − 1). Typical error is exp(mean(abs(log(prediction / measured)))) with one vote per run. The lowest factor identifies the closest fit on this suite. Models and hardware repeat across rows, and the suite informed estimator development. It is neither an independent holdout nor evidence of which estimate is closest for a specific cloud request.
 
 ## Reproduce the snapshot
 

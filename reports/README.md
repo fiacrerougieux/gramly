@@ -2,7 +2,7 @@
 
 [Gramly Research](../research/README.md) connects these reports to the scientific roadmap and [benchmark targets](../research/benchmarks/README.md).
 
-[Gramly Compare](../studies/comparison/README.md) complements the calibration leaderboard with [per-request differences](../data/estimator_comparison.csv) from synthetic usage replay. These measure disagreement between tools. The calibration leaderboard evaluates errors against meters.
+[Gramly Compare](../studies/comparison/README.md) complements the calibration leaderboard with [per-request differences](../data/estimator_comparison.csv) from synthetic usage replay. The [JSON](../data/estimator_comparison.json) also scores native estimators against 18 MLPerf wall readings. The calibration leaderboard evaluates errors against meters.
 
 This index covers all git-tracked files in `reports/` (local untracked drafts are omitted). The directory contains three distinct kinds of documents with different verification guarantees:
 
