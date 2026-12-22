@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "checked": "2026-12-18",
+    "checked": "2026-12-22",
     "key": "OpenRouter provider_name, exactly as /api/v1/providers 'name' and /api/v1/generation 'provider_name' (snapshot in data/openrouter_snapshot_2026-12-04/providers.json)",
     "zones": "Electricity Maps zone keys (US-MIDA-PJM, FI) or cloud regions (aws:us-east-1), resolved by grid.resolve_zone. '@NAME' expands to a group below.",
     "confidence": "official = provider's own docs name the sites; declared = OpenRouter 'datacenters' field (country only); reported = trade press / third-party trackers; inferred = our guess from HQ, DNS or partners; unknown = location not knowable, range over a broad mix.",
@@ -14,191 +14,524 @@
     "procurement": "Optional renewable-contract disclosure {matching: hourly|annual|none|unknown, instruments, unbundled_recs, claim, report_year, source, hourly_cfe?, via_host?}. Accounting only: never changes the physical (location-based) grams. Providers without a block have published nothing we found. See reports/Provider PPAs and renewable accounting.md."
   },
   "groups": {
-    "US": ["US-MIDA-PJM", "US-MIDW-MISO", "US-TEX-ERCO", "US-SE-SOCO", "US-SW-AZPS", "US-NW-BPAT", "US-NW-PACW", "US-NW-PACE", "US-CENT-SWPP", "US-CAL-CISO", "US-TEN-TVA", "US-NW-NEVP", "US-NY-NYIS", "US-NE-ISNE"],
-    "EU": ["DE", "FR", "NL", "IE", "SE-SE3", "BE", "FI"],
-    "GLOBAL": ["US-MIDA-PJM", "US-MIDW-MISO", "US-TEX-ERCO", "US-SE-SOCO", "US-SW-AZPS", "US-NW-BPAT", "US-NW-PACW", "US-CENT-SWPP", "US-CAL-CISO", "US-TEN-TVA", "GB", "DE", "FR", "IE", "NL", "SE-SE3", "FI", "JP", "SG", "AU-NSW", "IN", "KR"]
+    "US": [
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-TEX-ERCO",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-NW-PACE",
+      "US-CENT-SWPP",
+      "US-CAL-CISO",
+      "US-TEN-TVA",
+      "US-NW-NEVP",
+      "US-NY-NYIS",
+      "US-NE-ISNE"
+    ],
+    "EU": [
+      "DE",
+      "FR",
+      "NL",
+      "IE",
+      "SE-SE3",
+      "BE",
+      "FI"
+    ],
+    "GLOBAL": [
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-TEX-ERCO",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-CENT-SWPP",
+      "US-CAL-CISO",
+      "US-TEN-TVA",
+      "GB",
+      "DE",
+      "FR",
+      "IE",
+      "NL",
+      "SE-SE3",
+      "FI",
+      "JP",
+      "SG",
+      "AU-NSW",
+      "IN",
+      "KR"
+    ]
   },
   "group_weights": {
     "US": {
       "US-MIDA-PJM": 0.382,
       "US-MIDW-MISO": 0.118,
       "US-TEX-ERCO": 0.098,
-      "US-SE-SOCO": 0.080,
+      "US-SE-SOCO": 0.08,
       "US-SW-AZPS": 0.063,
       "US-NW-BPAT": 0.059,
       "US-NW-PACW": 0.041,
       "US-NW-PACE": 0.039,
       "US-CENT-SWPP": 0.037,
-      "US-CAL-CISO": 0.030,
-      "US-TEN-TVA": 0.030,
+      "US-CAL-CISO": 0.03,
+      "US-TEN-TVA": 0.03,
       "US-NW-NEVP": 0.015,
       "US-NY-NYIS": 0.005,
       "US-NE-ISNE": 0.003
     },
     "EU": {
-      "DE": 0.370,
-      "FR": 0.200,
-      "NL": 0.140,
-      "IE": 0.140,
-      "SE-SE3": 0.060,
-      "BE": 0.050,
-      "FI": 0.040
+      "DE": 0.37,
+      "FR": 0.2,
+      "NL": 0.14,
+      "IE": 0.14,
+      "SE-SE3": 0.06,
+      "BE": 0.05,
+      "FI": 0.04
     },
     "GLOBAL": {
       "US-MIDA-PJM": 0.244,
       "US-MIDW-MISO": 0.075,
       "US-TEX-ERCO": 0.063,
       "US-SE-SOCO": 0.051,
-      "US-SW-AZPS": 0.040,
+      "US-SW-AZPS": 0.04,
       "US-NW-BPAT": 0.038,
       "US-NW-PACW": 0.026,
       "US-CENT-SWPP": 0.024,
-      "US-CAL-CISO": 0.020,
+      "US-CAL-CISO": 0.02,
       "US-TEN-TVA": 0.019,
-      "GB": 0.050,
+      "GB": 0.05,
       "DE": 0.058,
       "FR": 0.031,
       "IE": 0.022,
       "NL": 0.022,
-      "SE-SE3": 0.010,
+      "SE-SE3": 0.01,
       "FI": 0.007,
       "JP": 0.055,
       "SG": 0.042,
       "AU-NSW": 0.038,
       "IN": 0.035,
-      "KR": 0.030
+      "KR": 0.03
     }
   },
   "providers": {
     "Amazon Bedrock": {
-      "procurement": {"matching": "annual", "instruments": ["PPA", "unbundled REC"], "unbundled_recs": true, "claim": "100% annual renewable match (PPAs plus unbundled certificates)", "report_year": 2025, "source": "https://www.esgdive.com/news/amazon-2025-emissions-jump-as-ai-brings-momentum-and-complexity-report/825667/"},
-      "zones": ["aws:us-east-1", "aws:us-east-2", "aws:us-west-2"],
-      "tags": {"us-east-1": ["aws:us-east-1"], "us-east-2": ["aws:us-east-2"], "us-west-2": ["aws:us-west-2"],
-               "us": ["aws:us-east-1", "aws:us-east-2", "aws:us-west-2"],
-               "eu-west-1": ["aws:eu-west-1"], "eu-north-1": ["aws:eu-north-1"], "global": ["@GLOBAL"]},
-      "data_region": {"us": ["aws:us-east-1"], "europe": ["aws:eu-west-1"]},
+      "procurement": {
+        "matching": "annual",
+        "instruments": [
+          "PPA",
+          "unbundled REC"
+        ],
+        "unbundled_recs": true,
+        "claim": "100% annual renewable match (PPAs plus unbundled certificates)",
+        "report_year": 2025,
+        "source": "https://www.esgdive.com/news/amazon-2025-emissions-jump-as-ai-brings-momentum-and-complexity-report/825667/"
+      },
+      "zones": [
+        "aws:us-east-1",
+        "aws:us-east-2",
+        "aws:us-west-2"
+      ],
+      "tags": {
+        "us-east-1": [
+          "aws:us-east-1"
+        ],
+        "us-east-2": [
+          "aws:us-east-2"
+        ],
+        "us-west-2": [
+          "aws:us-west-2"
+        ],
+        "us": [
+          "aws:us-east-1",
+          "aws:us-east-2",
+          "aws:us-west-2"
+        ],
+        "eu-west-1": [
+          "aws:eu-west-1"
+        ],
+        "eu-north-1": [
+          "aws:eu-north-1"
+        ],
+        "global": [
+          "@GLOBAL"
+        ]
+      },
+      "data_region": {
+        "us": [
+          "aws:us-east-1"
+        ],
+        "europe": [
+          "aws:eu-west-1"
+        ]
+      },
       "pue": 1.14,
-      "pue_band": [1.08, 1.14, 1.22],
+      "pue_band": [
+        1.08,
+        1.14,
+        1.22
+      ],
       "pue_by_zone": {
-        "aws:eu-west-1": [1.09, 1.11, 1.14],
-        "aws:eu-north-1": [1.07, 1.09, 1.12],
-        "aws:us-east-1": [1.10, 1.14, 1.18],
-        "aws:us-east-2": [1.10, 1.14, 1.18],
-        "aws:us-west-2": [1.08, 1.12, 1.16]
+        "aws:eu-west-1": [
+          1.09,
+          1.11,
+          1.14
+        ],
+        "aws:eu-north-1": [
+          1.07,
+          1.09,
+          1.12
+        ],
+        "aws:us-east-1": [
+          1.1,
+          1.14,
+          1.18
+        ],
+        "aws:us-east-2": [
+          1.1,
+          1.14,
+          1.18
+        ],
+        "aws:us-west-2": [
+          1.08,
+          1.12,
+          1.16
+        ]
       },
       "pue_class": "hyperscaler",
       "pue_source": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
       "confidence": "official",
       "serves": {
         "as_of": "2026-12-10",
-        "sources": ["https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html",
-                    "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-meta-llama-3-3-70b-instruct.html",
-                    "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-deepseek-deepseek-r1.html"],
-        "us": {"models": ["meta-llama/llama-3.1-8b-instruct", "google/gemma-3-27b-it", "qwen/qwen3-32b",
-                          "meta-llama/llama-3.3-70b-instruct", "meta-llama/llama-4-maverick", "qwen/qwen3-235b-a22b",
-                          "deepseek/deepseek-r1", "moonshotai/kimi-k2.5", "z-ai/glm-5", "minimax/minimax-m2.5",
-                          "openai/gpt-oss-120b"],
-               "notes": {"google/gemma-3-27b-it": "listed as the pretrained (PT) checkpoint",
-                         "qwen/qwen3-235b-a22b": "Qwen3 235B A22B 2507, us-east-2 and us-west-2 only",
-                         "meta-llama/llama-3.1-405b-instruct": "legacy, end of life 7 July 2026",
-                         "mistralai/mistral-small-3.1-24b-instruct": "Bedrock's Mistral Small is the 2024 model"}},
-        "eu-west-1": {"models": ["google/gemma-3-27b-it", "qwen/qwen3-32b", "minimax/minimax-m2.5", "openai/gpt-oss-120b"],
-                      "notes": {"google/gemma-3-27b-it": "listed as the pretrained (PT) checkpoint"}},
-        "eu-north-1": {"models": ["qwen/qwen3-32b", "qwen/qwen3-235b-a22b", "deepseek/deepseek-r1", "moonshotai/kimi-k2.5",
-                                  "z-ai/glm-5", "minimax/minimax-m2.5", "openai/gpt-oss-120b"],
-                       "notes": {"deepseek/deepseek-r1": "served as DeepSeek V3.2 (same 671B/37B size)",
-                                 "qwen/qwen3-235b-a22b": "Qwen3 235B A22B 2507"}}
+        "sources": [
+          "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html",
+          "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-meta-llama-3-3-70b-instruct.html",
+          "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-deepseek-deepseek-r1.html"
+        ],
+        "us": {
+          "models": [
+            "meta-llama/llama-3.1-8b-instruct",
+            "google/gemma-3-27b-it",
+            "qwen/qwen3-32b",
+            "meta-llama/llama-3.3-70b-instruct",
+            "meta-llama/llama-4-maverick",
+            "qwen/qwen3-235b-a22b",
+            "deepseek/deepseek-r1",
+            "moonshotai/kimi-k2.5",
+            "z-ai/glm-5",
+            "minimax/minimax-m2.5",
+            "openai/gpt-oss-120b"
+          ],
+          "notes": {
+            "google/gemma-3-27b-it": "listed as the pretrained (PT) checkpoint",
+            "qwen/qwen3-235b-a22b": "Qwen3 235B A22B 2507, us-east-2 and us-west-2 only",
+            "meta-llama/llama-3.1-405b-instruct": "legacy, end of life 7 July 2026",
+            "mistralai/mistral-small-3.1-24b-instruct": "Bedrock's Mistral Small is the 2024 model"
+          }
+        },
+        "eu-west-1": {
+          "models": [
+            "google/gemma-3-27b-it",
+            "qwen/qwen3-32b",
+            "minimax/minimax-m2.5",
+            "openai/gpt-oss-120b"
+          ],
+          "notes": {
+            "google/gemma-3-27b-it": "listed as the pretrained (PT) checkpoint"
+          }
+        },
+        "eu-north-1": {
+          "models": [
+            "qwen/qwen3-32b",
+            "qwen/qwen3-235b-a22b",
+            "deepseek/deepseek-r1",
+            "moonshotai/kimi-k2.5",
+            "z-ai/glm-5",
+            "minimax/minimax-m2.5",
+            "openai/gpt-oss-120b"
+          ],
+          "notes": {
+            "deepseek/deepseek-r1": "served as DeepSeek V3.2 (same 671B/37B size)",
+            "qwen/qwen3-235b-a22b": "Qwen3 235B A22B 2507"
+          }
+        }
       },
       "basis": "OpenRouter in-region routing docs: default US region us-east-1, EU eu-west-1. Direct API: eu-north-1 (Stockholm) serves Qwen3, DeepSeek V3.2, Kimi K2.5, GLM-5, MiniMax M2.5 and gpt-oss in-Region (AWS 2025 Region PUE 1.09); Llama and DeepSeek-R1 are US-only. Untagged traffic may use a 'us.' cross-region profile (us-east-1/us-east-2/us-west-2). AWS 2025 Sustainability Report fleet PUE 1.14 (regional published PUEs span Spain 1.06, Ireland 1.11, US ~1.12-1.14 up to Paris 1.35).",
-      "sources": ["https://openrouter.ai/docs/guides/features/in-region-routing",
-                  "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html",
-                  "https://docs.aws.amazon.com/bedrock/latest/userguide/global-cross-region-inference.html",
-                  "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html",
-                  "https://sustainability.aboutamazon.com/content/dam/sustainability-marketing-site/12-the-cloud/aws-pue-wue.csv"]
+      "sources": [
+        "https://openrouter.ai/docs/guides/features/in-region-routing",
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html",
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/global-cross-region-inference.html",
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html",
+        "https://sustainability.aboutamazon.com/content/dam/sustainability-marketing-site/12-the-cloud/aws-pue-wue.csv"
+      ]
     },
     "Google": {
-      "procurement": {"matching": "hourly", "instruments": ["PPA"], "unbundled_recs": false, "claim": "100% annual renewable match; hourly carbon-free energy about 65% fleet-wide (2025), published per Cloud region", "report_year": 2025, "source": "https://sustainability.google/files/6b09a7cbecbf228f4d30ad089301578eb599425e/alphabet-fy2025-environmental-indicators-assurance-letter.pdf", "hourly_cfe": "google"},
-      "zones": ["gcp:us-central1", "gcp:us-east5"],
-      "tags": {"us-east5": ["gcp:us-east5"], "us": ["gcp:us-central1", "gcp:us-east5"],
-               "eu": ["gcp:europe-west1"], "europe": ["gcp:europe-west1"], "europe-west4": ["gcp:europe-west4"],
-               "global": ["@GLOBAL"]},
-      "data_region": {"us": ["gcp:us-central1", "gcp:us-east5"], "europe": ["gcp:europe-west1"]},
+      "procurement": {
+        "matching": "hourly",
+        "instruments": [
+          "PPA"
+        ],
+        "unbundled_recs": false,
+        "claim": "100% annual renewable match; hourly carbon-free energy about 65% fleet-wide (2025), published per Cloud region",
+        "report_year": 2025,
+        "source": "https://sustainability.google/files/6b09a7cbecbf228f4d30ad089301578eb599425e/alphabet-fy2025-environmental-indicators-assurance-letter.pdf",
+        "hourly_cfe": "google"
+      },
+      "zones": [
+        "gcp:us-central1",
+        "gcp:us-east5"
+      ],
+      "tags": {
+        "us-east5": [
+          "gcp:us-east5"
+        ],
+        "us": [
+          "gcp:us-central1",
+          "gcp:us-east5"
+        ],
+        "eu": [
+          "gcp:europe-west1"
+        ],
+        "europe": [
+          "gcp:europe-west1"
+        ],
+        "europe-west4": [
+          "gcp:europe-west4"
+        ],
+        "global": [
+          "@GLOBAL"
+        ]
+      },
+      "data_region": {
+        "us": [
+          "gcp:us-central1",
+          "gcp:us-east5"
+        ],
+        "europe": [
+          "gcp:europe-west1"
+        ]
+      },
       "pue": 1.09,
-      "pue_band": [1.06, 1.09, 1.14],
+      "pue_band": [
+        1.06,
+        1.09,
+        1.14
+      ],
       "pue_by_zone": {
-        "gcp:us-central1": [1.09, 1.11, 1.13],
-        "gcp:europe-west1": [1.07, 1.09, 1.11],
-        "gcp:europe-west4": [1.05, 1.07, 1.09],
-        "gcp:us-east5": [1.07, 1.09, 1.12]
+        "gcp:us-central1": [
+          1.09,
+          1.11,
+          1.13
+        ],
+        "gcp:europe-west1": [
+          1.07,
+          1.09,
+          1.11
+        ],
+        "gcp:europe-west4": [
+          1.05,
+          1.07,
+          1.09
+        ],
+        "gcp:us-east5": [
+          1.07,
+          1.09,
+          1.12
+        ]
       },
       "pue_class": "hyperscaler",
       "pue_source": "https://www.google.com/about/datacenters/efficiency/",
       "confidence": "official",
       "serves": {
         "as_of": "2026-12-10",
-        "sources": ["https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations",
-                    "https://docs.cloud.google.com/gemini/platform/models/deprecations/open-models",
-                    "https://docs.cloud.google.com/gemini/platform/resources/data-residency"],
-        "us": {"models": ["mistralai/mistral-small-3.1-24b-instruct", "meta-llama/llama-4-maverick", "openai/gpt-oss-120b"],
-               "notes": {"mistralai/mistral-small-3.1-24b-instruct": "partner model, us-central1 only",
-                         "meta-llama/llama-4-maverick": "us-east5 only",
-                         "openai/gpt-oss-120b": "global endpoint, processed in the US",
-                         "meta-llama/llama-3.3-70b-instruct": "retired 21 October 2026",
-                         "qwen/qwen3-235b-a22b": "retired 21 October 2026",
-                         "deepseek/deepseek-r1": "retired 21 October 2026",
-                         "z-ai/glm-5": "retired 21 October 2026"}},
-        "europe": {"models": [], "notes": {}},
-        "europe-west4": {"models": ["mistralai/mistral-small-3.1-24b-instruct"],
-                         "notes": {"mistralai/mistral-small-3.1-24b-instruct": "partner model"}}
+        "sources": [
+          "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations",
+          "https://docs.cloud.google.com/gemini/platform/models/deprecations/open-models",
+          "https://docs.cloud.google.com/gemini/platform/resources/data-residency"
+        ],
+        "us": {
+          "models": [
+            "mistralai/mistral-small-3.1-24b-instruct",
+            "meta-llama/llama-4-maverick",
+            "openai/gpt-oss-120b"
+          ],
+          "notes": {
+            "mistralai/mistral-small-3.1-24b-instruct": "partner model, us-central1 only",
+            "meta-llama/llama-4-maverick": "us-east5 only",
+            "openai/gpt-oss-120b": "global endpoint, processed in the US",
+            "meta-llama/llama-3.3-70b-instruct": "retired 21 October 2026",
+            "qwen/qwen3-235b-a22b": "retired 21 October 2026",
+            "deepseek/deepseek-r1": "retired 21 October 2026",
+            "z-ai/glm-5": "retired 21 October 2026"
+          }
+        },
+        "europe": {
+          "models": [],
+          "notes": {}
+        },
+        "europe-west4": {
+          "models": [
+            "mistralai/mistral-small-3.1-24b-instruct"
+          ],
+          "notes": {
+            "mistralai/mistral-small-3.1-24b-instruct": "partner model"
+          }
+        }
       },
       "basis": "Google Vertex. Most open models' pay-per-token APIs retired 2026-10-21; for open models only Mistral Small 3.1 (us-central1, europe-west4), Llama 4 Maverick (us-east5) and gpt-oss-120b (global, US processing) remain. OpenRouter recommends us-central1 (US, Council Bluffs published TTM PUE 1.11) and europe-west1 (EU, St. Ghislain published PUE 1.09); Vertex 'global' processing region cannot be known. Fleet-wide PUE 1.09 (band 1.06-1.14 across campuses, 2026 Environmental Report).",
-      "sources": ["https://openrouter.ai/docs/guides/features/in-region-routing",
-                  "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations"]
+      "sources": [
+        "https://openrouter.ai/docs/guides/features/in-region-routing",
+        "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations"
+      ]
     },
     "Azure": {
-      "procurement": {"matching": "annual", "instruments": ["PPA"], "unbundled_recs": false, "claim": "100% annual renewable match (PPAs; stopped buying unbundled certificates in FY25)", "report_year": 2025, "source": "https://www.esgdive.com/news/microsofts-data-center-expansion-drove-25-emissions-spike-2025-environmental-sustainability-report/825082/"},
-      "zones": ["@GLOBAL"],
-      "tags": {"swedencentral": ["azure:swedencentral"], "eu": ["azure:swedencentral", "azure:westeurope"],
-               "us": ["azure:eastus", "azure:eastus2"], "global": ["@GLOBAL"]},
-      "data_region": {"us": ["azure:eastus", "azure:eastus2"], "europe": ["azure:swedencentral", "azure:westeurope"]},
-      "zone_weights": {"NL": 0.647, "SE-SE3": 0.353},
+      "procurement": {
+        "matching": "annual",
+        "instruments": [
+          "PPA"
+        ],
+        "unbundled_recs": false,
+        "claim": "100% annual renewable match (PPAs; stopped buying unbundled certificates in FY25)",
+        "report_year": 2025,
+        "source": "https://www.esgdive.com/news/microsofts-data-center-expansion-drove-25-emissions-spike-2025-environmental-sustainability-report/825082/"
+      },
+      "zones": [
+        "@GLOBAL"
+      ],
+      "tags": {
+        "swedencentral": [
+          "azure:swedencentral"
+        ],
+        "eu": [
+          "azure:swedencentral",
+          "azure:westeurope"
+        ],
+        "us": [
+          "azure:eastus",
+          "azure:eastus2"
+        ],
+        "global": [
+          "@GLOBAL"
+        ]
+      },
+      "data_region": {
+        "us": [
+          "azure:eastus",
+          "azure:eastus2"
+        ],
+        "europe": [
+          "azure:swedencentral",
+          "azure:westeurope"
+        ]
+      },
+      "zone_weights": {
+        "NL": 0.647,
+        "SE-SE3": 0.353
+      },
       "zone_weights_source": "Microsoft 2026 Environmental Data Fact Sheet (FY25 Table 15 metered electricity: Hollands Kroon 1,291,170 MWh vs Sweden 704,549 MWh)",
       "pue": 1.17,
-      "pue_band": [1.12, 1.17, 1.24],
+      "pue_band": [
+        1.12,
+        1.17,
+        1.24
+      ],
       "pue_by_zone": {
-        "azure:swedencentral": [1.10, 1.14, 1.18],
-        "azure:westeurope": [1.13, 1.17, 1.22],
-        "azure:eastus": [1.14, 1.17, 1.23],
-        "azure:eastus2": [1.14, 1.17, 1.23]
+        "azure:swedencentral": [
+          1.1,
+          1.14,
+          1.18
+        ],
+        "azure:westeurope": [
+          1.13,
+          1.17,
+          1.22
+        ],
+        "azure:eastus": [
+          1.14,
+          1.17,
+          1.23
+        ],
+        "azure:eastus2": [
+          1.14,
+          1.17,
+          1.23
+        ]
       },
       "pue_class": "hyperscaler",
       "pue_source": "https://datacenters.microsoft.com/sustainability/efficiency/",
       "confidence": "official",
       "serves": {
         "as_of": "2026-12-10",
-        "sources": ["https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability",
-                    "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners"],
-        "swedencentral": {"models": [], "notes": {}},
-        "global": {"models": ["mistralai/mistral-small-3.1-24b-instruct", "meta-llama/llama-3.3-70b-instruct",
-                              "meta-llama/llama-4-maverick", "deepseek/deepseek-r1", "moonshotai/kimi-k2.5"],
-                   "notes": {"mistralai/mistral-small-3.1-24b-instruct": "partner model mistral-small-2503",
-                             "deepseek/deepseek-r1": "served as DeepSeek V3.2 (same 671B/37B size)",
-                             "moonshotai/kimi-k2.5": "preview"}}
+        "sources": [
+          "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability",
+          "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners"
+        ],
+        "swedencentral": {
+          "models": [],
+          "notes": {}
+        },
+        "global": {
+          "models": [
+            "mistralai/mistral-small-3.1-24b-instruct",
+            "meta-llama/llama-3.3-70b-instruct",
+            "meta-llama/llama-4-maverick",
+            "deepseek/deepseek-r1",
+            "moonshotai/kimi-k2.5"
+          ],
+          "notes": {
+            "mistralai/mistral-small-3.1-24b-instruct": "partner model mistral-small-2503",
+            "deepseek/deepseek-r1": "served as DeepSeek V3.2 (same 671B/37B size)",
+            "moonshotai/kimi-k2.5": "preview"
+          }
+        }
       },
       "basis": "Region fixed per resource; OpenRouter EU examples are Sweden Central and West Europe. Open-weight models sold by Azure (Llama 3.3 70B, Llama 4 Maverick, DeepSeek V3.2, Kimi K2.5; partner Mistral Small 3.1) are Global Standard only, so their processing region is any Azure region. Global Standard deployments may process in any Azure region. FY25 fleet PUE 1.17 (regional band 1.12-1.24, Microsoft 2026 Environmental Report).",
-      "sources": ["https://openrouter.ai/docs/guides/features/in-region-routing",
-                  "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types"]
+      "sources": [
+        "https://openrouter.ai/docs/guides/features/in-region-routing",
+        "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types"
+      ]
     },
     "Google AI Studio": {
-      "procurement": {"matching": "hourly", "instruments": ["PPA"], "unbundled_recs": false, "claim": "100% annual renewable match; hourly carbon-free energy about 65% fleet-wide (2025), published per Cloud region", "report_year": 2025, "source": "https://sustainability.google/files/6b09a7cbecbf228f4d30ad089301578eb599425e/alphabet-fy2025-environmental-indicators-assurance-letter.pdf", "hourly_cfe": "google"},
-      "zones": ["@GLOBAL"], "pue": 1.09, "pue_band": [1.06, 1.09, 1.14], "pue_class": "hyperscaler",
-      "pue_source": "https://www.google.com/about/datacenters/efficiency/", "confidence": "unknown",
-      "tags": {"global": ["@GLOBAL"]},
+      "procurement": {
+        "matching": "hourly",
+        "instruments": [
+          "PPA"
+        ],
+        "unbundled_recs": false,
+        "claim": "100% annual renewable match; hourly carbon-free energy about 65% fleet-wide (2025), published per Cloud region",
+        "report_year": 2025,
+        "source": "https://sustainability.google/files/6b09a7cbecbf228f4d30ad089301578eb599425e/alphabet-fy2025-environmental-indicators-assurance-letter.pdf",
+        "hourly_cfe": "google"
+      },
+      "zones": [
+        "@GLOBAL"
+      ],
+      "pue": 1.09,
+      "pue_band": [
+        1.06,
+        1.09,
+        1.14
+      ],
+      "pue_class": "hyperscaler",
+      "pue_source": "https://www.google.com/about/datacenters/efficiency/",
+      "confidence": "unknown",
+      "tags": {
+        "global": [
+          "@GLOBAL"
+        ]
+      },
       "serves": {
         "as_of": "2026-12-11",
-        "sources": ["https://gemma.ai/deployment/gemini-api/", "https://aistudio.google.com/docs/pricing"],
+        "sources": [
+          "https://gemma.ai/deployment/gemini-api/",
+          "https://aistudio.google.com/docs/pricing"
+        ],
         "global": {
-          "models": ["google/gemma-4-31b-it", "google/gemma-4-26b-a4b-it"],
+          "models": [
+            "google/gemma-4-31b-it",
+            "google/gemma-4-26b-a4b-it"
+          ],
           "notes": {
             "google/gemma-4-31b-it": "free tier only; no paid price",
             "google/gemma-4-26b-a4b-it": "free tier only; no paid price",
@@ -206,24 +539,70 @@
           }
         }
       },
-      "basis": "Google global fleet; no region published. Fleet-wide PUE 1.09 (band 1.06-1.14 across campuses, Google 2026 Environmental Report).", "sources": []
+      "basis": "Google global fleet; no region published. Fleet-wide PUE 1.09 (band 1.06-1.14 across campuses, Google 2026 Environmental Report).",
+      "sources": []
     },
     "OpenAI": {
-      "procurement": {"matching": "none", "instruments": [], "unbundled_recs": null, "claim": "no emissions inventory or renewable purchases published; hosts (Azure) claim annual matching", "report_year": 2026, "source": "https://fortune.com/2026/08/12/ai-giants-are-quiet-on-climate-in-sign-of-post-esg-wall-street/", "via_host": "Azure"},
-      "zones": ["azure:eastus", "azure:eastus2", "US-TEX-ERCO"],
-      "data_region": {"europe": ["@EU"]},
+      "procurement": {
+        "matching": "none",
+        "instruments": [],
+        "unbundled_recs": null,
+        "claim": "no emissions inventory or renewable purchases published; hosts (Azure) claim annual matching",
+        "report_year": 2026,
+        "source": "https://fortune.com/2026/08/12/ai-giants-are-quiet-on-climate-in-sign-of-post-esg-wall-street/",
+        "via_host": "Azure"
+      },
+      "zones": [
+        "azure:eastus",
+        "azure:eastus2",
+        "US-TEX-ERCO"
+      ],
+      "data_region": {
+        "europe": [
+          "@EU"
+        ]
+      },
       "pue_class": "hyperscaler",
       "pue_by_zone": {
-        "azure:eastus": [1.14, 1.17, 1.23],
-        "azure:eastus2": [1.14, 1.17, 1.23],
-        "US-MIDA-PJM": [1.14, 1.17, 1.23],
-        "US-TEX-ERCO": [1.10, 1.18, 1.30]
+        "azure:eastus": [
+          1.14,
+          1.17,
+          1.23
+        ],
+        "azure:eastus2": [
+          1.14,
+          1.17,
+          1.23
+        ],
+        "US-MIDA-PJM": [
+          1.14,
+          1.17,
+          1.23
+        ],
+        "US-TEX-ERCO": [
+          1.1,
+          1.18,
+          1.3
+        ]
       },
       "btm": {
-        "zones": ["US-TEX-ERCO"],
-        "f_btm": [0.00, 0.50],
-        "ef_lifecycle": [490, 560, 700],
-        "ef_direct": [450, 500, 600],
+        "zones": [
+          "US-TEX-ERCO"
+        ],
+        "f_btm": [
+          0.0,
+          0.5
+        ],
+        "ef_lifecycle": [
+          490,
+          560,
+          700
+        ],
+        "ef_direct": [
+          450,
+          500,
+          600
+        ],
         "fuel": "simple_cycle_gas_turbines",
         "onsite_gen": [
           {
@@ -235,8 +614,24 @@
             "status": "operating_bridging_to_grid",
             "as_of": "2026-12-08",
             "phases": [
-              {"start_date": "2025-06-01", "end_date": "2026-06-30", "f_btm": [0.25, 0.75], "role": "primary_bridge_power"},
-              {"start_date": "2026-07-01", "end_date": null, "f_btm": [0.00, 0.50], "role": "grid_plus_backup_or_peaking"}
+              {
+                "start_date": "2025-06-01",
+                "end_date": "2026-06-30",
+                "f_btm": [
+                  0.25,
+                  0.75
+                ],
+                "role": "primary_bridge_power"
+              },
+              {
+                "start_date": "2026-07-01",
+                "end_date": null,
+                "f_btm": [
+                  0.0,
+                  0.5
+                ],
+                "role": "grid_plus_backup_or_peaking"
+              }
             ],
             "sources": [
               "https://cleanview.co/reports/behind-the-meter-data-centers/full-report/stargate-abilene",
@@ -248,27 +643,79 @@
       "confidence": "inferred",
       "evidence_date": "2026-12-08",
       "basis": "Default api.openai.com region undisclosed. PUE scoped by facility: Azure US regions use Azure hyperscaler PUE band (1.14-1.23, unblended); Abilene TX (Stargate, US-TEX-ERCO) uses AI factory PUE band (1.10-1.30) and dated on-site gas turbines (360 MW initial GE LM2500XPRESS + Solar Titan 350; primary bridge pre-energisation transitioning to 0-50% BTM). eu.api.openai.com exists for EU data residency.",
-      "sources": ["https://developers.openai.com/api/docs/guides/data-residency?site_locale=en",
-                  "https://openai.com/index/stargate-advances-with-partnership-with-oracle/",
-                  "https://cleanview.co/reports/behind-the-meter-data-centers/full-report/stargate-abilene"]
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/data-residency?site_locale=en",
+        "https://openai.com/index/stargate-advances-with-partnership-with-oracle/",
+        "https://cleanview.co/reports/behind-the-meter-data-centers/full-report/stargate-abilene"
+      ]
     },
     "Anthropic": {
-      "procurement": {"matching": "none", "instruments": [], "unbundled_recs": null, "claim": "no emissions inventory or renewable purchases published; hosts (AWS, Google Cloud) make their own claims", "report_year": 2026, "source": "https://fortune.com/2026/08/12/ai-giants-are-quiet-on-climate-in-sign-of-post-esg-wall-street/", "via_host": "Amazon Bedrock"},
-      "zones": ["aws:us-east-1", "US-MIDA-PJM", "US-MIDW-MISO", "gcp:us-central1", "US-TEX-ERCO", "US-NY-NYIS", "US-TEN-TVA"],
+      "procurement": {
+        "matching": "none",
+        "instruments": [],
+        "unbundled_recs": null,
+        "claim": "no emissions inventory or renewable purchases published; hosts (AWS, Google Cloud) make their own claims",
+        "report_year": 2026,
+        "source": "https://fortune.com/2026/08/12/ai-giants-are-quiet-on-climate-in-sign-of-post-esg-wall-street/",
+        "via_host": "Amazon Bedrock"
+      },
+      "zones": [
+        "aws:us-east-1",
+        "US-MIDA-PJM",
+        "US-MIDW-MISO",
+        "gcp:us-central1",
+        "US-TEX-ERCO",
+        "US-NY-NYIS",
+        "US-TEN-TVA"
+      ],
       "zone_dates": {
-        "aws:us-east-1": {"start_date": "2023-09-25", "basis": "Amazon investment and AWS as Anthropic's cloud provider"},
-        "US-MIDA-PJM": {"start_date": "2025-10-29", "basis": "Project Rainier, New Carlisle IN (Indiana Michigan Power, PJM), live 29 Oct 2025"},
-        "US-MIDW-MISO": {"start_date": "2025-10-29", "basis": "AWS Ridgeland/Canton MS (Entergy Mississippi, MISO), reported as Rainier sites; Epoch: likely, not confirmed"},
-        "gcp:us-central1": {"start_date": "2023-02-03", "basis": "Google Cloud partnership; TPU capacity"},
-        "US-NY-NYIS": {"start_date": "2026-07-01", "basis": "Fluidstack Lake Mariner, Barker NY: first 42 MW online early July 2026"},
-        "US-TEX-ERCO": {"start_date": "2026-09-30", "basis": "Fluidstack Barber Lake, Colorado City TX (Oncor, ERCOT): 168 MW targeted by 30 Sep 2026"},
-        "US-TEN-TVA": {"start_date": "2026-05-06", "basis": "SpaceX/xAI Colossus 1, Memphis TN: all its capacity rented to Anthropic from 6 May 2026, for Claude Pro and Max"}
+        "aws:us-east-1": {
+          "start_date": "2023-09-25",
+          "basis": "Amazon investment and AWS as Anthropic's cloud provider"
+        },
+        "US-MIDA-PJM": {
+          "start_date": "2025-10-29",
+          "basis": "Project Rainier, New Carlisle IN (Indiana Michigan Power, PJM), live 29 Oct 2025"
+        },
+        "US-MIDW-MISO": {
+          "start_date": "2025-10-29",
+          "basis": "AWS Ridgeland/Canton MS (Entergy Mississippi, MISO), reported as Rainier sites; Epoch: likely, not confirmed"
+        },
+        "gcp:us-central1": {
+          "start_date": "2023-02-03",
+          "basis": "Google Cloud partnership; TPU capacity"
+        },
+        "US-NY-NYIS": {
+          "start_date": "2026-07-01",
+          "basis": "Fluidstack Lake Mariner, Barker NY: first 42 MW online early July 2026"
+        },
+        "US-TEX-ERCO": {
+          "start_date": "2026-09-30",
+          "basis": "Fluidstack Barber Lake, Colorado City TX (Oncor, ERCOT): 168 MW targeted by 30 Sep 2026"
+        },
+        "US-TEN-TVA": {
+          "start_date": "2026-05-06",
+          "basis": "SpaceX/xAI Colossus 1, Memphis TN: all its capacity rented to Anthropic from 6 May 2026, for Claude Pro and Max"
+        }
       },
       "btm": {
-        "zones": ["US-TEN-TVA"],
-        "f_btm": [0.10, 0.60],
-        "ef_lifecycle": [490, 560, 700],
-        "ef_direct": [450, 500, 600],
+        "zones": [
+          "US-TEN-TVA"
+        ],
+        "f_btm": [
+          0.1,
+          0.6
+        ],
+        "ef_lifecycle": [
+          490,
+          560,
+          700
+        ],
+        "ef_direct": [
+          450,
+          500,
+          600
+        ],
         "fuel": "simple_cycle_gas_turbines",
         "onsite_gen": [
           {
@@ -279,11 +726,29 @@
             "status": "operating_grid_plus_btm",
             "as_of": "2026-12-12",
             "phases": [
-              {"start_date": "2026-05-06", "end_date": "2026-10-31", "f_btm": [0.40, 0.85], "role": "primary_btm_turbines"},
-              {"start_date": "2026-11-01", "end_date": null, "f_btm": [0.10, 0.60], "role": "tva_grid_plus_btm_turbines"}
+              {
+                "start_date": "2026-05-06",
+                "end_date": "2026-10-31",
+                "f_btm": [
+                  0.4,
+                  0.85
+                ],
+                "role": "primary_btm_turbines"
+              },
+              {
+                "start_date": "2026-11-01",
+                "end_date": null,
+                "f_btm": [
+                  0.1,
+                  0.6
+                ],
+                "role": "tva_grid_plus_btm_turbines"
+              }
             ],
-            "sources": ["https://www.anthropic.com/news/higher-limits-spacex",
-                        "https://newsletter.semianalysis.com/p/how-ai-labs-are-solving-the-power"]
+            "sources": [
+              "https://www.anthropic.com/news/higher-limits-spacex",
+              "https://newsletter.semianalysis.com/p/how-ai-labs-are-solving-the-power"
+            ]
           }
         ]
       },
@@ -291,37 +756,97 @@
       "confidence": "inferred",
       "evidence_date": "2026-12-12",
       "basis": "One global API host; inference_geo 'global' (default) or 'us'. No per-site traffic split is published, so every zone in service at the call's date is a candidate. AWS: Project Rainier, New Carlisle IN (PJM) and the Mississippi sites (MISO). Google TPUs: Google Cloud plus Fluidstack Lake Mariner NY (from Jul 2026) and Barber Lake TX (from about Sep 2026). SpaceX/xAI Colossus 1, Memphis (TVA) from May 2026, with xAI's on-site gas phases. Azure (from Nov 2026) and CoreWeave sites are unnamed and not listed. Watchlist: Caterpillar on-site gas generators planned 2026-2028 (not yet blended). See reports/AI lab compute contracts.md.",
-      "sources": ["https://anthropic.com/news/expanding-our-use-of-google-cloud-tpus-and-services",
-                  "https://convergedigest.com/what-we-know-about-anthropics-infrastructure-commitments-so-far/",
-                  "https://www.aboutamazon.com/news/aws/aws-project-rainier-ai-trainium-chips-compute-cluster",
-                  "https://epoch.ai/data/ai-data-centers/directory/amazon-ridgeland",
-                  "https://measuredai.substack.com/p/anthropic-data-centers",
-                  "https://www.anthropic.com/news/higher-limits-spacex"]
+      "sources": [
+        "https://anthropic.com/news/expanding-our-use-of-google-cloud-tpus-and-services",
+        "https://convergedigest.com/what-we-know-about-anthropics-infrastructure-commitments-so-far/",
+        "https://www.aboutamazon.com/news/aws/aws-project-rainier-ai-trainium-chips-compute-cluster",
+        "https://epoch.ai/data/ai-data-centers/directory/amazon-ridgeland",
+        "https://measuredai.substack.com/p/anthropic-data-centers",
+        "https://www.anthropic.com/news/higher-limits-spacex"
+      ]
     },
     "Claude Platform on AWS": {
-      "procurement": {"matching": "annual", "instruments": ["PPA", "unbundled REC"], "unbundled_recs": true, "claim": "100% annual renewable match (PPAs plus unbundled certificates)", "report_year": 2025, "source": "https://www.esgdive.com/news/amazon-2025-emissions-jump-as-ai-brings-momentum-and-complexity-report/825667/"},
-      "zones": ["aws:us-east-1", "aws:us-east-2", "aws:us-west-2"],
-      "pue": 1.14, "pue_band": [1.08, 1.14, 1.22],
+      "procurement": {
+        "matching": "annual",
+        "instruments": [
+          "PPA",
+          "unbundled REC"
+        ],
+        "unbundled_recs": true,
+        "claim": "100% annual renewable match (PPAs plus unbundled certificates)",
+        "report_year": 2025,
+        "source": "https://www.esgdive.com/news/amazon-2025-emissions-jump-as-ai-brings-momentum-and-complexity-report/825667/"
+      },
+      "zones": [
+        "aws:us-east-1",
+        "aws:us-east-2",
+        "aws:us-west-2"
+      ],
+      "pue": 1.14,
+      "pue_band": [
+        1.08,
+        1.14,
+        1.22
+      ],
       "pue_by_zone": {
-        "aws:us-east-1": [1.10, 1.14, 1.18],
-        "aws:us-east-2": [1.10, 1.14, 1.18],
-        "aws:us-west-2": [1.08, 1.12, 1.16]
+        "aws:us-east-1": [
+          1.1,
+          1.14,
+          1.18
+        ],
+        "aws:us-east-2": [
+          1.1,
+          1.14,
+          1.18
+        ],
+        "aws:us-west-2": [
+          1.08,
+          1.12,
+          1.16
+        ]
       },
       "pue_class": "hyperscaler",
       "pue_source": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
       "confidence": "inferred",
-      "basis": "Inferred from the name: AWS US regions (AWS 2025 Sustainability Report fleet PUE 1.14, US regional band 1.08-1.18).", "sources": []
+      "basis": "Inferred from the name: AWS US regions (AWS 2025 Sustainability Report fleet PUE 1.14, US regional band 1.08-1.18).",
+      "sources": []
     },
     "xAI": {
-      "procurement": {"matching": "none", "instruments": [], "unbundled_recs": null, "claim": "no renewable purchases disclosed; runs on-site gas turbines", "report_year": 2026, "source": "https://fortune.com/2026/08/12/ai-giants-are-quiet-on-climate-in-sign-of-post-esg-wall-street/"},
-      "zones": ["US-TEN-TVA"],
-      "tags": {"us": ["US-TEN-TVA"]},
+      "procurement": {
+        "matching": "none",
+        "instruments": [],
+        "unbundled_recs": null,
+        "claim": "no renewable purchases disclosed; runs on-site gas turbines",
+        "report_year": 2026,
+        "source": "https://fortune.com/2026/08/12/ai-giants-are-quiet-on-climate-in-sign-of-post-esg-wall-street/"
+      },
+      "zones": [
+        "US-TEN-TVA"
+      ],
+      "tags": {
+        "us": [
+          "US-TEN-TVA"
+        ]
+      },
       "pue_class": "ai_factory",
       "btm": {
-        "zones": ["US-TEN-TVA"],
-        "f_btm": [0.10, 0.60],
-        "ef_lifecycle": [490, 560, 700],
-        "ef_direct": [450, 500, 600],
+        "zones": [
+          "US-TEN-TVA"
+        ],
+        "f_btm": [
+          0.1,
+          0.6
+        ],
+        "ef_lifecycle": [
+          490,
+          560,
+          700
+        ],
+        "ef_direct": [
+          450,
+          500,
+          600
+        ],
         "fuel": "simple_cycle_gas_turbines",
         "onsite_gen": [
           {
@@ -332,8 +857,24 @@
             "status": "operating_grid_plus_btm",
             "as_of": "2026-12-08",
             "phases": [
-              {"start_date": "2024-09-01", "end_date": "2026-10-31", "f_btm": [0.40, 0.85], "role": "primary_btm_turbines"},
-              {"start_date": "2026-11-01", "end_date": null, "f_btm": [0.10, 0.60], "role": "tva_grid_plus_btm_turbines"}
+              {
+                "start_date": "2024-09-01",
+                "end_date": "2026-10-31",
+                "f_btm": [
+                  0.4,
+                  0.85
+                ],
+                "role": "primary_btm_turbines"
+              },
+              {
+                "start_date": "2026-11-01",
+                "end_date": null,
+                "f_btm": [
+                  0.1,
+                  0.6
+                ],
+                "role": "tva_grid_plus_btm_turbines"
+              }
             ],
             "sources": [
               "https://newsletter.semianalysis.com/p/how-ai-labs-are-solving-the-power",
@@ -345,236 +886,1036 @@
       "confidence": "reported",
       "evidence_date": "2026-12-08",
       "basis": "Colossus / Colossus 2 (Memphis TN, TVA). >500 MW Solar SMT130 mobile turbines + VoltaGrid engines; Colossus 2 connected to TVA power grid (~1 GW) with on-site battery storage in Nov 2026; remaining on-site gas share blended at 10-60% BTM.",
-      "sources": ["https://www.wsmv.com/2026/11/30/elon-musks-mega-data-center-west-tennessee-connects-tva-power-grid/",
-                  "https://x.ai/memphis/updates",
-                  "https://www.datacenterdynamics.com/en/news/musks-xai-gets-go-ahead-for-41-natural-gas-turbines-in-mississippi-to-power-colossus-data-centers",
-                  "https://newsletter.semianalysis.com/p/how-ai-labs-are-solving-the-power"]
+      "sources": [
+        "https://www.wsmv.com/2026/11/30/elon-musks-mega-data-center-west-tennessee-connects-tva-power-grid/",
+        "https://x.ai/memphis/updates",
+        "https://www.datacenterdynamics.com/en/news/musks-xai-gets-go-ahead-for-41-natural-gas-turbines-in-mississippi-to-power-colossus-data-centers",
+        "https://newsletter.semianalysis.com/p/how-ai-labs-are-solving-the-power"
+      ]
     },
     "Mistral": {
-      "procurement": {"matching": "none", "instruments": [], "unbundled_recs": null, "claim": "no renewable purchases disclosed; publishes a per-reply lifecycle estimate instead", "report_year": 2025, "source": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai"},
-      "zones": ["@GLOBAL"],
-      "tags": {"eu": ["FR"], "europe": ["FR"], "us": ["@US"]},
-      "data_region": {"europe": ["FR"], "us": ["@US"]},
+      "procurement": {
+        "matching": "none",
+        "instruments": [],
+        "unbundled_recs": null,
+        "claim": "no renewable purchases disclosed; publishes a per-reply lifecycle estimate instead",
+        "report_year": 2025,
+        "source": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai"
+      },
+      "zones": [
+        "@GLOBAL"
+      ],
+      "tags": {
+        "eu": [
+          "FR"
+        ],
+        "europe": [
+          "FR"
+        ],
+        "us": [
+          "@US"
+        ]
+      },
+      "data_region": {
+        "europe": [
+          "FR"
+        ],
+        "us": [
+          "@US"
+        ]
+      },
       "pue_class": "neocloud_colo",
       "confidence": "reported",
       "basis": "Untagged api.mistral.ai serves globally; EU endpoint serves Paris/Essonne France (FR). EcoDataCenter Borlange Sweden is SE-SE2 and opens 2027 (excluded until live).",
-      "sources": ["https://docs.mistral.ai/inference/regional-inference",
-                  "https://datacenterdynamics.com/en/news/mistral-ai-raises-830m-in-debt-financing-for-data-center-in-paris-france"]
+      "sources": [
+        "https://docs.mistral.ai/inference/regional-inference",
+        "https://datacenterdynamics.com/en/news/mistral-ai-raises-830m-in-debt-financing-for-data-center-in-paris-france"
+      ]
     },
-    "Cohere": {"zones": ["@US"], "pue_class": "neocloud_colo", "confidence": "inferred", "basis": "Runs on Oracle cloud; no region documented. Explicitly unflagged for BTM.", "sources": []},
-    "Perplexity": {"zones": ["aws:us-east-1", "US-CAL-CISO"], "pue_class": "neocloud_colo", "confidence": "inferred",
+    "Cohere": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "inferred",
+      "basis": "Runs on Oracle cloud; no region documented. Explicitly unflagged for BTM.",
+      "sources": []
+    },
+    "Perplexity": {
+      "zones": [
+        "aws:us-east-1",
+        "US-CAL-CISO"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "inferred",
       "basis": "AWS historically (2024); Cerebras for some Sonar traffic. Dated.",
-      "sources": ["https://aws.amazon.com/solutions/case-studies/perplexity-bedrock-case-study"]},
-    "AI21": {"zones": ["aws:us-east-1"], "pue_class": "hyperscaler", "confidence": "inferred",
+      "sources": [
+        "https://aws.amazon.com/solutions/case-studies/perplexity-bedrock-case-study"
+      ]
+    },
+    "AI21": {
+      "zones": [
+        "aws:us-east-1"
+      ],
+      "pue_class": "hyperscaler",
+      "confidence": "inferred",
       "basis": "No region for own API; Jamba on Bedrock us-east-1.",
-      "sources": ["https://aws.amazon.com/es/blogs/aws/jamba-1-5-family-of-models-by-ai21-labs-is-now-available-in-amazon-bedrock/"]},
-
+      "sources": [
+        "https://aws.amazon.com/es/blogs/aws/jamba-1-5-family-of-models-by-ai21-labs-is-now-available-in-amazon-bedrock/"
+      ]
+    },
     "DeepInfra": {
-      "zones": ["US-CAL-CISO", "US-NW-BPAT", "US-NW-PACW", "US-NW-PACE", "US-SE-SOCO", "CA-ON"],
+      "zones": [
+        "US-CAL-CISO",
+        "US-NW-BPAT",
+        "US-NW-PACW",
+        "US-NW-PACE",
+        "US-SE-SOCO",
+        "CA-ON"
+      ],
       "pue_class": "neocloud_colo",
       "confidence": "reported",
       "basis": "Own GPUs in leased colo: 8 US sites (WA, OR, UT, GA, CA) + Toronto. Per-site split unknown; zone per state is our mapping.",
-      "sources": ["https://openrouter.ai/provider/deepinfra"]
+      "sources": [
+        "https://openrouter.ai/provider/deepinfra"
+      ]
     },
     "Together": {
-      "zones": ["@US"],
-      "tags": {"us": ["@US"]},
+      "zones": [
+        "@US"
+      ],
+      "tags": {
+        "us": [
+          "@US"
+        ]
+      },
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
       "basis": "Subprocessor list names 14 compute hosts (AWS, Oracle, Crusoe, Applied Digital, IREN, ...) including Maryland (US-MIDA-PJM) and Sweden (Sept 2025) capacity; US-eligible on us.openrouter.ai.",
-      "sources": ["https://sub-processors.com/company/trust.together.ai",
-                  "https://www.together.ai/blog"]
+      "sources": [
+        "https://sub-processors.com/company/trust.together.ai",
+        "https://www.together.ai/blog"
+      ]
     },
     "Fireworks": {
-      "zones": ["@GLOBAL"],
-      "tags": {"us": ["US-MIDW-MISO", "US-MIDA-PJM", "US-CAL-CISO", "US-NW-BPAT", "US-SE-SOCO", "US-SW-AZPS"]},
-      "data_region": {"us": ["US-MIDW-MISO", "US-MIDA-PJM", "US-CAL-CISO", "US-NW-BPAT", "US-SE-SOCO", "US-SW-AZPS"]},
+      "zones": [
+        "@GLOBAL"
+      ],
+      "tags": {
+        "us": [
+          "US-MIDW-MISO",
+          "US-MIDA-PJM",
+          "US-CAL-CISO",
+          "US-NW-BPAT",
+          "US-SE-SOCO",
+          "US-SW-AZPS"
+        ]
+      },
+      "data_region": {
+        "us": [
+          "US-MIDW-MISO",
+          "US-MIDA-PJM",
+          "US-CAL-CISO",
+          "US-NW-BPAT",
+          "US-SE-SOCO",
+          "US-SW-AZPS"
+        ]
+      },
       "pue_class": "neocloud_colo",
       "confidence": "reported",
       "basis": "Default api.fireworks.ai is global; US-pinned us.api.fireworks.ai routes across 6 US grid zones (AZ, CA, GA, IL/IA/MN, NY/OH/VA, WA).",
-      "sources": ["https://fireworks.ai/solutions/for-enterprise", "https://docs.fireworks.ai/deployments/regions"]
+      "sources": [
+        "https://fireworks.ai/solutions/for-enterprise",
+        "https://docs.fireworks.ai/deployments/regions"
+      ]
     },
-    "BaseTen": {"zones": ["@US"], "tags": {"us": ["@US"]}, "pue_class": "neocloud_colo", "confidence": "unknown", "basis": "Multi-cloud pool, 50+ regions; '/us' endpoint tags.", "sources": []},
-    "Parasail": {"zones": ["@GLOBAL"], "confidence": "unknown", "basis": "Broker over ~40 data centres in 15 countries.", "sources": []},
+    "BaseTen": {
+      "zones": [
+        "@US"
+      ],
+      "tags": {
+        "us": [
+          "@US"
+        ]
+      },
+      "pue_class": "neocloud_colo",
+      "confidence": "unknown",
+      "basis": "Multi-cloud pool, 50+ regions; '/us' endpoint tags.",
+      "sources": []
+    },
+    "Parasail": {
+      "zones": [
+        "@GLOBAL"
+      ],
+      "confidence": "unknown",
+      "basis": "Broker over ~40 data centres in 15 countries.",
+      "sources": []
+    },
     "Crusoe": {
-      "procurement": {"matching": "annual", "instruments": ["VPPA", "EAC", "direct supply"], "unbundled_recs": true, "claim": "100% annual renewable match for Crusoe Cloud (virtual PPAs, certificates, direct supply in Iceland and Norway)", "report_year": 2025, "source": "https://www.crusoe.ai/resources/blog/crusoes-2025-impact-report"},
-      "zones": ["US-TEX-ERCO", "US-MIDA-PJM", "US-NW-NEVP", "IS", "NO"],
+      "procurement": {
+        "matching": "annual",
+        "instruments": [
+          "VPPA",
+          "EAC",
+          "direct supply"
+        ],
+        "unbundled_recs": true,
+        "claim": "100% annual renewable match for Crusoe Cloud (virtual PPAs, certificates, direct supply in Iceland and Norway)",
+        "report_year": 2025,
+        "source": "https://www.crusoe.ai/resources/blog/crusoes-2025-impact-report"
+      },
+      "zones": [
+        "US-TEX-ERCO",
+        "US-MIDA-PJM",
+        "US-NW-NEVP",
+        "IS",
+        "NO"
+      ],
       "pue_class": "ai_factory",
       "pue_by_zone": {
-        "US-TEX-ERCO": [1.20, 1.30, 1.40]
+        "US-TEX-ERCO": [
+          1.2,
+          1.3,
+          1.4
+        ]
       },
       "pue_source": "https://www.crusoe.ai/resources/blog/crusoes-2025-impact-report",
       "confidence": "official",
       "evidence_date": "2026-12-08",
       "basis": "Official locations: Houston/Abilene TX, Virginia, Ohio, Sparks NV, Iceland x2, Norway. Crusoe 2025 Impact Report publishes Abilene annualised design PUE 1.2-1.4 (2026 new-project target 1.1-1.25). OpenRouter Crusoe Cloud pool unflagged for BTM (Abilene Stargate BTM tracked on OpenAI).",
-      "sources": ["https://docs.crusoe.ai/locations/index.html",
-                  "https://www.crusoe.ai/resources/blog/crusoes-2025-impact-report"]
+      "sources": [
+        "https://docs.crusoe.ai/locations/index.html",
+        "https://www.crusoe.ai/resources/blog/crusoes-2025-impact-report"
+      ]
     },
     "Nebius": {
-      "procurement": {"matching": "annual", "instruments": ["renewable supply"], "unbundled_recs": null, "claim": "100% renewable electricity in Iceland, France and the UK; Finland moving from 95% low-carbon to 100% (annual)", "report_year": 2025, "source": "https://nebius.com/newsroom/nebius-publishes-2025-sustainability-report-outlining-blueprint-for-scaling-responsibly"},
-      "zones": ["FI", "FR", "US-CENT-SWPP", "US-MIDA-PJM", "IS", "GB"],
-      "tags": {"eu-north1": ["FI"], "eu-west1": ["FR"], "us-central1": ["US-CENT-SWPP"],
-               "eu": ["FI", "FR", "IS", "GB"], "europe": ["FI", "FR", "IS", "GB"],
-               "us": ["US-CENT-SWPP", "US-MIDA-PJM"]},
-      "data_region": {"europe": ["FI", "FR", "IS", "GB"], "us": ["US-CENT-SWPP", "US-MIDA-PJM"]},
+      "procurement": {
+        "matching": "annual",
+        "instruments": [
+          "renewable supply"
+        ],
+        "unbundled_recs": null,
+        "claim": "100% renewable electricity in Iceland, France and the UK; Finland moving from 95% low-carbon to 100% (annual)",
+        "report_year": 2025,
+        "source": "https://nebius.com/newsroom/nebius-publishes-2025-sustainability-report-outlining-blueprint-for-scaling-responsibly"
+      },
+      "zones": [
+        "FI",
+        "FR",
+        "US-CENT-SWPP",
+        "US-MIDA-PJM",
+        "IS",
+        "GB"
+      ],
+      "tags": {
+        "eu-north1": [
+          "FI"
+        ],
+        "eu-west1": [
+          "FR"
+        ],
+        "us-central1": [
+          "US-CENT-SWPP"
+        ],
+        "eu": [
+          "FI",
+          "FR",
+          "IS",
+          "GB"
+        ],
+        "europe": [
+          "FI",
+          "FR",
+          "IS",
+          "GB"
+        ],
+        "us": [
+          "US-CENT-SWPP",
+          "US-MIDA-PJM"
+        ]
+      },
+      "data_region": {
+        "europe": [
+          "FI",
+          "FR",
+          "IS",
+          "GB"
+        ],
+        "us": [
+          "US-CENT-SWPP",
+          "US-MIDA-PJM"
+        ]
+      },
       "pue": 1.25,
-      "pue_band": [1.18, 1.25, 1.32],
+      "pue_band": [
+        1.18,
+        1.25,
+        1.32
+      ],
       "pue_by_zone": {
-        "FI": [1.18, 1.20, 1.23],
-        "FR": [1.21, 1.23, 1.26]
+        "FI": [
+          1.18,
+          1.2,
+          1.23
+        ],
+        "FR": [
+          1.21,
+          1.23,
+          1.26
+        ]
       },
       "pue_class": "ai_factory",
       "pue_source": "https://nebius.com/sustainability",
       "confidence": "official",
       "basis": "Nebius Token Factory official locations: Mantsala Finland (eu-north1, default host, published PUE 1.20), Equinix PA10 Paris (eu-west1, published PUE 1.23), Kansas City (us-central1, US-CENT-SWPP), Vineland NJ (US-MIDA-PJM; Bloom fuel cell watchlist, not yet blended), Iceland (IS), UK (GB). Self-reported 2025 fleet PUE 1.25 (band 1.18-1.32); the 2025 Sustainability Report says colocation-site PUEs have not been independently audited.",
-      "sources": ["https://docs.tokenfactory.nebius.com/ai-models-inference/dedicated-endpoints/control-data-plane",
-                  "https://nebius.com/services/token-factory/enterprise-grade-inference",
-                  "https://nebius.com/sustainability"]
+      "sources": [
+        "https://docs.tokenfactory.nebius.com/ai-models-inference/dedicated-endpoints/control-data-plane",
+        "https://nebius.com/services/token-factory/enterprise-grade-inference",
+        "https://nebius.com/sustainability"
+      ]
     },
     "CoreWeave": {
-      "procurement": {"matching": "unknown", "instruments": [], "unbundled_recs": null, "claim": "describes power as 'non-emitting' without saying how it is sourced", "report_year": 2025, "source": "https://www.computing.co.uk/research/2026/sustainability-mirage-heart-of-neocloud"},
-      "zones": ["US-NY-NYIS", "US-MIDA-PJM", "US-SE-SOCO", "US-MIDW-MISO", "US-TEX-ERCO", "US-CENT-SWPP", "US-NW-NEVP", "US-NW-BPAT"],
-      "tags": {"us": ["US-NY-NYIS", "US-MIDA-PJM", "US-SE-SOCO", "US-MIDW-MISO", "US-TEX-ERCO", "US-CENT-SWPP", "US-NW-NEVP", "US-NW-BPAT"]},
+      "procurement": {
+        "matching": "unknown",
+        "instruments": [],
+        "unbundled_recs": null,
+        "claim": "describes power as 'non-emitting' without saying how it is sourced",
+        "report_year": 2025,
+        "source": "https://www.computing.co.uk/research/2026/sustainability-mirage-heart-of-neocloud"
+      },
+      "zones": [
+        "US-NY-NYIS",
+        "US-MIDA-PJM",
+        "US-SE-SOCO",
+        "US-MIDW-MISO",
+        "US-TEX-ERCO",
+        "US-CENT-SWPP",
+        "US-NW-NEVP",
+        "US-NW-BPAT"
+      ],
+      "tags": {
+        "us": [
+          "US-NY-NYIS",
+          "US-MIDA-PJM",
+          "US-SE-SOCO",
+          "US-MIDW-MISO",
+          "US-TEX-ERCO",
+          "US-CENT-SWPP",
+          "US-NW-NEVP",
+          "US-NW-BPAT"
+        ]
+      },
       "pue_class": "ai_factory",
       "confidence": "official",
       "evidence_date": "2026-12-08",
       "basis": "Official CoreWeave US availability zones mapped to NYIS, PJM, SOCO, MISO, ERCO, SWPP, NEVP, BPAT. Q1 2026 10-Q reports >1 GW active power across 49 data centres (6-yr server depreciation; no fleet PUE disclosed yet).",
-      "sources": ["https://docs.coreweave.com/docs/platform/regions",
-                  "https://s205.q4cdn.com/133937190/files/doc_financials/2026/q1/CoreWeave-1Q26-10-Q.pdf"]
+      "sources": [
+        "https://docs.coreweave.com/docs/platform/regions",
+        "https://s205.q4cdn.com/133937190/files/doc_financials/2026/q1/CoreWeave-1Q26-10-Q.pdf"
+      ]
     },
-    "Cloudflare": {"zones": ["@US"], "pue_class": "neocloud_colo", "confidence": "inferred", "basis": "Edge GPUs in 180+ cities; served near the caller (OpenRouter egress, likely US).", "sources": []},
-    "Novita": {"zones": ["@US"], "pue_class": "neocloud_colo", "confidence": "inferred", "basis": "14 GPU-cloud regions (2025 blog); LLM API location undisclosed.", "sources": []},
-    "Friendli": {"zones": ["@GLOBAL"], "pue_class": "neocloud_colo", "confidence": "unknown", "basis": "Multi-cloud, regions not named.", "sources": []},
-    "GMICloud": {"zones": ["@US"], "pue_class": "neocloud_colo", "confidence": "inferred", "basis": "Silicon Valley, Colorado; Taiwan AI factory reported, not confirmed live (no TW grid backend).", "sources": []},
-    "Inception": {"zones": ["@US"], "pue_class": "neocloud_colo", "confidence": "inferred", "basis": "Mercury API runs on NVIDIA GPUs via Baseten.", "sources": []},
-    "InferenceNet": {"zones": ["@US"], "tags": {"us": ["@US"]}, "pue_class": "neocloud_colo", "confidence": "inferred", "basis": "US-eligible on us.openrouter.ai.", "sources": []},
-    "Venice": {"zones": ["@US"], "pue_class": "neocloud_colo", "confidence": "declared", "basis": "Declared ['US']; own GPUs plus Baseten, DeepInfra, NEAR AI, Phala.", "sources": []},
+    "Cloudflare": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "inferred",
+      "basis": "Edge GPUs in 180+ cities; served near the caller (OpenRouter egress, likely US).",
+      "sources": []
+    },
+    "Novita": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "inferred",
+      "basis": "14 GPU-cloud regions (2025 blog); LLM API location undisclosed.",
+      "sources": []
+    },
+    "Friendli": {
+      "zones": [
+        "@GLOBAL"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "unknown",
+      "basis": "Multi-cloud, regions not named.",
+      "sources": []
+    },
+    "GMICloud": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "inferred",
+      "basis": "Silicon Valley, Colorado; Taiwan AI factory reported, not confirmed live (no TW grid backend).",
+      "sources": []
+    },
+    "Inception": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "inferred",
+      "basis": "Mercury API runs on NVIDIA GPUs via Baseten.",
+      "sources": []
+    },
+    "InferenceNet": {
+      "zones": [
+        "@US"
+      ],
+      "tags": {
+        "us": [
+          "@US"
+        ]
+      },
+      "pue_class": "neocloud_colo",
+      "confidence": "inferred",
+      "basis": "US-eligible on us.openrouter.ai.",
+      "sources": []
+    },
+    "Venice": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "declared",
+      "basis": "Declared ['US']; own GPUs plus Baseten, DeepInfra, NEAR AI, Phala.",
+      "sources": []
+    },
     "Mara": {
-      "zones": ["US-TEX-ERCO"],
+      "zones": [
+        "US-TEX-ERCO"
+      ],
       "pue_class": "neocloud_colo",
       "btm": {
-        "zones": ["US-TEX-ERCO"],
-        "f_btm": [0.00, 1.00],
-        "ef_lifecycle": [410, 490, 650],
-        "ef_direct": [370, 400, 450],
+        "zones": [
+          "US-TEX-ERCO"
+        ],
+        "f_btm": [
+          0.0,
+          1.0
+        ],
+        "ef_lifecycle": [
+          410,
+          490,
+          650
+        ],
+        "ef_direct": [
+          370,
+          400,
+          450
+        ],
         "fuel": "ccgt_wolf_hollow_ii"
       },
       "confidence": "reported",
       "basis": "Declared ['US']; Granbury TX site uses grid + PPA + firm interconnection co-located near Wolf Hollow II CCGT (on-site gas share uncertain, widened to 0-100% BTM).",
-      "sources": ["https://www.mara.com/operations"]
+      "sources": [
+        "https://www.mara.com/operations"
+      ]
     },
-
     "Groq": {
-      "zones": ["US-NW-AVA", "US-MIDW-MISO", "US-TEX-ERCO", "CA-BC", "CA-QC", "CA-AB", "FI", "GB", "AU-NSW", "SA"],
-      "data_region": {"us": ["US-NW-AVA", "US-MIDW-MISO", "US-TEX-ERCO"], "europe": ["FI", "GB"]},
+      "zones": [
+        "US-NW-AVA",
+        "US-MIDW-MISO",
+        "US-TEX-ERCO",
+        "CA-BC",
+        "CA-QC",
+        "CA-AB",
+        "FI",
+        "GB",
+        "AU-NSW",
+        "SA"
+      ],
+      "data_region": {
+        "us": [
+          "US-NW-AVA",
+          "US-MIDW-MISO",
+          "US-TEX-ERCO"
+        ],
+        "europe": [
+          "FI",
+          "GB"
+        ]
+      },
       "pue_class": "neocloud_colo",
       "confidence": "official",
       "evidence_date": "2026-12-08",
       "basis": "Groq products page & press releases list 11 live sites: Liberty Lake WA, St Paul MN, Dallas, Houston, Kamloops, Vaudreuil-Dorion, Calgary, Equinix Helsinki (Jul 2025), London, Equinix Sydney (4.5 MW, Nov 2025), Dammam (SA). No public region selection or PUE; split unknown.",
-      "sources": ["https://groq.com/products",
-                  "https://groq.com/blog/groq-becomes-exclusive-inference-provider-for-bell-canadas-sovereign-ai-network",
-                  "https://groq.com/news/groq-launches-european-data-center-footprint-in-helsinki-finland",
-                  "https://groq.com/newsroom/groq-expands-to-asia-pacific-with-sydney-data-center-to-power-the-next-generation-of-ai-inference"]
+      "sources": [
+        "https://groq.com/products",
+        "https://groq.com/blog/groq-becomes-exclusive-inference-provider-for-bell-canadas-sovereign-ai-network",
+        "https://groq.com/news/groq-launches-european-data-center-footprint-in-helsinki-finland",
+        "https://groq.com/newsroom/groq-expands-to-asia-pacific-with-sydney-data-center-to-power-the-next-generation-of-ai-inference"
+      ]
     },
     "Cerebras": {
-      "zones": ["US-CAL-CISO", "US-TEX-ERCO", "US-CENT-SWPP", "US-MIDW-MISO", "CA-QC"],
+      "zones": [
+        "US-CAL-CISO",
+        "US-TEX-ERCO",
+        "US-CENT-SWPP",
+        "US-MIDW-MISO",
+        "CA-QC"
+      ],
       "pue_class": "neocloud_colo",
       "confidence": "official",
       "evidence_date": "2026-12-08",
       "basis": "Official live Cerebras inference sites: Santa Clara, Stockton, Dallas, Oklahoma City (Scale Datacenter, 300+ CS-3s, live Jun/Sep 2025), Minneapolis, Montreal (Cerebras-owned). Mikkeli Finland remains under construction (excluded). No PUE disclosed.",
-      "sources": ["https://www.cerebras.ai/press-release/cerebras-announces-six-new-ai-datacenters-across-north-america-and-europe-to-deliver-industry-s",
-                  "https://www.cerebras.ai/blog/okc",
-                  "https://investors.cerebras.ai/news-releases/news-release-details/cerebras-and-compute-nordic-finland-announce-new-165-mw-ai-data"]
+      "sources": [
+        "https://www.cerebras.ai/press-release/cerebras-announces-six-new-ai-datacenters-across-north-america-and-europe-to-deliver-industry-s",
+        "https://www.cerebras.ai/blog/okc",
+        "https://investors.cerebras.ai/news-releases/news-release-details/cerebras-and-compute-nordic-finland-announce-new-165-mw-ai-data"
+      ]
     },
-    "SambaNova": {"zones": ["US-CAL-CISO"], "pue_class": "neocloud_colo", "confidence": "inferred",
+    "SambaNova": {
+      "zones": [
+        "US-CAL-CISO"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "inferred",
       "basis": "Docs: 'in a SambaNova data center'; Santa Clara area guessed from job ads.",
-      "sources": ["https://docs.sambanova.ai/docs/en/sambastack/getting-started/introduction"]},
-
-    "Chutes": {"zones": ["@GLOBAL"], "confidence": "unknown", "basis": "Bittensor miners, anonymous operators worldwide.", "sources": []},
-    "Io Net": {"zones": ["@GLOBAL"], "confidence": "unknown", "basis": "Decentralised GPUs, 130+ countries claimed.", "sources": []},
-    "Phala": {"zones": ["@US"], "confidence": "inferred", "basis": "GPU marketplace regions US-East, US-West, India; data centres unknown.", "sources": []},
-
+      "sources": [
+        "https://docs.sambanova.ai/docs/en/sambastack/getting-started/introduction"
+      ]
+    },
+    "Chutes": {
+      "zones": [
+        "@GLOBAL"
+      ],
+      "confidence": "unknown",
+      "basis": "Bittensor miners, anonymous operators worldwide.",
+      "sources": []
+    },
+    "Io Net": {
+      "zones": [
+        "@GLOBAL"
+      ],
+      "confidence": "unknown",
+      "basis": "Decentralised GPUs, 130+ countries claimed.",
+      "sources": []
+    },
+    "Phala": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "inferred",
+      "basis": "GPU marketplace regions US-East, US-West, India; data centres unknown.",
+      "sources": []
+    },
     "DeepSeek": {
-      "zones": ["CN"], "pue_class": "chinese_hyperscale", "confidence": "official",
+      "zones": [
+        "CN"
+      ],
+      "pue_class": "chinese_hyperscale",
+      "confidence": "official",
       "basis": "Privacy policy: personal data processed and stored in the PRC. Province unknown.",
-      "sources": ["https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html"]
+      "sources": [
+        "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html"
+      ]
     },
     "Alibaba": {
-      "zones": ["SG"],
-      "tags": {"us-east-1": ["US-MIDA-PJM"]},
-      "data_region": {"us": ["US-MIDA-PJM"]},
+      "zones": [
+        "SG"
+      ],
+      "tags": {
+        "us-east-1": [
+          "US-MIDA-PJM"
+        ]
+      },
+      "data_region": {
+        "us": [
+          "US-MIDA-PJM"
+        ]
+      },
       "pue_class": "chinese_hyperscale",
       "confidence": "official",
       "basis": "International Model Studio: Singapore region, inference on nodes outside mainland China. Tagged alibaba/us-east-1 endpoints are Virginia (Alibaba us-east-1 -> PJM, our mapping). Chinese hyperscale PUE class (Alibaba FY25 1.187-1.253).",
-      "sources": ["https://www.alibabacloud.com/help/en/model-studio/regions.md",
-                  "https://www.alibabacloud.com/help/en/model-studio/singapore-regional-access-information"]
+      "sources": [
+        "https://www.alibabacloud.com/help/en/model-studio/regions.md",
+        "https://www.alibabacloud.com/help/en/model-studio/singapore-regional-access-information"
+      ]
     },
-    "Z.AI": {"zones": ["SG"], "pue_class": "chinese_hyperscale", "confidence": "official",
+    "Z.AI": {
+      "zones": [
+        "SG"
+      ],
+      "pue_class": "chinese_hyperscale",
+      "confidence": "official",
       "basis": "Privacy policy / API DPA: data 'generally processed in Singapore'; declared ['SG'].",
-      "sources": ["https://docs.z.ai/legal-agreement/privacy-policy"]},
-    "Moonshot AI": {"zones": ["SG"], "pue_class": "chinese_hyperscale", "confidence": "declared", "basis": "Declared ['SG']; current policy names no location.", "sources": []},
-    "Tencent": {
-      "zones": ["SG"], "pue_class": "chinese_hyperscale", "confidence": "official",
-      "basis": "Official international endpoint hunyuan.ap-singapore.tencentcloudapi.com in Singapore; declared ['SG']. Chinese hyperscale PUE class (Tencent FY24 1.246).",
-      "sources": ["https://www.tencentcloud.com/document/product/1729/101848"]
+      "sources": [
+        "https://docs.z.ai/legal-agreement/privacy-policy"
+      ]
     },
-    "Nex AGI": {"zones": ["SG"], "confidence": "declared", "basis": "Declared ['SG'].", "sources": []},
-    "Minimax": {"zones": ["@US"], "pue_class": "chinese_hyperscale", "confidence": "declared", "basis": "Declared ['US'] despite China HQ.", "sources": []},
-    "StepFun": {"zones": ["US-MIDA-PJM"], "pue_class": "chinese_hyperscale", "confidence": "declared",
-      "basis": "Declared ['US']; api.stepfun.ai resolves to an Alibaba us-east-1 (Virginia) load balancer.", "sources": []},
-    "SiliconFlow": {"zones": ["@US"], "pue_class": "chinese_hyperscale", "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
+    "Moonshot AI": {
+      "zones": [
+        "SG"
+      ],
+      "pue_class": "chinese_hyperscale",
+      "confidence": "declared",
+      "basis": "Declared ['SG']; current policy names no location.",
+      "sources": []
+    },
+    "Tencent": {
+      "zones": [
+        "SG"
+      ],
+      "pue_class": "chinese_hyperscale",
+      "confidence": "official",
+      "basis": "Official international endpoint hunyuan.ap-singapore.tencentcloudapi.com in Singapore; declared ['SG']. Chinese hyperscale PUE class (Tencent FY24 1.246).",
+      "sources": [
+        "https://www.tencentcloud.com/document/product/1729/101848"
+      ]
+    },
+    "Nex AGI": {
+      "zones": [
+        "SG"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['SG'].",
+      "sources": []
+    },
+    "Minimax": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "chinese_hyperscale",
+      "confidence": "declared",
+      "basis": "Declared ['US'] despite China HQ.",
+      "sources": []
+    },
+    "StepFun": {
+      "zones": [
+        "US-MIDA-PJM"
+      ],
+      "pue_class": "chinese_hyperscale",
+      "confidence": "declared",
+      "basis": "Declared ['US']; api.stepfun.ai resolves to an Alibaba us-east-1 (Virginia) load balancer.",
+      "sources": []
+    },
+    "SiliconFlow": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "chinese_hyperscale",
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
     "Baidu": {
-      "zones": ["CN"], "pue_class": "chinese_hyperscale",
+      "zones": [
+        "CN"
+      ],
+      "pue_class": "chinese_hyperscale",
       "confidence": "inferred",
       "basis": "HQ plus DNS (Hong Kong edge, CN backend). Uses chinese_hyperscale PUE class (1.18-1.26); previously cited 1.20 PUE could not be verified in FY2025 20-F.",
-      "sources": ["https://esg.baidu.com/"]
+      "sources": [
+        "https://esg.baidu.com/"
+      ]
     },
-    "StreamLake": {"zones": ["CN"], "pue_class": "chinese_hyperscale", "confidence": "inferred", "basis": "HQ only.", "sources": []},
-    "Seed": {"zones": ["MY-WM", "IE"], "pue_class": "chinese_hyperscale", "confidence": "official",
+    "StreamLake": {
+      "zones": [
+        "CN"
+      ],
+      "pue_class": "chinese_hyperscale",
+      "confidence": "inferred",
+      "basis": "HQ only.",
+      "sources": []
+    },
+    "Seed": {
+      "zones": [
+        "MY-WM",
+        "IE"
+      ],
+      "pue_class": "chinese_hyperscale",
+      "confidence": "official",
       "basis": "BytePlus ModelArk regions: Johor (ap-southeast-1), spill-over Dublin.",
-      "sources": ["https://docs.byteplus.com/id/docs/ModelArk/BytePlus_ModelArk_Data_Processing"]},
-    "Xiaomi": {"zones": ["SG", "NL"], "pue_class": "chinese_hyperscale", "confidence": "declared", "basis": "Declared ['SG','NL'].", "sources": []},
-    "KT": {"zones": ["KR"], "confidence": "declared", "basis": "Declared ['KR'].", "sources": []},
-
-    "Inceptron": {"zones": ["FI"], "confidence": "declared", "basis": "Declared ['FI']; EU-eligible on eu.openrouter.ai.", "sources": []},
-    "River": {"zones": ["FI", "IS"], "confidence": "declared", "basis": "Declared ['FI','IS'].", "sources": []},
-    "NextBit": {"zones": ["ES"], "confidence": "declared", "basis": "Declared ['ES'].", "sources": []},
-
+      "sources": [
+        "https://docs.byteplus.com/id/docs/ModelArk/BytePlus_ModelArk_Data_Processing"
+      ]
+    },
+    "Xiaomi": {
+      "zones": [
+        "SG",
+        "NL"
+      ],
+      "pue_class": "chinese_hyperscale",
+      "confidence": "declared",
+      "basis": "Declared ['SG','NL'].",
+      "sources": []
+    },
+    "KT": {
+      "zones": [
+        "KR"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['KR'].",
+      "sources": []
+    },
+    "Inceptron": {
+      "zones": [
+        "FI"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['FI']; EU-eligible on eu.openrouter.ai.",
+      "sources": []
+    },
+    "River": {
+      "zones": [
+        "FI",
+        "IS"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['FI','IS'].",
+      "sources": []
+    },
+    "NextBit": {
+      "zones": [
+        "ES"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['ES'].",
+      "sources": []
+    },
     "Amazon Nova": {
-      "procurement": {"matching": "annual", "instruments": ["PPA", "unbundled REC"], "unbundled_recs": true, "claim": "100% annual renewable match (PPAs plus unbundled certificates)", "report_year": 2025, "source": "https://www.esgdive.com/news/amazon-2025-emissions-jump-as-ai-brings-momentum-and-complexity-report/825667/"},
-      "zones": ["aws:us-east-1", "aws:us-east-2", "aws:us-west-2"],
-      "pue": 1.14, "pue_band": [1.08, 1.14, 1.22],
+      "procurement": {
+        "matching": "annual",
+        "instruments": [
+          "PPA",
+          "unbundled REC"
+        ],
+        "unbundled_recs": true,
+        "claim": "100% annual renewable match (PPAs plus unbundled certificates)",
+        "report_year": 2025,
+        "source": "https://www.esgdive.com/news/amazon-2025-emissions-jump-as-ai-brings-momentum-and-complexity-report/825667/"
+      },
+      "zones": [
+        "aws:us-east-1",
+        "aws:us-east-2",
+        "aws:us-west-2"
+      ],
+      "pue": 1.14,
+      "pue_band": [
+        1.08,
+        1.14,
+        1.22
+      ],
       "pue_by_zone": {
-        "aws:us-east-1": [1.10, 1.14, 1.18],
-        "aws:us-east-2": [1.10, 1.14, 1.18],
-        "aws:us-west-2": [1.08, 1.12, 1.16]
+        "aws:us-east-1": [
+          1.1,
+          1.14,
+          1.18
+        ],
+        "aws:us-east-2": [
+          1.1,
+          1.14,
+          1.18
+        ],
+        "aws:us-west-2": [
+          1.08,
+          1.12,
+          1.16
+        ]
       },
       "pue_class": "hyperscaler",
       "pue_source": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
       "confidence": "official",
       "basis": "Amazon first-party Nova endpoint on AWS US regions; AWS 2025 Sustainability Report fleet PUE 1.14 (US regional band 1.08-1.18).",
-      "sources": ["https://docs.aws.amazon.com/nova/latest/userguide/what-is-nova.html"]
+      "sources": [
+        "https://docs.aws.amazon.com/nova/latest/userguide/what-is-nova.html"
+      ]
     },
-    "Ant Digital": {"zones": ["SG", "MY-WM"], "confidence": "declared", "basis": "Declared ['SG','MY'].", "sources": []},
-    "Arcee AI": {"zones": ["@US"], "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "AssemblyAI": {"zones": ["@US"], "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "Clarifai": {"zones": ["@US"], "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "Decart": {"zones": ["@US"], "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "DekaLLM": {"zones": ["ID"], "confidence": "declared", "basis": "Declared ['ID'].", "sources": []},
-    "Doubleword": {"zones": ["@GLOBAL", "AU-NSW", "JP", "IN", "IL", "FI", "ES", "IS", "CA-ON", "NL", "BE", "IT", "PL", "KR"], "confidence": "declared", "basis": "Declared 20 countries; effectively global.", "sources": []},
-    "Featherless": {"zones": ["@US"], "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "Inferact vLLM": {"zones": ["@US", "FI"], "confidence": "declared", "basis": "Declared ['US','FI'].", "sources": []},
-    "Ionstream": {"zones": ["@US"], "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "ModelRun": {"zones": ["@US"], "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "Modular": {"zones": ["@US"], "pue_class": "neocloud_colo", "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "Morph": {"zones": ["@US"], "tags": {"us": ["@US"]}, "confidence": "declared", "basis": "Declared ['US']; US-eligible on us.openrouter.ai.", "sources": []},
-    "Nvidia": {"zones": ["@US"], "pue_class": "neocloud_colo", "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "Parallel": {"zones": ["@US"], "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "Pareto Inference": {"zones": ["@US"], "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "ParetoAlpha": {"zones": ["@US"], "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "Particle AI": {"zones": ["@US"], "tags": {"us": ["@US"]}, "confidence": "declared", "basis": "Declared ['US']; US-eligible on us.openrouter.ai.", "sources": []},
-    "Pearl Research": {"zones": ["@US", "DE", "CZ", "ES", "SE-SE3", "AU-NSW", "IL"], "confidence": "declared", "basis": "Declared ['US','DE','CZ','ES','SE','AU','IL'].", "sources": []},
-    "Switchpoint": {"zones": ["@US"], "confidence": "declared", "basis": "Declared ['US'].", "sources": []},
-    "Tenstorrent": {"zones": ["@US"], "pue_class": "neocloud_colo", "confidence": "declared", "basis": "Declared ['US']; Cirrascale San Diego capacity reported.", "sources": ["https://www.businesswire.com/news/home/20260504509508/en/Cirrascale-Cloud-Services-Adds-Tenstorrent-Galaxy-Blackhole-to-Its-AI-Innovation-Cloud"]}
+    "Ant Digital": {
+      "zones": [
+        "SG",
+        "MY-WM"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['SG','MY'].",
+      "sources": []
+    },
+    "Arcee AI": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "AssemblyAI": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "Clarifai": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "Decart": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "DekaLLM": {
+      "zones": [
+        "ID"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['ID'].",
+      "sources": []
+    },
+    "Doubleword": {
+      "zones": [
+        "@GLOBAL",
+        "AU-NSW",
+        "JP",
+        "IN",
+        "IL",
+        "FI",
+        "ES",
+        "IS",
+        "CA-ON",
+        "NL",
+        "BE",
+        "IT",
+        "PL",
+        "KR"
+      ],
+      "confidence": "declared",
+      "basis": "Declared 20 countries; effectively global.",
+      "sources": []
+    },
+    "Featherless": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "Inferact vLLM": {
+      "zones": [
+        "@US",
+        "FI"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US','FI'].",
+      "sources": []
+    },
+    "Ionstream": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "ModelRun": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "Modular": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "Morph": {
+      "zones": [
+        "@US"
+      ],
+      "tags": {
+        "us": [
+          "@US"
+        ]
+      },
+      "confidence": "declared",
+      "basis": "Declared ['US']; US-eligible on us.openrouter.ai.",
+      "sources": []
+    },
+    "Nvidia": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "Parallel": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "Pareto Inference": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "ParetoAlpha": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "Particle AI": {
+      "zones": [
+        "@US"
+      ],
+      "tags": {
+        "us": [
+          "@US"
+        ]
+      },
+      "confidence": "declared",
+      "basis": "Declared ['US']; US-eligible on us.openrouter.ai.",
+      "sources": []
+    },
+    "Pearl Research": {
+      "zones": [
+        "@US",
+        "DE",
+        "CZ",
+        "ES",
+        "SE-SE3",
+        "AU-NSW",
+        "IL"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US','DE','CZ','ES','SE','AU','IL'].",
+      "sources": []
+    },
+    "Switchpoint": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "Declared ['US'].",
+      "sources": []
+    },
+    "Tenstorrent": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "declared",
+      "basis": "Declared ['US']; Cirrascale San Diego capacity reported.",
+      "sources": [
+        "https://www.businesswire.com/news/home/20260504509508/en/Cirrascale-Cloud-Services-Adds-Tenstorrent-Galaxy-Blackhole-to-Its-AI-Innovation-Cloud"
+      ]
+    },
+    "Meta": {
+      "procurement": {
+        "matching": "annual",
+        "instruments": [
+          "PPA",
+          "REC"
+        ],
+        "unbundled_recs": true,
+        "claim": "100% annual renewable electricity match across operations and data centers (2025/2026 Sustainability Report)",
+        "report_year": 2025,
+        "source": "https://sustainability.atmeta.com/"
+      },
+      "zones": [
+        "@US"
+      ],
+      "pue": 1.08,
+      "pue_band": [
+        1.06,
+        1.08,
+        1.12
+      ],
+      "pue_class": "hyperscaler",
+      "pue_source": "https://sustainability.atmeta.com/",
+      "confidence": "inferred",
+      "basis": "Meta Llama API US fleet; no per-request region published. Fleet average PUE 1.08 (2025/2026 Sustainability Report).",
+      "sources": [
+        "https://sustainability.atmeta.com/"
+      ]
+    },
+    "Nscale": {
+      "procurement": {
+        "matching": "annual",
+        "instruments": [
+          "PPA"
+        ],
+        "unbundled_recs": false,
+        "claim": "100% Norwegian hydroelectric power at Glomfjord and Narvik AI factory sites",
+        "report_year": 2026,
+        "source": "https://www.nscale.com/"
+      },
+      "zones": [
+        "NO"
+      ],
+      "pue": 1.15,
+      "pue_band": [
+        1.1,
+        1.15,
+        1.25
+      ],
+      "pue_class": "ai_factory",
+      "pue_source": "https://www.nscale.com/",
+      "confidence": "official",
+      "basis": "Vertically integrated AI cloud operating named liquid-cooled sites in Glomfjord and Narvik, Northern Norway (NO) on hydroelectric power; design target PUE ~1.10-1.15.",
+      "sources": [
+        "https://www.nscale.com/"
+      ]
+    },
+    "Databricks": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "hyperscaler",
+      "confidence": "inferred",
+      "basis": "Databricks Mosaic AI Model Serving runs on customer-selected AWS, Azure or GCP cloud regions; OpenRouter serverless default assumed US hyperscaler fleet.",
+      "sources": [
+        "https://docs.databricks.com/"
+      ]
+    },
+    "DigitalOcean": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "inferred",
+      "basis": "DigitalOcean Gradient AI / GPU Droplets (ex-Paperspace) across named US/EU colocation regions; OpenRouter serverless default assumed US.",
+      "sources": [
+        "https://www.digitalocean.com/products/gradient"
+      ]
+    },
+    "Modal": {
+      "zones": [
+        "@US"
+      ],
+      "pue_class": "neocloud_colo",
+      "confidence": "inferred",
+      "basis": "Modal serverless GPU cloud orchestrating multi-cloud US NVIDIA fleets; no per-request region published.",
+      "sources": [
+        "https://modal.com/"
+      ]
+    }
   }
 }

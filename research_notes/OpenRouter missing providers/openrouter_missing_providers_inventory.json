@@ -1,0 +1,748 @@
+{
+  "as_of": "2026-12-22",
+  "openrouter_live_total": 137,
+  "currently_scored": 21,
+  "researched_count": 24,
+  "providers": [
+    {
+      "company": "Meta (Llama)",
+      "openrouter_name": "Meta",
+      "openrouter_slug": "meta",
+      "in_provider_zones": false,
+      "role": "maker",
+      "hq": "US",
+      "or_datacenters": null,
+      "grades": {
+        "location": 1,
+        "pue": 1,
+        "hardware": 1,
+        "model_size": 3,
+        "per_request_energy": 0,
+        "accounting": 2,
+        "water_embodied": 1,
+        "training": 1
+      },
+      "evidence_summary": "2025/2026 Sustainability Report: fleet PUE 1.08, WUE 0.14, 753M gal DC water, Scope 1/2 location+market (100% annual match), Scope 3 11.82M MT. Llama 4 Maverick (400B/17B active) & Scout (109B/17B active) model cards disclose 7.38M H100 GPU-hours and 1,999 tCO2e location-based pretraining.",
+      "primary_sources": [
+        "https://sustainability.atmeta.com/",
+        "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct"
+      ],
+      "verification_flags": "Confirm Meta Llama API direct residency (location=1 vs 0); verify whether Llama 4 card states energy+stages for training=2.",
+      "weighted_score": 23,
+      "max_weighted": 54,
+      "share": 0.4259,
+      "own_models_estimable": true,
+      "proposed_tier": "A",
+      "tier_label": "Where, how efficient, what it emits"
+    },
+    {
+      "company": "Tencent (Hunyuan)",
+      "openrouter_name": "Tencent",
+      "openrouter_slug": "tencent",
+      "in_provider_zones": true,
+      "role": "maker",
+      "hq": "SG",
+      "or_datacenters": [
+        "SG"
+      ],
+      "grades": {
+        "location": 2,
+        "pue": 1,
+        "hardware": 0,
+        "model_size": 3,
+        "per_request_energy": 0,
+        "accounting": 2,
+        "water_embodied": 0,
+        "training": 0
+      },
+      "evidence_summary": "Official SG zone (provider_zones.json). ESG Report: owned DC fleet PUE 1.246, Scope 2 location-based 4,906,182.6 tCO2e & market-based 2,548,941.3 tCO2e, 82.9% green electricity in owned DCs. Hunyuan 3.0 (295B/21B active) & Hunyuan-Large (389B/52B active) sizes disclosed.",
+      "primary_sources": [
+        "https://www.tencent.com/en-us/esg.html"
+      ],
+      "verification_flags": "Verify whether flagship API model (Hunyuan TurboS) discloses size or is closed; if closed, model_size=0 and capped at Tier C.",
+      "weighted_score": 23,
+      "max_weighted": 54,
+      "share": 0.4259,
+      "own_models_estimable": true,
+      "proposed_tier": "A",
+      "tier_label": "Where, how efficient, what it emits"
+    },
+    {
+      "company": "Baidu (ERNIE)",
+      "openrouter_name": "Baidu",
+      "openrouter_slug": "baidu",
+      "in_provider_zones": true,
+      "role": "maker",
+      "hq": "CN",
+      "or_datacenters": [],
+      "grades": {
+        "location": 1,
+        "pue": 1,
+        "hardware": 0,
+        "model_size": 3,
+        "per_request_energy": 0,
+        "accounting": 2,
+        "water_embodied": 1,
+        "training": 0
+      },
+      "evidence_summary": "China-hosted Qianfan/ERNIE cloud. ESG Reports: fleet PUE 1.19 (2023) / 1.161 (2022), fleet water ~1.3-1.5M tons (Dingxing WUE 0.92), Scope 2 location-based 781,831.8 tCO2e & market-based 693,053.2 tCO2e. ERNIE 4.5 technical report & open weights disclose 300B-424B total / 47B active.",
+      "primary_sources": [
+        "https://esg.baidu.com/",
+        "https://yiyan.baidu.com/"
+      ],
+      "verification_flags": "Confirm latest 2025/2026 Baidu ESG PDF URL and exact ERNIE 4.5 flagship API checkpoint.",
+      "weighted_score": 20,
+      "max_weighted": 54,
+      "share": 0.3704,
+      "own_models_estimable": true,
+      "proposed_tier": "B",
+      "tier_label": "Where it runs, plus a renewables claim"
+    },
+    {
+      "company": "NVIDIA (Nemotron / NIM)",
+      "openrouter_name": "Nvidia",
+      "openrouter_slug": "nvidia",
+      "in_provider_zones": true,
+      "role": "maker",
+      "hq": "US",
+      "or_datacenters": [
+        "US"
+      ],
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": 3,
+        "per_request_energy": 0,
+        "accounting": 2,
+        "water_embodied": 0,
+        "training": 0
+      },
+      "evidence_summary": "OpenRouter declared US. FY25 Sustainability Report: Scope 2 location-based 228,378 MT & market-based 0 MT (100% renewable match); uses Uptime 1.56 industry average for estimates (not metered own PUE). Open-weight Nemotron models publish total/active params; NIM fleet runs NVIDIA GPUs.",
+      "primary_sources": [
+        "https://www.nvidia.com/en-us/sustainability/",
+        "https://build.nvidia.com/"
+      ],
+      "verification_flags": "Check if NVIDIA NIM hosts open-weight Nemotron as primary flagship on OpenRouter.",
+      "weighted_score": 20,
+      "max_weighted": 54,
+      "share": 0.3704,
+      "own_models_estimable": true,
+      "proposed_tier": "B",
+      "tier_label": "Where it runs, plus a renewables claim"
+    },
+    {
+      "company": "ByteDance (Seed)",
+      "openrouter_name": "Seed",
+      "openrouter_slug": "seed",
+      "in_provider_zones": true,
+      "role": "maker",
+      "hq": "SG",
+      "or_datacenters": [],
+      "grades": {
+        "location": 2,
+        "pue": 0,
+        "hardware": 0,
+        "model_size": 3,
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": 0
+      },
+      "evidence_summary": "Official MY-WM & IE zones in provider_zones.json. Seed 1.6 technical disclosure gives 230B total / 23B active parameters (Seed1.5-VL 20B active). Private company; no standardized public ESG PUE or Scope 2 inventory.",
+      "primary_sources": [
+        "https://seed.bytedance.com/"
+      ],
+      "verification_flags": "Verify whether Doubao/Seed flagship API on OpenRouter matches disclosed Seed 1.6 230B/23B.",
+      "weighted_score": 20,
+      "max_weighted": 54,
+      "share": 0.3704,
+      "own_models_estimable": true,
+      "proposed_tier": "B",
+      "tier_label": "Where it runs, plus a renewables claim"
+    },
+    {
+      "company": "Cohere",
+      "openrouter_name": "Cohere",
+      "openrouter_slug": "cohere",
+      "in_provider_zones": true,
+      "role": "maker",
+      "hq": "CA",
+      "or_datacenters": null,
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": 3,
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": 0
+      },
+      "evidence_summary": "Command A discloses 111B dense parameters (total=active=111B) and 2x A100/H100 enterprise serving footprint. Cloud-neutral (Azure/OCI/US); no standalone ESG, PUE, or Scope 2 disclosures.",
+      "primary_sources": [
+        "https://cohere.com/blog/command-a"
+      ],
+      "verification_flags": "Confirm whether default Cohere API declares a country (loc=1) or undisclosed (loc=0 -> Tier C).",
+      "weighted_score": 18,
+      "max_weighted": 54,
+      "share": 0.3333,
+      "own_models_estimable": true,
+      "proposed_tier": "B",
+      "tier_label": "Where it runs, plus a renewables claim"
+    },
+    {
+      "company": "StepFun",
+      "openrouter_name": "StepFun",
+      "openrouter_slug": "stepfun",
+      "in_provider_zones": true,
+      "role": "maker",
+      "hq": "CN",
+      "or_datacenters": [
+        "US"
+      ],
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": 3,
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": 0
+      },
+      "evidence_summary": "OpenRouter declared US. Step-3 technical paper discloses 321B total (316B LLM MoE) / 38B active parameters and Hopper GPU Attention-FFN Disaggregation serving. No ESG, PUE, or emissions disclosures.",
+      "primary_sources": [
+        "https://arxiv.org/",
+        "https://huggingface.co/stepfun-ai"
+      ],
+      "verification_flags": "Verify Step-3 arXiv ID and OpenRouter serving region.",
+      "weighted_score": 18,
+      "max_weighted": 54,
+      "share": 0.3333,
+      "own_models_estimable": true,
+      "proposed_tier": "B",
+      "tier_label": "Where it runs, plus a renewables claim"
+    },
+    {
+      "company": "AI21 Labs (Jamba)",
+      "openrouter_name": "AI21",
+      "openrouter_slug": "ai21",
+      "in_provider_zones": true,
+      "role": "maker",
+      "hq": "IL",
+      "or_datacenters": null,
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 0,
+        "model_size": 3,
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": 0
+      },
+      "evidence_summary": "Jamba 1.5 Large discloses 398B total / 94B active parameters (Jamba 1.5 Mini: 52B / 12B active) hybrid SSM-Transformer MoE. Hosted on AWS US East; no standalone ESG, PUE, or training CO2e disclosures.",
+      "primary_sources": [
+        "https://www.ai21.com/blog/announcing-jamba-model-family/"
+      ],
+      "verification_flags": "Confirm whether Jamba 1.6/latest API flagship retains disclosed sizes and direct API country.",
+      "weighted_score": 16,
+      "max_weighted": 54,
+      "share": 0.2963,
+      "own_models_estimable": true,
+      "proposed_tier": "C",
+      "tier_label": "One strong item or one headline figure"
+    },
+    {
+      "company": "Amazon Nova",
+      "openrouter_name": "Amazon Nova",
+      "openrouter_slug": "amazon-nova",
+      "in_provider_zones": true,
+      "role": "maker",
+      "hq": "US",
+      "or_datacenters": [
+        "US"
+      ],
+      "grades": {
+        "location": 2,
+        "pue": 2,
+        "hardware": 1,
+        "model_size": 0,
+        "per_request_energy": 0,
+        "accounting": 2,
+        "water_embodied": 1,
+        "training": 0
+      },
+      "evidence_summary": "Served on Amazon Bedrock with official regions (us-east-1, us-west-2, etc.), AWS regional PUEs (fleet 1.14), Trainium/Inferentia fleet, Amazon Scope 2 location+market & water. Parameter counts for Nova Micro/Lite/Pro/Premier are proprietary (model_size=0 -> unestimable).",
+      "primary_sources": [
+        "https://docs.aws.amazon.com/bedrock/",
+        "https://sustainability.aboutamazon.com/"
+      ],
+      "verification_flags": "Unestimable maker (model_size=0, per_request_energy=0) -> capped at Tier C.",
+      "weighted_score": 15,
+      "max_weighted": 54,
+      "share": 0.2778,
+      "own_models_estimable": false,
+      "proposed_tier": "C",
+      "tier_label": "One strong item or one headline figure"
+    },
+    {
+      "company": "Perplexity",
+      "openrouter_name": "Perplexity",
+      "openrouter_slug": "perplexity",
+      "in_provider_zones": true,
+      "role": "maker",
+      "hq": "US",
+      "or_datacenters": null,
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 0,
+        "model_size": 0,
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": 0
+      },
+      "evidence_summary": "US-hosted Sonar API (no multi-region selection). Sonar / Sonar Pro / Sonar Reasoning Pro parameter sizes, serving hardware, PUE, and emissions are all undisclosed.",
+      "primary_sources": [
+        "https://docs.perplexity.ai/"
+      ],
+      "verification_flags": "Verify if privacy policy/docs formally commit to US processing (loc=1 vs 0).",
+      "weighted_score": 4,
+      "max_weighted": 54,
+      "share": 0.0741,
+      "own_models_estimable": false,
+      "proposed_tier": "F",
+      "tier_label": "Close to nothing"
+    },
+    {
+      "company": "Nscale",
+      "openrouter_name": "Nscale",
+      "openrouter_slug": "nscale",
+      "in_provider_zones": false,
+      "role": "host",
+      "hq": "GB",
+      "or_datacenters": null,
+      "grades": {
+        "location": 2,
+        "pue": 1,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 1,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "Vertically integrated AI cloud operating named sites in Glomfjord & Narvik, Norway (NO-NO4) on 100% hydroelectric power; closed-loop liquid cooling design target PUE ~1.10-1.15; NVIDIA H100/B200/B300 fleet.",
+      "primary_sources": [
+        "https://www.nscale.com/"
+      ],
+      "verification_flags": "Confirm whether OpenRouter Nscale traffic routes exclusively to Norway sites (NO-NO4) or also UK/EU.",
+      "weighted_score": 12,
+      "max_weighted": 39,
+      "share": 0.3077,
+      "own_models_estimable": true,
+      "proposed_tier": "B",
+      "tier_label": "Where it runs, plus a renewables claim"
+    },
+    {
+      "company": "Databricks (Mosaic AI)",
+      "openrouter_name": "Databricks",
+      "openrouter_slug": "databricks",
+      "in_provider_zones": false,
+      "role": "host",
+      "hq": "US",
+      "or_datacenters": null,
+      "grades": {
+        "location": 2,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "Mosaic AI Model Serving runs in customer-selected AWS/Azure/GCP cloud regions on NVIDIA GPUs. Private company; no standalone corporate ESG, PUE, or Scope 2 inventory.",
+      "primary_sources": [
+        "https://docs.databricks.com/"
+      ],
+      "verification_flags": "Verify whether OpenRouter Databricks endpoint exposes region selection (loc=2 vs 1).",
+      "weighted_score": 10,
+      "max_weighted": 39,
+      "share": 0.2564,
+      "own_models_estimable": true,
+      "proposed_tier": "C",
+      "tier_label": "One strong item or one headline figure"
+    },
+    {
+      "company": "DigitalOcean (Gradient AI)",
+      "openrouter_name": "DigitalOcean",
+      "openrouter_slug": "digitalocean",
+      "in_provider_zones": false,
+      "role": "host",
+      "hq": "US",
+      "or_datacenters": [],
+      "grades": {
+        "location": 2,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "Named GPU Droplet / Gradient AI regions (ex-Paperspace) on NVIDIA & AMD GPUs. No standalone annual ESG report, PUE, or Scope 2 inventory.",
+      "primary_sources": [
+        "https://www.digitalocean.com/products/gradient"
+      ],
+      "verification_flags": "Verify OpenRouter DigitalOcean default serverless region.",
+      "weighted_score": 10,
+      "max_weighted": 39,
+      "share": 0.2564,
+      "own_models_estimable": true,
+      "proposed_tier": "C",
+      "tier_label": "One strong item or one headline figure"
+    },
+    {
+      "company": "Cloudflare (Workers AI)",
+      "openrouter_name": "Cloudflare",
+      "openrouter_slug": "cloudflare",
+      "in_provider_zones": true,
+      "role": "host",
+      "hq": "US",
+      "or_datacenters": null,
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 2,
+        "water_embodied": 1,
+        "training": "na"
+      },
+      "evidence_summary": "Impact Report: ISO 14064 verified Scope 2 location-based 62,782 MT & market-based 0 MT (100% renewable match), Scope 3 43,071 MT. Workers AI runs on NVIDIA GPUs across 100+ edge cities with EU/US jurisdiction controls; no fleet PUE number published.",
+      "primary_sources": [
+        "https://www.cloudflare.com/impact/",
+        "https://developers.cloudflare.com/workers-ai/"
+      ],
+      "verification_flags": "Check latest 2026 Cloudflare Impact Report for any newly published PUE or water figure.",
+      "weighted_score": 9,
+      "max_weighted": 39,
+      "share": 0.2308,
+      "own_models_estimable": true,
+      "proposed_tier": "C",
+      "tier_label": "One strong item or one headline figure"
+    },
+    {
+      "company": "SambaNova",
+      "openrouter_name": "SambaNova",
+      "openrouter_slug": "sambanova",
+      "in_provider_zones": true,
+      "role": "host",
+      "hq": "US",
+      "or_datacenters": null,
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 2,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "Custom SN40L RDU silicon disclosed per model on SambaNova Cloud (~10 kW air-cooled SambaRack). Partner colos (US / Munich) without per-request region disclosure; no PUE or corporate ESG.",
+      "primary_sources": [
+        "https://sambanova.ai/"
+      ],
+      "verification_flags": "Confirm whether SambaNova Cloud formally declares US country (loc=1 vs 0).",
+      "weighted_score": 8,
+      "max_weighted": 39,
+      "share": 0.2051,
+      "own_models_estimable": true,
+      "proposed_tier": "C",
+      "tier_label": "One strong item or one headline figure"
+    },
+    {
+      "company": "Tenstorrent",
+      "openrouter_name": "Tenstorrent",
+      "openrouter_slug": "tenstorrent",
+      "in_provider_zones": true,
+      "role": "host",
+      "hq": "US",
+      "or_datacenters": [
+        "US"
+      ],
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 2,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "OpenRouter declared US. Custom Wormhole / Blackhole Tensix ASIC disclosed per model/instance; open-source TT-Metalium stack. Hosted via partner neoclouds; no PUE or Scope 2 inventory.",
+      "primary_sources": [
+        "https://tenstorrent.com/"
+      ],
+      "verification_flags": "Check if OpenRouter endpoints specify Wormhole vs Blackhole per endpoint (hw=2 vs 3).",
+      "weighted_score": 8,
+      "max_weighted": 39,
+      "share": 0.2051,
+      "own_models_estimable": true,
+      "proposed_tier": "C",
+      "tier_label": "One strong item or one headline figure"
+    },
+    {
+      "company": "Baseten",
+      "openrouter_name": "BaseTen",
+      "openrouter_slug": "baseten",
+      "in_provider_zones": true,
+      "role": "host",
+      "hq": "US",
+      "or_datacenters": null,
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "Multi-cloud orchestration across 20+ US/EU cloud environments on NVIDIA H100, H200, and B200 GPUs. No standalone PUE, Scope 2, or per-request energy disclosure.",
+      "primary_sources": [
+        "https://www.baseten.co/"
+      ],
+      "verification_flags": "Serverless OpenRouter traffic may span US+EU without pinning (loc=1 vs 0).",
+      "weighted_score": 6,
+      "max_weighted": 39,
+      "share": 0.1538,
+      "own_models_estimable": true,
+      "proposed_tier": "D",
+      "tier_label": "Little beyond the model card"
+    },
+    {
+      "company": "Novita AI",
+      "openrouter_name": "Novita",
+      "openrouter_slug": "novita",
+      "in_provider_zones": true,
+      "role": "host",
+      "hq": "CN",
+      "or_datacenters": null,
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "Global GPU cloud (US Canton MI, CA, DE, GB, JP, SG, HK, IN) running NVIDIA H200, H100, B200, A100, L40S, RTX 4090/5090. No PUE, Scope 2, or sustainability disclosures.",
+      "primary_sources": [
+        "https://novita.ai/"
+      ],
+      "verification_flags": "Serverless API does not expose region per request (loc=1 vs 0).",
+      "weighted_score": 6,
+      "max_weighted": 39,
+      "share": 0.1538,
+      "own_models_estimable": true,
+      "proposed_tier": "D",
+      "tier_label": "Little beyond the model card"
+    },
+    {
+      "company": "SiliconFlow",
+      "openrouter_name": "SiliconFlow",
+      "openrouter_slug": "siliconflow",
+      "in_provider_zones": true,
+      "role": "host",
+      "hq": "SG",
+      "or_datacenters": [
+        "US"
+      ],
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "OpenRouter declared US (core operations in CN/SG). Runs NVIDIA H100/H200/RTX 4090 and AMD MI300 fleet. No PUE, Scope 2, or sustainability disclosures.",
+      "primary_sources": [
+        "https://www.siliconflow.com/"
+      ],
+      "verification_flags": "Confirm OpenRouter international gateway runs in US.",
+      "weighted_score": 6,
+      "max_weighted": 39,
+      "share": 0.1538,
+      "own_models_estimable": true,
+      "proposed_tier": "D",
+      "tier_label": "Little beyond the model card"
+    },
+    {
+      "company": "Modal",
+      "openrouter_name": "Modal",
+      "openrouter_slug": "modal",
+      "in_provider_zones": false,
+      "role": "host",
+      "hq": "US",
+      "or_datacenters": [],
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "US multi-cloud serverless GPU fleet (NVIDIA H100, A100, L40S, T4). No standalone PUE, Scope 2, or energy disclosures.",
+      "primary_sources": [
+        "https://modal.com/"
+      ],
+      "verification_flags": "Add Modal to provider_zones.json.",
+      "weighted_score": 6,
+      "max_weighted": 39,
+      "share": 0.1538,
+      "own_models_estimable": true,
+      "proposed_tier": "D",
+      "tier_label": "Little beyond the model card"
+    },
+    {
+      "company": "Venice AI",
+      "openrouter_name": "Venice",
+      "openrouter_slug": "venice",
+      "in_provider_zones": true,
+      "role": "host",
+      "hq": "US",
+      "or_datacenters": [
+        "US"
+      ],
+      "grades": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "OpenRouter declared US. Privacy-focused inference on partner NVIDIA H100/A100 clusters. No PUE, Scope 2, or energy disclosures.",
+      "primary_sources": [
+        "https://venice.ai/"
+      ],
+      "verification_flags": "None.",
+      "weighted_score": 6,
+      "max_weighted": 39,
+      "share": 0.1538,
+      "own_models_estimable": true,
+      "proposed_tier": "D",
+      "tier_label": "Little beyond the model card"
+    },
+    {
+      "company": "Parasail",
+      "openrouter_name": "Parasail",
+      "openrouter_slug": "parasail",
+      "in_provider_zones": true,
+      "role": "host",
+      "hq": "US",
+      "or_datacenters": null,
+      "grades": {
+        "location": 0,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "Global bare-metal aggregator (Hydra; Frankfurt/Tokyo/US) with heterogeneous NVIDIA H100/H200/Blackwell + d-Matrix Corsair fleet. No per-request region, PUE, or ESG disclosures.",
+      "primary_sources": [
+        "https://www.parasail.io/"
+      ],
+      "verification_flags": "Location undisclosed per OpenRouter call (loc=0).",
+      "weighted_score": 2,
+      "max_weighted": 39,
+      "share": 0.0513,
+      "own_models_estimable": true,
+      "proposed_tier": "F",
+      "tier_label": "Close to nothing"
+    },
+    {
+      "company": "FriendliAI",
+      "openrouter_name": "Friendli",
+      "openrouter_slug": "friendli",
+      "in_provider_zones": true,
+      "role": "host",
+      "hq": "US",
+      "or_datacenters": null,
+      "grades": {
+        "location": 0,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "Global multi-cloud serverless inference on NVIDIA A100/H100/L-series. No per-request region, PUE, or ESG disclosures.",
+      "primary_sources": [
+        "https://friendli.ai/"
+      ],
+      "verification_flags": "Location undisclosed per OpenRouter call (loc=0).",
+      "weighted_score": 2,
+      "max_weighted": 39,
+      "share": 0.0513,
+      "own_models_estimable": true,
+      "proposed_tier": "F",
+      "tier_label": "Close to nothing"
+    },
+    {
+      "company": "Chutes",
+      "openrouter_name": "Chutes",
+      "openrouter_slug": "chutes",
+      "in_provider_zones": true,
+      "role": "host",
+      "hq": "US",
+      "or_datacenters": null,
+      "grades": {
+        "location": 0,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "evidence_summary": "Decentralized Bittensor Subnet 64 compute marketplace of independent global GPU miners (NVIDIA H100 / RTX / A6000). Physical datacenter location is fundamentally unknowable; no PUE or ESG.",
+      "primary_sources": [
+        "https://chutes.ai/"
+      ],
+      "verification_flags": "Structural Tier F: decentralized network cannot report grid zone or PUE without miner telemetry.",
+      "weighted_score": 2,
+      "max_weighted": 39,
+      "share": 0.0513,
+      "own_models_estimable": true,
+      "proposed_tier": "F",
+      "tier_label": "Close to nothing"
+    }
+  ]
+}

@@ -40,8 +40,8 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertEqual(summary["provider_count"], len(index["providers"]))
         self.assertEqual(summary["zone_count"], len(index["zones"]))
         self.assertEqual(summary["hardware_count"], len(index["hardware"]))
-        self.assertEqual(summary["company_count"], 21)
-        self.assertEqual(summary["provider_count"], 73)
+        self.assertEqual(summary["company_count"], 45)
+        self.assertEqual(summary["provider_count"], 78)
         self.assertEqual(summary["zone_count"], 51)
         self.assertEqual(summary["s_tier_count"], 0)
 
@@ -71,6 +71,15 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertEqual(google["tier"], "C")  # capped: flagship model size & per-request energy undisclosed
         self.assertEqual(deepseek["tier"], "B")
         self.assertEqual(mistral["tier"], "A")
+        meta = next(c for c in index["companies"] if c["name"] == "Meta (Llama)")
+        nova = next(c for c in index["companies"] if c["name"] == "Amazon Nova")
+        nscale = next(c for c in index["companies"] if c["name"] == "Nscale")
+        chutes = next(c for c in index["companies"] if c["name"] == "Chutes")
+        self.assertEqual(meta["tier"], "A")
+        self.assertEqual(nova["tier"], "C")
+        self.assertFalse(nova["own_models_estimable"])
+        self.assertEqual(nscale["tier"], "B")
+        self.assertEqual(chutes["tier"], "F")
         self.assertEqual(google["boundary_transparency"]["per_request_boundary"], "point_a_incl_idle")
         self.assertEqual(google["boundary_transparency"]["boundary_score"], 2)
         for hw in index["hardware"]:
