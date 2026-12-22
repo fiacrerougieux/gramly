@@ -36,6 +36,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import token_carbon as tc  # noqa: E402
+from scripts.ingest_meter_export import REGISTRY_PATH as METERED_EXPORTS_PATH, load_registry as load_metered_exports  # noqa: E402
 from scripts.serving_candidate import (  # noqa: E402
     DEVICES,
     WORK,
@@ -52,6 +53,7 @@ INPUT_FILES = [
     "data/mlperf_power.json",
     "data/mlenergy_v3.json",
     "data/provider_hardware.json",
+    "data/metered_exports.json",
 ]
 
 OUT_JSON = ROOT / "data" / "calibration_leaderboard.json"
@@ -518,18 +520,144 @@ def evaluate_mlenergy_moe_suite() -> dict[str, Any]:
     }
 
 
+def evaluate_standing_observed_vs_predicted(
+    wall: dict[str, Any],
+    *,
+    registry_path: Path = METERED_EXPORTS_PATH,
+) -> dict[str, Any]:
+    """Standing Observed vs Predicted whole-server table combining MLPerf AC runs and operator exports.
+
+    Updates automatically whenever verified `it` or `facility` records are added to
+    `data/metered_exports.json` (validated through `router._meter_reading`).
+    """
+    op_wall, op_gpu = load_metered_exports(registry_path)
+    rows: list[dict[str, Any]] = []
+    for r in wall["rows"]:
+        lo, hi = r["gramly_default_band"]
+        pred = r["predictions"]["gramly_default"]
+        obs = r["measured_j"]
+        rows.append({
+            "id": r["id"],
+            "source": "MLPerf AC wall",
+            "operator": "MLCommons submission",
+            "model": r["workload"],
+            "hardware": r["gpu"].upper(),
+            "serving_regime": "saturated_benchmark",
+            "metered_scope": "it",
+            "metered_attribution": "allocated",
+            "observed_j": round(obs, 4),
+            "predicted_default_j": round(pred, 4),
+            "predicted_band_j": [round(lo, 4), round(hi, 4)],
+            "ratio_pred_to_obs": round(pred / obs, 3),
+            "in_band": bool(lo <= obs <= hi),
+        })
+    for r in op_wall:
+        pred = r["pred_default_single_node"]
+        obs = r["observed_it_j_per_out_tok"]
+        rows.append({
+            "id": r["id"],
+            "source": "Operator export",
+            "operator": r["operator"],
+            "model": r["model"],
+            "hardware": r["hardware"].upper(),
+            "serving_regime": r["serving_regime"],
+            "metered_scope": r["metered_scope"],
+            "metered_attribution": r["metered_attribution"],
+            "observed_j": round(obs, 4),
+            "predicted_default_j": round(pred["mid_j"], 4),
+            "predicted_band_j": [round(pred["lo_j"], 4), round(pred["hi_j"], 4)],
+            "ratio_pred_to_obs": r["ratio_default_vs_observed"],
+            "in_band": r["in_band_default"],
+        })
+
+    preds = [r["predicted_default_j"] for r in rows]
+    meas = [r["observed_j"] for r in rows]
+    bands = [(r["predicted_band_j"][0], r["predicted_band_j"][1]) for r in rows]
+    summary = score_predictions(preds, meas, bands=bands)
+    maxq_6 = rows[:6]
+    maxq_6_in_band = sum(1 for r in maxq_6 if r["in_band"])
+    regimes = sorted({r["serving_regime"] for r in rows})
+    op_regimes = sorted({r["serving_regime"] for r in op_wall})
+
+    milestones = [
+        {
+            "stage": "Stage 1",
+            "title": "Whole-server AC audit and settlement meter-scope logic",
+            "status": "done",
+            "detail": (
+                "Audited 6 MaxQ runs (0/6 in band, 3.05 to 7.14x high) and 12 MLPerf 5.0/5.1 AC wall runs "
+                "(1/18 in band, 3.90x typical error). Built settlement meter-scope checks (facility / it / gpu x "
+                "request / allocated / shared_window) in router.py and private AC reconciliation in studies/server_meter/reconcile.py."
+            ),
+        },
+        {
+            "stage": "Stage 2",
+            "title": "Operator-contributed paired meter exports across serving regimes",
+            "status": "open" if len(op_wall) < 10 else "done",
+            "detail": (
+                f"Currently {len(op_wall)} of 10 target operator wall/IT windows ingested in data/metered_exports.json "
+                f"({len(op_regimes)} of 3 target non-benchmark serving regimes: interactive, single_node, large_ep; "
+                f"{len(op_gpu)} GPU-only evidence records held separately)."
+            ),
+        },
+        {
+            "stage": "Stage 3",
+            "title": "Regime-calibrated default and unseen-hardware holdout",
+            "status": "blocked_on_stage_2" if len(op_wall) < 10 else "open",
+            "detail": (
+                "Recalibrate the default single_node (B=16-256) energy curve and per-regime uncertainty bands against "
+                "multi-regime AC wall ground truth, holding out at least one unseen GPU/model family before changing defaults."
+            ),
+        },
+    ]
+
+    return {
+        "default_serving_regime": "single_node",
+        "default_serving_regime_label": "single-node B=16-256 (default B=64)",
+        "n_total": len(rows),
+        "n_mlperf": len(wall["rows"]),
+        "n_operator_wall": len(op_wall),
+        "n_operator_gpu_only": len(op_gpu),
+        "maxq_6_in_band": maxq_6_in_band,
+        "regimes_covered": regimes,
+        "operator_regimes_covered": op_regimes,
+        "summary_default_vs_observed": summary,
+        "rows": rows,
+        "gpu_only_operator_records": [
+            {
+                "id": r["id"],
+                "operator": r["operator"],
+                "model": r["model"],
+                "hardware": r["hardware"].upper(),
+                "serving_regime": r["serving_regime"],
+                "observed_gpu_j": r["observed_gpu_j_per_out_tok"],
+                "reason": r["meter_check"]["reason"],
+            }
+            for r in op_gpu
+        ],
+        "roadmap": {
+            "target_operator_windows": 10,
+            "target_operator_regimes": 3,
+            "milestones": milestones,
+        },
+    }
+
+
 def build_leaderboard() -> dict[str, Any]:
     """Run all three calibration suites offline and return the structured payload."""
     wall = evaluate_wall_suite()
     dense = evaluate_mlenergy_dense_suite()
     moe = evaluate_mlenergy_moe_suite()
+    standing = evaluate_standing_observed_vs_predicted(wall)
     input_hashes = {rel: _sha256_file(ROOT / rel) for rel in INPUT_FILES}
-    total_runs = wall["n_rows"] + dense["n_rows"] + moe["n_rows"]
+    total_runs = wall["n_rows"] + dense["n_rows"] + moe["n_rows"] + standing["n_operator_wall"]
     return {
         "_meta": {
-            "schema_version": "1.0.0",
+            "schema_version": "1.1.0",
             "gramly_version": tc.__version__,
             "total_measured_runs": total_runs,
+            "default_serving_regime": standing["default_serving_regime"],
+            "default_serving_regime_label": standing["default_serving_regime_label"],
             "metric_definition": (
                 "Typical error = exp(mean(|log(pred/measured)|)), so 0.5x and 2.0x incur identical 2.00x error. "
                 "Geometric bias = exp(mean(log(pred/measured))); values < 1 underestimate and > 1 overestimate."
@@ -541,6 +669,7 @@ def build_leaderboard() -> dict[str, Any]:
             "mlenergy_dense_gpu": dense,
             "mlenergy_moe_gpu": moe,
         },
+        "standing_observed_vs_predicted": standing,
     }
 
 
@@ -583,12 +712,16 @@ def render_markdown(board: dict[str, Any]) -> str:
     wall = board["suites"]["wall_ac_18"]
     dense = board["suites"]["mlenergy_dense_gpu"]
     moe = board["suites"]["mlenergy_moe_gpu"]
+    standing = board["standing_observed_vs_predicted"]
+    st_sum = standing["summary_default_vs_observed"]
 
     lines = [
         "# Open LLM Energy Calibration Leaderboard",
         "",
-        f"*Gramly version:* `{m['gramly_version']}` · *Total measured runs:* **{m['total_measured_runs']}** "
-        f"({wall['n_rows']} whole-server AC wall runs + {dense['n_rows']} dense GPU runs + {moe['n_rows']} MoE GPU runs).",
+        f"*Gramly version:* `{m['gramly_version']}` · *Default serving regime:* `{standing['default_serving_regime_label']}` · "
+        f"*Total measured runs:* **{m['total_measured_runs']}** "
+        f"({wall['n_rows']} MLPerf AC wall runs + {standing['n_operator_wall']} operator paired meter exports + "
+        f"{dense['n_rows']} dense GPU runs + {moe['n_rows']} MoE GPU runs).",
         "",
         "This leaderboard evaluates Gramly and published peer methodologies head-to-head on pinned, "
         "open-licensed measurements, strictly offline. Every method is scored on the exact physical boundary of each "
@@ -596,6 +729,42 @@ def render_markdown(board: dict[str, Any]) -> str:
         "in-sample calibration vs. out-of-sample transfer labelled explicitly.",
         "",
         f"**Scoring rule:** {m['metric_definition']}",
+        "",
+        "## Closing the 0/6 wall-power gap: Metered ground-truth roadmap",
+        "",
+        f"Gramly's default estimator assumes **{standing['default_serving_regime_label']}** (`--regime single_node`). "
+        f"Against the 6 power-limited MLPerf MaxQ AC wall-power runs, defaults ran 3.05 to 7.14x high with **{standing['maxq_6_in_band']}/6** in band. "
+        f"Across all **{standing['n_total']}** standing whole-server AC/IT rows ({standing['n_mlperf']} MLPerf + {standing['n_operator_wall']} operator paired exports), "
+        f"the default sits at **{st_sum['typical_error_x']:.2f}x typical error** ({st_sum['geometric_bias']:.2f}x geometric bias, **{st_sum['in_band']}/{st_sum['n']}** in band). "
+        "Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.",
+        "",
+        "| Stage | Milestone | Status | Detail |",
+        "| :--- | :--- | :--- | :--- |",
+    ]
+    for ms in standing["roadmap"]["milestones"]:
+        lines.append(f"| **{ms['stage']}** | {ms['title']} | `{ms['status']}` | {ms['detail']} |")
+
+    lines.extend([
+        "",
+        "**How operators contribute paired meter exports:**",
+        "1. Capture a drained window with `studies/server_meter/reconcile.py` or a `router.py` settlement ledger with `--metered-scope` (`facility`, `it`, or `gpu`) and `--metered-attribution` (`request`, `allocated`, or `shared_window` with `--metered-share`).",
+        "2. Validate and format the record with `python3 scripts/ingest_meter_export.py --from-reconcile <summary.json> ...` (or `--validate` after appending to `data/metered_exports.json`). GPU-only readings are retained as GPU-boundary evidence and never replace whole-server AC wall power.",
+        "3. Run `python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py` and open a PR. The standing Observed vs Predicted table below updates automatically.",
+        "",
+        "### Standing Observed vs Predicted (Whole-Server AC / IT)",
+        "",
+        "| ID | Source | Regime | Scope / Attr. | Observed J/tok | Default pred (B=64) | Default band | Pred / Obs | In band |",
+        "| :--- | :--- | :--- | :--- | ---: | ---: | :--- | ---: | :--- |",
+    ])
+    for row in standing["rows"]:
+        lo, hi = row["predicted_band_j"]
+        lines.append(
+            f"| `{row['id']}` | {row['source']} | `{row['serving_regime']}` | `{row['metered_scope']} / {row['metered_attribution']}` | "
+            f"{row['observed_j']:.4f} | {row['predicted_default_j']:.4f} | {lo:.3f} to {hi:.3f} | "
+            f"{row['ratio_pred_to_obs']:.2f}x | {'yes' if row['in_band'] else 'no'} |"
+        )
+
+    lines.extend([
         "",
         "## 1. Whole-Server AC Wall Power (N = 18 audited 8-GPU MLPerf runs)",
         "",
@@ -607,7 +776,7 @@ def render_markdown(board: dict[str, Any]) -> str:
         "",
         "| Run | AC measured | Gramly default | Gramly candidate | EcoLogits | green-ai | Diagnostic (meas. tok/s) |",
         "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ]
+    ])
     for row in wall["rows"]:
         p = row["predictions"]
         lines.append(
@@ -757,6 +926,22 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
   <p class="note">Typical error is exp(mean(|log(pred/measured)|)), so halving (0.5x) and doubling (2.0x) receive the same 2.00x penalty. Diagnostic rows that use measured target throughput or latency are shaded separately from blind forecasts.</p>
 </section>
 
+<section aria-labelledby="sec-roadmap" id="sec-roadmap-block">
+  <h2 id="sec-roadmap">Closing the 0/6 wall-power gap: Metered ground-truth roadmap</h2>
+  <p id="roadmap-lede" class="note"></p>
+  <div class="eq-list" id="roadmap-stages"></div>
+  <div class="eq-card" style="margin:14px 0">
+    <b>Contribute a paired meter export</b>
+    <div class="note" style="margin-top:6px">
+      1. Record a drained window with <code>studies/server_meter/reconcile.py</code> or a <code>router.py</code> settlement ledger using <code>--metered-scope</code> (<code>facility</code>, <code>it</code>, or <code>gpu</code>) and <code>--metered-attribution</code> (<code>request</code>, <code>allocated</code>, or <code>shared_window</code> with <code>--metered-share</code>).<br>
+      2. Validate and format with <code>python3 scripts/ingest_meter_export.py --validate</code> after adding the record to <code>data/metered_exports.json</code> (GPU-only readings stay in GPU evidence and never replace AC wall power).<br>
+      3. Run <code>python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py</code> and open a PR. The standing table below updates automatically.
+    </div>
+  </div>
+  <h3>Standing Observed vs Predicted (whole-server AC / IT)</h3>
+  <div class="wrap" id="standing-table" aria-live="polite"></div>
+</section>
+
 <section aria-labelledby="sec-board">
   <h2 id="sec-board">Head-to-head scores</h2>
   <div class="controls">
@@ -805,15 +990,48 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&l
 const wall = DATA.suites.wall_ac_18;
 const dense = DATA.suites.mlenergy_dense_gpu;
 const moe = DATA.suites.mlenergy_moe_gpu;
+const standing = DATA.standing_observed_vs_predicted;
 const bestWall = wall.leaderboard.find(r => r.category !== 'diagnostic');
 const bestDense = dense.leaderboard.find(r => r.category !== 'diagnostic');
 
 el('stats').innerHTML = [
   [DATA._meta.total_measured_runs, 'Pinned measured runs (AC wall + GPU)'],
+  [standing.maxq_6_in_band + '/6', 'Default B=64 in-band on 6 MaxQ AC wall runs (3.05 to 7.14x high)'],
+  [standing.n_operator_wall + '/' + standing.roadmap.target_operator_windows, 'Operator paired AC/IT meter exports ingested'],
   [bestWall.typical_error_x.toFixed(2) + 'x', 'Best blind forecast on 18 AC wall runs (' + bestWall.name.split(' (')[0] + ')'],
-  [bestDense.typical_error_x.toFixed(2) + 'x', 'Best on 202 dense GPU runs (' + bestDense.name.split(' (')[0] + ')'],
-  [moe.n_rows, 'Measured MoE GPU runs across 8 families'],
 ].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');
+
+const stSum = standing.summary_default_vs_observed;
+el('roadmap-lede').textContent =
+  'Default estimates assume ' + standing.default_serving_regime_label +
+  '. Across all ' + standing.n_total + ' standing whole-server AC/IT rows (' +
+  standing.n_mlperf + ' MLPerf + ' + standing.n_operator_wall + ' operator exports), the default sits at ' +
+  stSum.typical_error_x.toFixed(2) + 'x typical error (' + stSum.in_band + '/' + stSum.n +
+  ' in band). Until multi-regime operator meter exports calibrate the default against wall power, every downstream number inherits that serving-regime assumption.';
+
+el('roadmap-stages').innerHTML = standing.roadmap.milestones.map(ms => {{
+  const cls = ms.status === 'done' ? 'p-oos' : ms.status === 'open' ? 'p-xfer' : 'p-diag';
+  return '<div class="eq-card"><b>' + esc(ms.stage) + ': ' + esc(ms.title) + '</b> ' +
+    '<span class="pill ' + cls + '">' + esc(ms.status.replace(/_/g, ' ')) + '</span>' +
+    '<div class="note" style="margin-top:6px">' + esc(ms.detail) + '</div></div>';
+}}).join('');
+
+el('standing-table').innerHTML = '<table><thead><tr>' +
+  ['ID', 'Source', 'Regime', 'Scope / Attr.', 'Observed J/tok', 'Default pred (B=64)', 'Default band', 'Pred / Obs', 'In band']
+    .map((h, i) => '<th scope="col"' + (i >= 4 && i !== 6 ? ' class="num"' : '') + '>' + esc(h) + '</th>').join('') +
+  '</tr></thead><tbody>' +
+  standing.rows.map(r => '<tr>' +
+    '<td><code>' + esc(r.id) + '</code></td>' +
+    '<td>' + esc(r.source) + '</td>' +
+    '<td><code>' + esc(r.serving_regime) + '</code></td>' +
+    '<td><code>' + esc(r.metered_scope + ' / ' + r.metered_attribution) + '</code></td>' +
+    '<td class="num">' + r.observed_j.toFixed(4) + '</td>' +
+    '<td class="num">' + r.predicted_default_j.toFixed(4) + '</td>' +
+    '<td>' + r.predicted_band_j[0].toFixed(3) + ' to ' + r.predicted_band_j[1].toFixed(3) + '</td>' +
+    '<td class="num"><b>' + r.ratio_pred_to_obs.toFixed(2) + 'x</b></td>' +
+    '<td class="num">' + (r.in_band ? '<span class="pill p-oos">yes</span>' : '<span class="pill p-diag">no</span>') + '</td>' +
+    '</tr>').join('') +
+  '</tbody></table>';
 
 function statusPill(status) {{
   const s = status.toLowerCase();

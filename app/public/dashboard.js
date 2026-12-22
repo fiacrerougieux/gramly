@@ -322,6 +322,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       ${tierNote}
       <div>Roughly the emissions from driving <strong>${drivingDistance(shownMid)}</strong> in an average US petrol vehicle.</div>
       <p>Full quadrature range of ${fmt("carbon",low)} to ${fmt("carbon",high)} CO₂e · about ${drivingDistance(low)} to ${drivingDistance(high)}</p>
+      <p class="regime-caveat"><strong>Assumed serving regime:</strong> single-node B=16–256 (default B=64). Uncalibrated against whole-server AC wall power (defaults ran 3.05–7.14× high on 6 saturated 8-GPU benchmarks, 0/6 in band; large EP fleets can be ~3–7× lower). <a href="https://fiacrerougieux.github.io/gramly/calibration.html#sec-roadmap" target="_blank" rel="noopener noreferrer">Observed vs Predicted &amp; wall-power roadmap</a></p>
       ${comparison ? `<p>${comparison}</p>` : ""}
       <details><summary>What does this mean?</summary>
         <p>CO₂e means carbon dioxide equivalent. It expresses the warming effect of different gases as the amount of CO₂ with the same effect.</p>

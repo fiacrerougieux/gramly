@@ -1796,8 +1796,9 @@ function render(){
  $("axis").innerHTML=(r.hi>r.lo?`<div class="rng" style="left:${X(r.lo)}%;width:${X(r.hi)-X(r.lo)}%"></div>`:"")+Object.entries(ZI).map(([z,v])=>`<div class="d${cand.has(z)?" on":""}" style="left:${X(v)}%" title="${esc(z)} ${v} g/kWh"></div>`).join("")+shown.map((z,i)=>`<div class="lab" style="left:${clampX(z.md)}%;bottom:${14+(close&&i?18:0)}px">${esc(z.z)} ${Math.round(z.md)}</div>`).join("")+[0,200,400,600].map(t=>`<div class="tick" style="left:${X(t)}%">${t}</div>`).join("");
  $("big").innerHTML=`${sig(mid)}<small> mg</small>`;
  $("bigsub").textContent=`Modelled band ${sig(lo)} to ${sig(hi)} mg (operational + embodied, B=${e.bMid}) · ${sig(mid/S.out*1000,2)} µg/out tok · energy ${sig(r.meterLo*1000)}–${sig(r.meterHi*1000)} mWh`;
- $("energy-method").textContent=e.method+" · Whole-server throughput unavailable.";
- $("bigcov").innerHTML=`In-sample GPU energy bands covered ${Math.round(COVERAGE[0]*100)}–${Math.round(COVERAGE[1]*100)}% by group, but 0/6 independent 8-GPU AC wall tests (defaults ran 3.05–7.14× high; <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">Wall validation</a>).`;
+ const regLab={single_node:"single-node B=16–256 (default B=64)",interactive:"interactive B=8 (4–16)",single_stream:"single-stream B=1",agentic_single_stream:"dedicated single-stream B=1 + host/idle"}[S.reg]||S.reg;
+ $("energy-method").textContent=`${e.method} · Serving regime: ${regLab} · Whole-server throughput unavailable.`;
+ $("bigcov").innerHTML=`Assumes <strong>${esc(regLab)}</strong>. In-sample GPU bands covered ${Math.round(COVERAGE[0]*100)}–${Math.round(COVERAGE[1]*100)}% by group, but 0/6 independent 8-GPU AC wall tests (defaults ran 3.05–7.14× high; <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">Wall validation</a> · <a href="./calibration.html#sec-roadmap">Observed vs Predicted &amp; roadmap</a>).`;
  {const t=tokenSplit(e,mid,S.inp+S.cac,S.out);
   $("split").textContent=`By token type (mid): prompt ${sig(t.unc)} mg${S.cac?` · cached prompt ${sig(t.cac)} mg`:""} · generated ${sig(t.gen)} mg. Per million tokens: input ${t.inMt==null?"–":sig(t.inMt/1000)+" g"}, output ${sig(t.outMt/1000)} g. Reasoning tokens count as generated.`;}
  const notes=[];
