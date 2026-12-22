@@ -28,6 +28,7 @@ HTML_PATH = ROOT / "docs" / "estimator.js"
 INDEX_HTML_PATH = ROOT / "docs" / "index.html"
 DC_POWER_JSON_PATH = ROOT / "data" / "dc_power_hierarchy.json"
 DC_POWER_JS_PATH = ROOT / "docs" / "dc-power-data.js"
+BOUNDARY_GAPS_PATH = ROOT / "data" / "boundary_gaps.json"
 BEGIN_MARKER = "// >>> BEGIN GENERATED CONSTANTS (scripts/sync_web_constants.py) >>>"
 END_MARKER = "// <<< END GENERATED CONSTANTS <<<"
 
@@ -854,6 +855,33 @@ def build_static_html_blocks() -> dict[str, str]:
             f'<span class="val">{eff}</span></div>'
         )
     blocks["RANK_ROWS"] = "".join(rk_html)
+
+    if BOUNDARY_GAPS_PATH.exists():
+        bg = json.loads(BOUNDARY_GAPS_PATH.read_text(encoding="utf-8"))
+        gap_rows = []
+        for g in bg.get("gaps", []):
+            code = str(g.get("bias_code", "either"))
+            status = str(g.get("status", ""))
+            cat = "System boundary" if g.get("category") == "boundary" else "Practical workload"
+            gap_rows.append(
+                f'<tr>'
+                f'<th scope="row">{_esc(g["item"])}'
+                f'<small class="gap-meta">{_esc(cat)} · {_esc(status)}</small></th>'
+                f'<td>{_esc(g["magnitude"])}</td>'
+                f'<td><span class="bias-pill bias-{_esc(code)}">{_esc(g["bias_label"])}</span></td>'
+                f'<td>{_esc(g["rationale"])} <b>Action:</b> {_esc(g["action"])}</td>'
+                f'</tr>'
+            )
+        blocks["BOUNDARY_GAPS"] = (
+            '<thead><tr>'
+            '<th scope="col">What\'s not counted</th>'
+            '<th scope="col">Rough magnitude</th>'
+            '<th scope="col">Direction of bias</th>'
+            '<th scope="col">Why excluded &amp; how to act on it</th>'
+            '</tr></thead><tbody>'
+            + "".join(gap_rows)
+            + '</tbody>'
+        )
     return blocks
 
 

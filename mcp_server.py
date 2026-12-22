@@ -37,6 +37,7 @@ import json
 import math
 import sys
 from dataclasses import asdict
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, TextIO
 
 if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
@@ -514,9 +515,21 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
 def read_resource(uri: str) -> dict[str, Any]:
     """Read one of Gramly's built-in read-only MCP resources."""
     if uri == "gramly://methodology/limits":
+        gaps_path = Path(__file__).resolve().parent / "data" / "boundary_gaps.json"
+        gap_lines: list[str] = []
+        if gaps_path.exists():
+            gaps = json.loads(gaps_path.read_text(encoding="utf-8")).get("gaps", [])
+            if gaps:
+                gap_lines.append("")
+                gap_lines.append("Boundary & exclusion gap table (not counted | rough magnitude | bias direction):")
+                for g in gaps:
+                    gap_lines.append(
+                        f"- {g['item']} ({g['status']}): {g['magnitude']} | Bias: {g['bias_label']}"
+                    )
         text = (
             f"grams-per-token (Gramly) {tc.__version__} methodology limits:\n"
-            "- Modelled sensitivity scenarios, not wall-plug measurements.\n"
+            "- Modelled sensitivity scenarios assuming single-node shared API concurrency (B=16-256, default B=64), "
+            "not wall-plug measurements.\n"
             "- Against six power-limited 8-GPU AC wall-power benchmarks (reports/Wall validation.md), "
             "default estimates ran 3.05-7.14x high (0/6 inside reported band).\n"
             "- Scope: operational inference electricity (with idle headroom and PUE) plus 5-year "
@@ -525,6 +538,7 @@ def read_resource(uri: str) -> dict[str, Any]:
             "- Closed models (Claude, GPT, Gemini, Grok) have no published parameter counts; "
             "pass total_b/active_b explicitly or opt into data/closed_model_sizes.json tier ranges.\n"
             "- Offline mode uses annual zone carbon intensities (data/annual_intensity.json).\n"
+            + ("\n".join(gap_lines) + "\n" if gap_lines else "")
         )
         return {"contents": [{"uri": uri, "mimeType": "text/plain", "text": text}]}
     if uri == "gramly://catalog/summary":

@@ -86,6 +86,7 @@ DATA = HERE / "data"
 SIZES_FILE = DATA / "closed_model_sizes.json"
 PRICES_FILE = DATA / "list_prices.json"
 SPEEDS_FILE = DATA / "model_speeds.json"
+BOUNDARY_GAPS_FILE = DATA / "boundary_gaps.json"
 TEMPLATE_FILE = DATA / "report_template.html"
 REPORT_VERSION = "0.1.0"
 # Bump when the per-call estimate payload or its rules change; cached estimates under another key are ignored.
@@ -94,6 +95,11 @@ ESTIMATE_RULES = "7"
 SIZES = json.loads(SIZES_FILE.read_text(encoding="utf-8"))
 PRICES = json.loads(PRICES_FILE.read_text(encoding="utf-8"))
 SPEEDS = json.loads(SPEEDS_FILE.read_text(encoding="utf-8"))
+BOUNDARY_GAPS = (
+    json.loads(BOUNDARY_GAPS_FILE.read_text(encoding="utf-8")).get("gaps", [])
+    if BOUNDARY_GAPS_FILE.exists()
+    else []
+)
 MIN_TIMED_OUT = 200             # calls with fewer output tokens are too short to time generation
 
 # Lever settings (stated in the report beside each saving).
@@ -789,6 +795,7 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
                      "cooling water", "network transfer", "your own computer and screen",
                      "provider renewable-energy claims (location-based grid figures only)",
                      "local models (Ollama, LM Studio): planned as a separate 'your own electricity' line"],
+        "boundary_gaps": BOUNDARY_GAPS,
         "notes": notes,
         "disclaimer": ("Experimental estimates only. Every figure is a range-based model estimate, not metered "
                        "data or audited carbon accounting. Closed models publish no parameter counts or serving "
