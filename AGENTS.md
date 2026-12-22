@@ -26,9 +26,10 @@ python3 scripts/sync_web_constants.py --check
 # Verify Model validation report matches a fresh offline run
 python3 scripts/no_network.py -- python3 scripts/validate_model.py --check
 
-# Verify AI Inference Disclosure Index and Calibration Leaderboard
+# Verify AI Inference Disclosure Index, Calibration Leaderboard and Energy Gallery
 python3 scripts/no_network.py -- python3 scripts/build_disclosure_index.py --check
 python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py --check
+python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py --check
 
 # Verify router baseline audit manifest (fails on changed inputs or digest mismatch; reports source hashes)
 python3 scripts/no_network.py -- python3 scripts/audit_router_baselines.py --verify
@@ -70,6 +71,7 @@ python3 scripts/no_network.py -- python3 scripts/validate_serving.py --write
 python3 scripts/no_network.py -- python3 scripts/validate_candidate.py --write
 python3 scripts/no_network.py -- python3 scripts/build_disclosure_index.py
 python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py
+python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py
 # Optional snapshot refreshes (pareto_study.py rewrites data/pareto_results.json; rerun sync_web_constants.py afterwards):
 # GPT_OFFLINE=1 python3 scripts/no_network.py -- python3 scripts/pareto_study.py --write-report && python3 scripts/sync_web_constants.py
 # GPT_OFFLINE=1 python3 scripts/no_network.py -- python3 scripts/disclosure_study.py --write-report
@@ -92,6 +94,7 @@ python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py
    - `data/scorecard.json`, `data/scorecard.csv` (`scripts/scorecard.py`)
    - `data/disclosure_index.json`, `data/disclosure_index_*.csv`, `reports/Disclosure changelog.md`, `docs/disclosure-index.html` (`scripts/build_disclosure_index.py`)
    - `data/calibration_leaderboard.json`, `reports/Calibration leaderboard.md`, `docs/calibration.html` (`scripts/calibration_leaderboard.py`)
+   - `data/energy_gallery.json`, `data/energy_gallery.csv`, `docs/gallery.html` (`scripts/build_energy_gallery.py`)
    - `reports/Router baseline audit.md` and `reports/Router baseline audit.manifest.json` (`scripts/audit_router_baselines.py --offline --write-report`)
    - `reports/Model validation.md` (`scripts/validate_model.py --write-report`)
    - `reports/Wall validation.md` (`scripts/validate_wall.py --write`), `reports/Serving validation.md` (`scripts/validate_serving.py --write`), and `reports/Candidate validation.md` (`scripts/validate_candidate.py --write`)

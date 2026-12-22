@@ -124,11 +124,12 @@ jobs:
         if: matrix.python-version == '3.12'
         run: python3 scripts/no_network.py -- python3 scripts/validate_model.py --check
 
-      - name: Check AI Inference Disclosure Index and Calibration Leaderboard
+      - name: Check AI Inference Disclosure Index, Calibration Leaderboard and Energy Gallery
         if: matrix.python-version == '3.12'
         run: |
           python3 scripts/no_network.py -- python3 scripts/build_disclosure_index.py --check
           python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py --check
+          python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py --check
 
       - name: Lint (pyflakes rules, configured in pyproject.toml)
         if: matrix.python-version == '3.12'
@@ -147,7 +148,7 @@ jobs:
         run: |
           python3 -c '
           from pathlib import Path
-          for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html"), Path("docs/estimator.js"), Path("docs/disclosure-index.html"), Path("docs/calibration.html"), Path("docs/label.html"), Path("docs/llms.txt")):
+          for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html"), Path("docs/estimator.js"), Path("docs/disclosure-index.html"), Path("docs/calibration.html"), Path("docs/label.html"), Path("docs/gallery.html"), Path("docs/llms.txt")):
               txt = p.read_text()
               assert "\u2014" not in txt, f"Found em-dash in {p}"
           print("OK: zero em-dashes in README.md and docs/")
