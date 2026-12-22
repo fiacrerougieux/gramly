@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Benchmark [continuous closed-model estimates](reports/Closed%20model%20GPU%20thresholds.md) on sparse open models. Production estimates remain unchanged.
+
 - Record the [production review](reports/Promotion%20review.md) of Phases A–D. No experimental estimator or routing change met all promotion criteria.
 
 - Compare [joint routing and portfolio scenarios](reports/Joint%20routing.md) with the existing router. Production choices and thresholds remain unchanged.

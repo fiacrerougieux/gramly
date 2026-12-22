@@ -32,6 +32,8 @@ The [comparative review](../studies/validation/README.md#review-a-candidate-for-
 
 ## 2. Scripted studies and protocols
 
+[Phase F closed-model GPU thresholds](Closed%20model%20GPU%20thresholds.md) compares rounding and routing assumptions. Run `python3 scripts/no_network.py -- python3 scripts/closed_sizing.py --check` or regenerate with `--write`.
+
 [Phase E production review](Promotion%20review.md) records the promotion decisions and remaining validation needs. Rebuild the four studies below before running `python3 scripts/no_network.py -- python3 scripts/promotion_review.py --check`.
 
 [Joint routing](Joint%20routing.md) compares paired and joint scores, expected regret, constraints, location disclosure and portfolio dependence. Reproduce the report and [endpoint metrics](../research_notes/Joint%20routing/results.csv) with `python3 scripts/no_network.py -- python3 scripts/routing_study.py --check`.

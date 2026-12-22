@@ -8,6 +8,7 @@ The regenerated router replay, model validation and Pareto reports use the exist
 
 | Artifact / File | Upstream Source | License / Terms | Notes |
 | :--- | :--- | :--- | :--- |
+| `reports/Closed model GPU thresholds.md`, `research_notes/Closed model sizing/phase_f.*` | Existing ML.ENERGY v3 snapshot and closed size assumptions | Existing source terms apply | Derived metrics and simulated scenarios only. |
 | `reports/Promotion review.md`, `research_notes/Promotion review/` | Derived Phase A–D results using the existing sources below | Existing source terms apply | Aggregate comparisons only. |
 | `research_notes/Closed model sizing/` | [Sizing investigation](research_notes/Closed%20model%20sizing/closed_model_sizing_investigation.md) and source inventory | Original terms apply to linked works | Unverified research notes and bibliographic metadata. |
 | `reports/Joint routing.md`, `research_notes/Joint routing/` | Existing OpenRouter endpoint, hardware, provider zone and annual grid snapshots | Existing source terms apply | Simulated policy metrics and disclosure values only. No new upstream data. |
