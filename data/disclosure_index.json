@@ -8,7 +8,7 @@
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.7.0, snapshot 2026-12-18). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
       "data/disclosure.json": "62936d86c24ae9888af1f1b9be3bd0a8f9465e73842d86a1c6b26a2c84a9d11d",
-      "data/scorecard.json": "978c28d91dfd8b0f606d5bee4d0cfc32b6691b09bd092df43c5a48c34e44401c",
+      "data/scorecard.json": "d3b781bde65342915cf00f2da05275e5de72d5981af05f9f9684f6d245f9bb8a",
       "data/provider_zones.json": "fadaa5b0bb9e2a4d3251024f730f427f3916e2bf702eacc931fba7fc65e16c73",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
@@ -98,7 +98,7 @@
       {
         "code": "D",
         "label": "Little beyond the model card",
-        "min_share": 0.1
+        "min_share": 0.15
       },
       {
         "code": "F",
@@ -116,13 +116,13 @@
     "hardware_count": 21,
     "google_cfe_region_count": 47,
     "s_tier_count": 0,
-    "mean_company_share_pct": 25.9,
+    "mean_company_share_pct": 29.9,
     "tier_counts": {
       "S": 0,
       "A": 4,
-      "B": 2,
-      "C": 6,
-      "D": 7,
+      "B": 5,
+      "C": 7,
+      "D": 3,
       "F": 2
     },
     "confidence_counts": {
@@ -143,9 +143,9 @@
       "zones_key": "Amazon Bedrock",
       "tier": "A",
       "tier_label": "Where, how efficient, what it emits",
-      "points": 9,
-      "max_points": 18,
-      "share_pct": 50.0,
+      "points": 19,
+      "max_points": 39,
+      "share_pct": 48.7,
       "published_criteria": 5,
       "applicable_criteria": 6,
       "own_models_estimable": true,
@@ -222,9 +222,9 @@
       "zones_key": "Nebius",
       "tier": "A",
       "tier_label": "Where, how efficient, what it emits",
-      "points": 9,
-      "max_points": 18,
-      "share_pct": 50.0,
+      "points": 19,
+      "max_points": 39,
+      "share_pct": 48.7,
       "published_criteria": 6,
       "applicable_criteria": 6,
       "own_models_estimable": true,
@@ -300,93 +300,14 @@
       }
     },
     {
-      "name": "Google Cloud (Vertex)",
-      "role": "host",
-      "zones_key": "Google",
-      "tier": "A",
-      "tier_label": "Where, how efficient, what it emits",
-      "points": 8,
-      "max_points": 18,
-      "share_pct": 44.4,
-      "published_criteria": 5,
-      "applicable_criteria": 6,
-      "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 8.1,
-      "spread_full": 11.94,
-      "grades": {
-        "location": {
-          "g": 1,
-          "src": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations",
-          "quote": "Google serves requests from the region that you specified.",
-          "date": "2026-12-09",
-          "checked": "2026-12-10",
-          "note": "Lowered from 2 under the rubric's 'when unsure, the lower': the page states regional serving for partner and open models, but also says \"Endpoints don't guarantee data residency or in-region ML processing\", and residency commitments for open models cover only US/EU multi-regions and Singapore. The global endpoint gives no region; no per-request field."
-        },
-        "pue": {
-          "g": 2,
-          "src": "https://datacenters.google/efficiency/",
-          "quote": "We report individual campus TTM PUE only for campuses with at least twelve months of data",
-          "checked": "2026-12-10",
-          "note": "Per-campus TTM and quarterly PUE to Q2 2026; no assurance stated."
-        },
-        "hardware": {
-          "g": 1,
-          "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
-          "quote": "Our latest-generation TPU, Ironwood, is 30x more energy-efficient than our first publicly-available TPU",
-          "date": "2025-08-22",
-          "checked": "2026-12-10",
-          "note": "TPUs/GPUs in general; nothing per model or endpoint."
-        },
-        "model_size": {
-          "g": "na",
-          "checked": "2026-12-10",
-          "note": "Hosts do not grade model_size."
-        },
-        "per_request_energy": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "The Gemini Apps per-prompt study is credited to the Google (Gemini) maker row, not the cloud; Vertex customers get no per-request figure and Carbon Footprint is monthly per product/project/region."
-        },
-        "accounting": {
-          "g": 3,
-          "src": "https://cloud.google.com/sustainability/region-carbon",
-          "quote": "the average percentage of carbon free energy consumed in a particular location on an hourly basis",
-          "checked": "2026-12-10",
-          "note": "Hourly CFE per region (2024 page, 2025 CSV, grid data not assured); Carbon Footprint gives location- (hourly factors) and market-based."
-        },
-        "water_embodied": {
-          "g": 1,
-          "src": "https://docs.cloud.google.com/carbon-footprint/docs/methodology",
-          "quote": "Upstream lifecycle (embodied) emissions of data center equipment",
-          "checked": "2026-12-10",
-          "note": "Embodied emissions in Carbon Footprint Scope 3 (not assured). The Gemini Apps per-prompt water figure is credited to the Google (Gemini) maker row, not the cloud."
-        },
-        "training": {
-          "g": "na",
-          "checked": "2026-12-11",
-          "note": "Training belongs to the model's trainer; hosts do not grade training."
-        }
-      },
-      "published_figures": [],
-      "boundary_transparency": {
-        "pue_category": "undisclosed",
-        "pue_boundary_disclosed": true,
-        "per_request_boundary": "undisclosed",
-        "boundary_score": 1,
-        "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
-      }
-    },
-    {
       "name": "Azure",
       "role": "host",
       "zones_key": "Azure",
-      "tier": "B",
-      "tier_label": "Where it runs, plus a renewables claim",
-      "points": 7,
-      "max_points": 18,
-      "share_pct": 38.9,
+      "tier": "A",
+      "tier_label": "Where, how efficient, what it emits",
+      "points": 16,
+      "max_points": 39,
+      "share_pct": 41.0,
       "published_criteria": 5,
       "applicable_criteria": 6,
       "own_models_estimable": true,
@@ -457,14 +378,93 @@
       }
     },
     {
+      "name": "Cerebras",
+      "role": "host",
+      "zones_key": "Cerebras",
+      "tier": "B",
+      "tier_label": "Where it runs, plus a renewables claim",
+      "points": 15,
+      "max_points": 39,
+      "share_pct": 38.5,
+      "published_criteria": 4,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 34.02,
+      "spread_today": 33.05,
+      "spread_full": 12.25,
+      "grades": {
+        "location": {
+          "g": 2,
+          "src": "https://www.cerebras.ai/blog/okc",
+          "quote": "Today in Oklahoma City, I stood with our team and cut the ribbon on Cerebras’ newest AI datacenter",
+          "date": "2025-09-22",
+          "checked": "2026-12-10",
+          "note": "Named sites: Oklahoma City, plus \"early deployments in California to high-capacity builds in Dallas and Minneapolis\". 2025 press release lists six new sites."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-10",
+          "note": "No PUE published; S-1 full-text search found no PUE."
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026025762/cerebras-sx1april2026.htm",
+          "quote": "our wafer-scale engine, our CS-system",
+          "date": "2026-04",
+          "checked": "2026-12-10",
+          "note": "Uniform CS-3 fleet but no explicit per-model statement; GB300 prefill + CS-3 decode announced."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-10",
+          "note": "Hosts do not grade model_size."
+        },
+        "per_request_energy": {
+          "g": 1,
+          "src": "https://www.cerebras.ai/blog/okc",
+          "quote": "our systems use about one-third the power of the fastest GPUs",
+          "date": "2025-09-22",
+          "checked": "2026-12-10",
+          "note": "Relative headline, no J/token method."
+        },
+        "accounting": {
+          "g": 1,
+          "src": "https://www.cerebras.ai/blog/okc",
+          "quote": "Every kilowatt-hour consumed here is matched with renewable energy added back to the grid.",
+          "date": "2025-09-22",
+          "checked": "2026-12-10",
+          "note": "Site-level (Oklahoma City) annual matching implied; no inventory."
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-10",
+          "note": "Only qualitative closed-loop cooling statement; no water or embodied figures."
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-11",
+          "note": "Training belongs to the model's trainer; hosts do not grade training."
+        }
+      },
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "headline_only_unbounded",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
+    },
+    {
       "name": "Crusoe",
       "role": "host",
       "zones_key": "Crusoe",
       "tier": "B",
       "tier_label": "Where it runs, plus a renewables claim",
-      "points": 7,
-      "max_points": 18,
-      "share_pct": 38.9,
+      "points": 14,
+      "max_points": 39,
+      "share_pct": 35.9,
       "published_criteria": 5,
       "applicable_criteria": 6,
       "own_models_estimable": true,
@@ -538,93 +538,14 @@
       }
     },
     {
-      "name": "Cerebras",
-      "role": "host",
-      "zones_key": "Cerebras",
-      "tier": "C",
-      "tier_label": "One strong item or one headline figure",
-      "points": 5,
-      "max_points": 18,
-      "share_pct": 27.8,
-      "published_criteria": 4,
-      "applicable_criteria": 6,
-      "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 33.05,
-      "spread_full": 12.25,
-      "grades": {
-        "location": {
-          "g": 2,
-          "src": "https://www.cerebras.ai/blog/okc",
-          "quote": "Today in Oklahoma City, I stood with our team and cut the ribbon on Cerebras’ newest AI datacenter",
-          "date": "2025-09-22",
-          "checked": "2026-12-10",
-          "note": "Named sites: Oklahoma City, plus \"early deployments in California to high-capacity builds in Dallas and Minneapolis\". 2025 press release lists six new sites."
-        },
-        "pue": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No PUE published; S-1 full-text search found no PUE."
-        },
-        "hardware": {
-          "g": 1,
-          "src": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026025762/cerebras-sx1april2026.htm",
-          "quote": "our wafer-scale engine, our CS-system",
-          "date": "2026-04",
-          "checked": "2026-12-10",
-          "note": "Uniform CS-3 fleet but no explicit per-model statement; GB300 prefill + CS-3 decode announced."
-        },
-        "model_size": {
-          "g": "na",
-          "checked": "2026-12-10",
-          "note": "Hosts do not grade model_size."
-        },
-        "per_request_energy": {
-          "g": 1,
-          "src": "https://www.cerebras.ai/blog/okc",
-          "quote": "our systems use about one-third the power of the fastest GPUs",
-          "date": "2025-09-22",
-          "checked": "2026-12-10",
-          "note": "Relative headline, no J/token method."
-        },
-        "accounting": {
-          "g": 1,
-          "src": "https://www.cerebras.ai/blog/okc",
-          "quote": "Every kilowatt-hour consumed here is matched with renewable energy added back to the grid.",
-          "date": "2025-09-22",
-          "checked": "2026-12-10",
-          "note": "Site-level (Oklahoma City) annual matching implied; no inventory."
-        },
-        "water_embodied": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "Only qualitative closed-loop cooling statement; no water or embodied figures."
-        },
-        "training": {
-          "g": "na",
-          "checked": "2026-12-11",
-          "note": "Training belongs to the model's trainer; hosts do not grade training."
-        }
-      },
-      "published_figures": [],
-      "boundary_transparency": {
-        "pue_category": "undisclosed",
-        "pue_boundary_disclosed": false,
-        "per_request_boundary": "headline_only_unbounded",
-        "boundary_score": 0,
-        "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
-      }
-    },
-    {
       "name": "Groq",
       "role": "host",
       "zones_key": "Groq",
-      "tier": "C",
-      "tier_label": "One strong item or one headline figure",
-      "points": 4,
-      "max_points": 18,
-      "share_pct": 22.2,
+      "tier": "B",
+      "tier_label": "Where it runs, plus a renewables claim",
+      "points": 14,
+      "max_points": 39,
+      "share_pct": 35.9,
       "published_criteria": 3,
       "applicable_criteria": 6,
       "own_models_estimable": true,
@@ -691,14 +612,164 @@
       }
     },
     {
+      "name": "Google Cloud (Vertex)",
+      "role": "host",
+      "zones_key": "Google",
+      "tier": "B",
+      "tier_label": "Where it runs, plus a renewables claim",
+      "points": 12,
+      "max_points": 39,
+      "share_pct": 30.8,
+      "published_criteria": 5,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 34.02,
+      "spread_today": 8.1,
+      "spread_full": 11.94,
+      "grades": {
+        "location": {
+          "g": 1,
+          "src": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations",
+          "quote": "Google serves requests from the region that you specified.",
+          "date": "2026-12-09",
+          "checked": "2026-12-10",
+          "note": "Lowered from 2 under the rubric's 'when unsure, the lower': the page states regional serving for partner and open models, but also says \"Endpoints don't guarantee data residency or in-region ML processing\", and residency commitments for open models cover only US/EU multi-regions and Singapore. The global endpoint gives no region; no per-request field."
+        },
+        "pue": {
+          "g": 2,
+          "src": "https://datacenters.google/efficiency/",
+          "quote": "We report individual campus TTM PUE only for campuses with at least twelve months of data",
+          "checked": "2026-12-10",
+          "note": "Per-campus TTM and quarterly PUE to Q2 2026; no assurance stated."
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
+          "quote": "Our latest-generation TPU, Ironwood, is 30x more energy-efficient than our first publicly-available TPU",
+          "date": "2025-08-22",
+          "checked": "2026-12-10",
+          "note": "TPUs/GPUs in general; nothing per model or endpoint."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-10",
+          "note": "Hosts do not grade model_size."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-10",
+          "note": "The Gemini Apps per-prompt study is credited to the Google (Gemini) maker row, not the cloud; Vertex customers get no per-request figure and Carbon Footprint is monthly per product/project/region."
+        },
+        "accounting": {
+          "g": 3,
+          "src": "https://cloud.google.com/sustainability/region-carbon",
+          "quote": "the average percentage of carbon free energy consumed in a particular location on an hourly basis",
+          "checked": "2026-12-10",
+          "note": "Hourly CFE per region (2024 page, 2025 CSV, grid data not assured); Carbon Footprint gives location- (hourly factors) and market-based."
+        },
+        "water_embodied": {
+          "g": 1,
+          "src": "https://docs.cloud.google.com/carbon-footprint/docs/methodology",
+          "quote": "Upstream lifecycle (embodied) emissions of data center equipment",
+          "checked": "2026-12-10",
+          "note": "Embodied emissions in Carbon Footprint Scope 3 (not assured). The Gemini Apps per-prompt water figure is credited to the Google (Gemini) maker row, not the cloud."
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-11",
+          "note": "Training belongs to the model's trainer; hosts do not grade training."
+        }
+      },
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": true,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 1,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
+    },
+    {
+      "name": "Fireworks",
+      "role": "host",
+      "zones_key": "Fireworks",
+      "tier": "C",
+      "tier_label": "One strong item or one headline figure",
+      "points": 10,
+      "max_points": 39,
+      "share_pct": 25.6,
+      "published_criteria": 2,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 34.02,
+      "spread_today": 38.34,
+      "spread_full": 12.2,
+      "grades": {
+        "location": {
+          "g": 2,
+          "src": "https://docs.fireworks.ai/deployments/regions",
+          "quote": "Single regions are concrete locations (e.g. `US_IOWA_1`, `EU_FRANKFURT_1`)",
+          "checked": "2026-12-10",
+          "note": "Region catalogue covers dedicated deployments; serverless is described as US-only, which argues for 1. Kept at 2 per notes. Page undated."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-10",
+          "note": "No PUE, emissions, renewable or water disclosure found."
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://docs.fireworks.ai/deployments/regions",
+          "quote": "The table below shows which Fireworks-managed single regions are available and what hardware is offered in each.",
+          "checked": "2026-12-10",
+          "note": "Accelerators per region (e.g. EU_ICELAND_2: B200, H200), not per model."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-10",
+          "note": "Hosts do not grade model_size."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-10",
+          "note": "perf_metrics return timing only; no energy figure or method."
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-10",
+          "note": "No renewable claim or inventory found."
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-10",
+          "note": "No water or embodied figures found."
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-11",
+          "note": "Training belongs to the model's trainer; hosts do not grade training."
+        }
+      },
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
+    },
+    {
       "name": "CoreWeave",
       "role": "host",
       "zones_key": "CoreWeave",
       "tier": "D",
       "tier_label": "Little beyond the model card",
-      "points": 3,
-      "max_points": 18,
-      "share_pct": 16.7,
+      "points": 7,
+      "max_points": 39,
+      "share_pct": 17.9,
       "published_criteria": 3,
       "applicable_criteria": 6,
       "own_models_estimable": true,
@@ -767,85 +838,14 @@
       }
     },
     {
-      "name": "Fireworks",
-      "role": "host",
-      "zones_key": "Fireworks",
-      "tier": "D",
-      "tier_label": "Little beyond the model card",
-      "points": 3,
-      "max_points": 18,
-      "share_pct": 16.7,
-      "published_criteria": 2,
-      "applicable_criteria": 6,
-      "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 38.34,
-      "spread_full": 12.2,
-      "grades": {
-        "location": {
-          "g": 2,
-          "src": "https://docs.fireworks.ai/deployments/regions",
-          "quote": "Single regions are concrete locations (e.g. `US_IOWA_1`, `EU_FRANKFURT_1`)",
-          "checked": "2026-12-10",
-          "note": "Region catalogue covers dedicated deployments; serverless is described as US-only, which argues for 1. Kept at 2 per notes. Page undated."
-        },
-        "pue": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No PUE, emissions, renewable or water disclosure found."
-        },
-        "hardware": {
-          "g": 1,
-          "src": "https://docs.fireworks.ai/deployments/regions",
-          "quote": "The table below shows which Fireworks-managed single regions are available and what hardware is offered in each.",
-          "checked": "2026-12-10",
-          "note": "Accelerators per region (e.g. EU_ICELAND_2: B200, H200), not per model."
-        },
-        "model_size": {
-          "g": "na",
-          "checked": "2026-12-10",
-          "note": "Hosts do not grade model_size."
-        },
-        "per_request_energy": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "perf_metrics return timing only; no energy figure or method."
-        },
-        "accounting": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No renewable claim or inventory found."
-        },
-        "water_embodied": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No water or embodied figures found."
-        },
-        "training": {
-          "g": "na",
-          "checked": "2026-12-11",
-          "note": "Training belongs to the model's trainer; hosts do not grade training."
-        }
-      },
-      "published_figures": [],
-      "boundary_transparency": {
-        "pue_category": "undisclosed",
-        "pue_boundary_disclosed": false,
-        "per_request_boundary": "undisclosed",
-        "boundary_score": 0,
-        "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
-      }
-    },
-    {
       "name": "DeepInfra",
       "role": "host",
       "zones_key": "DeepInfra",
       "tier": "D",
       "tier_label": "Little beyond the model card",
-      "points": 2,
-      "max_points": 18,
-      "share_pct": 11.1,
+      "points": 6,
+      "max_points": 39,
+      "share_pct": 15.4,
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
@@ -915,9 +915,9 @@
       "zones_key": "Together",
       "tier": "D",
       "tier_label": "Little beyond the model card",
-      "points": 2,
-      "max_points": 18,
-      "share_pct": 11.1,
+      "points": 6,
+      "max_points": 39,
+      "share_pct": 15.4,
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
@@ -983,14 +983,101 @@
       }
     },
     {
+      "name": "Mistral",
+      "role": "maker",
+      "zones_key": "Mistral",
+      "tier": "A",
+      "tier_label": "Where, how efficient, what it emits",
+      "points": 22,
+      "max_points": 54,
+      "share_pct": 40.7,
+      "published_criteria": 4,
+      "applicable_criteria": 8,
+      "own_models_estimable": true,
+      "spread_name_only": 34.02,
+      "spread_today": 18.13,
+      "spread_full": 12.2,
+      "grades": {
+        "location": {
+          "g": 1,
+          "src": "https://docs.mistral.ai/inference/regional-inference",
+          "quote": "Use the US regional endpoint to support inference processing within the United States.",
+          "checked": "2026-12-10",
+          "note": "Customer-selectable US or EU endpoint; the EU one spans \"Multiple data centers in EU and EFTA countries\", so country at best, coarser than grid zone. The help-centre \"Sweden\" article is gone (404); the current help article says only \"By default, your data is hosted in the European Union.\""
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-10",
+          "note": "No PUE published."
+        },
+        "hardware": {
+          "g": 0,
+          "checked": "2026-12-10",
+          "note": "No hardware named in the LCA; the GB300 cluster at Bruyères-le-Châtel is known only from third parties."
+        },
+        "model_size": {
+          "g": 3,
+          "src": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B",
+          "quote": "Mistral Large 4 is our largest and most capable model to date: a 1 trillion-parameter natively multimodal Mixture-of-Experts model with 49 billion active parameters per token…",
+          "checked": "2026-12-10",
+          "note": "Flagship API model is Mistral Large 4 (`mistral-large-4`; docs models page: \"Our most capable model for agentic coding and cybersecurity.\"). Open weights; ~1T total / 49B active (52B with embeddings and output layers)."
+        },
+        "per_request_energy": {
+          "g": 1,
+          "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
+          "quote": "\"1.14 gCO₂e\", \"45 mL of water\", \"0.16 mg of Sb eq.\"",
+          "date": "2025-07-22",
+          "checked": "2026-12-10",
+          "note": "Per 400-token response CO2e/water/resources, but no energy (Wh) figure and full study unpublished. Older than 12 months; promised update not delivered."
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-10",
+          "note": "No emissions inventory or renewable claim found."
+        },
+        "water_embodied": {
+          "g": 2,
+          "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
+          "quote": "45 mL of water",
+          "date": "2025-07-22",
+          "checked": "2026-12-10",
+          "note": "Per-response water and embodied impacts (lifecycle analysis), peer-reviewed by Resilio and Hubblo but not assured."
+        },
+        "training": {
+          "g": 0,
+          "checked": "2026-12-11",
+          "note": "Mistral Large 4 card names '3,800 NVIDIA Grace Blackwell GPUs' but no hours, energy or CO2e. The Large 2 LCA (Jul 2025, 20.4 ktCO2e) bundles training with 18 months of use, with no split. Noted, not graded."
+        }
+      },
+      "published_figures": [
+        {
+          "what": "Per 400-token Le Chat response, lifecycle",
+          "wh": null,
+          "g_co2e": 1.14,
+          "ml_water": 45,
+          "basis": "400-token Le Chat response (Mistral Large 2), lifecycle incl. training and embodied, as of Jan 2025; also 0.16 mg Sb eq.",
+          "date": "2025-07-22",
+          "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai"
+        }
+      ],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "headline_only_unbounded",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
+    },
+    {
       "name": "Google (Gemini)",
       "role": "maker",
       "zones_key": "Google AI Studio",
-      "tier": "A",
-      "tier_label": "Where, how efficient, what it emits",
-      "points": 11,
-      "max_points": 24,
-      "share_pct": 45.8,
+      "tier": "C",
+      "tier_label": "Capped: flagship model size & per-request energy undisclosed",
+      "points": 21,
+      "max_points": 54,
+      "share_pct": 38.9,
       "published_criteria": 6,
       "applicable_criteria": 8,
       "own_models_estimable": false,
@@ -1086,75 +1173,69 @@
       }
     },
     {
-      "name": "Alibaba (Qwen)",
+      "name": "DeepSeek",
       "role": "maker",
-      "zones_key": "Alibaba",
-      "tier": "C",
-      "tier_label": "One strong item or one headline figure",
-      "points": 7,
-      "max_points": 24,
-      "share_pct": 29.2,
-      "published_criteria": 5,
+      "zones_key": "DeepSeek",
+      "tier": "B",
+      "tier_label": "Where it runs, plus a renewables claim",
+      "points": 18,
+      "max_points": 54,
+      "share_pct": 33.3,
+      "published_criteria": 3,
       "applicable_criteria": 8,
-      "own_models_estimable": false,
+      "own_models_estimable": true,
       "spread_name_only": 34.02,
-      "spread_today": 7.1,
-      "spread_full": 6.51,
+      "spread_today": 14.97,
+      "spread_full": 18.38,
       "grades": {
         "location": {
-          "g": 2,
-          "src": "https://www.alibabacloud.com/help/en/model-studio/regions/",
-          "quote": "user static data always remains in the selected region",
-          "date": "2026-12-10",
+          "g": 1,
+          "src": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
+          "quote": "we directly collect, process and store your Personal Data in People's Republic of China.",
+          "date": "2026-02-10",
           "checked": "2026-12-10",
-          "note": "Model Studio regions and deployment scopes are customer-selectable; no per-request field, and the Global scope can route anywhere."
+          "note": "Country level only; API platform coverage of the policy is partial."
         },
         "pue": {
-          "g": 1,
-          "src": "https://www.alibabagroup.com/esg-carbon-neutrality-low-carbon-cloud",
-          "quote": "The annual average PUE across Alibaba Cloud's self-built data centers dropped to 1.187.",
-          "date": "2026-06",
+          "g": 0,
           "checked": "2026-12-10",
-          "note": "Fleet averages only (self-built 1.187, domestic leased 1.224), no per-site or per-region PUE; FY2026 ESG report filed 2026-06-18."
+          "note": "No ESG or sustainability report, PUE or emissions inventory found."
         },
         "hardware": {
           "g": 1,
-          "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
-          "quote": "平頭哥自主研發的 GPU 已實現規模化量產，支持從訓練、微調到推理的端到端 AI 工作負載",
-          "date": "2026-06-18",
+          "src": "https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md",
+          "quote": "All DeepSeek-V3/R1 inference services are served on H800 GPUs with precision consistent with training.",
+          "date": "2025-02",
           "checked": "2026-12-10",
-          "note": "T-Head in-house GPU in volume production for training through inference; fleet-level, not mapped to models."
+          "note": "Per-model for V3/R1 (would be 2) but stale: the API now serves V4-generation models with no hardware statement, so lowered to 1."
         },
         "model_size": {
-          "g": 0,
+          "g": 3,
+          "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+          "quote": "552B backbone parameters",
+          "date": "2026-09-10",
           "checked": "2026-12-10",
-          "note": "Flagship API model Qwen3.7-Max is closed-weight with no published parameter count. Open-weight Qwen models (e.g. Qwen4-35B-A3B, 35B/3B active) noted, not graded."
+          "note": "Card's comparison table gives total and activated: V4-Pro 1.6T/49B, V4.1-Flash 552B/8B-16B. Total excludes the 196B Engram memory."
         },
         "per_request_energy": {
           "g": 0,
           "checked": "2026-12-10",
-          "note": "No per-request or per-token energy for Qwen or Model Studio in the ESG report or green-cloud page."
+          "note": "Day 6 gives throughput per node and GPU cost, but no energy, power, boundary or method."
         },
         "accounting": {
-          "g": 2,
-          "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
-          "quote": "範圍 2 排放量 — 基於市場 1,985,216; 基於位置 5,146,169",
-          "date": "2026-06-18",
+          "g": 0,
           "checked": "2026-12-10",
-          "note": "Group-level market-based and location-based Scope 2 (tCO2e); renewable procurement is annual (PPAs), no hourly CFE."
+          "note": "No renewable claim or emissions inventory found."
         },
         "water_embodied": {
-          "g": 1,
-          "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
-          "quote": "阿里雲自建數據中心的年均 WUE 為 1.198 升 / 度",
-          "date": "2026-06-18",
+          "g": 0,
           "checked": "2026-12-10",
-          "note": "Fleet WUE 1.198 L/kWh and group water total; nothing per request."
+          "note": "No water or embodied figures found."
         },
         "training": {
           "g": 0,
           "checked": "2026-12-11",
-          "note": "No GPU-hours, energy or CO2e for any Qwen model."
+          "note": "V4 technical report (arXiv 2606.19348) and V4.1-Flash card give tokens but no GPU-hours. V3 (Dec 2024) gave 2.788M H800-hours by stage, excluding ablations, and R1 its RL hours (would be a 1). Noted, not graded."
         }
       },
       "published_figures": [],
@@ -1168,101 +1249,14 @@
       }
     },
     {
-      "name": "Mistral",
-      "role": "maker",
-      "zones_key": "Mistral",
-      "tier": "C",
-      "tier_label": "One strong item or one headline figure",
-      "points": 7,
-      "max_points": 24,
-      "share_pct": 29.2,
-      "published_criteria": 4,
-      "applicable_criteria": 8,
-      "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 18.13,
-      "spread_full": 12.2,
-      "grades": {
-        "location": {
-          "g": 1,
-          "src": "https://docs.mistral.ai/inference/regional-inference",
-          "quote": "Use the US regional endpoint to support inference processing within the United States.",
-          "checked": "2026-12-10",
-          "note": "Customer-selectable US or EU endpoint; the EU one spans \"Multiple data centers in EU and EFTA countries\", so country at best, coarser than grid zone. The help-centre \"Sweden\" article is gone (404); the current help article says only \"By default, your data is hosted in the European Union.\""
-        },
-        "pue": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No PUE published."
-        },
-        "hardware": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No hardware named in the LCA; the GB300 cluster at Bruyères-le-Châtel is known only from third parties."
-        },
-        "model_size": {
-          "g": 3,
-          "src": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B",
-          "quote": "Mistral Large 4 is our largest and most capable model to date: a 1 trillion-parameter natively multimodal Mixture-of-Experts model with 49 billion active parameters per token…",
-          "checked": "2026-12-10",
-          "note": "Flagship API model is Mistral Large 4 (`mistral-large-4`; docs models page: \"Our most capable model for agentic coding and cybersecurity.\"). Open weights; ~1T total / 49B active (52B with embeddings and output layers)."
-        },
-        "per_request_energy": {
-          "g": 1,
-          "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
-          "quote": "\"1.14 gCO₂e\", \"45 mL of water\", \"0.16 mg of Sb eq.\"",
-          "date": "2025-07-22",
-          "checked": "2026-12-10",
-          "note": "Per 400-token response CO2e/water/resources, but no energy (Wh) figure and full study unpublished. Older than 12 months; promised update not delivered."
-        },
-        "accounting": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No emissions inventory or renewable claim found."
-        },
-        "water_embodied": {
-          "g": 2,
-          "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
-          "quote": "45 mL of water",
-          "date": "2025-07-22",
-          "checked": "2026-12-10",
-          "note": "Per-response water and embodied impacts (lifecycle analysis), peer-reviewed by Resilio and Hubblo but not assured."
-        },
-        "training": {
-          "g": 0,
-          "checked": "2026-12-11",
-          "note": "Mistral Large 4 card names '3,800 NVIDIA Grace Blackwell GPUs' but no hours, energy or CO2e. The Large 2 LCA (Jul 2025, 20.4 ktCO2e) bundles training with 18 months of use, with no split. Noted, not graded."
-        }
-      },
-      "published_figures": [
-        {
-          "what": "Per 400-token Le Chat response, lifecycle",
-          "wh": null,
-          "g_co2e": 1.14,
-          "ml_water": 45,
-          "basis": "400-token Le Chat response (Mistral Large 2), lifecycle incl. training and embodied, as of Jan 2025; also 0.16 mg Sb eq.",
-          "date": "2025-07-22",
-          "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai"
-        }
-      ],
-      "boundary_transparency": {
-        "pue_category": "undisclosed",
-        "pue_boundary_disclosed": false,
-        "per_request_boundary": "headline_only_unbounded",
-        "boundary_score": 0,
-        "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
-      }
-    },
-    {
       "name": "OpenAI",
       "role": "maker",
       "zones_key": "OpenAI",
       "tier": "C",
-      "tier_label": "One strong item or one headline figure",
-      "points": 7,
-      "max_points": 24,
-      "share_pct": 29.2,
+      "tier_label": "Capped: flagship model size & per-request energy undisclosed",
+      "points": 17,
+      "max_points": 54,
+      "share_pct": 31.5,
       "published_criteria": 5,
       "applicable_criteria": 8,
       "own_models_estimable": false,
@@ -1364,90 +1358,14 @@
       }
     },
     {
-      "name": "DeepSeek",
-      "role": "maker",
-      "zones_key": "DeepSeek",
-      "tier": "C",
-      "tier_label": "One strong item or one headline figure",
-      "points": 5,
-      "max_points": 24,
-      "share_pct": 20.8,
-      "published_criteria": 3,
-      "applicable_criteria": 8,
-      "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 14.97,
-      "spread_full": 18.38,
-      "grades": {
-        "location": {
-          "g": 1,
-          "src": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
-          "quote": "we directly collect, process and store your Personal Data in People's Republic of China.",
-          "date": "2026-02-10",
-          "checked": "2026-12-10",
-          "note": "Country level only; API platform coverage of the policy is partial."
-        },
-        "pue": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No ESG or sustainability report, PUE or emissions inventory found."
-        },
-        "hardware": {
-          "g": 1,
-          "src": "https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md",
-          "quote": "All DeepSeek-V3/R1 inference services are served on H800 GPUs with precision consistent with training.",
-          "date": "2025-02",
-          "checked": "2026-12-10",
-          "note": "Per-model for V3/R1 (would be 2) but stale: the API now serves V4-generation models with no hardware statement, so lowered to 1."
-        },
-        "model_size": {
-          "g": 3,
-          "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
-          "quote": "552B backbone parameters",
-          "date": "2026-09-10",
-          "checked": "2026-12-10",
-          "note": "Card's comparison table gives total and activated: V4-Pro 1.6T/49B, V4.1-Flash 552B/8B-16B. Total excludes the 196B Engram memory."
-        },
-        "per_request_energy": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "Day 6 gives throughput per node and GPU cost, but no energy, power, boundary or method."
-        },
-        "accounting": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No renewable claim or emissions inventory found."
-        },
-        "water_embodied": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No water or embodied figures found."
-        },
-        "training": {
-          "g": 0,
-          "checked": "2026-12-11",
-          "note": "V4 technical report (arXiv 2606.19348) and V4.1-Flash card give tokens but no GPU-hours. V3 (Dec 2024) gave 2.788M H800-hours by stage, excluding ablations, and R1 its RL hours (would be a 1). Noted, not graded."
-        }
-      },
-      "published_figures": [],
-      "boundary_transparency": {
-        "pue_category": "undisclosed",
-        "pue_boundary_disclosed": false,
-        "per_request_boundary": "undisclosed",
-        "boundary_score": 0,
-        "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
-      }
-    },
-    {
       "name": "MiniMax",
       "role": "maker",
       "zones_key": "Minimax",
-      "tier": "D",
-      "tier_label": "Little beyond the model card",
-      "points": 4,
-      "max_points": 24,
-      "share_pct": 16.7,
+      "tier": "C",
+      "tier_label": "One strong item or one headline figure",
+      "points": 16,
+      "max_points": 54,
+      "share_pct": 29.6,
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": true,
@@ -1516,11 +1434,11 @@
       "name": "Z.AI",
       "role": "maker",
       "zones_key": "Z.AI",
-      "tier": "D",
-      "tier_label": "Little beyond the model card",
-      "points": 4,
-      "max_points": 24,
-      "share_pct": 16.7,
+      "tier": "C",
+      "tier_label": "One strong item or one headline figure",
+      "points": 16,
+      "max_points": 54,
+      "share_pct": 29.6,
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": true,
@@ -1585,14 +1503,96 @@
       }
     },
     {
+      "name": "Alibaba (Qwen)",
+      "role": "maker",
+      "zones_key": "Alibaba",
+      "tier": "C",
+      "tier_label": "One strong item or one headline figure",
+      "points": 14,
+      "max_points": 54,
+      "share_pct": 25.9,
+      "published_criteria": 5,
+      "applicable_criteria": 8,
+      "own_models_estimable": false,
+      "spread_name_only": 34.02,
+      "spread_today": 7.1,
+      "spread_full": 6.51,
+      "grades": {
+        "location": {
+          "g": 2,
+          "src": "https://www.alibabacloud.com/help/en/model-studio/regions/",
+          "quote": "user static data always remains in the selected region",
+          "date": "2026-12-10",
+          "checked": "2026-12-10",
+          "note": "Model Studio regions and deployment scopes are customer-selectable; no per-request field, and the Global scope can route anywhere."
+        },
+        "pue": {
+          "g": 1,
+          "src": "https://www.alibabagroup.com/esg-carbon-neutrality-low-carbon-cloud",
+          "quote": "The annual average PUE across Alibaba Cloud's self-built data centers dropped to 1.187.",
+          "date": "2026-06",
+          "checked": "2026-12-10",
+          "note": "Fleet averages only (self-built 1.187, domestic leased 1.224), no per-site or per-region PUE; FY2026 ESG report filed 2026-06-18."
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
+          "quote": "平頭哥自主研發的 GPU 已實現規模化量產，支持從訓練、微調到推理的端到端 AI 工作負載",
+          "date": "2026-06-18",
+          "checked": "2026-12-10",
+          "note": "T-Head in-house GPU in volume production for training through inference; fleet-level, not mapped to models."
+        },
+        "model_size": {
+          "g": 0,
+          "checked": "2026-12-10",
+          "note": "Flagship API model Qwen3.7-Max is closed-weight with no published parameter count. Open-weight Qwen models (e.g. Qwen4-35B-A3B, 35B/3B active) noted, not graded."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-10",
+          "note": "No per-request or per-token energy for Qwen or Model Studio in the ESG report or green-cloud page."
+        },
+        "accounting": {
+          "g": 2,
+          "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
+          "quote": "範圍 2 排放量 — 基於市場 1,985,216; 基於位置 5,146,169",
+          "date": "2026-06-18",
+          "checked": "2026-12-10",
+          "note": "Group-level market-based and location-based Scope 2 (tCO2e); renewable procurement is annual (PPAs), no hourly CFE."
+        },
+        "water_embodied": {
+          "g": 1,
+          "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
+          "quote": "阿里雲自建數據中心的年均 WUE 為 1.198 升 / 度",
+          "date": "2026-06-18",
+          "checked": "2026-12-10",
+          "note": "Fleet WUE 1.198 L/kWh and group water total; nothing per request."
+        },
+        "training": {
+          "g": 0,
+          "checked": "2026-12-11",
+          "note": "No GPU-hours, energy or CO2e for any Qwen model."
+        }
+      },
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      }
+    },
+    {
       "name": "Moonshot AI",
       "role": "maker",
       "zones_key": "Moonshot AI",
-      "tier": "D",
-      "tier_label": "Little beyond the model card",
-      "points": 3,
-      "max_points": 24,
-      "share_pct": 12.5,
+      "tier": "C",
+      "tier_label": "One strong item or one headline figure",
+      "points": 12,
+      "max_points": 54,
+      "share_pct": 22.2,
       "published_criteria": 1,
       "applicable_criteria": 8,
       "own_models_estimable": true,
@@ -1660,9 +1660,9 @@
       "zones_key": "Anthropic",
       "tier": "F",
       "tier_label": "Close to nothing",
-      "points": 2,
-      "max_points": 24,
-      "share_pct": 8.3,
+      "points": 6,
+      "max_points": 54,
+      "share_pct": 11.1,
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": false,
@@ -1733,9 +1733,9 @@
       "zones_key": "xAI",
       "tier": "F",
       "tier_label": "Close to nothing",
-      "points": 2,
-      "max_points": 24,
-      "share_pct": 8.3,
+      "points": 6,
+      "max_points": 54,
+      "share_pct": 11.1,
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": false,
@@ -2236,7 +2236,7 @@
       "has_served_catalog": true,
       "has_zone_weights": true,
       "disclosure_company": "Azure",
-      "disclosure_tier": "B"
+      "disclosure_tier": "A"
     },
     {
       "name": "Baidu",
@@ -2378,7 +2378,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "Cerebras",
-      "disclosure_tier": "C"
+      "disclosure_tier": "B"
     },
     {
       "name": "Chutes",
@@ -2885,7 +2885,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "DeepSeek",
-      "disclosure_tier": "C"
+      "disclosure_tier": "B"
     },
     {
       "name": "DekaLLM",
@@ -3114,7 +3114,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "Fireworks",
-      "disclosure_tier": "D"
+      "disclosure_tier": "C"
     },
     {
       "name": "Friendli",
@@ -3274,7 +3274,7 @@
       "has_served_catalog": true,
       "has_zone_weights": false,
       "disclosure_company": "Google Cloud (Vertex)",
-      "disclosure_tier": "A"
+      "disclosure_tier": "B"
     },
     {
       "name": "Google AI Studio",
@@ -3340,7 +3340,7 @@
       "has_served_catalog": true,
       "has_zone_weights": false,
       "disclosure_company": "Google (Gemini)",
-      "disclosure_tier": "A"
+      "disclosure_tier": "C"
     },
     {
       "name": "Groq",
@@ -3395,7 +3395,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "Groq",
-      "disclosure_tier": "C"
+      "disclosure_tier": "B"
     },
     {
       "name": "Inception",
@@ -3820,7 +3820,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "MiniMax",
-      "disclosure_tier": "D"
+      "disclosure_tier": "C"
     },
     {
       "name": "Mistral",
@@ -3882,7 +3882,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "Mistral",
-      "disclosure_tier": "C"
+      "disclosure_tier": "A"
     },
     {
       "name": "ModelRun",
@@ -4019,7 +4019,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "Moonshot AI",
-      "disclosure_tier": "D"
+      "disclosure_tier": "C"
     },
     {
       "name": "Morph",
@@ -5331,7 +5331,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "Z.AI",
-      "disclosure_tier": "D"
+      "disclosure_tier": "C"
     },
     {
       "name": "xAI",

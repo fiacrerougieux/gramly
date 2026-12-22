@@ -17,6 +17,16 @@
    "water_embodied",
    "training"
   ],
+  "weights": {
+   "location": 4,
+   "pue": 1,
+   "hardware": 2,
+   "model_size": 4,
+   "per_request_energy": 4,
+   "accounting": 1,
+   "water_embodied": 1,
+   "training": 1
+  },
   "rubric": {
    "location": [
     "nothing",
@@ -67,7 +77,7 @@
     "full development: experiments, failed runs, post-training, embodied"
    ]
   },
-  "method": "scripts/scorecard.py; grades from data/disclosure.json"
+  "method": "scripts/scorecard.py; impact-weighted grades from data/disclosure.json"
  },
  "rows": [
   {
@@ -129,8 +139,8 @@
    },
    "published": 5,
    "applicable": 6,
-   "points": 9,
-   "max_points": 18,
+   "points": 19,
+   "max_points": 39,
    "own_models_estimable": true,
    "published_figures": [],
    "bars": {
@@ -269,8 +279,8 @@
    },
    "published": 6,
    "applicable": 6,
-   "points": 9,
-   "max_points": 18,
+   "points": 19,
+   "max_points": 39,
    "own_models_estimable": true,
    "published_figures": [],
    "bars": {
@@ -351,142 +361,6 @@
    }
   },
   {
-   "name": "Google Cloud (Vertex)",
-   "role": "host",
-   "grades": {
-    "location": {
-     "g": 1,
-     "src": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations",
-     "quote": "Google serves requests from the region that you specified.",
-     "date": "2026-12-09",
-     "checked": "2026-12-10",
-     "note": "Lowered from 2 under the rubric's 'when unsure, the lower': the page states regional serving for partner and open models, but also says \"Endpoints don't guarantee data residency or in-region ML processing\", and residency commitments for open models cover only US/EU multi-regions and Singapore. The global endpoint gives no region; no per-request field."
-    },
-    "pue": {
-     "g": 2,
-     "src": "https://datacenters.google/efficiency/",
-     "quote": "We report individual campus TTM PUE only for campuses with at least twelve months of data",
-     "checked": "2026-12-10",
-     "note": "Per-campus TTM and quarterly PUE to Q2 2026; no assurance stated."
-    },
-    "hardware": {
-     "g": 1,
-     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
-     "quote": "Our latest-generation TPU, Ironwood, is 30x more energy-efficient than our first publicly-available TPU",
-     "date": "2025-08-22",
-     "checked": "2026-12-10",
-     "note": "TPUs/GPUs in general; nothing per model or endpoint."
-    },
-    "model_size": {
-     "g": "na",
-     "checked": "2026-12-10",
-     "note": "Hosts do not grade model_size."
-    },
-    "per_request_energy": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "The Gemini Apps per-prompt study is credited to the Google (Gemini) maker row, not the cloud; Vertex customers get no per-request figure and Carbon Footprint is monthly per product/project/region."
-    },
-    "accounting": {
-     "g": 3,
-     "src": "https://cloud.google.com/sustainability/region-carbon",
-     "quote": "the average percentage of carbon free energy consumed in a particular location on an hourly basis",
-     "checked": "2026-12-10",
-     "note": "Hourly CFE per region (2024 page, 2025 CSV, grid data not assured); Carbon Footprint gives location- (hourly factors) and market-based."
-    },
-    "water_embodied": {
-     "g": 1,
-     "src": "https://docs.cloud.google.com/carbon-footprint/docs/methodology",
-     "quote": "Upstream lifecycle (embodied) emissions of data center equipment",
-     "checked": "2026-12-10",
-     "note": "Embodied emissions in Carbon Footprint Scope 3 (not assured). The Gemini Apps per-prompt water figure is credited to the Google (Gemini) maker row, not the cloud."
-    },
-    "training": {
-     "g": "na",
-     "checked": "2026-12-11",
-     "note": "Training belongs to the model's trainer; hosts do not grade training."
-    }
-   },
-   "published": 5,
-   "applicable": 6,
-   "points": 8,
-   "max_points": 18,
-   "own_models_estimable": true,
-   "published_figures": [],
-   "bars": {
-    "name_only": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00801,
-     "mid": 0.06953,
-     "hi": 0.27254,
-     "zones": [
-      "AU-NSW",
-      "DE",
-      "FI",
-      "FR",
-      "GB",
-      "IE",
-      "IN",
-      "JP",
-      "KR",
-      "NL",
-      "SE-SE3",
-      "SG",
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-PACW",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "today": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.02974,
-     "mid": 0.07037,
-     "hi": 0.24093,
-     "zones": [
-      "US-MIDA-PJM",
-      "US-MIDW-MISO"
-     ],
-     "pue": [
-      1.07,
-      1.1,
-      1.13
-     ]
-    },
-    "full": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01607,
-     "mid": 0.0435,
-     "hi": 0.19186,
-     "zones": [
-      "US-MIDA-PJM"
-     ],
-     "pue": [
-      1.09,
-      1.09,
-      1.09
-     ],
-     "chip": "b200"
-    }
-   },
-   "spread": {
-    "name_only": 34.02,
-    "today": 8.1,
-    "full": 11.94
-   }
-  },
-  {
    "name": "Azure",
    "role": "host",
    "grades": {
@@ -544,8 +418,8 @@
    },
    "published": 5,
    "applicable": 6,
-   "points": 7,
-   "max_points": 18,
+   "points": 16,
+   "max_points": 39,
    "own_models_estimable": true,
    "published_figures": [],
    "bars": {
@@ -642,147 +516,6 @@
    }
   },
   {
-   "name": "Crusoe",
-   "role": "host",
-   "grades": {
-    "location": {
-     "g": 2,
-     "src": "https://docs.crusoe.ai/locations/index.html",
-     "quote": "Houston, TX | us-southcentral1-a",
-     "checked": "2026-12-10",
-     "note": "Seven named data centres with region IDs; managed inference not tied to a region. Page undated (© 2026)."
-    },
-    "pue": {
-     "g": 1,
-     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
-     "quote": "data centers designed for annualized PUE 1.2–1.4 vs. industry average 1.54",
-     "date": "2026-05",
-     "checked": "2026-12-10",
-     "note": "Design PUE only, no measured or per-site operational PUE. Report date per earlier notes (May 2026)."
-    },
-    "hardware": {
-     "g": 1,
-     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
-     "quote": "Running on Crusoe® Cloud's NVIDIA H100s in our Iceland data center — powered entirely by geothermal and hydroelectric energy — Neuralwatt demonstrated a 33% increase in AI inference throughput…",
-     "date": "2026-05",
-     "checked": "2026-12-10",
-     "note": "Fleet-level GPUs only (2025 Impact Report; also lists an AMD MI300X/MI355X deal)."
-    },
-    "model_size": {
-     "g": "na",
-     "checked": "2026-12-10",
-     "note": "Hosts do not grade model_size."
-    },
-    "per_request_energy": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "Only throughput multiples for managed inference (MemoryAlloy); no energy figure, so the lower grade."
-    },
-    "accounting": {
-     "g": 2,
-     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
-     "quote": "Location-based: 18,600 mtCO2e (2025)",
-     "date": "2026-05",
-     "checked": "2026-12-10",
-     "note": "Market-based 0 mtCO2e with 100% annual matching by PPAs/RECs/GOs; no hourly CFE."
-    },
-    "water_embodied": {
-     "g": 1,
-     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
-     "quote": "In 2025, our emissions include the embodied carbon of the first two buildings at our Abilene Stargate campus.",
-     "date": "2026-05",
-     "checked": "2026-12-10",
-     "note": "Scope 3 total 579,400 mtCO2e incl. embodied; water is design-level (closed-loop), nothing per request."
-    },
-    "training": {
-     "g": "na",
-     "checked": "2026-12-11",
-     "note": "Training belongs to the model's trainer; hosts do not grade training."
-    }
-   },
-   "published": 5,
-   "applicable": 6,
-   "points": 7,
-   "max_points": 18,
-   "own_models_estimable": true,
-   "published_figures": [],
-   "bars": {
-    "name_only": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00801,
-     "mid": 0.06953,
-     "hi": 0.27254,
-     "zones": [
-      "AU-NSW",
-      "DE",
-      "FI",
-      "FR",
-      "GB",
-      "IE",
-      "IN",
-      "JP",
-      "KR",
-      "NL",
-      "SE-SE3",
-      "SG",
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-PACW",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "today": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00546,
-     "mid": 0.03095,
-     "hi": 0.147,
-     "zones": [
-      "IS",
-      "NO",
-      "US-MIDA-PJM",
-      "US-NW-NEVP",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "full": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01508,
-     "mid": 0.0404,
-     "hi": 0.17741,
-     "zones": [
-      "US-NW-NEVP"
-     ],
-     "pue": [
-      1.18,
-      1.18,
-      1.18
-     ],
-     "chip": "b200"
-    }
-   },
-   "spread": {
-    "name_only": 34.02,
-    "today": 26.92,
-    "full": 11.76
-   }
-  },
-  {
    "name": "Cerebras",
    "role": "host",
    "grades": {
@@ -841,8 +574,8 @@
    },
    "published": 4,
    "applicable": 6,
-   "points": 5,
-   "max_points": 18,
+   "points": 15,
+   "max_points": 39,
    "own_models_estimable": true,
    "published_figures": [],
    "bars": {
@@ -922,6 +655,147 @@
    }
   },
   {
+   "name": "Crusoe",
+   "role": "host",
+   "grades": {
+    "location": {
+     "g": 2,
+     "src": "https://docs.crusoe.ai/locations/index.html",
+     "quote": "Houston, TX | us-southcentral1-a",
+     "checked": "2026-12-10",
+     "note": "Seven named data centres with region IDs; managed inference not tied to a region. Page undated (© 2026)."
+    },
+    "pue": {
+     "g": 1,
+     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+     "quote": "data centers designed for annualized PUE 1.2–1.4 vs. industry average 1.54",
+     "date": "2026-05",
+     "checked": "2026-12-10",
+     "note": "Design PUE only, no measured or per-site operational PUE. Report date per earlier notes (May 2026)."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+     "quote": "Running on Crusoe® Cloud's NVIDIA H100s in our Iceland data center — powered entirely by geothermal and hydroelectric energy — Neuralwatt demonstrated a 33% increase in AI inference throughput…",
+     "date": "2026-05",
+     "checked": "2026-12-10",
+     "note": "Fleet-level GPUs only (2025 Impact Report; also lists an AMD MI300X/MI355X deal)."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-10",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-10",
+     "note": "Only throughput multiples for managed inference (MemoryAlloy); no energy figure, so the lower grade."
+    },
+    "accounting": {
+     "g": 2,
+     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+     "quote": "Location-based: 18,600 mtCO2e (2025)",
+     "date": "2026-05",
+     "checked": "2026-12-10",
+     "note": "Market-based 0 mtCO2e with 100% annual matching by PPAs/RECs/GOs; no hourly CFE."
+    },
+    "water_embodied": {
+     "g": 1,
+     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+     "quote": "In 2025, our emissions include the embodied carbon of the first two buildings at our Abilene Stargate campus.",
+     "date": "2026-05",
+     "checked": "2026-12-10",
+     "note": "Scope 3 total 579,400 mtCO2e incl. embodied; water is design-level (closed-loop), nothing per request."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-11",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published": 5,
+   "applicable": 6,
+   "points": 14,
+   "max_points": 39,
+   "own_models_estimable": true,
+   "published_figures": [],
+   "bars": {
+    "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "today": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00546,
+     "mid": 0.03095,
+     "hi": 0.147,
+     "zones": [
+      "IS",
+      "NO",
+      "US-MIDA-PJM",
+      "US-NW-NEVP",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "full": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.01508,
+     "mid": 0.0404,
+     "hi": 0.17741,
+     "zones": [
+      "US-NW-NEVP"
+     ],
+     "pue": [
+      1.18,
+      1.18,
+      1.18
+     ],
+     "chip": "b200"
+    }
+   },
+   "spread": {
+    "name_only": 34.02,
+    "today": 26.92,
+    "full": 11.76
+   }
+  },
+  {
    "name": "Groq",
    "role": "host",
    "grades": {
@@ -975,8 +849,8 @@
    },
    "published": 3,
    "applicable": 6,
-   "points": 4,
-   "max_points": 18,
+   "points": 14,
+   "max_points": 39,
    "own_models_estimable": true,
    "published_figures": [],
    "bars": {
@@ -1061,29 +935,31 @@
    }
   },
   {
-   "name": "CoreWeave",
+   "name": "Google Cloud (Vertex)",
    "role": "host",
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
-     "quote": "operating in six countries total",
-     "date": "2026-03-02",
+     "src": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations",
+     "quote": "Google serves requests from the region that you specified.",
+     "date": "2026-12-09",
      "checked": "2026-12-10",
-     "note": "Availability-zone docs now behind an access code, so 1 rather than 2. Six countries, so no single country zone."
+     "note": "Lowered from 2 under the rubric's 'when unsure, the lower': the page states regional serving for partner and open models, but also says \"Endpoints don't guarantee data residency or in-region ML processing\", and residency commitments for open models cover only US/EU multi-regions and Singapore. The global endpoint gives no region; no per-request field."
     },
     "pue": {
-     "g": 0,
+     "g": 2,
+     "src": "https://datacenters.google/efficiency/",
+     "quote": "We report individual campus TTM PUE only for campuses with at least twelve months of data",
      "checked": "2026-12-10",
-     "note": "10-K says \"We are collecting the necessary PUE data\"; no value published."
+     "note": "Per-campus TTM and quarterly PUE to Q2 2026; no assurance stated."
     },
     "hardware": {
      "g": 1,
-     "src": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
-     "quote": "…with a track record of bringing NVIDIA GPUs to market first, including GB200, GB300, and RTX Pro 6000 systems.",
-     "date": "2026-03-02",
+     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
+     "quote": "Our latest-generation TPU, Ironwood, is 30x more energy-efficient than our first publicly-available TPU",
+     "date": "2025-08-22",
      "checked": "2026-12-10",
-     "note": "Fleet-level only (FY25 10-K)."
+     "note": "TPUs/GPUs in general; nothing per model or endpoint."
     },
     "model_size": {
      "g": "na",
@@ -1093,20 +969,21 @@
     "per_request_energy": {
      "g": 0,
      "checked": "2026-12-10",
-     "note": "No per-request energy figure or method found."
+     "note": "The Gemini Apps per-prompt study is credited to the Google (Gemini) maker row, not the cloud; Vertex customers get no per-request figure and Carbon Footprint is monthly per product/project/region."
     },
     "accounting": {
-     "g": 1,
-     "src": "https://coreweave.com/news/coreweave-partners-with-conapto-to-expand-ai-cloud-capacity-in-sweden-powered-by-renewable-energy",
-     "quote": "Both campuses will be powered by renewable energy sources",
-     "date": "2026-06-24",
+     "g": 3,
+     "src": "https://cloud.google.com/sustainability/region-carbon",
+     "quote": "the average percentage of carbon free energy consumed in a particular location on an hourly basis",
      "checked": "2026-12-10",
-     "note": "Generous reading: site-level (Stockholm) claim with no fleet share or matching basis; a stricter reading gives 0. No inventory yet (10-K: \"evaluating and measuring\")."
+     "note": "Hourly CFE per region (2024 page, 2025 CSV, grid data not assured); Carbon Footprint gives location- (hourly factors) and market-based."
     },
     "water_embodied": {
-     "g": 0,
+     "g": 1,
+     "src": "https://docs.cloud.google.com/carbon-footprint/docs/methodology",
+     "quote": "Upstream lifecycle (embodied) emissions of data center equipment",
      "checked": "2026-12-10",
-     "note": "No water or embodied figures found."
+     "note": "Embodied emissions in Carbon Footprint Scope 3 (not assured). The Gemini Apps per-prompt water figure is credited to the Google (Gemini) maker row, not the cloud."
     },
     "training": {
      "g": "na",
@@ -1114,10 +991,10 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
-   "published": 3,
+   "published": 5,
    "applicable": 6,
-   "points": 3,
-   "max_points": 18,
+   "points": 12,
+   "max_points": 39,
    "own_models_estimable": true,
    "published_figures": [],
    "bars": {
@@ -1158,45 +1035,39 @@
     },
     "today": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00766,
-     "mid": 0.04502,
-     "hi": 0.20703,
+     "lo": 0.02974,
+     "mid": 0.07037,
+     "hi": 0.24093,
      "zones": [
-      "US-CENT-SWPP",
       "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-NEVP",
-      "US-NY-NYIS",
-      "US-SE-SOCO",
-      "US-TEX-ERCO"
+      "US-MIDW-MISO"
      ],
      "pue": [
+      1.07,
       1.1,
-      1.25,
-      1.54
+      1.13
      ]
     },
     "full": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01714,
-     "mid": 0.04683,
-     "hi": 0.20745,
+     "lo": 0.01607,
+     "mid": 0.0435,
+     "hi": 0.19186,
      "zones": [
       "US-MIDA-PJM"
      ],
      "pue": [
-      1.18,
-      1.18,
-      1.18
+      1.09,
+      1.09,
+      1.09
      ],
      "chip": "b200"
     }
    },
    "spread": {
     "name_only": 34.02,
-    "today": 27.03,
-    "full": 12.1
+    "today": 8.1,
+    "full": 11.94
    }
   },
   {
@@ -1250,8 +1121,8 @@
    },
    "published": 2,
    "applicable": 6,
-   "points": 3,
-   "max_points": 18,
+   "points": 10,
+   "max_points": 39,
    "own_models_estimable": true,
    "published_figures": [],
    "bars": {
@@ -1348,6 +1219,145 @@
    }
   },
   {
+   "name": "CoreWeave",
+   "role": "host",
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
+     "quote": "operating in six countries total",
+     "date": "2026-03-02",
+     "checked": "2026-12-10",
+     "note": "Availability-zone docs now behind an access code, so 1 rather than 2. Six countries, so no single country zone."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-10",
+     "note": "10-K says \"We are collecting the necessary PUE data\"; no value published."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
+     "quote": "…with a track record of bringing NVIDIA GPUs to market first, including GB200, GB300, and RTX Pro 6000 systems.",
+     "date": "2026-03-02",
+     "checked": "2026-12-10",
+     "note": "Fleet-level only (FY25 10-K)."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-10",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-10",
+     "note": "No per-request energy figure or method found."
+    },
+    "accounting": {
+     "g": 1,
+     "src": "https://coreweave.com/news/coreweave-partners-with-conapto-to-expand-ai-cloud-capacity-in-sweden-powered-by-renewable-energy",
+     "quote": "Both campuses will be powered by renewable energy sources",
+     "date": "2026-06-24",
+     "checked": "2026-12-10",
+     "note": "Generous reading: site-level (Stockholm) claim with no fleet share or matching basis; a stricter reading gives 0. No inventory yet (10-K: \"evaluating and measuring\")."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-10",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-11",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published": 3,
+   "applicable": 6,
+   "points": 7,
+   "max_points": 39,
+   "own_models_estimable": true,
+   "published_figures": [],
+   "bars": {
+    "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "today": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00766,
+     "mid": 0.04502,
+     "hi": 0.20703,
+     "zones": [
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-NEVP",
+      "US-NY-NYIS",
+      "US-SE-SOCO",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "full": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.01714,
+     "mid": 0.04683,
+     "hi": 0.20745,
+     "zones": [
+      "US-MIDA-PJM"
+     ],
+     "pue": [
+      1.18,
+      1.18,
+      1.18
+     ],
+     "chip": "b200"
+    }
+   },
+   "spread": {
+    "name_only": 34.02,
+    "today": 27.03,
+    "full": 12.1
+   }
+  },
+  {
    "name": "DeepInfra",
    "role": "host",
    "grades": {
@@ -1399,8 +1409,8 @@
    },
    "published": 2,
    "applicable": 6,
-   "points": 2,
-   "max_points": 18,
+   "points": 6,
+   "max_points": 39,
    "own_models_estimable": true,
    "published_figures": [],
    "bars": {
@@ -1533,8 +1543,8 @@
    },
    "published": 2,
    "applicable": 6,
-   "points": 2,
-   "max_points": 18,
+   "points": 6,
+   "max_points": 39,
    "own_models_estimable": true,
    "published_figures": [],
    "bars": {
@@ -1623,6 +1633,155 @@
    }
   },
   {
+   "name": "Mistral",
+   "role": "maker",
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://docs.mistral.ai/inference/regional-inference",
+     "quote": "Use the US regional endpoint to support inference processing within the United States.",
+     "checked": "2026-12-10",
+     "note": "Customer-selectable US or EU endpoint; the EU one spans \"Multiple data centers in EU and EFTA countries\", so country at best, coarser than grid zone. The help-centre \"Sweden\" article is gone (404); the current help article says only \"By default, your data is hosted in the European Union.\""
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-10",
+     "note": "No PUE published."
+    },
+    "hardware": {
+     "g": 0,
+     "checked": "2026-12-10",
+     "note": "No hardware named in the LCA; the GB300 cluster at Bruyères-le-Châtel is known only from third parties."
+    },
+    "model_size": {
+     "g": 3,
+     "src": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B",
+     "quote": "Mistral Large 4 is our largest and most capable model to date: a 1 trillion-parameter natively multimodal Mixture-of-Experts model with 49 billion active parameters per token…",
+     "checked": "2026-12-10",
+     "note": "Flagship API model is Mistral Large 4 (`mistral-large-4`; docs models page: \"Our most capable model for agentic coding and cybersecurity.\"). Open weights; ~1T total / 49B active (52B with embeddings and output layers)."
+    },
+    "per_request_energy": {
+     "g": 1,
+     "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
+     "quote": "\"1.14 gCO₂e\", \"45 mL of water\", \"0.16 mg of Sb eq.\"",
+     "date": "2025-07-22",
+     "checked": "2026-12-10",
+     "note": "Per 400-token response CO2e/water/resources, but no energy (Wh) figure and full study unpublished. Older than 12 months; promised update not delivered."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-10",
+     "note": "No emissions inventory or renewable claim found."
+    },
+    "water_embodied": {
+     "g": 2,
+     "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
+     "quote": "45 mL of water",
+     "date": "2025-07-22",
+     "checked": "2026-12-10",
+     "note": "Per-response water and embodied impacts (lifecycle analysis), peer-reviewed by Resilio and Hubblo but not assured."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-11",
+     "note": "Mistral Large 4 card names '3,800 NVIDIA Grace Blackwell GPUs' but no hours, energy or CO2e. The Large 2 LCA (Jul 2025, 20.4 ktCO2e) bundles training with 18 months of use, with no split. Noted, not graded."
+    }
+   },
+   "published": 4,
+   "applicable": 8,
+   "points": 22,
+   "max_points": 54,
+   "own_models_estimable": true,
+   "published_figures": [
+    {
+     "what": "Per 400-token Le Chat response, lifecycle",
+     "wh": null,
+     "g_co2e": 1.14,
+     "ml_water": 45,
+     "basis": "400-token Le Chat response (Mistral Large 2), lifecycle incl. training and embodied, as of Jan 2025; also 0.16 mg Sb eq.",
+     "date": "2025-07-22",
+     "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai"
+    }
+   ],
+   "bars": {
+    "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "today": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00775,
+     "mid": 0.03876,
+     "hi": 0.14052,
+     "zones": [
+      "BE",
+      "DE",
+      "FI",
+      "FR",
+      "IE",
+      "NL",
+      "SE-SE3"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "full": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.01789,
+     "mid": 0.04916,
+     "hi": 0.21832,
+     "zones": [
+      "US-SW-AZPS"
+     ],
+     "pue": [
+      1.25,
+      1.25,
+      1.25
+     ],
+     "chip": "b200"
+    }
+   },
+   "spread": {
+    "name_only": 34.02,
+    "today": 18.13,
+    "full": 12.2
+   }
+  },
+  {
    "name": "Google (Gemini)",
    "role": "maker",
    "grades": {
@@ -1686,8 +1845,8 @@
    },
    "published": 6,
    "applicable": 8,
-   "points": 11,
-   "max_points": 24,
+   "points": 21,
+   "max_points": 54,
    "own_models_estimable": false,
    "published_figures": [
     {
@@ -1803,70 +1962,64 @@
    }
   },
   {
-   "name": "Alibaba (Qwen)",
+   "name": "DeepSeek",
    "role": "maker",
    "grades": {
     "location": {
-     "g": 2,
-     "src": "https://www.alibabacloud.com/help/en/model-studio/regions/",
-     "quote": "user static data always remains in the selected region",
-     "date": "2026-12-10",
+     "g": 1,
+     "src": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
+     "quote": "we directly collect, process and store your Personal Data in People's Republic of China.",
+     "date": "2026-02-10",
      "checked": "2026-12-10",
-     "note": "Model Studio regions and deployment scopes are customer-selectable; no per-request field, and the Global scope can route anywhere."
+     "note": "Country level only; API platform coverage of the policy is partial."
     },
     "pue": {
-     "g": 1,
-     "src": "https://www.alibabagroup.com/esg-carbon-neutrality-low-carbon-cloud",
-     "quote": "The annual average PUE across Alibaba Cloud's self-built data centers dropped to 1.187.",
-     "date": "2026-06",
+     "g": 0,
      "checked": "2026-12-10",
-     "note": "Fleet averages only (self-built 1.187, domestic leased 1.224), no per-site or per-region PUE; FY2026 ESG report filed 2026-06-18."
+     "note": "No ESG or sustainability report, PUE or emissions inventory found."
     },
     "hardware": {
      "g": 1,
-     "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
-     "quote": "平頭哥自主研發的 GPU 已實現規模化量產，支持從訓練、微調到推理的端到端 AI 工作負載",
-     "date": "2026-06-18",
+     "src": "https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md",
+     "quote": "All DeepSeek-V3/R1 inference services are served on H800 GPUs with precision consistent with training.",
+     "date": "2025-02",
      "checked": "2026-12-10",
-     "note": "T-Head in-house GPU in volume production for training through inference; fleet-level, not mapped to models."
+     "note": "Per-model for V3/R1 (would be 2) but stale: the API now serves V4-generation models with no hardware statement, so lowered to 1."
     },
     "model_size": {
-     "g": 0,
+     "g": 3,
+     "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+     "quote": "552B backbone parameters",
+     "date": "2026-09-10",
      "checked": "2026-12-10",
-     "note": "Flagship API model Qwen3.7-Max is closed-weight with no published parameter count. Open-weight Qwen models (e.g. Qwen4-35B-A3B, 35B/3B active) noted, not graded."
+     "note": "Card's comparison table gives total and activated: V4-Pro 1.6T/49B, V4.1-Flash 552B/8B-16B. Total excludes the 196B Engram memory."
     },
     "per_request_energy": {
      "g": 0,
      "checked": "2026-12-10",
-     "note": "No per-request or per-token energy for Qwen or Model Studio in the ESG report or green-cloud page."
+     "note": "Day 6 gives throughput per node and GPU cost, but no energy, power, boundary or method."
     },
     "accounting": {
-     "g": 2,
-     "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
-     "quote": "範圍 2 排放量 — 基於市場 1,985,216; 基於位置 5,146,169",
-     "date": "2026-06-18",
+     "g": 0,
      "checked": "2026-12-10",
-     "note": "Group-level market-based and location-based Scope 2 (tCO2e); renewable procurement is annual (PPAs), no hourly CFE."
+     "note": "No renewable claim or emissions inventory found."
     },
     "water_embodied": {
-     "g": 1,
-     "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
-     "quote": "阿里雲自建數據中心的年均 WUE 為 1.198 升 / 度",
-     "date": "2026-06-18",
+     "g": 0,
      "checked": "2026-12-10",
-     "note": "Fleet WUE 1.198 L/kWh and group water total; nothing per request."
+     "note": "No water or embodied figures found."
     },
     "training": {
      "g": 0,
      "checked": "2026-12-11",
-     "note": "No GPU-hours, energy or CO2e for any Qwen model."
+     "note": "V4 technical report (arXiv 2606.19348) and V4.1-Flash card give tokens but no GPU-hours. V3 (Dec 2024) gave 2.788M H800-hours by stage, excluding ablations, and R1 its RL hours (would be a 1). Noted, not graded."
     }
    },
-   "published": 5,
+   "published": 3,
    "applicable": 8,
-   "points": 7,
-   "max_points": 24,
-   "own_models_estimable": false,
+   "points": 18,
+   "max_points": 54,
+   "own_models_estimable": true,
    "published_figures": [],
    "bars": {
     "name_only": {
@@ -1906,11 +2059,11 @@
     },
     "today": {
      "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.06262,
-     "mid": 0.14094,
-     "hi": 0.44489,
+     "lo": 0.07861,
+     "mid": 0.24948,
+     "hi": 1.17714,
      "zones": [
-      "SG"
+      "CN"
      ],
      "pue": [
       1.1,
@@ -1919,174 +2072,25 @@
      ]
     },
     "full": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.05027,
-     "mid": 0.11111,
-     "hi": 0.32732,
+     "energy_method": "Hardware-scaled InferenceX benchmark",
+     "lo": 0.07346,
+     "mid": 0.26567,
+     "hi": 1.35038,
      "zones": [
-      "SG"
+      "CN"
      ],
      "pue": [
       1.22,
       1.22,
       1.22
      ],
-     "chip": "h200"
+     "chip": "ascend_910c"
     }
    },
    "spread": {
     "name_only": 34.02,
-    "today": 7.1,
-    "full": 6.51
-   }
-  },
-  {
-   "name": "Mistral",
-   "role": "maker",
-   "grades": {
-    "location": {
-     "g": 1,
-     "src": "https://docs.mistral.ai/inference/regional-inference",
-     "quote": "Use the US regional endpoint to support inference processing within the United States.",
-     "checked": "2026-12-10",
-     "note": "Customer-selectable US or EU endpoint; the EU one spans \"Multiple data centers in EU and EFTA countries\", so country at best, coarser than grid zone. The help-centre \"Sweden\" article is gone (404); the current help article says only \"By default, your data is hosted in the European Union.\""
-    },
-    "pue": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "No PUE published."
-    },
-    "hardware": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "No hardware named in the LCA; the GB300 cluster at Bruyères-le-Châtel is known only from third parties."
-    },
-    "model_size": {
-     "g": 3,
-     "src": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B",
-     "quote": "Mistral Large 4 is our largest and most capable model to date: a 1 trillion-parameter natively multimodal Mixture-of-Experts model with 49 billion active parameters per token…",
-     "checked": "2026-12-10",
-     "note": "Flagship API model is Mistral Large 4 (`mistral-large-4`; docs models page: \"Our most capable model for agentic coding and cybersecurity.\"). Open weights; ~1T total / 49B active (52B with embeddings and output layers)."
-    },
-    "per_request_energy": {
-     "g": 1,
-     "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
-     "quote": "\"1.14 gCO₂e\", \"45 mL of water\", \"0.16 mg of Sb eq.\"",
-     "date": "2025-07-22",
-     "checked": "2026-12-10",
-     "note": "Per 400-token response CO2e/water/resources, but no energy (Wh) figure and full study unpublished. Older than 12 months; promised update not delivered."
-    },
-    "accounting": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "No emissions inventory or renewable claim found."
-    },
-    "water_embodied": {
-     "g": 2,
-     "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
-     "quote": "45 mL of water",
-     "date": "2025-07-22",
-     "checked": "2026-12-10",
-     "note": "Per-response water and embodied impacts (lifecycle analysis), peer-reviewed by Resilio and Hubblo but not assured."
-    },
-    "training": {
-     "g": 0,
-     "checked": "2026-12-11",
-     "note": "Mistral Large 4 card names '3,800 NVIDIA Grace Blackwell GPUs' but no hours, energy or CO2e. The Large 2 LCA (Jul 2025, 20.4 ktCO2e) bundles training with 18 months of use, with no split. Noted, not graded."
-    }
-   },
-   "published": 4,
-   "applicable": 8,
-   "points": 7,
-   "max_points": 24,
-   "own_models_estimable": true,
-   "published_figures": [
-    {
-     "what": "Per 400-token Le Chat response, lifecycle",
-     "wh": null,
-     "g_co2e": 1.14,
-     "ml_water": 45,
-     "basis": "400-token Le Chat response (Mistral Large 2), lifecycle incl. training and embodied, as of Jan 2025; also 0.16 mg Sb eq.",
-     "date": "2025-07-22",
-     "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai"
-    }
-   ],
-   "bars": {
-    "name_only": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00801,
-     "mid": 0.06953,
-     "hi": 0.27254,
-     "zones": [
-      "AU-NSW",
-      "DE",
-      "FI",
-      "FR",
-      "GB",
-      "IE",
-      "IN",
-      "JP",
-      "KR",
-      "NL",
-      "SE-SE3",
-      "SG",
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-PACW",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "today": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00775,
-     "mid": 0.03876,
-     "hi": 0.14052,
-     "zones": [
-      "BE",
-      "DE",
-      "FI",
-      "FR",
-      "IE",
-      "NL",
-      "SE-SE3"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "full": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01789,
-     "mid": 0.04916,
-     "hi": 0.21832,
-     "zones": [
-      "US-SW-AZPS"
-     ],
-     "pue": [
-      1.25,
-      1.25,
-      1.25
-     ],
-     "chip": "b200"
-    }
-   },
-   "spread": {
-    "name_only": 34.02,
-    "today": 18.13,
-    "full": 12.2
+    "today": 14.97,
+    "full": 18.38
    }
   },
   {
@@ -2150,8 +2154,8 @@
    },
    "published": 5,
    "applicable": 8,
-   "points": 7,
-   "max_points": 24,
+   "points": 17,
+   "max_points": 54,
    "own_models_estimable": false,
    "published_figures": [
     {
@@ -2268,138 +2272,6 @@
    }
   },
   {
-   "name": "DeepSeek",
-   "role": "maker",
-   "grades": {
-    "location": {
-     "g": 1,
-     "src": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
-     "quote": "we directly collect, process and store your Personal Data in People's Republic of China.",
-     "date": "2026-02-10",
-     "checked": "2026-12-10",
-     "note": "Country level only; API platform coverage of the policy is partial."
-    },
-    "pue": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "No ESG or sustainability report, PUE or emissions inventory found."
-    },
-    "hardware": {
-     "g": 1,
-     "src": "https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md",
-     "quote": "All DeepSeek-V3/R1 inference services are served on H800 GPUs with precision consistent with training.",
-     "date": "2025-02",
-     "checked": "2026-12-10",
-     "note": "Per-model for V3/R1 (would be 2) but stale: the API now serves V4-generation models with no hardware statement, so lowered to 1."
-    },
-    "model_size": {
-     "g": 3,
-     "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
-     "quote": "552B backbone parameters",
-     "date": "2026-09-10",
-     "checked": "2026-12-10",
-     "note": "Card's comparison table gives total and activated: V4-Pro 1.6T/49B, V4.1-Flash 552B/8B-16B. Total excludes the 196B Engram memory."
-    },
-    "per_request_energy": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "Day 6 gives throughput per node and GPU cost, but no energy, power, boundary or method."
-    },
-    "accounting": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "No renewable claim or emissions inventory found."
-    },
-    "water_embodied": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "No water or embodied figures found."
-    },
-    "training": {
-     "g": 0,
-     "checked": "2026-12-11",
-     "note": "V4 technical report (arXiv 2606.19348) and V4.1-Flash card give tokens but no GPU-hours. V3 (Dec 2024) gave 2.788M H800-hours by stage, excluding ablations, and R1 its RL hours (would be a 1). Noted, not graded."
-    }
-   },
-   "published": 3,
-   "applicable": 8,
-   "points": 5,
-   "max_points": 24,
-   "own_models_estimable": true,
-   "published_figures": [],
-   "bars": {
-    "name_only": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00801,
-     "mid": 0.06953,
-     "hi": 0.27254,
-     "zones": [
-      "AU-NSW",
-      "DE",
-      "FI",
-      "FR",
-      "GB",
-      "IE",
-      "IN",
-      "JP",
-      "KR",
-      "NL",
-      "SE-SE3",
-      "SG",
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-PACW",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "today": {
-     "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.07861,
-     "mid": 0.24948,
-     "hi": 1.17714,
-     "zones": [
-      "CN"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "full": {
-     "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.07346,
-     "mid": 0.26567,
-     "hi": 1.35038,
-     "zones": [
-      "CN"
-     ],
-     "pue": [
-      1.22,
-      1.22,
-      1.22
-     ],
-     "chip": "ascend_910c"
-    }
-   },
-   "spread": {
-    "name_only": 34.02,
-    "today": 14.97,
-    "full": 18.38
-   }
-  },
-  {
    "name": "MiniMax",
    "role": "maker",
    "grades": {
@@ -2452,8 +2324,8 @@
    },
    "published": 2,
    "applicable": 8,
-   "points": 4,
-   "max_points": 24,
+   "points": 16,
+   "max_points": 54,
    "own_models_estimable": true,
    "published_figures": [],
    "bars": {
@@ -2593,8 +2465,8 @@
    },
    "published": 2,
    "applicable": 8,
-   "points": 4,
-   "max_points": 24,
+   "points": 16,
+   "max_points": 54,
    "own_models_estimable": true,
    "published_figures": [],
    "bars": {
@@ -2670,6 +2542,144 @@
    }
   },
   {
+   "name": "Alibaba (Qwen)",
+   "role": "maker",
+   "grades": {
+    "location": {
+     "g": 2,
+     "src": "https://www.alibabacloud.com/help/en/model-studio/regions/",
+     "quote": "user static data always remains in the selected region",
+     "date": "2026-12-10",
+     "checked": "2026-12-10",
+     "note": "Model Studio regions and deployment scopes are customer-selectable; no per-request field, and the Global scope can route anywhere."
+    },
+    "pue": {
+     "g": 1,
+     "src": "https://www.alibabagroup.com/esg-carbon-neutrality-low-carbon-cloud",
+     "quote": "The annual average PUE across Alibaba Cloud's self-built data centers dropped to 1.187.",
+     "date": "2026-06",
+     "checked": "2026-12-10",
+     "note": "Fleet averages only (self-built 1.187, domestic leased 1.224), no per-site or per-region PUE; FY2026 ESG report filed 2026-06-18."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
+     "quote": "平頭哥自主研發的 GPU 已實現規模化量產，支持從訓練、微調到推理的端到端 AI 工作負載",
+     "date": "2026-06-18",
+     "checked": "2026-12-10",
+     "note": "T-Head in-house GPU in volume production for training through inference; fleet-level, not mapped to models."
+    },
+    "model_size": {
+     "g": 0,
+     "checked": "2026-12-10",
+     "note": "Flagship API model Qwen3.7-Max is closed-weight with no published parameter count. Open-weight Qwen models (e.g. Qwen4-35B-A3B, 35B/3B active) noted, not graded."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-10",
+     "note": "No per-request or per-token energy for Qwen or Model Studio in the ESG report or green-cloud page."
+    },
+    "accounting": {
+     "g": 2,
+     "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
+     "quote": "範圍 2 排放量 — 基於市場 1,985,216; 基於位置 5,146,169",
+     "date": "2026-06-18",
+     "checked": "2026-12-10",
+     "note": "Group-level market-based and location-based Scope 2 (tCO2e); renewable procurement is annual (PPAs), no hourly CFE."
+    },
+    "water_embodied": {
+     "g": 1,
+     "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
+     "quote": "阿里雲自建數據中心的年均 WUE 為 1.198 升 / 度",
+     "date": "2026-06-18",
+     "checked": "2026-12-10",
+     "note": "Fleet WUE 1.198 L/kWh and group water total; nothing per request."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-11",
+     "note": "No GPU-hours, energy or CO2e for any Qwen model."
+    }
+   },
+   "published": 5,
+   "applicable": 8,
+   "points": 14,
+   "max_points": 54,
+   "own_models_estimable": false,
+   "published_figures": [],
+   "bars": {
+    "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "today": {
+     "energy_method": "Hardware-scaled InferenceX benchmark",
+     "lo": 0.06262,
+     "mid": 0.14094,
+     "hi": 0.44489,
+     "zones": [
+      "SG"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "full": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.05027,
+     "mid": 0.11111,
+     "hi": 0.32732,
+     "zones": [
+      "SG"
+     ],
+     "pue": [
+      1.22,
+      1.22,
+      1.22
+     ],
+     "chip": "h200"
+    }
+   },
+   "spread": {
+    "name_only": 34.02,
+    "today": 7.1,
+    "full": 6.51
+   }
+  },
+  {
    "name": "Moonshot AI",
    "role": "maker",
    "grades": {
@@ -2719,8 +2729,8 @@
    },
    "published": 1,
    "applicable": 8,
-   "points": 3,
-   "max_points": 24,
+   "points": 12,
+   "max_points": 54,
    "own_models_estimable": true,
    "published_figures": [],
    "bars": {
@@ -2869,8 +2879,8 @@
    },
    "published": 2,
    "applicable": 8,
-   "points": 2,
-   "max_points": 24,
+   "points": 6,
+   "max_points": 54,
    "own_models_estimable": false,
    "published_figures": [],
    "bars": {
@@ -3011,8 +3021,8 @@
    },
    "published": 2,
    "applicable": 8,
-   "points": 2,
-   "max_points": 24,
+   "points": 6,
+   "max_points": 54,
    "own_models_estimable": false,
    "published_figures": [],
    "bars": {

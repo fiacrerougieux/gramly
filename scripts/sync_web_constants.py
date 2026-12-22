@@ -636,18 +636,28 @@ def build_static_html_blocks() -> dict[str, str]:
             ("A", "Where, how efficient, what it emits", 0.40, 70),
             ("B", "Where it runs, plus a renewables claim", 0.30, 52),
             ("C", "One strong item or one headline figure", 0.20, 36),
-            ("D", "Little beyond the model card", 0.10, 24),
+            ("D", "Little beyond the model card", 0.15, 24),
             ("F", "Close to nothing", 0.0, 14),
         ]
 
         def share(r: dict) -> float:
             return r["points"] / r["max_points"]
 
+        def tier_code(r: dict) -> str:
+            sh = share(r)
+            code = "F"
+            for tc_code, _, lo, _ in tiers:
+                if sh >= lo:
+                    code = tc_code
+                    break
+            if not r.get("own_models_estimable", True) and code in {"S", "A", "B"}:
+                return "C"
+            return code
+
         tier_html = []
         for i, (t_code, t_lab, lo, shade) in enumerate(tiers):
-            hi = tiers[i - 1][2] if i else 1.01
             rs = sorted(
-                [(idx, r) for idx, r in enumerate(rows) if lo <= share(r) < hi],
+                [(idx, r) for idx, r in enumerate(rows) if tier_code(r) == t_code],
                 key=lambda ir: (-share(ir[1]), ir[1]["name"]),
             )
             if rs:
@@ -658,10 +668,13 @@ def build_static_html_blocks() -> dict[str, str]:
                         for c in crit
                         if r["grades"][c]["g"] != "na"
                     )
+                    if not r.get("own_models_estimable", True) and share(r) >= 0.30:
+                        tip_lines += "\nCapped at Tier C: flagship model size & per-request energy undisclosed."
                     role_lbl = "maker" if r["role"] == "maker" else "host"
+                    cap_tag = " (capped)" if (not r.get("own_models_estimable", True) and share(r) >= 0.30) else ""
                     cell_parts.append(
                         f'<a class="co" role="listitem" href="#sc-r-{idx}" title="{_esc(tip_lines)}">'
-                        f'{_esc(r["name"])}<small>{role_lbl} · {round(share(r) * 100)}%</small></a>'
+                        f'{_esc(r["name"])}<small>{role_lbl} · {round(share(r) * 100)}%{cap_tag}</small></a>'
                     )
                 cells = "".join(cell_parts)
             else:

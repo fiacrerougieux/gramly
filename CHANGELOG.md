@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+- Weight the **AI Inference Disclosure Index** and scorecard tiers by impact on per-request CO2e uncertainty (`per_request_energy`, `model_size`, and `location` at 4x; `hardware` at 2x; `pue`, `accounting`, `water_embodied`, and `training` at 1x) and cap makers at `Tier C` when their own flagship models cannot be estimated (`scripts/scorecard.py`, `scripts/build_disclosure_index.py`, `label.py`, `scripts/sync_web_constants.py`, `docs/index.html`, `docs/disclosure-index.html`, `docs/gallery.html`).
+
 - Add the offline-reproducible **LLM Energy Anatomy Gallery** (`scripts/build_energy_gallery.py`, `data/energy_gallery.json`, `data/energy_gallery.csv`, `docs/gallery.html`) profiling 49 open-weight and closed models with shared log-scale uncertainty whiskers, utility electricity anatomy stacks, disclosure badges, an interactive **Model A vs Model B Footprint Diff** (lognormal probabilistic win rate, implied `$/tCO2e` abatement cost, shareable `?a=...&b=...` links), an **Efficiency & Transparency Landscape** (silicon generation J/tok ranges and epistemic uncertainty gaps), one-click SVG/PNG card and diff poster exports, and BibTeX citation, linked from the shared site navigation across all public pages.
 
 - Consolidate the [Phase G to K findings](reports/Sparse%20estimation%20findings.md) and the decision to retain the sparse fallback.

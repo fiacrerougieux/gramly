@@ -67,19 +67,28 @@ TIERS: list[tuple[str, str, float]] = [
     ("A", "Where, how efficient, what it emits", 0.40),
     ("B", "Where it runs, plus a renewables claim", 0.30),
     ("C", "One strong item or one headline figure", 0.20),
-    ("D", "Little beyond the model card", 0.10),
+    ("D", "Little beyond the model card", 0.15),
     ("F", "Close to nothing", 0.00),
 ]
 
 CONFIDENCE_ORDER = ("official", "declared", "reported", "inferred", "unknown")
 
 
-def tier_for_share(share: float) -> tuple[str, str]:
-    """Map disclosure point share [0, 1] to (tier_code, tier_label)."""
-    for code, label, lo in TIERS:
+def tier_for_share(share: float, *, estimable: bool = True) -> tuple[str, str]:
+    """Map impact-weighted disclosure share [0, 1] to (tier_code, tier_label).
+
+    Makers whose own flagship models cannot be estimated (neither disclosed model_size >= 2
+    nor per-request metered energy >= 3) are capped at Tier C so secondary ESG disclosures
+    cannot mask an order-of-magnitude blind spot.
+    """
+    code, label = "F", "Close to nothing"
+    for c, lbl, lo in TIERS:
         if share >= lo:
-            return code, label
-    return "F", "Close to nothing"
+            code, label = c, lbl
+            break
+    if not estimable and code in {"S", "A", "B"}:
+        return "C", "Capped: flagship model size & per-request energy undisclosed"
+    return code, label
 
 
 def _sha256_file(path: Path) -> str:
@@ -212,7 +221,7 @@ def build_index() -> dict[str, Any]:
         raw_co = disc["providers"][name]
         zones_key = raw_co.get("zones_key", name)
         share = row["points"] / row["max_points"] if row["max_points"] else 0.0
-        t_code, t_label = tier_for_share(share)
+        t_code, t_label = tier_for_share(share, estimable=bool(row["own_models_estimable"]))
         company_by_zones_key[zones_key] = (name, t_code)
         pz_entry = pz.get("providers", {}).get(zones_key, {})
         bt = _boundary_transparency(raw_co, pz_entry)
@@ -316,7 +325,14 @@ def build_index() -> dict[str, Any]:
             pdef = hw_defaults.get(pname) or {}
             co_match = company_by_zones_key.get(pname)
             if not co_match and pname in sc_by_name:
-                co_match = (pname, tier_for_share(sc_by_name[pname]["points"] / sc_by_name[pname]["max_points"])[0])
+                sc_row = sc_by_name[pname]
+                co_match = (
+                    pname,
+                    tier_for_share(
+                        sc_row["points"] / sc_row["max_points"],
+                        estimable=bool(sc_row.get("own_models_estimable", True)),
+                    )[0],
+                )
 
             providers_list.append({
                 "name": pname,

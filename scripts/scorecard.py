@@ -48,6 +48,19 @@ OUT_JSON = ROOT / "data" / "scorecard.json"
 OUT_CSV = ROOT / "data" / "scorecard.csv"
 
 CRITERIA = ["location", "pue", "hardware", "model_size", "per_request_energy", "accounting", "water_embodied", "training"]
+# Impact weights reflecting each criterion's leverage on per-request CO2e uncertainty:
+# model_size / per_request_energy (10-30x) and location (5-15x) carry 4x; hardware (2-4x) carries 2x;
+# PUE (1.1-1.3x), accounting, water/embodied and training carry 1x.
+CRITERIA_WEIGHTS = {
+    "location": 4,
+    "pue": 1,
+    "hardware": 2,
+    "model_size": 4,
+    "per_request_energy": 4,
+    "accounting": 1,
+    "water_embodied": 1,
+    "training": 1,
+}
 REF = {"model": "openai/gpt-oss-120b", "tokens_prompt": 500, "tokens_completion": 500}
 SC = "__scorecard__"
 
@@ -146,16 +159,21 @@ def build() -> dict:
         rows.append({
             "name": name, "role": e["role"], "grades": grades,
             "published": len(published), "applicable": len(applicable),
-            "points": sum(grades[c]["g"] for c in published), "max_points": 3 * len(applicable),
-            "own_models_estimable": e["role"] != "maker" or (isinstance(grades["model_size"].get("g"), int)
-                                                             and grades["model_size"]["g"] >= 2),
+            "points": sum(grades[c]["g"] * CRITERIA_WEIGHTS[c] for c in published),
+            "max_points": sum(3 * CRITERIA_WEIGHTS[c] for c in applicable),
+            "own_models_estimable": (
+                e["role"] != "maker"
+                or (isinstance(grades["model_size"].get("g"), int) and grades["model_size"]["g"] >= 2)
+                or (isinstance(grades["per_request_energy"].get("g"), int) and grades["per_request_energy"]["g"] >= 3)
+            ),
             "published_figures": e.get("published_figures", []),
             "bars": b, "spread": {k: spread(v) for k, v in b.items()},
         })
     rows.sort(key=lambda r: (r["role"], -r["points"], r["name"]))
     return {"_meta": {"version": disc["_meta"]["version"], "as_of": disc["_meta"]["as_of"],
-                      "reference_request": REF, "criteria": CRITERIA, "rubric": disc["_meta"]["rubric"],
-                      "method": "scripts/scorecard.py; grades from data/disclosure.json"},
+                      "reference_request": REF, "criteria": CRITERIA, "weights": CRITERIA_WEIGHTS,
+                      "rubric": disc["_meta"]["rubric"],
+                      "method": "scripts/scorecard.py; impact-weighted grades from data/disclosure.json"},
             "rows": rows}
 
 

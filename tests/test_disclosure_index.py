@@ -53,9 +53,12 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertEqual(len(co_rows), summary["company_count"])
         self.assertEqual(len(pr_rows), summary["provider_count"])
 
-        # Every company's tier matches the shared S/A/B/C/D/F rubric and carries ISO boundary transparency
+        # Every company's tier matches the impact-weighted S/A/B/C/D/F rubric + estimability cap
         for co in index["companies"]:
-            expected_tier, _ = bdi.tier_for_share(co["points"] / co["max_points"])
+            expected_tier, _ = bdi.tier_for_share(
+                co["points"] / co["max_points"],
+                estimable=co["own_models_estimable"],
+            )
             self.assertEqual(co["tier"], expected_tier, co["name"])
             bt = co["boundary_transparency"]
             self.assertIn(bt["pue_category"], {"PUE_1", "PUE_2", "PUE_3", "undisclosed"})
@@ -63,6 +66,11 @@ class DisclosureIndexTests(unittest.TestCase):
             self.assertLessEqual(bt["boundary_score"], 3)
             self.assertTrue(bt["rfp_question"])
         google = next(c for c in index["companies"] if c["name"] == "Google (Gemini)")
+        deepseek = next(c for c in index["companies"] if c["name"] == "DeepSeek")
+        mistral = next(c for c in index["companies"] if c["name"] == "Mistral")
+        self.assertEqual(google["tier"], "C")  # capped: flagship model size & per-request energy undisclosed
+        self.assertEqual(deepseek["tier"], "B")
+        self.assertEqual(mistral["tier"], "A")
         self.assertEqual(google["boundary_transparency"]["per_request_boundary"], "point_a_incl_idle")
         self.assertEqual(google["boundary_transparency"]["boundary_score"], 2)
         for hw in index["hardware"]:
@@ -75,7 +83,10 @@ class DisclosureIndexTests(unittest.TestCase):
         co = next(c for c in new_idx["companies"] if c["name"] == "OpenAI")
         co["grades"]["pue"]["g"] = 2
         co["points"] += 2
-        co["tier"], _ = bdi.tier_for_share(co["points"] / co["max_points"])
+        co["tier"], _ = bdi.tier_for_share(
+            co["points"] / co["max_points"],
+            estimable=co["own_models_estimable"],
+        )
 
         pr = next(p for p in new_idx["providers"] if p["name"] == "DeepInfra")
         pr["zones_raw"].append("SE-SE3")
