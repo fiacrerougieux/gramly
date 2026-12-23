@@ -11,9 +11,10 @@ import argparse
 import csv
 import html
 import io
+import itertools
 import json
 import math
-import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -470,75 +471,18 @@ def _fmt_size(c: dict) -> str:
     return base
 
 
-def _whisker_svg(c: dict, g_min_log: float, g_max_log: float) -> str:
-    """Compact log-scale uncertainty whisker SVG on a shared global axis."""
-    w, h = 280, 44
-    pad_l, pad_r = 10, 10
-    span = w - pad_l - pad_r
-
-    def x_pos(val: float) -> float:
-        lv = math.log10(max(val, 1e-4))
-        t = (lv - g_min_log) / max(g_max_log - g_min_log, 1e-6)
-        return pad_l + max(0.0, min(1.0, t)) * span
-
-    x_lo = x_pos(c["g_low"])
-    x_mid = x_pos(c["g_mid"])
-    x_hi = x_pos(c["g_high"])
-    bar_w = max(2.0, x_hi - x_lo)
-    accent = "#08626b" if c["open_weight"] else "#920f39"
-    fill = "#9dd1d4" if c["open_weight"] else "#e9b5c4"
-
-    ticks = []
-    for v, lbl in ((0.01, "0.01g"), (0.1, "0.1g"), (1.0, "1g"), (10.0, "10g")):
-        tx = x_pos(v)
-        ticks.append(
-            f'<line x1="{tx:.1f}" y1="24" x2="{tx:.1f}" y2="29" stroke="currentColor" stroke-opacity="0.28" stroke-width="1"/>'
-            f'<text x="{tx:.1f}" y="40" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity="0.62">{lbl}</text>'
-        )
-
-    return (
-        f'<svg class="whisker-svg" viewBox="0 0 {w} {h}" role="img" '
-        f'aria-label="Estimated {html.escape(_fmt_num(c["g_mid"]))} g CO2e per 1k output tokens '
-        f'(range {html.escape(_fmt_num(c["g_low"]))} to {html.escape(_fmt_num(c["g_high"]))} g)">'
-        f'<line x1="{pad_l}" y1="16" x2="{w - pad_r}" y2="16" stroke="currentColor" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round"/>'
-        f'<rect x="{x_lo:.1f}" y="11" width="{bar_w:.1f}" height="10" rx="3" fill="{fill}" fill-opacity="0.72"/>'
-        f'<line x1="{x_lo:.1f}" y1="9" x2="{x_lo:.1f}" y2="23" stroke="{accent}" stroke-width="1.6"/>'
-        f'<line x1="{x_hi:.1f}" y1="9" x2="{x_hi:.1f}" y2="23" stroke="{accent}" stroke-width="1.6"/>'
-        f'<circle cx="{x_mid:.1f}" cy="16" r="4.2" fill="{accent}"/>'
-        + "".join(ticks)
-        + "</svg>"
-    )
+def _axis_x(grams: float) -> float:
+    """Percentage along the shared log axis, 0.001 g to about 126 g."""
+    return (math.log10(grams) + 3) / 5.1 * 100
 
 
-def _stack_svg(c: dict) -> str:
-    """Compact horizontal stacked bar of utility electricity anatomy."""
-    w, h = 280, 14
-    st = c["stack"]
-    segs = [
-        ("Active silicon", st["active_silicon"], "#08626b"),
-        ("Host & VRM", st["host_vrm"], "#4c9aa0"),
-        ("Fleet idle", st["fleet_idle"], "#d18f52"),
-        ("Facility PUE", st["facility_pue"], "#920f39"),
-    ]
-    x = 0.0
+def _stack_html(c: dict) -> str:
     parts = []
-    for name, share, color in segs:
-        sw = max(0.0, share * w)
-        if sw > 0.2:
-            parts.append(
-                f'<rect x="{x:.2f}" y="1" width="{sw:.2f}" height="12" fill="{color}">'
-                f"<title>{name}: {share * 100:.1f}%</title></rect>"
-            )
-        x += sw
-    cp_id = "cp-" + re.sub(r"[^a-z0-9]+", "-", c["id"].lower()).strip("-")
-    return (
-        f'<svg class="stack-svg" viewBox="0 0 {w} {h}" role="img" '
-        f'aria-label="Energy anatomy: active silicon {st["active_silicon"]*100:.0f}%, '
-        f'host and VRM {st["host_vrm"]*100:.0f}%, idle {st["fleet_idle"]*100:.0f}%, '
-        f'facility PUE {st["facility_pue"]*100:.0f}%">'
-        f'<clipPath id="{cp_id}"><rect x="0" y="1" width="{w}" height="12" rx="4"/></clipPath>'
-        f'<g clip-path="url(#{cp_id})">{"".join(parts)}</g></svg>'
-    )
+    for key, name in (("active_silicon", "chips"), ("host_vrm", "host and power conversion"),
+                      ("fleet_idle", "idle fleet"), ("facility_pue", "cooling and facility")):
+        share = c["stack"][key]
+        parts.append(f'<div class="s-{key}" style="flex-grow:{share}"><i></i><b>{share:.0%}</b> {name}</div>')
+    return '<div class="stack">' + "".join(parts) + "</div>"
 
 
 def _silicon_efficiency_svg() -> str:
@@ -676,11 +620,13 @@ def render_html(data: dict) -> str:
     meta = data["_meta"]
     summ = meta["summary"]
     cards = data["models"]
-    g_min_log = math.log10(0.005)
-    g_max_log = math.log10(50.0)
+    pairs = list(itertools.combinations(cards, 2))
+    overlaps = sum(a["g_low"] <= b["g_high"] and b["g_low"] <= a["g_high"] for a, b in pairs)
+    typical_spread = statistics.median(c["spread_factor"] for c in cards)
+    ticks = "".join(f'<span style="left:{_axis_x(g):.2f}%">{g:g} g</span>' for g in (0.001, 0.01, 0.1, 1, 10, 100))
 
     card_blocks = []
-    for c in cards:
+    for c in sorted(cards, key=lambda c: c["g_mid"]):
         ep_cls = {
             "metered": "ep-metered",
             "open_modelled": "ep-open",
@@ -722,7 +668,7 @@ def render_html(data: dict) -> str:
             "basis": c["basis"],
         }, separators=(",", ":")))
 
-        card_blocks.append(f"""<article class="mcard"
+        card_blocks.append(f"""<details class="mcard"
   data-id="{html.escape(c['id'])}"
   data-name="{html.escape(c['name'].lower())}"
   data-maker="{html.escape(c['maker'].lower())}"
@@ -733,28 +679,19 @@ def render_html(data: dict) -> str:
   data-spread="{c['spread_factor']}"
   data-total="{c['total_b_mid']}"
   data-payload="{card_json}">
-  <div class="mcard-head">
-    <div>
-      <div class="mcard-maker">{html.escape(c['maker'])}</div>
-      <h3 class="mcard-title">{html.escape(c['name'])}</h3>
-    </div>
-    <span class="badge t-{html.escape(tier)}" title="Maker impact-weighted disclosure tier ({html.escape(c['disclosure_org'])})">Maker: Tier {html.escape(tier)}</span>
-  </div>
+  <summary>
+    <span class="model"><b>{html.escape(c['name'])}</b> {html.escape(c['maker'])}</span>
+    <span class="range" role="img" aria-label="{_fmt_num(c['g_mid'])} g CO2e, range {_fmt_num(c['g_low'])} to {_fmt_num(c['g_high'])} g" style="--lo:{_axis_x(c['g_low']):.2f}%;--mid:{_axis_x(c['g_mid']):.2f}%;--hi:{_axis_x(c['g_high']):.2f}%"><i></i></span>
+    <strong>{_fmt_num(c['g_mid'])} g</strong>
+  </summary>
+  <div class="mcard-body">
   <div class="mcard-badges">
     <span class="badge {ep_cls}">{html.escape(c['epistemic_label'])}</span>
     <span class="badge b-arch">{html.escape(c['architecture'])}</span>
+    <span class="badge t-{html.escape(tier)}" title="Maker impact-weighted disclosure tier ({html.escape(c['disclosure_org'])})">Maker: Tier {html.escape(tier)}</span>
   </div>
-  <button type="button" class="viz-btn" aria-label="Inspect enlarged energy anatomy for {html.escape(c['name'])}">
-    <div class="headline-num">
-      <b>{_fmt_num(c['g_mid'])} g</b> <span>CO2e / 1k out tok</span>
-      <span class="spread-pill">{c['spread_factor']:.1f}x band</span>
-    </div>
-    {_whisker_svg(c, g_min_log, g_max_log)}
-    <div class="stack-row">
-      <span class="stack-lbl">Utility Wh anatomy</span>
-      {_stack_svg(c)}
-    </div>
-  </button>
+  <p><b>{_fmt_num(c['wh_mid'])} Wh</b> of electricity, range {_fmt_num(c['wh_low'])} to {_fmt_num(c['wh_high'])} Wh. Where the electricity goes:</p>
+  {_stack_html(c)}
   <dl class="facts">
     <div><dt>Size &amp; sparsity</dt><dd>{html.escape(_fmt_size(c))}</dd></div>
     <div><dt>IT electricity</dt><dd>{_fmt_num(c['wh_mid'])} Wh ({_fmt_num(c['wh_low'])}-{_fmt_num(c['wh_high'])})</dd></div>
@@ -770,8 +707,10 @@ def render_html(data: dict) -> str:
   <div class="mcard-cmp">
     <button type="button" class="cmp-btn" data-slot="a" data-model="{html.escape(c['id'])}">Set as A</button>
     <button type="button" class="cmp-btn" data-slot="b" data-model="{html.escape(c['id'])}">Set as B</button>
+    <button type="button" class="cmp-btn viz-btn">Download card</button>
   </div>
-</article>""")
+  </div>
+</details>""")
 
     opt_html = "\n".join(
         f'      <option value="{html.escape(c["id"])}">{html.escape(c["name"])} ({html.escape(c["maker"])})</option>'
@@ -790,23 +729,43 @@ def render_html(data: dict) -> str:
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="../{versioned("theme.css")}">
 <style>
-.stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:18px}}
 .toolbar{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}}
 .toolbar input[type="search"]{{flex:1 1 210px}}
 .pills{{display:flex;flex-wrap:wrap;gap:6px}}
 .pill{{min-height:40px;padding:6px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink);font:600 13px/1.2 var(--sans);cursor:pointer}}
 .pill[aria-pressed="true"]{{background:var(--accent);color:var(--bg);border-color:transparent}}
-.legend{{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--secondary);margin:8px 0 16px}}
-.legend span{{display:inline-flex;align-items:center;gap:6px}}
-.sw{{width:12px;height:12px;border-radius:3px;display:inline-block}}
-.gallery-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}}
-.gallery-grid.compact .facts,.gallery-grid.compact .stack-row,.gallery-grid.compact .mcard-links{{display:none}}
-.mcard{{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}}
+.legend{{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px;color:var(--secondary);margin:18px 0 12px}}
+.legend span{{display:inline-flex;align-items:center;gap:8px}}
+.legend i{{width:14px;height:14px;border-radius:50%;border:3px solid var(--accent);background:var(--bg)}}
+.legend .on{{background:var(--accent)}}
+.legend .bar{{width:30px;height:12px;border:0;border-radius:6px;background:var(--band)}}
+.legend .shut{{background:var(--band-closed)}}
+.gallery{{--band:color-mix(in srgb,var(--accent) 35%,transparent);--band-closed:color-mix(in srgb,var(--secondary) 35%,transparent)}}
+.mcard summary,.scale{{display:grid;grid-template-columns:min(33%,270px) minmax(0,1fr) 64px;gap:0 16px;align-items:center}}
+.scale{{font-size:14px;color:var(--secondary)}}
+.scale .count-line{{margin:0;color:inherit}}
+.ticks{{position:relative;height:24px}}
+.ticks span{{position:absolute;transform:translateX(-50%);white-space:nowrap}}
+.ticks span:first-child{{transform:none}}
+.mcard{{border-top:1px solid var(--rule)}}
 .mcard[hidden]{{display:none}}
-.mcard-head{{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}}
-.mcard-maker{{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--secondary)}}
-.mcard-title{{font:700 17px/1.2 var(--sans);margin:2px 0 0;color:var(--ink)}}
+.mcard summary{{min-height:44px;cursor:pointer;list-style:none;font-size:15px;line-height:1.25}}
+.mcard summary::-webkit-details-marker{{display:none}}
+.mcard summary:hover,.mcard[open] summary{{background:var(--surface)}}
+.model{{font-size:13px;color:var(--secondary)}}
+.model b{{font-size:15px;font-weight:550;color:var(--ink)}}
+.mcard strong{{text-align:right;font-variant-numeric:tabular-nums}}
+.range{{position:relative;height:28px;background:linear-gradient(to right,transparent var(--lo),var(--band) var(--lo) var(--hi),transparent var(--hi)) center/100% 14px no-repeat}}
+[data-open="closed"] .range{{--band:var(--band-closed)}}
+.range i{{position:absolute;box-sizing:border-box;left:var(--mid);top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:3px solid var(--accent);background:var(--bg)}}
+[data-epistemic="metered"] .range i{{background:var(--accent)}}
+.mcard-body{{padding:12px 0 22px}}
+.mcard-maker{{font-size:13px;color:var(--secondary)}}
 .mcard-badges{{display:flex;flex-wrap:wrap;gap:6px}}
+.stack{{display:flex;gap:3px;font-size:14px;line-height:1.3}}
+.stack>div{{flex:0 1 0;min-width:4.2em;overflow-wrap:anywhere}}
+.stack i{{display:block;height:24px;margin-bottom:6px;border-radius:3px;background:var(--seg)}}
+.s-active_silicon{{--seg:var(--accent)}}.s-host_vrm{{--seg:light-dark(#4f9f86,#3f8a72)}}.s-fleet_idle{{--seg:light-dark(#b88a3a,#d0a355)}}.s-facility_pue{{--seg:var(--secondary)}}
 .badge{{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11.5px;font-weight:700;line-height:1.35}}
 .ep-metered{{background:#d4ede8;color:#08555c}}
 .ep-open{{background:#e1ecf4;color:#174766}}
@@ -819,22 +778,13 @@ def render_html(data: dict) -> str:
 .t-D{{background:#eedbc7;color:#5c3712}}
 .t-F{{background:#e8cbc3;color:#6c2414}}
 .t-U{{background:#e3e5e4;color:#475452}}
-.viz-btn{{all:unset;display:block;width:100%;cursor:pointer;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);box-sizing:border-box}}
-.viz-btn:hover{{border-color:var(--accent)}}
-.viz-btn:focus-visible{{outline:2px solid var(--accent);outline-offset:2px}}
-.headline-num{{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--secondary);margin-bottom:4px}}
-.headline-num b{{font:700 19px/1.1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}}
-.spread-pill{{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--wine)}}
-.whisker-svg,.stack-svg{{width:100%;height:auto;display:block;color:var(--ink)}}
-.stack-row{{margin-top:6px}}
-.stack-lbl{{display:block;font-size:11px;color:var(--secondary);margin-bottom:3px}}
-.facts{{margin:0;display:grid;grid-template-columns:1fr;gap:4px;font-size:13px}}
+.facts{{margin:18px 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:4px 32px;font-size:13px}}
 .facts>div{{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--rule);padding-bottom:3px}}
 .facts dt{{color:var(--secondary);font-weight:500}}
 .facts dd{{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}}
 .mcard-links{{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;margin-top:auto;padding-top:4px}}
-.mcard-cmp{{display:flex;gap:6px;padding-top:4px}}
-.cmp-btn{{flex:1;min-height:36px;padding:4px 8px;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink);font:600 12.5px/1.2 var(--sans);cursor:pointer}}
+.mcard-cmp{{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}}
+.cmp-btn{{min-height:44px;padding:4px 14px;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink);font:600 12.5px/1.2 var(--sans);cursor:pointer}}
 .cmp-btn:hover{{border-color:var(--accent);color:var(--accent)}}
 .cmp-btn.active-a{{background:var(--accent);color:var(--bg);border-color:transparent}}
 .cmp-btn.active-b{{background:var(--wine);color:var(--bg);border-color:transparent}}
@@ -851,7 +801,6 @@ def render_html(data: dict) -> str:
 .diff-tbl th,.diff-tbl td{{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;font-variant-numeric:tabular-nums}}
 .diff-tbl th{{background:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink)}}
 .diff-tbl td:first-child{{font-weight:600;color:var(--secondary)}}
-.count-line{{font-size:13.5px;color:var(--secondary);margin:4px 0 12px}}
 dialog.anatomy-modal{{max-width:580px;width:92vw;border:1px solid var(--rule);border-radius:10px;background:var(--surface);color:var(--ink);padding:20px}}
 dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
 .modal-head{{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}}
@@ -861,6 +810,20 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
 .tl-card{{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px}}
 .tl-card h3{{margin:0 0 6px;font-size:17px}}
 .tl-svg{{width:100%;height:auto;display:block;color:var(--ink);margin-top:8px}}
+.tool-page :is(h1,h2){{font:650 clamp(24px,2.6vw,32px)/1.15 var(--sans);letter-spacing:-.03em;text-wrap:balance}}
+.tool-page h3{{font-family:var(--sans);font-weight:650}}
+.tool-page h1{{font-size:clamp(32px,4.4vw,56px);line-height:1.06}}
+h1 span{{color:var(--accent)}}
+.topic{{font-weight:600}}
+.topic,.gallery .lede{{color:var(--secondary)}}
+.tool-page .gallery{{padding-top:0}}
+.tool-page .gallery header{{border:0;padding-bottom:12px}}
+@media(max-width:45rem){{
+ .mcard summary,.scale{{grid-template-columns:minmax(0,1fr) 60px;gap:0 12px}}
+ .model,.count-line{{grid-column:1/-1}}
+ .mcard summary{{padding:8px 0}}
+ .ticks{{font-size:12px}}
+}}
 </style>
 </head>
 <body class="tool-page">
@@ -877,27 +840,51 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
 </div>
 <script src="../navigation.js"></script>
 <main>
+<section class="gallery" aria-label="Energy gallery">
 <header>
-  <div class="eyebrow">Gramly &nbsp; / &nbsp; Energy gallery &nbsp; / &nbsp; Reference Request: 1k in, 1k out</div>
-  <h1>Energy gallery</h1>
-  <p>A visual reference gallery of estimated inference electricity and carbon footprints across open-weight and closed models. Each card pairs a shared log-scale uncertainty whisker with its utility electricity anatomy and epistemic evidence tier. For transformer block diagrams and layer recipes, open-weight cards link out to <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Sebastian Raschka's LLM Architecture Gallery</a>.</p>
+  <p class="topic">Energy gallery: {summ['total_models']} models, one request of 1,000 tokens in and 1,000 out</p>
+  <h1>Ranges overlap for <span>{overlaps / len(pairs):.0%}</span> of model pairs</h1>
+  <p class="lede">Central estimates run from {_fmt_num(min(c['g_mid'] for c in cards))} g to {_fmt_num(max(c['g_mid'] for c in cards))} g of CO₂e. The top of a model’s range is typically {typical_spread:.0f} times the bottom, so a small gap between two central estimates tells you little. Select a model to see where its electricity goes.</p>
+</header>
+  <div class="toolbar">
+    <input type="search" id="g-search" placeholder="Filter by model or maker " aria-label="Filter models">
+    <select id="g-sort" aria-label="Sort models">
+      <option value="gmid-asc" selected>Sort: Lowest mid g CO2e</option>
+      <option value="gmid-desc">Sort: Highest mid g CO2e</option>
+      <option value="spread-asc">Sort: Narrowest uncertainty</option>
+      <option value="total-desc">Sort: Largest total parameters</option>
+      <option value="name-asc">Sort: Name (A-Z)</option>
+    </select>
+  </div>
+  <div class="pills" role="group" aria-label="Filter category">
+    <button type="button" class="pill" data-filter="all" aria-pressed="true">All ({summ['total_models']})</button>
+    <button type="button" class="pill" data-filter="open" aria-pressed="false">Open-weight ({summ['open_weight_models']})</button>
+    <button type="button" class="pill" data-filter="closed" aria-pressed="false">Closed ({summ['closed_weight_models']})</button>
+    <button type="button" class="pill" data-filter="metered" aria-pressed="false">GPU power measured ({summ['metered_models']})</button>
+    <button type="button" class="pill" data-filter="moe" aria-pressed="false">MoE</button>
+    <button type="button" class="pill" data-filter="dense" aria-pressed="false">Dense</button>
+  </div>
+  <div class="legend">
+    <span><i class="on"></i>GPU power measured</span>
+    <span><i></i>Modelled only</span>
+    <span><i class="bar"></i>Open weights</span>
+    <span><i class="bar shut"></i>Closed, size estimated</span>
+  </div>
+  <div class="scale"><p class="count-line" id="g-count" aria-live="polite">Showing {summ['total_models']} of {summ['total_models']} models.</p><div class="ticks" aria-hidden="true">{ticks}</div></div>
+  <div id="g-grid">
+{chr(10).join(card_blocks)}
+  </div>
+  <p class="note">Dots show central estimates and bars show modelled ranges on a logarithmic scale: each labelled step is ten times the last. Overlap counts all {len(pairs):,} pairs of models. For transformer diagrams, open-weight models link to <a href="https://sebastianraschka.com/llm-architecture-gallery/">Sebastian Raschka's LLM Architecture Gallery</a>.</p>
   <div class="dl-row">
-    <a class="btn pri" href="https://raw.githubusercontent.com/fiacrerougieux/gramly/main/data/energy_gallery.json" download="energy_gallery.json">Download JSON</a>
+    <a class="btn" href="https://raw.githubusercontent.com/fiacrerougieux/gramly/main/data/energy_gallery.json" download="energy_gallery.json">Download JSON</a>
     <a class="btn" href="https://raw.githubusercontent.com/fiacrerougieux/gramly/main/data/energy_gallery.csv" download="energy_gallery.csv">Download CSV</a>
-    <a class="btn" href="#timeline">Efficiency &amp; transparency</a>
     <a class="btn" href="./label.html">Generate Carbon Label</a>
   </div>
-  <div class="stats">
-    <div><b>{summ['total_models']}</b>Models profiled ({summ['open_weight_models']} open, {summ['closed_weight_models']} closed)</div>
-    <div><b>{summ['metered_models']}</b>Backed by direct GPU power telemetry</div>
-    <div><b>{summ['median_open_spread_x']:.1f}x</b>Median 90% band (open-weight models)</div>
-    <div><b>{summ['median_closed_spread_x']:.1f}x</b>Median 90% band (closed models)</div>
-  </div>
-</header>
+</section>
 
 <section id="compare" aria-labelledby="sec-diff">
   <h2 id="sec-diff">Compare two models</h2>
-  <p class="note">Select any two models below, or click <b>Set as A</b> / <b>Set as B</b> on any model card. The link updates automatically so you can share exact comparisons.</p>
+  <p class="note">Select any two models below, or click <b>Set as A</b> / <b>Set as B</b> under any model. The link updates automatically so you can share exact comparisons.</p>
   <div class="diff-controls">
     <div class="field">
       <label for="sel-a">Model A</label>
@@ -925,40 +912,6 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
       <thead><tr><th>Metric (1k in, 1k out)</th><th id="th-a">Model A</th><th id="th-b">Model B</th><th>Delta / Ratio</th></tr></thead>
       <tbody id="diff-body"></tbody>
     </table>
-  </div>
-</section>
-
-<section aria-labelledby="sec-gallery">
-  <h2 id="sec-gallery">Model cards</h2>
-  <div class="toolbar">
-    <input type="search" id="g-search" placeholder="Filter by model or maker (e.g. DeepSeek, Opus, Qwen, Gemini)..." aria-label="Filter models">
-    <select id="g-sort" aria-label="Sort models">
-      <option value="gmid-asc" selected>Sort: Lowest mid g CO2e</option>
-      <option value="gmid-desc">Sort: Highest mid g CO2e</option>
-      <option value="spread-asc">Sort: Narrowest uncertainty</option>
-      <option value="total-desc">Sort: Largest total parameters</option>
-      <option value="name-asc">Sort: Name (A-Z)</option>
-    </select>
-    <button type="button" class="btn" id="g-view" aria-pressed="false">Compact view</button>
-  </div>
-  <div class="pills" role="group" aria-label="Filter category">
-    <button type="button" class="pill" data-filter="all" aria-pressed="true">All ({summ['total_models']})</button>
-    <button type="button" class="pill" data-filter="open" aria-pressed="false">Open-weight ({summ['open_weight_models']})</button>
-    <button type="button" class="pill" data-filter="closed" aria-pressed="false">Closed ({summ['closed_weight_models']})</button>
-    <button type="button" class="pill" data-filter="metered" aria-pressed="false">Metered ({summ['metered_models']})</button>
-    <button type="button" class="pill" data-filter="moe" aria-pressed="false">MoE</button>
-    <button type="button" class="pill" data-filter="dense" aria-pressed="false">Dense</button>
-  </div>
-  <div class="legend" aria-label="Energy anatomy legend">
-    <span><i class="sw" style="background:#08626b"></i>Active silicon</span>
-    <span><i class="sw" style="background:#4c9aa0"></i>Host CPU/DRAM &amp; VRM</span>
-    <span><i class="sw" style="background:#d18f52"></i>Fleet idle</span>
-    <span><i class="sw" style="background:#920f39"></i>Facility PUE</span>
-    <span>Click any card's chart to inspect full breakdown.</span>
-  </div>
-  <p class="count-line" id="g-count" aria-live="polite">Showing {summ['total_models']} of {summ['total_models']} models.</p>
-  <div class="gallery-grid" id="g-grid">
-{chr(10).join(card_blocks)}
   </div>
 </section>
 
@@ -1018,7 +971,6 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
   const cards = [...grid.querySelectorAll('.mcard')];
   const search = document.getElementById('g-search');
   const sortSel = document.getElementById('g-sort');
-  const viewBtn = document.getElementById('g-view');
   const pills = [...document.querySelectorAll('.pill')];
   const countEl = document.getElementById('g-count');
   const modal = document.getElementById('g-modal');
@@ -1375,11 +1327,6 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
 
   search.addEventListener('input', apply);
   sortSel.addEventListener('change', apply);
-  viewBtn.addEventListener('click', () => {{
-    const compact = grid.classList.toggle('compact');
-    viewBtn.setAttribute('aria-pressed', String(compact));
-    viewBtn.textContent = compact ? 'Detailed view' : 'Compact view';
-  }});
   for (const p of pills) {{
     p.addEventListener('click', () => {{
       activeFilter = p.dataset.filter;

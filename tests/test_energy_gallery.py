@@ -1,5 +1,6 @@
 """Tests for the Energy Anatomy Model Gallery generator and outputs."""
 import csv
+import itertools
 import json
 import subprocess
 import sys
@@ -37,6 +38,9 @@ class EnergyGalleryTests(unittest.TestCase):
         page = (ROOT / "docs" / "lab" / "gallery.html").read_text(encoding="utf-8")
         self.assertNotIn("\u2014", page)
         self.assertIn("Energy gallery", page)
+        pairs = list(itertools.combinations(models, 2))
+        overlaps = sum(a["g_low"] <= b["g_high"] and b["g_low"] <= a["g_high"] for a, b in pairs)
+        self.assertIn(f"Ranges overlap for <span>{overlaps / len(pairs):.0%}</span> of model pairs", page)
         self.assertIn("Compare two models", page)
         self.assertIn('id="sel-a"', page)
         self.assertIn('id="sel-b"', page)

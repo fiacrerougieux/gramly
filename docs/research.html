@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://fiacrerougieux.github.io/gramly/research.html">
 <link rel="icon" href="./favicon.svg">
 <link rel="stylesheet" href="./theme.css?v=1b680e7b61ca">
-<link rel="stylesheet" href="./meters.css">
+<link rel="stylesheet" href="./meters.css?v=42e52f05fad2">
 <style>
 *{box-sizing:border-box}
 body{overflow-wrap:anywhere;margin:0}
@@ -16,12 +16,14 @@ header,main,footer{width:90%;max-width:1100px;margin:auto}
 a{color:var(--accent);text-underline-offset:3px}
 a:hover,summary:hover{color:var(--wine)}
 footer{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:20px 0;font-size:14px}
-small{color:var(--wine)}
-h1,h2,h3{font:normal 2.6rem/1.1 var(--serif);letter-spacing:-.035em;margin:0 0 16px}
-h1{font-size:clamp(min(3.2rem,19vw),8vw,6.6rem);margin:26px 0 12px}
-h3{font-size:1.6rem}
-header{padding:24px 0 36px}
-header p{font:1.36rem/1.45 var(--serif);max-width:660px;margin:0 0 20px}
+small{color:var(--accent)}
+h1,h2,h3{font:650 clamp(1.5rem,2.6vw,2rem)/1.15 var(--sans);letter-spacing:-.03em;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(2rem,4.4vw,3.5rem);line-height:1.06;letter-spacing:-.035em;margin:0}
+h1 span{color:var(--wine);white-space:nowrap}
+h3{font-size:1.25rem}
+header{padding:20px 0 28px}
+header p{max-width:68ch;margin:12px 0 0;color:var(--secondary)}
+header .topic{margin:14px 0 10px;font-weight:600;font-size:.94rem}
 small,.labels{font:600 .76rem/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.065em}
 section{padding:38px 0;border-top:1px solid var(--rule)}
 p{max-width:76ch}
@@ -44,7 +46,7 @@ dt{font-weight:650}
 dd{margin:0 0 16px}
 pre{overflow:auto;background:var(--faint);padding:18px;font-size:.86rem}
 footer{border-top:1px solid var(--rule)}
-@media(max-width:650px){summary,.labels{grid-template-columns:1fr 22% 24% 12px;gap:4px;font-size:.83rem}.labels{font-size:.62rem;letter-spacing:0}summary b{font-size:1.04em}h2{font-size:2rem}}
+@media(max-width:650px){summary,.labels{grid-template-columns:1fr 22% 24% 12px;gap:4px;font-size:.83rem}.labels{font-size:.62rem;letter-spacing:0}summary b{font-size:1.04em}}
 @container (max-width: 23rem){
  .labels{display:none}
  summary{grid-template-columns:minmax(0,1fr) 22px;row-gap:8px}
@@ -70,40 +72,44 @@ footer{border-top:1px solid var(--rule)}
 <script src="./navigation.js"></script>
 <header>
 <nav class="section-links" aria-label="Research sections"><a href="#meters">Meter readings</a><a href="#projects">Projects</a><a href="#data">Datasets</a><a href="#reproduce">Reproduce</a><a href="#join">Collaborate</a></nav>
-<h1>Gramly Research</h1>
-<p>Which missing facts change an emissions estimate enough to change a decision?</p>
-<a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md">Scientific roadmap</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/research/METHODOLOGY.md">Methods and governance</a>
+<p class="topic">Gramly Research: estimates against whole-server meters</p>
+<h1 id="coverage" aria-live="polite"><span>0 of 6</span> meter readings fell inside our estimated range</h1>
+<p><span id="miss">Our default estimates ran 3.1 to 7.1 times the measured energy.</span> These are retrospective tests of the default estimator on busy eight-GPU servers. Interactive API workloads may behave differently.</p>
 </header>
 <main>
-<section aria-label="Research questions" class="grid">
-<article><small>01 / Disclosure</small><h3>What can a customer verify?</h3>
-<p>Where a service is available and where it ran a particular request are different questions. The <a href="./index.html">rankings</a> track which answers a customer can find in company documents.</p>
-<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Minimum%20provider%20disclosure.md">Simulation of missing inputs</a></article>
-<article><small>02 / Measurement</small><h3>How accurate are the estimates?</h3>
-<p>On six power-limited eight-GPU runs, the default estimates were about 3 to 7 times the measured energy. All six readings fell outside the estimated range. Interactive API workloads may behave differently.</p>
-<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">Whole-server measurements</a></article>
-<article><small>03 / Decisions</small><h3>When can we pick a provider?</h3>
-<p>For 15 of 17 models, the leading endpoint fell below the router’s 85% threshold against at least one alternative. The comparison uses modelled uncertainty. Metered outcomes remain unknown.</p>
-<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md">Routing audit</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md">All reports</a></article>
-</section>
 <section id="meters" hidden>
-<small>Whole-server measurements · MLPerf</small>
-<h2>How far did the estimates miss?</h2>
-<p>Compare the energy used per generated token. Each row is an eight-GPU server run. Switch units to see how a small difference in joules can mean a large relative error.</p>
 <div class="options">
-<label>Runs <select id="cohort"><option value="limited">Power-limited</option><option value="all">All benchmarks</option></select></label>
+<div id="cohort" role="group" aria-label="Runs shown"><button type="button" value="limited" aria-pressed="true">6 power-limited runs</button><button type="button" value="all" aria-pressed="false">All 18 runs</button></div>
 <label>Scale <select id="units"><option value="ratio">Relative to meter</option><option value="joules">Joules per token</option></select></label>
 </div>
-<p class="key"><span>Meter reading</span><span>Default estimate</span><span>Scenario range</span></p>
-<div id="meter-plot"></div>
-<p id="coverage" role="status"></p>
-<p>Both scales are logarithmic. Equal distances mean equal ratios. These are retrospective tests of the default estimator on busy servers. The experimental forecasts below use different assumptions.</p>
-<a href="./lab/calibration.html#sec-roadmap">Read the measurement table</a>
+<div id="meter-plot" class="plot"></div>
+<p class="note">Shaded bars show the estimated range. The scale is logarithmic, so equal distances mean equal ratios. <a href="./lab/calibration.html#sec-roadmap">Read the measurement table</a></p>
 </section>
-<script src="./meter-runs.js"></script>
-<script src="./meters.js"></script>
+<section id="estimators" hidden>
+<h2>Three published defaults mostly ran high. An experimental forecast came closer.</h2>
+<p>Each dot is one of the same 18 runs. A dot on the meter line is an exact match.</p>
+<div id="estimator-plot" class="plot"></div>
+<p class="note">The right-hand figure is typical error, where 1× is perfect. The experimental forecast describes a loaded server and is not the calculator’s default. <a href="./compare.html">Compare estimators run by run</a></p>
+</section>
+<script src="./meter-runs.js?v=609bef7bcff7"></script>
+<script src="./meters.js?v=4805244184ca"></script>
+<section class="picks">
+<div>
+<h2>For 15 of 17 models, we can’t confidently pick the lowest-emission endpoint</h2>
+<p>The leading endpoint fell below the router’s 85% threshold against at least one alternative. The comparison uses modelled uncertainty. Metered outcomes remain unknown.</p>
+<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md">Routing audit</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md">All reports</a>
+</div>
+<div>
+<div class="squares" role="img" aria-label="17 squares, one for each model. 2 are filled for a confident pick and 15 are empty."><i class=on></i><i class=on></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p><b>2 confident picks</b>, 15 with too little evidence</p>
+</div>
+</section>
+<section>
+<h2>What can a customer verify?</h2>
+<p>Where a service is available and where it ran a particular request are different questions. The <a href="./index.html">rankings</a> track which answers a customer can find in company documents.</p>
+<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Minimum%20provider%20disclosure.md">Simulation of missing inputs</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md">Scientific roadmap</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/research/METHODOLOGY.md">Methods and governance</a>
+</section>
 <section id="results">
-<small>Validation · Experimental models</small>
 <h2>Scientific scorecard</h2>
 <p>All five objectives remain open. Expand a row for the measurement conditions, baseline and code. These programme targets are stricter than the original server study criteria.</p>
 <div class="labels"><span>Objective</span><span>Evidence</span><span>Target</span></div>

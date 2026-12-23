@@ -1121,7 +1121,14 @@ def render_rankings(index: dict[str, Any]) -> str:
             if not i or company["points"] != group[i - 1]["points"]:
                 rank = i + 1
             rows.append(row(company, rank))
-        return (f'<section id="{role}s"><h3>{title} <span>{len(group)}</span></h3>\n'
+        # Bar widths follow the weights, so the filled share of a strip is the score.
+        keys = [k for k in CRITERION_NAMES if group[0]["grades"][k]["g"] != "na"]
+        widths = " ".join(f"minmax(0,{CRITERIA_WEIGHTS[k]}fr)" for k in keys)
+        heads = "".join(f'<span title="{escape(CRITERION_NAMES[k])}" data-head="{k}">'
+                        f'<svg><use href="#{k}"/></svg></span>' for k in keys)
+        return (f'<section style="--bars:{widths}" id="{role}s"><div class="list-head">'
+                f'<h3>{title} <span>{len(group)}</span></h3>'
+                f'<div class="strip" aria-hidden="true">{heads}</div></div>\n'
                 + "\n".join(rows) + '\n</section>')
 
     page = (ROOT / "scripts/rankings.html.in").read_text(encoding="utf-8")

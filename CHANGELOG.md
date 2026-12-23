@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- The rankings chart fits more comfortably on phones. Select a logo to open the company’s score, sources and disclosure gaps without losing your filters.
+- The rankings lead with one finding per criterion and group company logos by disclosure level. Bar widths show each criterion’s weight, so the filled share is the score. Order either list by score or by one criterion, or select a logo to open that company’s evidence.
+
+- The research page opens with how many meter readings fell inside our range and compares four estimators on the same 18 runs. The calculator leads with the range and plots the same request on other providers. The energy gallery ranks all 49 models on one chart.
 
 - Returning visitors now fetch updated styles, chart code and company logos when those files change.
 

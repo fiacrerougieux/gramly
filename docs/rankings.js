@@ -15,48 +15,49 @@
   const rows = [...document.querySelectorAll('.company')];
   const search = byId('search');
   const lead = document.querySelector('.lead');
-  const profile = byId('profile');
-  const dots = document.createElement('div');
-  const legend = document.createElement('div');
-  dots.id = 'dots';
-  legend.id = 'legend';
-  byId('groups').append(dots, legend);
+  const sections = [...byId('rankings').children];
+  const orders = [...document.querySelectorAll('#order button')];
+  let current = 0;
+  let filter = null;
+  let byCriterion = false;
+
   const companies = rows.map(row => {
     const name = row.querySelector('strong').textContent;
     const dot = document.createElement('button');
     dot.type = 'button';
-    dot.setAttribute('aria-haspopup', 'dialog');
     dot.addEventListener('click', () => {
-      const role = row.closest('section').id === 'hosts' ? 'Inference host' : 'Model maker';
-      const score = row.querySelector('summary b').textContent;
-      byId('company-name').textContent = name + ' · ' + score;
-      const body = byId('company-body');
-      const evidence = row.querySelector('.evidence').cloneNode(true);
-      evidence.querySelector('[data-criterion="' + criteria[current].dataset.key + '"]').classList.add('selected');
-      evidence.prepend(role + ' · ');
-      body.replaceChildren(evidence);
-      profile.showModal();
-      body.scrollTop = 0;
+      if (row.hidden) clearFilters();
+      row.open = true;
+      const summary = row.querySelector('summary');
+      summary.scrollIntoView({block: 'center'});
+      summary.focus({preventScroll: true});
     });
     dot.append(row.querySelector('img').cloneNode());
     const bars = [...row.querySelectorAll('i')];
     const grades = bars.map(bar => Number(bar.dataset.grade));
+    const rank = row.querySelector('summary span');
+    const value = row.querySelector('summary b');
     row.addEventListener('pointerenter', () => dot.classList.add('highlight'));
     row.addEventListener('pointerleave', () => dot.classList.remove('highlight'));
-    return {row, name, grades, bars, dot};
+    return {row, name, grades, bars, dot, rank, value, overall: [rank.textContent, value.textContent]};
   });
-  let current = 0;
-  let filter = null;
-  const levels = [0, 1, 2, 3].map(level => {
+
+  // Best level first, so an empty top row reads as a finding.
+  const levels = [3, 2, 1, 0].map(level => {
+    const group = document.createElement('div');
     const button = document.createElement('button');
+    const logos = document.createElement('div');
+    group.className = 'level';
+    group.dataset.level = level;
     button.type = 'button';
-    button.dataset.level = level;
+    logos.className = 'logos';
     button.addEventListener('click', () => {
       filter = filter === level ? null : level;
       applyFilter();
     });
-    legend.append(button);
-    return button;
+    group.append(button, logos);
+    byId('levels').append(group);
+    return {level, button, logos};
   });
 
   function applyFilter() {
@@ -69,19 +70,40 @@
       dot.classList.toggle('dim', row.hidden);
       if (!row.hidden) visible++;
     }
-    levels.forEach((b, i) => b.setAttribute('aria-pressed', i === filter));
+    levels.forEach(({level, button}) => button.setAttribute('aria-pressed', level === filter));
     byId('matches').textContent = (visible ? visible + ' shown' : 'No matches') +
       (label ? ' · ' + (filter === 0 ? 'No qualifying disclosure' : label) : '');
     byId('matches').parentElement.hidden = !query && filter === null;
-    for (const section of byId('rankings').children) {
+    for (const section of sections) {
       const count = section.querySelectorAll('.company:not([hidden])').length;
       section.querySelector('h3 span').textContent = count;
       section.hidden = !count;
     }
   }
 
-  // Keep the legend compact. Buttons and company evidence retain the full rubric.
-  const legendLabels = {
+  function clearFilters() {
+    search.value = '';
+    filter = null;
+    applyFilter();
+  }
+
+  // Criteria that do not apply to a group leave it in overall order.
+  function applyOrder() {
+    orders.forEach(b => b.setAttribute('aria-pressed', (b.dataset.order === 'criterion') === byCriterion));
+    for (const section of sections) {
+      const group = companies.filter(c => section.contains(c.row));
+      const graded = byCriterion && group.every(c => Number.isFinite(c.grades[current]));
+      const ordered = graded ? [...group].sort((a, b) => b.grades[current] - a.grades[current]) : group;
+      for (const {row, rank, value, grades, overall} of ordered) {
+        section.append(row);
+        rank.textContent = graded ? 1 + group.filter(c => c.grades[current] > grades[current]).length : overall[0];
+        value.textContent = graded ? grades[current] + '/3' : overall[1];
+      }
+    }
+  }
+
+  // Short labels for the chart. Buttons and company evidence retain the full rubric.
+  const levelLabels = {
     per_request_energy: ['Headline figure', 'Method published', 'API per request'],
     location: ['Country', 'Region or grid', 'Per request'],
     hardware: ['Fleet', 'Per model', 'Per endpoint'],
@@ -98,46 +120,54 @@
     const selected = criteria[index];
     const key = selected.dataset.key;
     const labels = rubric[key].map(s => s[0].toUpperCase() + s.slice(1));
-    lead.textContent = selected.dataset.finding;
-    byId('measure').textContent = selected.textContent;
+    const [count] = selected.dataset.finding.match(/^\d+ of \d+/);
+    const number = document.createElement('span');
+    number.textContent = count;
+    lead.replaceChildren(number, selected.dataset.finding.slice(count.length));
     criteria.forEach((b, i) => b.setAttribute('aria-pressed', i === index));
-    const ordered = companies.filter(c => Number.isFinite(c.grades[index]))
-      .sort((a, b) => a.grades[index] - b.grades[index]);
-    // Keep both groups in a landscape grid, including the 20 makers (7 by 3).
-    const columns = Math.ceil(ordered.length / Math.round(Math.sqrt(ordered.length / 1.8)));
-    dots.style.aspectRatio = columns + '/' + Math.ceil(ordered.length / columns);
-    companies.forEach(({dot, grades, bars}) => {
-      dot.hidden = !Number.isFinite(grades[index]);
-      bars.forEach((bar, i) => bar.classList.toggle('chosen', i === index && !dot.hidden));
-    });
-    ordered.forEach(({dot, name, grades}, j) => {
-      dots.append(dot); // Keep keyboard navigation in visual order.
-      dot.dataset.level = grades[index];
-      dot.title = name + ' · ' + (grades[index] ? labels[grades[index]] : 'No disclosure found');
-      dot.setAttribute('aria-label', dot.title);
-      dot.style.width = 100 / columns + '%';
-      dot.style.transform = 'translate(' + j % columns * 100 + '%, ' + Math.floor(j / columns) * 100 + '%)';
-    });
-    levels.forEach((button, i) => {
-      const count = ordered.filter(c => c.grades[index] === i).length;
-      const number = document.createElement('b');
-      number.textContent = count;
-      button.replaceChildren(number, i ? legendLabels[key][i - 1] : 'None found');
-      button.title = i ? labels[i] : 'No disclosure found';
-      button.setAttribute('aria-label', count + ' ' + button.title);
-      button.disabled = !count;
-    });
+    orders[1].textContent = selected.textContent;
+    for (const section of sections) {
+      const heads = [...section.querySelectorAll('[data-head]')];
+      heads.forEach(head => head.classList.toggle('chosen', head.dataset.head === key));
+      section.classList.toggle('picked', heads.some(head => head.dataset.head === key));
+    }
+    for (const {row, bars} of companies) {
+      bars.forEach((bar, i) => bar.classList.toggle('chosen', i === index));
+      for (const item of row.querySelectorAll('[data-criterion]')) {
+        item.classList.toggle('selected', item.dataset.criterion === key);
+      }
+    }
+    for (const {level, button, logos} of levels) {
+      const group = companies.filter(c => c.grades[index] === level);
+      const total = document.createElement('b');
+      const title = level ? labels[level] : 'No disclosure found';
+      total.textContent = group.length;
+      button.replaceChildren(total, level ? levelLabels[key][level - 1] : 'None found');
+      button.title = title;
+      button.setAttribute('aria-label', group.length + ' ' + title);
+      button.disabled = !group.length;
+      for (const {dot, name} of group) {
+        dot.title = name + ' · ' + title;
+        dot.setAttribute('aria-label', dot.title + '. Show evidence');
+      }
+      const empty = document.createElement('p');
+      empty.textContent = 'No company reaches this level';
+      logos.replaceChildren(...(group.length ? group.map(c => c.dot) : [empty]));
+    }
     applyFilter();
+    applyOrder();
   }
 
   criteria.forEach((b, i) => b.addEventListener('click', () => select(i)));
+  orders.forEach(b => b.addEventListener('click', () => {
+    byCriterion = b.dataset.order === 'criterion';
+    applyOrder();
+  }));
   search.addEventListener('input', applyFilter);
   byId('reset').addEventListener('click', () => {
-    search.value = '';
-    filter = null;
-    applyFilter();
+    clearFilters();
     search.focus();
   });
   select(0);
-  for (const id of ['distribution', 'criteria', 'finder']) byId(id).hidden = false;
+  for (const id of ['criteria', 'levels', 'order', 'finder']) byId(id).hidden = false;
 })();

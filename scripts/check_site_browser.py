@@ -59,14 +59,14 @@ def check(browser):
     page.goto(BASE)
     rows = page.locator(".company:visible")
     total = rows.count()
-    for selector in (".company summary img", "#dots img"):
+    for selector in (".company summary img", "#levels img"):
         assert page.locator(selector).count() == total
         assert page.locator(selector).evaluate_all("imgs => imgs.every(img => img.naturalWidth > 0)")
     # Switching theme in place must invert marks on both pale and dark tiles.
     for scheme, normal, reversed_ in (("dark", "invert(1)", "none"), ("light", "none", "invert(1)")):
         page.emulate_media(color_scheme=scheme)
-        for selector, expected in ((".company summary img", normal), ('#dots [data-level="0"] img', normal),
-                                   ('#dots [data-level="2"] img', reversed_)):
+        for selector, expected in ((".company summary img", normal), ('#levels [data-level="0"] img', normal),
+                                   ('#levels [data-level="2"] img', reversed_)):
             page.wait_for_function("""([selector, expected]) =>
                 getComputedStyle(document.querySelector(selector)).filter === expected""",
                 arg=[selector, expected])
@@ -77,37 +77,48 @@ def check(browser):
             return document.querySelector('#criteria').getBoundingClientRect().bottom + scrollY;
         })""")
         assert max(bottoms) <= height, (width, bottoms)
-        page.locator('[data-key="location"]').click()
-        overflow = page.locator("#dots button:visible").evaluate_all("""buttons => buttons.filter(button => {
-            button.click();
-            const body = document.querySelector('#company-body');
-            const clipped = body.scrollHeight > body.clientHeight || body.scrollWidth > body.clientWidth;
-            document.querySelector('#profile').close();
-            return clipped;
-        }).map(button => button.title)""")
-        assert not overflow, (width, overflow)
-    page.locator('#legend [data-level="3"]').click()
-    logo = page.locator('#dots button[data-level="3"]').first
-    logo.tap()
-    profile = page.locator("#profile")
-    assert rows.first.locator("strong").inner_text() in profile.locator("h2").inner_text()
-    assert profile.locator(".selected").get_attribute("data-criterion") == "location"
-    assert profile.locator(".selected a").is_visible() and profile.locator(".selected time").is_visible()
-    assert profile.evaluate("el => el.getBoundingClientRect().bottom <= innerHeight")
-    profile.locator("button").click()
-    assert not profile.is_visible() and rows.count() < total
+    page.locator('[data-key="location"]').click()
+    # Filtering by a level narrows both lists; a logo opens that company's row.
+    page.locator('#levels [data-level="3"] > button').click()
+    assert 0 < rows.count() < total
+    logo = page.locator('#levels [data-level="0"] .logos button').first
+    name = logo.get_attribute("title").split(" · ")[0]
     logo.press("Enter")
-    assert profile.is_visible()
-    page.keyboard.press("Escape")
-    assert logo.evaluate("el => el === document.activeElement")
+    assert rows.count() == total
+    row = page.locator(".company[open]")
+    assert row.locator("strong").inner_text() == name
+    assert row.locator(".evidence .selected").get_attribute("data-criterion") == "location"
+    assert row.locator("summary").evaluate("el => el === document.activeElement")
+    top = row.locator("summary").bounding_box()["y"]
+    assert 0 <= top < page.viewport_size["height"], top
+    row.locator("summary").click()
+    # The filled share of each bar strip equals the published score.
+    wrong = page.evaluate("""() => [...document.querySelectorAll('.company')].filter(row => {
+        const bars = [...row.querySelectorAll('.strip i')].filter(b => b.dataset.grade !== 'na');
+        const widths = getComputedStyle(row.parentElement).getPropertyValue('--bars').match(/[\\d.]+(?=fr)/g).map(Number);
+        const filled = bars.reduce((sum, bar, i) => sum + widths[i] * bar.dataset.grade / 3, 0);
+        const share = 100 * filled / widths.reduce((a, b) => a + b);
+        return widths.length !== bars.length || Math.abs(share - parseFloat(row.querySelector('summary b').textContent)) > 0.51;
+    }).length""")
+    assert wrong == 0, wrong
+    overall = page.locator("#rankings").inner_text()
+    page.locator('#order [data-order="criterion"]').click()
+    for section in ("#hosts", "#makers"):
+        values = page.locator(section + " summary b").all_text_contents()
+        assert all(v.endswith("/3") for v in values) and values == sorted(values, reverse=True), section
+    page.locator('[data-key="training"]').click()
+    assert page.locator("#hosts summary b").first.inner_text().endswith("%")
+    page.locator('#order [data-order="score"]').click()
+    page.locator('[data-key="location"]').click()
+    assert page.locator("#rankings").inner_text() == overall
     findings = set()
     for button in page.locator("#criteria button").all():
         button.click()
         findings.add(page.locator(".lead").inner_text())
-        count = sum(map(int, page.locator("#legend b").all_text_contents()))
-        assert page.locator("#dots img:visible").count() == count
+        count = sum(map(int, page.locator("#levels .level b").all_text_contents()))
+        assert page.locator("#levels img:visible").count() == count
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        for group in page.locator("#legend button:enabled").all():
+        for group in page.locator("#levels .level > button:enabled").all():
             group.click()
             assert rows.count() == int(group.locator("b").inner_text())
             group.click()
@@ -123,13 +134,15 @@ def check(browser):
     assert page.locator("#tools h1").bounding_box()["y"] < 300
     assert page.locator("#big").inner_text()
     page.goto(BASE + "research.html")
-    assert page.locator(".run:visible").count() == 6
+    runs = page.locator("#meter-plot .run:visible")
+    assert runs.count() == 6
     assert "0 of 6" in page.locator("#coverage").inner_text()
-    page.locator("#cohort").select_option("all")
+    page.locator('#cohort [value="all"]').click()
     page.locator("#units").select_option("joules")
-    assert page.locator(".run:visible").count() == 18
+    assert runs.count() == 18
+    assert page.locator("#estimator-plot .dots i").count() == 4 * 18
     assert "1 of 18" in page.locator("#coverage").inner_text()
-    assert page.locator(".run strong").first.inner_text().endswith(" J")
+    assert runs.locator("strong").first.inner_text().endswith(" J")
     for summary in page.locator("summary").all():
         summary.focus()
         page.keyboard.press("Enter")
@@ -145,6 +158,14 @@ def check(browser):
     low = output.inner_text()
     page.locator("#out").press("End")
     assert low and output.inner_text() != low
+    # The provider chart and the select drive the same estimate.
+    other = page.locator('.pp[aria-pressed="false"]').first
+    provider, before = other.get_attribute("data-p"), output.inner_text()
+    other.press("Enter")
+    chosen = page.locator('.pp[aria-pressed="true"]')
+    assert page.locator("#prov").input_value() == provider == chosen.get_attribute("data-p")
+    assert output.inner_text() != before
+    assert chosen.evaluate("el => el === document.activeElement")
     page.locator("#imports > summary").click()
     page.locator("#advDemo").click()
     page.locator("#advRun").click()
@@ -159,6 +180,12 @@ def check(browser):
     page.goto(BASE + "gallery.html?a=qwen/qwen3-8b&b=mistralai/mistral-7b-instruct#sec-diff")
     page.wait_for_url(BASE + "lab/gallery.html?a=qwen/qwen3-8b&b=mistralai/mistral-7b-instruct#sec-diff")
     assert page.locator("#sel-a").input_value() == "qwen/qwen3-8b"
+    cards = page.locator(".mcard:visible")
+    total = cards.count()
+    page.locator('[data-filter="closed"]').click()
+    assert 0 < cards.count() < total
+    cards.first.locator("summary").click()
+    assert cards.first.locator(".stack").is_visible()
     page.goto(BASE + "label.html")
     with page.expect_download() as result:
         page.locator("#btn-json").click()
