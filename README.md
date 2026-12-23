@@ -308,7 +308,7 @@ If you use Gramly (`grams-per-token`), its datasets or its validation reports in
 @software{rougieux_gramly_2026,
   author  = {Rougieux, Fiacre},
   title   = {Gramly (grams-per-token)},
-  version = {0.7.0},
+  version = {0.8.0},
   year    = {2026},
   license = {MIT},
   url     = {https://github.com/fiacrerougieux/gramly}

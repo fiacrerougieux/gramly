@@ -4,6 +4,8 @@ All notable changes to `grams-per-token` are documented in this file.
 
 ## Unreleased
 
+## [0.8.0] - 2026-12-23
+
 - Document governance and require an explicit AI assistance declaration in human pull requests.
 
 - Add a structured **Boundary & Exclusion Gap Table** (`data/boundary_gaps.json`) turning excluded system-boundary and workload items (cooling water, marginal grid intensity, T&D losses, network transmission, end-user devices, hardware end-of-life, model training, embeddings, fine-tuning, batch-API discounts, multimodal tokens, tool-use overhead, and retries/truncation) into an actionable uncertainty budget (what is not counted, rough magnitude, direction of bias, and action), synced into `docs/index.html#limits` via `scripts/sync_web_constants.py`, documented in `METHODOLOGY.md#boundary-and-exclusion-gap-table`, rendered in `grams-report` HTML/JSON (`report.py`, `data/report_template.html`), and exposed via `mcp_server.py` (`gramly://methodology/limits`).
@@ -95,6 +97,48 @@ All notable changes to `grams-per-token` are documented in this file.
 - Standardised CLI ergonomics (`clig.dev` conventions) across all Python and npm entry points (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router`, `grams-mcp` and `gramly` / `app/cli.mjs`): consistent `-V`/`--version`, `-q`/`--quiet`, `--json`, non-blocking stdin/pipe handling, TTY-aware progress updates, clean error exit codes, and wheel smoke tests covering all six console scripts in `ci.yml` and `publish.yml`.
 - Added stdlib-only OpenTelemetry GenAI and OpenInference span enrichment (`otel.py` / `grams_per_token.otel`: `CarbonSpanProcessor`, `CarbonSpanExporter`, `enrich_span`, `extract_gen_ai_usage`, `carbon_attributes`, `footprint_from_span_attributes`) and updated `app/src/tracing/otlp.ts` to recognise OTel GenAI v1.30+ attributes (`gen_ai.provider.name`, `gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_creation.input_tokens`, `gen_ai.usage.output_tokens.reasoning`).
 - Added a strictly offline, read-only stdio Model Context Protocol (MCP) server (`mcp_server.py`, console script `grams-mcp`, and `npx -y gramlyai mcp`) exposing `estimate_footprint`, `estimate_response`, `compare_configurations`, `lookup_model_and_provider`, `analyze_usage_records` and methodology/catalog resources, plus `docs/llms.txt` for AI agent discovery.
+
+### Features
+
+- **integrations:** standardise CLI ergonomics and add OpenTelemetry GenAI & MCP server (c4e2945)
+- **data:** add AI Inference Disclosure Index and Calibration Leaderboard (3281f21)
+- **validation:** replay Copilot workloads and test server energy transfer (5fd1691)
+- **label:** add Endpoint Carbon Label, RFP comparator and procurement export (b8b7af4)
+- **app:** add zero-Python JS estimator fallback for Gramly dashboard (6ec5c73)
+- **usage:** expand harness coverage and account for calls by local date (01cf450)
+- **web:** add interactive D3 data centre power hierarchy map (8fb21c2)
+- **research:** benchmark hybrid inference energy forecasts (814fd6e)
+- **research:** benchmark load-aware throughput and server energy forecasts (101d4c2)
+- **research:** plan and analyse controlled server energy pilots (5f4734b)
+- **research:** benchmark load forecasts on Kestrel and collect pilot telemetry (017e617)
+- **research:** publish programme roadmap, dataset catalogue and interactive scorecard (a2a095a)
+- **web:** lead with the Gramly dashboard and unify navigation across tools (b6aa8a6)
+- **validation:** benchmark comparative accuracy and routing regret (6860fa0)
+- **estimator:** wire L0-L7 hierarchy, meter boundaries, server profiles and dashboard power map (93c062e)
+- **validation:** benchmark inference energy, task efficiency and joint routing (4a67d02)
+- **research:** benchmark closed-model GPU thresholds and routing assumptions (e44e3eb)
+- **research:** evaluate sparse estimation and uncertainty across publishers (c22fd77)
+- **docs:** add LLM Energy Anatomy Gallery with diff and SVG/PNG exports (8f9cbfa)
+- **disclosure:** weight tiers by CO2e impact and cap unestimable makers (0bb5554)
+- **app:** surface closed-model size assumptions and tier sensitivity by default (#32) (5984e78)
+- **calibration:** add wall-power roadmap, standing table and regime caveats (#33) (997ab47)
+- **docs:** add structured boundary and exclusion gap table (62819a3)
+- **comparison:** replay identical requests through native energy estimators (4947293)
+- **comparison:** score native estimates against 18 measured MLPerf wall runs (4e4fa60)
+
+### Fixes
+
+- **web:** share the research theme with the main page and prevent mobile nav overlap (28362e2)
+- **web:** unify Gramly navigation and prevent mobile overflow across the site (b54dd65)
+- **estimator:** respect server meter boundaries and keep dashboard totals local (b32976e)
+- **pareto:** refresh rack-adjusted estimates and describe multi-model frontiers (9f6fdeb)
+- **disclosure:** qualify annual renewable claims and refresh study digests (c52d1d8)
+- **ci:** quote the binary wheel install command in replay workflow (ccec830)
+
+### Data
+
+- **workloads:** publish Copilot cache distributions and server meter checks (394b238)
+- **disclosure:** add 24 missing OpenRouter providers to index and zones (27dbb44)
 
 ## [0.7.0] - 2026-12-19
 
