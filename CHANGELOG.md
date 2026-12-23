@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compared GPU energy with 24 runs of 12 open models from Tsinghua's October 2026 benchmark. The default is typically off by 1.8 times and tends to be high. The report explains why gpt-oss-120b is about four times too high. No estimates changed.
+
 - Updated a server study to its second version, which remeasured the hardware. The top of the dedicated agent range rises from 3 to 5 times GPU energy, so agent estimates have a higher upper bound. Middle estimates are unchanged.
 
 - Checked InferenceX GPU readings that carry no validation verdict against 123 matched runs that passed. The older watts are 0.98 times the later ones at the median, so they stay in use. No estimates changed.

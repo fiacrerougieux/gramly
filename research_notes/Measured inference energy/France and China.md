@@ -77,6 +77,7 @@ Lyon "wattmeter" devices give "one measure each second, with sub-watt resolution
 - **Raw data, licence and download:** the official GCC page offers a 「下载」 (download) button, [gccorg](https://gccorg.com/article/285/549.html) but the page blocks automated access, so the file, licence and appendix were not verified. [gccorg](https://gccorg.com/article/285/549.html)
 - **Who measured:** academic-led, under an industry consortium.
 - **Does NOT report (accessibly):** GPU SKU, watts, boundary, token definition, or raw rows.
+- **Update, 24 December 2026:** version 1.5 (October 2026) publishes the hardware, the method and per-run figures. It reads GPU sensors only. See the [comparison](../../reports/Tsinghua%20GPU%20validation.md).
 - **Verdict:** **needs an email.** Ask for the method appendix and per-batch raw rows. A related talk by Dr 周杨林 (Zhou Yanglin), 《算力能效：Token 每瓦能效排行榜重磅发布与解读》 ("Compute energy efficiency: launch and interpretation of a tokens-per-watt leaderboard"), suggests a leaderboard dataset may exist. [openaiinfra.gccorg.com](https://openaiinfra.gccorg.com/news/199.html)
 
 ### C2. Huawei CloudMatrix384 / Ascend 910C
