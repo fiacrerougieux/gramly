@@ -38,6 +38,23 @@ These hours have at least 99% of output from one model. The other two models are
 
 Qwen3-VL and Llama 4 Scout have too few single-model hours for a curve.
 
+## The same server with 20 users
+
+[The dataset's authors](https://arxiv.org/abs/2611.22160) also ran three models at a steady 20 users for 15 minutes each (Table VI). The default gives 0.47 to 1.06 times the reading, and is typically off by 1.35 times. That sits between the quiet hours above and the busy benchmark servers.
+
+| Model | GPUs used | Output tokens/s | Server W | J/token | Default low / mid / high | Default ÷ server |
+|---|---:|---:|---:|---:|---|---:|
+| gpt_oss_120b | 2 of 8 | 1,478 | 3,087 | 2.09 | 0.7 / 2.2 / 6.9 | 1.06 |
+| gpt_oss_120b | 4 of 8 | 1,502 | 3,406 | 2.27 | 0.7 / 2.2 / 6.9 | 0.97 |
+| gpt_oss_120b | 8 of 8 | 1,491 | 4,134 | 2.77 | 0.7 / 2.2 / 6.9 | 0.80 |
+| llama4_scout | 2 of 8 | 928 | 2,940 | 3.17 | 0.9 / 2.0 / 4.7 | 0.63 |
+| llama4_scout | 4 of 8 | 1,048 | 3,359 | 3.20 | 0.9 / 2.0 / 4.7 | 0.62 |
+| llama4_scout | 8 of 8 | 974 | 4,101 | 4.21 | 0.9 / 2.0 / 4.7 | 0.47 |
+| qwen3_vl_235b | 4 of 8 | 800 | 3,656 | 4.57 | 1.6 / 3.8 / 9.0 | 0.82 |
+| qwen3_vl_235b | 8 of 8 | 965 | 4,481 | 4.64 | 1.6 / 3.8 / 9.0 | 0.81 |
+
+Adding GPUs barely raises output at this load, so energy per token goes up. The default does not know how many GPUs are in use. From GPU power, the server conversion gives 0.99 to 1.05 times the server's own sensor. Reply limits were 1,000 to 2,000 tokens. We assume 1,500 out and 500 in. This is the same server, so it adds load levels and not another system.
+
 ## Totals
 
 | Period | Hours | Measured J/token | Default | Default with idle allowance |
@@ -65,6 +82,17 @@ The estimator converts GPU power to server power as 1,200 W plus 1.35 times GPU 
 This is one server, so it counts once. The paper does not say whether its sensor reads AC input or how accurate it is.
 
 **We use only the watts from this paper.** Its energy per response divided by its energy per token gives 2,454 tokens for TensorRT-LLM and 4,901 tokens for vLLM, though the test was set to 2,000. We cannot score its joules per token until that is explained.
+
+### The same conversion on a liquid-cooled rack
+
+[Signal65](https://signal65.com/wp-content/uploads/2026/12/Signal65-Lab-Insight_AI-Lab-Power-Monitoring.pdf) measured four liquid-cooled servers with 32 B200s for 20 minutes. The GPUs drew 30.3 kW, the servers 39.8 kW by their own sensors, and the rack 40.8 kW at its power inputs.
+
+| Cooling assumed | Estimator, kW | ÷ server sensors | ÷ rack inputs |
+|---|---:|---:|---:|
+| Liquid | 42.0 | 1.06 | 1.03 |
+| Air (the B200 default) | 45.7 | 1.15 | 1.12 |
+
+The liquid profile fits. The estimator treats B200 servers as air cooled, which reads high here. This is one rack at one load. Its energy counters give 0.87 J per output token, but average power implies 1.9% more. We do not score energy per token because the report does not state the model's precision.
 
 ## Can a server's own sensor stand in for a meter?
 

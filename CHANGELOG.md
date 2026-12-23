@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added two checks on busier servers. With 20 users on the metered H100 server, the default gives 0.47 to 1.06 times the reading. On a liquid-cooled B200 rack, the liquid-cooling formula comes within 3% of the rack meter. No estimates changed.
+
 - Compared GPU energy with 24 runs of 12 open models from Tsinghua's October 2026 benchmark. The default is typically off by 1.8 times and tends to be high. The report explains why gpt-oss-120b is about four times too high. No estimates changed.
 
 - Updated a server study to its second version, which remeasured the hardware. The top of the dedicated agent range rises from 3 to 5 times GPU energy, so agent estimates have a higher upper bound. Middle estimates are unchanged.

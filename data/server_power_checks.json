@@ -1,0 +1,39 @@
+{
+ "_meta": {
+  "description": "Two published checks on busy servers: a load test at 20 users and a liquid-cooled rack.",
+  "checked": "2026-12-24",
+  "license": "Figures cited from the publications. No text or tables reproduced."
+ },
+ "load_test": {
+  "source": "Pasianotto, Cozzini and Tosato, 2026, Table VI",
+  "url": "https://arxiv.org/abs/2611.22160",
+  "server": "dgx005, 8x H100 80GB. The same server as orfeo_llm_server.json.",
+  "users": 20,
+  "reply_tokens": [1000, 2000],
+  "meter": "IPMI for the server, NVML for the GPUs",
+  "energy_unit": "Wh per 1,000 output tokens, rounded to 0.01",
+  "rows": [
+   {"model": "gpt_oss_120b", "gpus": 2, "tokens_s": 1478.31, "busy_gpu": 0.18, "idle_gpu": 0.08, "server": 0.58},
+   {"model": "gpt_oss_120b", "gpus": 4, "tokens_s": 1501.70, "busy_gpu": 0.26, "idle_gpu": 0.05, "server": 0.63},
+   {"model": "gpt_oss_120b", "gpus": 8, "tokens_s": 1491.43, "busy_gpu": 0.42, "idle_gpu": 0.00, "server": 0.77},
+   {"model": "llama4_scout", "gpus": 2, "tokens_s": 928.01, "busy_gpu": 0.26, "idle_gpu": 0.13, "server": 0.88},
+   {"model": "llama4_scout", "gpus": 4, "tokens_s": 1048.44, "busy_gpu": 0.36, "idle_gpu": 0.08, "server": 0.89},
+   {"model": "llama4_scout", "gpus": 8, "tokens_s": 973.74, "busy_gpu": 0.63, "idle_gpu": 0.00, "server": 1.17},
+   {"model": "qwen3_vl_235b", "gpus": 4, "tokens_s": 799.73, "busy_gpu": 0.56, "idle_gpu": 0.10, "server": 1.27},
+   {"model": "qwen3_vl_235b", "gpus": 8, "tokens_s": 964.87, "busy_gpu": 0.75, "idle_gpu": 0.00, "server": 1.29}
+  ]
+ },
+ "rack": {
+  "source": "Signal65, AI Lab Power Monitoring, December 2026, evidence set A",
+  "url": "https://signal65.com/wp-content/uploads/2026/12/Signal65-Lab-Insight_AI-Lab-Power-Monitoring.pdf",
+  "server": "4x Dell PowerEdge XE9680L, liquid cooled, 8x B200 each",
+  "n_gpus": 32,
+  "minutes": 20,
+  "gpu_w": 30300,
+  "server_w": 39800,
+  "rack_w": 40800,
+  "rack_kwh": 13.35,
+  "output_tokens": 55500000,
+  "meters": "GPU telemetry, iDRAC for the servers, and all three rack PDU inputs"
+ }
+}

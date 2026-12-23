@@ -63,6 +63,23 @@ class ServerSensor(unittest.TestCase):
             self.assertGreater(r["server_w"], r["gpu_w"])
             self.assertAlmostEqual(r["predicted_w"] / r["server_w"], 1, delta=0.1, msg=r["engine"])
 
+    def test_twenty_user_runs_agree_with_the_server_sensor(self):
+        rows = light.load_test()
+        self.assertEqual(len(rows), 8)
+        for r in rows:
+            self.assertLess(r["gpu_w"], r["server_w"])
+            self.assertAlmostEqual(r["predicted_w"] / r["server_w"], 1, delta=0.06, msg=r["model"])
+            self.assertTrue(r["low"] < r["mid"] < r["high"])
+            self.assertEqual(r["idle_gpu"] == 0, r["gpus"] == 8)
+
+    def test_liquid_profile_fits_the_liquid_rack_better_than_air(self):
+        r = light.rack_check()
+        self.assertTrue(r["gpu_w"] < r["server_w"] < r["rack_w"])
+        miss = {k: abs(w / r["rack_w"] - 1) for k, w in r["predicted"].items()}
+        self.assertLess(miss["liquid_orv3"], 0.05)
+        self.assertLess(miss["liquid_orv3"], miss["air_node"])
+        self.assertAlmostEqual(r["rack_kwh"] * 3.6e6 / r["output_tokens"], 0.87, delta=0.005)
+
     def test_conversion_scales_the_host_base_with_gpu_count(self):
         self.assertAlmostEqual(light.server_from_gpu(0, 8), 4 * light.server_from_gpu(0, 2))
 

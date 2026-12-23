@@ -20,6 +20,7 @@ import token_carbon as tc  # noqa: E402
 DATA = ROOT / "data/orfeo_llm_server.json"
 SENSOR_DATA = ROOT / "data/server_sensor_power.json"
 ENGINE_DATA = ROOT / "data/engine_sensor_power.json"
+CHECKS_DATA = ROOT / "data/server_power_checks.json"
 REPORT = ROOT / "reports/Light load validation.md"
 MIN_COVERAGE = 0.9
 EDGES = (0, 1, 3, 10, 30, 100, 300, math.inf)
@@ -113,6 +114,34 @@ def server_from_gpu(gpu_w: float, n_gpus: int = 8) -> float:
     return tc.SERVER_NON_GPU_W * n_gpus / 8 + tc.SERVER_GPU_SLOPE * gpu_w
 
 
+def load_test() -> list[dict]:
+    """Eight 20-user runs: server watts from GPU watts, and the default against measured energy per token."""
+    data = json.loads(CHECKS_DATA.read_text(encoding="utf-8"))["load_test"]
+    reply, ask = stats.mean(data["reply_tokens"]), 500
+    result = []
+    for r in data["rows"]:
+        name, params, active, bits = SHAPES[r["model"]]
+        ls, _ = tc.model_context_profile(name, params, active)
+        est = tc.estimate_it_energy(name, None, params, active, reply, ask, 0, tc._pred_duration_s(active, reply, ask, 0, bits, ls),
+                                    bits, "user", False, hardware="h100", apply_idle=False)
+        low, mid, high = (est["it_wh_" + q] * 3600 / reply for q in ("low", "mid", "high"))
+        # Wh per 1,000 tokens is 3.6 J per token, and joules per token times tokens per second is watts.
+        joules, gpu_w = r["server"] * 3.6, (r["busy_gpu"] + r["idle_gpu"]) * 3.6 * r["tokens_s"]
+        result.append({**r, "joules": joules, "server_w": joules * r["tokens_s"], "gpu_w": gpu_w, "predicted_w": server_from_gpu(gpu_w),
+                       "low": low, "mid": mid, "high": high, "ratio": mid / joules})
+    return result
+
+
+def rack_check() -> dict:
+    """One liquid-cooled B200 rack: server watts from GPU watts under each cooling profile."""
+    r = json.loads(CHECKS_DATA.read_text(encoding="utf-8"))["rack"]
+    watts = {}
+    for name in ("air_node", "liquid_orv3"):
+        profile = tc.RACK_PROFILES[name]
+        watts[name] = profile["base_w_band"][1] * r["n_gpus"] + profile["slope_band"][1] * r["gpu_w"]
+    return {**r, "predicted": watts}
+
+
 def engine_check() -> list[dict]:
     """Four serving engines on one two-GPU server: predicted against sensed server watts."""
     data = json.loads(ENGINE_DATA.read_text(encoding="utf-8"))
@@ -143,6 +172,9 @@ def report(data: dict) -> str:
     sweep = sensor_sweep()
     n_gpus = json.loads(SENSOR_DATA.read_text(encoding="utf-8"))["_meta"]["n_gpus"]
     conv = {m: [server_from_gpu(r["gpu_w"], n_gpus) / r["server_w"] for r, _ in sweep if r["model"] == m] for m in SENSOR_SHAPES}
+    test, rack = load_test(), rack_check()
+    fit20 = [r["predicted_w"] / r["server_w"] for r in test]
+    miss = [r["ratio"] for r in test]
     odd = [r for r in engines if r["implied_tokens"] > 2000]
 
     def num(v):
@@ -176,6 +208,15 @@ def report(data: dict) -> str:
         "These hours have at least 99% of output from one model. The other two models are loaded but nearly idle.", "",
         *table(bins(hours, base, "gpt_oss_120b")), "",
         "Qwen3-VL and Llama 4 Scout have too few single-model hours for a curve.", "",
+        "## The same server with 20 users", "",
+        "[The dataset's authors](https://arxiv.org/abs/2611.22160) also ran three models at a steady 20 users for 15 minutes each (Table VI). "
+        f"The default gives {min(miss):.2f} to {max(miss):.2f} times the reading, and is typically off by {math.exp(stats.mean(abs(math.log(x)) for x in miss)):.2f} times. "
+        "That sits between the quiet hours above and the busy benchmark servers.", "",
+        "| Model | GPUs used | Output tokens/s | Server W | J/token | Default low / mid / high | Default ÷ server |", "|---|---:|---:|---:|---:|---|---:|",
+        *(f"| {r['model']} | {r['gpus']} of 8 | {r['tokens_s']:,.0f} | {r['server_w']:,.0f} | {r['joules']:.2f} | {r['low']:.1f} / {r['mid']:.1f} / {r['high']:.1f} | {r['ratio']:.2f} |" for r in test), "",
+        "Adding GPUs barely raises output at this load, so energy per token goes up. The default does not know how many GPUs are in use. "
+        f"From GPU power, the server conversion gives {min(fit20):.2f} to {max(fit20):.2f} times the server's own sensor. "
+        "Reply limits were 1,000 to 2,000 tokens. We assume 1,500 out and 500 in. This is the same server, so it adds load levels and not another system.", "",
         "## Totals", "",
         "| Period | Hours | Measured J/token | Default | Default with idle allowance |", "|---|---:|---:|---:|---:|",
         f"| All metered hours | {month['hours']} | {month['measured']:.1f} | {month['mid']:.1f} | {with_idle:.1f} |",
@@ -195,6 +236,16 @@ def report(data: dict) -> str:
         "**We use only the watts from this paper.** Its energy per response divided by its energy per token gives "
         + " and ".join(f"{r['implied_tokens']:,.0f} tokens for {r['engine']}" for r in odd)
         + ", though the test was set to 2,000. We cannot score its joules per token until that is explained.", "",
+        "### The same conversion on a liquid-cooled rack", "",
+        f"[Signal65]({rack['url']}) measured four liquid-cooled servers with {rack['n_gpus']} B200s for {rack['minutes']} minutes. "
+        f"The GPUs drew {rack['gpu_w'] / 1000:.1f} kW, the servers {rack['server_w'] / 1000:.1f} kW by their own sensors, and the rack {rack['rack_w'] / 1000:.1f} kW at its power inputs.", "",
+        "| Cooling assumed | Estimator, kW | ÷ server sensors | ÷ rack inputs |", "|---|---:|---:|---:|",
+        *(f"| {label} | {rack['predicted'][k] / 1000:.1f} | {rack['predicted'][k] / rack['server_w']:.2f} | {rack['predicted'][k] / rack['rack_w']:.2f} |"
+          for k, label in (("liquid_orv3", "Liquid"), ("air_node", "Air (the B200 default)"))), "",
+        f"The liquid profile fits. The estimator treats B200 servers as air cooled, which reads high here. This is one rack at one load. "
+        f"Its energy counters give {rack['rack_kwh'] * 3.6e6 / rack['output_tokens']:.2f} J per output token, "
+        f"but average power implies {rack['rack_w'] * rack['minutes'] / 60000 / rack['rack_kwh'] - 1:.1%} more. "
+        "We do not score energy per token because the report does not state the model's precision.", "",
         "## Can a server's own sensor stand in for a meter?", "",
         f"On these servers, yes. Across {len(sensor)} server-hours, the built-in sensor (BMC) read "
         f"{min(sensor):.3f} to {max(sensor):.3f} times the PDU.", "",
