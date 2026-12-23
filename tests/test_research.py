@@ -6,6 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 from urllib.parse import unquote
+from scripts.site_assets import versioned
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = (ROOT / "docs/research.html").read_text()
@@ -16,8 +17,15 @@ class ResearchTests(unittest.TestCase):
     def test_shared_theme(self):
         self.assertTrue((ROOT / "docs/theme.css").is_file())
         for page in (PAGE, (ROOT / "docs/index.html").read_text()):
-            self.assertIn('<link rel="stylesheet" href="./theme.css">', page)
+            self.assertIn(f'<link rel="stylesheet" href="./{versioned("theme.css")}">', page)
             self.assertNotRegex(page, r"--(?:bg|ink|rule|wine|accent)\s*:")
+
+    def test_ranking_asset_versions(self):
+        for name in ("index", "tools"):
+            page = (ROOT / "docs" / f"{name}.html").read_text()
+            self.assertIn(f'href="./{versioned("rankings.css")}"', page)
+            if name == "index":
+                self.assertIn(f'src="./{versioned("rankings.js")}"', page)
 
     def test_shared_navigation(self):
         self.assertTrue((ROOT / "docs/navigation.js").is_file())
@@ -30,7 +38,7 @@ class ResearchTests(unittest.TestCase):
                     self.assertIn((ROOT / "docs" / asset).read_text(), page)
             else:
                 prefix = "../" if path.parent.name == "lab" else "./"
-                self.assertIn(f'<link rel="stylesheet" href="{prefix}theme.css">', page)
+                self.assertIn(f'<link rel="stylesheet" href="{prefix}{versioned("theme.css")}">', page)
                 self.assertIn(f'<script src="{prefix}navigation.js"></script>', page)
             self.assertIn('aria-label="Gramly home">Gramly</a>', page)
             self.assertIn('hidden aria-expanded="false" aria-controls="site-links"', page)
@@ -88,7 +96,7 @@ class ResearchTests(unittest.TestCase):
                 self.assertIn(f'id="{link[1:]}"', PAGE)
             elif "/blob/main/" in link or link.startswith("./"):
                 base = ROOT / "docs" if link.startswith("./") else ROOT
-                path = unquote(link.split("/blob/main/")[-1].split("#")[0])
+                path = unquote(link.split("/blob/main/")[-1].split("#")[0].split("?")[0])
                 self.assertTrue((base / path).is_file(), link)
         roadmap = (RESEARCH / "ROADMAP.md").read_text()
         for project in range(1, 7):

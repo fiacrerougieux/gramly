@@ -6,8 +6,8 @@
 <title>AI provider disclosure rankings | Gramly</title>
 <link rel="canonical" href="https://fiacrerougieux.github.io/gramly/">
 <link rel="icon" href="./favicon.svg">
-<link rel="stylesheet" href="./theme.css">
-<link rel="stylesheet" href="./rankings.css">
+<link rel="stylesheet" href="./@THEME@">
+<link rel="stylesheet" href="./@STYLES@">
 <meta name="description" content="Compare public disclosures from AI inference hosts and model makers. Inspect the evidence for energy use, location and hardware.">
 <meta property="og:title" content="AI provider disclosure rankings | Gramly">
 </head>
@@ -75,6 +75,6 @@
 <footer>Gramly · <a href="https://github.com/fiacrerougieux/gramly">GitHub</a> · <a href="https://github.com/fiacrerougieux/gramly#citation">Cite the dataset</a></footer>
 </main>
 <script type="application/json" id="rubric">@RUBRIC@</script>
-<script src="./rankings.js"></script>
+<script src="./@SCRIPT@"></script>
 </body>
 </html>
