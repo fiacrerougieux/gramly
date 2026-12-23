@@ -984,6 +984,55 @@ CRITERION_NAMES = {
 }
 
 
+COMPANY_LOGOS = {
+    "AI21 Labs (Jamba)": "ai21",
+    "AWS (Bedrock)": "aws",
+    "Alibaba (Qwen)": "alibaba",
+    "Amazon Nova": "nova",
+    "Anthropic": "anthropic",
+    "Azure": "azure",
+    "Baidu (ERNIE)": "baidu",
+    "Baseten": "baseten",
+    "ByteDance (Seed)": "bytedance",
+    "Cerebras": "cerebras",
+    "Chutes": "chutes",
+    "Cloudflare (Workers AI)": "cloudflare",
+    "Cohere": "cohere",
+    "CoreWeave": "coreweave",
+    "Crusoe": "crusoe",
+    "Databricks (Mosaic AI)": "databricks",
+    "DeepInfra": "deepinfra",
+    "DeepSeek": "deepseek",
+    "DigitalOcean (Gradient AI)": "digitalocean",
+    "Fireworks": "fireworks",
+    "FriendliAI": "friendli",
+    "Google (Gemini)": "google",
+    "Google Cloud (Vertex)": "googlecloud",
+    "Groq": "groq",
+    "Meta (Llama)": "meta",
+    "MiniMax": "minimax",
+    "Mistral": "mistral",
+    "Modal": "modal",
+    "Moonshot AI": "moonshot",
+    "NVIDIA (Nemotron / NIM)": "nvidia",
+    "Nebius": "nebius",
+    "Novita AI": "novita",
+    "Nscale": "nscale",
+    "OpenAI": "openai",
+    "Parasail": "parasail",
+    "Perplexity": "perplexity",
+    "SambaNova": "sambanova",
+    "SiliconFlow": "siliconcloud",
+    "StepFun": "stepfun",
+    "Tencent (Hunyuan)": "tencent",
+    "Tenstorrent": "tenstorrent",
+    "Together": "together",
+    "Venice AI": "venice",
+    "Z.AI": "zai",
+    "xAI": "xai"
+}
+
+
 def render_rankings(index: dict[str, Any]) -> str:
     """Rank within roles by unrounded points. Each role has one denominator."""
     rubric = index["_meta"]["rubric"]
@@ -1044,9 +1093,11 @@ def render_rankings(index: dict[str, Any]) -> str:
             key = max(gaps, key=lambda k: (3 - grades[k]["g"]) * CRITERIA_WEIGHTS[k])
             improvement = f'<p><b>Suggested disclosure</b> {improvements[key]}</p>'
         name = escape(company["name"])
+        logo = COMPANY_LOGOS[company["name"]]
         score = company["points"] / company["max_points"]
         return (
-            f'<details class="company"><summary><span>{rank}</span><strong>{name}</strong>'
+            f'<details class="company"><summary><span>{rank}</span><strong>'
+            f'<img src="./logos/{logo}.svg" width="24" height="24" alt="">{name}</strong>'
             f'<span class="strip" aria-hidden="true">{"".join(bars)}</span>'
             f'<b>{score:.0%}</b></summary>'
             f'<div class="evidence">{company["points"]} of {company["max_points"]} weighted points. '
@@ -1150,6 +1201,8 @@ th,td{{border-bottom:1px solid var(--rule);padding:9px 8px;vertical-align:top;fo
 th.num,td.num{{text-align:right}}
 th{{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);background:var(--faint)}}
 tr:last-child td{{border-bottom:0}}
+.company-logo{{vertical-align:middle;margin-right:8px}}
+@media(prefers-color-scheme:dark){{.company-logo{{filter:invert(1)}}}}
 .dots{{display:inline-flex;gap:3px;vertical-align:middle}}
 .dots i{{width:8px;height:8px;border-radius:50%;background:var(--rule);display:inline-block}}
 .dots i.on{{background:var(--accent)}}
@@ -1274,6 +1327,10 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
 </main>
 <script>
 const INDEX = {embedded_json};
+const logos = {json.dumps(COMPANY_LOGOS)};
+function companyLogo(name) {{
+  return logos[name] ? '<img class="company-logo" src="./logos/' + logos[name] + '.svg" width="22" height="22" alt="">' : '';
+}}
 const el = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
 const S = INDEX.summary;
@@ -1327,7 +1384,7 @@ function renderCompanies() {{
     const bCls = bScore >= 2 ? 'conf-official' : bScore === 1 ? 'conf-reported' : 'conf-unknown';
     const bTitle = 'PUE cat: ' + (bt.pue_category || 'undisclosed') + ' | Per-req: ' + (bt.per_request_boundary || 'undisclosed');
     return '<tr>' +
-      '<td><b>' + esc(c.name) + '</b>' + details + '</td>' +
+      '<td>' + companyLogo(c.name) + '<b>' + esc(c.name) + '</b>' + details + '</td>' +
       '<td>' + esc(c.role) + '</td>' +
       '<td><span class="badge t-' + esc(c.tier) + '">' + esc(c.tier) + '</span></td>' +
       '<td class="num">' + esc(c.points) + '/' + esc(c.max_points) + ' (' + esc(c.share_pct) + '%)</td>' +
@@ -1370,7 +1427,7 @@ function renderProviders() {{
     const zPreview = p.resolved_zones.slice(0, 4).join(', ') + (p.resolved_zones.length > 4 ? ' (+' + (p.resolved_zones.length - 4) + ')' : '');
     const tierBadge = p.disclosure_tier ? '<span class="badge t-' + esc(p.disclosure_tier) + '">' + esc(p.disclosure_tier) + '</span>' : '<span class="note">ungraded</span>';
     return '<tr>' +
-      '<td><b>' + esc(p.name) + '</b></td>' +
+      '<td>' + companyLogo(p.disclosure_company) + '<b>' + esc(p.name) + '</b></td>' +
       '<td><span class="badge conf-' + esc(p.confidence) + '">' + esc(p.confidence) + '</span></td>' +
       '<td>' + esc(p.zone_count) + ': <span class="note">' + esc(zPreview) + '</span></td>' +
       '<td class="num">' + esc(gridStr) + '</td>' +

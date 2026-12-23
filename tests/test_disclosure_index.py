@@ -154,7 +154,10 @@ class DisclosureIndexTests(unittest.TestCase):
             self.assertEqual(len(rows), len(group))
             for row, company in zip(rows, sorted(group, key=lambda c: (-c["points"], c["name"].casefold()))):
                 rank = 1 + sum(c["points"] > company["points"] for c in group)
-                self.assertIn(f'<span>{rank}</span><strong>{company["name"]}</strong>', row)
+                logo = bdi.COMPANY_LOGOS[company["name"]]
+                self.assertTrue((ROOT / "docs/logos" / f"{logo}.svg").is_file())
+                self.assertIn(f'<span>{rank}</span><strong><img src="./logos/{logo}.svg"', row)
+                self.assertIn(f'alt="">{company["name"]}</strong>', row)
                 self.assertIn(f'<b>{company["points"] / company["max_points"]:.0%}</b>', row)
                 self.assertIn("Suggest a correction", row)
                 grades = [str(company["grades"][k]["g"]) for k in bdi.CRITERION_NAMES]

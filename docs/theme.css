@@ -1,14 +1,14 @@
 /* Shared navigation, colour palette and typography across the public site. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fff3ef, #261d19);
-  --faint: light-dark(#ffe3dc, #1c1512);
-  --ink: light-dark(#211b19, #f3e9e4);
-  --rule: light-dark(#dfbeb5, #514039);
-  --accent: light-dark(#08626b, #73ccd2);
+  --bg: light-dark(#ffffff, #101113);
+  --faint: light-dark(#e5f5ee, #213a33);
+  --ink: light-dark(#16191d, #f2f3f5);
+  --rule: light-dark(#d7dce0, #36393e);
+  --accent: light-dark(#00634a, #5ddeb0);
   --wine: light-dark(#920f39, #ff94b3);
-  --secondary: light-dark(#655550, #cfc1bb);
-  --surface: light-dark(#fffaf8, #322622);
+  --secondary: light-dark(#565d66, #aeb3bc);
+  --surface: light-dark(#f6f8f9, #1b1d20);
   --sans: system-ui, sans-serif;
   --serif: Georgia, serif;
 }
@@ -39,7 +39,7 @@ body {
 .site-bar .brand { margin-right: auto; font-size: 1.35rem; font-weight: 750; letter-spacing: -.04em }
 .site-bar nav { display: flex; flex-wrap: wrap; column-gap: 22px }
 .site-bar nav a { flex: none; max-width: 100%; overflow-wrap: anywhere }
-.site-bar a:hover, .site-bar [aria-current] { color: var(--wine); text-decoration: underline }
+.site-bar a:hover, .site-bar [aria-current] { color: var(--accent); text-decoration: underline }
 .site-bar :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 .site-bar button { display: none }
 @media (max-width: 68rem) {
@@ -66,7 +66,7 @@ body {
 .tool-page { margin: 0 }
 .tool-page main { width: 90%; max-width: 1100px; margin: auto; padding-block: clamp(32px,5vw,64px) 60px }
 .tool-page header { padding-bottom: 24px; border-bottom: 1px solid var(--rule) }
-.tool-page :is(.eyebrow,small) { font: 600 12px/1.5 var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--wine) }
+.tool-page :is(.eyebrow,small) { font: 600 12px/1.5 var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--accent) }
 .tool-page :is(h1,h2,h3) { font: normal 28px/1.12 var(--serif); letter-spacing: -.025em; margin: 14px 0; overflow-wrap: anywhere }
 .tool-page h1 { font-size: clamp(34px,4.8vw,60px); max-width: 24ch; text-wrap: balance }
 .tool-page p { max-width: 78ch; margin: 8px 0 14px }

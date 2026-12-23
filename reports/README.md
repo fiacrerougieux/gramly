@@ -1,6 +1,6 @@
 # Reports index
 
-The [research page](https://fiacrerougieux.github.io/gramly/research.html#meters) plots estimates against whole-server measurements. The [rankings](https://fiacrerougieux.github.io/gramly/) show the evidence available from each company.
+The [research page](https://fiacrerougieux.github.io/gramly/research.html#meters) plots estimates against whole-server measurements. The [rankings](https://fiacrerougieux.github.io/gramly/) show the evidence available from each company. Logo background colours group companies by disclosure level for the selected criterion.
 
 Start with [whole-server measurements](Wall%20validation.md) for the limits of the default estimate and [candidate validation](Candidate%20validation.md) for alternative forecasts.
 

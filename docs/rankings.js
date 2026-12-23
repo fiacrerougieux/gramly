@@ -24,7 +24,7 @@
   const companies = rows.map(row => {
     const name = row.querySelector('strong').textContent;
     const dot = document.createElement('span');
-    dot.title = name;
+    dot.append(row.querySelector('img').cloneNode());
     dots.append(dot);
     const bars = [...row.querySelectorAll('i')];
     const grades = bars.map(bar => Number(bar.dataset.grade));
@@ -99,7 +99,7 @@
       button.replaceChildren(number, i ? labels[i] : 'No disclosure found');
       button.disabled = !count;
     });
-    byId('explain').textContent = 'Each dot is one company. Select a group to filter the rankings.' +
+    byId('explain').textContent = 'Each logo represents one company. Select a group to filter the rankings.' +
       (ordered.length === companies.length ? '' : ' This criterion applies only to makers.');
     applyFilter();
   }

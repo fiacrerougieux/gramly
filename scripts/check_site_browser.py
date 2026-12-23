@@ -59,12 +59,15 @@ def check(browser):
     page.goto(BASE)
     rows = page.locator(".company:visible")
     total = rows.count()
+    for selector in (".company summary img", "#dots img"):
+        assert page.locator(selector).count() == total
+        assert page.locator(selector).evaluate_all("imgs => imgs.every(img => img.naturalWidth > 0)")
     findings = set()
     for button in page.locator("#criteria button").all():
         button.click()
         findings.add(page.locator(".lead").inner_text())
         count = sum(map(int, page.locator("#legend b").all_text_contents()))
-        assert page.locator("#dots span:visible").count() == count
+        assert page.locator("#dots img:visible").count() == count
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         for group in page.locator("#legend button:enabled").all():
             group.click()
@@ -128,6 +131,8 @@ def check(browser):
     search = page.locator("#co-search")
     rows = page.locator("#co-table tbody tr")
     total = rows.count()
+    assert page.locator("#co-table img.company-logo").count() == total
+    assert page.locator("#pr-table img.company-logo").count() > 0
     search.fill("absent-company-123456")
     assert rows.count() < total
     search.fill("")
