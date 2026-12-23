@@ -46,6 +46,21 @@ class ServerSensor(unittest.TestCase):
             for low, mid, high in guesses.values():
                 self.assertTrue(low < mid < high)
 
+    def test_server_watts_follow_from_gpu_watts_across_engines(self):
+        rows = light.engine_check()
+        self.assertEqual(len(rows), 4)
+        for r in rows:
+            self.assertGreater(r["server_w"], r["gpu_w"])
+            self.assertAlmostEqual(r["predicted_w"] / r["server_w"], 1, delta=0.1, msg=r["engine"])
+
+    def test_conversion_scales_the_host_base_with_gpu_count(self):
+        self.assertAlmostEqual(light.server_from_gpu(0, 8), 4 * light.server_from_gpu(0, 2))
+
+    def test_engine_token_counts_disagree_so_energy_per_token_is_not_scored(self):
+        data = json.loads(light.ENGINE_DATA.read_text(encoding="utf-8"))
+        over = {r["engine"] for r in light.engine_check() if r["implied_tokens"] > data["_meta"]["max_output_tokens"]}
+        self.assertEqual(over, {"TensorRT-LLM", "vLLM"})
+
 
 if __name__ == "__main__":
     unittest.main()

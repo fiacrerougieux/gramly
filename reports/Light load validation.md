@@ -51,6 +51,21 @@ The idle allowance is the estimator's fleet average. It was never meant for a se
 
 The estimator converts GPU power to server power as 1,200 W plus 1.35 times GPU power. Applied to the logged GPU readings, it gives **0.983 times** the meter at the median hour (range 0.97 to 1.03). These readings were not used to fit it. So the shortfall above comes from how idle time and load are shared among tokens, not from this conversion.
 
+### The same conversion on a two-GPU server
+
+[Niu et al., HotCarbon 2025](https://hotcarbon.org/assets/2025/paper-11.pdf) ran Llama 3.1 8B on two H100s with four serving engines. From GPU power alone, the conversion gives 0.91 to 1.03 times the server's own sensor.
+
+| Engine | GPU W | Server W, sensor | Server W, estimator | Estimator ÷ sensor |
+|---|---:|---:|---:|---:|
+| Transformers | 566 | 1,055 | 1,065 | 1.01 |
+| DeepSpeed | 586 | 1,063 | 1,091 | 1.03 |
+| TensorRT-LLM | 456 | 1,003 | 916 | 0.91 |
+| vLLM | 784 | 1,382 | 1,358 | 0.98 |
+
+This is one server, so it counts once. The paper does not say whether its sensor reads AC input or how accurate it is.
+
+**We use only the watts from this paper.** Its energy per response divided by its energy per token gives 2,454 tokens for TensorRT-LLM and 4,901 tokens for vLLM, though the test was set to 2,000. We cannot score its joules per token until that is explained.
+
 ## Can a server's own sensor stand in for a meter?
 
 On these servers, yes. Across 213 server-hours, the built-in sensor (BMC) read 0.988 to 1.009 times the PDU.

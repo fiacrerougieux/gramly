@@ -19,6 +19,7 @@ import token_carbon as tc  # noqa: E402
 
 DATA = ROOT / "data/orfeo_llm_server.json"
 SENSOR_DATA = ROOT / "data/server_sensor_power.json"
+ENGINE_DATA = ROOT / "data/engine_sensor_power.json"
 REPORT = ROOT / "reports/Light load validation.md"
 MIN_COVERAGE = 0.9
 EDGES = (0, 1, 3, 10, 30, 100, 300, math.inf)
@@ -103,9 +104,16 @@ def sensor_sweep() -> list[tuple[dict, dict[str, tuple[float, float, float]]]]:
     return result
 
 
-def server_from_gpu(gpu_w: float) -> float:
-    """The estimator's conversion from GPU power to whole-server power for eight GPUs."""
-    return tc.SERVER_NON_GPU_W + tc.SERVER_GPU_SLOPE * gpu_w
+def server_from_gpu(gpu_w: float, n_gpus: int = 8) -> float:
+    """The estimator's conversion from the power of all GPUs to whole-server power."""
+    return tc.SERVER_NON_GPU_W * n_gpus / 8 + tc.SERVER_GPU_SLOPE * gpu_w
+
+
+def engine_check() -> list[dict]:
+    """Four serving engines on one two-GPU server: predicted against sensed server watts."""
+    data = json.loads(ENGINE_DATA.read_text(encoding="utf-8"))
+    return [{**r, "predicted_w": server_from_gpu(r["gpu_w"], data["_meta"]["n_gpus"]),
+             "implied_tokens": r["published_j_per_response"] / r["published_j_per_token"]} for r in data["rows"]]
 
 
 def sensor_table(data: dict) -> list[tuple[str, int, float, float, float]]:
@@ -126,6 +134,9 @@ def report(data: dict) -> str:
     host = [server_from_gpu(h["gpu_w"]) / h["server_w"] for h in hours if h["gpu_w"]]
     sensor = [r["bmc_w"] / r["pdu_w"] for r in data["sensor_check"]]
     top = bins(hours, base)
+    engines = engine_check()
+    fit = [r["predicted_w"] / r["server_w"] for r in engines]
+    odd = [r for r in engines if r["implied_tokens"] > 2000]
 
     def num(v):
         return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
@@ -168,6 +179,15 @@ def report(data: dict) -> str:
         f"Applied to the logged GPU readings, it gives **{stats.median(host):.3f} times** the meter at the median hour "
         f"(range {min(host):.2f} to {max(host):.2f}). These readings were not used to fit it. "
         "So the shortfall above comes from how idle time and load are shared among tokens, not from this conversion.", "",
+        "### The same conversion on a two-GPU server", "",
+        "[Niu et al., HotCarbon 2025](https://hotcarbon.org/assets/2025/paper-11.pdf) ran Llama 3.1 8B on two H100s with four serving engines. "
+        f"From GPU power alone, the conversion gives {min(fit):.2f} to {max(fit):.2f} times the server's own sensor.", "",
+        "| Engine | GPU W | Server W, sensor | Server W, estimator | Estimator ÷ sensor |", "|---|---:|---:|---:|---:|",
+        *(f"| {r['engine']} | {r['gpu_w']:,.0f} | {r['server_w']:,.0f} | {r['predicted_w']:,.0f} | {r['predicted_w'] / r['server_w']:.2f} |" for r in engines), "",
+        "This is one server, so it counts once. The paper does not say whether its sensor reads AC input or how accurate it is.", "",
+        "**We use only the watts from this paper.** Its energy per response divided by its energy per token gives "
+        + " and ".join(f"{r['implied_tokens']:,.0f} tokens for {r['engine']}" for r in odd)
+        + ", though the test was set to 2,000. We cannot score its joules per token until that is explained.", "",
         "## Can a server's own sensor stand in for a meter?", "",
         f"On these servers, yes. Across {len(sensor)} server-hours, the built-in sensor (BMC) read "
         f"{min(sensor):.3f} to {max(sensor):.3f} times the PDU.", "",

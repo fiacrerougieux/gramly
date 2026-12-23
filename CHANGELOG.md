@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Checked the step from GPU power to server power on a second machine. Across four serving engines on a two-GPU H100 server, it gives 0.91 to 1.03 times the server's own sensor.
+
 - Updated the accuracy statement on the site, in reports, in the MCP server and in the dashboard. It now covers 21 busy server runs across six systems, and one lightly loaded server.
 - Contributed meter exports must now state the meter type and GPU count. Only external AC meters enter the whole-server table. They are now scored at their stated precision, where before every record was scored as 8-bit.
 
