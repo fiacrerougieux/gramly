@@ -63,6 +63,20 @@ On these servers, yes. Across 213 server-hours, the built-in sensor (BMC) read 0
 
 All three are the same kind of eight-GPU H100 server. Other models need their own check. The PDU's calibration is not documented, so this shows agreement between two instruments, not accuracy.
 
+## A second server, read by its own sensor
+
+[Luo et al., Table 2](https://arxiv.org/html/2609.29707v1) raised the request rate on two RTX PRO 6000 GPUs running Qwen3.8-27B in BF16. Gramly has no profile for that GPU, so we score with its two nearest.
+
+| Requests/s | Server W | J/token | Default ÷ sensor, H100 profile | Default ÷ sensor, B200 profile |
+|---:|---:|---:|---:|---:|
+| 1 | 1,185 | 2.955 | 0.20 | 0.13 |
+| 2 | 1,265 | 2.126 | 0.28 | 0.17 |
+| 4 | 1,327 | 1.146 | 0.52 | 0.32 |
+| 8 | 1,354 | 0.934 | 0.64 | 0.40 |
+| 16 | 1,375 | 0.920 | 0.65 | 0.40 |
+
+The default is too low at every rate, most of all at the lightest. The five rates are one system. The paper gives no token lengths, so we assume 500 in and 400 out. The estimator's server-power slope was informed by this sweep, so it is not a fully independent test.
+
 ## Method and limits
 
 - Power is the sum of six PDU outlets, one per power supply, read every 30 seconds. Hours need 90% coverage from all six.

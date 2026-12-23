@@ -1,0 +1,25 @@
+{
+ "_meta": {
+  "description": "Whole-server power read from the server's own sensor (BMC), not an external meter. Kept apart from AC-metered runs.",
+  "checked": "2026-12-24",
+  "source": "Luo, Li, Wang and Chen, Where Does the Energy Go? Profiling LLM Agent Inference on Blackwell GPUs, Table 2",
+  "url": "https://arxiv.org/html/2609.29707v1",
+  "license": "Figures cited from the paper (arXiv non-exclusive licence). No text or tables reproduced.",
+  "server": "2x RTX PRO 6000 Blackwell",
+  "model": "Qwen3.8-27B",
+  "precision": "bf16",
+  "engine": "vLLM 0.19.1",
+  "meter": "BMC over IPMI at 1 Hz. No PDU.",
+  "caveats": [
+   "The paper gives no token lengths for this sweep.",
+   "The estimator's GPU-to-server slope was informed by this sweep, so it is not fully independent."
+  ]
+ },
+ "rows": [
+  {"requests_s": 1, "gpu_w": 662, "server_w": 1185, "tokens_s": 401, "published_j_per_token": 2.955},
+  {"requests_s": 2, "gpu_w": 756, "server_w": 1265, "tokens_s": 595, "published_j_per_token": 2.125},
+  {"requests_s": 4, "gpu_w": 792, "server_w": 1327, "tokens_s": 1158, "published_j_per_token": 1.147},
+  {"requests_s": 8, "gpu_w": 800, "server_w": 1354, "tokens_s": 1449, "published_j_per_token": 0.935},
+  {"requests_s": 16, "gpu_w": 802, "server_w": 1375, "tokens_s": 1494, "published_j_per_token": 0.920}
+ ]
+}

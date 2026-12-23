@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 import token_carbon as tc  # noqa: E402
 
 DATA = ROOT / "data/orfeo_llm_server.json"
+SENSOR_DATA = ROOT / "data/server_sensor_power.json"
 REPORT = ROOT / "reports/Light load validation.md"
 MIN_COVERAGE = 0.9
 EDGES = (0, 1, 3, 10, 30, 100, 300, math.inf)
@@ -84,6 +85,21 @@ def bins(hours: list[dict], idle_w: float, model: str | None = None) -> list[tup
         if pick:
             label = f"{lo:g} to {hi:g}" if math.isfinite(hi) else f"over {lo:g}"
             result.append((label, {"rate": lo, **score(pick, idle_w)}))
+    return result
+
+
+def sensor_sweep() -> list[tuple[dict, dict[str, tuple[float, float, float]]]]:
+    """Luo et al. arrival-rate sweep against the default, with the two nearest GPU profiles."""
+    result = []
+    name, params, reply, ask = "qwen/qwen3.8-27b", 27.0, 400, 500
+    ls, _ = tc.model_context_profile(name, params, params)
+    for row in json.loads(SENSOR_DATA.read_text(encoding="utf-8"))["rows"]:
+        guesses = {}
+        for gpu in ("h100", "b200"):
+            est = tc.estimate_it_energy(name, None, params, params, reply, ask, 0, tc._pred_duration_s(params, reply, ask, 0, 16, ls),
+                                        16, "user", False, hardware=gpu, apply_idle=False)
+            guesses[gpu] = tuple(est["it_wh_" + q] * 3600 / reply for q in ("low", "mid", "high"))
+        result.append((row, guesses))
     return result
 
 
@@ -159,6 +175,15 @@ def report(data: dict) -> str:
         *(f"| {h} | {n} | {m:.4f} | {lo:.4f} | {hi:.4f} |" for h, n, m, lo, hi in sensor_table(data)), "",
         "All three are the same kind of eight-GPU H100 server. Other models need their own check. "
         "The PDU's calibration is not documented, so this shows agreement between two instruments, not accuracy.", "",
+        "## A second server, read by its own sensor", "",
+        "[Luo et al., Table 2](https://arxiv.org/html/2609.29707v1) raised the request rate on two RTX PRO 6000 GPUs running Qwen3.8-27B in BF16. "
+        "Gramly has no profile for that GPU, so we score with its two nearest.", "",
+        "| Requests/s | Server W | J/token | Default ÷ sensor, H100 profile | Default ÷ sensor, B200 profile |", "|---:|---:|---:|---:|---:|",
+        *(f"| {r['requests_s']} | {r['server_w']:,} | {r['server_w'] / r['tokens_s']:.3f} | "
+          f"{g['h100'][1] / (r['server_w'] / r['tokens_s']):.2f} | {g['b200'][1] / (r['server_w'] / r['tokens_s']):.2f} |" for r, g in sensor_sweep()), "",
+        "The default is too low at every rate, most of all at the lightest. The five rates are one system. "
+        "The paper gives no token lengths, so we assume 500 in and 400 out. "
+        "The estimator's server-power slope was informed by this sweep, so it is not a fully independent test.", "",
         "## Method and limits", "",
         f"- Power is the sum of six PDU outlets, one per power supply, read every 30 seconds. Hours need {MIN_COVERAGE:.0%} coverage from all six.",
         "- Joules per token divides summed energy by summed output tokens in each group.",
