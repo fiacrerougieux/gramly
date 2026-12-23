@@ -82,7 +82,8 @@ class Writing(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "CITATION.cff"
             f.write_text('cff-version: 1.2.0\ntitle: "Gramly"\nversion: "0.6.0"\ndate-released: "2026-12-18"\n')
-            with mock.patch.object(release, "CITATION_FILE", f):
+            with mock.patch.multiple(release, CITATION_FILE=f, README_FILE=Path(d) / "README.md",
+                                     METHODOLOGY_FILE=Path(d) / "METHODOLOGY.md"):
                 release.write_citation("0.7.0", "2026-12-20")
             text = f.read_text()
         self.assertIn('version: "0.7.0"\n', text)
