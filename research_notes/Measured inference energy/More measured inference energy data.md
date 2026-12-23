@@ -1,5 +1,7 @@
 # More measured inference energy data
 
+> **Update, 24 December 2026:** figures from Luo et al. below come from version 1. Version 2 remeasured the server and replaces them. See the [light load report](../../reports/Light%20load%20validation.md).
+
 > **Status, 24 December 2026.** The MLPerf runs, the server-sensor sweep and the repo changes below are done. See the [MLPerf power report](../../reports/MLPerf%20power%20validation.md) and the [light load report](../../reports/Light%20load%20validation.md). The ORFEO logs later gave an AC-metered server at light load, so "nearly used up" was too strong. Contact plans are left out of this copy.
 
 24 December 2026. Prepared for [Gramly](https://github.com/fiacrerougieux/gramly) (`grams-per-token`), commit `fc48d29`.

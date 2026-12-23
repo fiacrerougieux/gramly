@@ -2,24 +2,31 @@
  "_meta": {
   "description": "Whole-server power read from the server's own sensor (BMC), not an external meter. Kept apart from AC-metered runs.",
   "checked": "2026-12-24",
-  "source": "Luo, Li, Wang and Chen, Where Does the Energy Go? Profiling LLM Agent Inference on Blackwell GPUs, Table 2",
-  "url": "https://arxiv.org/html/2609.29707v1",
+  "source": "Luo, Li, Wang and Chen, Where Does the Energy Go? Profiling LLM Agent Inference on Blackwell GPUs, version 2, Table III",
+  "url": "https://arxiv.org/pdf/2609.29707v2",
   "license": "Figures cited from the paper (arXiv non-exclusive licence). No text or tables reproduced.",
   "server": "2x RTX PRO 6000 Blackwell",
-  "model": "Qwen3.8-27B",
-  "precision": "bf16",
-  "engine": "vLLM 0.19.1",
-  "meter": "BMC over IPMI at 1 Hz. No PDU.",
+  "n_gpus": 2,
+  "engine": "vLLM 0.30.0",
+  "meter": "BMC over IPMI, about every 1.5 s. No external meter.",
+  "agent_gpu_missed_share": {"qwen3.8-27b": [0.484, 0.510], "gpt-oss-20b": [0.736, 0.801]},
   "caveats": [
+   "Version 2 replaces the measurements in version 1, which this file held before 24 December 2026.",
    "The paper gives no token lengths for this sweep.",
-   "The estimator's GPU-to-server slope was informed by this sweep, so it is not fully independent."
+   "gpt-oss-20b runs on one of the two GPUs. The other sits idle.",
+   "Version 1 of this paper informed the estimator's GPU-to-server slope, so the sweep is not fully independent."
   ]
  },
  "rows": [
-  {"requests_s": 1, "gpu_w": 662, "server_w": 1185, "tokens_s": 401, "published_j_per_token": 2.955},
-  {"requests_s": 2, "gpu_w": 756, "server_w": 1265, "tokens_s": 595, "published_j_per_token": 2.125},
-  {"requests_s": 4, "gpu_w": 792, "server_w": 1327, "tokens_s": 1158, "published_j_per_token": 1.147},
-  {"requests_s": 8, "gpu_w": 800, "server_w": 1354, "tokens_s": 1449, "published_j_per_token": 0.935},
-  {"requests_s": 16, "gpu_w": 802, "server_w": 1375, "tokens_s": 1494, "published_j_per_token": 0.920}
+  {"model": "qwen3.8-27b", "requests_s": 1, "gpu_w": 675, "server_w": 1265, "tokens_s": 229, "published_j_per_token": 5.529},
+  {"model": "qwen3.8-27b", "requests_s": 2, "gpu_w": 704, "server_w": 1306, "tokens_s": 455, "published_j_per_token": 2.870},
+  {"model": "qwen3.8-27b", "requests_s": 4, "gpu_w": 709, "server_w": 1315, "tokens_s": 811, "published_j_per_token": 1.622},
+  {"model": "qwen3.8-27b", "requests_s": 8, "gpu_w": 743, "server_w": 1362, "tokens_s": 1506, "published_j_per_token": 0.904},
+  {"model": "qwen3.8-27b", "requests_s": 16, "gpu_w": 740, "server_w": 1341, "tokens_s": 1497, "published_j_per_token": 0.896},
+  {"model": "gpt-oss-20b", "requests_s": 1, "gpu_w": 267, "server_w": 804, "tokens_s": 230, "published_j_per_token": 3.500},
+  {"model": "gpt-oss-20b", "requests_s": 2, "gpu_w": 331, "server_w": 869, "tokens_s": 453, "published_j_per_token": 1.917},
+  {"model": "gpt-oss-20b", "requests_s": 4, "gpu_w": 375, "server_w": 902, "tokens_s": 818, "published_j_per_token": 1.102},
+  {"model": "gpt-oss-20b", "requests_s": 8, "gpu_w": 420, "server_w": 978, "tokens_s": 1658, "published_j_per_token": 0.590},
+  {"model": "gpt-oss-20b", "requests_s": 16, "gpu_w": 463, "server_w": 1053, "tokens_s": 3344, "published_j_per_token": 0.315}
  ]
 }

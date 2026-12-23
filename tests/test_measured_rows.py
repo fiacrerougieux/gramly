@@ -4,6 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
+import token_carbon as tc
 from scripts import validate_light_load as light
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,9 +43,18 @@ class SmallMachines(unittest.TestCase):
 class ServerSensor(unittest.TestCase):
     def test_published_energy_matches_power_and_rate(self):
         for row, guesses in light.sensor_sweep():
-            self.assertAlmostEqual(row["server_w"] / row["tokens_s"], row["published_j_per_token"], delta=0.002)
+            self.assertAlmostEqual(row["server_w"] / row["tokens_s"] / row["published_j_per_token"], 1, delta=0.002)
             for low, mid, high in guesses.values():
                 self.assertTrue(low < mid < high)
+
+    def test_agent_range_covers_the_measured_server_share(self):
+        """The range must span the GPU-only shortfall measured on agent tasks, with the mid near the model that fills its GPUs."""
+        missed = json.loads(light.SENSOR_DATA.read_text(encoding="utf-8"))["_meta"]["agent_gpu_missed_share"]
+        ratio = {m: [1 / (1 - x) for x in v] for m, v in missed.items()}
+        low, mid, high = tc.AGENTIC_SINGLE_STREAM_IT_TO_GPU
+        self.assertLess(low, min(ratio["qwen3.8-27b"]))
+        self.assertAlmostEqual(high, max(ratio["gpt-oss-20b"]), delta=0.05)
+        self.assertAlmostEqual(mid, max(ratio["qwen3.8-27b"]), delta=0.1)
 
     def test_server_watts_follow_from_gpu_watts_across_engines(self):
         rows = light.engine_check()

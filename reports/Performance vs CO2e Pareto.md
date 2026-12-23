@@ -81,22 +81,22 @@ Because every model was evaluated on the **exact same 500 SWE-bench Verified rep
 
 ## 4. Single-stream agent sensitivity (dedicated server vs. batched cloud API)
 
-The main tables above model **shared, batched cloud API serving** (`serving_regime='single_node'`, `B = 64`), where each sequential agent turn shares GPU/host capacity with concurrent API users and local client/sandbox CPU energy is outside the provider boundary. By contrast, profiling of dedicated single-stream LLM agents on Blackwell hardware (Luo et al., `arXiv:2609.29707`) shows that GPU-only telemetry misses `41–45%` of total system energy across reasoning and agentic workloads (higher during subprocess tool-wait gaps), and sequential unbatched agent runs can consume up to `~63x` more system energy per output token than saturated batched serving.
+The main tables above model **shared, batched cloud API serving** (`serving_regime='single_node'`, `B = 64`), where each sequential agent turn shares GPU/host capacity with concurrent API users and local client/sandbox CPU energy is outside the provider boundary. By contrast, profiling of dedicated single-stream LLM agents on Blackwell hardware (Luo et al., `arXiv:2609.29707v2`) shows that GPU-only telemetry misses `48–80%` of system energy on agent tasks, and sequential unbatched agent runs use `32–105x` the system energy per output token of batched serving.
 
-Replaying the exact same `N = 500` SWE-bench trajectories under `serving_regime='agentic_single_stream'` (`B = 1` unbatched inference plus `1.50x` unamortized host CPU/DRAM and tool-wait idle uplift, band `1.21–2.14x` over batched `IT/GPU = 1.599`) raises standardized H200 US-PJM footprints by **`1.8x–9.8x`** depending on how weight-read vs. prefill/KV-dominated each model's trajectory is:
+Replaying the exact same `N = 500` SWE-bench trajectories under `serving_regime='agentic_single_stream'` (`B = 1` unbatched inference plus `1.31x` unamortized host CPU/DRAM and tool-wait idle uplift, band `1.06–3.13x` over batched `IT/GPU = 1.599`) raises standardized H200 US-PJM footprints by **`1.8x–9.8x`** depending on how weight-read vs. prefill/KV-dominated each model's trajectory is:
 
 | Model | Arch (Tot/Act) | Batched API (`B=64`) g/solved | Single-Stream Agent (`B=1` + host/idle) g/solved [band] | Agentic / Batched | Single-Stream Pareto |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| MiniMax M2.5 (high) | 230B/10B MoE | 12.86 g | **65.9 g** [13.1–250.1] | 5.1x | **FRONTIER** |
-| GLM 5 (high) | 744B/40B MoE | 31.49 g | **223.0 g** [94.4–762.6] | 7.1x | dominated |
-| Kimi K2.5 (high) | 1000B/32B MoE | 12.77 g | **120.5 g** [51.9–354.1] | 9.4x | dominated |
-| DeepSeek V3.2 (high) | 671B/37B MoE | 80.93 g | **495.5 g** [214.8–1185.5] | 6.1x | dominated |
-| Kimi K2 Thinking | 1000B/32B MoE | 37.28 g | **232.9 g** [100.3–684.5] | 6.2x | dominated |
-| MiniMax M2 | 230B/10B MoE | 84.37 g | **305.4 g** [60.5–1159.2] | 3.6x | dominated |
-| DeepSeek V3.2 Reasoner | 671B/37B MoE | 104.18 g | **1017.2 g** [440.9–2433.7] | 9.8x | dominated |
-| Devstral Small 2 (24B) | 24B dense | 76.64 g | **138.3 g** [80.7–246.1] | 1.8x | dominated |
-| GLM 4.6 (T=1) | 355B/32B MoE | 15.45 g | **106.7 g** [58.6–199.4] | 6.9x | dominated |
-| Devstral 2 (123B) | 123B dense | 237.78 g | **513.4 g** [288.7–904.9] | 2.2x | dominated |
+| MiniMax M2.5 (high) | 230B/10B MoE | 12.86 g | **65.9 g** [13.1–310.6] | 5.1x | **FRONTIER** |
+| GLM 5 (high) | 744B/40B MoE | 31.49 g | **223.0 g** [94.4–962.2] | 7.1x | dominated |
+| Kimi K2.5 (high) | 1000B/32B MoE | 12.77 g | **120.5 g** [51.9–458.8] | 9.4x | dominated |
+| DeepSeek V3.2 (high) | 671B/37B MoE | 80.93 g | **495.5 g** [214.8–1608.7] | 6.1x | dominated |
+| Kimi K2 Thinking | 1000B/32B MoE | 37.28 g | **232.9 g** [100.3–886.9] | 6.2x | dominated |
+| MiniMax M2 | 230B/10B MoE | 84.37 g | **305.4 g** [60.5–1440.0] | 3.6x | dominated |
+| DeepSeek V3.2 Reasoner | 671B/37B MoE | 104.18 g | **1017.2 g** [440.9–3302.3] | 9.8x | dominated |
+| Devstral Small 2 (24B) | 24B dense | 76.64 g | **138.3 g** [80.7–368.0] | 1.8x | dominated |
+| GLM 4.6 (T=1) | 355B/32B MoE | 15.45 g | **106.7 g** [58.6–292.4] | 6.9x | dominated |
+| Devstral 2 (123B) | 123B dense | 237.78 g | **513.4 g** [288.7–1359.0] | 2.2x | dominated |
 
 - **Single-stream Carbon Pareto frontier (`gCO2e/solved`):** `MiniMax M2.5` (vs. batched cloud API frontier `MiniMax M2.5, Kimi K2.5`).
 - **Scope boundary reminder:** Even `agentic_single_stream` covers the inference server only (GPU + unamortized server CPU/DRAM + tool-wait idle); the separate client laptop or CI container running `pytest` / git sandboxes is excluded.

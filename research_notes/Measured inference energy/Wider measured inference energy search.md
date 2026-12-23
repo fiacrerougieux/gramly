@@ -1,5 +1,7 @@
 # Wider measured inference energy search
 
+> **Update, 24 December 2026:** figures from Luo et al. below come from version 1. Version 2 remeasured the server and replaces them. See the [light load report](../../reports/Light%20load%20validation.md).
+
 > **Corrections, 24 December 2026.**
 >
 > - **"Gramly gets the effect of load right" did not hold.** With the rule fixed in advance, the prediction [missed its pass mark](../../reports/Load%20scaling%20validation.md) on new machines. The result below came mostly from one unlicensed project and was scored after seeing the data.

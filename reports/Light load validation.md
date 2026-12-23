@@ -80,17 +80,26 @@ All three are the same kind of eight-GPU H100 server. Other models need their ow
 
 ## A second server, read by its own sensor
 
-[Luo et al., Table 2](https://arxiv.org/html/2609.29707v1) raised the request rate on two RTX PRO 6000 GPUs running Qwen3.8-27B in BF16. Gramly has no profile for that GPU, so we score with its two nearest.
+[Luo et al., version 2, Table III](https://arxiv.org/pdf/2609.29707v2) raised the request rate on a server with two RTX PRO 6000 GPUs. Qwen3.8-27B ran in BF16 on both and gpt-oss-20b on one. Gramly has no profile for that GPU, so we score with its two nearest.
 
-| Requests/s | Server W | J/token | Default ÷ sensor, H100 profile | Default ÷ sensor, B200 profile |
-|---:|---:|---:|---:|---:|
-| 1 | 1,185 | 2.955 | 0.20 | 0.13 |
-| 2 | 1,265 | 2.126 | 0.28 | 0.17 |
-| 4 | 1,327 | 1.146 | 0.52 | 0.32 |
-| 8 | 1,354 | 0.934 | 0.64 | 0.40 |
-| 16 | 1,375 | 0.920 | 0.65 | 0.40 |
+| Model | Requests/s | Server W | J/token | Default ÷ sensor, H100 profile | Default ÷ sensor, B200 profile |
+|---|---:|---:|---:|---:|---:|
+| qwen3.8-27b | 1 | 1,265 | 5.524 | 0.11 | 0.07 |
+| qwen3.8-27b | 2 | 1,306 | 2.870 | 0.21 | 0.13 |
+| qwen3.8-27b | 4 | 1,315 | 1.621 | 0.37 | 0.23 |
+| qwen3.8-27b | 8 | 1,362 | 0.904 | 0.66 | 0.41 |
+| qwen3.8-27b | 16 | 1,341 | 0.896 | 0.67 | 0.41 |
+| gpt-oss-20b | 1 | 804 | 3.496 | 0.10 | 0.04 |
+| gpt-oss-20b | 2 | 869 | 1.918 | 0.18 | 0.08 |
+| gpt-oss-20b | 4 | 902 | 1.103 | 0.31 | 0.14 |
+| gpt-oss-20b | 8 | 978 | 0.590 | 0.57 | 0.26 |
+| gpt-oss-20b | 16 | 1,053 | 0.315 | 1.07 | 0.48 |
 
-The default is too low at every rate, most of all at the lightest. The five rates are one system. The paper gives no token lengths, so we assume 500 in and 400 out. The estimator's server-power slope was informed by this sweep, so it is not a fully independent test.
+The default is too low in 9 of 10 cases on the H100 profile and 10 of 10 on the B200 one, most of all at the lightest load. All ten are one system. The paper gives no token lengths, so we assume 500 in and 400 out.
+
+From GPU power, the estimator's conversion gives 0.96 to 0.97 times the sensor for Qwen3.8-27B and 0.82 to 0.89 for gpt-oss-20b. It reads low when the GPUs draw little, because this host draws more than we assume. Version 1 of the paper informed the conversion, so this is not a fully independent test.
+
+Version 2 remeasured the server and replaces the version 1 figures shown here before.
 
 ## Method and limits
 

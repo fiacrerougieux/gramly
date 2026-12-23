@@ -116,10 +116,11 @@ SERVING_REGIME_BATCH: dict[str, tuple[int, tuple[int, int]]] = {
     "agentic_single_stream": (1, (1, 2)),                        # B=1 (1-2), sequential agent + dedicated host/idle (arXiv:2609.29707)
     "large_ep": (LARGE_EP_DEFAULT_BATCH, LARGE_EP_BATCH_BAND),   # B=4096 (1024-16384), disaggregated EP fleet
 }
-# Dedicated single-stream agent host + tool-wait idle: whole-system IT/GPU of 1.70-3.00x, mid 2.10x
-# (arXiv:2609.29707 finds GPU-only telemetry misses 41-45% of system energy during active execution
-# and more across tool-wait idle gaps). Stored as an uplift on the batched H100 ratio, defined below.
-AGENTIC_SINGLE_STREAM_IT_TO_GPU = (1.70, 2.10, 3.00)
+# Dedicated single-stream agent host + tool-wait idle: whole-system IT/GPU of 1.70-5.00x, mid 2.10x.
+# arXiv:2609.29707v2 finds GPU-only telemetry misses 48.4-51.0% of system energy for Qwen3.8-27B agents
+# (1.94-2.04x) and 73.6-80.1% for gpt-oss-20b (3.79-5.03x), whose GPUs are mostly idle. The mid follows
+# the model that fills its GPUs. Stored as an uplift on the batched H100 ratio, defined below.
+AGENTIC_SINGLE_STREAM_IT_TO_GPU = (1.70, 2.10, 5.00)
 SPECULATIVE_MODES: frozenset[str] = frozenset({"none", "mtp", "eagle"})
 # Additive KV-cache decode energy coefficient (J per decimal GB of KV read per output token on H100).
 # Anchored between Token-Energy Law (arXiv:2610.28576: 0.180-0.184 J/GB on GH200, 0.189-0.193 on GB300
@@ -156,9 +157,11 @@ DEFAULT_L_KV = 12_000.0                    # fallback KV-cache decode scaling le
 # Whole-server IT power from GPU power: P_server = SERVER_BASE_W_PER_GPU * n_gpu + SERVER_GPU_SLOPE * P_gpu.
 # A fixed host base (CPUs, fans, NICs, board) plus a slope for what scales with GPU draw (PSU and VRM
 # losses, fan speed, CPU work per request), not one constant multiplier.
-#   - slope 1.36: system W per GPU W across a 1-16 req/s sweep on a 2-GPU Blackwell server (arXiv 2609.29707)
+#   - slope 1.36: system W per GPU W across a 1-16 req/s sweep on a 2-GPU Blackwell server (arXiv 2609.29707v1)
 #   - base 150 W/GPU: the same server's intercept (285 W / 2 GPUs = 142 W) and the 1,200 W per 8-GPU
 #     server host draw used by the parametric path (EcoLogits)
+#   - v2 of that paper remeasured the server: slope 1.25-1.29, base 199-229 W/GPU. The values above stay
+#     because they match a PDU on an 8-GPU H100 server to 2% (reports/Light load validation.md)
 #   - GPU load 0.86 of TDP at large batch (arXiv 2603.17280), 0.70 at moderate batch, 0.95 near the cap
 # Checked against audited MLPerf Inference Power wall readings for 8-GPU nodes: B200 (9.0-10.4 kW) and
 # H100-NVL (4.85-5.08 kW) both fit base 1.2 kW + slope x load near 1.16 (test_calibration.py).
@@ -3137,7 +3140,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     elif serving_regime == "agentic_single_stream":
         notes.append(
             "serving regime: dedicated single-stream agent (B=1, band 1-2) with unamortized host CPU/DRAM + tool-wait idle uplift "
-            "(1.50x mid, 1.21-2.14x over batched IT/GPU; arXiv:2609.29707)"
+            "({1:.2f}x mid, {0:.2f}-{2:.2f}x over batched IT/GPU; arXiv:2609.29707v2)".format(*AGENTIC_SINGLE_STREAM_HOST_BAND)
         )
     elif (active_b < 0.99 * total_b) and total_b >= 200.0:
         notes.append("single-node/benchmark MoE concurrency (B=16-256 / InferenceX p50); large disaggregated EP fleets (e.g. DeepSeek EP144) can be ~3-7x lower (use serving_regime='large_ep')")

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Updated a server study to its second version, which remeasured the hardware. The top of the dedicated agent range rises from 3 to 5 times GPU energy, so agent estimates have a higher upper bound. Middle estimates are unchanged.
+
 - Checked InferenceX GPU readings that carry no validation verdict against 123 matched runs that passed. The older watts are 0.98 times the later ones at the median, so they stay in use. No estimates changed.
 
 - Checked the step from GPU power to server power on a second machine. Across four serving engines on a two-GPU H100 server, it gives 0.91 to 1.03 times the server's own sensor.
