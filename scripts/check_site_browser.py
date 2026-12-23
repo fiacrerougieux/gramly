@@ -70,6 +70,36 @@ def check(browser):
             page.wait_for_function("""([selector, expected]) =>
                 getComputedStyle(document.querySelector(selector)).filter === expected""",
                 arg=[selector, expected])
+    for width, height in [(320, 568), (390, 740), (360, 640)]:
+        page.set_viewport_size({"width": width, "height": height})
+        bottoms = page.locator("#criteria button").evaluate_all("""buttons => buttons.map(button => {
+            button.click();
+            return document.querySelector('#criteria').getBoundingClientRect().bottom + scrollY;
+        })""")
+        assert max(bottoms) <= height, (width, bottoms)
+        page.locator('[data-key="location"]').click()
+        overflow = page.locator("#dots button:visible").evaluate_all("""buttons => buttons.filter(button => {
+            button.click();
+            const body = document.querySelector('#company-body');
+            const clipped = body.scrollHeight > body.clientHeight || body.scrollWidth > body.clientWidth;
+            document.querySelector('#profile').close();
+            return clipped;
+        }).map(button => button.title)""")
+        assert not overflow, (width, overflow)
+    page.locator('#legend [data-level="3"]').click()
+    logo = page.locator('#dots button[data-level="3"]').first
+    logo.tap()
+    profile = page.locator("#profile")
+    assert rows.first.locator("strong").inner_text() in profile.locator("h2").inner_text()
+    assert profile.locator(".selected").get_attribute("data-criterion") == "location"
+    assert profile.locator(".selected a").is_visible() and profile.locator(".selected time").is_visible()
+    assert profile.evaluate("el => el.getBoundingClientRect().bottom <= innerHeight")
+    profile.locator("button").click()
+    assert not profile.is_visible() and rows.count() < total
+    logo.press("Enter")
+    assert profile.is_visible()
+    page.keyboard.press("Escape")
+    assert logo.evaluate("el => el === document.activeElement")
     findings = set()
     for button in page.locator("#criteria button").all():
         button.click()

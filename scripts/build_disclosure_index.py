@@ -1040,22 +1040,25 @@ def render_rankings(index: dict[str, Any]) -> str:
     companies = index["companies"]
     # Each statement counts companies at or above the specified rubric level.
     findings = {
-        "per_request_energy": (3, "energy readings for individual requests through an API"),
-        "location": (3, "the serving location of individual requests in API responses or logs"),
-        "hardware": (2, "hardware details for a specific model or endpoint"),
-        "model_size": (3, "both total and active parameter counts"),
-        "pue": (2, "power usage effectiveness figures for a region or site"),
-        "accounting": (2, "both location- and market-based emissions or hourly carbon-free shares"),
-        "water_embodied": (2, "per-request figures for water or embodied emissions"),
-        "training": (1, "compute, energy or emissions figures for the final training run"),
+        "per_request_energy": (3, "per-request energy readings via API"),
+        "location": (3, "per-request serving locations in API responses or logs"),
+        "hardware": (2, "hardware by model or endpoint"),
+        "model_size": (3, "total and active parameter counts"),
+        "pue": (2, "power usage effectiveness by region or site"),
+        "accounting": (2, "location- and market-based emissions or hourly carbon-free shares"),
+        "water_embodied": (2, "water or embodied emissions per request"),
+        "training": (1, "compute, energy or emissions for the final training run"),
     }
     buttons = []
     for key, name in CRITERION_NAMES.items():
         threshold, description = findings[key]
         grades = [c["grades"][key]["g"] for c in companies if c["grades"][key]["g"] != "na"]
         count = sum(g >= threshold for g in grades)
-        role = "companies" if len(grades) == len(companies) else "model makers"
-        finding = f"We found {description} for {count} of {len(grades)} {role} reviewed."
+        role = "companies" if len(grades) == len(companies) else "makers"
+        verb = "documents" if count == 1 else "document"
+        finding = f"{count} of {len(grades)} {role} {verb} {description}."
+        if key == "per_request_energy":
+            initial_finding = finding
         buttons.append(f'<button type="button" data-key="{key}" data-finding="{escape(finding)}">'
                        '<svg aria-hidden="true">'
                        f'<use href="#{key}"/></svg>{escape(name)}</button>')
@@ -1086,7 +1089,7 @@ def render_rankings(index: dict[str, Any]) -> str:
             if url.startswith(("https://", "http://")):
                 finding = f'<a href="{escape(url)}">{finding}</a>'
             checked = escape(item.get("checked", ""))
-            evidence.append(f'<li><b>{escape(name)} {grade}/3</b> {finding}'
+            evidence.append(f'<li data-criterion="{key}"><b>{escape(name)} {grade}/3</b> {finding}'
                             + (f' <time>{checked}</time>' if checked else '') + '</li>')
         gaps = [k for k in CRITERION_NAMES if grades[k]["g"] not in ("na", 3)]
         improvement = ""
@@ -1121,15 +1124,12 @@ def render_rankings(index: dict[str, Any]) -> str:
         return (f'<section id="{role}s"><h3>{title} <span>{len(group)}</span></h3>\n'
                 + "\n".join(rows) + '\n</section>')
 
-    count = sum(c["grades"]["per_request_energy"]["g"] == 3 for c in companies)
-    finding = (f'Our review found API documentation for per-request energy readings at '
-               f'<strong>{count} of {len(companies)}</strong> companies.')
     page = (ROOT / "scripts/rankings.html.in").read_text(encoding="utf-8")
     return (page.replace("@DATE@", escape(index["_meta"]["as_of"]))
             .replace("@THEME@", versioned("theme.css"))
             .replace("@STYLES@", versioned("rankings.css"))
             .replace("@SCRIPT@", versioned("rankings.js"))
-            .replace("@FINDING@", finding).replace("@BUTTONS@", "\n".join(buttons))
+            .replace("@FINDING@", escape(initial_finding)).replace("@BUTTONS@", "\n".join(buttons))
             .replace("@HOSTS@", ranking("host", "Inference hosts"))
             .replace("@MAKERS@", ranking("maker", "Model makers"))
             .replace("@RUBRIC@", json.dumps(rubric).replace("<", r"\u003c")))

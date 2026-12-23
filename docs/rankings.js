@@ -15,7 +15,7 @@
   const rows = [...document.querySelectorAll('.company')];
   const search = byId('search');
   const lead = document.querySelector('.lead');
-  const initial = [...lead.childNodes];
+  const profile = byId('profile');
   const dots = document.createElement('div');
   const legend = document.createElement('div');
   dots.id = 'dots';
@@ -23,9 +23,22 @@
   byId('groups').append(dots, legend);
   const companies = rows.map(row => {
     const name = row.querySelector('strong').textContent;
-    const dot = document.createElement('span');
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('aria-haspopup', 'dialog');
+    dot.addEventListener('click', () => {
+      const role = row.closest('section').id === 'hosts' ? 'Inference host' : 'Model maker';
+      const score = row.querySelector('summary b').textContent;
+      byId('company-name').textContent = name + ' · ' + score;
+      const body = byId('company-body');
+      const evidence = row.querySelector('.evidence').cloneNode(true);
+      evidence.querySelector('[data-criterion="' + criteria[current].dataset.key + '"]').classList.add('selected');
+      evidence.prepend(role + ' · ');
+      body.replaceChildren(evidence);
+      profile.showModal();
+      body.scrollTop = 0;
+    });
     dot.append(row.querySelector('img').cloneNode());
-    dots.append(dot);
     const bars = [...row.querySelectorAll('i')];
     const grades = bars.map(bar => Number(bar.dataset.grade));
     row.addEventListener('pointerenter', () => dot.classList.add('highlight'));
@@ -67,28 +80,41 @@
     }
   }
 
+  // Keep the legend compact. Buttons and company evidence retain the full rubric.
+  const legendLabels = {
+    per_request_energy: ['Headline figure', 'Method published', 'API per request'],
+    location: ['Country', 'Region or grid', 'Per request'],
+    hardware: ['Fleet', 'Per model', 'Per endpoint'],
+    model_size: ['Size class', 'Total parameters', 'Total and active'],
+    pue: ['Fleet average', 'Region or site', 'Site, assured'],
+    accounting: ['Annual claim', 'Both methods', 'Hourly share'],
+    water_embodied: ['Fleet total', 'Per request', 'Assured per request'],
+    training: ['Final run', 'Run by stage', 'Full development']
+  };
+
   function select(index) {
     current = index;
     filter = null;
     const selected = criteria[index];
     const key = selected.dataset.key;
     const labels = rubric[key].map(s => s[0].toUpperCase() + s.slice(1));
-    if (index === 0) lead.replaceChildren(...initial);
-    else lead.textContent = selected.dataset.finding;
+    lead.textContent = selected.dataset.finding;
     byId('measure').textContent = selected.textContent;
     criteria.forEach((b, i) => b.setAttribute('aria-pressed', i === index));
     const ordered = companies.filter(c => Number.isFinite(c.grades[index]))
       .sort((a, b) => a.grades[index] - b.grades[index]);
-    byId('population').textContent = ordered.length + (ordered.length === companies.length ? ' companies' : ' makers');
-    const columns = Math.ceil(Math.sqrt(ordered.length * 1.8));
+    // Keep both groups in a landscape grid, including the 20 makers (7 by 3).
+    const columns = Math.ceil(ordered.length / Math.round(Math.sqrt(ordered.length / 1.8)));
     dots.style.aspectRatio = columns + '/' + Math.ceil(ordered.length / columns);
     companies.forEach(({dot, grades, bars}) => {
       dot.hidden = !Number.isFinite(grades[index]);
       bars.forEach((bar, i) => bar.classList.toggle('chosen', i === index && !dot.hidden));
     });
     ordered.forEach(({dot, name, grades}, j) => {
+      dots.append(dot); // Keep keyboard navigation in visual order.
       dot.dataset.level = grades[index];
-      dot.title = name + ' · ' + labels[grades[index]];
+      dot.title = name + ' · ' + (grades[index] ? labels[grades[index]] : 'No disclosure found');
+      dot.setAttribute('aria-label', dot.title);
       dot.style.width = 100 / columns + '%';
       dot.style.transform = 'translate(' + j % columns * 100 + '%, ' + Math.floor(j / columns) * 100 + '%)';
     });
@@ -96,11 +122,11 @@
       const count = ordered.filter(c => c.grades[index] === i).length;
       const number = document.createElement('b');
       number.textContent = count;
-      button.replaceChildren(number, i ? labels[i] : 'No disclosure found');
+      button.replaceChildren(number, i ? legendLabels[key][i - 1] : 'None found');
+      button.title = i ? labels[i] : 'No disclosure found';
+      button.setAttribute('aria-label', count + ' ' + button.title);
       button.disabled = !count;
     });
-    byId('explain').textContent = 'Each logo represents one company. Select a group to filter the rankings.' +
-      (ordered.length === companies.length ? '' : ' This criterion applies only to makers.');
     applyFilter();
   }
 
