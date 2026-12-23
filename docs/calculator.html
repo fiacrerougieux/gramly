@@ -786,6 +786,53 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
 .server-fields input,.server-fields select{width:100%;min-width:0;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:9px;border-radius:5px;font:inherit}
 .server-result{border-left:3px solid var(--teal);padding:10px 16px;background:color-mix(in srgb,var(--teal) 6%,var(--bg))}
 #server-total{font-size:1.25em;margin:4px 0;font-variant-numeric:tabular-nums}
+
+/* Range-first estimate and provider comparison */
+main :is(h2,h3),.cmp-verdict .cv-head,#fp .fp-verdict{font-family:var(--sans)!important;font-weight:650!important;letter-spacing:-.025em}
+#tools>.wrap{border:0;padding-top:0}
+.band.sec#tools{padding-top:24px}
+#tools h1{font:650 20px/1.3 var(--sans);letter-spacing:-.02em;max-width:none}
+#ctl{padding:14px 0 6px;border-bottom:1px solid var(--rule)}
+.ctl-main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 28px;align-items:start}
+#ctl select{min-height:44px;padding:0 28px 0 10px;border:1px solid var(--secondary);border-radius:6px;background-position:right 10px center}
+#ctl input[type=range]{height:44px;margin:0}
+#ctl .more{margin:0 0 8px}
+#call{padding:34px 0 30px}
+#headline{font:600 15px/1.4 var(--sans);color:var(--secondary);margin:0 0 10px;max-width:none}
+#big{font:650 clamp(32px,4.4vw,56px)/1.06 var(--sans);letter-spacing:-.035em;margin:0}
+#big span{color:var(--accent);white-space:nowrap}
+.central{font-size:20px;line-height:1.4;margin:14px 0 0;max-width:none}
+.outside{background:var(--surface);border-radius:8px;padding:14px 16px;margin:20px 0 14px;max-width:none}
+.outside b{color:var(--wine)}
+#call .sub{font-size:14px;color:var(--secondary)}
+#providers{border-top:2px solid var(--ink);padding:26px 0 36px}
+#providers h2,.steps{font:650 clamp(24px,2.6vw,32px)/1.15 var(--sans);letter-spacing:-.03em}
+#providers p{max-width:78ch}
+.pp-scale,.pp{display:grid;grid-template-columns:min(33%,270px) minmax(0,1fr) 76px;gap:0 16px;align-items:center}
+.pp-scale{margin-top:20px;font-size:13px;color:var(--secondary)}
+#provTicks{grid-column:2;position:relative;height:24px}
+#provTicks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#provTicks span:first-child{transform:none}
+#provTicks span:last-child{transform:translateX(-100%)}
+.pp{width:100%;min-height:44px;padding:0 8px 0 0;border:0;border-top:1px solid var(--rule);background:none;color:var(--ink);font:15px/1.25 var(--sans);text-align:left;cursor:pointer}
+.pp:hover{background:var(--surface)}
+.pp[aria-pressed=true]{background:var(--faint)}
+.pp:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.pp>span:first-child{padding:6px 0 6px 8px}
+.pp[aria-pressed=true]>span:first-child{font-weight:650}
+.pp b{text-align:right;font-variant-numeric:tabular-nums}
+.pp-track{--dot:var(--secondary);position:relative;align-self:stretch;min-height:30px;background:linear-gradient(to right,transparent var(--lo),color-mix(in srgb,var(--dot) 35%,transparent) var(--lo) var(--hi),transparent var(--hi)) center/100% 14px no-repeat,linear-gradient(to right,transparent var(--slo),color-mix(in srgb,var(--accent) 8%,transparent) var(--slo) var(--shi),transparent var(--shi))}
+[aria-pressed=true] .pp-track{--dot:var(--accent)}
+.pp-track i{position:absolute;left:var(--mid);top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--dot)}
+#tools .axis{max-width:640px;margin:0 0 40px}
+@media(max-width:860px){.ctl-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}}
+@media(max-width:45rem){
+ .pp-scale,.pp{grid-template-columns:minmax(0,1fr) 60px;gap:0 12px}
+ .pp-scale{padding-right:8px}
+ #provTicks{grid-column:1}
+ .pp>span:first-child{grid-column:1/-1;padding-bottom:0}
+}
+@media(max-width:520px){.ctl-main{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -823,30 +870,39 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
  <div class="wrap">
   <h1>Estimate emissions for one AI request</h1>
   <nav class="section-links" aria-label="Calculator sections"><a href="#compare">Compare</a><a href="#usage">Offline report</a><a href="#run">CLI</a><a href="#limits">Limits</a></nav>
-  <p class="lede">Enter token counts and choose a model. Change the provider to see how location and hardware affect the range. Your inputs stay in this browser.</p>
-  <div class="hero" id="call">
-   <div>
-    <h2 id="headline"></h2>
-    <p class="lede">Includes electricity and a share of hardware manufacturing. Excludes cooling water and training.</p>
-    <div class="strip">
-     <div class="result"><div class="big" id="big"></div><div class="sub" id="bigsub"></div><div class="sub" id="energy-method"></div><div class="sub" id="bigcov"></div></div>
-     <div><div class="small mute" id="striplab" style="margin-bottom:6px"></div><div class="axis" id="axis"></div></div>
-    </div>
-   </div>
-   <form class="panel" id="ctl" onsubmit="return false">
+  <form id="ctl" onsubmit="return false">
+   <div class="ctl-main">
     <div class="ctl"><label for="model">Model</label><select id="model"></select><span class="hint">Open-weight models only; closed models (<a href="#limits">GPT, Claude, Gemini, Grok</a>) do not publish sizes.</span></div>
     <div class="ctl"><label for="prov">Provider endpoint</label><select id="prov"></select><span class="hint" id="provHint" aria-live="polite" hidden></span></div>
-    <div class="ctl"><label for="hw">Accelerator fleet</label><select id="hw"></select><div class="chips" id="hwchips" aria-live="polite"></div></div>
-    <div class="ctl"><label for="reg">Serving concurrency</label><select id="reg"><option value="single_node">Standard shared API (B=64)</option><option value="interactive">Interactive / light load (B=8)</option><option value="single_stream">Single-stream inference (B=1)</option><option value="agentic_single_stream">Dedicated single-stream agent (B=1 + host/idle)</option></select></div>
     <div class="ctl"><label for="out">Output tokens</label><output id="outv"></output><input type="range" id="out" min="50" max="4000" step="50" value="500"></div>
     <div class="ctl"><label for="inp">Uncached input / cache write</label><output id="inpv"></output><input type="range" id="inp" min="0" max="32000" step="250" value="1500"></div>
-    <div class="ctl"><label for="cac">Cached input (cache read)</label><output id="cacv"></output><input type="range" id="cac" min="0" max="64000" step="500" value="0"></div>
-    <div class="ctl"><label for="tps">Decode speed</label><output id="tpsv"></output><input type="range" id="tps" min="10" max="250" step="5" value="40"></div>
-
-   </form>
+   </div>
+   <details class="more"><summary>Hardware, load and cache</summary>
+    <div class="ctl-main">
+     <div class="ctl"><label for="hw">Accelerator fleet</label><select id="hw"></select><div class="chips" id="hwchips" aria-live="polite"></div></div>
+     <div class="ctl"><label for="reg">Serving concurrency</label><select id="reg"><option value="single_node">Standard shared API (B=64)</option><option value="interactive">Interactive / light load (B=8)</option><option value="single_stream">Single-stream inference (B=1)</option><option value="agentic_single_stream">Dedicated single-stream agent (B=1 + host/idle)</option></select></div>
+     <div class="ctl"><label for="cac">Cached input (cache read)</label><output id="cacv"></output><input type="range" id="cac" min="0" max="64000" step="500" value="0"></div>
+     <div class="ctl"><label for="tps">Decode speed</label><output id="tpsv"></output><input type="range" id="tps" min="10" max="250" step="5" value="40"></div>
+    </div>
+   </details>
+  </form>
+  <div id="call" aria-live="polite">
+   <p id="headline"></p>
+   <h2 id="big"></h2>
+   <p class="central" id="central"></p>
+   <p class="outside" id="bigcov"></p>
+   <div class="sub" id="bigsub"></div><div class="sub" id="energy-method"></div>
   </div>
+  <section id="providers" aria-labelledby="overlap">
+   <h2 id="overlap"></h2>
+   <p class="small mute">The same request on providers that offer this model or whose catalogue we have not checked. Select a row to change the estimate above.</p>
+   <div class="pp-scale" aria-hidden="true"><div id="provTicks"></div></div>
+   <div id="provPlot"></div>
+   <p class="small mute">Dots show central estimates and bars show modelled ranges, on a logarithmic scale. The tinted column is the selected provider’s range. Includes electricity and a share of hardware manufacturing. Excludes cooling water and training.</p>
+  </section>
+  <h2 class="steps">How this estimate adds up</h2>
   <div class="route" id="route" aria-live="polite"></div>
-  <details class="more"><summary>Notes, contracts and sources</summary><ul class="notes" id="notes"></ul>
+  <details class="more"><summary>Notes, contracts and sources</summary><div class="small mute" id="striplab"></div><div class="axis" id="axis"></div><ul class="notes" id="notes"></ul>
   <p class="small mute" id="split" style="max-width:none"></p>
   <div class="contracts" id="contracts" aria-live="polite"></div>
   <div class="contracts" id="training" aria-live="polite"></div>
@@ -1708,8 +1764,8 @@ $("hw").innerHTML=`<option value="auto">Auto (provider default)</option>`+Object
  for(const el of [zone,pue,rate,watts])el.addEventListener("input",serverResult);
  serverResult();
 }
-function calc(){
- const m=MODELS[S.m],p=PROV[S.p],gen=S.out/S.tps;
+function calc(p=PROV[S.p]){
+ const m=MODELS[S.m],gen=S.out/S.tps;
  const e=estimateIT(m,p,S.out,S.inp,S.cac,gen,S.hw,S.reg);
  const meter=p.pueBand[1]*e.itMid;
  const[meterLo,meterHi]=combineLogRss(meter,[[e.itLo,e.itMid,e.itHi],p.pueBand]);
@@ -1719,9 +1775,26 @@ function calc(){
  const[useLo,useHi]=combineLogRss(useMid,[[meterLo,meter,meterHi],[loI,mdI,hiI]]);
  return{m,p,gen,e,zs,meterLo,meter,meterHi,lo:loI,hi:hiI,md:mdI,useLo,useMid,useHi};
 }
+const grams=mg=>mg>=1000?sig(mg/1000)+" g":sig(mg)+" mg";
+const total=r=>({lo:r.useLo+r.e.embLo,mid:r.useMid+r.e.emb,hi:r.useHi+r.e.embHi});
+function providerPlot(){
+ const m=MODELS[S.m];
+ const rows=PROV.map((p,i)=>({p,i})).filter(({p,i})=>i===S.p||served(p,m)!==false)
+  .map(x=>({...x,...total(calc(x.p))})).sort((a,b)=>a.mid-b.mid);
+ const sel=rows.find(x=>x.i===S.p),others=rows.length-1;
+ const n=rows.filter(x=>x!==sel&&x.lo<=sel.hi&&sel.lo<=x.hi).length;
+ $("overlap").textContent=`${n===others?"All "+others:n+" of "+others} other providers have ranges that overlap this one`;
+ // Whole powers of ten, so the axis always carries round labels.
+ const a=Math.floor(Math.log10(Math.min(...rows.map(x=>x.lo)))),b=Math.ceil(Math.log10(Math.max(...rows.map(x=>x.hi))));
+ const X=v=>((Math.log10(v)-a)/(b-a)*100).toFixed(2)+"%";
+ $("provTicks").innerHTML=Array.from({length:b-a+1},(_,i)=>`<span style="left:${X(10**(a+i))}">${grams(10**(a+i))}</span>`).join("");
+ const plot=$("provPlot"),focused=plot.contains(document.activeElement);
+ plot.innerHTML=rows.map(x=>`<button type="button" class="pp" data-p="${x.i}" aria-pressed="${x===sel}" aria-label="${esc(x.p.name)}: ${grams(x.mid)}, range ${grams(x.lo)} to ${grams(x.hi)}"><span>${esc(x.p.name)}${served(x.p,m)===false?" (not offered)":""}</span><span class="pp-track" style="--lo:${X(x.lo)};--mid:${X(x.mid)};--hi:${X(x.hi)};--slo:${X(sel.lo)};--shi:${X(sel.hi)}"><i></i></span><b>${grams(x.mid)}</b></button>`).join("");
+ if(focused)plot.querySelector("[aria-pressed=true]").focus({preventScroll:true});
+}
 function render(){
  const r=calc(),{m,p,e}=r;
- const lo=r.useLo+e.embLo,mid=r.useMid+e.emb,hi=r.useHi+e.embHi;
+ const {lo,mid,hi}=total(r);
  $("outv").textContent=S.out.toLocaleString("en");$("inpv").textContent=S.inp.toLocaleString("en");$("cacv").textContent=S.cac.toLocaleString("en");$("tpsv").textContent=S.tps+" tok/s · "+sig(r.gen,2)+" s";
  if(provFor!==S.m){$("prov").innerHTML=provOpts(m);provFor=S.m}
  $("hwchips").innerHTML=hwChips(e.hw,p);
@@ -1729,7 +1802,7 @@ function render(){
  $("model").value=S.m;$("prov").value=S.p;$("hw").value=S.hw;$("reg").value=S.reg;
  $("cli").textContent=`grams-per-token "Explain PUE" --model ${m[1]} --provider ${p.tag}${S.hw!=="auto"?" --hardware "+S.hw:""}${S.reg!=="single_node"?" --regime "+S.reg:""}`;
  const ratio=lo>0?hi/lo:1;
- $("headline").innerHTML=`What one ${esc(m[0])} call on ${esc(p.name)} emits`;
+ $("headline").textContent=`${m[0]} on ${p.name}`;
  const tot=r.meter;
  const pueLab=p.pueBand[0]===p.pueBand[2]?`${p.pueSrc} ${p.pue.toFixed(2)}`:`${p.pueSrc} ${p.pueBand[0].toFixed(2)}–${p.pueBand[2].toFixed(2)}`;
  const pw=x=>String(x).replace(/^(class|mix):/,'').replace(/_/g,' ').replace(/\+/g,' + ').replace(/\b([bhg]b?\d{3})\b/gi,m=>m.toUpperCase()).replace('neocloud colo','neocloud colocation').replace('chinese','Chinese');
@@ -1748,11 +1821,13 @@ function render(){
  const clampX=v=>Math.max(8,Math.min(92,X(v)));
  const close=shown.length===2&&Math.abs(X(shown[1].md)-X(shown[0].md))<16;
  $("axis").innerHTML=(r.hi>r.lo?`<div class="rng" style="left:${X(r.lo)}%;width:${X(r.hi)-X(r.lo)}%"></div>`:"")+Object.entries(ZI).map(([z,v])=>`<div class="d${cand.has(z)?" on":""}" style="left:${X(v)}%" title="${esc(z)} ${v} g/kWh"></div>`).join("")+shown.map((z,i)=>`<div class="lab" style="left:${clampX(z.md)}%;bottom:${14+(close&&i?18:0)}px">${esc(z.z)} ${Math.round(z.md)}</div>`).join("")+[0,200,400,600].map(t=>`<div class="tick" style="left:${X(t)}%">${t}</div>`).join("");
- $("big").innerHTML=`${sig(mid)}<small> mg</small>`;
- $("bigsub").textContent=`Modelled band ${sig(lo)} to ${sig(hi)} mg (operational + embodied, B=${e.bMid}) · ${sig(mid/S.out*1000,2)} µg/out tok · energy ${sig(r.meterLo*1000)}–${sig(r.meterHi*1000)} mWh`;
+ $("big").innerHTML=`Between <span>${grams(lo)}</span> and <span>${grams(hi)}</span> of CO₂e`;
+ $("central").innerHTML=`Central estimate <b>${grams(mid)}</b>. The top of the range is ${sig(ratio)} times the bottom.`;
+ providerPlot();
+ $("bigsub").textContent=`Electricity plus hardware manufacturing, B=${e.bMid} · ${sig(mid/S.out*1000,2)} µg/out tok · energy ${sig(r.meterLo*1000)}–${sig(r.meterHi*1000)} mWh`;
  const regLab={single_node:"single-node B=16–256 (default B=64)",interactive:"interactive B=8 (4–16)",single_stream:"single-stream B=1",agentic_single_stream:"dedicated single-stream B=1 + host/idle"}[S.reg]||S.reg;
  $("energy-method").textContent=`${e.method} · Serving regime: ${regLab} · Whole-server throughput unavailable.`;
- $("bigcov").innerHTML='In <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">six whole-server tests</a>, defaults ran about 3–7× high. All six measurements fell outside the range.';
+ $("bigcov").innerHTML='<b>The true figure may fall outside this range.</b> In <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">six whole-server tests</a>, defaults ran about 3–7× high. All six measurements fell outside the range.';
  {const t=tokenSplit(e,mid,S.inp+S.cac,S.out);
   $("split").textContent=`By token type (mid): prompt ${sig(t.unc)} mg${S.cac?` · cached prompt ${sig(t.cac)} mg`:""} · generated ${sig(t.gen)} mg. Per million tokens: input ${t.inMt==null?"–":sig(t.inMt/1000)+" g"}, output ${sig(t.outMt/1000)} g. Reasoning tokens count as generated.`;}
  const notes=[];
@@ -1928,6 +2003,7 @@ revealSection();
 const sync=()=>{render();zones();renderCompare()};
 $("examples").addEventListener("toggle",()=>{if($("examples").open) zones()});
 $("model").addEventListener("input",e=>{S.m=+e.target.value;sync()});
+$("provPlot").addEventListener("click",e=>{const row=e.target.closest(".pp");if(row){S.p=+row.dataset.p;sync()}});
 $("prov").addEventListener("input",e=>{S.p=+e.target.value;sync()});
 $("hw").addEventListener("input",e=>{S.hw=e.target.value;render()});
 $("reg").addEventListener("input",e=>{S.reg=e.target.value;render();renderCompare()});

@@ -1115,7 +1115,9 @@ def main(argv: list[str] | None = None) -> int:
     runs = [
         {**{key: row[key] for key in ("gpu", "workload", "mode", "cap_w", "measured_j",
                                       "gramly_default_band")},
-         "estimate": row["predictions"]["gramly_default"]}
+         "estimate": row["predictions"]["gramly_default"],
+         "others": {key: row["predictions"][key] for key in (
+             "gramly_candidate_roofline", "ecologits_joss2025", "green_ai_prompt_ext")}}
         for row in board["suites"]["wall_ac_18"]["rows"]
     ]
     rendered = {

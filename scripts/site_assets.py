@@ -19,7 +19,7 @@ if __name__ == "__main__":
                    "docs/lab/datacenter.html", "docs/lab/label.html", "studies/comparison/compare.html"):
         path = ROOT / source
         page = path.read_text(encoding="utf-8")
-        updated = re.sub(r'/(theme\.css|rankings\.css)(?:\?v=[a-f0-9]+)?"',
+        updated = re.sub(r'/(theme\.css|rankings\.css|meters\.css|meters\.js|meter-runs\.js)(?:\?v=[a-f0-9]+)?"',
                          lambda m: '/' + versioned(m[1]) + '"', page)
         if page != updated:
             path.write_text(updated, encoding="utf-8")

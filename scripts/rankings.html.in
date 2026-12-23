@@ -36,44 +36,44 @@
  <symbol id="water_embodied" viewBox="0 0 24 24"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13ZM9 15q0 3 3 3"/></symbol>
  <symbol id="training" viewBox="0 0 24 24"><path d="M3 3v18h18M5 6q3 0 5 6t11 5M5 11l4 5 4-4 4 2 4-5"/></symbol>
 </svg>
-<header class="hero">
- <div>
-  <h1>AI disclosure rankings</h1>
-  <p class="lead" aria-live="polite">@FINDING@</p>
- </div>
- <figure id="distribution" hidden>
-  <figcaption><strong id="measure"></strong><time datetime="@DATE@">@DATE@</time></figcaption>
-  <div id="groups"></div>
-  <p id="explain">Logos open details. Groups filter rankings.</p>
- </figure>
-</header>
+<div class="title">
+ <h1>AI disclosure rankings</h1>
+ <span>Updated <time datetime="@DATE@">@DATE@</time></span>
+</div>
 <div id="criteria" role="group" aria-label="Choose a disclosure criterion" hidden>
 @BUTTONS@
 </div>
-<dialog id="profile" aria-labelledby="company-name">
- <div class="profile-head"><h2 id="company-name"></h2><form method="dialog"><button autofocus>Close</button></form></div>
- <div id="company-body"></div>
-</dialog>
-<div class="intro">
- <div><h2>Company rankings</h2>
- <p>Higher scores mean more public information. They say nothing about which provider emits less. <a href="./research.html">See how gaps affect estimates</a>.</p></div>
+<section class="finding" aria-label="Finding">
+ <div>
+  <h2 class="lead" aria-live="polite">@FINDING@</h2>
+  <p>Higher scores mean more public information. They say nothing about which provider emits less. <a href="./research.html">See how gaps affect estimates</a>.</p>
+ </div>
+ <div id="levels" hidden></div>
+</section>
+<div class="toolbar">
+ <div id="order" role="group" aria-label="Order rankings by" hidden>Order by
+  <button type="button" data-order="score" aria-pressed="true">Overall score</button>
+  <button type="button" data-order="criterion" aria-pressed="false"></button>
+ </div>
  <label hidden id="finder">Find a company<input type="search" id="search" placeholder="Search both rankings"></label>
 </div>
 <div class="filters" hidden><span id="matches" role="status"></span><button id="reset" type="button">Clear filters</button></div>
+<p class="key"><span class="strip" aria-hidden="true"><i class="g1"></i><i class="g3"></i></span>Width shows a criterion’s weight. Fill shows its grade. The filled share is the score.</p>
 <div class="columns" id="rankings">
 @HOSTS@
 @MAKERS@
 </div>
+<div class="notes">
 <section id="methodology">
 <h2>How the scores work</h2>
-<p>We grade each criterion from 0 to 3 using <a href="./disclosure-index.html">public evidence</a>. A zero means the review found no qualifying disclosure. The score is the percentage of available weighted points, rounded for display. Ties share a rank. Each small bar shows a grade from empty (0) to full (3). A dash marks a criterion that does not apply.</p>
+<p>We grade each criterion from 0 to 3 using <a href="./disclosure-index.html">public evidence</a>. A zero means the review found no qualifying disclosure. The score is the percentage of available weighted points, rounded for display. Ties share a rank. Each bar fills from empty (0) to full (3).</p>
 <p>Location, energy per request and model size carry four times the weight of a standard criterion. Hardware carries twice the weight. Model size and training apply only to makers. These weights reflect Gramly’s judgement about which inputs most affect estimates.</p>
 <p><a href="./disclosure-index.html">Download the data</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md">Review changes</a> · <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Submit a correction</a></p>
 </section>
-<section><small>From disclosure to decisions</small>
-<h2>Can we tell which endpoint emits less?</h2>
+<section><h2>Can we tell which endpoint emits less?</h2>
 <p>In a <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md">routing study</a>, the leading endpoint fell short of the 85% confidence threshold for 15 of 17 models. The study compares modelled scenarios. We still need measured outcomes to check those choices.</p>
 <a href="./research.html">Read the findings and reproduce the experiments</a></section>
+</div>
 <footer>Gramly · <a href="https://github.com/fiacrerougieux/gramly">GitHub</a> · <a href="https://github.com/fiacrerougieux/gramly#citation">Cite the dataset</a></footer>
 </main>
 <script type="application/json" id="rubric">@RUBRIC@</script>
