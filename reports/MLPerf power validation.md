@@ -2,7 +2,7 @@
 
 On 21 saturated whole-server runs across 6 systems, the default estimate averaged **3.9 times** the measured energy per output token (95% interval 2.4 to 6.0). Single runs ranged from 1.45 to 10.2 times. The reported energy range contained **1/21** measurements.
 
-Every scored run is a busy eight-GPU NVIDIA server running TensorRT-LLM. These results say nothing about lightly loaded servers.
+Every scored run is a busy eight-GPU NVIDIA server running TensorRT-LLM. On a [lightly loaded server](Light%20load%20validation.md) the error runs the other way.
 
 | Set | Runs | Systems | Mean ratio | Range | In band | System mean (95% interval) |
 |---|---:|---:|---:|---|---:|---|

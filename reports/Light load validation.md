@@ -1,0 +1,76 @@
+# Gramly against a lightly loaded LLM server
+
+One research server with eight H100s used **88 joules per output token** over 645 metered hours. The default estimate for the same traffic is 2.7, or 3% of the reading. The server had no requests in 439 of those hours and still drew about 2,526 W.
+
+This is the reverse of the [benchmark result](MLPerf%20power%20validation.md), where busy servers used about a quarter of the default. Load decides the direction of the error.
+
+**This is one server at one research centre.** It kept three large models loaded for a few users. Do not read it as typical of commercial APIs.
+
+## Energy per token against load
+
+| Output tokens/s | Hours | Server W | J/token, whole server | J/token above idle | Default low / mid / high | Default ÷ whole server |
+|---|---:|---:|---:|---:|---|---:|
+| 0 to 1 | 39 | 2,536 | 5,075 | n/a | 1.0 / 3.2 / 8.3 | 0.00063 |
+| 1 to 3 | 25 | 2,542 | 1,410 | n/a | 1.2 / 3.5 / 8.7 | 0.0025 |
+| 3 to 10 | 13 | 2,559 | 428 | n/a | 1.3 / 4.0 / 9.4 | 0.0092 |
+| 10 to 30 | 12 | 2,595 | 144 | n/a | 1.1 / 3.3 / 8.0 | 0.023 |
+| 30 to 100 | 34 | 2,714 | 39.1 | 2.7 | 0.9 / 2.6 / 7.5 | 0.068 |
+| 100 to 300 | 70 | 2,851 | 19.4 | 2.2 | 1.0 / 2.8 / 7.6 | 0.15 |
+| over 300 | 13 | 3,218 | 6.9 | 1.5 | 0.9 / 2.5 / 6.9 | 0.36 |
+
+From the lightest to the busiest group, server power rises by 27%. Energy per token falls because the same power is shared among more tokens.
+
+Whole-server energy includes GPUs holding the other models. Energy above idle removes the 2,526 W idle draw, so it shows only what the requests added. It is omitted below 30 tokens/s, where it is smaller than the variation in idle power (2,502 to 2,560 W).
+
+## gpt-oss-120B alone
+
+These hours have at least 99% of output from one model. The other two models are loaded but nearly idle.
+
+| Output tokens/s | Hours | Server W | J/token, whole server | J/token above idle | Default low / mid / high | Default ÷ whole server |
+|---|---:|---:|---:|---:|---|---:|
+| 0 to 1 | 26 | 2,535 | 3,981 | n/a | 0.9 / 3.0 / 8.0 | 0.00076 |
+| 1 to 3 | 18 | 2,535 | 1,506 | n/a | 1.1 / 3.5 / 8.8 | 0.0023 |
+| 3 to 10 | 7 | 2,548 | 397 | n/a | 1.3 / 4.4 / 10.0 | 0.011 |
+| 10 to 30 | 7 | 2,552 | 151 | n/a | 1.0 / 3.4 / 8.2 | 0.023 |
+| 30 to 100 | 27 | 2,655 | 37.9 | 1.8 | 0.8 / 2.4 / 7.1 | 0.063 |
+| 100 to 300 | 56 | 2,753 | 20.0 | 1.6 | 0.8 / 2.7 / 7.4 | 0.13 |
+| over 300 | 3 | 3,085 | 4.3 | 0.8 | 0.7 / 2.2 / 6.7 | 0.51 |
+
+Qwen3-VL and Llama 4 Scout have too few single-model hours for a curve.
+
+## Totals
+
+| Period | Hours | Measured J/token | Default | Default with idle allowance |
+|---|---:|---:|---:|---:|
+| All metered hours | 645 | 87.5 | 2.7 | 3.0 |
+| Hours with requests | 206 | 29.4 | 2.7 | 3.0 |
+
+The idle allowance is the estimator's fleet average. It was never meant for a server this quiet.
+
+## Server power from GPU power
+
+The estimator converts GPU power to server power as 1,200 W plus 1.35 times GPU power. Applied to the logged GPU readings, it gives **0.983 times** the meter at the median hour (range 0.97 to 1.03). These readings were not used to fit it. So the shortfall above comes from how idle time and load are shared among tokens, not from this conversion.
+
+## Can a server's own sensor stand in for a meter?
+
+On these servers, yes. Across 213 server-hours, the built-in sensor (BMC) read 0.988 to 1.009 times the PDU.
+
+| Server | Hours | Median BMC ÷ PDU | Lowest | Highest |
+|---|---:|---:|---:|---:|
+| dgx003 | 71 | 0.9972 | 0.9878 | 1.0071 |
+| dgx004 | 71 | 0.9985 | 0.9878 | 1.0089 |
+| dgx005 | 71 | 0.9960 | 0.9910 | 1.0024 |
+
+All three are the same kind of eight-GPU H100 server. Other models need their own check. The PDU's calibration is not documented, so this shows agreement between two instruments, not accuracy.
+
+## Method and limits
+
+- Power is the sum of six PDU outlets, one per power supply, read every 30 seconds. Hours need 90% coverage from all six.
+- Joules per token divides summed energy by summed output tokens in each group.
+- Token counts come from the API usage log. Half-minutes with GPU activity but no logged tokens within five minutes are rare (0.2% of active ones), so little traffic is missing. If another server answered some logged requests, the true energy per token is higher.
+- The default is scored per hour at that hour's prompt to output ratio and a 500-token reply. The log does not mark cached prompt tokens, so all are treated as uncached.
+- gpt-oss-120B is scored at 4-bit and Qwen3-VL at 8-bit, as published. Scout is scored at 8-bit because it ran on two 80 GB cards. Qwen3-VL uses Qwen3-235B's profile.
+- Hours from one server are not independent. This counts as one system.
+- No estimator coefficient was changed.
+
+Source: [ORFEO dataset](https://doi.org/10.5281/zenodo.19468082), Area Science Park, CC BY 4.0, described in [arXiv 2611.22160](https://arxiv.org/abs/2611.22160). The [hourly table](../data/orfeo_llm_server.json) is rebuilt from the raw archive with `python3 scripts/refresh_orfeo.py --source DIR --download --check`.

@@ -174,7 +174,7 @@ def report(rows: list[dict]) -> str:
         f"Single runs ranged from {h['min']:.2f} to {h['max']:.1f} times. "
         f"The reported energy range contained **{h['in_band']}/{h['runs']}** measurements.", "",
         "Every scored run is a busy eight-GPU NVIDIA server running TensorRT-LLM. "
-        "These results say nothing about lightly loaded servers.", "",
+        "On a [lightly loaded server](Light%20load%20validation.md) the error runs the other way.", "",
         "| Set | Runs | Systems | Mean ratio | Range | In band | System mean (95% interval) |",
         "|---|---:|---:|---:|---|---:|---|",
         line("**Chat models**", h), line("Of which the frozen 18-run suite", ev["frozen_18"]),
