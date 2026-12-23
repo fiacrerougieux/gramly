@@ -302,6 +302,8 @@ Every estimate multiplies empirical GPU energy sweeps (InferenceX, ML.ENERGY v3,
 
 ## Citation
 
+To cite the exact **v0.8.0** archive, use [10.5281/zenodo.25550644](https://doi.org/10.5281/zenodo.25550644). To cite Gramly across all versions, use [10.5281/zenodo.25550643](https://doi.org/10.5281/zenodo.25550643).
+
 If you use Gramly (`grams-per-token`), its datasets or its validation reports in research or engineering work, use GitHub's **Cite this repository** button (backed by [CITATION.cff](https://github.com/fiacrerougieux/gramly/blob/main/CITATION.cff)) or cite the release directly:
 
 ```bibtex
