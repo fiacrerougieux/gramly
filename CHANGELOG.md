@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The rankings chart fits more comfortably on phones. Select a logo to open the company’s score, sources and disclosure gaps without losing your filters.
+
 - Returning visitors now fetch updated styles, chart code and company logos when those files change.
 
 - The site uses a neutral light palette and the dashboard’s charcoal and mint in dark mode. Company logos identify all 45 ranked companies across the chart, rankings and disclosure tables.

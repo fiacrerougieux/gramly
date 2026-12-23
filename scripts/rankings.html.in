@@ -11,7 +11,7 @@
 <meta name="description" content="Compare public disclosures from AI inference hosts and model makers. Inspect the evidence for energy use, location and hardware.">
 <meta property="og:title" content="AI provider disclosure rankings | Gramly">
 </head>
-<body>
+<body class="rankings">
 <a href="#main-content" class="skip-link">Skip to content</a>
 <div class="site-bar">
  <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
@@ -38,23 +38,25 @@
 </svg>
 <header class="hero">
  <div>
-  <small>Disclosure rankings · @DATE@</small>
-  <h1>What do AI providers disclose?</h1>
+  <h1>AI disclosure rankings</h1>
   <p class="lead" aria-live="polite">@FINDING@</p>
-  <p>Gramly reviews public company documents and tests how missing information affects emissions estimates. <a href="./research.html">Explore the research</a></p>
  </div>
  <figure id="distribution" hidden>
-  <figcaption><strong id="measure"></strong><span id="population"></span></figcaption>
+  <figcaption><strong id="measure"></strong><time datetime="@DATE@">@DATE@</time></figcaption>
   <div id="groups"></div>
-  <p id="explain" aria-live="polite"></p>
+  <p id="explain">Logos open details. Groups filter rankings.</p>
  </figure>
 </header>
 <div id="criteria" role="group" aria-label="Choose a disclosure criterion" hidden>
 @BUTTONS@
 </div>
+<dialog id="profile" aria-labelledby="company-name">
+ <div class="profile-head"><h2 id="company-name"></h2><form method="dialog"><button autofocus>Close</button></form></div>
+ <div id="company-body"></div>
+</dialog>
 <div class="intro">
  <div><h2>Company rankings</h2>
- <p>Higher scores mean more public information. They say nothing about which provider emits less. Select a company for its evidence and gaps.</p></div>
+ <p>Higher scores mean more public information. They say nothing about which provider emits less. <a href="./research.html">See how gaps affect estimates</a>.</p></div>
  <label hidden id="finder">Find a company<input type="search" id="search" placeholder="Search both rankings"></label>
 </div>
 <div class="filters" hidden><span id="matches" role="status"></span><button id="reset" type="button">Clear filters</button></div>
