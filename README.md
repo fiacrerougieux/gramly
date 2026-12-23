@@ -298,6 +298,8 @@ Every estimate multiplies empirical GPU energy sweeps (InferenceX, ML.ENERGY v3,
 - **[DATA_LICENSES.md](https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md):** Open licences, citations and refresh commands for every vendored dataset.
 - **Provider data corrections:** Open a [Provider Data Correction](https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml) issue to update hardware, regions, PUE or on-site power sources.
 
+[Help close a data gap](https://github.com/fiacrerougieux/gramly/labels/data-gap), [contribute a paired meter export](https://github.com/fiacrerougieux/gramly/issues/36) or read [how changes are reviewed](https://github.com/fiacrerougieux/gramly/blob/main/GOVERNANCE.md).
+
 ## Citation
 
 If you use Gramly (`grams-per-token`), its datasets or its validation reports in research or engineering work, use GitHub's **Cite this repository** button (backed by [CITATION.cff](https://github.com/fiacrerougieux/gramly/blob/main/CITATION.cff)) or cite the release directly:

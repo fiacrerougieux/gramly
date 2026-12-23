@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -98,6 +99,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26" # Active LTS (Lithium) until October 2027
+
+      - name: Require an AI assistance declaration
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/check_disclosure.py
 
       - name: Run unit, calibration, and Python/JS parity tests with the network blocked
         # Fails when any test, or any process a test starts, tries to open a connection.

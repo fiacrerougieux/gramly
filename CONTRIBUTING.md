@@ -96,6 +96,10 @@ Add `--json` for coefficients, per-group predictions, error factors and signed b
 
 The fit uses static batches of 1, 2, 4 and 8 sequences. A first-token run estimates prompt cost. Subtracting it from longer runs isolates the cost per decode step and per additional token. All controls share these coefficients. Fixed concurrency divides decode tokens by 1, 2 or 8 to approximate step count. The pooled control estimates concurrency from the other three trace families. The scheduler uses the observed number of steps with at least one decoder. Each of the 16 continuous groups gets equal weight in the exponential of mean absolute log error. A factor of 1 is exact. This retrospective check covers one GPU and model, with no server or cooling measurements.
 
+## Review
+
+See [Governance](GOVERNANCE.md) for review, disputes and maintainer nominations. Required CI checks read one line in the PR description, for example `AI assistance: Codex drafted tests` or `AI assistance: none`. Editing the description reruns CI. Dependabot PRs are exempt from this field. Reviewers check accuracy and commit trailers.
+
 ## Releases
 
 The maintainer cuts releases with `python3 scripts/release.py --write`, which computes the version from the commits since the last tag. Before tagging, run `python3 scripts/release_check.py`: it clones the current commit into a temporary folder and, with the network blocked, runs the web estimator, an offline usage report on the fixtures and the published audit's replay, and checks that each says which data it used and what its evidence basis is. Build release sdists (`python3 -m build`) from a clean checkout because hatchling reads the working tree and will pack untracked non-ignored drafts (for example under `reports/`).

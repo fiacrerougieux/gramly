@@ -14,7 +14,9 @@
 
 <!-- For any new or changed figure: the primary source (URL), its date, and its licence. Generated files must come from rerunning their script, named here. Write "none" if no data changed. -->
 
-## AI assistance
+## AI assistance (required)
+
+AI assistance: <!-- Enter none or name the tool and its role on this line. -->
 
 <!-- State any AI tools/models used substantively for code, tests, data extraction or prose (write "none" if none). Use `Assisted-by:` trailers in commits rather than `Co-Authored-By:`. -->
 
