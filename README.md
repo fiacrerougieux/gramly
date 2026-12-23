@@ -10,7 +10,7 @@ Gramly is an open research project. We review what AI companies publish about in
 
 - **Disclosure.** In our [22 December 2026 review](https://github.com/fiacrerougieux/gramly/blob/main/data/disclosure.json) of 25 inference hosts and 20 model makers, none earned full credit for reporting energy per request through an API. We rank the two groups separately. A higher score means better public documentation. It tells you nothing about which company emits less.
 - **Decisions.** For [15 of 17 models](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md), the leading endpoint fell below our 85% confidence threshold against at least one alternative. These comparisons depend on simulated scenarios.
-- **Measurement.** In [six power-limited whole-server tests](https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md), defaults estimated about 3 to 7 times the measured energy, with 0/6 measurements inside the reported energy band. Avoid using these estimates for formal emissions reporting.
+- **Measurement.** On [21 busy whole-server runs across six systems](https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md), defaults averaged about 4 times the measured energy (95% interval 2.4 to 6.0), with 1/21 measurements inside the reported energy band. Lightly loaded servers are largely untested. Avoid using these estimates for formal emissions reporting.
 
 [Reproduce a result](research/experiments/README.md) · [Review the evidence](reports/README.md) · [Correct a provider record](https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml)
 

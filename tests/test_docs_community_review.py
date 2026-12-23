@@ -224,7 +224,7 @@ class ContributorFiles(unittest.TestCase):
         self.assertIn("0/6", page)
         self.assertIn("Python 3.11 or later", page)
         self.assertIn("estimateIT(FP_MODEL", page)
-        self.assertIn("0/6 measurements inside the reported energy band", README)
+        self.assertIn("1/21 measurements inside the reported energy band", README)
 
 
 class ReleaseCheck(unittest.TestCase):
