@@ -5,6 +5,7 @@ import copy
 import csv
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -137,6 +138,28 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertIn("provider-data-correction.yml", md)
         self.assertIn("provider-data-correction.yml", html)
 
+    def test_rankings_follow_weighted_scores_and_ties(self):
+        index = json.loads(bdi.OUT_JSON.read_text())
+        page = bdi.render_rankings(index)
+        self.assertEqual(page, (ROOT / "docs/index.html").read_text())
+        self.assertNotIn('src="estimator.js"', page)
+        self.assertNotIn("Tier ", page)
+        for key in index["_meta"]["criteria"]:
+            self.assertIn(f'<symbol id="{key}"', page)
+            self.assertEqual(page.count(f'data-key="{key}"'), 1)
+        for role in ("host", "maker"):
+            group = [c for c in index["companies"] if c["role"] == role]
+            section = page.split(f'id="{role}s">')[1].split("</section>")[0]
+            rows = section.split('<details class="company">')[1:]
+            self.assertEqual(len(rows), len(group))
+            for row, company in zip(rows, sorted(group, key=lambda c: (-c["points"], c["name"].casefold()))):
+                rank = 1 + sum(c["points"] > company["points"] for c in group)
+                self.assertIn(f'<span>{rank}</span><strong>{company["name"]}</strong>', row)
+                self.assertIn(f'<b>{company["points"] / company["max_points"]:.0%}</b>', row)
+                self.assertIn("Suggest a correction", row)
+                grades = [str(company["grades"][k]["g"]) for k in bdi.CRITERION_NAMES]
+                self.assertEqual(re.findall(r'data-grade="([^"]+)"', row), grades)
+
     def test_docs_and_readme_counts_and_versions_stay_in_sync(self):
         import token_carbon
 
@@ -162,7 +185,7 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertIn(f"(Version {ver})", methodology)
         self.assertIn(f"version = {{{ver}}}", methodology)
 
-        index_html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        index_html = (ROOT / "docs" / "calculator.html").read_text(encoding="utf-8")
         self.assertIn(f">{pr_n} mapped<", index_html)
         for code, label, _ in bdi.TIERS:
             self.assertIn(f'["{code}","{label}"', index_html)

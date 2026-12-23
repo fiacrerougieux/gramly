@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The website opens on the calculator. The [usage guide](USAGE.md) covers local reports, dashboard setup and integrations.
+- The website opens on separate disclosure rankings for inference hosts and model makers. Explore eight criteria, check company sources and compare estimates with meter readings on the research page. Saved calculator links still work. The [usage guide](USAGE.md) covers local reports, dashboard setup and integrations.
 - The energy gallery, power map, comparator and calibration page moved to `docs/lab/`. Existing links redirect there.
 - Eight provider entries now explain which routing assumptions remain unverified. Estimates are unchanged.
 

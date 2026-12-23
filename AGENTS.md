@@ -80,7 +80,7 @@ python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py
 ## Architecture map
 
 - **Core Python (repo root):** `token_carbon.py`, `grid.py`, `provenance.py`, `router.py`, `advisor.py`, `report.py`, `statusline.py`, `usage_import.py`, `otel.py`, `mcp_server.py`, `label.py`. Python >=3.11 **standard library only**; never add third-party runtime dependencies here.
-- **Browser calculator (`docs/`):** `docs/index.html`, `docs/calculator.html` (redirect stub), `docs/estimator.js`, `docs/lab/label.html`, `docs/disclosure-index.html`, `docs/lab/calibration.html`, `docs/copilot.html`, and `docs/llms.txt`. Must stay numerically aligned with Python (`tests/test_calculator_parity.py`).
+- **Browser calculator (`docs/`):** `docs/index.html` (generated rankings), `docs/calculator.html`, `docs/research.html`, `docs/tools.html`, `docs/estimator.js`, `docs/lab/label.html`, `docs/disclosure-index.html`, `docs/lab/calibration.html`, `docs/copilot.html`, and `docs/llms.txt`. Must stay numerically aligned with Python (`tests/test_calculator_parity.py`).
 - **Local dashboard (`app/`):** Bun/TypeScript server (`app/src/`), static UI (`app/public/`), CLI wrapper (`app/cli.mjs`), and Python estimator sidecar (`app/sidecar/emissions_server.py`). Read [`app/AGENTS.md`](./app/AGENTS.md) when editing `app/`.
 - **Data (`data/`):** Curated JSON files (each entry citing a primary source) and script-generated JSON/CSV files. Full map in [`CONTRIBUTING.md`](./CONTRIBUTING.md); licensing and refresh commands in [`DATA_LICENSES.md`](./DATA_LICENSES.md).
 - **Reports and notes (`reports/`, `research_notes/`):** See [`reports/README.md`](./reports/README.md) for which tracked reports are CI-verified/generated versus scripted studies and point-in-time research memos. No production code reads `research_notes/`. Always save or copy completed research reports and their companion evidence inventories (JSON/CSV) into `research_notes/<Topic>/` rather than leaving them only in an external agent artifact directory.
@@ -90,10 +90,10 @@ python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py
 ## Hard invariants
 
 1. **Never edit generated artifacts by hand.** Always rerun the generator script for:
-   - `GENERATED CONSTANTS` block in `docs/estimator.js` and pre-rendered `GENERATED` static HTML tables (`SC_*`, `PARETO_TBODY`, `RANK_ROWS`) in `docs/index.html` (`scripts/sync_web_constants.py`)
+   - `GENERATED CONSTANTS` block in `docs/estimator.js` and pre-rendered `GENERATED` static HTML tables (`SC_*`, `PARETO_TBODY`, `RANK_ROWS`) in `docs/calculator.html` (`scripts/sync_web_constants.py`)
    - `data/scorecard.json`, `data/scorecard.csv` (`scripts/scorecard.py`)
-   - `data/disclosure_index.json`, `data/disclosure_index_*.csv`, `reports/Disclosure changelog.md`, `docs/disclosure-index.html` (`scripts/build_disclosure_index.py`)
-   - `data/calibration_leaderboard.json`, `reports/Calibration leaderboard.md`, `docs/lab/calibration.html` (`scripts/calibration_leaderboard.py`)
+   - `data/disclosure_index.json`, `data/disclosure_index_*.csv`, `reports/Disclosure changelog.md`, `docs/disclosure-index.html`, `docs/index.html` from `scripts/rankings.html.in` (`scripts/build_disclosure_index.py`)
+   - `data/calibration_leaderboard.json`, `reports/Calibration leaderboard.md`, `docs/lab/calibration.html`, `docs/meter-runs.js` (`scripts/calibration_leaderboard.py`)
    - `data/energy_gallery.json`, `data/energy_gallery.csv`, `docs/lab/gallery.html` (`scripts/build_energy_gallery.py`)
    - `reports/Router baseline audit.md` and `reports/Router baseline audit.manifest.json` (`scripts/audit_router_baselines.py --offline --write-report`)
    - `reports/Model validation.md` (`scripts/validate_model.py --write-report`)

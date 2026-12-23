@@ -5,10 +5,11 @@ Promotes Gramly's curated provider infrastructure and disclosure datasets into a
 single versioned, schema-validated, machine-readable release bundle:
 
   - data/disclosure_index.json             (validated against data/disclosure_index.schema.json)
-  - data/disclosure_index_companies.csv    (flat 21-company disclosure scorecard)
-  - data/disclosure_index_providers.csv    (flat 73-provider endpoint infrastructure table)
+  - data/disclosure_index_companies.csv    (flat company disclosure scorecard)
+  - data/disclosure_index_providers.csv    (flat provider endpoint infrastructure table)
   - data/disclosure_history.json           (versioned snapshots for longitudinal diffing)
   - reports/Disclosure changelog.md        (automated human-readable disclosure diff log)
+  - docs/index.html                        (provider rankings)
   - docs/disclosure-index.html             (self-contained offline explorer page)
 
 Deterministic and strictly offline under scripts/no_network.py.
@@ -30,6 +31,7 @@ import json
 import re
 import subprocess
 import sys
+from html import escape
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -40,6 +42,7 @@ if str(ROOT) not in sys.path:
 
 import grid  # noqa: E402
 import token_carbon as tc  # noqa: E402
+from scripts.scorecard import CRITERIA_WEIGHTS  # noqa: E402
 from scripts.sync_web_constants import CLOUD_MAP  # noqa: E402
 
 SCHEMA_VERSION = "1.0.0"
@@ -968,6 +971,115 @@ def render_changelog(index: dict[str, Any], history: dict[str, Any]) -> str:
 
 # --- Self-contained offline static web explorer -----------------------------
 
+# The order also defines the columns of the grade strip in each ranking.
+CRITERION_NAMES = {
+    "per_request_energy": "Request energy",
+    "location": "Location",
+    "hardware": "Hardware",
+    "model_size": "Model size",
+    "pue": "Facility efficiency",
+    "accounting": "Carbon accounting",
+    "water_embodied": "Water & embodied",
+    "training": "Training",
+}
+
+
+def render_rankings(index: dict[str, Any]) -> str:
+    """Rank within roles by unrounded points. Each role has one denominator."""
+    rubric = index["_meta"]["rubric"]
+    companies = index["companies"]
+    # Each statement counts companies at or above the specified rubric level.
+    findings = {
+        "per_request_energy": (3, "energy readings for individual requests through an API"),
+        "location": (3, "the serving location of individual requests in API responses or logs"),
+        "hardware": (2, "hardware details for a specific model or endpoint"),
+        "model_size": (3, "both total and active parameter counts"),
+        "pue": (2, "power usage effectiveness figures for a region or site"),
+        "accounting": (2, "both location- and market-based emissions or hourly carbon-free shares"),
+        "water_embodied": (2, "per-request figures for water or embodied emissions"),
+        "training": (1, "compute, energy or emissions figures for the final training run"),
+    }
+    buttons = []
+    for key, name in CRITERION_NAMES.items():
+        threshold, description = findings[key]
+        grades = [c["grades"][key]["g"] for c in companies if c["grades"][key]["g"] != "na"]
+        count = sum(g >= threshold for g in grades)
+        role = "companies" if len(grades) == len(companies) else "model makers"
+        finding = f"We found {description} for {count} of {len(grades)} {role} reviewed."
+        buttons.append(f'<button type="button" data-key="{key}" data-finding="{escape(finding)}">'
+                       '<svg aria-hidden="true">'
+                       f'<use href="#{key}"/></svg>{escape(name)}</button>')
+
+    improvements = {
+        "per_request_energy": "Return the energy used by each request in the API response.",
+        "location": "Include the serving region in each response or request log.",
+        "model_size": "Publish the total and active parameter counts for the model.",
+        "hardware": "Identify the accelerator used at each endpoint.",
+        "pue": "Publish independently assured power usage effectiveness for each site.",
+        "accounting": "Report hourly carbon-free electricity shares.",
+        "water_embodied": "Publish assured per-request water and embodied emissions data.",
+        "training": "Include experiments, failed runs and post-training in the development footprint.",
+    }
+
+    def row(company: dict[str, Any], rank: int) -> str:
+        grades = company["grades"]
+        bars, evidence = [], []
+        for key, name in CRITERION_NAMES.items():
+            item = grades[key]
+            grade = item["g"]
+            status = "Not applicable" if grade == "na" else f"{grade}/3"
+            bars.append(f'<i class="g{grade}" data-grade="{grade}" title="{escape(name)} {status}"></i>')
+            if grade == "na":
+                continue
+            finding = escape(rubric[key][grade]) if grade else "No qualifying disclosure found"
+            url = item.get("src", "")
+            if url.startswith(("https://", "http://")):
+                finding = f'<a href="{escape(url)}">{finding}</a>'
+            checked = escape(item.get("checked", ""))
+            evidence.append(f'<li><b>{escape(name)} {grade}/3</b> {finding}'
+                            + (f' <time>{checked}</time>' if checked else '') + '</li>')
+        gaps = [k for k in CRITERION_NAMES if grades[k]["g"] not in ("na", 3)]
+        improvement = ""
+        if gaps:
+            key = max(gaps, key=lambda k: (3 - grades[k]["g"]) * CRITERIA_WEIGHTS[k])
+            improvement = f'<p><b>Suggested disclosure</b> {improvements[key]}</p>'
+        name = escape(company["name"])
+        score = company["points"] / company["max_points"]
+        return (
+            f'<details class="company"><summary><span>{rank}</span><strong>{name}</strong>'
+            f'<span class="strip" aria-hidden="true">{"".join(bars)}</span>'
+            f'<b>{score:.0%}</b></summary>'
+            f'<div class="evidence">{company["points"]} of {company["max_points"]} weighted points. '
+            f'Dates show when we checked each field.<ul>{"".join(evidence)}</ul>{improvement}'
+            f'<a href="{REPO_URL}/issues/new?template=provider-data-correction.yml">Suggest a correction</a>'
+            '</div></details>'
+        )
+
+    def ranking(role: str, title: str) -> str:
+        group = [c for c in companies if c["role"] == role]
+        if len({c["max_points"] for c in group}) != 1:
+            raise ValueError(f"Inconsistent disclosure denominators for {role}")
+        group.sort(key=lambda c: (-c["points"], c["name"].casefold()))
+        rows = []
+        rank = 0
+        for i, company in enumerate(group):
+            if not i or company["points"] != group[i - 1]["points"]:
+                rank = i + 1
+            rows.append(row(company, rank))
+        return (f'<section id="{role}s"><h3>{title} <span>{len(group)}</span></h3>\n'
+                + "\n".join(rows) + '\n</section>')
+
+    count = sum(c["grades"]["per_request_energy"]["g"] == 3 for c in companies)
+    finding = (f'Our review found API documentation for per-request energy readings at '
+               f'<strong>{count} of {len(companies)}</strong> companies.')
+    page = (ROOT / "scripts/rankings.html.in").read_text(encoding="utf-8")
+    return (page.replace("@DATE@", escape(index["_meta"]["as_of"]))
+            .replace("@FINDING@", finding).replace("@BUTTONS@", "\n".join(buttons))
+            .replace("@HOSTS@", ranking("host", "Inference hosts"))
+            .replace("@MAKERS@", ranking("maker", "Model makers"))
+            .replace("@RUBRIC@", json.dumps(rubric).replace("<", r"\u003c")))
+
+
 def render_html(index: dict[str, Any], history: dict[str, Any]) -> str:
     """Render docs/disclosure-index.html (zero external requests, zero em-dashes)."""
     snaps = history.get("snapshots", [])
@@ -1007,7 +1119,7 @@ def render_html(index: dict[str, Any], history: dict[str, Any]) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Inference Disclosure Index | Gramly</title>
-<meta name="description" content="Versioned open dataset of AI provider disclosure grades, 73 mapped inference endpoints, 51 harmonised grid zones, PUE bands, and longitudinal disclosure changelog.">
+<meta name="description" content="Download provider disclosure grades, grid zones and facility efficiency assumptions. Review sources and historical changes.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <style>{(ROOT / "docs/theme.css").read_text(encoding="utf-8")}</style>
 <style>
@@ -1055,15 +1167,11 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
  <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
  <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
  <nav id="site-links" aria-label="Site">
-  <a href="./index.html#tools">Calculator</a>
-  <a href="./gallery.html">Energy gallery</a>
-  <a href="./label.html">Carbon label</a>
-  <a href="./datacenter.html">Power map</a>
-  <a href="./disclosure-index.html" aria-current="page">Disclosure</a>
-  <a href="./calibration.html">Calibration</a>
+  <a href="./index.html">Rankings</a>
   <a href="./research.html">Research</a>
-  <a href="./copilot.html">Copilot study</a>
-  <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
+  <a href="./calculator.html">Calculator</a>
+  <a href="./tools.html">Tools</a>
+  <a href="./disclosure-index.html" aria-current="page">Data</a>
  </nav>
 </div>
 <script>{(ROOT / "docs/navigation.js").read_text(encoding="utf-8")}</script>
@@ -1071,6 +1179,11 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
 <header>
   <div class="eyebrow">Gramly &nbsp; / &nbsp; Provider data &nbsp; / &nbsp; {as_of}</div>
   <h1>AI Inference Disclosure Index</h1>
+  <div class="nav-links">
+    <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences</a>
+    <a href="https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md">Methods</a>
+    <a href="https://github.com/fiacrerougieux/gramly#citation">Cite Gramly</a>
+  </div>
   <p>See what AI providers disclose about where they run models, which hardware they use and how much energy each request takes. Filter by company or explore the infrastructure behind each endpoint.</p>
   <div class="nav-links">
     <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md">Markdown changelog</a>
@@ -1155,7 +1268,7 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
 </section>
 
 <footer>
-  <a href="./index.html#tools">Gramly calculator</a> · <a href="./calibration.html">Calibration leaderboard</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences &amp; provenance</a><br>
+  <a href="./calculator.html#tools">Gramly calculator</a> · <a href="./lab/calibration.html">Calibration leaderboard</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences &amp; provenance</a><br>
   Self-contained offline snapshot generated by <code>scripts/build_disclosure_index.py</code>. No external scripts or network requests.
 </footer>
 </main>
@@ -1207,7 +1320,7 @@ function renderCompanies() {{
       const link = g.src ? ' <a href="' + esc(g.src) + '" target="_blank" rel="noopener">source</a>' : '';
       return '<li><b>' + esc(k) + ' (' + esc(g.g) + '):</b> ' + esc(g.note || g.quote || '') + link + '</li>';
     }}).filter(Boolean).join('');
-    const rfpLi = bt.rfp_question ? '<li><b>RFP boundary check:</b> ' + esc(bt.rfp_question) + ' (<a href="./datacenter.html">See ISO 30134-2 meter boundaries</a>)</li>' : '';
+    const rfpLi = bt.rfp_question ? '<li><b>RFP boundary check:</b> ' + esc(bt.rfp_question) + ' (<a href="./lab/datacenter.html">See ISO 30134-2 meter boundaries</a>)</li>' : '';
     const details = (evItems || rfpLi) ? '<details class="ev"><summary>Evidence &amp; RFP check</summary><ul>' + rfpLi + evItems + '</ul></details>' : '';
     const sp = (c.spread_today ? c.spread_today + 'x' : 'n/a') + ' -> ' + (c.spread_full ? c.spread_full + 'x' : 'n/a');
     const bScore = bt.boundary_score ?? 0;
@@ -1352,6 +1465,7 @@ def main(argv: list[str] | None = None) -> int:
         OUT_PROVIDERS_CSV: render_providers_csv(index),
         OUT_CHANGELOG: render_changelog(index, history),
         OUT_HTML: render_html(index, history),
+        ROOT / "docs/index.html": render_rankings(index),
     }
 
     if args.check:

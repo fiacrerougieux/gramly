@@ -867,15 +867,11 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
  <a class="brand" href="../index.html" aria-label="Gramly home">Gramly</a>
  <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
  <nav id="site-links" aria-label="Site">
-  <a href="../index.html#tools">Calculator</a>
-  <a href="./gallery.html" aria-current="page">Energy gallery</a>
-  <a href="./label.html">Carbon label</a>
-  <a href="./datacenter.html">Power map</a>
-  <a href="../disclosure-index.html">Disclosure</a>
-  <a href="./calibration.html">Calibration</a>
+  <a href="../index.html">Rankings</a>
   <a href="../research.html">Research</a>
-  <a href="../copilot.html">Copilot study</a>
-  <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
+  <a href="../calculator.html">Calculator</a>
+  <a href="../tools.html">Tools</a>
+  <a href="../disclosure-index.html">Data</a>
  </nav>
 </div>
 <script src="../navigation.js"></script>

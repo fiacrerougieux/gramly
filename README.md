@@ -1,12 +1,22 @@
 # Gramly
 
-Estimate how much a language model request might emit, or review a month of coding sessions on your computer. Use the range to compare changes in token counts, hardware and electricity supply.
+**What do AI providers disclose about the energy behind a request?**
 
-**How far off can it be?** In [six whole-server tests](https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md), the defaults estimated about 3 to 7 times the measured energy, with 0/6 measurements inside the reported energy band. The range shows what changes under different assumptions. It cannot tell you the actual emissions of a call. Avoid using it for formal reporting.
+Gramly is an open research project. We review what AI companies publish about inference infrastructure and test how accurately we can estimate energy use from those disclosures.
+
+[Provider rankings](https://fiacrerougieux.github.io/gramly/) · [Research](https://fiacrerougieux.github.io/gramly/research.html) · [Calculator](https://fiacrerougieux.github.io/gramly/calculator.html) · [Tools](https://fiacrerougieux.github.io/gramly/tools.html) · [Data](https://fiacrerougieux.github.io/gramly/disclosure-index.html)
+
+## What we found
+
+- **Disclosure.** In our [22 December 2026 review](https://github.com/fiacrerougieux/gramly/blob/main/data/disclosure.json) of 25 inference hosts and 20 model makers, none earned full credit for reporting energy per request through an API. We rank the two groups separately. A higher score means better public documentation. It tells you nothing about which company emits less.
+- **Decisions.** For [15 of 17 models](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md), the leading endpoint fell below our 85% confidence threshold against at least one alternative. These comparisons depend on simulated scenarios.
+- **Measurement.** In [six power-limited whole-server tests](https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md), defaults estimated about 3 to 7 times the measured energy, with 0/6 measurements inside the reported energy band. Avoid using these estimates for formal emissions reporting.
+
+[Reproduce a result](research/experiments/README.md) · [Review the evidence](reports/README.md) · [Correct a provider record](https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml)
 
 ## Quick start
 
-[Open the calculator](https://fiacrerougieux.github.io/gramly/#tools) to try one request without installing anything. Start with your input and output token counts, then change one setting at a time. The default assumes a shared server processing 64 sequences together, with a range of 16 to 256.
+[Open the calculator](https://fiacrerougieux.github.io/gramly/calculator.html) to try one request without installing anything. Start with your input and output token counts, then change one setting at a time. The default assumes a shared server processing 64 sequences together, with a range of 16 to 256.
 
 ## Offline usage report
 
@@ -37,7 +47,7 @@ print(f"{f.usage_g_low:.2g} to {f.usage_g_high:.2g} g CO2e, mid {f.usage_g_mid:.
 
 Grams are gCO2e for the one request. The example shows operational emissions. The calculator also includes a share of hardware manufacturing (`embodied_g`). Offline estimates use annual grid averages.
 
-For models without published sizes, the Python API requires explicit `total_b` and `active_b` assumptions. The report tries a range of sizes. See the [methodology](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md), [18-run comparison](https://github.com/fiacrerougieux/gramly/blob/main/reports/Candidate%20validation.md) and [reports index](https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md).
+For models without published sizes, the Python API requires explicit `total_b` and `active_b` assumptions. The report tries a range of sizes. See the [methodology](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md) and [18-run comparison](https://github.com/fiacrerougieux/gramly/blob/main/reports/Candidate%20validation.md).
 
 ## Citation
 
