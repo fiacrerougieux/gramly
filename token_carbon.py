@@ -248,6 +248,9 @@ INFRA_EMBODIED_UPLIFT_BAND = (1.25, 1.325, 1.40)
 # Share of validation cases whose measured energy fell inside the modelled low-high energy range
 # (reports/Model validation.md §5: ML.ENERGY dense B200 78.4%, H100 92.2%, InferenceX MoE 95.0%).
 RANGE_COVERAGE = (0.78, 0.95)
+# Default against whole-server AC meters (reports/MLPerf power validation.md, reports/Light load validation.md).
+WALL_CHECK = ("on 21 busy 8-GPU server runs across 6 systems, defaults averaged about 4x the measured energy "
+              "(95% interval 2.4 to 6.0x, 1/21 in band); on one lightly loaded server they were about 30x too low")
 LIFETIME_S_LOW = 6 * 365 * 24 * 3600   # 6 yr -> lower embodied/s
 LIFETIME_S_HIGH = 4 * 365 * 24 * 3600  # 4 yr -> higher embodied/s
 
@@ -2478,7 +2481,7 @@ class Footprint:
             "large_ep": "disaggregated EP fleet B=4096 (1024–16384)",
         }.get(regime, regime)
         cov = (f"  [regime: {regime_label}; energy range held the measured value in {RANGE_COVERAGE[0]*100:.0f}–{RANGE_COVERAGE[1]*100:.0f}% "
-               f"of in-sample GPU cases by group, 0/6 in separate AC wall tests]")
+               f"of in-sample GPU cases by group, 1/21 in separate AC wall tests]")
         if self.provenance.get("server"):
             cov = "  [server sensitivity only, no calibrated coverage or meter error model]"
         elif self.provenance.get("range_coverage") is None:

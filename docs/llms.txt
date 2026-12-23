@@ -3,7 +3,7 @@
 Gramly reviews public disclosures by AI providers and tests energy estimates against meters. Disclosure scores measure the information available to users. They cannot identify the lowest-emission company.
 
 - [Rankings](https://fiacrerougieux.github.io/gramly/) show inference hosts and model makers separately, with dated evidence.
-- [Research](https://fiacrerougieux.github.io/gramly/research.html) compares estimates with measurements and links to reproducible studies. In six power-limited tests the defaults ran about 3 to 7 times high.
+- [Research](https://fiacrerougieux.github.io/gramly/research.html) compares estimates with measurements and links to reproducible studies. On 21 busy server runs across six systems the defaults averaged about 4 times the measured energy. On one lightly loaded server they were about 30 times too low.
 - [Calculator](https://fiacrerougieux.github.io/gramly/calculator.html) compares two configurations in the browser.
 - [Offline report](https://github.com/fiacrerougieux/gramly#offline-usage-report) reads local usage records with `grams-report`.
 - [Usage guide](https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md) covers CLI options, import formats and integrations.

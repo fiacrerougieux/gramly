@@ -2,6 +2,8 @@
 
 Scope: MI300X, MI325X, MI355X (and MI350X), MI450-series / MI455X in the Helios rack. Research done 10 Dec 2026. Vendor claims are labelled "AMD claim". Figures marked "derived" were computed in these notes, not by the source.
 
+> **Correction, 24 December 2026.** AMD data is not limited to provisioned power. `data/inferencex_power.json` has 19 AMD rows built from measured GPU power. They cover the GPUs only. No whole-server reading for an AMD data-centre GPU was found.
+
 ## 1. Measured energy per output token (MI300X / MI325X / MI355X / MI450)
 
 ### Takeaway

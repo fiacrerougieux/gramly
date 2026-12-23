@@ -6,17 +6,19 @@ contributed record declares:
   - metered_scope: 'facility' | 'it' | 'gpu'
   - metered_attribution: 'request' | 'allocated' | 'shared_window'
   - metered_share: (0, 1] when metered_attribution == 'shared_window'
+  - meter_type: 'external_ac' (PDU, wattmeter) | 'server_sensor' (BMC, power supply) | 'gpu_sensor'
+  - n_gpus: GPUs in the metered server or servers
 
-Records with scope 'facility' or 'it' (and valid attribution) enter the standing
+Records with scope 'facility' or 'it', valid attribution and an external AC meter enter the standing
 whole-server Observed vs Predicted table in `scripts/calibration_leaderboard.py`.
-Records with scope 'gpu' are retained as GPU-boundary evidence only and never
-replace whole-server AC wall power.
+Server-sensor and GPU records are kept as separate evidence and never replace
+whole-server AC wall power.
 
 Usage:
     python3 scripts/ingest_meter_export.py --validate
     python3 scripts/ingest_meter_export.py --from-reconcile path/to/reconcile.json \
         --id op-h200-qwen3-235b-interactive --operator "Example Lab" \
-        --model qwen/qwen3-235b-a22b --hardware h200 --precision fp8 \
+        --model qwen/qwen3-235b-a22b --hardware h200 --n-gpus 8 --meter-type external_ac --precision fp8 \
         --serving-regime interactive --license CC-BY-4.0 --provenance-url https://...
 """
 from __future__ import annotations
@@ -47,10 +49,14 @@ REQUIRED_FIELDS = (
     "metered_scope",
     "metered_attribution",
     "metered_energy_wh",
+    "meter_type",
+    "n_gpus",
     "output_tokens",
     "provenance_url",
     "license",
 )
+
+METER_TYPES = ("external_ac", "server_sensor", "gpu_sensor")
 
 
 def _finite_pos(value: Any, name: str) -> float:
@@ -67,7 +73,7 @@ def validate_record(rec: dict[str, Any]) -> dict[str, Any]:
     """Validate one paired meter export and run settlement meter-scope checks.
 
     Returns a normalised dict with `meter_check` (from `router._meter_reading`),
-    `wall_eligible` (True iff scope is 'it' or 'facility' and meter_check['used']),
+    `wall_eligible` (True iff an external AC meter covers scope 'it' or 'facility' and meter_check['used']),
     and `observed_it_j_per_out_tok` (or `observed_gpu_j_per_out_tok` for GPU scope).
     """
     if not isinstance(rec, dict):
@@ -81,6 +87,15 @@ def validate_record(rec: dict[str, Any]) -> dict[str, Any]:
     regime = str(rec["serving_regime"]).strip()
     if regime not in tc.SERVING_REGIME_BATCH:
         raise ValueError(f"Unknown serving_regime: {regime}")
+
+    meter_type = str(rec["meter_type"]).strip().lower()
+    if meter_type not in METER_TYPES:
+        raise ValueError(f"meter_type must be one of: {', '.join(METER_TYPES)}")
+    n_gpus = _finite_pos(rec["n_gpus"], "n_gpus")
+    if not n_gpus.is_integer():
+        raise ValueError("n_gpus must be a whole number")
+    if str(rec["precision"]).strip().lower() not in tc.QUANT_TO_BITS:
+        raise ValueError(f"Unknown precision: {rec['precision']}")
 
     out_tok = _finite_pos(rec["output_tokens"], "output_tokens")
     prompt_tok = float(rec.get("prompt_tokens") or 0)
@@ -105,13 +120,16 @@ def validate_record(rec: dict[str, Any]) -> dict[str, Any]:
     if meter_check["reason"] in ("not_a_number", "no_scope", "no_attribution", "shared_window_unallocated"):
         raise ValueError(f"Meter check failed: {meter_check['reason']}")
 
+    if (scope == "gpu") != (meter_type == "gpu_sensor"):
+        raise ValueError("gpu_sensor goes with metered_scope 'gpu', and the other meter types with 'it' or 'facility'")
+
     # Compute attributed Wh at the record's native measurement boundary
     attributed_wh = float(meter_check["reading_wh"])
     if meter_check["attribution"] == "shared_window":
         attributed_wh *= float(meter_check["share"])
 
     # Convert to server IT / AC wall boundary (before PUE) when comparing to IT/wall models
-    wall_eligible = bool(meter_check["used"] and scope in ("it", "facility"))
+    wall_eligible = bool(meter_check["used"] and scope in ("it", "facility") and meter_type == "external_ac")
     observed_it_j: float | None = None
     observed_facility_j: float | None = None
     observed_gpu_j: float | None = None
@@ -133,6 +151,8 @@ def validate_record(rec: dict[str, Any]) -> dict[str, Any]:
         "precision": str(rec["precision"]).lower(),
         "serving_regime": regime,
         "observed_batch": float(rec["observed_batch"]) if rec.get("observed_batch") is not None else None,
+        "meter_type": meter_type,
+        "n_gpus": int(n_gpus),
         "metered_scope": scope,
         "metered_attribution": meter_check["attribution"],
         "metered_share": meter_check["share"],
@@ -174,8 +194,8 @@ def score_record(norm: dict[str, Any]) -> dict[str, Any]:
     cached_tok = norm["cached_tokens"]
     uncached_in = max(0, prompt_tok - cached_tok)
     ls, _ = tc.model_context_profile(model, total_b, active_b)
-    gpus = tc.model_gpus(total_b, tc.QUANT_TO_BITS.get(norm["precision"], 8)) if hasattr(tc, "model_gpus") else 8
-    seconds = tc._pred_duration_s(active_b, out_tok, uncached_in, cached_tok, gpus, ls)
+    bits = tc.QUANT_TO_BITS[norm["precision"]]
+    seconds = tc._pred_duration_s(active_b, out_tok, uncached_in, cached_tok, bits, ls)
 
     def _run(regime: str) -> dict[str, float]:
         est = tc.estimate_it_energy(
@@ -187,7 +207,7 @@ def score_record(norm: dict[str, Any]) -> dict[str, Any]:
             uncached_in,
             cached_tok,
             seconds,
-            gpus,
+            bits,
             "user",
             False,
             hardware=hw,
@@ -225,6 +245,8 @@ def record_from_reconcile(
     serving_regime: str,
     provenance_url: str,
     license_id: str,
+    meter_type: str,
+    n_gpus: int | None,
     pue: float | None = None,
     date: str = "",
     notes: str = "",
@@ -239,6 +261,8 @@ def record_from_reconcile(
         "hardware": hardware,
         "precision": precision,
         "serving_regime": serving_regime,
+        "meter_type": meter_type,
+        "n_gpus": n_gpus,
         "metered_scope": "it",
         "metered_attribution": "allocated",
         "metered_energy_wh": float(reconcile_summary["ac_Wh"]),
@@ -257,7 +281,7 @@ def record_from_reconcile(
 
 
 def load_registry(path: Path = REGISTRY_PATH) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Load, validate, and split registry records into (wall_records, gpu_only_records)."""
+    """Load, validate, and split registry records into (AC wall records, sensor and GPU evidence)."""
     if not path.exists():
         return [], []
     raw = json.loads(path.read_text(encoding="utf-8"))
@@ -285,6 +309,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--operator")
     ap.add_argument("--model")
     ap.add_argument("--hardware")
+    ap.add_argument("--meter-type", choices=METER_TYPES, help="What took the reading")
+    ap.add_argument("--n-gpus", type=int, help="GPUs in the metered server or servers")
     ap.add_argument("--precision", default="fp8")
     ap.add_argument("--serving-regime", default="interactive")
     ap.add_argument("--provenance-url")
@@ -306,6 +332,8 @@ def main(argv: list[str] | None = None) -> int:
             serving_regime=args.serving_regime,
             provenance_url=args.provenance_url or "",
             license_id=args.license_id,
+            meter_type=args.meter_type or "",
+            n_gpus=args.n_gpus,
             pue=args.pue,
             date=args.date,
             notes=args.notes,
@@ -317,7 +345,7 @@ def main(argv: list[str] | None = None) -> int:
     wall_recs, gpu_recs = load_registry(args.registry)
     print(
         f"Metered exports registry OK: {len(wall_recs)} wall/IT records, "
-        f"{len(gpu_recs)} GPU-only evidence records."
+        f"{len(gpu_recs)} sensor or GPU evidence records."
     )
     return 0
 

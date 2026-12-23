@@ -6,7 +6,7 @@
   const fmt = v => Number(v.toPrecision(2)).toString();
   // Both charts share this axis, so a multiple sits at the same place in each.
   const ratioX = v => (Math.log2(v) + 1) / 6 * 100 + '%';
-  let limitedOnly = true;
+  let limitedOnly = false;
 
   function drawAxis(axis, values, x, unit) {
     axis.replaceChildren(...values.map(v => {

@@ -756,7 +756,7 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
             + f" (annual averages from data/annual_intensity.json, fetched {tc._ANNUAL_DB['_meta']['fetched']})"
             + "; renewable-energy claims are not subtracted.",
             "Serving regime: assumes single-node shared API concurrency (B=16-256, default B=64). "
-            "Uncalibrated against whole-server AC wall power (defaults ran 3.05-7.14x high on 6 saturated 8-GPU benchmarks, 0/6 in band).",
+            f"Uncalibrated against whole-server AC wall power: {tc.WALL_CHECK}.",
             "Attributional: a call's share of server energy is set by its own tokens; servers' idle and spare "
             "capacity is spread over calls through a fixed overhead band.",
             "Range: model size and serving conditions (load, hardware, data-centre overhead, grid) are treated "

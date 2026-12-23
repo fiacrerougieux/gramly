@@ -31,10 +31,9 @@ class ResearchTests(unittest.TestCase):
         for name in ("meters.css", "meters.js", "meter-runs.js"):
             self.assertIn(f'"./{versioned(name)}"', PAGE)
         runs = json.loads((ROOT / "docs/meter-runs.js").read_text().removeprefix("const meterRuns = ").rstrip(";\n"))
-        limited = [r for r in runs if r["cap_w"] is not None]
-        hits = sum(r["gramly_default_band"][0] <= r["measured_j"] <= r["gramly_default_band"][1] for r in limited)
-        self.assertIn(f"<span>{hits} of {len(limited)}</span> meter readings", PAGE)
-        misses = [r["estimate"] / r["measured_j"] for r in limited]
+        hits = sum(r["gramly_default_band"][0] <= r["measured_j"] <= r["gramly_default_band"][1] for r in runs)
+        self.assertIn(f"<span>{hits} of {len(runs)}</span> meter readings", PAGE)
+        misses = [r["estimate"] / r["measured_j"] for r in runs]
         self.assertIn(f"ran {min(misses):.1f} to {max(misses):.1f} times", PAGE)
         self.assertIn("For 15 of 17 models", PAGE)
         self.assertEqual((PAGE.count("<i class=on></i>"), PAGE.count("<i></i>")), (2, 15))

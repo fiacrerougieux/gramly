@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Updated the accuracy statement on the site, in reports, in the MCP server and in the dashboard. It now covers 21 busy server runs across six systems, and one lightly loaded server.
+- Contributed meter exports must now state the meter type and GPU count. Only external AC meters enter the whole-server table. They are now scored at their stated precision, where before every record was scored as 8-bit.
+
 - Tested whether the batch setting predicts how energy per token falls as users are added. It missed its pass mark on small machines, with the largest errors on Macs.
 
 - Added 659 openly licensed wall-power rows for desktops and small AI computers, kept apart from data-centre results.

@@ -135,6 +135,7 @@ def check(browser):
     assert page.locator("#big").inner_text()
     page.goto(BASE + "research.html")
     runs = page.locator("#meter-plot .run:visible")
+    page.locator('#cohort [value="limited"]').click()
     assert runs.count() == 6
     assert "0 of 6" in page.locator("#coverage").inner_text()
     page.locator('#cohort [value="all"]').click()

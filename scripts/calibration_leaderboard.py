@@ -730,10 +730,11 @@ def render_markdown(board: dict[str, Any]) -> str:
         "",
         f"**Scoring rule:** {m['metric_definition']}",
         "",
-        "## Closing the 0/6 wall-power gap: Metered ground-truth roadmap",
+        "## Closing the wall-power gap: Metered ground-truth roadmap",
         "",
         f"Gramly's default estimator assumes **{standing['default_serving_regime_label']}** (`--regime single_node`). "
-        f"Against the 6 power-limited MLPerf MaxQ AC wall-power runs, defaults ran about 3 to 7 times high with **{standing['maxq_6_in_band']}/6** in band. "
+        "On [21 busy server runs across six systems](MLPerf%20power%20validation.md) defaults averaged about 4 times the measured energy, with 1/21 in band. "
+        "On [one lightly loaded server](Light%20load%20validation.md) they were about 30 times too low. "
         f"Across all **{standing['n_total']}** standing whole-server AC/IT rows ({standing['n_mlperf']} MLPerf + {standing['n_operator_wall']} operator paired exports), "
         f"the default sits at **{st_sum['typical_error_x']:.2g}x typical error** ({st_sum['geometric_bias']:.2g}x geometric bias, **{st_sum['in_band']}/{st_sum['n']}** in band). "
         "Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.",
@@ -748,7 +749,7 @@ def render_markdown(board: dict[str, Any]) -> str:
         "",
         "**How operators contribute paired meter exports:**",
         "1. Capture a drained window with `studies/server_meter/reconcile.py` or a `router.py` settlement ledger with `--metered-scope` (`facility`, `it`, or `gpu`) and `--metered-attribution` (`request`, `allocated`, or `shared_window` with `--metered-share`).",
-        "2. Validate and format the record with `python3 scripts/ingest_meter_export.py --from-reconcile <summary.json> ...` (or `--validate` after appending to `data/metered_exports.json`). GPU-only readings are retained as GPU-boundary evidence and never replace whole-server AC wall power.",
+        "2. Validate and format the record with `python3 scripts/ingest_meter_export.py --from-reconcile <summary.json> ...` (or `--validate` after appending to `data/metered_exports.json`). State the meter type and GPU count. Only external AC meters enter the table below. GPU-only readings are retained as GPU-boundary evidence and never replace whole-server AC wall power.",
         "3. Run `python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py` and open a PR. The standing Observed vs Predicted table below updates automatically.",
         "",
         "### Standing Observed vs Predicted (Whole-Server AC / IT)",
@@ -923,14 +924,14 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
 </section>
 
 <section aria-labelledby="sec-roadmap" id="sec-roadmap-block">
-  <h2 id="sec-roadmap">Closing the 0/6 wall-power gap: Metered ground-truth roadmap</h2>
+  <h2 id="sec-roadmap">Closing the wall-power gap: Metered ground-truth roadmap</h2>
   <p id="roadmap-lede" class="note"></p>
   <div class="eq-list" id="roadmap-stages"></div>
   <div class="eq-card" style="margin:14px 0">
     <b>Contribute a paired meter export</b>
     <div class="note" style="margin-top:6px">
       1. Record a drained window with <code>studies/server_meter/reconcile.py</code> or a <code>router.py</code> settlement ledger using <code>--metered-scope</code> (<code>facility</code>, <code>it</code>, or <code>gpu</code>) and <code>--metered-attribution</code> (<code>request</code>, <code>allocated</code>, or <code>shared_window</code> with <code>--metered-share</code>).<br>
-      2. Validate and format with <code>python3 scripts/ingest_meter_export.py --validate</code> after adding the record to <code>data/metered_exports.json</code> (GPU-only readings stay in GPU evidence and never replace AC wall power).<br>
+      2. Validate and format with <code>python3 scripts/ingest_meter_export.py --validate</code> after adding the record to <code>data/metered_exports.json</code>. State the meter type and GPU count. Only external AC meters enter the table below (GPU-only readings stay in GPU evidence and never replace AC wall power).<br>
       3. Run <code>python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py</code> and open a PR. The standing table below updates automatically.
     </div>
   </div>
@@ -992,7 +993,7 @@ const bestDense = dense.leaderboard.find(r => r.category !== 'diagnostic');
 
 el('stats').innerHTML = [
   [DATA._meta.total_measured_runs, 'Pinned measured runs (AC wall + GPU)'],
-  [standing.maxq_6_in_band + '/6', 'Default B=64 in-band on 6 MaxQ AC wall runs (about 3 to 7 times high)'],
+  [standing.summary_default_vs_observed.in_band + '/' + standing.summary_default_vs_observed.n, 'Default B=64 in-band on whole-server AC runs (' + standing.summary_default_vs_observed.typical_error_x.toPrecision(2) + 'x typical error)'],
   [standing.n_operator_wall + '/' + standing.roadmap.target_operator_windows, 'Operator paired AC/IT meter exports ingested'],
   [bestWall.typical_error_x.toPrecision(2) + 'x', 'Best blind forecast on 18 AC wall runs (' + bestWall.name.split(' (')[0] + ')'],
 ].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');

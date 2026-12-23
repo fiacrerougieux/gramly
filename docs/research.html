@@ -73,13 +73,14 @@ footer{border-top:1px solid var(--rule)}
 <header>
 <nav class="section-links" aria-label="Research sections"><a href="#meters">Meter readings</a><a href="#projects">Projects</a><a href="#data">Datasets</a><a href="#reproduce">Reproduce</a><a href="#join">Collaborate</a></nav>
 <p class="topic">Gramly Research: estimates against whole-server meters</p>
-<h1 id="coverage" aria-live="polite"><span>0 of 6</span> meter readings fell inside our estimated range</h1>
-<p><span id="miss">Our default estimates ran 3.1 to 7.1 times the measured energy.</span> These are retrospective tests of the default estimator on busy eight-GPU servers. Interactive API workloads may behave differently.</p>
+<h1 id="coverage" aria-live="polite"><span>1 of 18</span> meter readings fell inside our estimated range</h1>
+<p><span id="miss">Our default estimates ran 1.5 to 10.2 times the measured energy.</span> These are retrospective tests of the default estimator on busy eight-GPU servers.</p>
+<p>A wider set of <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md">21 runs across six systems</a> gives an average of about 4 times (95% interval 2.4 to 6.0). On <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md">one lightly loaded server</a> the default was about 30 times too low.</p>
 </header>
 <main>
 <section id="meters" hidden>
 <div class="options">
-<div id="cohort" role="group" aria-label="Runs shown"><button type="button" value="limited" aria-pressed="true">6 power-limited runs</button><button type="button" value="all" aria-pressed="false">All 18 runs</button></div>
+<div id="cohort" role="group" aria-label="Runs shown"><button type="button" value="limited" aria-pressed="false">6 power-limited runs</button><button type="button" value="all" aria-pressed="true">All 18 runs</button></div>
 <label>Scale <select id="units"><option value="ratio">Relative to meter</option><option value="joules">Joules per token</option></select></label>
 </div>
 <div id="meter-plot" class="plot"></div>
@@ -92,7 +93,7 @@ footer{border-top:1px solid var(--rule)}
 <p class="note">The right-hand figure is typical error, where 1× is perfect. The experimental forecast describes a loaded server and is not the calculator’s default. <a href="./compare.html">Compare estimators run by run</a></p>
 </section>
 <script src="./meter-runs.js?v=609bef7bcff7"></script>
-<script src="./meters.js?v=4805244184ca"></script>
+<script src="./meters.js?v=8af64f35e684"></script>
 <section class="picks">
 <div>
 <h2>For 15 of 17 models, we can’t confidently pick the lowest-emission endpoint</h2>

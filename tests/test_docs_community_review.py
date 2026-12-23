@@ -220,8 +220,8 @@ class ContributorFiles(unittest.TestCase):
         ):
             self.assertNotIn(forbidden, page)
         # Key disclosures surfaced visibly
-        self.assertIn("3–7× high", page)
-        self.assertIn("0/6", page)
+        self.assertIn("about 4× the measured energy", page)
+        self.assertIn("1/21", page)
         self.assertIn("Python 3.11 or later", page)
         self.assertIn("estimateIT(FP_MODEL", page)
         self.assertIn("1/21 measurements inside the reported energy band", README)

@@ -1,5 +1,11 @@
 # From GPU Telemetry to Whole-Server AC and Facility Electricity in LLM Inference: Diagnosing Gramly's 4.41x Wall-Validation Gap, Synchronised Datasets, and a Regime-Aware Conversion Framework
 
+> **Correction, 24 December 2026.**
+>
+> - **TokenPowerBench is not synchronised ground truth.** In its public release only 9 of 185 records have node power, as averages. It has no PDU data, no raw series and no licence file. Do not use it for joules per token.
+> - **Grid'5000 is no longer open to anyone.** [Open Access is closed](https://grid5000.fr/w/Grid5000:Open-Access), and [an account needs an active French collaborator](https://grid5000.fr/w/Grid5000:Get_an_account).
+> - The ranges below cover six runs. The [current comparison](./MLPerf%20power%20validation.md) covers 21 across six systems, and a [lightly loaded server](./Light%20load%20validation.md) errs the other way.
+
 > **Research draft, 2026-12-22.** Gemini generated this memo. Its claims have not been independently verified. Check the cited sources before using these figures for calibration.
 
 **Companion machine-readable evidence inventories (18 primary records, schema v1.0.0):**

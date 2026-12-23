@@ -39,7 +39,7 @@ class ServerProfileTests(unittest.TestCase):
                     self.assertFalse(fp.token_split_g)
                     self.assertIsNone(fp.inferencex_benchmark)
                     self.assertIsNone(fp.provenance["range_coverage"])
-                    self.assertNotIn("0/6", fp.summary())
+                    self.assertNotIn("1/21", fp.summary())
                     self.assertLessEqual(fp.energy_wh_low, fp.energy_wh)
                     self.assertGreaterEqual(fp.energy_wh_high, fp.energy_wh)
 
