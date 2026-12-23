@@ -62,6 +62,14 @@ def check(browser):
     for selector in (".company summary img", "#dots img"):
         assert page.locator(selector).count() == total
         assert page.locator(selector).evaluate_all("imgs => imgs.every(img => img.naturalWidth > 0)")
+    # Switching theme in place must invert marks on both pale and dark tiles.
+    for scheme, normal, reversed_ in (("dark", "invert(1)", "none"), ("light", "none", "invert(1)")):
+        page.emulate_media(color_scheme=scheme)
+        for selector, expected in ((".company summary img", normal), ('#dots [data-level="0"] img', normal),
+                                   ('#dots [data-level="2"] img', reversed_)):
+            page.wait_for_function("""([selector, expected]) =>
+                getComputedStyle(document.querySelector(selector)).filter === expected""",
+                arg=[selector, expected])
     findings = set()
     for button in page.locator("#criteria button").all():
         button.click()

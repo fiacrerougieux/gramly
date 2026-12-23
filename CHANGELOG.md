@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Returning visitors now fetch updated styles, chart code and company logos when those files change.
+
 - The site uses a neutral light palette and the dashboard’s charcoal and mint in dark mode. Company logos identify all 45 ranked companies across the chart, rankings and disclosure tables.
 
 - The website opens on separate disclosure rankings for inference hosts and model makers. Explore eight criteria, check company sources and compare estimates with meter readings on the research page. Saved calculator links still work. The [usage guide](USAGE.md) covers local reports, dashboard setup and integrations.

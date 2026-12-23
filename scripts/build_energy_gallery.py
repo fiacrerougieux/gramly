@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from scripts.site_assets import versioned  # noqa: E402
 import token_carbon as tc  # noqa: E402
 
 DATA_DIR = ROOT / "data"
@@ -787,7 +788,7 @@ def render_html(data: dict) -> str:
 <title>Energy gallery | Gramly</title>
 <meta name="description" content="Visual reference gallery of LLM inference energy and carbon anatomy across open-weight and closed models, showing uncertainty bands, power stacks, and disclosure tiers.">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../{versioned("theme.css")}">
 <style>
 .stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:18px}}
 .toolbar{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}}

@@ -42,6 +42,7 @@ if str(ROOT) not in sys.path:
 
 import grid  # noqa: E402
 import token_carbon as tc  # noqa: E402
+from scripts.site_assets import versioned  # noqa: E402
 from scripts.scorecard import CRITERIA_WEIGHTS  # noqa: E402
 from scripts.sync_web_constants import CLOUD_MAP  # noqa: E402
 
@@ -1093,11 +1094,11 @@ def render_rankings(index: dict[str, Any]) -> str:
             key = max(gaps, key=lambda k: (3 - grades[k]["g"]) * CRITERIA_WEIGHTS[k])
             improvement = f'<p><b>Suggested disclosure</b> {improvements[key]}</p>'
         name = escape(company["name"])
-        logo = COMPANY_LOGOS[company["name"]]
+        logo = versioned("logos/" + COMPANY_LOGOS[company["name"]] + ".svg")
         score = company["points"] / company["max_points"]
         return (
             f'<details class="company"><summary><span>{rank}</span><strong>'
-            f'<img src="./logos/{logo}.svg" width="24" height="24" alt="">{name}</strong>'
+            f'<img src="./{logo}" width="24" height="24" alt="">{name}</strong>'
             f'<span class="strip" aria-hidden="true">{"".join(bars)}</span>'
             f'<b>{score:.0%}</b></summary>'
             f'<div class="evidence">{company["points"]} of {company["max_points"]} weighted points. '
@@ -1125,6 +1126,9 @@ def render_rankings(index: dict[str, Any]) -> str:
                f'<strong>{count} of {len(companies)}</strong> companies.')
     page = (ROOT / "scripts/rankings.html.in").read_text(encoding="utf-8")
     return (page.replace("@DATE@", escape(index["_meta"]["as_of"]))
+            .replace("@THEME@", versioned("theme.css"))
+            .replace("@STYLES@", versioned("rankings.css"))
+            .replace("@SCRIPT@", versioned("rankings.js"))
             .replace("@FINDING@", finding).replace("@BUTTONS@", "\n".join(buttons))
             .replace("@HOSTS@", ranking("host", "Inference hosts"))
             .replace("@MAKERS@", ranking("maker", "Model makers"))
@@ -1327,9 +1331,9 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
 </main>
 <script>
 const INDEX = {embedded_json};
-const logos = {json.dumps(COMPANY_LOGOS)};
+const logos = {json.dumps({name: versioned("logos/" + key + ".svg") for name, key in COMPANY_LOGOS.items()})};
 function companyLogo(name) {{
-  return logos[name] ? '<img class="company-logo" src="./logos/' + logos[name] + '.svg" width="22" height="22" alt="">' : '';
+  return logos[name] ? '<img class="company-logo" src="./' + logos[name] + '" width="22" height="22" alt="">' : '';
 }}
 const el = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
