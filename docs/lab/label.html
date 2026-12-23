@@ -160,7 +160,7 @@ function evalEndpoint(m, p, hwSel, reg) {
   });
   const gLo = Math.min(...zs.map(x => x.lo));
   const gHi = Math.max(...zs.map(x => x.hi));
-  const gMid = p.zw ? wMean(zs.map(x => x.md), zs.map(x => p.zw[x.z] || 0)) : mean(zs.map(x => x.md));
+  const gMid = wMean(p.zones, zs.map(x => x.md), p.zw);
   const pue = p.pueBand || PUE_DEF;
 
   function runCalls(calls, u, c, o) {
@@ -168,7 +168,7 @@ function evalEndpoint(m, p, hwSel, reg) {
     const it = estimateIT(m, p, o, u, c, gen, hwSel, reg);
     const uMid = (it.itMid * pue[1] / 1000) * gMid;
     const [uLo, uHi] = combineLogRss(uMid, [[it.itLo, it.itMid, it.itHi], pue, [gLo, gMid, gHi]]);
-    const emb = it.emb;
+    const emb = it.emb / 1000;
     return {
       tier: it.tier,
       source: it.source,

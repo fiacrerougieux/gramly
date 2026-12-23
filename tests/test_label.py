@@ -5,6 +5,9 @@ import contextlib
 import csv
 import io
 import json
+import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -192,6 +195,89 @@ class EndpointLabelTests(unittest.TestCase):
         self.assertNotIn("\u2014", html_text)
         self.assertNotIn("https://cdn", html_text)
         self.assertIn('<script src="../estimator.js"></script>', html_text)
+
+    @unittest.skipUnless(shutil.which("node"), "node binary not available")
+    def test_docs_label_html_matches_python_label(self):
+        core = (ROOT / "docs" / "estimator.js").read_text(encoding="utf-8")
+        dc_data = (ROOT / "docs" / "dc-power-data.js").read_text(encoding="utf-8")
+        html_text = (ROOT / "docs" / "lab" / "label.html").read_text(encoding="utf-8")
+        scripts = re.findall(r"<script>(.*?)</script>", html_text, re.S)
+        self.assertTrue(scripts, "No inline <script> block found in docs/lab/label.html")
+        inline_js = scripts[-1]
+
+        with tempfile.NamedTemporaryFile(suffix=".js", mode="w", delete=False) as f:
+            f.write(core + "\n" + dc_data + "\n" + inline_js)
+            tmp_path = Path(f.name)
+        try:
+            chk = subprocess.run(["node", "--check", str(tmp_path)], capture_output=True, text=True)
+            self.assertEqual(chk.returncode, 0, f"node --check failed:\n{chk.stderr}")
+        finally:
+            tmp_path.unlink(missing_ok=True)
+
+        defs = inline_js.split("// Populate selectors", 1)[0]
+        cases = [
+            ("minimax/minimax-m2.5", "amazon-bedrock/eu-north-1", "Amazon Bedrock", ["aws:eu-north-1"], False),
+            ("minimax/minimax-m2.5", "nebius/eu-north1", "Nebius", ["FI"], False),
+            ("minimax/minimax-m2.5", "azure/global", "Azure", None, True),
+            ("minimax/minimax-m2.5", "together/us", "Together", None, True),
+            ("minimax/minimax-m2.5", "chutes", "Chutes", None, True),
+        ]
+        harness = (
+            core
+            + "\n"
+            + dc_data
+            + "\n"
+            + defs
+            + "\nconst CASES = "
+            + json.dumps([[c[0], c[1]] for c in cases])
+            + """;
+const out = CASES.map(([modelId, tag]) => {
+  const m = MODELS.find(x => x[1] === modelId);
+  const p = PROV.find(x => x.tag === tag);
+  if (!m || !p) throw new Error("Missing model/provider: " + modelId + " " + tag);
+  const r = evalEndpoint(m, p, "auto", "single_node");
+  return {
+    tag,
+    has_zw: Boolean(p.zw),
+    gMid: r.gMid,
+    sess: r.sess,
+    m1: r.m1,
+  };
+});
+console.log(JSON.stringify(out));
+"""
+        )
+        res = subprocess.run(["node", "-"], input=harness, capture_output=True, text=True, check=True)
+        js_rows = {row["tag"]: row for row in json.loads(res.stdout)}
+
+        for model_id, tag, provider, zones, expect_zw in cases:
+            with self.subTest(model=model_id, tag=tag):
+                jr = js_rows[tag]
+                self.assertEqual(jr["has_zw"], expect_zw)
+                lbl = label.endpoint_label(model_id, provider, zones=zones, offline=True)
+                self.assertAlmostEqual(jr["gMid"], lbl.grid_g_per_kwh["mid"], delta=0.15)
+                for band_js, band_py in (
+                    (jr["sess"], lbl.per_coding_session),
+                    (jr["m1"], lbl.per_1m_uncached),
+                ):
+                    for js_key, py_key in (
+                        ("lo", "total_g_low"),
+                        ("mid", "total_g_mid"),
+                        ("hi", "total_g_high"),
+                        ("uLo", "usage_g_low"),
+                        ("uMid", "usage_g_mid"),
+                        ("uHi", "usage_g_high"),
+                        ("emb", "embodied_g"),
+                        ("meterKwh", "meter_kwh_mid"),
+                    ):
+                        py_val = band_py[py_key]
+                        js_val = band_js[js_key]
+                        rel = abs(js_val - py_val) / max(py_val, 1e-9)
+                        self.assertLessEqual(
+                            rel,
+                            0.005,
+                            f"{tag} {py_key}: JS={js_val:.6f} vs PY={py_val:.6f}",
+                        )
 
 
 class ProcurementExportTests(unittest.TestCase):

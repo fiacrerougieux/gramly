@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed embodied-carbon units (mg to g) and weighted-grid calls in the Endpoint comparator (`docs/lab/label.html`) so its emissions, rankings and verdicts match `label.py`.
+
 - The rankings lead with one finding per criterion and group company logos by disclosure level. Bar widths show each criterion’s weight, so the filled share is the score. Order either list by score or by one criterion, or select a logo to open that company’s evidence.
 
 - The research page opens with how many meter readings fell inside our range and compares four estimators on the same 18 runs. The calculator leads with the range and plots the same request on other providers. The energy gallery ranks all 49 models on one chart.
