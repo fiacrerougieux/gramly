@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power map | Gramly</title>
+<meta name="description" content="Follow 1,000 watts through a data centre and see what each meter counts.">
+<link rel="canonical" href="https://fiacrerougieux.github.io/gramly/lab/datacenter.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gramly">
+<meta property="og:title" content="Where 1,000 Watts Go: Interactive AI Data Centre Power Map">
+<meta property="og:description" content="Follow electricity through all 8 layers of an AI data centre, from 34.5 kV substation to 0.8 V Tensor Cores.">
+<meta property="og:image" content="https://fiacrerougieux.github.io/gramly/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../dc-power-viz.css">
+<style>
+:root{--paper:var(--bg);--ink2:var(--ink);--mute:var(--secondary);--claret:var(--wine)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--mute)}
+a:hover{color:var(--claret)}
+:focus-visible{outline:2px solid var(--claret);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(4.5vw,16px)}
+.jump{display:flex;flex-wrap:wrap;gap:6px 18px;padding-block:10px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--mute)}
+.jump a{text-decoration:none;color:var(--ink2)}
+.jump a:hover{color:var(--claret)}
+.hero-head{padding:32px 0 12px}
+h1,h2{font-family:var(--serif);font-weight:600;letter-spacing:-.018em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;max-width:18em}
+h2{font-size:clamp(24px,2.7vw,34px);line-height:1.1}
+.cap{margin:6px 0 0;font-size:15px;color:var(--mute);max-width:62ch}
+.beat{padding:44px 0 8px}
+.beat>.wrap{border-top:1px solid var(--ink);padding-top:20px}
+.beat-num{font:600 12px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--claret);letter-spacing:.04em;margin-bottom:4px;display:block}
+.tier-rail{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:14px 0 10px}
+.tier-pill{border-top:2px solid var(--rule);padding:6px 0 0;font-size:11.5px}
+.tier-pill b{display:block;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11.5px;color:var(--ink)}
+.tier-pill span{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer.foot{margin-top:64px;padding:24px 0 44px;border-top:1px solid var(--ink);font-size:13.5px;color:var(--mute)}
+footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px}
+@media(max-width:900px){.tier-rail{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.tier-rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="site-bar">
+ <a class="brand" href="../index.html" aria-label="Gramly home">Gramly</a>
+ <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
+ <nav id="site-links" aria-label="Site">
+  <a href="../index.html#tools">Calculator</a>
+  <a href="./gallery.html">Energy gallery</a>
+  <a href="./label.html">Carbon label</a>
+  <a href="./datacenter.html" aria-current="page">Power map</a>
+  <a href="../disclosure-index.html">Disclosure</a>
+  <a href="./calibration.html">Calibration</a>
+  <a href="../research.html">Research</a>
+  <a href="../copilot.html">Copilot study</a>
+  <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
+ </nav>
+</div>
+<script src="../navigation.js"></script>
+
+<div class="wrap">
+  <nav class="jump" aria-label="Tour sections">
+    <a href="#sankey">01 Flow</a>
+    <a href="#icicle">02 8-Layer Anatomy</a>
+    <a href="#meter">03 Meter Blind Spot</a>
+    <a href="#workload">04 Phase &amp; Idle Cliff</a>
+    <a href="#physics">05 Chip energy</a>
+  </nav>
+</div>
+
+<main>
+  <section class="hero-head" id="sankey">
+    <div class="wrap">
+      <span class="beat-num">01 / UTILITY TO TRANSISTOR FLOW</span>
+      <h1>Where 1,000 Watts go inside an AI data centre</h1>
+      <p class="cap">Switch cooling regimes, add fleet idle, or hover any stream. Every watt splits cleanly from 34.5 kV substation to 0.8 V silicon.</p>
+
+      <div class="dcp-bar">
+        <div class="dcp-seg" id="beat-sankey-arch" role="group" aria-label="Data centre archetype"></div>
+        <div class="dcp-seg">
+          <button type="button" id="beat-sankey-idle" aria-pressed="false">+10% fleet idle (1.11x)</button>
+        </div>
+        <div class="dcp-seg" id="beat-sankey-unit" role="group" aria-label="Display unit">
+          <button type="button" data-unit="watts" aria-pressed="true">1,000 W</button>
+          <button type="button" data-unit="pct" aria-pressed="false">%</button>
+          <button type="button" data-unit="call" aria-pressed="false">Call Wh / g</button>
+        </div>
+        <div class="dcp-seg">
+          <button type="button" id="beat-sankey-play" aria-pressed="true">Pause flow</button>
+        </div>
+      </div>
+
+      <div class="dcp-kpis" id="beat-sankey-kpis" aria-live="polite"></div>
+      <div class="dcp-stage" id="beat-sankey-stage"></div>
+      <div class="dcp-foot-row">
+        <span class="dcp-leg">
+          <span><i class="dcp-sw loss"></i>Waste heat &amp; conversion loss</span>
+          <span><i class="dcp-sw overhead"></i>Cluster fabric, host &amp; I/O</span>
+          <span><i class="dcp-sw memory"></i>HBM &amp; on-die SRAM</span>
+          <span><i class="dcp-sw compute"></i>Tensor Cores / MXUs</span>
+        </span>
+        <span>Exact conservation: 100.0% at every split</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="beat" id="icicle">
+    <div class="wrap">
+      <span class="beat-num">02 / ZOOMABLE PHYSICAL HIERARCHY (L0 TO L7)</span>
+      <h2>Click any layer to zoom inside the hardware stack</h2>
+      <p class="cap">Nine orders of magnitude from campus substation (MW) to silicon die (pJ). Click a block to drill in; click the breadcrumb to zoom back out.</p>
+
+      <div class="tier-rail" aria-label="Eight data centre tiers">
+        <div class="tier-pill"><b>L0 Grid</b><span>115-500 kV</span></div>
+        <div class="tier-pill"><b>L1 Substation</b><span>13.8-34.5 kV</span></div>
+        <div class="tier-pill"><b>L2 Plant</b><span>Chillers / UPS</span></div>
+        <div class="tier-pill"><b>L3 Hall</b><span>1.2-20 MW SU</span></div>
+        <div class="tier-pill"><b>L4 Rack</b><span>40-132 kW</span></div>
+        <div class="tier-pill"><b>L5 Node</b><span>5.4-10.2 kW</span></div>
+        <div class="tier-pill"><b>L6 Module</b><span>NVML / VRM</span></div>
+        <div class="tier-pill"><b>L7 Silicon</b><span>0.8 V @ 1.5 kA</span></div>
+      </div>
+
+      <div class="dcp-crumbs" id="beat-icicle-crumbs" aria-label="Zoom breadcrumb"></div>
+      <div class="dcp-strip" id="beat-icicle-strip" aria-live="polite"></div>
+      <div class="dcp-stage" id="beat-icicle-stage"></div>
+    </div>
+  </section>
+
+  <section class="beat" id="meter">
+    <div class="wrap">
+      <span class="beat-num">03 / ISO/IEC 30134-2 METERING BOUNDARIES</span>
+      <h2>Where you put the meter changes the answer by 2x+</h2>
+      <p class="cap">Drag the red probe across the conversion chain. Everything left of the probe is invisible to that benchmark.</p>
+
+      <div class="dcp-bar">
+        <div class="dcp-seg" id="beat-meter-btns" role="group" aria-label="Metering boundary"></div>
+      </div>
+      <div class="dcp-kpis cols-3" id="beat-meter-readout" aria-live="polite"></div>
+      <div class="dcp-stage" id="beat-meter-stage"></div>
+    </div>
+  </section>
+
+  <section class="beat" id="workload">
+    <div class="wrap">
+      <span class="beat-num">04 / INFERENCE PHASE &amp; HARDWARE IDLE CLIFF</span>
+      <h2>Low-batch decode and high idle floors inflate overhead</h2>
+      <p class="cap">Left: switch serving phase to see fixed host and cooling shares swell. Right: drag utilization across GPU, TPU and non-GPU silicon.</p>
+
+      <div class="dcp-split">
+        <div>
+          <div class="dcp-bar" style="margin-top:10px">
+            <div class="dcp-seg" id="beat-phase-btns" role="group" aria-label="Inference workload phase"></div>
+          </div>
+          <div class="dcp-stage" id="beat-phase-stage"></div>
+        </div>
+        <div>
+          <div class="dcp-slider-row">
+            <label for="beat-idle-util">Fleet utilization</label>
+            <input type="range" id="beat-idle-util" min="10" max="100" step="5" value="50">
+            <output id="beat-idle-util-out" for="beat-idle-util">50% utilization</output>
+          </div>
+          <div class="dcp-stage" id="beat-idle-stage"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="beat" id="physics">
+    <div class="wrap">
+      <span class="beat-num">05 / SILICON ENERGY PHYSICS (L7 TO L3)</span>
+      <h2>Moving a byte across optics costs 750x more than an FP8 multiply</h2>
+      <p class="cap">Trigger a token type to fire pulses across the actual data paths that dominate its energy.</p>
+
+      <div class="dcp-bar">
+        <div class="dcp-seg" id="beat-phys-btns" role="group" aria-label="Token simulation scenario"></div>
+      </div>
+      <div class="dcp-odo" id="beat-phys-odo" aria-live="polite"></div>
+      <div class="dcp-stage" id="beat-phys-stage"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div>Sources: ISO/IEC 30134-2:2026 · LBNL 2024 · Elsworth et al. (Google, arXiv:2508.15734) · NVIDIA SuperPOD &amp; ORv3 · Patel et al. (ISCA 2024) · xPU-athalon (ISPASS 2026). <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/dc_power_hierarchy.json">Raw JSON dataset</a></div>
+  <div><a href="../index.html#tools">Back to Gramly calculator</a> · <a href="./label.html">Endpoint label</a> · <a href="../disclosure-index.html">Disclosure index</a></div>
+</div></footer>
+
+<script src="../vendor/d3.v7.min.js"></script>
+<script src="../vendor/d3-sankey.min.js"></script>
+<script src="../dc-power-data.js"></script>
+<script src="../dc-power-viz.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.DCPowerViz) {
+    window.DCPowerViz.mountFullTour({ data: window.DC_POWER_DATA });
+  }
+});
+</script>
+</body>
+</html>

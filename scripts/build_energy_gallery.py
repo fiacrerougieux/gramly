@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Gramly's Energy Anatomy Model Gallery (JSON, CSV and docs/gallery.html).
+"""Generate Gramly's Energy Anatomy Model Gallery (JSON, CSV and docs/lab/gallery.html).
 
 Usage:
     python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py
@@ -26,7 +26,7 @@ DATA_DIR = ROOT / "data"
 DOCS_DIR = ROOT / "docs"
 OUT_JSON = DATA_DIR / "energy_gallery.json"
 OUT_CSV = DATA_DIR / "energy_gallery.csv"
-OUT_HTML = DOCS_DIR / "gallery.html"
+OUT_HTML = DOCS_DIR / "lab" / "gallery.html"
 
 REF_IN_TOKENS = 1000
 REF_OUT_TOKENS = 1000
@@ -422,7 +422,7 @@ def build_gallery_data() -> dict:
             "price_out_m": round(float(price_out), 4) if price_out is not None else None,
             "cost_ref_usd": cost_ref,
             "basis": str(row.get("basis", "Undisclosed parameters; sized by family evidence.")),
-            "label_href": "./disclosure-index.html",
+            "label_href": "../disclosure-index.html",
             "arch_gallery_url": None,
         })
 
@@ -455,15 +455,7 @@ def build_gallery_data() -> dict:
 
 
 def _fmt_num(val: float, digits: int = 2) -> str:
-    if val >= 100:
-        return f"{val:.0f}"
-    if val >= 10:
-        return f"{val:.1f}"
-    if val >= 1:
-        return f"{val:.2f}"
-    if val >= 0.05:
-        return f"{val:.3f}"
-    return f"{val:.4f}"
+    return f"{val:.{digits}g}"
 
 
 def _fmt_size(c: dict) -> str:
@@ -704,7 +696,7 @@ def render_html(data: dict) -> str:
         arch_link = (
             f'<a href="{html.escape(c["arch_gallery_url"])}" target="_blank" rel="noopener">Architecture (Raschka)</a>'
             if c["arch_gallery_url"]
-            else '<a href="./disclosure-index.html">Disclosure profile</a>'
+            else '<a href="../disclosure-index.html">Disclosure profile</a>'
         )
         card_json = html.escape(json.dumps({
             "id": c["id"],
@@ -792,10 +784,10 @@ def render_html(data: dict) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LLM Energy Anatomy Gallery | Gramly</title>
+<title>Energy gallery | Gramly</title>
 <meta name="description" content="Visual reference gallery of LLM inference energy and carbon anatomy across open-weight and closed models, showing uncertainty bands, power stacks, and disclosure tiers.">
-<link rel="icon" type="image/svg+xml" href="./favicon.svg">
-<link rel="stylesheet" href="./theme.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../theme.css">
 <style>
 .stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:18px}}
 .toolbar{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}}
@@ -872,29 +864,29 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
 </head>
 <body class="tool-page">
 <div class="site-bar">
- <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
+ <a class="brand" href="../index.html" aria-label="Gramly home">Gramly</a>
  <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
  <nav id="site-links" aria-label="Site">
-  <a href="./index.html#tools">Calculator</a>
+  <a href="../index.html#tools">Calculator</a>
   <a href="./gallery.html" aria-current="page">Energy gallery</a>
   <a href="./label.html">Carbon label</a>
   <a href="./datacenter.html">Power map</a>
-  <a href="./disclosure-index.html">Disclosure</a>
+  <a href="../disclosure-index.html">Disclosure</a>
   <a href="./calibration.html">Calibration</a>
-  <a href="./research.html">Research</a>
-  <a href="./copilot.html">Copilot study</a>
+  <a href="../research.html">Research</a>
+  <a href="../copilot.html">Copilot study</a>
   <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
  </nav>
 </div>
-<script src="./navigation.js"></script>
+<script src="../navigation.js"></script>
 <main>
 <header>
-  <div class="eyebrow">Gramly &nbsp; / &nbsp; Energy Anatomy Gallery &nbsp; / &nbsp; Reference Request: 1k in, 1k out</div>
-  <h1>LLM Energy Anatomy Gallery</h1>
+  <div class="eyebrow">Gramly &nbsp; / &nbsp; Energy gallery &nbsp; / &nbsp; Reference Request: 1k in, 1k out</div>
+  <h1>Energy gallery</h1>
   <p>A visual reference gallery of estimated inference electricity and carbon footprints across open-weight and closed models. Each card pairs a shared log-scale uncertainty whisker with its utility electricity anatomy and epistemic evidence tier. For transformer block diagrams and layer recipes, open-weight cards link out to <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Sebastian Raschka's LLM Architecture Gallery</a>.</p>
   <div class="dl-row">
-    <a class="btn pri" href="../data/energy_gallery.json" download="energy_gallery.json">Download JSON</a>
-    <a class="btn" href="../data/energy_gallery.csv" download="energy_gallery.csv">Download CSV</a>
+    <a class="btn pri" href="https://raw.githubusercontent.com/fiacrerougieux/gramly/main/data/energy_gallery.json" download="energy_gallery.json">Download JSON</a>
+    <a class="btn" href="https://raw.githubusercontent.com/fiacrerougieux/gramly/main/data/energy_gallery.csv" download="energy_gallery.csv">Download CSV</a>
     <a class="btn" href="#timeline">Efficiency &amp; transparency</a>
     <a class="btn" href="./label.html">Generate Carbon Label</a>
   </div>
@@ -907,7 +899,7 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
 </header>
 
 <section id="compare" aria-labelledby="sec-diff">
-  <h2 id="sec-diff">Compare two models (Footprint Diff)</h2>
+  <h2 id="sec-diff">Compare two models</h2>
   <p class="note">Select any two models below, or click <b>Set as A</b> / <b>Set as B</b> on any model card. The link updates automatically so you can share exact comparisons.</p>
   <div class="diff-controls">
     <div class="field">
@@ -974,7 +966,7 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
 </section>
 
 <section id="timeline" aria-labelledby="sec-timeline" style="margin-top:28px">
-  <h2 id="sec-timeline">Efficiency &amp; transparency landscape</h2>
+  <h2 id="sec-timeline">Hardware efficiency and disclosure</h2>
   <p class="note">How accelerator generations shift energy per token (from <code>data/provider_hardware.json</code>) alongside how model transparency shrinks carbon uncertainty across the 49 profiled models.</p>
   <div class="tl-grid">
     <div class="tl-card">
@@ -986,7 +978,7 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
       <h3>The transparency gap (evidence tier vs energy band width)</h3>
       <p class="note">Direct GPU telemetry narrows the median 90% energy band sharply compared with opaque closed models (excluding grid-location spread).</p>
       {transp_svg}
-      <p class="note" style="margin-top:10px">{html.escape(hist_note)} <a href="./disclosure-index.html">Explore full Disclosure Index</a>.</p>
+      <p class="note" style="margin-top:10px">{html.escape(hist_note)} <a href="../disclosure-index.html">Explore full Disclosure Index</a>.</p>
     </div>
   </div>
 </section>
@@ -995,10 +987,10 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
   <h2 id="sec-cite">Cite this gallery</h2>
   <p class="note">Use this BibTeX entry when referencing Gramly Energy Anatomy cards, uncertainty bands, or the <code>energy_gallery.json</code> dataset in reports, RFCs, or papers.</p>
   <pre id="bibtex-box" style="background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px;overflow-x:auto;font-size:12.5px;line-height:1.5">@misc{{gramly_energy_gallery_2026,
-  title        = {{Gramly LLM Energy Anatomy Gallery}},
+  title        = {{Gramly Energy gallery}},
   author       = {{Rougieux, Fiacre and Gramly Contributors}},
   year         = {{2026}},
-  howpublished = {{\\url{{https://fiacrerougieux.github.io/gramly/gallery.html}}}},
+  howpublished = {{\\url{{https://fiacrerougieux.github.io/gramly/lab/gallery.html}}}},
   note         = {{Offline-reproducible reference dataset of LLM inference energy, uncertainty bands, and utility electricity anatomy (data/energy_gallery.json)}}
 }}</pre>
   <div class="dl-row" style="margin-top:8px">
@@ -1161,7 +1153,7 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
       `<text x="36" y="198" font-size="12" font-weight="600" fill="#5e5750">Utility Wh anatomy: Active ${{(st.active_silicon*100).toFixed(0)}}% | Host/VRM ${{(st.host_vrm*100).toFixed(0)}}% | Idle ${{(st.fleet_idle*100).toFixed(0)}}% | PUE ${{(st.facility_pue*100).toFixed(0)}}%</text>` +
       stackRects +
       rows +
-      `<text x="36" y="402" font-size="11" fill="#6b655e">Gramly Energy Anatomy Gallery (fiacrerougieux.github.io/gramly/gallery.html) | Ref: 1k in, 1k out, offline annual grid</text>` +
+      `<text x="36" y="402" font-size="11" fill="#6b655e">Gramly Energy gallery (fiacrerougieux.github.io/gramly/lab/gallery.html) | Ref: 1k in, 1k out, offline annual grid</text>` +
       `</svg>`;
   }}
 
@@ -1208,7 +1200,7 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${{w}}" height="${{h}}" viewBox="0 0 ${{w}} ${{h}}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">` +
       `<rect width="${{w}}" height="${{h}}" rx="12" fill="#fcfaf7" stroke="#d8d1c7" stroke-width="1.5"/>` +
       `<rect x="0" y="0" width="${{w}}" height="6" rx="3" fill="#08626b"/>` +
-      `<text x="36" y="34" font-size="11.5" font-weight="700" fill="#5e5750" letter-spacing="0.8">GRAMLY FOOTPRINT DIFF | 1K IN, 1K OUT</text>` +
+      `<text x="36" y="34" font-size="11.5" font-weight="700" fill="#5e5750" letter-spacing="0.8">GRAMLY MODEL COMPARISON | 1K IN, 1K OUT</text>` +
       `<text x="36" y="64" font-size="22" font-weight="700" fill="#1b1917">${{escXml(a.name)}} vs ${{escXml(b.name)}}</text>` +
       `<rect x="36" y="82" width="218" height="58" rx="6" fill="#ffffff" stroke="#d8d1c7"/>` +
       `<text x="48" y="100" font-size="11" fill="#5e5750">MID CARBON RATIO</text>` +
@@ -1223,7 +1215,7 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
       rowWhisker(b, 206, '#920f39', '#e9b5c4') +
       ticks +
       tableRows +
-      `<text x="36" y="422" font-size="11" fill="#6b655e">Gramly Energy Anatomy Gallery (fiacrerougieux.github.io/gramly/gallery.html) | Offline annual grid</text>` +
+      `<text x="36" y="422" font-size="11" fill="#6b655e">Gramly Energy gallery (fiacrerougieux.github.io/gramly/lab/gallery.html) | Offline annual grid</text>` +
       `</svg>`;
   }}
 
@@ -1244,10 +1236,7 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
   }}
 
   function fmtG(v) {{
-    if (v >= 10) return v.toFixed(1);
-    if (v >= 1) return v.toFixed(2);
-    if (v >= 0.05) return v.toFixed(3);
-    return v.toFixed(4);
+    return Number(v.toPrecision(2)).toString();
   }}
 
   function fmtCost(usd) {{
@@ -1453,7 +1442,7 @@ dialog.anatomy-modal::backdrop{{background:rgba(20,15,12,.58)}}
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build Gramly Energy Anatomy Gallery.")
+    parser = argparse.ArgumentParser(description="Build Gramly Energy gallery.")
     parser.add_argument("--check", action="store_true", help="Verify generated outputs match fresh build.")
     args = parser.parse_args()
 
@@ -1462,7 +1451,7 @@ def main() -> int:
     csv_text = render_csv(data)
     html_text = render_html(data)
 
-    assert "\u2014" not in html_text, "Found em-dash in generated docs/gallery.html"
+    assert "\u2014" not in html_text, "Found em-dash in generated docs/lab/gallery.html"
     assert "\u2014" not in json_text, "Found em-dash in generated data/energy_gallery.json"
 
     if args.check:

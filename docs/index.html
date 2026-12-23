@@ -3,28 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gramly | AI usage, costs and carbon estimates</title>
-<meta name="description" content="Explore AI coding sessions and costs on your computer. Estimate carbon emissions, compare models and check provider disclosures with Gramly.">
+<title>Gramly | AI emissions calculator</title>
+<meta name="description" content="Estimate emissions from model requests and review coding sessions offline.">
 <link rel="canonical" href="https://fiacrerougieux.github.io/gramly/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff3ef">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#261d19">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gramly">
-<meta property="og:title" content="Gramly: Your AI footprint, in grams.">
-<meta property="og:description" content="Model open-weight LLM CO2e per token with empirical GPU benchmarks, grid intensity and conditional uncertainty bands, plus a 21-company AI disclosure scorecard.">
+<meta property="og:title" content="Gramly: AI emissions calculator">
+<meta property="og:description" content="Estimate emissions from a language model request and compare providers.">
 <meta property="og:url" content="https://fiacrerougieux.github.io/gramly/">
 <meta property="og:image" content="https://fiacrerougieux.github.io/gramly/og-card.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="Gramly: Your AI footprint, in grams, showing an example operational plus embodied CO2e uncertainty band.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Gramly: Your AI footprint, in grams.">
-<meta name="twitter:description" content="Model open-weight LLM CO2e per token with empirical GPU benchmarks, grid intensity and conditional uncertainty bands, plus a 21-company AI disclosure scorecard.">
+<meta name="twitter:title" content="Gramly: AI emissions calculator">
+<meta name="twitter:description" content="Estimate emissions from a language model request and compare providers.">
 <meta name="twitter:image" content="https://fiacrerougieux.github.io/gramly/og-card.png">
-<meta name="twitter:image:alt" content="Gramly: Your AI footprint, in grams.">
+<meta name="twitter:image:alt" content="Gramly: AI emissions calculator">
 <link rel="stylesheet" href="./theme.css">
-<link rel="stylesheet" href="./dc-power-viz.css">
 <style>
 :root{
  --paper:var(--bg);--ink2:light-dark(#463b37,#cfc1bb);--mute:light-dark(#655550,#b7a9a2);
@@ -686,23 +685,9 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
 #router .rt-cli{margin-top:16px}
 #fp .fp-sum{margin-top:18px}
 @media(max-width:900px){#usage .use-grid{grid-template-columns:minmax(0,1fr)}}
-#start{padding-block:clamp(32px,5vw,82px) 18px}
-#start>.wrap:first-child{display:grid;grid-template-columns:0.9fr 1.1fr;gap:5vw;align-items:center}
-#start .kicker{color:var(--wine);font:600 13px/1.5 var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:0 0 18px}
-#start h1{font-size:clamp(44px,5.3vw,78px);letter-spacing:-.045em;line-height:1.02;text-wrap:initial}
-#start em{display:block;font-weight:400;color:var(--accent)}
-#start p{font:normal clamp(17px,1.4vw,21px)/1.5 var(--sans);max-width:46ch;margin:20px 0}
-#start .launch{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--ink);color:var(--bg);padding:6px 6px 6px 18px;border-radius:10px;max-width:390px;min-height:56px}
-#start code{background:transparent;color:inherit;font-size:16px;user-select:all}
-#start button{border:0;border-radius:6px;background:var(--bg);color:var(--ink);padding:0 15px;min-height:44px;font:600 14px var(--sans);cursor:pointer}
-#start button:hover{background:var(--faint)}
-#start .setup,#start figcaption{font:14px/1.45 var(--sans);color:var(--secondary);margin:10px 0 0;max-width:54ch}
-#start .try{display:inline-block;color:var(--accent);font-weight:600;padding:16px 0}
-#start figure{margin:0}
-#start figure a{display:block;box-shadow:0 18px 44px -20px #261d1944;border-radius:12px;border:1px solid var(--rule);overflow:hidden}
-#start img{display:block;width:100%;height:auto;aspect-ratio:1.23;object-fit:cover;object-position:top}
-#start nav{margin-top:clamp(22px,4vw,60px);border-block:1px solid var(--rule)}
-@media(max-width:850px){#start>.wrap:first-child{grid-template-columns:1fr;gap:18px}#start h1{font-size:clamp(40px,10vw,64px)}}
+.background{border-top:1px solid var(--rule)}
+.background>summary{cursor:pointer;padding-block:20px;font-size:18px;font-weight:500}
+.background>summary:hover{color:var(--accent)}
 #why{padding-bottom:clamp(28px,4vw,56px)}
 #why p{margin:0;font-size:17px;max-width:66ch}
 #why p+p{margin-top:14px}
@@ -826,42 +811,179 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
  <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
  <nav id="site-links" aria-label="Site">
   <a href="#tools">Calculator</a>
-  <a href="./gallery.html">Energy gallery</a>
-  <a href="./label.html">Carbon label</a>
-  <a href="./datacenter.html">Power map</a>
-  <a href="./disclosure-index.html">Disclosure</a>
-  <a href="./calibration.html">Calibration</a>
-  <a href="./research.html">Research</a>
-  <a href="./copilot.html">Copilot study</a>
+  <a href="#usage">Offline report</a>
+  <a href="#run">CLI</a>
+  <a href="#limits">Limits</a>
   <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
  </nav>
 </div>
 <script src="./navigation.js"></script>
 <main id="main-content" tabindex="-1">
-<section class="band" id="start">
+<section class="band sec" id="tools">
  <div class="wrap">
-  <div class="intro">
-   <p class="kicker">Open-source dashboard</p>
-   <h1>Your AI footprint, <em>in grams.</em></h1>
-   <p>Compare token use, estimated cost and carbon emissions across projects in Claude Code, Codex and other coding agents.</p>
-   <div class="launch">
-    <code id="launch-command">npx gramlyai</code>
-    <button type="button" hidden id="copy-command" aria-live="polite" title="Copy dashboard command">Copy</button>
+  <h1>Estimate emissions for one AI request</h1>
+  <p class="lede">Enter token counts and choose a model. Change the provider to see how location and hardware affect the range. Your inputs stay in this browser.</p>
+  <div class="hero" id="call">
+   <div>
+    <h2 id="headline"></h2>
+    <p class="lede">Includes electricity and a share of hardware manufacturing. Excludes cooling water and training.</p>
+    <div class="strip">
+     <div class="result"><div class="big" id="big"></div><div class="sub" id="bigsub"></div><div class="sub" id="energy-method"></div><div class="sub" id="bigcov"></div></div>
+     <div><div class="small mute" id="striplab" style="margin-bottom:6px"></div><div class="axis" id="axis"></div></div>
+    </div>
    </div>
-   <p class="setup">Run in a terminal on macOS or Linux with Node.js 22+. The dashboard stores imported conversations on your computer. <a href="https://github.com/fiacrerougieux/gramly#quick-start">Setup and privacy</a></p>
-   <a class="try" href="#tools">Try the browser calculator <span aria-hidden="true">↓</span></a>
-  </div>
-  <figure>
-   <a href="./dashboard.png" aria-label="View the full Gramly dashboard screenshot"><img src="./dashboard.png" width="1860" height="2616" fetchpriority="high" alt="Gramly dashboard showing estimated emissions over time and a breakdown by project"></a>
-   <figcaption>Example dashboard · Project names and dates changed for privacy.</figcaption>
-  </figure>
- </div>
- <nav class="wrap section-links" aria-label="On this page">
-  <a href="#fp">What affects emissions</a><a href="#where">Grid regions</a><a href="#usage">Usage reports</a><a href="#advisor">Analyse logs</a><a href="#method">Methodology</a><a href="#why">Why disclosure matters</a>
- </nav>
-</section>
-<script src="./launch.js"></script>
+   <form class="panel" id="ctl" onsubmit="return false">
+    <div class="ctl"><label for="model">Model</label><select id="model"></select><span class="hint">Open-weight models only; closed models (<a href="#limits">GPT, Claude, Gemini, Grok</a>) do not publish sizes.</span></div>
+    <div class="ctl"><label for="prov">Provider endpoint</label><select id="prov"></select><span class="hint" id="provHint" aria-live="polite" hidden></span></div>
+    <div class="ctl"><label for="hw">Accelerator fleet</label><select id="hw"></select><div class="chips" id="hwchips" aria-live="polite"></div></div>
+    <div class="ctl"><label for="reg">Serving concurrency</label><select id="reg"><option value="single_node">Standard shared API (B=64)</option><option value="interactive">Interactive / light load (B=8)</option><option value="single_stream">Single-stream inference (B=1)</option><option value="agentic_single_stream">Dedicated single-stream agent (B=1 + host/idle)</option></select></div>
+    <div class="ctl"><label for="out">Output tokens</label><output id="outv"></output><input type="range" id="out" min="50" max="4000" step="50" value="500"></div>
+    <div class="ctl"><label for="inp">Uncached input / cache write</label><output id="inpv"></output><input type="range" id="inp" min="0" max="32000" step="250" value="1500"></div>
+    <div class="ctl"><label for="cac">Cached input (cache read)</label><output id="cacv"></output><input type="range" id="cac" min="0" max="64000" step="500" value="0"></div>
+    <div class="ctl"><label for="tps">Decode speed</label><output id="tpsv"></output><input type="range" id="tps" min="10" max="250" step="5" value="40"></div>
 
+   </form>
+  </div>
+  <div class="route" id="route" aria-live="polite"></div>
+  <details class="more"><summary>Notes, contracts and sources</summary><ul class="notes" id="notes"></ul>
+  <p class="small mute" id="split" style="max-width:none"></p>
+  <div class="contracts" id="contracts" aria-live="polite"></div>
+  <div class="contracts" id="training" aria-live="polite"></div>
+  <p class="small mute" style="margin-top:12px;max-width:none">Grid factors are location-based annual averages on a lifecycle basis, from <code>data/annual_intensity.json</code>: Ember 2024–25, US EPA eGRID 2023, Canada NIR 2024 and Australia NGA 2025, with the last three converted to lifecycle using IPCC 2014 factors. Grid transmission and distribution losses are not added. The Python CLI fetches live grid data when API keys are set and scores each input's data quality from 1 to 5.</p>
+  </details>
+  <details class="more" id="server-lab">
+   <summary>Estimate a loaded eight-GPU server with benchmarks or your own readings</summary>
+   <p>Choose a benchmark workload to estimate one representative request. This separate scenario uses its own site and token counts. Leave both readings empty to forecast throughput from comparable MLPerf runs.</p>
+   <div class="server-fields">
+    <label>Server and workload<select id="server-profile"></select></label>
+    <label>Grid zone<select id="server-zone"></select></label>
+    <label>Facility PUE<input id="server-pue" type="number" min="1" step="any" value="1.2"></label>
+    <label>Whole server output (tokens/s)<input id="server-rate" type="number" min="0" step="any" placeholder="Forecast"></label>
+    <label>Whole server AC power (W)<input id="server-watts" type="number" min="0" step="any" placeholder="Modelled"></label>
+   </div>
+   <p class="small" id="server-shape"></p>
+   <p class="small mute">Use averages over the same run across all eight GPUs, including the host. A single chat’s decode speed cannot tell us how busy the server is. Changing workload clears both readings.</p>
+   <div class="server-result" role="status">
+    <b id="server-method"></b>
+    <div id="server-total"></div>
+    <div class="small" id="server-calculation"></div>
+   </div>
+   <p class="small mute">The forecast underestimated 15 of 18 historical runs. Sensitivity factors are illustrative. Meter error is unknown. PUE and grid zone are editable examples. <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Candidate%20validation.md">See all validation results</a>.</p>
+  </details>
+  <div class="cmp-wrap" id="compare">
+   <div class="cmp-head">
+    <div>
+     <div class="cmp-verdict" id="cmpVerdict" aria-live="polite"></div>
+     <details class="more"><summary>How the ranges are compared</summary><p class="small mute">Compares two model/provider choices on the same workload above using a paired decision score <code>P(A &lt; B)</code>: a model-based score from the two ranges, not a calibrated probability. Cancels shared model/hardware error when identical while retaining unshared provider serving-load uncertainty, and abstains when bands overlap (<code>15% &lt; P &lt; 85%</code>).</p></details>
+    </div>
+    <div class="cmp-actions">
+     <label class="cmp-btn" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="cmpStickA"> Warm cache on A (switching to B pays cold prefill)</label>
+     <button type="button" class="cmp-btn" id="cmpSyncA">Sync A from calculator ↑</button>
+     <button type="button" class="cmp-btn" id="cmpSwap">Swap A ⇄ B</button>
+    </div>
+   </div>
+   <div class="cmp-grid">
+    <div class="cmp-card" id="cmpCardA">
+     <h3><span>Option A</span><span class="small mute" id="cmpTagA"></span></h3>
+     <div class="cmp-sels">
+      <select id="cmpMa" aria-label="Option A model"></select>
+      <select id="cmpPa" aria-label="Option A provider"></select>
+      <select id="cmpHa" aria-label="Option A hardware"></select>
+     </div>
+     <div class="cmp-kpis" id="cmpKpiA"></div>
+     <div class="cmp-meta" id="cmpMetaA"></div>
+    </div>
+    <div class="cmp-card" id="cmpCardB">
+     <h3><span>Option B</span><span class="small mute" id="cmpTagB"></span></h3>
+     <div class="cmp-sels">
+      <select id="cmpMb" aria-label="Option B model"></select>
+      <select id="cmpPb" aria-label="Option B provider"></select>
+      <select id="cmpHb" aria-label="Option B hardware"></select>
+     </div>
+     <div class="cmp-kpis" id="cmpKpiB"></div>
+     <div class="cmp-meta" id="cmpMetaB"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="usage">
+ <div class="wrap">
+  <h2>Review local usage offline</h2>
+  <p class="lede">The offline usage report parses the logs your coding agents already keep on your machine and builds a private page: modelled CO₂e ranges by day, model and project, API-equivalent cost, and counterfactual reduction levers.</p>
+  <div class="use-grid">
+   <pre><code>python3 -m pip install grams-per-token
+grams-report</code></pre>
+   <ul class="use-list">
+    <li><b>Reads</b><span>Claude Code, Codex CLI, pi, OpenCode, Gemini CLI and Antigravity CLI logs, or an OpenRouter export.</span></li>
+    <li><b>Private</b><span>Parses local log lines in memory for token counts and timestamps only; message text is discarded and never stored, shown or sent (asks before opening files). Note: the separate local dashboard (<code>npx gramlyai</code>) saves imported message text locally in SQLite for search.</span></li>
+    <li><b>Needs</b><span>Python 3.11 or later, standard library only and no API key. Writes <code>grams-per-token-report/report.html</code>.</span></li>
+   </ul>
+  </div>
+  <p class="small mute">Closed models (Claude, GPT, Gemini, Grok) publish no parameter sizes. The browser calculator and advisor exclude them; <code>report.py</code> scores them across stated tier size pairs in <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/closed_model_sizes.json"><code>data/closed_model_sizes.json</code></a> with wider uncertainty bands so local coding-agent logs are not left blank. <a href="https://github.com/fiacrerougieux/gramly#offline-usage-report">Report details</a>.</p>
+ </div>
+</section>
+
+<section class="band sec alt apx" id="run">
+ <div class="wrap two">
+  <div>
+   <h2>Command line</h2>
+   <p class="small mute">To make a live request, set <code>OPENROUTER_API_KEY</code> and replace the sample prompt below. This sends your prompt to OpenRouter and may incur charges. The command uses your selected model and provider.</p>
+   <pre class="cli" id="cli"></pre>
+   <p><a href="https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md">CLI options and offline examples</a></p>
+  </div>
+  <div>
+   <h3>Grid backend fallback order</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>Source</th><th>Coverage</th><th>Resolution</th></tr></thead>
+    <tbody>
+     <tr><td>Electricity Maps API</td><td>Global (paid key)</td><td>15 min</td></tr>
+     <tr><td>UK NESO</td><td>GB (no key)</td><td>30 min</td></tr>
+     <tr><td>ENTSO-E</td><td>74 EU zones (free key)</td><td>15–60 min</td></tr>
+     <tr><td>EIA Open Data</td><td>US balancing areas (free key)</td><td>Hourly (~1 d lag)</td></tr>
+     <tr><td>Ember / eGRID2023 / NIR / NGA 2025</td><td>51 zones (offline)</td><td>Annual</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </div>
+</section>
+<details class="background" id="imports">
+ <summary class="wrap">Analyse an OpenRouter export in your browser</summary>
+<section class="band sec alt" id="advisor">
+ <div class="wrap">
+  <div class="phead">
+   <div>
+    <h3 class="adv-h">No terminal? Paste an OpenRouter export</h3>
+    <p class="lede">Rank modelled levers for your open-weight OpenRouter calls, or load the sample. Runs in your browser; nothing is uploaded.</p>
+   </div>
+   <div class="cmp-actions">
+    <button type="button" class="cmp-btn" id="advDemo">Load 12-turn agent sample</button>
+    <button type="button" class="pbtn" id="advRun">Analyse logs</button>
+   </div>
+  </div>
+  <div class="adv-grid">
+   <div class="panel">
+    <label for="advInput" class="small" style="display:block;font-weight:600;margin-bottom:6px">OpenRouter JSONL, JSON, or Activity CSV</label>
+    <textarea id="advInput" class="adv-ta" spellcheck="false" aria-label="Paste OpenRouter JSONL or CSV usage logs"></textarea>
+    <div class="adv-ctrls">
+     <div><label for="advQual">Min coding quality</label><select id="advQual"><option value="0.70" selected>0.70 (frontier SWE)</option><option value="0.56">0.56 (compact coding)</option><option value="0.50">0.50 (general)</option></select></div>
+     <div><label for="advReas">Reasoning cap (tok)</label><input type="number" id="advReas" value="4000" min="500" max="32000" step="500"></div>
+     <div><label for="advCtx">Context cap (tok)</label><input type="number" id="advCtx" value="16000" min="2000" max="128000" step="2000"></div>
+    </div>
+    <p class="small mute" style="margin:0">Same open-weight engine as the calculator. Closed models (undisclosed sizes) are excluded here rather than guessed; see <code>report.py</code> above for stated tier-band scoring of local agent logs. CLI: <code>python3 advisor.py logs.jsonl</code></p>
+   </div>
+   <div>
+    <div class="adv-kpis" id="advKpis"></div>
+    <div class="panel" id="advList" aria-live="polite"></div>
+   </div>
+  </div>
+ </div>
+</section>
+</details>
+
+<details class="background" id="examples">
+ <summary class="wrap">Explore a coding session, provider disclosures and grid regions</summary>
 <section class="band" style="padding-block:0">
  <div class="wrap">
   <section id="fp" aria-label="Forking paths: one coding-agent task traced to grams of CO₂e">
@@ -903,7 +1025,7 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
     <div class="fp-rows" id="fp-rows"></div>
     <div class="fp-fig" id="fp-fig"><canvas id="fp-cv"></canvas><svg id="fp-sv" role="img" aria-label="Forking paths from one MiniMax M2.5 coding session with 40 model calls to modelled grams of CO₂e"></svg></div>
    </div>
-   <p class="fp-note">One user turn can trigger several model calls. In <a href="./copilot.html">1,069 Copilot sessions with 40 calls and complete token counts</a>, the median cached share was 90.8%. We use 90% as an example. Each row shows the whole task's modelled grams if every later stage stayed on the reference path, so a sideways step is that stage's multiplier.</p><details class="more"><summary>Sources, calculator engine and what-ifs</summary><p class="fp-note">Fixed 40-call MiniMax M2.5 (230B / 10B active, Tier-1 InferenceX measured) coding session: 20k input and 300 output tokens per model call (800k in, 12k out total). Every serving, chip, embodied hardware, PUE, grid and on-site gas stage is computed directly by <code>estimator.js</code> from <code>data/*.json</code> (no hand-illustrated serving or PUE factors); optional EAGLE speculative decoding scales the decode share using <code>speculative_decode_band</code> (arXiv:2610.40287). Run-to-run agent stochasticity (which can vary total tokens up to ~30×) is held fixed, and paths carry no traffic probability weights. What-ifs (solar plus battery, on-site gas turbines outside the US regions where they are being built) are drawn fainter. Sydney and Melbourne use the NSW and VIC grids (DCCEEW NGA 2025 factors, lifecycle-harmonised). Remember the whole-server AC caveat: default estimates ran 3.05–7.14× high on six MLPerf MaxQ wall-power tests.</p></details>
+   <p class="fp-note">One user turn can trigger several model calls. In <a href="./copilot.html">1,069 Copilot sessions with 40 calls and complete token counts</a>, the median cached share was 90.8%. We use 90% as an example. Each row shows the whole task's modelled grams if every later stage stayed on the reference path, so a sideways step is that stage's multiplier.</p><details class="more"><summary>Sources, calculator engine and what-ifs</summary><p class="fp-note">Fixed 40-call MiniMax M2.5 (230B / 10B active, Tier-1 InferenceX measured) coding session: 20k input and 300 output tokens per model call (800k in, 12k out total). Every serving, chip, embodied hardware, PUE, grid and on-site gas stage is computed directly by <code>estimator.js</code> from <code>data/*.json</code> (no hand-illustrated serving or PUE factors); optional EAGLE speculative decoding scales the decode share using <code>speculative_decode_band</code> (arXiv:2610.40287). Run-to-run agent stochasticity (which can vary total tokens up to ~30×) is held fixed, and paths carry no traffic probability weights. What-ifs (solar plus battery, on-site gas turbines outside the US regions where they are being built) are drawn fainter. Sydney and Melbourne use the NSW and VIC grids (DCCEEW NGA 2025 factors, lifecycle-harmonised). Remember the whole-server AC caveat: default estimates ran 3–7× high on six MLPerf MaxQ wall-power tests.</p></details>
    <div class="hq" id="fp-eq" role="table" aria-label="Everyday equivalents"></div>
    <p class="fp-note fp-scope">Includes modelled operational electricity (with idle headroom and PUE) plus 5-year amortised hardware embodied carbon. Excludes cooling water, networks, end-user devices and model training (shown separately under Notes). Unvalidated against whole-server AC meters (<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">Wall validation</a> · <a href="#limits">Limits</a>) · data as of December 2026.</p>
    <details class="more fp-sum"><summary>Show the worked sum, stage by stage, and A against B</summary>
@@ -947,7 +1069,7 @@ footer.foot .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;colo
   </ul></div>
  <div>
 <p>Appliance labels and mandatory corporate reporting are different policy mechanisms, and both required measured data first. In Europe, fridge energy labels worked alongside mandatory minimum efficiency standards (removing classes D to G from 1999) and a standardised test cycle on a fixed product, taking A-rated units from <a href="https://www.iea-4e.org/wp-content/uploads/2010/01/Factors_influencing_the_penetration_of_energy_efficient_electrical_appliances_into_national_markets_in_Europe-1_1_.pdf#page=76">under 5% of EU sales in 1995 to 61% in 2005</a> (before the scale was re-graded A+ to A+++). In the UK, requiring listed companies to report Scope 1 and 2 emissions in annual reports coincided with <a href="https://doi.org/10.1007/s11142-021-09611-x">about an 8% drop in direct EU ETS emissions across 24 treated firms relative to European peers</a> (with no significant change in gross margins after controls), by making already-measured installation data visible to investors.</p>
-<p>Model-level ratings already exist (such as Hugging Face's AI Energy Score), and the EU consulted on an AI energy label in 2026. What is missing is <b>provider-side operational disclosure</b>: where each request ran, data-centre PUE, serving chip and metered energy per request. Without it, a consumer label is premature. Gramly is an open <b>scenario, sensitivity and disclosure tool</b>, not a validated carbon meter: against six power-limited 8-GPU AC wall-power benchmarks (<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">Wall validation</a>), default estimates ran 3.05–7.14× high (0/6 in band; 3.90× typical across 18 runs in <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Candidate%20validation.md">Candidate validation</a>). Use it to see which assumptions dominate and what providers still withhold, not for formal GHG reporting.</p>
+<p>To narrow the range, providers could report where the request ran, which chip served it and how much electricity the server used.</p>
  </div>
 </div></section>
 
@@ -1238,103 +1360,6 @@ Water, embodied: 0 of 3">Parasail<small>host · 5%</small></a></div></div><!-- <
  </details>
 </div></section>
 
-<section class="band sec" id="tools">
- <div class="wrap">
-  <h2>Explore and compare one call</h2>
-  <p class="lede">Model one open-weight API call across chip, serving concurrency (default: shared batched API, B=64), PUE and grid, then set a second option against it. Conditional sensitivity estimate (operational electricity plus 5-year embodied hardware), not metered energy; runs in your browser and uploads nothing.</p>
-  <div class="hero" id="call">
-   <div>
-    <h2 id="headline"></h2>
-    <p class="lede">One open-weight API call, through OpenRouter or direct to a cloud, from tokens to modelled grams (operational + embodied). Cooling water is excluded; model training is shown separately under Notes, never added.</p>
-    <div class="strip">
-     <div class="result"><div class="big" id="big"></div><div class="sub" id="bigsub"></div><div class="sub" id="energy-method"></div><div class="sub" id="bigcov"></div></div>
-     <div><div class="small mute" id="striplab" style="margin-bottom:6px"></div><div class="axis" id="axis"></div></div>
-    </div>
-   </div>
-   <form class="panel" id="ctl" onsubmit="return false">
-    <div class="ctl"><label for="model">Model</label><select id="model"></select><span class="hint">Open-weight models only; closed models (<a href="#limits">GPT, Claude, Gemini, Grok</a>) do not publish sizes.</span></div>
-    <div class="ctl"><label for="prov">Provider endpoint</label><select id="prov"></select><span class="hint" id="provHint" aria-live="polite" hidden></span></div>
-    <div class="ctl"><label for="hw">Accelerator fleet</label><select id="hw"></select><div class="chips" id="hwchips" aria-live="polite"></div></div>
-    <div class="ctl"><label for="reg">Serving concurrency</label><select id="reg"><option value="single_node">Standard shared API (B=64)</option><option value="interactive">Interactive / light load (B=8)</option><option value="single_stream">Single-stream inference (B=1)</option><option value="agentic_single_stream">Dedicated single-stream agent (B=1 + host/idle)</option></select></div>
-    <div class="ctl"><label for="out">Output tokens</label><output id="outv"></output><input type="range" id="out" min="50" max="4000" step="50" value="500"></div>
-    <div class="ctl"><label for="inp">Uncached input / cache write</label><output id="inpv"></output><input type="range" id="inp" min="0" max="32000" step="250" value="1500"></div>
-    <div class="ctl"><label for="cac">Cached input (cache read)</label><output id="cacv"></output><input type="range" id="cac" min="0" max="64000" step="500" value="0"></div>
-    <div class="ctl"><label for="tps">Decode speed</label><output id="tpsv"></output><input type="range" id="tps" min="10" max="250" step="5" value="40"></div>
-
-   </form>
-  </div>
-  <div class="route" id="route" aria-live="polite"></div>
-  <details class="more"><summary>Notes, contracts and sources</summary><ul class="notes" id="notes"></ul>
-  <p class="small mute" id="split" style="max-width:none"></p>
-  <div class="contracts" id="contracts" aria-live="polite"></div>
-  <div class="contracts" id="training" aria-live="polite"></div>
-  <p class="small mute" style="margin-top:12px;max-width:none">Grid factors are location-based annual averages on a lifecycle basis, from <code>data/annual_intensity.json</code>: Ember 2024–25, US EPA eGRID 2023, Canada NIR 2024 and Australia NGA 2025, with the last three converted to lifecycle using IPCC 2014 factors. Grid transmission and distribution losses are not added. The Python CLI fetches live grid data when API keys are set and scores each input's data quality from 1 to 5.</p>
-  </details>
-  <details class="more" id="server-lab">
-   <summary>Estimate a loaded eight-GPU server with benchmarks or your own readings</summary>
-   <p>Choose a benchmark workload to estimate one representative request. This separate scenario uses its own site and token counts. Leave both readings empty to forecast throughput from comparable MLPerf runs.</p>
-   <div class="server-fields">
-    <label>Server and workload<select id="server-profile"></select></label>
-    <label>Grid zone<select id="server-zone"></select></label>
-    <label>Facility PUE<input id="server-pue" type="number" min="1" step="any" value="1.2"></label>
-    <label>Whole server output (tokens/s)<input id="server-rate" type="number" min="0" step="any" placeholder="Forecast"></label>
-    <label>Whole server AC power (W)<input id="server-watts" type="number" min="0" step="any" placeholder="Modelled"></label>
-   </div>
-   <p class="small" id="server-shape"></p>
-   <p class="small mute">Use averages over the same run across all eight GPUs, including the host. A single chat’s decode speed cannot tell us how busy the server is. Changing workload clears both readings.</p>
-   <div class="server-result" role="status">
-    <b id="server-method"></b>
-    <div id="server-total"></div>
-    <div class="small" id="server-calculation"></div>
-   </div>
-   <p class="small mute">The forecast underestimated 15 of 18 historical runs. Sensitivity factors are illustrative. Meter error is unknown. PUE and grid zone are editable examples. <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Candidate%20validation.md">See all validation results</a>.</p>
-  </details>
-  <div class="cmp-wrap" id="compare">
-   <div class="cmp-head">
-    <div>
-     <div class="cmp-verdict" id="cmpVerdict" aria-live="polite"></div>
-     <details class="more"><summary>How the winner is called</summary><p class="small mute">Compares two model/provider choices on the same workload above using a paired decision score <code>P(A &lt; B)</code>: a model-based score from the two ranges, not a calibrated probability. Cancels shared model/hardware error when identical while retaining unshared provider serving-load uncertainty, and abstains when bands overlap (<code>15% &lt; P &lt; 85%</code>).</p></details>
-    </div>
-    <div class="cmp-actions">
-     <label class="cmp-btn" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="cmpStickA"> Warm cache on A (switching to B pays cold prefill)</label>
-     <button type="button" class="cmp-btn" id="cmpSyncA">Sync A from calculator ↑</button>
-     <button type="button" class="cmp-btn" id="cmpSwap">Swap A ⇄ B</button>
-    </div>
-   </div>
-   <div class="cmp-grid">
-    <div class="cmp-card" id="cmpCardA">
-     <h3><span>Option A</span><span class="small mute" id="cmpTagA"></span></h3>
-     <div class="cmp-sels">
-      <select id="cmpMa" aria-label="Option A model"></select>
-      <select id="cmpPa" aria-label="Option A provider"></select>
-      <select id="cmpHa" aria-label="Option A hardware"></select>
-     </div>
-     <div class="cmp-kpis" id="cmpKpiA"></div>
-     <div class="cmp-meta" id="cmpMetaA"></div>
-    </div>
-    <div class="cmp-card" id="cmpCardB">
-     <h3><span>Option B</span><span class="small mute" id="cmpTagB"></span></h3>
-     <div class="cmp-sels">
-      <select id="cmpMb" aria-label="Option B model"></select>
-      <select id="cmpPb" aria-label="Option B provider"></select>
-      <select id="cmpHb" aria-label="Option B hardware"></select>
-     </div>
-     <div class="cmp-kpis" id="cmpKpiB"></div>
-     <div class="cmp-meta" id="cmpMetaB"></div>
-    </div>
-   </div>
-  </div>
- </div>
-</section>
-
-<section class="band sec" id="anatomy" aria-labelledby="anat-h">
- <div class="wrap">
-  <h2 id="anat-h">Inside the data centre: where 1,000 W goes before a token is computed</h2>
-  <p class="lede">Switch cooling regimes, project your call above onto every hardware tier, or reveal the <code>nvidia-smi</code> blind spot.</p>
-  <div id="dc-compact"></div>
- </div>
-</section>
-
 <section class="band sec alt" id="pareto">
  <div class="wrap">
   <div class="phead">
@@ -1423,56 +1448,10 @@ Water, embodied: 0 of 3">Parasail<small>host · 5%</small></a></div></div><!-- <
   </div>
  </div>
 </section>
+</details>
 
-<section class="band sec" id="usage">
- <div class="wrap">
-  <h2>Inspect your own usage</h2>
-  <p class="lede">The offline usage report parses the logs your coding agents already keep on your machine and builds a private page: modelled CO₂e ranges by day, model and project, API-equivalent cost, and counterfactual reduction levers.</p>
-  <div class="use-grid">
-   <pre><code>git clone https://github.com/fiacrerougieux/gramly
-cd gramly
-python3 report.py</code></pre>
-   <ul class="use-list">
-    <li><b>Reads</b><span>Claude Code, Codex CLI, pi, OpenCode, Gemini CLI and Antigravity CLI logs, or an OpenRouter export.</span></li>
-    <li><b>Private</b><span>Parses local log lines in memory for token counts and timestamps only; message text is discarded and never stored, shown or sent (asks before opening files). Note: the separate local dashboard (<code>npx gramlyai</code>) saves imported message text locally in SQLite for search.</span></li>
-    <li><b>Needs</b><span>Python 3.11 or later, standard library only and no API key. Writes <code>grams-per-token-report/report.html</code>.</span></li>
-   </ul>
-  </div>
-  <p class="small mute">Closed models (Claude, GPT, Gemini, Grok) publish no parameter sizes. The browser calculator and advisor exclude them; <code>report.py</code> scores them across stated tier size pairs in <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/closed_model_sizes.json"><code>data/closed_model_sizes.json</code></a> with wider uncertainty bands so local coding-agent logs are not left blank. <a href="https://github.com/fiacrerougieux/gramly#offline-usage-report">Report details</a>.</p>
- </div>
-</section>
-
-<section class="band sec alt" id="advisor">
- <div class="wrap">
-  <div class="phead">
-   <div>
-    <h3 class="adv-h">No terminal? Paste an OpenRouter export</h3>
-    <p class="lede">Rank modelled levers for your open-weight OpenRouter calls, or load the sample. Runs in your browser; nothing is uploaded.</p>
-   </div>
-   <div class="cmp-actions">
-    <button type="button" class="cmp-btn" id="advDemo">Load 12-turn agent sample</button>
-    <button type="button" class="pbtn" id="advRun">Analyse logs</button>
-   </div>
-  </div>
-  <div class="adv-grid">
-   <div class="panel">
-    <label for="advInput" class="small" style="display:block;font-weight:600;margin-bottom:6px">OpenRouter JSONL, JSON, or Activity CSV</label>
-    <textarea id="advInput" class="adv-ta" spellcheck="false" aria-label="Paste OpenRouter JSONL or CSV usage logs"></textarea>
-    <div class="adv-ctrls">
-     <div><label for="advQual">Min coding quality</label><select id="advQual"><option value="0.70" selected>0.70 (frontier SWE)</option><option value="0.56">0.56 (compact coding)</option><option value="0.50">0.50 (general)</option></select></div>
-     <div><label for="advReas">Reasoning cap (tok)</label><input type="number" id="advReas" value="4000" min="500" max="32000" step="500"></div>
-     <div><label for="advCtx">Context cap (tok)</label><input type="number" id="advCtx" value="16000" min="2000" max="128000" step="2000"></div>
-    </div>
-    <p class="small mute" style="margin:0">Same open-weight engine as the calculator. Closed models (undisclosed sizes) are excluded here rather than guessed; see <code>report.py</code> above for stated tier-band scoring of local agent logs. CLI: <code>python3 advisor.py logs.jsonl</code></p>
-   </div>
-   <div>
-    <div class="adv-kpis" id="advKpis"></div>
-    <div class="panel" id="advList" aria-live="polite"></div>
-   </div>
-  </div>
- </div>
-</section>
-
+<details class="background" id="calculations">
+ <summary class="wrap">How the estimates are calculated</summary>
 <section class="band sec apx-head" id="method">
  <div class="wrap"><h2>How the numbers are built</h2><p class="lede">Energy, overheads, contracts, standards and limits, for readers who want to check the sums.</p></div>
 </section>
@@ -1558,7 +1537,10 @@ python3 report.py</code></pre>
   </div>
  </div>
 </section>
+</details>
 
+<details class="background" id="boundaries">
+ <summary class="wrap">Limits, exclusions and reporting standards</summary>
 <section class="band sec alt apx" id="limits">
  <div class="wrap">
   <h2>Limits &amp; boundary gap table</h2>
@@ -1566,7 +1548,7 @@ python3 report.py</code></pre>
   <div class="scroll"><table class="gap-tbl" id="gap-tbl"><!-- >>> BEGIN GENERATED BOUNDARY_GAPS >>> --><thead><tr><th scope="col">What's not counted</th><th scope="col">Rough magnitude</th><th scope="col">Direction of bias</th><th scope="col">Why excluded &amp; how to act on it</th></tr></thead><tbody><tr><th scope="row">Cooling water (WUE)<small class="gap-meta">System boundary · Excluded (defensible)</small></th><td>0-1.8 L/kWh on-site WUE plus ~1-4 L/kWh power-plant cooling (~0.2-5 mL per short prompt; up to ~45 mL in Mistral&#x27;s 400-token LCA)</td><td><span class="bias-pill bias-separate_impact">Not in CO2e (separate impact)</span></td><td>Site-level WUE and evaporative vs. closed-loop cooling are rarely disclosed per endpoint; water is measured in litres, not gCO2e. <b>Action:</b> Track water separately where site WUE is disclosed (see AI Inference Disclosure Index criterion water_embodied).</td></tr><tr><th scope="row">Marginal grid intensity (MOER / SRMER)<small class="gap-meta">System boundary · Excluded by design</small></th><td>0.5x to 2.5x average grid intensity (up to &gt;5x in nuclear/hydro grids when gas sets the margin)</td><td><span class="bias-pill bias-either">Either (+/-)</span></td><td>Gramly uses attributional average grid intensity (ISO 14064 Scope 2 location-based). Free global marginal APIs retired in 2025; short-run marginal signals are unreliable for standard customer routing. <b>Action:</b> Treat figures as Scope 2 attribution, not avoided physical emissions; router.py reports attributed CO2e differences rather than &#x27;CO2e saved&#x27;.</td></tr><tr><th scope="row">Grid T&amp;D losses<small class="gap-meta">System boundary · Excluded</small></th><td>+4% to +8% on operational electricity in OECD grids (EIA/IEA ~5% US, ~6-8% EU/AU; up to ~15% in emerging grids)</td><td><span class="bias-pill bias-undercount">Undercounts (-)</span></td><td>Follows ISO/TS 14064-4 Scope 2 / Category 2 vs. Category 4.1 separation (grid_factor[&#x27;td_losses&#x27;] == &#x27;excluded&#x27;). <b>Action:</b> Multiply operational CO2e by ~1.05-1.08 if you need a full generation-to-plug ITU-T L.1801 or Scope 3 Cat 3 boundary.</td></tr><tr><th scope="row">Network transmission (WAN / ISP)<small class="gap-meta">System boundary · Excluded</small></th><td>&lt;1% for text API calls (~0.01-0.06 kWh/GB; 10 KB JSON is &lt;0.001 Wh); ~1-5% for multi-MB image or video uploads</td><td><span class="bias-pill bias-undercount">Undercounts (-)</span></td><td>Not metered per API call and negligible for text prompts and coding-agent transcripts. <b>Action:</b> Safe to ignore for text and coding agents; estimate separately only for high-bitrate video or large-file pipelines.</td></tr><tr><th scope="row">End-user devices (laptop, monitor, phone)<small class="gap-meta">System boundary · Excluded</small></th><td>10-60 W active draw (0.03-0.5 Wh per 10-30 s turn), comparable to a small-model cloud call though shared across open apps</td><td><span class="bias-pill bias-undercount">Undercounts (-)</span></td><td>Outside the cloud provider boundary and highly dependent on user hardware, screen brightness and local grid. <b>Action:</b> Meter local client draw separately with CodeCarbon or powermetrics if reporting full end-to-end user footprints.</td></tr><tr><th scope="row">Hardware end-of-life (EoL)<small class="gap-meta">System boundary · Excluded</small></th><td>+/-1% to 4% of embodied hardware emissions (&lt;0.5% of total operational + embodied CO2e)</td><td><span class="bias-pill bias-either">Either (+/-)</span></td><td>NVIDIA ISO 14067 PCFs and OCP server boundaries are cradle-to-gate; Google&#x27;s TPU cradle-to-grave LCA notes EoL is small (up to 4% recycling credit not claimed). <b>Action:</b> Negligible relative to operational energy and server manufacturing uncertainty.</td></tr><tr><th scope="row">Model training amortisation<small class="gap-meta">System boundary · Separate opt-in line</small></th><td>+2% to +150% of inference CO2e depending on lifetime tokens (~4 mg mid, 0.7-73 mg/1k tok for gpt-oss-120b vs ~46 mg inference)</td><td><span class="bias-pill bias-undercount">Undercounts (-) vs cradle-to-grave</span></td><td>Kept off the headline per ITU-T L.1801 and SCI for AI Consumer boundary; lifetime token denominators are unpublished. <b>Action:</b> Pass --training (or open &#x27;Model training&#x27; in the calculator) for open models in data/training.json.</td></tr><tr><th scope="row">Embeddings &amp; rerankers<small class="gap-meta">Practical workload · Excluded</small></th><td>&lt;1% to 5% of a typical coding/RAG session (small 0.1-7B encoder models run prefill-only at high batch); higher for bulk indexing</td><td><span class="bias-pill bias-undercount">Undercounts (-)</span></td><td>Agent transcripts and MODELS cover generative chat/completion models, not standalone embedding endpoints. <b>Action:</b> For million-document RAG indexing, estimate embedding passes separately as prefill-only tokens on a small dense model.</td></tr><tr><th scope="row">Fine-tuning, LoRA &amp; post-training<small class="gap-meta">Practical workload · Excluded</small></th><td>0% for base API users; +10% to &gt;10x inference CO2e for bespoke SFT/RLHF/LoRA jobs amortised over small traffic</td><td><span class="bias-pill bias-undercount">Undercounts (-)</span></td><td>Custom training and post-training jobs do not appear in inference API logs. <b>Action:</b> Meter fine-tuning GPU-hours directly on your cluster (e.g. CodeCarbon or DCGM) and report on a separate training line.</td></tr><tr><th scope="row">Batch-API discounts &amp; off-peak concurrency<small class="gap-meta">Practical workload · Not auto-detected</small></th><td>0.2x to 0.5x of default interactive per-token energy (2-5x lower energy at high concurrency with no interactive idle headroom)</td><td><span class="bias-pill bias-overcount">Overcounts (+)</span></td><td>Default estimates assume interactive single-node concurrency (B=16-256, mid B=64); 24-hour Batch APIs pack far larger batches. <b>Action:</b> Pass --batch 256 or --regime large_ep when estimating asynchronous Batch API jobs.</td></tr><tr><th scope="row">Multimodal tokens (images, video, audio)<small class="gap-meta">Practical workload · Text-token proxy only</small></th><td>1.1x to 5.2x text J/token for image inputs and 1.3x to 15.0x for video inputs (ML.ENERGY v3 multimodal); diffusion generation excluded</td><td><span class="bias-pill bias-undercount">Undercounts (-)</span></td><td>Vision/audio encoder compute and multimodal attention overhead are not modelled separately; all prompt tokens use text-token laws. <b>Action:</b> Treat vision-heavy or video-heavy session totals as lower bounds; do not use text estimators for image or video generation.</td></tr><tr><th scope="row">Tool-use &amp; agentic execution overhead<small class="gap-meta">Practical workload · Excluded</small></th><td>+5% to +100%+ of LLM electricity for build/test/CI-heavy coding agents running local builds or cloud sandboxes (tool-output tokens alone are ~3-6% of LLM cost)</td><td><span class="bias-pill bias-undercount">Undercounts (-)</span></td><td>Only LLM API tokens are counted; Docker sandboxes, test runners, web search and local compilation triggered by tool calls are outside API logs. <b>Action:</b> Account for CI runners, cloud sandboxes and local build CPU time separately when auditing autonomous agents.</td></tr><tr><th scope="row">Retries, failed attempts &amp; truncation<small class="gap-meta">Practical workload · Partially missed</small></th><td>+5% to +50%+ per completed task (thinking-mode cap truncation rises 3% to 17% in arXiv:2610.14389; aggressive tool truncation raised cost +6.8% in arXiv:2607.12161v5)</td><td><span class="bias-pill bias-undercount">Undercounts (-)</span></td><td>Unlogged HTTP 429/5xx retries, aborted streams, abandoned sessions and truncation re-queries are missed; default counterfactuals assume equal task completion. <b>Action:</b> Use report.py --retry-rate and --output-multiplier for sensitivity, and compare emissions per completed task rather than per call.</td></tr></tbody><!-- <<< END GENERATED BOUNDARY_GAPS <<< --></table></div>
   <h3 style="margin:24px 0 10px">Model &amp; data caveats</h3>
   <ul class="gaps">
-   <li><b>Whole-server wall validation:</b>Against six power-limited 8-GPU MLPerf AC measurements (<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">Wall validation</a>), default estimates ran 3.05–7.14× high with 0/6 measurements inside the reported energy range (3.90× typical error, 10.17× worst across 18 runs in <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Candidate%20validation.md">Candidate validation</a>). Ordinary API calls use the default estimator. The <a href="#server-lab">eight-GPU calculator</a> uses a separate experimental throughput forecast that reduced typical error to 1.33× on the same 18 runs but underestimated 15. These optimised benchmarks cannot establish accuracy for interactive APIs.</li>
+   <li><b>Whole-server wall validation:</b> Against six power-limited 8-GPU MLPerf AC measurements (<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">Wall validation</a>), default estimates ran 3–7× high with 0/6 measurements inside the reported energy range (3.9× typical error, 10× worst across 18 runs in <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Candidate%20validation.md">Candidate validation</a>). Ordinary API calls use the default estimator. The <a href="#server-lab">eight-GPU calculator</a> uses a separate experimental throughput forecast that reduced typical error to 1.3× on the same 18 runs but underestimated 15. These optimised benchmarks cannot establish accuracy for interactive APIs.</li>
    <li><b>Uncertainty bands &amp; correlations:</b>Independent factors combine in log space via root-sum-square (InferenceX p25–p75 spreads widened to 5–95%, plus factor ranges), even though batching, utilization, idle headroom and host power co-vary. Treat bands as conditional sensitivity envelopes and <code>P(A &lt; B)</code> as a model-based score, not calibrated probabilities.</li>
    <li><b>Scope, water &amp; embodied lifespan:</b>Includes inference electricity, reasoning tokens, and 5-year (4–6 yr band) hardware-specific server manufacturing (NVIDIA ISO 14067 PCFs + fleet idle allocation). Under a shorter 2–3 yr utilization-driven GPU refresh, per-token embodied grams roughly double. Cooling water is excluded because site-level WUE and evaporative vs. closed-loop cooling are rarely disclosed per endpoint, not because water impact is negligible. Model training is a separate, opt-in line (final run; ×3 and ×7 for full development divided by assumed lifetime tokens), shown only where the maker publishes compute or emissions. See <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Benchmark%20and%20estimator%20comparison.md">benchmark comparison</a>.</li>
    <li><b>Unpinned providers:</b>OpenAI, Anthropic, Google AI Studio, untagged Mistral and Fireworks, brokers, and decentralised pools span multiple grids and give wide ranges. Macro groups (<code>@US</code>, <code>@EU</code>, <code>@GLOBAL</code>) and Azure EU weight the central midpoint by open operating-capacity / metered-electricity priors (IEA, EU EED/JRC, Ireland CSO, LBNL/IM3, Epoch AI, Microsoft FY25) while keeping the full <code>[min, max]</code> candidate envelope. Capacity priors are not observed request-routing measurements.</li>
@@ -1609,65 +1591,25 @@ python3 report.py</code></pre>
     <li><b>Allocation:</b>Results are split across prompt, cached prompt and generated tokens in proportion to modelled energy, and also given per million input and output tokens.</li>
     <li><b>Data:</b>Secondary and modelled (ML.ENERGY, InferenceX, MLPerf, provider PUEs, public grid data). No operator-measured kWh.</li>
     <li><a href="./compare.html">Compare estimators</a> against 18 wall measurements and inspect how prompt length and cache hits change the gap.</li>
-    <li><b>Uncertainty:</b>GPU energy bands covered 78–95% of in-sample cases by group, but 0/6 separate whole-server AC tests where defaults ran 3.05–7.14× high (<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">Wall validation</a>; <a href="./calibration.html">Calibration leaderboard</a>; <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Model%20validation.md">Model validation</a> §5–6).</li>
+    <li><b>Uncertainty:</b>GPU energy bands covered 78–95% of in-sample cases by group, but 0/6 separate whole-server AC tests where defaults ran 3–7× high (<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">Wall validation</a>; <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Model%20validation.md">Model validation</a> §5–6).</li>
     <li><b>Data quality:</b>Each input (energy, grid, PUE, hardware, model size, embodied) is scored 1–5 in the Python output; grid factors state basis, source and year.</li>
     <li><b>Exceptions:</b>Energy is modelled, because providers publish no per-request energy. Factors are location-based, because users hold no certificates for their own load. End-of-life, network, end-user devices, water, and grid transmission and distribution losses are excluded. Training is reported separately, as ITU-T L.1801 and SCI for AI require, and never added to the score.</li>
    </ul></details>
   </div>
  </div>
 </section>
+</details>
 
-<section class="band sec alt apx" id="run">
- <div class="wrap two">
-  <div>
-   <h2>Usage</h2>
-   <p class="small mute" style="margin:0 0 4px">The calculator's current settings:</p>
-   <pre class="cli" id="cli"></pre>
-   <p class="small mute" style="margin:10px 0 4px">Your own usage report:</p>
-   <pre><code>python3 report.py</code></pre>
-   <p class="small mute" style="margin:10px 0 4px">Rank endpoints for a model:</p>
-   <pre><code>python3 router.py openai/gpt-oss-120b --pinned-only</code></pre>
-   <p class="small mute" style="margin:10px 0 4px">From scratch:</p>
-   <pre><code>git clone https://github.com/fiacrerougieux/gramly
-cd gramly
-
-python3 router.py openai/gpt-oss-120b
-python3 token_carbon.py "Explain PUE" \
-  --model deepseek/deepseek-r1 \
-  --hardware b200</code></pre>
-   <p class="small mute">Python standard library only. Works offline via <code>data/annual_intensity.json</code>. Keys: <a href="https://openrouter.ai/keys">OpenRouter</a> for live calls, plus optional free <a href="https://www.eia.gov/opendata/register.php">EIA</a> and <a href="https://transparency.entsoe.eu/">ENTSO-E</a> keys for live US and EU grids.</p>
-  </div>
-  <div>
-   <h3>Grid backend fallback order</h3>
-   <div class="scroll"><table>
-    <thead><tr><th>Source</th><th>Coverage</th><th>Resolution</th></tr></thead>
-    <tbody>
-     <tr><td>Electricity Maps API</td><td>Global (paid key)</td><td>15 min</td></tr>
-     <tr><td>UK NESO</td><td>GB (no key)</td><td>30 min</td></tr>
-     <tr><td>ENTSO-E</td><td>74 EU zones (free key)</td><td>15–60 min</td></tr>
-     <tr><td>EIA Open Data</td><td>US balancing areas (free key)</td><td>Hourly (~1 d lag)</td></tr>
-     <tr><td>Ember / eGRID2023 / NIR / NGA 2025</td><td>51 zones (offline)</td><td>Annual</td></tr>
-    </tbody>
-   </table></div>
-  </div>
- </div>
-</section>
 </main>
 
 <footer class="band foot"><div class="wrap">
  <div>
   <p><b style="color:var(--ink)">These figures are estimates, not measurements.</b> Do not use them for formal emissions reporting. What they leave out is listed under <a href="#limits">Limits</a>.</p>
-  <p>Everyday anchors: an average US petrol car emits 393 g CO₂e per mile tailpipe only (<a href="https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references">EPA</a>, tank-to-wheel); an hour of video streaming in Europe emits about 55 g lifecycle (<a href="https://www.carbontrust.com/sites/default/files/documents/resource/public/Carbon-impact-of-video-streaming.pdf">Carbon Trust</a>). Treat these as rough order-of-magnitude anchors against our lifecycle electricity plus embodied hardware figures.</p>
-  <p>Scenario sweep: 40-call MiniMax M2.5 session (800k input, 12k output), computed directly by <code>estimator.js</code>. The 2,412 unweighted paths exclude physically invalid pairings (such as GB200 racks in a retail room) and what-ifs (solar with batteries).</p>
-  <p>grams-per-token · <a href="https://github.com/fiacrerougieux/gramly">GitHub</a> · <a href="./datacenter.html">Data Centre Power Map</a> · <a href="./gallery.html">Energy Anatomy Gallery</a> · <a href="./label.html">Endpoint Carbon Label</a> · <a href="./disclosure-index.html">Disclosure Index</a> · <a href="./calibration.html">Calibration Leaderboard</a> · <a href="./copilot.html">Copilot Study</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Performance%20vs%20CO2e%20Pareto.md">Pareto study</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Benchmark%20and%20estimator%20comparison.md">Benchmark comparison</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Accuracy%20deep%20research.md">Accuracy research</a> · <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Report provider data</a> · EcoLogits (JOSS 2025) · SemiAnalysis InferenceX (Apache-2.0) · electricitymaps-contrib</p>
+  <p><a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Report a provider data error</a></p>
  </div>
  <div><p>MIT licence. <a href="https://github.com/fiacrerougieux/gramly">source</a>, <a href="https://github.com/fiacrerougieux/gramly/blob/main/CHANGELOG.md">changelog</a></p></div>
 </div></footer>
 
-<script src="./vendor/d3.v7.min.js"></script>
-<script src="./vendor/d3-sankey.min.js"></script>
-<script src="./dc-power-data.js"></script>
-<script src="./dc-power-viz.js"></script>
 <script src="estimator.js"></script>
 <script>
 {
@@ -1776,7 +1718,6 @@ function calc(){
  const[useLo,useHi]=combineLogRss(useMid,[[meterLo,meter,meterHi],[loI,mdI,hiI]]);
  return{m,p,gen,e,zs,meterLo,meter,meterHi,lo:loI,hi:hiI,md:mdI,useLo,useMid,useHi};
 }
-const dcCompact=(typeof window!=="undefined"&&window.DCPowerViz&&$("dc-compact"))?window.DCPowerViz.mountCompactSankey($("dc-compact"),{data:window.DC_POWER_DATA}):null;
 function render(){
  const r=calc(),{m,p,e}=r;
  const lo=r.useLo+e.embLo,mid=r.useMid+e.emb,hi=r.useHi+e.embHi;
@@ -1785,7 +1726,7 @@ function render(){
  $("hwchips").innerHTML=hwChips(e.hw,p);
  {const h=provHint(p,m);$("provHint").innerHTML=h;$("provHint").hidden=!h;$("provHint").classList.toggle("warn",served(p,m)===false)}
  $("model").value=S.m;$("prov").value=S.p;$("hw").value=S.hw;$("reg").value=S.reg;
- $("cli").textContent=`python3 token_carbon.py "…" --model ${m[1]} --provider ${p.tag}${S.hw!=="auto"?" --hardware "+S.hw:""}${S.reg!=="single_node"?" --regime "+S.reg:""}`;
+ $("cli").textContent=`grams-per-token "Explain PUE" --model ${m[1]} --provider ${p.tag}${S.hw!=="auto"?" --hardware "+S.hw:""}${S.reg!=="single_node"?" --regime "+S.reg:""}`;
  const ratio=lo>0?hi/lo:1;
  $("headline").innerHTML=`What one ${esc(m[0])} call on ${esc(p.name)} emits`;
  const tot=r.meter;
@@ -1810,7 +1751,7 @@ function render(){
  $("bigsub").textContent=`Modelled band ${sig(lo)} to ${sig(hi)} mg (operational + embodied, B=${e.bMid}) · ${sig(mid/S.out*1000,2)} µg/out tok · energy ${sig(r.meterLo*1000)}–${sig(r.meterHi*1000)} mWh`;
  const regLab={single_node:"single-node B=16–256 (default B=64)",interactive:"interactive B=8 (4–16)",single_stream:"single-stream B=1",agentic_single_stream:"dedicated single-stream B=1 + host/idle"}[S.reg]||S.reg;
  $("energy-method").textContent=`${e.method} · Serving regime: ${regLab} · Whole-server throughput unavailable.`;
- $("bigcov").innerHTML=`Assumes <strong>${esc(regLab)}</strong>. In-sample GPU bands covered ${Math.round(COVERAGE[0]*100)}–${Math.round(COVERAGE[1]*100)}% by group, but 0/6 independent 8-GPU AC wall tests (defaults ran 3.05–7.14× high; <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">Wall validation</a> · <a href="./calibration.html#sec-roadmap">Observed vs Predicted &amp; roadmap</a>).`;
+ $("bigcov").innerHTML='In <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md">six whole-server tests</a>, defaults ran about 3–7× high. All six measurements fell outside the range.';
  {const t=tokenSplit(e,mid,S.inp+S.cac,S.out);
   $("split").textContent=`By token type (mid): prompt ${sig(t.unc)} mg${S.cac?` · cached prompt ${sig(t.cac)} mg`:""} · generated ${sig(t.gen)} mg. Per million tokens: input ${t.inMt==null?"–":sig(t.inMt/1000)+" g"}, output ${sig(t.outMt/1000)} g. Reasoning tokens count as generated.`;}
  const notes=[];
@@ -1842,7 +1783,6 @@ function render(){
  $("emb").textContent=`Embodied (${sig(e.hwGpus,2)} × ${String(e.hw.cls).replace(/^(class|mix):/,"").replace(/\+/g," + ").toUpperCase()} GPUs + host chassis + ${infraTxt}, ${sig(e.hwLifeYr,2)} yr life, 1.11× idle): ${sig(e.emb,2)} mg at B=${e.bMid} (band ${sig(e.embLo,2)}–${sig(e.embHi,2)} mg; ~${sig(embShort,2)} mg under a 2.5 yr utilization-driven GPU refresh).`;
  $("zonecap").textContent=`Red: ${p.name} candidates.`;
  for(const el of $("rank").children)el.classList.toggle("sel",+el.dataset.p===S.p);
- if(dcCompact)dcCompact.updateCall(r.meter,r.useMid/1000);
 }
 // Single-GPU InferenceX check (8k/1k, whole-node IT J/out-tok, no idle, no PUE; Tier-4 parametric dot vs p25-p50-p75)
 {const xs=IX_SHOW.map(([id,gpu,qb])=>{
@@ -1973,7 +1913,19 @@ for(const[id,key]of[["cmpHa","ha"],["cmpHb","hb"]]){
 $("cmpStickA").addEventListener("change",e=>{CS.stickA=e.target.checked;renderCompare()});
 $("cmpSyncA").addEventListener("click",()=>{CS.ma=S.m;CS.pa=S.p;CS.ha=S.hw;renderCompare()});
 $("cmpSwap").addEventListener("click",()=>{[CS.ma,CS.mb]=[CS.mb,CS.ma];[CS.pa,CS.pb]=[CS.pb,CS.pa];[CS.ha,CS.hb]=[CS.hb,CS.ha];renderCompare()});
+// Keep links to sections inside collapsed notes usable across browsers.
+function revealSection(){
+ const target=$(location.hash.slice(1));
+ const panel=target?.closest("details.background");
+ if(panel&&!panel.open){
+  panel.open=true;
+  target.scrollIntoView();
+ }
+}
+window.addEventListener("hashchange",revealSection);
+revealSection();
 const sync=()=>{render();zones();renderCompare()};
+$("examples").addEventListener("toggle",()=>{if($("examples").open) zones()});
 $("model").addEventListener("input",e=>{S.m=+e.target.value;sync()});
 $("prov").addEventListener("input",e=>{S.p=+e.target.value;sync()});
 $("hw").addEventListener("input",e=>{S.hw=e.target.value;render()});

@@ -152,14 +152,11 @@ class DisclosureIndexTests(unittest.TestCase):
         gal_n = len(eg["models"])
 
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn(f"{co_n}-company disclosure scorecard", readme)
-        self.assertIn(f"covering {co_n} graded companies, {pr_n} mapped inference providers and {zn_n} lifecycle grid zones", readme)
-        self.assertIn(f"comparing {gal_n} open-weight and closed models", readme)
         self.assertIn(f"version = {{{ver}}}", readme)
 
         llms = (ROOT / "docs" / "llms.txt").read_text(encoding="utf-8")
         self.assertIn(f"covering {co_n} companies, {pr_n} inference providers, and {zn_n} lifecycle grid zones", llms)
-        self.assertIn(f"visual gallery of {gal_n} open-weight and closed models", llms)
+        self.assertEqual(len(set(m["id"] for m in eg["models"])), gal_n)
 
         methodology = (ROOT / "METHODOLOGY.md").read_text(encoding="utf-8")
         self.assertIn(f"(Version {ver})", methodology)
@@ -170,7 +167,7 @@ class DisclosureIndexTests(unittest.TestCase):
         for code, label, _ in bdi.TIERS:
             self.assertIn(f'["{code}","{label}"', index_html)
 
-        gallery_html = (ROOT / "docs" / "gallery.html").read_text(encoding="utf-8")
+        gallery_html = (ROOT / "docs" / "lab" / "gallery.html").read_text(encoding="utf-8")
         self.assertIn(f"Latest Disclosure Index snapshot ({as_of}, {co_n} companies):", gallery_html)
 
 

@@ -153,7 +153,7 @@ jobs:
         run: |
           python3 -c '
           from pathlib import Path
-          for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html"), Path("docs/estimator.js"), Path("docs/disclosure-index.html"), Path("docs/calibration.html"), Path("docs/label.html"), Path("docs/gallery.html"), Path("docs/llms.txt")):
+          for p in (Path("README.md"), Path("docs/index.html"), Path("docs/calculator.html"), Path("docs/estimator.js"), Path("docs/disclosure-index.html"), Path("docs/lab/calibration.html"), Path("docs/lab/label.html"), Path("docs/lab/gallery.html"), Path("docs/llms.txt")):
               txt = p.read_text()
               assert "\u2014" not in txt, f"Found em-dash in {p}"
           print("OK: zero em-dashes in README.md and docs/")

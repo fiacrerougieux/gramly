@@ -188,10 +188,10 @@ class EndpointLabelTests(unittest.TestCase):
         self.assertIn("--assume-closed-size", err_buf.getvalue())
 
     def test_docs_label_html_is_offline_and_emdash_free(self):
-        html_text = (ROOT / "docs" / "label.html").read_text(encoding="utf-8")
+        html_text = (ROOT / "docs" / "lab" / "label.html").read_text(encoding="utf-8")
         self.assertNotIn("\u2014", html_text)
         self.assertNotIn("https://cdn", html_text)
-        self.assertIn('<script src="estimator.js"></script>', html_text)
+        self.assertIn('<script src="../estimator.js"></script>', html_text)
 
 
 class ProcurementExportTests(unittest.TestCase):

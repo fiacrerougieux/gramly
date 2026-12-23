@@ -855,7 +855,7 @@
    "price_out_m": 0.5,
    "cost_ref_usd": 0.0006,
    "basis": "Haiku 4.5's memorisation floor is 49B; about 225 tok/s; Haiku 4.5 is priced at exactly the mid threshold, so price would misplace it.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -897,7 +897,7 @@
    "price_out_m": 4.5,
    "cost_ref_usd": 0.00525,
    "basis": "Mini tier, about 170 tok/s; memorisation floor 12B.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -939,7 +939,7 @@
    "price_out_m": 0.5,
    "cost_ref_usd": 0.0006,
    "basis": "Mini tier: OpenAI names Luna as gpt-5.4-mini's replacement; 4-6x below Sol in active parameters by speed and price.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -1527,7 +1527,7 @@
    "price_out_m": null,
    "cost_ref_usd": null,
    "basis": "Memorisation floor 405B; based on Gemini 3 Pro; about 185 tok/s, 0.3-0.7x Pro's active parameters.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -1653,7 +1653,7 @@
    "price_out_m": 15.0,
    "cost_ref_usd": 0.0175,
    "basis": "Terra launched at GPT-5.4's exact price with similar speed (112-141 tok/s) and is named its replacement; knowledge probe lower limit for GPT-5.4 about 334B.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -1695,7 +1695,7 @@
    "price_out_m": 10.0,
    "cost_ref_usd": 0.012,
    "basis": "About 1.5-2x below Opus by speed and probes (Sonnet 4.6 about 766B, floor 405B); about 140 tok/s.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -1737,7 +1737,7 @@
    "price_out_m": 10.0,
    "cost_ref_usd": 0.012,
    "basis": "About 0.6x GPT-5.6 Sol from half the price and 1.7x the speed (about 110 tok/s).",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -1779,7 +1779,7 @@
    "price_out_m": null,
    "cost_ref_usd": null,
    "basis": "Sparse MoE per its model card; Gemini 2.5 Pro probed near 3.0T (0.94-9.6T); about 108 tok/s.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -1821,7 +1821,7 @@
    "price_out_m": 15.0,
    "cost_ref_usd": 0.018,
    "basis": "Middle tier of Gemini 4, adapted from Carbon, which is based on the Argon sparse MoE; speed (about 101 tok/s) matches 3.1 Pro. High raised in case it shares Carbon's weights.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -1863,7 +1863,7 @@
    "price_out_m": 14.0,
    "cost_ref_usd": 0.01575,
    "basis": "Extrapolated from 2025 evidence on GPT-5 and 5.1, assuming 5.2 continues that base; about 75 tok/s.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -1905,7 +1905,7 @@
    "price_out_m": 33.0,
    "cost_ref_usd": 0.0385,
    "basis": "Knowledge probe puts GPT-5.5 near 4.7T (1.5-15.1T); GPT-5.6 Sol has the same price and speed (64-72 tok/s). Active high cut to 150B by speed.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -1947,7 +1947,7 @@
    "price_out_m": 20.0,
    "cost_ref_usd": 0.024,
    "basis": "Knowledge probes read the Opus line near 1.6T; about 96 tok/s caps active parameters near 117B before speculative decoding.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -1989,7 +1989,7 @@
    "price_out_m": 25.0,
    "cost_ref_usd": 0.03,
    "basis": "As Opus 5.5 with more active parameters: Opus 5 is about 25% slower (about 76 tok/s) and Anthropic says 5.5 needs less compute to serve. Floor 433B (Opus 4.6).",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -2031,7 +2031,7 @@
    "price_out_m": 50.0,
    "cost_ref_usd": 0.06,
    "basis": "Knowledge probe: Fable 5 about 3.5T (1.1-11.2T). Same weights as Mythos, which Anthropic places above Opus; priced at exactly 2x Opus at every release while streaming about as fast, so served on wider setups. Rumoured 10T excluded.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   },
   {
@@ -2073,7 +2073,7 @@
    "price_out_m": 50.0,
    "cost_ref_usd": 0.06,
    "basis": "Largest OpenAI tier: 4-5x Sol's price and the slowest (43-49 tok/s). One unpublished community simulation puts it near 4.2T with about 120B active; Epoch's training-compute estimate (about 9.4e26 FLOP) favours 120B+ active. Rumoured 10T excluded; high capped at 8T as for Fable.",
-   "label_href": "./disclosure-index.html",
+   "label_href": "../disclosure-index.html",
    "arch_gallery_url": null
   }
  ]

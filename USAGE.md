@@ -1,0 +1,211 @@
+# Gramly usage guide
+
+[Dashboard](#local-dashboard) · [Status line](#claude-code-status-line) · [Report inputs](#offline-usage-report) · [Python](#python-library-and-sdk-adapters) · [Integrations](#opentelemetry-genai-and-mcp-server)
+
+## Local dashboard
+
+On macOS or Linux, install [Node.js 22 or later](https://nodejs.org/) and run:
+
+```sh
+npx gramlyai
+```
+
+Python 3.11+ is optional for the local dashboard: when `python3` is available, Gramly uses the Python estimator sidecar (including live grid API keys); when Python is absent (or with `npx gramlyai --js`), it falls back automatically to the built-in offline JS estimator (`docs/estimator.js`). Approve installation of [gramlyai](https://www.npmjs.com/package/gramlyai) if prompted and open the local URL printed in the terminal (port `3187` by default). Press Ctrl+C to stop, and run the same command to reopen Gramly.
+
+<details>
+<summary>Run from source with Bun</summary>
+
+Install [Git](https://git-scm.com/downloads), [Bun](https://bun.sh/) and [Python 3.11 or later](https://www.python.org/downloads/). Keep the full checkout because the app uses the Python estimator in the repository root.
+
+```bash
+git clone https://github.com/fiacrerougieux/gramly
+cd gramly/app
+bun install --frozen-lockfile
+PORT=3187 EMISSIONS_PORT=8797 bun start
+```
+
+Open the **full private link** printed by Gramly, including the part after `#`. A new link is generated on every start. Keep it private. Set `GRAMLY_WORKSPACE=/path/to/project` before starting to choose a workspace for optional chat tools (home directory and filesystem root are disabled for chat; dashboard and imports still work there).
+
+</details>
+
+**Privacy:** The dashboard needs no API key. It saves imported message text locally for search (`~/.grams-per-token/token-trace.sqlite` for npm installs; `app/data/token-trace.sqlite` from source). Keep these files private. If you use optional chat with a hosted model, chat requests go to that provider.
+
+1. Open **Import** and click **Scan for local sessions**.
+2. Choose your sources and a date range (7, 30, 90 days, **All time**, or **Custom dates**).
+3. Click **Import selected sessions** to open **Overview** with period comparisons, projects and model rankings.
+4. Switch between **CO₂e**, **Tokens** and **Estimated cost** (API list prices).
+
+![Import screen with local sources and a custom date range](https://raw.githubusercontent.com/fiacrerougieux/gramly/main/app/screenshots/import.png)
+
+## Claude Code status line
+
+Add a live offline CO₂e range to Claude Code's terminal status bar in `~/.claude/settings.json` (run `grams-statusline --print-config` to print this snippet):
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "grams-statusline"
+  }
+}
+```
+
+Use `"command": "npx -y gramlyai statusline"` if you installed the npm package instead of the Python package. Supported flags include `--verbose` (tokens and cache share), `--with-cost`, `--provider "Amazon Bedrock"` or `--provider Google`, and `--json`. It reads only the active local transcript and caches numeric aggregates keyed by hashed path (no prompts or raw paths stored).
+
+## Offline usage report
+
+`grams-report` (or `python3 report.py` from a checkout) scans local agent logs and writes a self-contained `report.html` and `report.json` with your carbon range, API-equivalent cost and top three counterfactual reduction levers.
+
+```bash
+grams-report
+```
+
+| Source | Default location | Flags |
+| :--- | :--- | :--- |
+| Claude Code | `$CLAUDE_CONFIG_DIR/projects`, `~/.claude/projects`, `~/.config/claude/projects` | `--claude-dir`, `--no-claude` |
+| Codex CLI | `sessions` and `archived_sessions` under `$CODEX_HOME` or `~/.codex` | `--codex-dir`, `--no-codex` |
+| pi | `$PI_AGENT_DIR/sessions`, `~/.pi/agent/sessions` | `--pi-dir`, `--no-pi` |
+| OpenCode | `$OPENCODE_DATA_DIR`, `${XDG_DATA_HOME:-~/.local/share}/opencode` (`opencode.db` and JSON exports) | `--opencode-dir`, `--no-opencode` |
+| Gemini CLI | `$GEMINI_CLI_HOME/.gemini/tmp`, `~/.gemini/tmp` | `--gemini-dir`, `--no-gemini` |
+| Antigravity CLI | `~/.gemini/antigravity-cli/brain` | `--antigravity-dir`, `--no-antigravity` |
+| GitHub Copilot CLI | `~/.copilot/session-state/*/events.jsonl` | `--copilot-dir`, `--no-copilot` |
+| OpenClaw | `~/.openclaw/agents/*/sessions/` JSONL including reset archives | `--openclaw-dir`, `--no-openclaw` |
+| Qwen Code | `~/.qwen/projects/*/chats/` including archives | `--qwen-dir`, `--no-qwen` |
+| Kimi | `~/.kimi` and `~/.kimi-code` session wire JSONL | `--kimi-dir`, `--no-kimi` |
+| Cline | VS Code storage and `~/.cline` task or CLI messages | `--cline-dir`, `--no-cline` |
+| Roo Code | VS Code storage, task `ui_messages.json` | `--roo-dir`, `--no-roo` |
+| Kilo Code | VS Code storage or `~/.local/share/kilo/kilo.db` | `--kilo-dir`, `--no-kilo` |
+| Factory Droid | `~/.factory/sessions/**/*.settings.json` (totals) | `--droid-dir`, `--no-droid` |
+| Hermes Agent | `~/.hermes/state.db` and profile databases (totals) | `--hermes-dir`, `--no-hermes` |
+| Goose | `~/.local/share/goose/sessions/sessions.db` and platform data folders (totals) | `--goose-dir`, `--no-goose` |
+| Cursor | Dashboard usage CSV with input, cache, output and total columns | `--cursor-csv FILE` |
+| OpenTelemetry / OpenInference | OTLP JSON or JSONL spans including Phoenix-style attributes | `--otel-file FILE` |
+| OpenRouter | Exported Activity CSV or generation JSON/JSONL | `--openrouter-csv FILE` |
+
+**Read an export on its own** with `grams-report --no-discovery --cursor-csv usage.csv` or `grams-report --no-discovery --otel-file traces.json`. In the dashboard, open **Import** and select the export format and file (up to 32 MiB). OpenRouter exports remain report-only. No Phoenix installation or account login is required.
+
+**Usage coverage** lists calls, missing cache counts, excluded tokens and skipped records. Grade A calls have cache counters. Grade B calls use the uncached assumption where cache reads are missing. Grade C totals (including Copilot shutdown deltas and Kimi Code turn totals) and grade D records without a usable model stay outside emissions, costs, reduction advice and procurement totals. The observed dates describe the available records. They cannot establish how much activity is missing.
+
+Both tools filter calls by local calendar date. The dashboard keeps full matching sessions for browsing. Reimport older sessions to enable daily accounting. Undated usage appears only in all-time views. Aggregate records are dated by their recorded session or snapshot timestamp when available.
+
+New sources import usage metadata only. The original six dashboard importers still save conversations for local search. Live trace inspection is separate from file import and may retain content. Export model-call spans with stable trace and span IDs. Do not combine exports and logs covering the same activity unless they share request IDs. Gramly cannot reliably reconcile unidentified overlaps.
+
+<details>
+<summary>Report privacy, caching and accounting details</summary>
+
+- **Private by default:** Lists discovered logs and asks before importing (`--yes` skips the prompt). Only model names, token counts, timestamps and hashed project/session IDs are kept; message text passes through the parser in memory and is never stored, shown or sent. Uses annual grid averages offline unless `--online` is passed. Use `--share` for anonymised output or `--project-names` to display local folder names.
+- **Deduplication and closed models:** Claude Code lines are deduplicated by message and request ID (with cache reads and writes included in prompt tokens); Codex uses per-response usage records. Closed models (Claude, GPT, Gemini) are evaluated across stated tier size pairs in [`data/closed_model_sizes.json`](https://github.com/fiacrerougieux/gramly/blob/main/data/closed_model_sizes.json), with size spread and serving uncertainty combined in log space.
+- **Totals and counterfactual advice:** Totals add low, mid and high across calls separately (never from summed tokens), with embodied hardware on its own line and API list prices from [`data/list_prices.json`](https://github.com/fiacrerougieux/gramly/blob/main/data/list_prices.json). Advice reruns your own calls to quantify compacting contexts over 100k tokens, routing subagents to a mid-tier model and preserving prompt cache across short breaks.
+- Use `--no-discovery` to limit any run to named sources. Supplying a Cursor or telemetry file or a new adapter directory also limits discovery to explicitly named inputs. For compatibility, original source flags retain their existing discovery behaviour for the original six tools. The additional ten adapters scan defaults only when no input paths are given. See [directory overrides and supported file patterns](data/usage_sources.json).
+- **Fast re-runs:** The original parsers cache normalised calls. Additional sources are read afresh. Estimates are cached in `~/.cache/grams-per-token/usage_report.sqlite` keyed by hashed IDs (no raw paths or session IDs). Set `GPT_OFFLINE=1` for offline mode across all tools.
+
+</details>
+
+## Python library and SDK adapters
+
+Install from PyPI (Python 3.11+, zero runtime dependencies):
+
+```bash
+uv tool install grams-per-token
+# or: pip install grams-per-token
+```
+
+This installs the `grams_per_token` package and six CLI commands (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router` and `grams-mcp`), all supporting `--help`, `--version`, `--json` and `--quiet` (plus `NO_COLOR`). From a local checkout, `pip install .` or `uv tool install .` installs the same package; the browser calculator runs a tested JavaScript copy ([`docs/estimator.js`](https://github.com/fiacrerougieux/gramly/blob/main/docs/estimator.js)).
+
+See the [offline example](README.md#one-request) for the Python API.
+
+## OpenTelemetry GenAI and MCP server
+
+### OpenTelemetry GenAI / OpenInference spans
+
+Attach offline modelled `gramly.*` CO₂e and energy attributes to spans emitted by `opentelemetry-sdk`, Arize Phoenix, Langfuse, OpenLLMetry or Grafana without adding any third-party runtime dependencies:
+
+```python
+from grams_per_token.otel import CarbonSpanExporter, CarbonSpanProcessor, enrich_span
+
+# Works on all opentelemetry-sdk versions by wrapping any SpanExporter:
+# provider.add_span_processor(BatchSpanProcessor(CarbonSpanExporter(otlp_exporter)))
+
+# Or use CarbonSpanProcessor directly (OTel SDK >= 1.29 on_ending + local summary):
+processor = CarbonSpanProcessor()  # offline=True, closed-model assumptions opt-in
+```
+
+Both OTel GenAI (`gen_ai.provider.name` / `gen_ai.system`, `gen_ai.usage.*`) and OpenInference (`llm.model_name`, `llm.token_count.*`) span attributes are normalised automatically (and also accepted by the Gramly dashboard's `/v1/traces` OTLP receiver).
+
+### Local read-only MCP server
+
+Run `grams-mcp --print-config` (or `grams-mcp --print-config --npx`) to configure Gramly as a read-only, strictly offline MCP server in Claude Code, Cursor, Codex or Antigravity:
+
+```json
+{
+  "mcpServers": {
+    "gramly": {
+      "command": "grams-mcp"
+    }
+  }
+}
+```
+
+Use `"command": "npx", "args": ["-y", "gramlyai", "mcp"]` with the npm package. Exposed read-only tools: `estimate_footprint`, `estimate_response`, `compare_configurations`, `lookup_model_and_provider` and `analyze_usage_records` (plus `gramly://methodology/limits` and `gramly://catalog/summary` resources).
+
+<details>
+<summary>Reduction advisor, experimental carbon-aware router and optional API keys</summary>
+
+### Reduction advisor
+
+Ranks energy-saving levers (smaller model, capped reasoning, prompt caching, shorter contexts, dropped repeats) separately from grid-shifting levers on OpenRouter logs:
+
+```bash
+python3 advisor.py --demo
+python3 advisor.py local/openrouter_activity.csv --task coding --min-quality 0.70
+```
+
+### Carbon-aware router (experimental)
+
+Ranks OpenRouter providers for a model by attributed operational CO₂e (`IT energy x PUE x lifecycle grid intensity`), abstaining when disclosure bands overlap (15 of 17 models in the [router baseline audit](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md)):
+
+```bash
+python3 router.py openai/gpt-oss-120b
+python3 router.py --models deepseek/deepseek-r1,minimax/minimax-m2.5,moonshotai/kimi-k2.5 \
+  --task coding --min-quality 0.70
+
+# Log decisions and settle against executed responses
+python3 router.py openai/gpt-oss-120b --log-decision local/decisions.jsonl --task-id t1 --arm carbon
+python3 router.py record-execution local/decisions.jsonl --from-response local/response.json --accepted
+python3 router.py settle local/decisions.jsonl
+```
+
+Because average-grid routing reallocates Scope 2 attribution rather than guaranteeing physical abatement, `router.py` reports attributed CO₂e differences rather than "CO₂e saved".
+
+### Optional API keys
+
+Nothing needs a key except live OpenRouter calls (`token_carbon.py`, `router.py --dispatch`) and maintainer refresh scripts. Adding free grid keys replaces annual averages with live operator data for `--online` runs:
+
+| Key | Needed for | Where to get it | Env var (or macOS Keychain item) |
+| :--- | :--- | :--- | :--- |
+| **OpenRouter** | Live calls: `token_carbon.py`, `router.py --dispatch` | [openrouter.ai/keys](https://openrouter.ai/keys) | `OPENROUTER_API_KEY` (`openrouter-api-key`) |
+| **EIA Open Data** | Live hourly US grids (free, instant) | [eia.gov/opendata/register.php](https://www.eia.gov/opendata/register.php) | `EIA_API_KEY` (`eia-api-key`) |
+| **ENTSO-E** | Live 15-min EU grids (free) | [transparency.entsoe.eu](https://transparency.entsoe.eu/) | `ENTSOE_API_KEY` (`entsoe-api-key`) |
+| **Open Electricity** | Live 5-min Australian grids (free, CC BY-NC 4.0) | [platform.openelectricity.org.au](https://platform.openelectricity.org.au/) | `OPENELECTRICITY_API_KEY` (`openelectricity-api-key`) |
+| **Electricity Maps** | Global 15-min consumption mix (paid) | [portal.electricitymaps.com](https://portal.electricitymaps.com/) | `ELECTRICITYMAPS_API_KEY` (`electricitymaps-api-key`) |
+
+On macOS you can store keys in Keychain (environment variables always take precedence; omit the secret after `-w` to prompt interactively):
+
+```bash
+security add-generic-password -s openrouter-api-key -a "$USER" -w
+security add-generic-password -s eia-api-key -a "$USER" -w
+```
+
+</details>
+
+### Estimate a loaded server offline
+
+From this checkout, try one representative Mixtral request with an example French grid and facility PUE of 1.2.
+
+```bash
+python3 token_carbon.py --server-profile h200-mixtral-8x7b-server --zones FR --pue 1.2
+```
+
+For the installed CLI use `grams-per-token` in place of `python3 token_carbon.py`. Python users can call `server_footprint("h200-mixtral-8x7b-server", zones=["FR"], pue=1.2)`. Use `--help` or `SERVER_PROFILES` to see supported workloads.
+
+The profile fixes all eight GPUs, precision, prompt and output lengths, batch assumption, benchmark mode and any power limit. Gramly forecasts throughput unless you supply the whole server’s measured output rate with `--aggregate-tps`. Add `--ac-w` for measured AC input power averaged over the same window. A single stream’s speed cannot substitute for aggregate throughput. See the [method and limitations](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md#loaded-server-profiles).

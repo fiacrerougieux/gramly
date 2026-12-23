@@ -12,7 +12,7 @@ three pinned, open-licensed empirical measurement suites:
 Outputs:
   - data/calibration_leaderboard.json      (machine-readable scores, rows, equations, input hashes)
   - reports/Calibration leaderboard.md     (CI-verified Markdown report)
-  - docs/calibration.html                  (self-contained offline interactive leaderboard page)
+  - docs/lab/calibration.html                  (self-contained offline interactive leaderboard page)
 
 Deterministic and strictly offline under scripts/no_network.py.
 
@@ -58,7 +58,7 @@ INPUT_FILES = [
 
 OUT_JSON = ROOT / "data" / "calibration_leaderboard.json"
 OUT_REPORT = ROOT / "reports" / "Calibration leaderboard.md"
-OUT_HTML = ROOT / "docs" / "calibration.html"
+OUT_HTML = ROOT / "docs" / "lab" / "calibration.html"
 
 PREC_BITS = {"bf16": 16, "fp16": 16, "fp8": 8, "mxfp4": 4, "fp4": 4}
 GREEN_AI_PROMPT_ALPHA = 0.0065  # midpoint of 0.005-0.008 (georgiostsokas/green-ai)
@@ -733,9 +733,9 @@ def render_markdown(board: dict[str, Any]) -> str:
         "## Closing the 0/6 wall-power gap: Metered ground-truth roadmap",
         "",
         f"Gramly's default estimator assumes **{standing['default_serving_regime_label']}** (`--regime single_node`). "
-        f"Against the 6 power-limited MLPerf MaxQ AC wall-power runs, defaults ran 3.05 to 7.14x high with **{standing['maxq_6_in_band']}/6** in band. "
+        f"Against the 6 power-limited MLPerf MaxQ AC wall-power runs, defaults ran about 3 to 7 times high with **{standing['maxq_6_in_band']}/6** in band. "
         f"Across all **{standing['n_total']}** standing whole-server AC/IT rows ({standing['n_mlperf']} MLPerf + {standing['n_operator_wall']} operator paired exports), "
-        f"the default sits at **{st_sum['typical_error_x']:.2f}x typical error** ({st_sum['geometric_bias']:.2f}x geometric bias, **{st_sum['in_band']}/{st_sum['n']}** in band). "
+        f"the default sits at **{st_sum['typical_error_x']:.2g}x typical error** ({st_sum['geometric_bias']:.2g}x geometric bias, **{st_sum['in_band']}/{st_sum['n']}** in band). "
         "Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.",
         "",
         "| Stage | Milestone | Status | Detail |",
@@ -843,7 +843,7 @@ def render_markdown(board: dict[str, Any]) -> str:
         "## Reproducibility",
         "",
         "- Machine-readable scores: [`data/calibration_leaderboard.json`](../data/calibration_leaderboard.json).",
-        "- Interactive web view: [Calibration leaderboard](https://fiacrerougieux.github.io/gramly/calibration.html).",
+        "- Interactive web view: [Calibration leaderboard](https://fiacrerougieux.github.io/gramly/lab/calibration.html).",
         "- Verify offline: `python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py --check`.",
         "",
     ])
@@ -851,7 +851,7 @@ def render_markdown(board: dict[str, Any]) -> str:
 
 
 def render_html(board: dict[str, Any]) -> str:
-    """Render docs/calibration.html (self-contained offline explorer, zero em-dashes)."""
+    """Render docs/lab/calibration.html (self-contained offline explorer, zero em-dashes)."""
     embedded = json.dumps(board, separators=(",", ":"), ensure_ascii=True).replace("</", "<\\/")
     ver = board["_meta"]["gramly_version"]
     total = board["_meta"]["total_measured_runs"]
@@ -860,9 +860,9 @@ def render_html(board: dict[str, Any]) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Open LLM Energy Calibration Leaderboard | Gramly</title>
+<title>Calibration | Gramly</title>
 <meta name="description" content="Reproducible offline calibration leaderboard comparing Gramly, EcoLogits, green-ai, and Token-Energy Law against 470 audited AC wall-power and ML.ENERGY v3 GPU runs.">
-<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <style>{(ROOT / "docs/theme.css").read_text(encoding="utf-8")}</style>
 <style>
 .stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}}
@@ -892,17 +892,17 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
 </head>
 <body class="tool-page">
 <div class="site-bar">
- <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
+ <a class="brand" href="../index.html" aria-label="Gramly home">Gramly</a>
  <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
  <nav id="site-links" aria-label="Site">
-  <a href="./index.html#tools">Calculator</a>
+  <a href="../index.html#tools">Calculator</a>
   <a href="./gallery.html">Energy gallery</a>
   <a href="./label.html">Carbon label</a>
   <a href="./datacenter.html">Power map</a>
-  <a href="./disclosure-index.html">Disclosure</a>
+  <a href="../disclosure-index.html">Disclosure</a>
   <a href="./calibration.html" aria-current="page">Calibration</a>
-  <a href="./research.html">Research</a>
-  <a href="./copilot.html">Copilot study</a>
+  <a href="../research.html">Research</a>
+  <a href="../copilot.html">Copilot study</a>
   <a href="https://github.com/fiacrerougieux/gramly">GitHub</a>
  </nav>
 </div>
@@ -910,7 +910,7 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
 <main>
 <header>
   <div class="eyebrow">Gramly &nbsp; / &nbsp; Open Benchmark &nbsp; / &nbsp; v{ver}</div>
-  <h1>LLM Energy Calibration Leaderboard</h1>
+  <h1>Calibration against measured energy</h1>
   <p>Head-to-head offline evaluation of Gramly and published peer estimators (EcoLogits, green-ai, Token-Energy Law) across {total} pinned measurements: 18 audited 8-GPU AC wall-power runs and 452 ML.ENERGY v3 GPU runs.</p>
   <div class="nav-links">
     <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Calibration%20leaderboard.md">Full Markdown report</a>
@@ -978,7 +978,7 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
 </section>
 
 <footer>
-  <a href="./index.html#tools">Gramly calculator</a> · <a href="./disclosure-index.html">AI Disclosure Index</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences</a><br>
+  <a href="../index.html#tools">Gramly calculator</a> · <a href="../disclosure-index.html">AI Disclosure Index</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences</a><br>
   Reproducible offline build generated by <code>scripts/calibration_leaderboard.py</code>. No external scripts or network calls.
 </footer>
 </main>
@@ -996,9 +996,9 @@ const bestDense = dense.leaderboard.find(r => r.category !== 'diagnostic');
 
 el('stats').innerHTML = [
   [DATA._meta.total_measured_runs, 'Pinned measured runs (AC wall + GPU)'],
-  [standing.maxq_6_in_band + '/6', 'Default B=64 in-band on 6 MaxQ AC wall runs (3.05 to 7.14x high)'],
+  [standing.maxq_6_in_band + '/6', 'Default B=64 in-band on 6 MaxQ AC wall runs (about 3 to 7 times high)'],
   [standing.n_operator_wall + '/' + standing.roadmap.target_operator_windows, 'Operator paired AC/IT meter exports ingested'],
-  [bestWall.typical_error_x.toFixed(2) + 'x', 'Best blind forecast on 18 AC wall runs (' + bestWall.name.split(' (')[0] + ')'],
+  [bestWall.typical_error_x.toPrecision(2) + 'x', 'Best blind forecast on 18 AC wall runs (' + bestWall.name.split(' (')[0] + ')'],
 ].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');
 
 const stSum = standing.summary_default_vs_observed;
@@ -1006,7 +1006,7 @@ el('roadmap-lede').textContent =
   'Default estimates assume ' + standing.default_serving_regime_label +
   '. Across all ' + standing.n_total + ' standing whole-server AC/IT rows (' +
   standing.n_mlperf + ' MLPerf + ' + standing.n_operator_wall + ' operator exports), the default sits at ' +
-  stSum.typical_error_x.toFixed(2) + 'x typical error (' + stSum.in_band + '/' + stSum.n +
+  stSum.typical_error_x.toPrecision(2) + 'x typical error (' + stSum.in_band + '/' + stSum.n +
   ' in band). Until multi-regime operator meter exports calibrate the default against wall power, every downstream number inherits that serving-regime assumption.';
 
 el('roadmap-stages').innerHTML = standing.roadmap.milestones.map(ms => {{
@@ -1070,7 +1070,7 @@ function renderSuite() {{
 wall.leaderboard.forEach(r => {{
   const opt = document.createElement('option');
   opt.value = r.method_id;
-  opt.textContent = r.name + ' (typical ' + r.typical_error_x.toFixed(2) + 'x)';
+  opt.textContent = r.name + ' (typical ' + r.typical_error_x.toPrecision(2) + 'x)';
   el('method-sel').appendChild(opt);
 }});
 

@@ -1,4 +1,4 @@
-"""Offline conservation, schema, sync, and visualization tests for data/dc_power_hierarchy.json and docs/datacenter.html."""
+"""Offline conservation, schema, sync, and visualization tests for data/dc_power_hierarchy.json and docs/lab/datacenter.html."""
 from __future__ import annotations
 
 import json
@@ -17,7 +17,7 @@ DATA_PATH = ROOT / "data" / "dc_power_hierarchy.json"
 DC_DATA_JS = ROOT / "docs" / "dc-power-data.js"
 DC_VIZ_JS = ROOT / "docs" / "dc-power-viz.js"
 DC_VIZ_CSS = ROOT / "docs" / "dc-power-viz.css"
-DC_HTML = ROOT / "docs" / "datacenter.html"
+DC_HTML = ROOT / "docs" / "lab" / "datacenter.html"
 INDEX_HTML = ROOT / "docs" / "index.html"
 VENDOR_D3 = ROOT / "docs" / "vendor" / "d3.v7.min.js"
 VENDOR_SANKEY = ROOT / "docs" / "vendor" / "d3-sankey.min.js"
@@ -133,8 +133,8 @@ class TestDataCentrePowerHierarchy(unittest.TestCase):
         ):
             self.assertIn(marker, html)
         index_text = INDEX_HTML.read_text(encoding="utf-8")
-        self.assertIn('id="dc-compact"', index_text)
-        self.assertIn("./datacenter.html", index_text)
+        self.assertNotIn('id="dc-compact"', index_text)
+        self.assertNotIn("datacenter.html", index_text)
         self.assertTrue(VENDOR_D3.exists() and VENDOR_D3.stat().st_size > 100_000)
         self.assertTrue(VENDOR_SANKEY.exists() and VENDOR_SANKEY.stat().st_size > 2_000)
 
@@ -177,8 +177,8 @@ class TestDataCentrePowerHierarchy(unittest.TestCase):
     def test_label_shares_match_python(self) -> None:
         import token_carbon as tc
 
-        html = (ROOT / "docs/label.html").read_text()
-        script = html.split('<script src="dc-power-data.js"></script>')[1].split("<script>")[1].split("</script>")[0]
+        html = (ROOT / "docs/lab/label.html").read_text()
+        script = html.split('<script src="../dc-power-data.js"></script>')[1].split("<script>")[1].split("</script>")[0]
         probe = """
         for (const hw of ["h100", "gb200", "tpu_v6e"]) {
           for (const regime of ["single_node", "large_ep"]) {
