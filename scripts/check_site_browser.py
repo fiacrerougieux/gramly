@@ -57,20 +57,14 @@ def check(browser):
 
     page.set_viewport_size({"width": 360, "height": 740})
     page.goto(BASE)
-    assert page.locator("#start img").evaluate("img => img.naturalWidth > 0")
-    assert page.locator("#launch-command").inner_text() == "npx gramlyai"
-    assert page.locator("#start h1").bounding_box()["y"] < 300
-    page.locator("#start .try").tap()
-    assert page.url.endswith("#tools")
-    page.goto(BASE)
-    menu.tap()
-    nav.get_by_text("Research", exact=True).tap()
-    page.wait_for_url(BASE + "research.html")
+    assert page.locator("#tools h1").bounding_box()["y"] < 300
+    assert page.locator("#big").inner_text()
+    page.goto(BASE + "research.html")
     for summary in page.locator("summary").all():
         summary.focus()
         page.keyboard.press("Enter")
         assert summary.evaluate("s => s.parentElement.open")
-    page.go_back()
+    page.goto(BASE)
     menu.focus()
     page.keyboard.press("Enter")
     nav.locator('[href="#tools"]').click()
@@ -80,12 +74,20 @@ def check(browser):
     low = output.inner_text()
     page.locator("#out").press("End")
     assert low and output.inner_text() != low
+    page.locator("#imports > summary").click()
     page.locator("#advDemo").click()
     page.locator("#advRun").click()
     assert page.locator("#advKpis").inner_text()
     page.locator("#advInput").fill("not a usage record")
     page.locator("#advRun").click()
     assert not page.locator("#advKpis").inner_text()
+    page.goto(BASE + "index.html#limits")
+    assert page.locator("#limits").is_visible()
+    page.goto(BASE + "index.html#where")
+    assert page.locator("#where").is_visible()
+    page.goto(BASE + "gallery.html?a=qwen/qwen3-8b&b=mistralai/mistral-7b-instruct#sec-diff")
+    page.wait_for_url(BASE + "lab/gallery.html?a=qwen/qwen3-8b&b=mistralai/mistral-7b-instruct#sec-diff")
+    assert page.locator("#sel-a").input_value() == "qwen/qwen3-8b"
     page.goto(BASE + "label.html")
     with page.expect_download() as result:
         page.locator("#btn-json").click()
@@ -126,7 +128,7 @@ def check(browser):
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
     static.route("**/*", serve)
     for name in ("index", "gallery", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
-        static.goto(BASE + name + ".html")
+        static.goto(BASE + ("lab/" if name in {"gallery", "label", "calibration", "datacenter"} else "") + name + ".html")
         assert static.locator("#site-links").is_visible()
         assert not static.locator(".site-bar button").is_visible()
         assert static.evaluate("document.documentElement.scrollWidth <= innerWidth")

@@ -1,44 +1,10 @@
 # Gramly
 
-> Zero-dependency Python estimator, local coding-agent dashboard, and interactive web calculator for operational and embodied CO2e emissions of LLM calls, with explicit low/mid/high sensitivity bands.
+Estimate electricity use and emissions from language model token counts. The default assumes a shared server with 64 concurrent sequences. In six whole-server tests the defaults ran about 3 to 7 times high. None of the six measurements fell inside the scenario range.
 
-Important epistemic limits: Gramly outputs modelled sensitivity scenarios, not wall-plug measurements. Against six power-limited 8-GPU AC wall-power benchmarks (reports/Wall validation.md), default estimates ran 3.05 to 7.14 times high with 0/6 measurements inside the reported energy band. Closed models (Claude, GPT, Gemini, Grok) have no published parameter counts; `footprint()` refuses silent guesswork unless `total_b`/`active_b` are supplied explicitly, while `report.py` and the dashboard opt into documented tier ranges (`data/closed_model_sizes.json`). Do not use these figures for formal GHG accounting.
-
-Run the local dashboard with `npx gramlyai` on macOS or Linux using Node.js 22 or newer.
-
-For a known, loaded eight-GPU workload, use the [server calculator](https://fiacrerougieux.github.io/gramly/#server-lab) or `server_footprint(profile, aggregate_tps=None, ac_w=None)`. The experimental forecast applies only to the benchmark profiles. Supply aggregate output tokens/s across the node and optionally mean server AC watts for the same interval. Never use a single stream’s decode speed. Ordinary API and session estimates retain their existing methods.
-
-## Web & Interactive Tools
-
-- [Interactive Carbon Calculator & Provider Scorecard](https://fiacrerougieux.github.io/gramly/#tools): Browser-based scenario sweep, calculator, compact D3 data-centre power map, provider disclosure scorecard, and SWE-bench Pareto view (aligned with Python via `tests/test_calculator_parity.py`).
-- [LLM Energy Anatomy Gallery](https://fiacrerougieux.github.io/gramly/gallery.html): Offline-reproducible visual gallery of 49 open-weight and closed models (`data/energy_gallery.json`, `data/energy_gallery.csv`) pairing shared log-scale uncertainty whiskers, utility electricity anatomy stacks, Model A vs Model B Footprint Diff (lognormal win rate and implied abatement cost), silicon generation efficiency progression, one-click SVG/PNG exports, and BibTeX citation.
-- [AI Data Centre Power Map](https://fiacrerougieux.github.io/gramly/datacenter.html): Interactive 5-beat D3 visual tour tracing 1,000 W from 34.5 kV substation to 0.8 V Tensor Cores (animated particle Sankey, 8-layer zoomable icicle, ISO/IEC 30134-2 meter blind-spot scrubber, prefill vs. decode & non-GPU idle-floor morph, and silicon hop physics), backed by `data/dc_power_hierarchy.json`.
-- [Endpoint Carbon Label & RFP Comparator](https://fiacrerougieux.github.io/gramly/label.html): Offline appliance-style SVG/JSON/Markdown Endpoint Carbon Label generator and RFP multi-endpoint comparison tool (`grams-label` / `npx gramlyai label`), paired with `grams-report --procurement` for modelled Scope 3 / ISO 14064-1 screening exports.
-- [AI Inference Disclosure Index](https://fiacrerougieux.github.io/gramly/disclosure-index.html): Versioned, schema-validated open dataset (`data/disclosure_index.json`, `data/disclosure_index.schema.json`, CSV exports) and longitudinal disclosure changelog covering 45 companies, 78 inference providers, and 51 lifecycle grid zones.
-- [Calibration Leaderboard](https://fiacrerougieux.github.io/gramly/calibration.html): Reproducible offline head-to-head benchmark scoring Gramly, EcoLogits, `green-ai`, and Token-Energy Law against 470 audited AC wall-power and ML.ENERGY v3 GPU runs.
-- [GitHub Repository](https://github.com/fiacrerougieux/gramly): Source code, curated datasets, validation reports, and tests.
-- [PyPI Package: grams-per-token](https://pypi.org/project/grams-per-token/): Zero-dependency Python >=3.11 library (PEP 561 typed) and CLIs (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router`, `grams-mcp`, `grams-label`).
-- [npm Package: gramlyai](https://www.npmjs.com/package/gramlyai): Localhost-only dashboard (`npx gramlyai`), Claude Code status line (`npx gramlyai statusline`), offline MCP server (`npx gramlyai mcp`), and Endpoint Carbon Label CLI (`npx gramlyai label`).
-
-## Core Documentation
-
-- [README](https://github.com/fiacrerougieux/gramly/blob/main/README.md): Quickstart, installation, CLI examples, and SDK adapters (OpenAI, Anthropic, Google Gemini, OpenRouter).
-- [METHODOLOGY](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md): Physics/benchmark energy model, PUE, embodied server manufacturing, uncertainty propagation, and limitations.
-- [DATA_LICENSES](https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md): Provenance, primary URLs, licences, and refresh scripts for every vendored dataset.
-- [CHANGELOG](https://github.com/fiacrerougieux/gramly/blob/main/CHANGELOG.md): Release history.
-
-## Observability & Agent Integrations
-
-- **OpenTelemetry GenAI & OpenInference (`grams_per_token.otel`)**: Stdlib-only `CarbonSpanProcessor`, `CarbonSpanExporter`, `enrich_span`, and `footprint_from_span_attributes` supporting OTel GenAI (`gen_ai.provider.name`, `gen_ai.system`, `gen_ai.usage.*`) and OpenInference (`llm.model_name`, `llm.token_count.*`) for Arize Phoenix, Langfuse, OpenLLMetry, and Grafana.
-- **Model Context Protocol (`grams-mcp` / `npx gramlyai mcp`)**: Read-only, strictly offline stdio MCP server exposing `estimate_footprint`, `estimate_response`, `compare_configurations`, `lookup_model_and_provider`, and `analyze_usage_records`, plus `gramly://methodology/limits` and `gramly://catalog/summary` resources.
-- **Coding Agent Importers & Status Line**: Offline parsers for Claude Code, Codex, Gemini CLI, Antigravity CLI, OpenCode, and Pi (`grams-report`, `npx gramlyai`), plus live Claude Code status bar (`grams-statusline`).
-
-## Validation & Research Reports
-
-- [Reports Index](https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md): Index separating CI-verified reports from scripted studies and research memos.
-- [Wall Validation](https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20validation.md): Comparison against six power-limited 8-GPU MLPerf AC wall-power measurements.
-- [Calibration Leaderboard](https://github.com/fiacrerougieux/gramly/blob/main/reports/Calibration%20leaderboard.md): Offline head-to-head comparison across 470 AC wall and ML.ENERGY v3 GPU runs.
-- [Disclosure Changelog](https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md): Longitudinal log of company disclosure tier and provider infrastructure updates.
-- [Model Validation](https://github.com/fiacrerougieux/gramly/blob/main/reports/Model%20validation.md): Offline benchmark calibration report.
-- [Router Baseline Audit](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md): Reproducible policy replay (15/17 abstention audit).
-- [Performance vs CO2e Pareto](https://github.com/fiacrerougieux/gramly/blob/main/reports/Performance%20vs%20CO2e%20Pareto.md): SWE-bench Verified accuracy vs modelled CO2e.
+- [Calculator](https://fiacrerougieux.github.io/gramly/#tools) compares two configurations in the browser.
+- [Offline report](https://github.com/fiacrerougieux/gramly#offline-usage-report) reads local usage records with `grams-report`.
+- [Usage guide](https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md) covers CLI options, import formats and integrations.
+- [Methodology](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md) explains assumptions and exclusions.
+- [Reports index](https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md) separates reproducible checks from historical notes.
+- [Disclosure data](https://github.com/fiacrerougieux/gramly/blob/main/data/disclosure_index.json) is a snapshot covering 45 companies, 78 inference providers, and 51 lifecycle grid zones.

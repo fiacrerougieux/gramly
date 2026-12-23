@@ -539,8 +539,11 @@
           }
         }
       },
-      "basis": "Google global fleet; no region published. Fleet-wide PUE 1.09 (band 1.06-1.14 across campuses, Google 2026 Environmental Report).",
-      "sources": []
+      "basis": "OpenRouter listed google-ai-studio/global and untagged endpoints. Neither identifies a serving region. We assume a global mix and Google fleet PUE.",
+      "sources": [
+        "https://openrouter.ai/api/v1/models"
+      ],
+      "routing_reviewed": "2026-12-23"
     },
     "OpenAI": {
       "procurement": {
@@ -808,8 +811,11 @@
       "pue_class": "hyperscaler",
       "pue_source": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
       "confidence": "inferred",
-      "basis": "Inferred from the name: AWS US regions (AWS 2025 Sustainability Report fleet PUE 1.14, US regional band 1.08-1.18).",
-      "sources": []
+      "basis": "AWS says inference can route to Anthropic’s primary cloud. The three US regions and AWS PUE are scenario assumptions. The endpoint does not establish the serving cloud or region.",
+      "sources": [
+        "https://docs.aws.amazon.com/claude-platform/latest/userguide/welcome.html"
+      ],
+      "routing_reviewed": "2026-12-23"
     },
     "xAI": {
       "procurement": {
@@ -938,8 +944,11 @@
       ],
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
-      "basis": "Runs on Oracle cloud; no region documented. Explicitly unflagged for BTM.",
-      "sources": []
+      "basis": "Cohere distinguishes its public SaaS API from partner deployments. OCI regions do not establish the API route. The US mix is an assumption.",
+      "sources": [
+        "https://docs.cohere.com/v2/docs/deployment-options-overview"
+      ],
+      "routing_reviewed": "2026-12-23"
     },
     "Perplexity": {
       "zones": [
@@ -1040,16 +1049,23 @@
       },
       "pue_class": "neocloud_colo",
       "confidence": "unknown",
-      "basis": "Multi-cloud pool, 50+ regions; '/us' endpoint tags.",
-      "sources": []
+      "basis": "The OpenRouter catalogue included baseten/fp4/us. US regional routing constrains eligible endpoints. For untagged global traffic the US mix is an assumption.",
+      "sources": [
+        "https://openrouter.ai/docs/guides/features/in-region-routing",
+        "https://us.openrouter.ai/api/v1/models"
+      ],
+      "routing_reviewed": "2026-12-23"
     },
     "Parasail": {
       "zones": [
         "@GLOBAL"
       ],
       "confidence": "unknown",
-      "basis": "Broker over ~40 data centres in 15 countries.",
-      "sources": []
+      "basis": "Parasail describes serving across multiple data centres. We use a global mix because the routing shares by country are unknown.",
+      "sources": [
+        "https://www.parasail.io/blog/openrouter-2026-report-parasail-cache-rate-mixed-gpus"
+      ],
+      "routing_reviewed": "2026-12-23"
     },
     "Crusoe": {
       "procurement": {
@@ -1220,8 +1236,11 @@
       ],
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
-      "basis": "Edge GPUs in 180+ cities; served near the caller (OpenRouter egress, likely US).",
-      "sources": []
+      "basis": "Workers AI runs on a global GPU network. The US mix assumes US OpenRouter egress. Neither the egress nor the serving GPU is known from user location.",
+      "sources": [
+        "https://developers.cloudflare.com/workers-ai/"
+      ],
+      "routing_reviewed": "2026-12-23"
     },
     "Novita": {
       "zones": [
@@ -1229,8 +1248,11 @@
       ],
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
-      "basis": "14 GPU-cloud regions (2025 blog); LLM API location undisclosed.",
-      "sources": []
+      "basis": "Novita lists GPU infrastructure in several countries. The US mix is a proxy for the shared model API, whose routing is unknown.",
+      "sources": [
+        "https://blogs.novita.ai/gpu-regions-zones/"
+      ],
+      "routing_reviewed": "2026-12-23"
     },
     "Friendli": {
       "zones": [
@@ -1238,8 +1260,11 @@
       ],
       "pue_class": "neocloud_colo",
       "confidence": "unknown",
-      "basis": "Multi-cloud, regions not named.",
-      "sources": []
+      "basis": "Friendli lists custom regions for enterprise deployments. This leaves shared serverless routing unknown. We use a global mix.",
+      "sources": [
+        "https://friendli.ai/pricing?product=serverless-endpoints"
+      ],
+      "routing_reviewed": "2026-12-23"
     },
     "GMICloud": {
       "zones": [

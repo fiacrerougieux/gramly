@@ -48,6 +48,18 @@ class DataNoticesAgree(unittest.TestCase):
         self.assertIn("METHODOLOGY.md", README)
         self.assertNotIn("\u2014", METHODOLOGY)
 
+    def test_routing_sources_distinguish_assumptions(self):
+        providers = json.loads((ROOT / "data/provider_zones.json").read_text())["providers"]
+        for name in ("Cloudflare", "Cohere", "Novita", "Friendli", "BaseTen",
+                     "Google AI Studio", "Claude Platform on AWS", "Parasail"):
+            with self.subTest(name):
+                row = providers[name]
+                self.assertTrue(row["sources"])
+                self.assertTrue(all(url.startswith("https://") for url in row["sources"]))
+                self.assertRegex(row["routing_reviewed"], r"^\d{4}-\d{2}-\d{2}$")
+                self.assertIn(row["confidence"], {"inferred", "unknown"})
+        self.assertIn("primary cloud", providers["Claude Platform on AWS"]["basis"])
+
     def test_swebench_row_matches_the_file(self):
         path = ROOT / "data" / "swebench_pareto_sample.json.gz"
         meta = json.loads(gzip.open(path).read())["_meta"]
@@ -208,7 +220,7 @@ class ContributorFiles(unittest.TestCase):
         ):
             self.assertNotIn(forbidden, page)
         # Key disclosures surfaced visibly
-        self.assertIn("3.05–7.14× high", page)
+        self.assertIn("3–7× high", page)
         self.assertIn("0/6", page)
         self.assertIn("Python 3.11 or later", page)
         self.assertIn("estimateIT(FP_MODEL", page)

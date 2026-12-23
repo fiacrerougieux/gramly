@@ -1,5 +1,7 @@
 # Reports index
 
+Start with [whole-server measurements](Wall%20validation.md) for the limits of the default estimate and [candidate validation](Candidate%20validation.md) for alternative forecasts.
+
 [Gramly Research](../research/README.md) connects these reports to the scientific roadmap and [benchmark targets](../research/benchmarks/README.md).
 
 [Gramly Compare](../studies/comparison/README.md) complements the calibration leaderboard with [per-request differences](../data/estimator_comparison.csv) from synthetic usage replay. The [JSON](../data/estimator_comparison.json) also scores native estimators against 18 MLPerf wall readings. The calibration leaderboard evaluates errors against meters.
@@ -72,6 +74,10 @@ The optional [H100 scheduler study](../CONTRIBUTING.md#reproduce-the-h100-schedu
 
 ## 3. Point-in-time research memos and audits
 
+<details>
+<summary>Historical notes by snapshot date</summary>
+
+
 [Sparse estimation findings, Phases G to K](Sparse%20estimation%20findings.md) consolidates the rollout decision, benchmark results and evidence needed to reopen the study (22 December 2026).
 
 These documents record evidence gathering and design rationale at the date shown. Check [`../data/`](../data/) and [`../DATA_LICENSES.md`](../DATA_LICENSES.md) for the current parameters active in code.
@@ -95,7 +101,6 @@ These documents record evidence gathering and design rationale at the date shown
 | [`AI chip energy and embodied data.md`](./AI%20chip%20energy%20and%20embodied%20data.md) | 2026-12-10 | Energy and embodied-carbon evidence grades for non-H100/B200 accelerators (Ironwood, Trainium, etc.). |
 | [`Direct cloud regions and named hosts.md`](./Direct%20cloud%20regions%20and%20named%20hosts.md) | 2026-12-10 | Regional endpoint availability audit for Bedrock and direct cloud hosts. |
 | [`AI inference carbon standards.md`](./AI%20inference%20carbon%20standards.md) | 2026-12-09 | Clause-level mapping to ISO/IEC 21031 (SCI), ITU-T L.1801, ISO/IEC 30134-2/8, GHG Protocol and ISO 14064. |
-| [`Grams per token critique.md`](./Grams%20per%20token%20critique.md) | 2026-12-09 | Adversarial critique of `v0.3.0` (`04609fb`) physics and uncertainty ranges. |
 | [`Industry analyst data sources.md`](./Industry%20analyst%20data%20sources.md) | 2026-12-09 | Evaluation of open trackers vs. commercial analyst models and InferenceX power bases. |
 | [`Inference carbon data gaps.md`](./Inference%20carbon%20data%20gaps.md) | 2026-12-09 | Early blind-spot analysis motivating MoE, long-context and hardware-fleet updates. |
 | [`Provider PPAs and renewable accounting.md`](./Provider%20PPAs%20and%20renewable%20accounting.md) | 2026-12-09 | Location-based headline accounting vs. hourly CFE and annual renewable claims. |
@@ -107,3 +112,5 @@ These documents record evidence gathering and design rationale at the date shown
 | [`OpenRouter provider data centre locations.md`](./OpenRouter%20provider%20data%20centre%20locations.md) | 2026-12-04 | Primary-source notes behind provider-to-grid-zone mappings in `data/provider_zones.json`. |
 
 Personal usage reports are generated locally with [grams-report](../README.md#offline-usage-report). Keep exports and reports private. The usage coverage table separates aggregate tokens from modelled calls.
+
+</details>

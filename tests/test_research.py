@@ -21,34 +21,41 @@ class ResearchTests(unittest.TestCase):
 
     def test_shared_navigation(self):
         self.assertTrue((ROOT / "docs/navigation.js").is_file())
-        for path in (ROOT / "docs").glob("*.html"):
-            if path.name == "calculator.html":  # redirect
+        for path in (ROOT / "docs").rglob("*.html"):
+            if path.parent.name == "docs" and path.stem in {"calculator", "gallery", "label", "datacenter", "calibration"}:
                 continue
             page = path.read_text()
             if path.stem in {"disclosure-index", "calibration", "copilot"}:
                 for asset in ("theme.css", "navigation.js"):
                     self.assertIn((ROOT / "docs" / asset).read_text(), page)
             else:
-                self.assertIn('<link rel="stylesheet" href="./theme.css">', page)
-                self.assertIn('<script src="./navigation.js"></script>', page)
+                prefix = "../" if path.parent.name == "lab" else "./"
+                self.assertIn(f'<link rel="stylesheet" href="{prefix}theme.css">', page)
+                self.assertIn(f'<script src="{prefix}navigation.js"></script>', page)
             self.assertIn('aria-label="Gramly home">Gramly</a>', page)
             self.assertIn('hidden aria-expanded="false" aria-controls="site-links"', page)
             self.assertEqual(page.count('id="site-links"'), 1)
             nav = page.split('<nav id="site-links"', 1)[1].split("</nav>", 1)[0]
             self.assertEqual(re.findall(r'>([^<]+)</a>', nav), [
+                "Calculator", "Offline report", "CLI", "Limits", "GitHub",
+            ] if path.name == "index.html" else [
                 'Calculator', 'Energy gallery', 'Carbon label', 'Power map', 'Disclosure',
                 'Calibration', 'Research', 'Copilot study', 'GitHub',
             ], path)
             for target in re.findall('href="#([^"]+)"', nav):
                 self.assertIn(f'id="{target}"', page)
 
-    def test_dashboard_introduction(self):
+    def test_calculator_first_and_lab_redirects(self):
         page = (ROOT / "docs/index.html").read_text()
         self.assertEqual(page.count("<h1>"), 1)
-        self.assertLess(page.index("npx gramlyai"), page.index('id="why"'))
-        self.assertIn('href="#tools"', page)
-        self.assertEqual((ROOT / "docs/dashboard.png").read_bytes(),
-                         (ROOT / "app/screenshots/overview.png").read_bytes())
+        self.assertLess(page.index('id="tools"'), page.index('id="why"'))
+        for name in ("gallery", "label", "datacenter", "calibration"):
+            self.assertNotIn(name + ".html", page)
+            old = ROOT / "docs" / (name + ".html")
+            self.assertIn(f'"./lab/{old.name}" + location.search + location.hash', old.read_text())
+            target = old.parent / "lab" / old.name
+            for link in re.findall(r'(?:href|src)="(\.{1,2}/[^"?#]+)', target.read_text()):
+                self.assertTrue((target.parent / link).is_file(), link)
 
     def test_scorecards(self):
         load = json.loads((ROOT / "reports/Load validation.json").read_text())
@@ -76,7 +83,7 @@ class ResearchTests(unittest.TestCase):
             self.assertIn(f"| {value} | {target} |", markdown)
 
     def test_navigation(self):
-        self.assertIn('href="./research.html"', (ROOT / "docs/index.html").read_text())
+        self.assertIn('href="../research.html"', (ROOT / "docs/lab/gallery.html").read_text())
         self.assertNotIn("\u2014", PAGE)
         for link in re.findall('href="([^"]+)"', PAGE):
             if link.startswith("#"):

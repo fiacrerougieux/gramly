@@ -1,7 +1,7 @@
 /* Gramly Data Centre Power Hierarchy D3 Visualization Engine.
  * Renders:
  *   1. mountCompactSankey(el, opts)  - Embedded 4-stage interactive D3 Sankey for docs/index.html
- *   2. mountFullTour(rootEl, opts)   - Full 5-beat minimal-text visual essay for docs/datacenter.html
+ *   2. mountFullTour(rootEl, opts)   - Power map for docs/lab/datacenter.html
  * Depends on vendored docs/vendor/d3.v7.min.js, docs/vendor/d3-sankey.min.js, and docs/dc-power-data.js.
  */
 (function (global) {
@@ -750,7 +750,7 @@
   }
 
   /* =========================================================================
-   * 2. FULL 5-BEAT VISUAL ESSAY (docs/datacenter.html)
+   * 2. POWER MAP (docs/lab/datacenter.html)
    * ========================================================================= */
   function mountFullTour(opts) {
     const data = (opts && opts.data) || global.DC_POWER_DATA;

@@ -9,7 +9,7 @@
     "input_hashes": {
       "data/disclosure.json": "7395b55286533d2cb11c7b649b6658f229de26aa5f88c535998c35f03b47a71d",
       "data/scorecard.json": "509c2c6d59e4b9f0b2efa59ab1458cfe0fda66831f7318e531601bf3dfab5f9c",
-      "data/provider_zones.json": "2f9f8f4af62fbd312ecad92e934456883691cb92fd57844091c6ff3bd9ad9f87",
+      "data/provider_zones.json": "9ccb87bae51a1ec7ecf33b264fe651d3fe8445bc3388c79b678de2caac76efe2",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"

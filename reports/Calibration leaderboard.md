@@ -8,7 +8,7 @@ This leaderboard evaluates Gramly and published peer methodologies head-to-head 
 
 ## Closing the 0/6 wall-power gap: Metered ground-truth roadmap
 
-Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--regime single_node`). Against the 6 power-limited MLPerf MaxQ AC wall-power runs, defaults ran 3.05 to 7.14x high with **0/6** in band. Across all **18** standing whole-server AC/IT rows (18 MLPerf + 0 operator paired exports), the default sits at **3.90x typical error** (3.90x geometric bias, **1/18** in band). Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.
+Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--regime single_node`). Against the 6 power-limited MLPerf MaxQ AC wall-power runs, defaults ran about 3 to 7 times high with **0/6** in band. Across all **18** standing whole-server AC/IT rows (18 MLPerf + 0 operator paired exports), the default sits at **3.9x typical error** (3.9x geometric bias, **1/18** in band). Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.
 
 | Stage | Milestone | Status | Detail |
 | :--- | :--- | :--- | :--- |
@@ -168,5 +168,5 @@ Measured Zeus/NVML GPU-only steady-state energy across 8 open-weight MoE familie
 ## Reproducibility
 
 - Machine-readable scores: [`data/calibration_leaderboard.json`](../data/calibration_leaderboard.json).
-- Interactive web view: [Calibration leaderboard](https://fiacrerougieux.github.io/gramly/calibration.html).
+- Interactive web view: [Calibration leaderboard](https://fiacrerougieux.github.io/gramly/lab/calibration.html).
 - Verify offline: `python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py --check`.

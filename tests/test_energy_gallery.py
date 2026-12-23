@@ -34,10 +34,10 @@ class EnergyGalleryTests(unittest.TestCase):
             rows = list(csv.DictReader(f))
         self.assertEqual(len(rows), len(models))
 
-        page = (ROOT / "docs" / "gallery.html").read_text(encoding="utf-8")
+        page = (ROOT / "docs" / "lab" / "gallery.html").read_text(encoding="utf-8")
         self.assertNotIn("\u2014", page)
-        self.assertIn("LLM Energy Anatomy Gallery", page)
-        self.assertIn("Compare two models (Footprint Diff)", page)
+        self.assertIn("Energy gallery", page)
+        self.assertIn("Compare two models", page)
         self.assertIn('id="sel-a"', page)
         self.assertIn('id="sel-b"', page)
         self.assertIn('data-slot="a"', page)
