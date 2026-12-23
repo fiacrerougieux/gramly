@@ -114,7 +114,7 @@ jobs:
         run: |
           python3 -m pip install coverage==7.13.4
           python3 scripts/no_network.py -- python3 -m coverage run -m unittest discover -v
-          python3 -m coverage report
+          python3 -m coverage report --fail-under=100
           {
             echo "## Python Core Coverage"
             echo ""

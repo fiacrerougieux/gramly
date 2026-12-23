@@ -11,8 +11,8 @@ Run these from the repository root before considering a task done:
 # Full test suite (CI mode: blocks all non-loopback network connections and isolates cache;
 # also checks scorecard, Router baseline audit, Wall/Serving/Candidate validation reports,
 # docs/licences, workflow hardening and wheel packaging)
-# Full test suite with core-module coverage (CI enforces >=85% on Python 3.12)
-python3 scripts/no_network.py -- python3 -m coverage run -m unittest discover -v && python3 -m coverage report
+# Full test suite with core-module coverage (CI enforces 100% statement coverage on Python 3.12)
+python3 scripts/no_network.py -- python3 -m coverage run -m unittest discover -v && python3 -m coverage report --fail-under=100
 
 # Linter (Pyflakes F rules; configured in pyproject.toml)
 ruff check .
