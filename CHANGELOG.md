@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Checked InferenceX GPU readings that carry no validation verdict against 123 matched runs that passed. The older watts are 0.98 times the later ones at the median, so they stay in use. No estimates changed.
+
 - Checked the step from GPU power to server power on a second machine. Across four serving engines on a two-GPU H100 server, it gives 0.91 to 1.03 times the server's own sensor.
 
 - Updated the accuracy statement on the site, in reports, in the MCP server and in the dashboard. It now covers 21 busy server runs across six systems, and one lightly loaded server.
