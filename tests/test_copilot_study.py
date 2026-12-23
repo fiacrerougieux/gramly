@@ -112,7 +112,7 @@ class WorkloadTests(unittest.TestCase):
             for r in read("distributions.csv")
             if r["scope"] == "complete_40_calls" and r["metric"] == "cache_share"
         )
-        page = (view.DEST.parent / "index.html").read_text(encoding="utf-8")
+        page = (view.DEST.parent / "calculator.html").read_text(encoding="utf-8")
         self.assertIn(f"{int(median['n']):,} Copilot sessions", page)
         self.assertIn(f"{float(median['p50']):.1%}", page)
         self.assertEqual(view.DEST.read_text(encoding="utf-8"), view.render())

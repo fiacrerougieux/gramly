@@ -20,7 +20,7 @@ from unittest import mock
 import token_carbon as tc
 
 HERE = Path(__file__).resolve().parents[1]
-HTML_PATH = HERE / "docs" / "index.html"
+HTML_PATH = HERE / "docs" / "calculator.html"
 CORE_PATH = HERE / "docs" / "estimator.js"
 CASES_PATH = HERE / "data" / "calculator_parity_cases.json"
 
@@ -44,7 +44,7 @@ def _extract_js() -> str:
     html = HTML_PATH.read_text()
     m = re.search(r"<script>\s*(.*?)\s*</script>", html, re.S)
     if not m:
-        raise AssertionError("No <script> block found in docs/index.html")
+        raise AssertionError("No <script> block found in docs/calculator.html")
     return m.group(1)
 
 

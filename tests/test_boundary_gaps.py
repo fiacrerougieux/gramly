@@ -10,7 +10,7 @@ import report
 
 ROOT = Path(__file__).resolve().parent.parent
 GAPS_PATH = ROOT / "data" / "boundary_gaps.json"
-INDEX_HTML = ROOT / "docs" / "index.html"
+INDEX_HTML = ROOT / "docs" / "calculator.html"
 METHODOLOGY = ROOT / "METHODOLOGY.md"
 
 REQUIRED_IDS = {
@@ -58,7 +58,7 @@ class BoundaryGapsTests(unittest.TestCase):
             self.assertIn(g["item"], meth, f"Missing {g['item']} in METHODOLOGY.md")
             # HTML escapes '&' as '&amp;'
             escaped_item = g["item"].replace("&", "&amp;")
-            self.assertIn(escaped_item, html, f"Missing {g['item']} in docs/index.html")
+            self.assertIn(escaped_item, html, f"Missing {g['item']} in docs/calculator.html")
 
     def test_report_includes_boundary_gaps(self) -> None:
         gaps = json.loads(GAPS_PATH.read_text(encoding="utf-8"))["gaps"]

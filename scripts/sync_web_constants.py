@@ -25,7 +25,7 @@ import router  # noqa: E402
 import token_carbon as tc  # noqa: E402
 
 HTML_PATH = ROOT / "docs" / "estimator.js"
-INDEX_HTML_PATH = ROOT / "docs" / "index.html"
+INDEX_HTML_PATH = ROOT / "docs" / "calculator.html"
 DC_POWER_JSON_PATH = ROOT / "data" / "dc_power_hierarchy.json"
 DC_POWER_JS_PATH = ROOT / "docs" / "dc-power-data.js"
 BOUNDARY_GAPS_PATH = ROOT / "data" / "boundary_gaps.json"
@@ -497,7 +497,7 @@ PARETO_OPEN_META: list[tuple[str, str, bool, bool]] = [
 
 def _esc(val: object) -> str:
     # Escape HTML entities and replace literal em-dashes with numeric entities so
-    # docs/index.html keeps zero literal U+2014 characters while rendering verbatim quotes.
+    # docs/calculator.html keeps zero literal U+2014 characters while rendering verbatim quotes.
     return _html.escape(str(val), quote=True).replace("\u2014", "&#8212;")
 
 
@@ -519,7 +519,7 @@ def _fmt_mg(v: float) -> str:
 
 
 def build_static_html_blocks() -> dict[str, str]:
-    """Pre-render static HTML fallback blocks for docs/index.html so crawlers, curl and
+    """Pre-render static HTML fallback blocks for docs/calculator.html so crawlers, curl and
     no-JS readers see the scorecard, SWE-bench Pareto table and endpoint table immediately."""
     blocks: dict[str, str] = {}
 
@@ -795,7 +795,7 @@ def build_static_html_blocks() -> dict[str, str]:
             )
         blocks["PARETO_TBODY"] = "".join(tr_list)
 
-    # 3. Endpoint attribution ranking rows (mirrors #rank in docs/index.html)
+    # 3. Endpoint attribution ranking rows (mirrors #rank in docs/calculator.html)
     zi = {z: e["intensity"] for z, e in tc.ANNUAL_INTENSITY.items()}
 
     def blend_zone(z: str, btm: dict | None) -> tuple[float, float, float]:
@@ -966,15 +966,15 @@ def sync_html(check_only: bool = False) -> bool:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Sync docs/estimator.js constants and docs/index.html static tables from Python/JSON sources.")
-    ap.add_argument("--check", action="store_true", help="Exit 1 if docs/estimator.js or docs/index.html is out of sync.")
+    ap = argparse.ArgumentParser(description="Sync docs/estimator.js constants and docs/calculator.html static tables from Python/JSON sources.")
+    ap.add_argument("--check", action="store_true", help="Exit 1 if docs/estimator.js or docs/calculator.html is out of sync.")
     args = ap.parse_args()
     ok = sync_html(check_only=args.check)
     if args.check:
         if ok:
-            print("OK: docs/estimator.js constants and docs/index.html static tables are in sync with Python/JSON sources.")
+            print("OK: docs/estimator.js constants and docs/calculator.html static tables are in sync with Python/JSON sources.")
             return 0
-        print("FAIL: docs/estimator.js or docs/index.html is out of sync. Run: python3 scripts/sync_web_constants.py", file=sys.stderr)
+        print("FAIL: docs/estimator.js or docs/calculator.html is out of sync. Run: python3 scripts/sync_web_constants.py", file=sys.stderr)
         return 1
     print(f"Updated {HTML_PATH} and {INDEX_HTML_PATH} from Python/JSON sources.")
     return 0

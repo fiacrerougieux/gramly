@@ -1,5 +1,7 @@
 # Reports index
 
+The [research page](https://fiacrerougieux.github.io/gramly/research.html#meters) plots estimates against whole-server measurements. The [rankings](https://fiacrerougieux.github.io/gramly/) show the evidence available from each company.
+
 Start with [whole-server measurements](Wall%20validation.md) for the limits of the default estimate and [candidate validation](Candidate%20validation.md) for alternative forecasts.
 
 [Gramly Research](../research/README.md) connects these reports to the scientific roadmap and [benchmark targets](../research/benchmarks/README.md).

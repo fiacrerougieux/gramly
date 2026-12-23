@@ -25,7 +25,7 @@ def check(browser):
     page.set_default_timeout(5000)
     menu = page.locator(".site-bar button")
     nav = page.locator("#site-links")
-    for name in ("index", "gallery", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
+    for name in ("index", "calculator", "tools", "gallery", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
         for width in (320, 390, 768, 1088, 1089, 1440):
             page.set_viewport_size({"width": width, "height": 800})
             page.emulate_media(color_scheme="dark" if width % 3 else "light")
@@ -49,17 +49,46 @@ def check(browser):
                 nav.locator("a").first.focus()
                 page.keyboard.press("Escape")
                 assert not nav.is_visible() and menu.evaluate("b => b === document.activeElement")
-        if name != "index":
+        if name != "calculator":
             nav.get_by_text("Calculator", exact=True).click()
-            page.wait_for_url(BASE + "index.html#tools")
+            page.wait_for_url(BASE + "calculator.html")
             assert page.locator("#big").inner_text()
         print(name, "layout OK", flush=True)
 
     page.set_viewport_size({"width": 360, "height": 740})
     page.goto(BASE)
+    rows = page.locator(".company:visible")
+    total = rows.count()
+    findings = set()
+    for button in page.locator("#criteria button").all():
+        button.click()
+        findings.add(page.locator(".lead").inner_text())
+        count = sum(map(int, page.locator("#legend b").all_text_contents()))
+        assert page.locator("#dots span:visible").count() == count
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        for group in page.locator("#legend button:enabled").all():
+            group.click()
+            assert rows.count() == int(group.locator("b").inner_text())
+            group.click()
+    assert len(findings) == 8
+    page.locator('#search').fill("Nebius")
+    assert rows.count() == 1
+    rows.first.locator("summary").click()
+    assert rows.first.locator("time").first.is_visible()
+    page.locator("#reset").click()
+    assert rows.count() == total
+    page.goto(BASE + "#tools")
+    page.wait_for_url(BASE + "calculator.html#tools")
     assert page.locator("#tools h1").bounding_box()["y"] < 300
     assert page.locator("#big").inner_text()
     page.goto(BASE + "research.html")
+    assert page.locator(".run:visible").count() == 6
+    assert "0 of 6" in page.locator("#coverage").inner_text()
+    page.locator("#cohort").select_option("all")
+    page.locator("#units").select_option("joules")
+    assert page.locator(".run:visible").count() == 18
+    assert "1 of 18" in page.locator("#coverage").inner_text()
+    assert page.locator(".run strong").first.inner_text().endswith(" J")
     for summary in page.locator("summary").all():
         summary.focus()
         page.keyboard.press("Enter")
@@ -67,8 +96,9 @@ def check(browser):
     page.goto(BASE)
     menu.focus()
     page.keyboard.press("Enter")
-    nav.locator('[href="#tools"]').click()
-    assert page.url.endswith("#tools") and not nav.is_visible()
+    nav.get_by_text("Calculator", exact=True).click()
+    page.wait_for_url(BASE + "calculator.html")
+    assert not nav.is_visible()
     output = page.locator("#big")
     page.locator("#out").press("Home")
     low = output.inner_text()
@@ -93,7 +123,7 @@ def check(browser):
         page.locator("#btn-json").click()
     assert json.loads(result.value.path().read_text())
     page.goto(BASE + "calculator.html")
-    page.wait_for_url(BASE + "#tools")
+    assert page.locator("#big").inner_text()
     page.goto(BASE + "disclosure-index.html")
     search = page.locator("#co-search")
     rows = page.locator("#co-table tbody tr")
@@ -127,7 +157,7 @@ def check(browser):
     page.close()
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
     static.route("**/*", serve)
-    for name in ("index", "gallery", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
+    for name in ("index", "calculator", "tools", "gallery", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
         static.goto(BASE + ("lab/" if name in {"gallery", "label", "calibration", "datacenter"} else "") + name + ".html")
         assert static.locator("#site-links").is_visible()
         assert not static.locator(".site-bar button").is_visible()

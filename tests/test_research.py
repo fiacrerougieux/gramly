@@ -22,7 +22,7 @@ class ResearchTests(unittest.TestCase):
     def test_shared_navigation(self):
         self.assertTrue((ROOT / "docs/navigation.js").is_file())
         for path in (ROOT / "docs").rglob("*.html"):
-            if path.parent.name == "docs" and path.stem in {"calculator", "gallery", "label", "datacenter", "calibration"}:
+            if path.parent.name == "docs" and path.stem in {"gallery", "label", "datacenter", "calibration"}:
                 continue
             page = path.read_text()
             if path.stem in {"disclosure-index", "calibration", "copilot"}:
@@ -36,17 +36,15 @@ class ResearchTests(unittest.TestCase):
             self.assertIn('hidden aria-expanded="false" aria-controls="site-links"', page)
             self.assertEqual(page.count('id="site-links"'), 1)
             nav = page.split('<nav id="site-links"', 1)[1].split("</nav>", 1)[0]
-            self.assertEqual(re.findall(r'>([^<]+)</a>', nav), [
-                "Calculator", "Offline report", "CLI", "Limits", "GitHub",
-            ] if path.name == "index.html" else [
-                'Calculator', 'Energy gallery', 'Carbon label', 'Power map', 'Disclosure',
-                'Calibration', 'Research', 'Copilot study', 'GitHub',
-            ], path)
+            self.assertEqual(re.findall(r'>([^<]+)</a>', nav),
+                             ["Rankings", "Research", "Calculator", "Tools", "Data"], path)
+            for link in re.findall('href="([^"]+)"', nav):
+                self.assertTrue((path.parent / link).is_file(), link)
             for target in re.findall('href="#([^"]+)"', nav):
                 self.assertIn(f'id="{target}"', page)
 
-    def test_calculator_first_and_lab_redirects(self):
-        page = (ROOT / "docs/index.html").read_text()
+    def test_calculator_and_lab_redirects(self):
+        page = (ROOT / "docs/calculator.html").read_text()
         self.assertEqual(page.count("<h1>"), 1)
         self.assertLess(page.index('id="tools"'), page.index('id="why"'))
         for name in ("gallery", "label", "datacenter", "calibration"):

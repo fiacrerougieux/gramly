@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools for estimating AI emissions | Gramly</title>
+<link rel="canonical" href="https://fiacrerougieux.github.io/gramly/tools.html">
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./theme.css">
+<link rel="stylesheet" href="./rankings.css">
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to content</a>
+<div class="site-bar">
+ <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
+ <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
+ <nav id="site-links" aria-label="Site">
+  <a href="./index.html">Rankings</a>
+  <a href="./research.html">Research</a>
+  <a href="./calculator.html">Calculator</a>
+  <a href="./tools.html" aria-current="page">Tools</a>
+  <a href="./disclosure-index.html">Data</a>
+ </nav>
+</div>
+<script src="./navigation.js"></script>
+<main id="main-content" tabindex="-1">
+<header><small>Gramly tools</small>
+<h1>Estimate a request or review your usage</h1>
+<p>Use these tools to explore assumptions. In <a href="./research.html">six whole-server tests</a>, the default estimates ran about 3 to 7 times high.</p></header>
+<div class="columns">
+<section><h2>One request</h2>
+<p>Change token counts, hardware and grid region to see which assumptions move the range. Your inputs stay in the browser.</p>
+<a href="./calculator.html">Open the calculator</a>
+<h2>Command line and Python</h2>
+<p>Run a <a href="./calculator.html#run">live OpenRouter request</a> or use the <a href="https://github.com/fiacrerougieux/gramly#one-request">offline Python example</a> with an existing usage record.</p></section>
+<section><h2>Offline usage report</h2>
+<p>With Python 3.11 or later, review local session totals without retaining message text.</p>
+<pre>python3 -m pip install grams-per-token
+grams-report</pre>
+<a href="https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md#offline-usage-report">Report inputs and privacy</a>
+<h2>Local dashboard</h2>
+<p>Browse sessions across projects on macOS or Linux with Node.js 22+. The dashboard can save imported conversations locally. Keep the startup link private.</p>
+<pre>npx gramlyai</pre>
+<a href="https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md">Setup and integrations</a></section>
+</div>
+<section><h2>Lab</h2>
+<p>Explore experimental comparisons and supporting studies.</p>
+<nav class="section-links" aria-label="Lab"><a href="./lab/gallery.html">Energy gallery</a><a href="./lab/datacenter.html">Power map</a><a href="./lab/label.html">Endpoint comparator</a><a href="./lab/calibration.html">Calibration</a><a href="./compare.html">Estimator comparison</a><a href="./copilot.html">Copilot study</a></nav></section>
+</main>
+</body>
+</html>

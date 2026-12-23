@@ -1,8 +1,10 @@
 # Gramly
 
-Estimate electricity use and emissions from language model token counts. The default assumes a shared server with 64 concurrent sequences. In six whole-server tests the defaults ran about 3 to 7 times high. None of the six measurements fell inside the scenario range.
+Gramly reviews public disclosures by AI providers and tests energy estimates against meters. Disclosure scores measure the information available to users. They cannot identify the lowest-emission company.
 
-- [Calculator](https://fiacrerougieux.github.io/gramly/#tools) compares two configurations in the browser.
+- [Rankings](https://fiacrerougieux.github.io/gramly/) show inference hosts and model makers separately, with dated evidence.
+- [Research](https://fiacrerougieux.github.io/gramly/research.html) compares estimates with measurements and links to reproducible studies. In six power-limited tests the defaults ran about 3 to 7 times high.
+- [Calculator](https://fiacrerougieux.github.io/gramly/calculator.html) compares two configurations in the browser.
 - [Offline report](https://github.com/fiacrerougieux/gramly#offline-usage-report) reads local usage records with `grams-report`.
 - [Usage guide](https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md) covers CLI options, import formats and integrations.
 - [Methodology](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md) explains assumptions and exclusions.

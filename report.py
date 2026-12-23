@@ -476,16 +476,14 @@ def find_levers(calls: list[ui.Call], *, output_multiplier: float = 1.0) -> list
             f"Saving assumes compaction keeps {CONTEXT_CAP:,} tokens with the same cached share; "
             "summary generation is excluded.", big))
     warm = {}
-    by_sess: dict[tuple[str, str], list[ui.Call]] = defaultdict(list)
+    by_sess: dict[tuple[str, str], list[tuple[str, ui.Call]]] = defaultdict(list)
     for c in calls:
-        if c.created_at and c.session_hash:   # calls with no session ID cannot show a break between turns
-            by_sess[(c.agent, c.session_hash)].append(c)
+        if c.created_at and c.session_hash:
+            by_sess[(c.agent, c.session_hash)].append((c.created_at, c))
     for seq in by_sess.values():
-        seq.sort(key=lambda c: c.created_at or "")
-        for prev, c in zip(seq, seq[1:]):
-            if not c.created_at or not prev.created_at:
-                continue
-            gap = (datetime.fromisoformat(c.created_at) - datetime.fromisoformat(prev.created_at)).total_seconds()
+        seq.sort(key=lambda item: item[0])
+        for (prev_at, _), (at, c) in zip(seq, seq[1:]):
+            gap = (datetime.fromisoformat(at) - datetime.fromisoformat(prev_at)).total_seconds()
             if (CACHE_TTL_S < gap <= LONG_CACHE_TTL_S and c.tokens_cache_write >= MIN_REBUILD_TOKENS
                     and c.tokens_cache_write >= 0.5 * c.tokens_prompt):
                 warm[c.call_id] = {"cached": min(c.tokens_prompt, c.tokens_cached + c.tokens_cache_write),
@@ -1296,11 +1294,13 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def fmt_g(g: float) -> str:
-    for unit, div in (("t", 1e6), ("kg", 1e3), ("g", 1.0)):
-        if abs(g) >= div or unit == "g":
-            v = g / div
-            return f"{v:.2g} {unit}" if v < 10 else f"{v:,.0f} {unit}"
-    return f"{g} g"
+    if abs(g) >= 1e6:
+        unit, v = "t", g / 1e6
+    elif abs(g) >= 1e3:
+        unit, v = "kg", g / 1e3
+    else:
+        unit, v = "g", float(g)
+    return f"{v:.2g} {unit}" if v < 10 else f"{v:,.0f} {unit}"
 
 
 if __name__ == "__main__":

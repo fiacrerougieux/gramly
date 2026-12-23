@@ -18,7 +18,7 @@ DC_DATA_JS = ROOT / "docs" / "dc-power-data.js"
 DC_VIZ_JS = ROOT / "docs" / "dc-power-viz.js"
 DC_VIZ_CSS = ROOT / "docs" / "dc-power-viz.css"
 DC_HTML = ROOT / "docs" / "lab" / "datacenter.html"
-INDEX_HTML = ROOT / "docs" / "index.html"
+INDEX_HTML = ROOT / "docs" / "calculator.html"
 VENDOR_D3 = ROOT / "docs" / "vendor" / "d3.v7.min.js"
 VENDOR_SANKEY = ROOT / "docs" / "vendor" / "d3-sankey.min.js"
 

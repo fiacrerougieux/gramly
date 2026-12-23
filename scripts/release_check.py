@@ -117,7 +117,7 @@ def check(rev: str) -> list[tuple[str, list[str], str]]:
             r = _guarded(co, sys.executable, "-m", "unittest", "tests.test_calculator_parity")
             if r.returncode or "skipped" in r.stderr.splitlines()[-1]:
                 problems.append("parity test failed or skipped: " + r.stderr.strip().splitlines()[-1])
-        page = (co / "docs" / "index.html").read_text(encoding="utf-8")
+        page = (co / "docs" / "calculator.html").read_text(encoding="utf-8")
         js = (co / "docs" / "estimator.js").read_text(encoding="utf-8")
         problems += calculator_disclosure(page, js)
         price = re.search(r'const PRICES_AS_OF="([^"]+)"', js)

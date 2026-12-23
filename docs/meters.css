@@ -1,0 +1,27 @@
+#meters{--label: min(33%, 20rem);--value:4.5rem}
+#meters select{font:inherit;padding:8px;border:1px solid var(--secondary);border-radius:6px;color:var(--ink);background:var(--surface);max-width:100%}
+.options,.key{display:flex;flex-wrap:wrap;gap:12px 26px;margin:22px 0}
+.key{font-size:.88rem}
+.key span{display:flex;align-items:center;gap:8px}
+.key span:before{content:"";width:6px;height:20px;background:var(--wine);border-radius:2px}
+.key span:nth-child(2):before{background:var(--accent);width:12px;height:12px;border-radius:50%}
+.key span:nth-child(3):before{background:var(--accent);width:38px;height:10px;opacity:.35}
+#meter-plot{font-variant-numeric:tabular-nums;font-size:.88rem}
+#meter-plot .axis{position:relative;height:30px;margin:0 var(--value) 0 var(--label);font-size:.8rem;color:var(--secondary)}
+#meter-plot .axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.run:not([hidden]){display:grid;grid-template-columns:var(--label) minmax(0,1fr) var(--value);align-items:center;border-top:1px solid var(--rule);min-height:46px}
+.run>span{padding:6px 16px 6px 0}
+.run strong{text-align:right;color:var(--accent)}
+.track{position:relative;height:28px;}
+.track:after,.track:before{content:"";position:absolute;top:50%;transform:translate(-50%,-50%)}
+.track:before{background:var(--accent);height:16px;width:16px;border-radius:50%;left:var(--mid);box-shadow:0 0 0 2px var(--surface)}
+.track:after{background:var(--wine);left:var(--meter);width:5px;height:26px;border-radius:3px}
+.track{background:linear-gradient(to right,transparent var(--lo),color-mix(in srgb,var(--accent) 35%,transparent) var(--lo) var(--hi),transparent var(--hi)) center/100% 12px no-repeat,linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+@media(prefers-reduced-motion:no-preference){.track:before,.track:after{transition:left .4s ease}}
+#coverage{color:var(--wine);font-weight:600}
+@media(max-width:45rem){
+ #meters{--label:1.4rem;--value:3.7rem}
+ .run>span{grid-column:1/-1}
+ .track{grid-column:2;margin-bottom:6px}
+ #meter-plot .axis{font-size:.65rem}
+}

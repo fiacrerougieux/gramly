@@ -164,7 +164,7 @@ class ContributorFiles(unittest.TestCase):
 
     def test_page_zone_count_matches_the_data(self):
         n = len(tc._ANNUAL_DB["zones"])
-        page = (ROOT / "docs" / "index.html").read_text()
+        page = (ROOT / "docs" / "calculator.html").read_text()
         self.assertIn(f"<td>{n} zones (offline)</td>", page)
         self.assertIn(f"{n} zones", METHODOLOGY)
 
@@ -182,7 +182,7 @@ class ContributorFiles(unittest.TestCase):
         self.assertIn("categories:", rel)
         self.assertTrue((ROOT / "docs" / "favicon.svg").is_file())
         self.assertTrue((ROOT / "docs" / "og-card.png").is_file())
-        page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        page = (ROOT / "docs" / "calculator.html").read_text(encoding="utf-8")
         for marker in ('rel="icon"', 'property="og:title"', 'property="og:image"', 'name="twitter:card"',
                        '<main id="main-content"', 'class="skip-link"'):
             self.assertIn(marker, page)
@@ -195,7 +195,7 @@ class ContributorFiles(unittest.TestCase):
         self.assertIn("prefers-reduced-motion", app_css)
 
     def test_landing_page_static_tables_and_epistemic_framing(self):
-        page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        page = (ROOT / "docs" / "calculator.html").read_text(encoding="utf-8")
         self.assertNotIn("\u2014", page)
         # Pre-rendered static HTML blocks exist and are populated for no-JS / curl readers
         for marker in (
@@ -229,7 +229,7 @@ class ContributorFiles(unittest.TestCase):
 
 class ReleaseCheck(unittest.TestCase):
     def test_current_files_disclose(self):
-        page = (ROOT / "docs" / "index.html").read_text()
+        page = (ROOT / "docs" / "calculator.html").read_text()
         js = (ROOT / "docs" / "estimator.js").read_text()
         self.assertEqual(release_check.calculator_disclosure(page, js), [])
         audit = (ROOT / release_check.AUDIT).read_text()

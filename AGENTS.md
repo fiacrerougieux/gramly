@@ -3,6 +3,14 @@
 Instructions for AI coding, research and auditing agents working in this repository (`grams-per-token` / Gramly).
 Human contributors should start with [`README.md`](./README.md) and [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
+## Current aim and strengths
+
+Lead with the provider disclosure rankings. Show what inference hosts and model makers publish about the energy behind a request, and rank the two groups separately. Use the eight criterion icons and charts to help readers trace each score to a dated source and see what remains unknown. A higher disclosure score says nothing about which provider emits less.
+
+Gramly's strength is testing what those disclosures let us conclude. Keep the [meter comparisons](reports/Wall%20validation.md) and [routing decisions](reports/Router%20baseline%20audit.md) visible, especially when estimates miss the measurements or the evidence is too weak to recommend an endpoint. Prioritise filling evidence gaps and testing predictions against new measurements before adding another view of the same estimate.
+
+Maintain 100% statement coverage across the 12 core Python modules in CI. Test failure paths and assert observable outcomes. Coverage tells us which statements ran. Only comparisons with measurements can tell us how accurate the estimates are.
+
 ## Verification commands
 
 Run these from the repository root before considering a task done:
@@ -11,8 +19,8 @@ Run these from the repository root before considering a task done:
 # Full test suite (CI mode: blocks all non-loopback network connections and isolates cache;
 # also checks scorecard, Router baseline audit, Wall/Serving/Candidate validation reports,
 # docs/licences, workflow hardening and wheel packaging)
-# Full test suite with core-module coverage (CI enforces >=85% on Python 3.12)
-python3 scripts/no_network.py -- python3 -m coverage run -m unittest discover -v && python3 -m coverage report
+# Full test suite with core-module coverage (CI enforces 100% statement coverage on Python 3.12)
+python3 scripts/no_network.py -- python3 -m coverage run -m unittest discover -v && python3 -m coverage report --fail-under=100
 
 # Linter (Pyflakes F rules; configured in pyproject.toml)
 ruff check .
@@ -80,7 +88,7 @@ python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py
 ## Architecture map
 
 - **Core Python (repo root):** `token_carbon.py`, `grid.py`, `provenance.py`, `router.py`, `advisor.py`, `report.py`, `statusline.py`, `usage_import.py`, `otel.py`, `mcp_server.py`, `label.py`. Python >=3.11 **standard library only**; never add third-party runtime dependencies here.
-- **Browser calculator (`docs/`):** `docs/index.html`, `docs/calculator.html` (redirect stub), `docs/estimator.js`, `docs/lab/label.html`, `docs/disclosure-index.html`, `docs/lab/calibration.html`, `docs/copilot.html`, and `docs/llms.txt`. Must stay numerically aligned with Python (`tests/test_calculator_parity.py`).
+- **Browser calculator (`docs/`):** `docs/index.html` (generated rankings), `docs/calculator.html`, `docs/research.html`, `docs/tools.html`, `docs/estimator.js`, `docs/lab/label.html`, `docs/disclosure-index.html`, `docs/lab/calibration.html`, `docs/copilot.html`, and `docs/llms.txt`. Must stay numerically aligned with Python (`tests/test_calculator_parity.py`).
 - **Local dashboard (`app/`):** Bun/TypeScript server (`app/src/`), static UI (`app/public/`), CLI wrapper (`app/cli.mjs`), and Python estimator sidecar (`app/sidecar/emissions_server.py`). Read [`app/AGENTS.md`](./app/AGENTS.md) when editing `app/`.
 - **Data (`data/`):** Curated JSON files (each entry citing a primary source) and script-generated JSON/CSV files. Full map in [`CONTRIBUTING.md`](./CONTRIBUTING.md); licensing and refresh commands in [`DATA_LICENSES.md`](./DATA_LICENSES.md).
 - **Reports and notes (`reports/`, `research_notes/`):** See [`reports/README.md`](./reports/README.md) for which tracked reports are CI-verified/generated versus scripted studies and point-in-time research memos. No production code reads `research_notes/`. Always save or copy completed research reports and their companion evidence inventories (JSON/CSV) into `research_notes/<Topic>/` rather than leaving them only in an external agent artifact directory.
@@ -90,10 +98,10 @@ python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py
 ## Hard invariants
 
 1. **Never edit generated artifacts by hand.** Always rerun the generator script for:
-   - `GENERATED CONSTANTS` block in `docs/estimator.js` and pre-rendered `GENERATED` static HTML tables (`SC_*`, `PARETO_TBODY`, `RANK_ROWS`) in `docs/index.html` (`scripts/sync_web_constants.py`)
+   - `GENERATED CONSTANTS` block in `docs/estimator.js` and pre-rendered `GENERATED` static HTML tables (`SC_*`, `PARETO_TBODY`, `RANK_ROWS`) in `docs/calculator.html` (`scripts/sync_web_constants.py`)
    - `data/scorecard.json`, `data/scorecard.csv` (`scripts/scorecard.py`)
-   - `data/disclosure_index.json`, `data/disclosure_index_*.csv`, `reports/Disclosure changelog.md`, `docs/disclosure-index.html` (`scripts/build_disclosure_index.py`)
-   - `data/calibration_leaderboard.json`, `reports/Calibration leaderboard.md`, `docs/lab/calibration.html` (`scripts/calibration_leaderboard.py`)
+   - `data/disclosure_index.json`, `data/disclosure_index_*.csv`, `reports/Disclosure changelog.md`, `docs/disclosure-index.html`, `docs/index.html` from `scripts/rankings.html.in` (`scripts/build_disclosure_index.py`)
+   - `data/calibration_leaderboard.json`, `reports/Calibration leaderboard.md`, `docs/lab/calibration.html`, `docs/meter-runs.js` (`scripts/calibration_leaderboard.py`)
    - `data/energy_gallery.json`, `data/energy_gallery.csv`, `docs/lab/gallery.html` (`scripts/build_energy_gallery.py`)
    - `reports/Router baseline audit.md` and `reports/Router baseline audit.manifest.json` (`scripts/audit_router_baselines.py --offline --write-report`)
    - `reports/Model validation.md` (`scripts/validate_model.py --write-report`)
