@@ -3,6 +3,14 @@
 Instructions for AI coding, research and auditing agents working in this repository (`grams-per-token` / Gramly).
 Human contributors should start with [`README.md`](./README.md) and [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
+## Current aim and strengths
+
+Lead with the provider disclosure rankings. Show what inference hosts and model makers publish about the energy behind a request, and rank the two groups separately. Use the eight criterion icons and charts to help readers trace each score to a dated source and see what remains unknown. A higher disclosure score says nothing about which provider emits less.
+
+Gramly's strength is testing what those disclosures let us conclude. Keep the [meter comparisons](reports/Wall%20validation.md) and [routing decisions](reports/Router%20baseline%20audit.md) visible, especially when estimates miss the measurements or the evidence is too weak to recommend an endpoint. Prioritise filling evidence gaps and testing predictions against new measurements before adding another view of the same estimate.
+
+Maintain 100% statement coverage across the 12 core Python modules in CI. Test failure paths and assert observable outcomes. Coverage tells us which statements ran. Only comparisons with measurements can tell us how accurate the estimates are.
+
 ## Verification commands
 
 Run these from the repository root before considering a task done:
