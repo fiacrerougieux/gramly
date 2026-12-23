@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tested whether the batch setting predicts how energy per token falls as users are added. It missed its pass mark on small machines, with the largest errors on Macs.
+
 - Added 659 openly licensed wall-power rows for desktops and small AI computers, kept apart from data-centre results.
 
 - Added a month of metered data from a lightly used LLM server. It used about 88 joules per output token, some 30 times the default estimate, mostly because it draws 2.5 kW when idle.

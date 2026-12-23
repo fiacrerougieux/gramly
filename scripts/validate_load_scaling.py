@@ -92,3 +92,84 @@ def typical(values: list[tuple[str, float]]) -> float:
     for machine, ratio in values:
         by[machine].append(abs(math.log(ratio)))
     return math.exp(stats.mean(stats.mean(v) for v in by.values()))
+
+
+def evaluate(rows: list[dict]) -> dict:
+    found = sweeps(rows)
+    result = {"sweeps": found}
+    for group in ("primary", "secondary", "seen"):
+        pick = [s for s in found if s["group"] == group]
+        result[group] = {"n": len(pick), "machines": len({s["machine"] for s in pick}),
+                         "error": typical([(s["machine"], s["ratio"]) for s in pick]),
+                         "no_load": typical([(s["machine"], 1 / s["measured"]) for s in pick])}
+    main_ = result["primary"]
+    result["passed"] = main_["error"] <= PASS_AT and main_["error"] < main_["no_load"]
+    return result
+
+
+def report(rows: list[dict]) -> str:
+    ev = evaluate(rows)
+    p, seen, found = ev["primary"], ev["seen"], ev["sweeps"]
+    machines = defaultdict(list)
+    for s in found:
+        machines[s["machine"]].append(s)
+    comparable = {r["source"] for r in rows if not r.get("not_comparable")}
+    out = [
+        "# Does Gramly predict how load changes energy per token?", "",
+        f"**The test {'passed' if ev['passed'] else 'failed'}.** On {p['n']} new sweeps without speculative drafting, the predicted fall in energy per token "
+        f"was off by **{p['error']:.2f} times** on average. The pass mark was {PASS_AT}. Ignoring load would be off by {p['no_load']:.1f} times.", "",
+        "The rule was committed before these sweeps were scored. It is at the top of `scripts/validate_load_scaling.py`.", "",
+        "| Group | Sweeps | Machines | Typical error | If load is ignored |", "|---|---:|---:|---:|---:|",
+        *(f"| {label} | {ev[g]['n']} | {ev[g]['machines']} | {ev[g]['error']:.2f}× | {ev[g]['no_load']:.1f}× |" for g, label in (
+            ("primary", "**New, no drafting (the test)**"), ("secondary", "New, drafting on or unclear"), ("seen", "Already seen when the claim was made"))), "",
+        "Typical error is averaged within each machine and then across machines.", "",
+        "## By machine", "", "| Machine | Sweeps | Measured fall | Predicted fall | Predicted ÷ measured |", "|---|---:|---|---|---|",
+    ]
+
+    def span(values):
+        lo, hi = min(values), max(values)
+        return f"{lo:.1f}" if f"{lo:.1f}" == f"{hi:.1f}" else f"{lo:.1f} to {hi:.1f}"
+
+    for name, group in sorted(machines.items(), key=lambda kv: typical([("", s["ratio"]) for s in kv[1]])):
+        out.append(f"| {name} | {len(group)} | {span([s['measured'] for s in group])} | {span([s['predicted'] for s in group])} | {span([s['ratio'] for s in group])} |")
+    out += [
+        "", "## What this means", "",
+        f"- Gramly overstates the fall on {sum(s['ratio'] > 1 for s in found)} of {len(found)} sweeps.",
+        "- Errors are smallest on NVIDIA machines and largest on Macs. This split was noticed after scoring, so treat it as a lead and not a finding.",
+        f"- The earlier close match ({seen['error']:.2f}×) holds on the {seen['n']} sweeps that suggested it. It does not carry over to new machines and engines.",
+        "- Do not use Gramly's batch setting to compare load levels on Apple hardware.",
+        "- Nothing here tests data-centre servers. For those see the [light load report](Light%20load%20validation.md).", "",
+        "## Every sweep", "",
+        "| Group | Machine | Model | Engine | Drafter | Workload | Input tokens | Users | Measured fall | Predicted fall | Ratio |",
+        "|---|---|---|---|---|---|---:|---:|---:|---:|---:|",
+        *(f"| {s['group']} | {s['machine']} | {s['model']} | {s['engine']} | {s['drafter']} | {s['workload']} | {s['input_tokens'] or 'n/a'} | "
+          f"1 to {s['users']} | {s['measured']:.2f}× | {s['predicted']:.2f}× | {s['ratio']:.2f} |" for s in found), "",
+        "## Limits", "",
+        f"- The test has only {p['n']} sweeps on {p['machines']} machines. All come from one project, whose authors make the engine.",
+        "- Users are not the same as active batch. The estimator is given the user count.",
+        "- No small machine has a profile, so the H100 one is used. The test covers the shape of the curve, not its level.",
+        "- Smart plugs were not checked against a reference meter.",
+        f"- Sweeps are skipped when the model's size is not in its published name. {len(comparable)} projects have comparable rows and {len({s['source'] for s in found})} have eligible sweeps.",
+        "- A larger set from another project shaped the original claim. It has no licence, so it is not included or reproduced.", "",
+        "Data: [small-machine power table](../data/small_machine_power.json). No estimator coefficient was changed.",
+    ]
+    return "\n".join(out) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--write", action="store_true")
+    mode.add_argument("--check", action="store_true")
+    args = ap.parse_args(argv)
+    text = report(json.loads(DATA.read_text(encoding="utf-8"))["rows"])
+    if args.write:
+        REPORT.write_text(text, encoding="utf-8")
+    elif REPORT.read_text(encoding="utf-8") != text:
+        print("Load scaling validation report is stale", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
