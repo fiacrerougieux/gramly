@@ -79,12 +79,33 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertEqual(meta["tier"], "D")
         self.assertEqual(nova["tier"], "C")
         self.assertFalse(nova["own_models_estimable"])
-        self.assertEqual(nscale["tier"], "B")
+        self.assertEqual(nscale["tier"], "C")
         self.assertEqual(chutes["tier"], "F")
         self.assertEqual(google["boundary_transparency"]["per_request_boundary"], "point_a_incl_idle")
         self.assertEqual(google["boundary_transparency"]["boundary_score"], 2)
         for hw in index["hardware"]:
             self.assertIn(hw["rack_profile"], {"air_node", "liquid_orv3", "tpu_pod"})
+
+    def test_rank_ranges_follow_the_weights(self):
+        # Eight times the weight survives halving one and doubling the other. Twice does not.
+        self.assertEqual(bdi.rank_ranges([[3, 0], [0, 3]], [8, 1]), [(1, 1, 1), (2, 2, 2)])
+        self.assertEqual(bdi.rank_ranges([[3, 0], [0, 3]], [2, 1]), [(1, 1, 2), (2, 1, 2)])
+        # Rows with the same grades always tie, and a row that is never beaten never moves.
+        self.assertEqual(bdi.rank_ranges([[3, 3], [1, 0], [1, 0]], [4, 1]),
+                         [(1, 1, 1), (2, 2, 2), (2, 2, 2)])
+
+    def test_every_company_rank_sits_inside_its_range(self):
+        index = bdi.build_index()
+        page = bdi.render_rankings(index)
+        for role in ("host", "maker"):
+            group = [c for c in index["companies"] if c["role"] == role]
+            for co in group:
+                ahead = sum(o["points"] > co["points"] for o in group)
+                self.assertEqual(co["rank"], ahead + 1, co["name"])
+                self.assertLessEqual(co["rank_low"], co["rank"], co["name"])
+                self.assertGreaterEqual(co["rank_high"], co["rank"], co["name"])
+        google = next(c for c in index["companies"] if c["name"] == "Google (Gemini)")
+        self.assertIn(f'{google["rank_low"]}–{google["rank_high"]}</small>', page)
 
     def test_diff_engine_and_cli_detect_changes(self):
         old_idx = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
@@ -157,7 +178,8 @@ class DisclosureIndexTests(unittest.TestCase):
                 logo = bdi.COMPANY_LOGOS[company["name"]]
                 self.assertTrue((ROOT / "docs/logos" / f"{logo}.svg").is_file())
                 url = bdi.versioned(f"logos/{logo}.svg")
-                self.assertIn(f'<span>{rank}</span><strong><img src="./{url}"', row)
+                self.assertIn(f'<span>{rank}<small', row)
+                self.assertIn(f'</small></span><strong><img src="./{url}"', row)
                 label = company["name"]
                 if role == "maker":
                     label = f'<span>{company["main_model"]["name"]}<small>{label}</small></span>'

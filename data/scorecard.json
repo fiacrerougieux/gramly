@@ -89,14 +89,14 @@
      "g": 3,
      "src": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html",
      "quote": "Look for the `additionalEventData.inferenceRegion` field to identify where requests were processed.",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Per request in CloudTrail. Page undated (fetched 2026-12-10). AgentCore Memory/Policy/Evaluations logs do not give the inference Region."
     },
     "pue": {
      "g": 2,
      "src": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
      "quote": "average PUE and WUE ratings for data center regions operated by AWS",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Per-Region annual PUE/WUE 2022-2025 (2025 global 1.14), published 2026; not assured."
     },
     "hardware": {
@@ -104,7 +104,7 @@
      "src": "https://www.aboutamazon.com/news/aws/amazon-ai-chips-business-history",
      "quote": "runs most of its inference on Trainium",
      "date": "2026-07-31",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Fleet-level; no per-model or per-endpoint mapping."
     },
     "model_size": {
@@ -122,14 +122,14 @@
      "src": "https://aws.amazon.com/about-aws/whats-new/2025/06/customer-carbon-footprint-tool-location-based-emissions",
      "quote": "The Customer Carbon Footprint Tool (CCFT) and Data Exports now show emissions calculated using the location-based method (LBM), alongside emissions calculated using the market-based method (MBM) which were already present.",
      "date": "2025-06-24",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Both methods in the customer tool; annual renewable matching only, no hourly CFE."
     },
     "water_embodied": {
      "g": 1,
      "src": "https://docs.aws.amazon.com/sustainability/latest/userguide/key-concepts.html",
      "quote": "Water withdrawals … published with an annual granularity on a yearly basis.",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Per-Region WUE, annual per-account water withdrawals and Scope 3; nothing per request. Page undated."
     },
     "training": {
@@ -226,7 +226,7 @@
      "g": 2,
      "src": "https://nebius.com/services/token-factory/enterprise-grade-inference",
      "quote": "located in Finland and France and US",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Region base URLs (eu-north1 default, eu-west1, us-central1) let the caller pin a region, but nothing is reported per request, so 2 not 3."
     },
     "pue": {
@@ -234,15 +234,15 @@
      "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
      "quote": "\"Finland-1 1.20\" … \"France-1 1.23\"",
      "date": "2026-07",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Measured per-site PUE for two sites (fleet 1.25 on 7 sites); not externally assured, colocation PUE partner-reported."
     },
     "hardware": {
      "g": 1,
-     "src": "https://nebius.com/token-factory/models",
-     "quote": "served on B200 via vLLM with EAGLE3 speculative decoding",
-     "checked": "2026-12-10",
-     "note": "Serving hardware named for only one of ~25 models (MiniMax-M3); otherwise GPU fleet options. Page undated."
+     "src": "https://nebius.com/blog",
+     "quote": "Nebius experiments with GLM-5.2-NVFP4 on B300",
+     "checked": "2026-12-24",
+     "note": "The blog names the chips it has tested models on. The model list no longer says which chip serves each model."
     },
     "model_size": {
      "g": "na",
@@ -254,15 +254,15 @@
      "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
      "quote": "Nebius-designed servers… draw ~20% less electricity per unit of compute than the most popular off-the-shelf alternatives (empirical benchmarking)",
      "date": "2026-07",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Server-level headline claim, not a per-token or per-request figure or method."
     },
     "accounting": {
      "g": 2,
      "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
-     "quote": "Scope 2 emissions are reported under both location-based and market-based methods, which produced materially different results in 2025.",
+     "quote": "Scope 2 emissions are reported under both location-based",
      "date": "2026-07",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Scope 2 MB 61,161 t, LB 27,074 t; renewable claims annual and site-level, no hourly CFE."
     },
     "water_embodied": {
@@ -270,7 +270,7 @@
      "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
      "quote": "Total data center water withdrawal 23,909",
      "date": "2026-07",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Fleet water withdrawal (m3, 2025); Scope 3 including embodied hardware not calculated."
     },
     "training": {
@@ -372,14 +372,14 @@
      "src": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability",
      "quote": "Standard/Regional types: Processed in the region associated with your deployment (not available for batch deployments)",
      "date": "2026-10-19",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Standard/Regional deployments only; Global types \"Might be processed in any Azure region where the model is deployed\". Open-weight models Azure hosts are Global Standard only, effectively ~0 for them."
     },
     "pue": {
      "g": 1,
      "src": "https://datacenters.microsoft.com/sustainability/efficiency/",
      "quote": "Global and regional PUE and WUE are expected to continue improving as datacenters reach full operational capacity.",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "FY25 table: PUE Global 1.17, Americas 1.16, APAC 1.28, EMEA 1.16 (WUE 0.27 / 0.34 / 0.25 / 0.03 L/kWh), owned datacenters only. Continental only (per-region fact sheets removed), so the lower grade."
     },
     "hardware": {
@@ -396,21 +396,21 @@
      "g": 1,
      "src": "https://www.microsoft.com/en-us/research/publication/energy-use-of-ai-inference-efficiency-pathways-and-test-time-compute",
      "quote": "we estimate a median energy per query of 0.34 Wh (IQR: 0.18–0.67) for frontier-scale models (>200 billion parameters)",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Microsoft Research modelled estimate on an H100 node, not Azure-measured serving; has a method but not for Azure's fleet, so 1. 2025, exact date not verified."
     },
     "accounting": {
      "g": 2,
      "src": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/2026-Microsoft-Environmental-Data-Fact-Sheet-PDF.pdf",
      "quote": "For Scope 2, sources 2 through 8 are used for location-based accounting, and sources 2 through 9 are used for market-based accounting.",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Fact sheet Table 1A: FY25 Scope 2 location-based 12,030,556 and market-based 2,707,428 mtCO2e. The 2026 report adds \"In FY25, we matched 100% of our annual global electricity consumption with renewable energy.\" No hourly CFE."
     },
     "water_embodied": {
      "g": 1,
      "src": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/2026-Microsoft-Environmental-Data-Fact-Sheet-PDF.pdf",
      "quote": "For FY25, total water withdrawals from areas with water stress were 6,659 ML (50% of total water withdrawals)…",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Company-wide fleet totals (Table 8: FY25 withdrawals 13,266 ML, consumption 8,170 ML) plus continental WUE; embodied hardware emissions via the CHEM whitepaper (Jan 2026) feed Scope 3. Nothing per request."
     },
     "training": {
@@ -528,7 +528,7 @@
      "src": "https://www.cerebras.ai/blog/okc",
      "quote": "Today in Oklahoma City, I stood with our team and cut the ribbon on Cerebras’ newest AI datacenter",
      "date": "2025-09-22",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Named sites: Oklahoma City, plus \"early deployments in California to high-capacity builds in Dallas and Minneapolis\". 2025 press release lists six new sites."
     },
     "pue": {
@@ -541,7 +541,7 @@
      "src": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026025762/cerebras-sx1april2026.htm",
      "quote": "our wafer-scale engine, our CS-system",
      "date": "2026-04",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Uniform CS-3 fleet but no explicit per-model statement; GB300 prefill + CS-3 decode announced."
     },
     "model_size": {
@@ -554,7 +554,7 @@
      "src": "https://www.cerebras.ai/blog/okc",
      "quote": "our systems use about one-third the power of the fastest GPUs",
      "date": "2025-09-22",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Relative headline, no J/token method."
     },
     "accounting": {
@@ -562,7 +562,7 @@
      "src": "https://www.cerebras.ai/blog/okc",
      "quote": "Every kilowatt-hour consumed here is matched with renewable energy added back to the grid.",
      "date": "2025-09-22",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Site-level (Oklahoma City) annual matching implied; no inventory."
     },
     "water_embodied": {
@@ -659,148 +659,6 @@
    }
   },
   {
-   "name": "Crusoe",
-   "role": "host",
-   "main_model": null,
-   "grades": {
-    "location": {
-     "g": 2,
-     "src": "https://docs.crusoe.ai/locations/index.html",
-     "quote": "Houston, TX | us-southcentral1-a",
-     "checked": "2026-12-10",
-     "note": "Seven named data centres with region IDs; managed inference not tied to a region. Page undated (© 2026)."
-    },
-    "pue": {
-     "g": 1,
-     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
-     "quote": "data centers designed for annualized PUE 1.2–1.4 vs. industry average 1.54",
-     "date": "2026-05",
-     "checked": "2026-12-10",
-     "note": "Design PUE only, no measured or per-site operational PUE. Report date per earlier notes (May 2026)."
-    },
-    "hardware": {
-     "g": 1,
-     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
-     "quote": "Running on Crusoe® Cloud's NVIDIA H100s in our Iceland data center — powered entirely by geothermal and hydroelectric energy — Neuralwatt demonstrated a 33% increase in AI inference throughput…",
-     "date": "2026-05",
-     "checked": "2026-12-10",
-     "note": "Fleet-level GPUs only (2025 Impact Report; also lists an AMD MI300X/MI355X deal)."
-    },
-    "model_size": {
-     "g": "na",
-     "checked": "2026-12-10",
-     "note": "Hosts do not grade model_size."
-    },
-    "per_request_energy": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "Only throughput multiples for managed inference (MemoryAlloy); no energy figure, so the lower grade."
-    },
-    "accounting": {
-     "g": 2,
-     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
-     "quote": "Location-based: 18,600 mtCO2e (2025)",
-     "date": "2026-05",
-     "checked": "2026-12-10",
-     "note": "Market-based 0 mtCO2e with 100% annual matching by PPAs/RECs/GOs; no hourly CFE."
-    },
-    "water_embodied": {
-     "g": 1,
-     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
-     "quote": "In 2025, our emissions include the embodied carbon of the first two buildings at our Abilene Stargate campus.",
-     "date": "2026-05",
-     "checked": "2026-12-10",
-     "note": "Scope 3 total 579,400 mtCO2e incl. embodied; water is design-level (closed-loop), nothing per request."
-    },
-    "training": {
-     "g": "na",
-     "checked": "2026-12-11",
-     "note": "Training belongs to the model's trainer; hosts do not grade training."
-    }
-   },
-   "published": 5,
-   "applicable": 6,
-   "points": 14,
-   "max_points": 39,
-   "own_models_estimable": true,
-   "published_figures": [],
-   "bars": {
-    "name_only": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00801,
-     "mid": 0.06953,
-     "hi": 0.27254,
-     "zones": [
-      "AU-NSW",
-      "DE",
-      "FI",
-      "FR",
-      "GB",
-      "IE",
-      "IN",
-      "JP",
-      "KR",
-      "NL",
-      "SE-SE3",
-      "SG",
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-PACW",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "today": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00546,
-     "mid": 0.03095,
-     "hi": 0.147,
-     "zones": [
-      "IS",
-      "NO",
-      "US-MIDA-PJM",
-      "US-NW-NEVP",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "full": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01508,
-     "mid": 0.0404,
-     "hi": 0.17741,
-     "zones": [
-      "US-NW-NEVP"
-     ],
-     "pue": [
-      1.18,
-      1.18,
-      1.18
-     ],
-     "chip": "b200"
-    }
-   },
-   "spread": {
-    "name_only": 34.02,
-    "today": 26.92,
-    "full": 11.76
-   }
-  },
-  {
    "name": "Groq",
    "role": "host",
    "main_model": null,
@@ -809,7 +667,7 @@
      "g": 2,
      "src": "https://groq.com/products",
      "quote": "About 54 MW live across 13 data centers on four continents",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Lists 11 named sites (e.g. US-1 Liberty Lake); Saudi site conflicts (Riyadh vs Dammam). Page undated, mentions Q3 2026."
     },
     "pue": {
@@ -820,8 +678,8 @@
     "hardware": {
      "g": 1,
      "src": "https://groq.com/products",
-     "quote": "256 LPU accelerators",
-     "checked": "2026-12-10",
+     "quote": "connects 256 next-generation LPU accelerators",
+     "checked": "2026-12-24",
      "note": "Single-architecture LPU fleet; quote describes forthcoming LPX racks. No explicit per-model statement, so 1."
     },
     "model_size": {
@@ -834,7 +692,7 @@
      "src": "https://groq.com/lpu/",
      "quote": "up to 10x more efficiently from an energy perspective compared to GPUs",
      "date": "2025-03-07",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Relative headline only; the 2024 power white papers now 404, no J/token method."
     },
     "accounting": {
@@ -941,6 +799,145 @@
    }
   },
   {
+   "name": "Crusoe",
+   "role": "host",
+   "main_model": null,
+   "grades": {
+    "location": {
+     "g": 2,
+     "src": "https://docs.crusoe.ai/locations/index.html",
+     "quote": "Houston, TX | us-southcentral1-a",
+     "checked": "2026-12-24",
+     "note": "Seven named data centres with region IDs; managed inference not tied to a region. Page undated (© 2026)."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "Only a design range of 1.2 to 1.4. A design target is not a measured average."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+     "quote": "Running on Crusoe® Cloud's NVIDIA H100s in our Iceland data center — powered entirely by geothermal and hydroelectric energy — Neuralwatt demonstrated a 33% increase in AI inference throughput…",
+     "date": "2026-05",
+     "checked": "2026-12-24",
+     "note": "Fleet-level GPUs only (2025 Impact Report; also lists an AMD MI300X/MI355X deal)."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-10",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-10",
+     "note": "Only throughput multiples for managed inference (MemoryAlloy); no energy figure, so the lower grade."
+    },
+    "accounting": {
+     "g": 2,
+     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+     "quote": "Location-based: 18,600 mtCO2e (2025)",
+     "date": "2026-05",
+     "checked": "2026-12-24",
+     "note": "Market-based 0 mtCO2e with 100% annual matching by PPAs/RECs/GOs; no hourly CFE."
+    },
+    "water_embodied": {
+     "g": 1,
+     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+     "quote": "In 2025, our emissions include the embodied carbon of the first two buildings at our Abilene Stargate campus.",
+     "date": "2026-05",
+     "checked": "2026-12-24",
+     "note": "Scope 3 total 579,400 mtCO2e incl. embodied; water is design-level (closed-loop), nothing per request."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-11",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published": 4,
+   "applicable": 6,
+   "points": 13,
+   "max_points": 39,
+   "own_models_estimable": true,
+   "published_figures": [],
+   "bars": {
+    "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "today": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00546,
+     "mid": 0.03095,
+     "hi": 0.147,
+     "zones": [
+      "IS",
+      "NO",
+      "US-MIDA-PJM",
+      "US-NW-NEVP",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "full": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.01508,
+     "mid": 0.0404,
+     "hi": 0.17741,
+     "zones": [
+      "US-NW-NEVP"
+     ],
+     "pue": [
+      1.18,
+      1.18,
+      1.18
+     ],
+     "chip": "b200"
+    }
+   },
+   "spread": {
+    "name_only": 34.02,
+    "today": 26.92,
+    "full": 11.76
+   }
+  },
+  {
    "name": "Google Cloud (Vertex)",
    "role": "host",
    "main_model": null,
@@ -950,14 +947,14 @@
      "src": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations",
      "quote": "Google serves requests from the region that you specified.",
      "date": "2026-12-09",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Lowered from 2 under the rubric's 'when unsure, the lower': the page states regional serving for partner and open models, but also says \"Endpoints don't guarantee data residency or in-region ML processing\", and residency commitments for open models cover only US/EU multi-regions and Singapore. The global endpoint gives no region; no per-request field."
     },
     "pue": {
      "g": 2,
      "src": "https://datacenters.google/efficiency/",
      "quote": "We report individual campus TTM PUE only for campuses with at least twelve months of data",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Per-campus TTM and quarterly PUE to Q2 2026; no assurance stated."
     },
     "hardware": {
@@ -965,7 +962,7 @@
      "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
      "quote": "Our latest-generation TPU, Ironwood, is 30x more energy-efficient than our first publicly-available TPU",
      "date": "2025-08-22",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "TPUs/GPUs in general; nothing per model or endpoint."
     },
     "model_size": {
@@ -982,14 +979,14 @@
      "g": 3,
      "src": "https://cloud.google.com/sustainability/region-carbon",
      "quote": "the average percentage of carbon free energy consumed in a particular location on an hourly basis",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Hourly CFE per region (2024 page, 2025 CSV, grid data not assured); Carbon Footprint gives location- (hourly factors) and market-based."
     },
     "water_embodied": {
      "g": 1,
      "src": "https://docs.cloud.google.com/carbon-footprint/docs/methodology",
      "quote": "Upstream lifecycle (embodied) emissions of data center equipment",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Embodied emissions in Carbon Footprint Scope 3 (not assured). The Gemini Apps per-prompt water figure is credited to the Google (Gemini) maker row, not the cloud."
     },
     "training": {
@@ -1090,18 +1087,16 @@
      "note": "Names its own sites. Does not say which one ran a request."
     },
     "pue": {
-     "g": 1,
-     "src": "https://www.nscale.com/",
-     "quote": "closed-loop direct-to-chip liquid cooling targeting PUE 1.10-1.15",
-     "checked": "2026-12-22",
-     "note": "Design target PUE band published for Arctic liquid-cooled sites; no assured operational site PUE yet."
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "Only a projection of about 1.1 for Glomfjord. A design target is not a measured average."
     },
     "hardware": {
      "g": 1,
-     "src": "https://www.nscale.com/",
-     "quote": "NVIDIA H100, B200 and B300 GPU clusters",
-     "checked": "2026-12-22",
-     "note": "Fleet-level NVIDIA Hopper/Blackwell disclosure; no per-endpoint chip mapping."
+     "src": "https://www.nscale.com/blog",
+     "quote": "GB300 NVL72, validating large-scale AI training performance, reliability, and reproducibility across its production fleet",
+     "checked": "2026-12-24",
+     "note": "Fleet level. Nothing for each endpoint."
     },
     "model_size": {
      "g": "na",
@@ -1115,10 +1110,10 @@
     },
     "accounting": {
      "g": 1,
-     "src": "https://www.nscale.com/",
-     "quote": "annual 100% annual renewable Norwegian hydroelectric power",
-     "checked": "2026-12-22",
-     "note": "Site-level 100% annual renewable hydro claim; no full corporate Scope 2 inventory."
+     "src": "https://www.nscale.com/ai-infrastructure/glomfjord",
+     "quote": "Glomfjord operates on 100% renewable power generated by the region's hydropower dams",
+     "checked": "2026-12-24",
+     "note": "It does not say if this is matched hourly or on an annual basis. One site only, and no emissions inventory found."
     },
     "water_embodied": {
      "g": 0,
@@ -1131,9 +1126,9 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
-   "published": 4,
+   "published": 3,
    "applicable": 6,
-   "points": 12,
+   "points": 11,
    "max_points": 39,
    "own_models_estimable": true,
    "published_figures": [],
@@ -1175,16 +1170,16 @@
     },
     "today": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00476,
-     "mid": 0.00736,
-     "hi": 0.0183,
+     "lo": 0.0049,
+     "mid": 0.00774,
+     "hi": 0.01987,
      "zones": [
       "NO"
      ],
      "pue": [
       1.1,
-      1.15,
-      1.25
+      1.25,
+      1.54
      ]
     },
     "full": {
@@ -1205,7 +1200,7 @@
    },
    "spread": {
     "name_only": 34.02,
-    "today": 3.84,
+    "today": 4.06,
     "full": 4.11
    }
   },
@@ -1228,10 +1223,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://docs.databricks.com/",
-     "quote": "NVIDIA GPU clusters via Mosaic AI Model Serving",
-     "checked": "2026-12-22",
-     "note": "Fleet-level GPU disclosure; no per-endpoint serving chip on OpenRouter."
+     "src": "https://www.databricks.com/product/pricing/model-serving",
+     "quote": "H100 or equivalent",
+     "checked": "2026-12-24",
+     "note": "Price list for GPU serving. Nothing on which chip serves each hosted model."
     },
     "model_size": {
      "g": "na",
@@ -1368,10 +1363,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://www.digitalocean.com/products/gradient",
-     "quote": "NVIDIA and AMD GPU Droplets",
-     "checked": "2026-12-22",
-     "note": "Fleet-level GPU disclosure; no per-endpoint serverless chip mapping."
+     "src": "https://www.digitalocean.com/products/gpu-droplets",
+     "quote": "NVIDIA HGX H100",
+     "checked": "2026-12-24",
+     "note": "GPUs it rents out, along with AMD Instinct. Nothing on which chip serves each model."
     },
     "model_size": {
      "g": "na",
@@ -1499,7 +1494,7 @@
      "g": 2,
      "src": "https://docs.fireworks.ai/deployments/regions",
      "quote": "Single regions are concrete locations (e.g. `US_IOWA_1`, `EU_FRANKFURT_1`)",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Region catalogue covers dedicated deployments; serverless is described as US-only, which argues for 1. Kept at 2 per notes. Page undated."
     },
     "pue": {
@@ -1511,7 +1506,7 @@
      "g": 1,
      "src": "https://docs.fireworks.ai/deployments/regions",
      "quote": "The table below shows which Fireworks-managed single regions are available and what hardware is offered in each.",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Accelerators per region (e.g. EU_ICELAND_2: B200, H200), not per model."
     },
     "model_size": {
@@ -1646,10 +1641,10 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://developers.cloudflare.com/workers-ai/",
-     "quote": "GPUs across 100+ cities with EU and US jurisdiction controls",
-     "checked": "2026-12-22",
-     "note": "Global edge routing with country/jurisdiction controls; no per-request grid zone returned."
+     "src": "https://www.cloudflare.com/network/",
+     "quote": "Every service runs in every data center.",
+     "checked": "2026-12-24",
+     "note": "The page lists its cities. Nothing says which one ran a request."
     },
     "pue": {
      "g": 0,
@@ -1658,10 +1653,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://developers.cloudflare.com/workers-ai/",
-     "quote": "NVIDIA GPUs deployed across Cloudflare edge PoPs",
-     "checked": "2026-12-22",
-     "note": "Fleet-level NVIDIA GPU disclosure; no per-model or per-endpoint chip."
+     "src": "https://blog.cloudflare.com/cloudflares-most-efficient-ai-inference-engine/",
+     "quote": "one of our edge nodes with an H100 NVL GPU",
+     "checked": "2026-12-24",
+     "note": "Names one chip in the fleet. Nothing for each model."
     },
     "model_size": {
      "g": "na",
@@ -1675,17 +1670,17 @@
     },
     "accounting": {
      "g": 2,
-     "src": "https://www.cloudflare.com/impact/",
-     "quote": "Scope 2 location-based 62,782 MT CO2e; market-based 0 MT CO2e (100% annual renewable match)",
-     "checked": "2026-12-22",
-     "note": "ISO 14064 verified Impact Report publishes both location-based and market-based Scope 2."
+     "src": "https://cf-assets.www.cloudflare.com/slt3lc6tev37/2lg914L21Lyfpcya6weavX/1f239ca65b697e5b3b1ce89bb7141c41/Cloudflare_2024_Emissions_Inventory.pdf",
+     "quote": "Scope 2 (Location-based) Facilities 1611 3% Network 61,171 97% Scope 2 (Market-based) 1 0",
+     "checked": "2026-12-24",
+     "note": "Both methods for 2024, in tonnes of CO2e."
     },
     "water_embodied": {
      "g": 1,
-     "src": "https://www.cloudflare.com/impact/",
-     "quote": "Scope 3 supply chain and network equipment emissions 43,071 MT CO2e",
-     "checked": "2026-12-22",
-     "note": "Corporate Scope 3 infrastructure footprint reported; no per-request figure."
+     "src": "https://cf-assets.www.cloudflare.com/slt3lc6tev37/2lg914L21Lyfpcya6weavX/1f239ca65b697e5b3b1ce89bb7141c41/Cloudflare_2024_Emissions_Inventory.pdf",
+     "quote": "Scope 3 2 43,071",
+     "checked": "2026-12-24",
+     "note": "Part of Scope 3 for 2024, including bought equipment. Nothing per request."
     },
     "training": {
      "g": "na",
@@ -1794,7 +1789,7 @@
      "src": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
      "quote": "operating in six countries total",
      "date": "2026-03-02",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Availability-zone docs now behind an access code, so 1 rather than 2. Six countries, so no single country zone."
     },
     "pue": {
@@ -1807,7 +1802,7 @@
      "src": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
      "quote": "…with a track record of bringing NVIDIA GPUs to market first, including GB200, GB300, and RTX Pro 6000 systems.",
      "date": "2026-03-02",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Fleet-level only (FY25 10-K)."
     },
     "model_size": {
@@ -1825,7 +1820,7 @@
      "src": "https://coreweave.com/news/coreweave-partners-with-conapto-to-expand-ai-cloud-capacity-in-sweden-powered-by-renewable-energy",
      "quote": "Both campuses will be powered by renewable energy sources",
      "date": "2026-06-24",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Generous reading: site-level (Stockholm) claim with no fleet share or matching basis; a stricter reading gives 0. No inventory yet (10-K: \"evaluating and measuring\")."
     },
     "water_embodied": {
@@ -1931,10 +1926,10 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://www.baseten.co/",
-     "quote": "Multi-cloud Capacity Management across North America and Europe",
-     "checked": "2026-12-22",
-     "note": "US/EU multi-cloud footprint; serverless OpenRouter traffic does not expose grid zone."
+     "src": "https://docs.baseten.co/deployment/regional-deployments",
+     "quote": "us United States eu European Union",
+     "checked": "2026-12-24",
+     "note": "Regions for dedicated deployments. The shared API can move between regions."
     },
     "pue": {
      "g": 0,
@@ -1943,10 +1938,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://www.baseten.co/",
-     "quote": "NVIDIA H100, H200 and B200 GPUs",
-     "checked": "2026-12-22",
-     "note": "Fleet-level NVIDIA GPU disclosure; no per-endpoint chip mapping on OpenRouter."
+     "src": "https://docs.baseten.co/deployment/resources",
+     "quote": "NVIDIA H100s",
+     "checked": "2026-12-24",
+     "note": "List of GPUs for dedicated deployments. Nothing on which chip serves the shared API."
     },
     "model_size": {
      "g": "na",
@@ -2072,10 +2067,10 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://deepinfra.com/",
-     "quote": "DeepInfra runs on our own GPUs in secure US-based data centers.",
-     "checked": "2026-12-10",
-     "note": "Country only. The July 2026 release (GlobeNewswire, 403; read via a syndicated copy) adds Toronto: \"The new 1.7 MW facility marks DeepInfra’s ninth data center location and its first outside the United States.\" No US sites named."
+     "src": "https://www.globenewswire.com/news-release/2026/07/08/3324125/0/en/deepinfra-expands-ai-inference-capacity-with-first-international-data-center-in-toronto.html",
+     "quote": "ninth data center location and its first outside the United States",
+     "checked": "2026-12-24",
+     "note": "Eight US sites and one in Toronto, so countries only. GlobeNewswire blocks scripts, so we read the archived copy."
     },
     "pue": {
      "g": 0,
@@ -2087,7 +2082,7 @@
      "src": "https://www.globenewswire.com/news-release/2026/07/08/3324125/0/en/deepinfra-expands-ai-inference-capacity-with-first-international-data-center-in-toronto.html",
      "quote": "It will host over 1,000 NVIDIA Blackwell B300 GPUs, significantly expanding the company’s global inference capacity.",
      "date": "2026-07-08",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "B300 at Toronto; fleet-level (homepage also offers \"On-Demand DGX B300 GPUs\"). GlobeNewswire returns 403; quote read from a verbatim syndicated copy of the release."
     },
     "model_size": {
@@ -2206,10 +2201,10 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://modal.com/",
-     "quote": "US multi-cloud serverless GPU infrastructure",
-     "checked": "2026-12-22",
-     "note": "US multi-cloud footprint; no per-request grid zone."
+     "src": "https://modal.com/docs/guide/region-selection",
+     "quote": "routed through our servers in Virginia, USA",
+     "checked": "2026-12-24",
+     "note": "That is where requests come in. The work can then run in other regions."
     },
     "pue": {
      "g": 0,
@@ -2218,10 +2213,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://modal.com/",
-     "quote": "NVIDIA H100, A100, L40S and T4 GPU fleets",
-     "checked": "2026-12-22",
-     "note": "Fleet-level NVIDIA GPU disclosure; no per-endpoint chip on OpenRouter."
+     "src": "https://modal.com/docs/guide/gpu",
+     "quote": "All H100 and H200 GPUs on the Modal platform are of the SXM variant",
+     "checked": "2026-12-24",
+     "note": "Fleet level. Nothing for each hosted model."
     },
     "model_size": {
      "g": "na",
@@ -2347,10 +2342,10 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://novita.ai/",
-     "quote": "globally distributed GPU cloud across US, Europe and Asia-Pacific",
-     "checked": "2026-12-22",
-     "note": "Country-level multi-region footprint; serverless API does not expose region per request."
+     "src": "https://blogs.novita.ai/gpu-regions-zones/",
+     "quote": "United States California US-CA-02 Active",
+     "checked": "2026-12-24",
+     "note": "Zones for GPU rental. Nothing says where the shared API runs."
     },
     "pue": {
      "g": 0,
@@ -2359,10 +2354,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://novita.ai/",
-     "quote": "NVIDIA H200, H100, B200, A100, L40S and RTX 4090/5090 GPUs",
-     "checked": "2026-12-22",
-     "note": "Fleet-level GPU inventory listed; no per-endpoint serving chip."
+     "src": "https://docs.novita.ai/changelog/12-05-25--16-05-25",
+     "quote": "H100, H200, and A100 GPU card types",
+     "checked": "2026-12-24",
+     "note": "GPUs it rents out. Nothing on which chip serves each model."
     },
     "model_size": {
      "g": "na",
@@ -2488,10 +2483,10 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://sambanova.ai/",
-     "quote": "hosted in certified US and European partner data centers",
-     "checked": "2026-12-22",
-     "note": "Country-level partner colocation disclosure; no per-request region or site selection."
+     "src": "https://sambanova.ai/blog/start-building-with-the-fastest-deepseek-v3.1-terminus",
+     "quote": "SambaCloud servers are based in the US and Japan",
+     "checked": "2026-12-24",
+     "note": "Countries only."
     },
     "pue": {
      "g": 0,
@@ -2500,10 +2495,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://sambanova.ai/",
-     "quote": "SambaNova SN40L RDU SambaRack fleet",
-     "checked": "2026-12-22",
-     "note": "Uniform SN40L RDU fleet; consistent with Groq/Cerebras grading (no per-endpoint statement, so 1)."
+     "src": "https://sambanova.ai/case-study/open-router-uses-sambanova-cloud-to-deliver-high-speed-llm-performance",
+     "quote": "Powered by sambanova RDU, the SN40L, SambaCloud delivers",
+     "checked": "2026-12-24",
+     "note": "One chip for the whole service. The newer SN50 is also on sale, and nothing says which one serves each model."
     },
     "model_size": {
      "g": "na",
@@ -2632,7 +2627,7 @@
      "src": "https://www.together.ai/blog/together-ai-expands-in-europe",
      "quote": "in France, the UK, Italy, and Portugal",
      "date": "2025-06-12",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Countries only, several of them, so no single country zone."
     },
     "pue": {
@@ -2645,7 +2640,7 @@
      "src": "https://www.together.ai/blog/together-ai-expands-in-europe",
      "quote": "Nearly 100,000 NVIDIA Blackwell and future-generation GPUs",
      "date": "2025-06-12",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Fleet-level; per-model serverless hardware not disclosed."
     },
     "model_size": {
@@ -2782,11 +2777,9 @@
      "note": "No PUE disclosure found."
     },
     "hardware": {
-     "g": 1,
-     "src": "https://venice.ai/",
-     "quote": "partner NVIDIA H100 and A100 GPU clusters",
-     "checked": "2026-12-22",
-     "note": "Fleet-level GPU disclosure; no per-endpoint chip."
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "It says requests run on Venice-controlled or partner GPUs, but we found no page that says which ones."
     },
     "model_size": {
      "g": "na",
@@ -2814,9 +2807,9 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
-   "published": 2,
+   "published": 1,
    "applicable": 6,
-   "points": 6,
+   "points": 4,
    "max_points": 39,
    "own_models_estimable": true,
    "published_figures": [],
@@ -2922,10 +2915,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://chutes.ai/",
-     "quote": "NVIDIA H100 and RTX/A6000 miner fleet",
-     "checked": "2026-12-22",
-     "note": "Heterogeneous fleet-level GPU disclosure; no per-endpoint verified chip."
+     "src": "https://chutes.ai/docs.json",
+     "quote": "The chute runs on a single RTX 6000 Pro (80 GB VRAM)",
+     "checked": "2026-12-24",
+     "note": "Said for one example model. Miners supply a mix of GPUs, so fleet level."
     },
     "model_size": {
      "g": "na",
@@ -3069,10 +3062,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://friendli.ai/",
-     "quote": "NVIDIA A100, H100 and L-series GPUs",
-     "checked": "2026-12-22",
-     "note": "Fleet-level GPU disclosure; no per-endpoint chip."
+     "src": "https://friendli.ai/pricing",
+     "quote": "H100 80GB",
+     "checked": "2026-12-24",
+     "note": "Price list for dedicated endpoints. Nothing for each serverless model."
     },
     "model_size": {
      "g": "na",
@@ -3216,10 +3209,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://www.parasail.io/",
-     "quote": "NVIDIA H100, H200, Blackwell and d-Matrix Corsair accelerators",
-     "checked": "2026-12-22",
-     "note": "Fleet-level heterogeneous accelerator disclosure; no per-endpoint chip."
+     "src": "https://www.parasail.io/blog",
+     "quote": "pairing NVIDIA Hopper and Blackwell GPUs with d-Matrix Corsair accelerators",
+     "checked": "2026-12-24",
+     "note": "Fleet level. Nothing for each endpoint."
     },
     "model_size": {
      "g": "na",
@@ -3364,8 +3357,8 @@
     "hardware": {
      "g": 1,
      "src": "https://www.siliconflow.com/",
-     "quote": "NVIDIA H100, H200, RTX 4090 and AMD MI300 accelerators",
-     "checked": "2026-12-22",
+     "quote": "NVIDIA H100 / H200, AMD MI300, RTX 4090",
+     "checked": "2026-12-24",
      "note": "Fleet-level heterogeneous GPU disclosure; no per-endpoint chip."
     },
     "model_size": {
@@ -3510,10 +3503,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://tenstorrent.com/",
-     "quote": "Tenstorrent Wormhole and Blackhole Tensix accelerators",
-     "checked": "2026-12-22",
-     "note": "Fleet-level Wormhole/Blackhole disclosure; consistent with Groq/Cerebras grading."
+     "src": "https://docs.tenstorrent.com/tt-awesome/entry/tt-console/",
+     "quote": "Browser-based cloud console for exploring AI on Tenstorrent hardware.",
+     "checked": "2026-12-24",
+     "note": "The page lists Wormhole and Blackhole. Nothing for each model."
     },
     "model_size": {
      "g": "na",
@@ -3650,22 +3643,22 @@
      "src": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/data-residency",
      "quote": "These endpoints (like us-central1, europe-west1) ensure that ML processing remains entirely within the broader multi-regional or country jurisdiction associated with that region…",
      "date": "2026-12-09",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Lowered from 2: for Gemini models a regional endpoint only keeps ML processing within the country or US/EU multi-region, and the locations page says \"Endpoints don't guarantee data residency or in-region ML processing.\" Regional processing outside the US and EU needs Single Zone Provisioned Throughput. The Gemini app and consumer API give no location."
     },
     "pue": {
      "g": 2,
      "src": "https://datacenters.google/efficiency/",
      "quote": "We report individual campus TTM PUE only for campuses with at least twelve months of data",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Fleet 1.09 (2025) plus per-campus quarterly/TTM PUE; assurance of PUE not confirmed, so not 3."
     },
     "hardware": {
      "g": 1,
      "src": "https://sustainability.google/files/google-2026-environmental-report.pdf",
-     "quote": "approximately 3.7x improvement in Compute Carbon Intensity compared to TPU v5p",
+     "quote": "Ironwood, our seventh-generation TPU",
      "date": "2026-06",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "TPUs at fleet level only; no per-model or per-endpoint serving hardware."
     },
     "model_size": {
@@ -3678,7 +3671,7 @@
      "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
      "quote": "the median Gemini Apps text prompt uses 0.24 watt-hours (Wh) of energy, emits 0.03 grams of carbon dioxide equivalent (gCO2e), and consumes 0.26 milliliters",
      "date": "2025-08",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Method paper (arXiv 2508.15734) with boundary; prompt length not given in tokens, so a strict reading gives 1. May 2025 data, older than 12 months, not updated in the 2026 report."
     },
     "accounting": {
@@ -3686,7 +3679,7 @@
      "src": "https://sustainability.google/files/google-2026-environmental-report.pdf",
      "quote": "at least 80% CFE across 9 out of 22 grid regions",
      "date": "2026-06",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Hourly CFE (~65% global, 2025) by grid region, plus location- and market-based scope 2."
     },
     "water_embodied": {
@@ -3694,7 +3687,7 @@
      "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
      "quote": "consumes 0.26 milliliters (or about five drops) of water",
      "date": "2025-08",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Per-prompt water and embodied emissions included in CO2e; per-prompt figures are not assured (EY assures fleet metrics only)."
     },
     "training": {
@@ -3828,17 +3821,17 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://esg.baidu.com/",
-     "quote": "Baidu cloud infrastructure and data centers in China",
-     "checked": "2026-12-22",
-     "note": "China-hosted Qianfan/ERNIE infrastructure; no per-request region or grid zone exposed on API."
+     "src": "https://esg.baidu.com/Uploads/Baidu_2025_ESG_Report.pdf",
+     "quote": "The Baidu Cloud Computing (Yangquan) Center",
+     "checked": "2026-12-24",
+     "note": "The report names data centres in China. Nothing says where a request runs."
     },
     "pue": {
      "g": 1,
-     "src": "https://esg.baidu.com/",
-     "quote": "average PUE of 1.19 in 2023",
-     "checked": "2026-12-22",
-     "note": "Baidu ESG Reports disclose fleet average PUE (1.161 in 2022, 1.19 in 2023); no per-site assured PUE."
+     "src": "https://esg.baidu.com/Uploads/Baidu_2025_ESG_Report.pdf",
+     "quote": "Average Annual PUE of Baidu Self-built Data Centers",
+     "checked": "2026-12-24",
+     "note": "The figure is 1.20 for 2025. It covers self-built data centres only, and there is no table by site."
     },
     "hardware": {
      "g": 0,
@@ -3858,17 +3851,17 @@
     },
     "accounting": {
      "g": 2,
-     "src": "https://esg.baidu.com/",
-     "quote": "Location-based Scope 2: 781,831.8 tonnes CO2e; market-based: 693,053.2 tonnes CO2e",
-     "checked": "2026-12-22",
-     "note": "Publishes both location-based and market-based Scope 2 emissions in Baidu ESG Report."
+     "src": "https://esg.baidu.com/Uploads/Baidu_2025_ESG_Report.pdf",
+     "quote": "Scope 2 GHG emissions (location-based)16 tCO2e 903,195.5",
+     "checked": "2026-12-24",
+     "note": "For 2025. The market-based figure is 851,017.7 tCO2e."
     },
     "water_embodied": {
      "g": 1,
-     "src": "https://esg.baidu.com/",
-     "quote": "total annual water consumption 1.3 million to 1.5 million tons",
-     "checked": "2026-12-22",
-     "note": "Fleet enterprise water consumption and facility WUE examples (Dingxing 0.92) reported; no per-request figure."
+     "src": "https://esg.baidu.com/Uploads/Baidu_2025_ESG_Report.pdf",
+     "quote": "Total water consumption21 Tons 1,372,821.7",
+     "checked": "2026-12-24",
+     "note": "For 2025, plus a WUE of 1.65 for self-built data centres. Nothing per request."
     },
     "training": {
      "g": 0,
@@ -3968,10 +3961,10 @@
     },
     "pue": {
      "g": 1,
-     "src": "https://www.tencent.com/en-us/esg.html",
-     "quote": "owned data centres year-over-year from 1.257 to 1.246",
-     "checked": "2026-12-22",
-     "note": "Owned data center fleet average PUE 1.246 in Tencent ESG Report; no per-site PUE table."
+     "src": "https://static.www.tencent.com/uploads/2026/04/09/34cdfa7393ee49cd5677b28f38c68d74.pdf",
+     "quote": "performance of owned data centres from 1.257 to 1.246",
+     "checked": "2026-12-24",
+     "note": "Average for owned data centres in 2025. No table by site."
     },
     "hardware": {
      "g": 0,
@@ -3991,15 +3984,17 @@
     },
     "accounting": {
      "g": 2,
-     "src": "https://www.tencent.com/en-us/esg.html",
-     "quote": "Location-based Scope 2 emissions 4,906,182.6 tCO2e; market-based 2,548,941.3 tCO2e",
-     "checked": "2026-12-22",
-     "note": "Publishes both location-based and market-based Scope 2 emissions and 82.9% owned data center green electricity share."
+     "src": "https://static.www.tencent.com/uploads/2026/04/09/34cdfa7393ee49cd5677b28f38c68d74.pdf",
+     "quote": "our Scope 2 emissions using the location-based method were 4,906,182.6 tCO2e",
+     "checked": "2026-12-24",
+     "note": "The same page gives 2,548,941.3 tCO2e market-based. Both are for 2025."
     },
     "water_embodied": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "No fleet data center water or per-request embodied disclosure verified."
+     "g": 1,
+     "src": "https://static.www.tencent.com/uploads/2026/04/09/34cdfa7393ee49cd5677b28f38c68d74.pdf",
+     "quote": "the Water Usage Effectiveness (WUE) of our owned data centres was 1.50 L/kWh",
+     "checked": "2026-12-24",
+     "note": "Average for owned data centres in 2025. Nothing per request."
     },
     "training": {
      "g": 0,
@@ -4007,9 +4002,9 @@
      "note": "No training compute, energy or CO2e found for Hy4."
     }
    },
-   "published": 4,
+   "published": 5,
    "applicable": 8,
-   "points": 19,
+   "points": 20,
    "max_points": 54,
    "own_models_estimable": true,
    "published_figures": [],
@@ -4092,10 +4087,10 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://cohere.com/blog/command-a",
-     "quote": "deployed across cloud infrastructure in North America",
-     "checked": "2026-12-22",
-     "note": "US/North America default cloud hosting; no per-request region or grid zone on default API."
+     "src": "https://trustcenter.cohere.com/",
+     "quote": "Our hosting centers are on Google Cloud Platform servers located in US-Central.",
+     "checked": "2026-12-24",
+     "note": "US-Central is not tied to one named site or to a request, so we take the lower grade."
     },
     "pue": {
      "g": 0,
@@ -4105,9 +4100,9 @@
     "hardware": {
      "g": 1,
      "src": "https://cohere.com/blog/command-a",
-     "quote": "requires only two GPUs (such as NVIDIA A100s or H100s)",
-     "checked": "2026-12-22",
-     "note": "Fleet/deployment hardware class noted in Command A release; no per-endpoint serving chip."
+     "quote": "With a serving footprint of just two A100s or H100s",
+     "checked": "2026-12-24",
+     "note": "Says what Command A can run on. Nothing on which chip serves the API."
     },
     "model_size": {
      "g": 3,
@@ -4237,7 +4232,7 @@
      "src": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
      "quote": "we directly collect, process and store your Personal Data in People's Republic of China.",
      "date": "2026-02-10",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Country level only; API platform coverage of the policy is partial."
     },
     "pue": {
@@ -4250,7 +4245,7 @@
      "src": "https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md",
      "quote": "All DeepSeek-V3/R1 inference services are served on H800 GPUs with precision consistent with training.",
      "date": "2025-02",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Per-model for V3/R1 (would be 2) but stale: the API now serves V4-generation models with no hardware statement, so lowered to 1."
     },
     "model_size": {
@@ -4367,7 +4362,7 @@
      "g": 1,
      "src": "https://docs.mistral.ai/inference/regional-inference",
      "quote": "Use the US regional endpoint to support inference processing within the United States.",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Customer-selectable US or EU endpoint; the EU one spans \"Multiple data centers in EU and EFTA countries\", so country at best, coarser than grid zone. The help-centre \"Sweden\" article is gone (404); the current help article says only \"By default, your data is hosted in the European Union.\""
     },
     "pue": {
@@ -4384,7 +4379,7 @@
      "g": 3,
      "src": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B",
      "quote": "Mistral Large 4 is our largest and most capable model to date: a 1 trillion-parameter natively multimodal Mixture-of-Experts model with 49 billion active parameters per token…",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Flagship API model is Mistral Large 4 (`mistral-large-4`; docs models page: \"Our most capable model for agentic coding and cybersecurity.\"). Open weights; ~1T total / 49B active (52B with embeddings and output layers)."
     },
     "per_request_energy": {
@@ -4402,7 +4397,7 @@
      "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
      "quote": "45 mL of water",
      "date": "2025-07-22",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Per-response water and embodied impacts (lifecycle analysis), peer-reviewed by Resilio and Hubblo but not assured."
     },
     "training": {
@@ -4514,7 +4509,7 @@
      "g": 1,
      "src": "https://developers.openai.com/api/docs/guides/data-residency",
      "quote": "In Australia, India, and Japan, `gpt-6-luna` supports regional processing.",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Per-project regional processing at country level (also \"the United States and Europe (EEA + Switzerland)\" for listed endpoints); no region or site. Stargate sites are named but not tied to requests; the Dec 2026 paper's emissions cover US sites only."
     },
     "pue": {
@@ -4525,9 +4520,9 @@
     "hardware": {
      "g": 1,
      "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
-     "quote": "accelerators (e.g., GPU)",
+     "quote": "Our accounting includes not only accelerator (e.g., GPU) energy",
      "date": "2026-12-09",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Fleet-level only; chip deals with NVIDIA, AMD, Broadcom and Cerebras announced, nothing per model."
     },
     "model_size": {
@@ -4540,7 +4535,7 @@
      "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
      "quote": "In July 2026, median electricity use was 0.33 watt-hours per query, and median onsite water consumption was 0.002 milliliters per query.",
      "date": "2026-12-09",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Full method and boundary (all IT energy at a site allocated to requests, then PUE); a distribution of queries rather than a fixed prompt length. API traffic excluded."
     },
     "accounting": {
@@ -4548,7 +4543,7 @@
      "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
      "quote": "These reflect hourly average, location-based emissions… we do not account for renewable energy purchases",
      "date": "2026-12-09",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Hourly location-based per query (US only); market-based only for the Google-hosted subset, so not both methods; lower grade taken. No corporate inventory."
     },
     "water_embodied": {
@@ -4556,7 +4551,7 @@
      "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
      "quote": "median onsite water consumption was 0.002 milliliters per query",
      "date": "2026-12-09",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Per-query direct and (US-only) indirect water; embodied impacts excluded; Watershed reviewed methodology only, not assurance."
     },
     "training": {
@@ -4685,146 +4680,6 @@
    }
   },
   {
-   "name": "AI21 Labs (Jamba)",
-   "role": "maker",
-   "main_model": "Jamba Large 1.7",
-   "grades": {
-    "location": {
-     "g": 1,
-     "src": "https://www.ai21.com/blog/announcing-jamba-model-family/",
-     "quote": "hosted on AWS US East",
-     "checked": "2026-12-22",
-     "note": "US AWS-hosted infrastructure; no per-request region selection on direct API."
-    },
-    "pue": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "No standalone PUE disclosure."
-    },
-    "hardware": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "No serving hardware disclosed for AI21 API endpoints."
-    },
-    "model_size": {
-     "g": 3,
-     "src": "https://docs.ai21.com/docs/jamba-foundation-models",
-     "quote": "398B parameters (94B active)",
-     "checked": "2026-12-24"
-    },
-    "per_request_energy": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "No per-request inference energy figure or method published."
-    },
-    "accounting": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "No renewable claim or emissions inventory found."
-    },
-    "water_embodied": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "No water or embodied figures found."
-    },
-    "training": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "No training compute, energy or CO2e found for Jamba Large 1.7."
-    }
-   },
-   "published": 2,
-   "applicable": 8,
-   "points": 16,
-   "max_points": 54,
-   "own_models_estimable": true,
-   "published_figures": [],
-   "bars": {
-    "name_only": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00801,
-     "mid": 0.06953,
-     "hi": 0.27254,
-     "zones": [
-      "AU-NSW",
-      "DE",
-      "FI",
-      "FR",
-      "GB",
-      "IE",
-      "IN",
-      "JP",
-      "KR",
-      "NL",
-      "SE-SE3",
-      "SG",
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-PACW",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "today": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01065,
-     "mid": 0.07061,
-     "hi": 0.24948,
-     "zones": [
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NE-ISNE",
-      "US-NW-BPAT",
-      "US-NW-NEVP",
-      "US-NW-PACE",
-      "US-NW-PACW",
-      "US-NY-NYIS",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "full": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01643,
-     "mid": 0.04461,
-     "hi": 0.19706,
-     "zones": [
-      "US-MIDA-PJM"
-     ],
-     "pue": [
-      1.12,
-      1.12,
-      1.12
-     ],
-     "chip": "b200"
-    }
-   },
-   "spread": {
-    "name_only": 34.02,
-    "today": 23.43,
-    "full": 11.99
-   }
-  },
-  {
    "name": "MiniMax",
    "role": "maker",
    "main_model": "MiniMax-M4",
@@ -4834,7 +4689,7 @@
      "src": "https://platform.minimax.io/protocol/privacy-policy",
      "quote": "Your personal data described in this Policy are stored in the data center located in the United States…",
      "date": "2026-12-02",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Enterprise API (Open Platform) privacy policy, effective December 2, 2026. Country only; storage, with processing \"by us or third-party vendors\"."
     },
     "pue": {
@@ -4982,10 +4837,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://build.nvidia.com/",
-     "quote": "NVIDIA accelerated computing infrastructure",
-     "checked": "2026-12-22",
-     "note": "Fleet-level NVIDIA GPU disclosure; no per-endpoint chip breakdown on hosted NIM API."
+     "src": "https://docs.api.nvidia.com/nim/docs/product",
+     "quote": "NIM microservices API endpoints accelerated by DGX Cloud",
+     "checked": "2026-12-24",
+     "note": "Names the platform and not the chip behind each model."
     },
     "model_size": {
      "g": 3,
@@ -5000,10 +4855,10 @@
     },
     "accounting": {
      "g": 2,
-     "src": "https://www.nvidia.com/en-us/sustainability/",
-     "quote": "Scope 2 Location-Based: 228,378 MT CO2e; Market-Based: 0 MT CO2e",
-     "checked": "2026-12-22",
-     "note": "FY25 Sustainability Report publishes both location-based and market-based Scope 2 emissions with 100% annual renewable match."
+     "src": "https://images.nvidia.com/aem-dam/Solutions/documents/NVIDIA-Sustainability-Report-Fiscal-Year-2026.pdf",
+     "quote": "Scope 2, location-based 308,891 228,378 178,087",
+     "checked": "2026-12-24",
+     "note": "FY26, FY25 and FY24 in tonnes of CO2e. Market-based is 568 for FY26."
     },
     "water_embodied": {
      "g": 0,
@@ -5130,16 +4985,16 @@
     "pue": {
      "g": 2,
      "src": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
-     "quote": "AWS global fleet PUE 1.14 with regional PUE breakdown",
-     "checked": "2026-12-22",
-     "note": "Inherits AWS published regional PUE table (fleet 1.14)."
+     "quote": "average PUE and WUE ratings for data center regions operated by AWS",
+     "checked": "2026-12-24",
+     "note": "The table gives PUE for each AWS region. The global figure is 1.14 for 2025."
     },
     "hardware": {
      "g": 1,
-     "src": "https://docs.aws.amazon.com/bedrock/",
-     "quote": "optimized on AWS Trainium and Inferentia",
-     "checked": "2026-12-22",
-     "note": "Fleet-level custom silicon disclosure; no per-endpoint serving hardware."
+     "src": "https://www.aboutamazon.com/news/aws/amazon-ai-chips-business-history",
+     "quote": "runs most of its inference on Trainium",
+     "checked": "2026-12-24",
+     "note": "Said of Amazon Bedrock, which serves Nova. Nothing for each model."
     },
     "model_size": {
      "g": 0,
@@ -5153,17 +5008,17 @@
     },
     "accounting": {
      "g": 2,
-     "src": "https://sustainability.aboutamazon.com/",
-     "quote": "100% annual renewable match with location- and market-based Scope 2",
-     "checked": "2026-12-22",
-     "note": "Inherits Amazon corporate sustainability report (location- and market-based Scope 2; no hourly CFE)."
+     "src": "https://aws.amazon.com/about-aws/whats-new/2025/06/customer-carbon-footprint-tool-location-based-emissions",
+     "quote": "The Customer Carbon Footprint Tool (CCFT) and Data Exports now show emissions calculated using the location-based method (LBM), alongside emissions calculated using the market-based method (MBM) which were already present.",
+     "checked": "2026-12-24",
+     "note": "Both methods in the AWS customer tool. No hourly carbon-free share."
     },
     "water_embodied": {
      "g": 1,
-     "src": "https://sustainability.aboutamazon.com/",
-     "quote": "AWS fleet WUE and water replenishment reporting",
-     "checked": "2026-12-22",
-     "note": "Fleet-level water reporting only; no per-request figure."
+     "src": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
+     "quote": "a global data center WUE of 0.12 liters of water withdrawn per kilowatt-hour",
+     "checked": "2026-12-24",
+     "note": "For 2025, with a table by region. Nothing per request."
     },
     "training": {
      "g": 0,
@@ -5260,7 +5115,7 @@
      "src": "https://www.alibabacloud.com/help/en/model-studio/regions/",
      "quote": "user static data always remains in the selected region",
      "date": "2026-12-10",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Model Studio regions and deployment scopes are customer-selectable; no per-request field, and the Global scope can route anywhere."
     },
     "pue": {
@@ -5268,7 +5123,7 @@
      "src": "https://www.alibabagroup.com/esg-carbon-neutrality-low-carbon-cloud",
      "quote": "The annual average PUE across Alibaba Cloud's self-built data centers dropped to 1.187.",
      "date": "2026-06",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Fleet averages only (self-built 1.187, domestic leased 1.224), no per-site or per-region PUE; FY2026 ESG report filed 2026-06-18."
     },
     "hardware": {
@@ -5276,7 +5131,7 @@
      "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
      "quote": "平頭哥自主研發的 GPU 已實現規模化量產，支持從訓練、微調到推理的端到端 AI 工作負載",
      "date": "2026-06-18",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "T-Head in-house GPU in volume production for training through inference; fleet-level, not mapped to models."
     },
     "model_size": {
@@ -5292,9 +5147,9 @@
     "accounting": {
      "g": 2,
      "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
-     "quote": "範圍 2 排放量 — 基於市場 1,985,216; 基於位置 5,146,169",
+     "quote": "基於市場 噸二氧化碳當量 2,178,169 1,817,243 2,124,793 1,929,185 1,985,216 基於位置 噸二氧化碳當量 2,940,588 3,733,673 3,935,579 5,146,169",
      "date": "2026-06-18",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Group-level market-based and location-based Scope 2 (tCO2e); renewable procurement is annual (PPAs), no hourly CFE."
     },
     "water_embodied": {
@@ -5302,7 +5157,7 @@
      "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
      "quote": "阿里雲自建數據中心的年均 WUE 為 1.198 升 / 度",
      "date": "2026-06-18",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Fleet WUE 1.198 L/kWh and group water total; nothing per request."
     },
     "training": {
@@ -5387,6 +5242,152 @@
     "name_only": 34.02,
     "today": 7.1,
     "full": 6.51
+   }
+  },
+  {
+   "name": "AI21 Labs (Jamba)",
+   "role": "maker",
+   "main_model": "Jamba Large 1.7",
+   "grades": {
+    "location": {
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "We found no page that says where the hosted API runs. The privacy policy only says data can be processed in several countries."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No standalone PUE disclosure."
+    },
+    "hardware": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No serving hardware disclosed for AI21 API endpoints."
+    },
+    "model_size": {
+     "g": 3,
+     "src": "https://docs.ai21.com/docs/jamba-foundation-models",
+     "quote": "398B parameters (94B active)",
+     "checked": "2026-12-24"
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No renewable claim or emissions inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-22",
+     "note": "No water or embodied figures found."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Jamba Large 1.7."
+    }
+   },
+   "published": 1,
+   "applicable": 8,
+   "points": 12,
+   "max_points": 54,
+   "own_models_estimable": true,
+   "published_figures": [],
+   "bars": {
+    "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "today": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00801,
+     "mid": 0.06953,
+     "hi": 0.27254,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "full": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.01643,
+     "mid": 0.04461,
+     "hi": 0.19706,
+     "zones": [
+      "US-MIDA-PJM"
+     ],
+     "pue": [
+      1.12,
+      1.12,
+      1.12
+     ],
+     "chip": "b200"
+    }
+   },
+   "spread": {
+    "name_only": 34.02,
+    "today": 34.02,
+    "full": 11.99
    }
   },
   {
@@ -5546,7 +5547,7 @@
      "src": "https://docs.z.ai/legal-agreement/privacy-policy",
      "quote": "Business User Data is generally processed in Singapore.",
      "date": "2026-12-05",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Singapore is one grid zone, which could justify 2; \"generally\" allows exceptions and no facility is named, so the lower grade."
     },
     "pue": {
@@ -5672,24 +5673,24 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://sustainability.atmeta.com/",
-     "quote": "across 28 U.S. states and 7 countries",
-     "checked": "2026-12-22",
-     "note": "US-anchored fleet; Meta Llama API does not expose per-request region or site selection."
+     "src": "https://datacenters.atmeta.com/all-locations/",
+     "quote": "Prineville $2 billion+ investment 2010 break ground",
+     "checked": "2026-12-24",
+     "note": "Meta lists its own data centres by town. It does not say which ones serve its models, so country level only."
     },
     "pue": {
      "g": 1,
-     "src": "https://sustainability.atmeta.com/",
-     "quote": "average data center PUE of 1.08",
-     "checked": "2026-12-22",
-     "note": "Fleet-wide average PUE 1.08 in 2025/2026 Sustainability Report; site-by-site PUE not itemized in main report."
+     "src": "https://sustainability.atmeta.com/asset/2025-independent-accountants-review-report-2/",
+     "quote": "Power Usage Effectiveness (PUE) 1.08",
+     "checked": "2026-12-24",
+     "note": "Average for the whole fleet in 2025. No table by site."
     },
     "hardware": {
      "g": 1,
      "src": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct",
-     "quote": "NVIDIA H100-80GB",
-     "checked": "2026-12-22",
-     "note": "Fleet-level GPU disclosure; no per-endpoint serving hardware."
+     "quote": "H100-80GB (TDP of 700W) type hardware",
+     "checked": "2026-12-24",
+     "note": "This is the hardware used for training. Nothing on what serves requests."
     },
     "model_size": {
      "g": 0,
@@ -5703,17 +5704,17 @@
     },
     "accounting": {
      "g": 2,
-     "src": "https://sustainability.atmeta.com/",
-     "quote": "100% of its annual electricity use with clean and renewable energy purchases",
-     "checked": "2026-12-22",
-     "note": "Publishes both location-based and market-based Scope 2 emissions plus 100% annual renewable match; no hourly CFE share published."
+     "src": "https://sustainability.atmeta.com/asset/2025-independent-accountants-review-report-2/",
+     "quote": "Scope 2 GHG emissions (LBM)4,5 7,844,361 tCO2e Scope 2 GHG emissions (MBM)4,5,7 10,861 tCO2e",
+     "checked": "2026-12-24",
+     "note": "Both methods for 2025. No hourly carbon-free share."
     },
     "water_embodied": {
      "g": 1,
-     "src": "https://sustainability.atmeta.com/",
-     "quote": "fleet-wide data center WUE of 0.14",
-     "checked": "2026-12-22",
-     "note": "Fleet water consumption (753M gal data centers) and Scope 3 capital goods reported; no per-request water or embodied figure."
+     "src": "https://sustainability.atmeta.com/asset/2025-independent-accountants-review-report-2/",
+     "quote": "Water usage effectiveness (WUE) 0.14",
+     "checked": "2026-12-24",
+     "note": "Average for the whole fleet in 2025. Nothing per request."
     },
     "training": {
      "g": 0,
@@ -5949,7 +5950,7 @@
      "src": "https://platform.claude.com/docs/en/manage-claude/data-residency",
      "quote": "The response `usage` object includes an `inference_geo` field indicating where inference ran",
      "date": "2026-12",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Per-request field, but the only values are \"us\" and \"global\", so country-level resolution at best; graded 1, not 3."
     },
     "pue": {
@@ -5962,7 +5963,7 @@
      "src": "https://www.anthropic.com/news/expanding-our-use-of-google-cloud-tpus-and-services",
      "quote": "efficiently uses three chip platforms–Google's TPUs, Amazon's Trainium, and NVIDIA's GPUs",
      "date": "2025-10-23",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Fleet-level; no statement of which chip serves which model."
     },
     "model_size": {
@@ -6232,7 +6233,7 @@
      "src": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
      "quote": "The flagship COLOSSUS supercomputer campus is located on Paul R. Lowry Road in Memphis, Tennessee; the COLOSSUS II facilities are located on Tulane Road in Memphis, Tennessee…",
      "date": "2026-06-11",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Colossus site addresses in the SpaceX prospectus (424(b)(4), dated June 11, 2026; Colossus II also on Stateline Road, Southaven MS), not tied to request serving."
     },
     "pue": {
@@ -6245,7 +6246,7 @@
      "src": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
      "quote": "At COLOSSUS, we brought online the first cluster of approximately 100,000 H100 processors, approximately 130 megawatts of compute power, in just 122 days…",
      "date": "2026-06-11",
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Fleet-level only. x.ai/colossus returns 403, so the SpaceX prospectus is used; it also gives \"approximately 110,000 GB200 processors\" at Colossus II."
     },
     "model_size": {
@@ -6372,10 +6373,10 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://docs.perplexity.ai/",
-     "quote": "hosted in the United States",
-     "checked": "2026-12-22",
-     "note": "US-hosted Sonar API infrastructure; no multi-region or grid zone selection."
+     "src": "https://www.perplexity.ai/hub/blog/how-perplexity-enterprise-pro-keeps-your-data-secure",
+     "quote": "runs directly on Perplexity servers in the U.S.",
+     "checked": "2026-12-24",
+     "note": "Said of the DeepSeek R1 model it hosted. We found nothing as clear for Sonar."
     },
     "pue": {
      "g": 0,

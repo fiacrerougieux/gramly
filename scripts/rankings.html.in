@@ -58,7 +58,7 @@
  <label hidden id="finder">Find a company<input type="search" id="search" placeholder="Company or model"></label>
 </div>
 <div class="filters" hidden><span id="matches" role="status"></span><button id="reset" type="button">Clear filters</button></div>
-<p class="key"><span class="strip" aria-hidden="true"><i class="g1"></i><i class="g3"></i></span>Wider blocks count for more. The more that is filled in, the higher the score.</p>
+<p class="key"><span class="strip" aria-hidden="true"><i class="g1"></i><i class="g3"></i></span>Wider blocks count for more. The more that is filled in, the higher the score. The small range under each rank shows how far it moves when we change the weights.</p>
 <div class="columns" id="rankings">
 @HOSTS@
 @MAKERS@
@@ -77,6 +77,7 @@
 <h2>How do we score them?</h2>
 <p>We look at what each company has <a href="./disclosure-index.html">published</a> and give it 0 to 3 on each criterion. A 0 means we looked and found nothing that counts. The score is the share of the points it could have got. Companies with the same points share a rank.</p>
 <p>Location, energy per request and model size count four times. Hardware counts twice. Model size and training only apply to companies that make models. We score each maker on its main model, the one its own site puts forward as the flagship. When a new one comes out, the old one keeps its own dated row. The weights are our call, based on what changes an estimate the most.</p>
+<p>So how much do the weights matter? We halved, kept or doubled each one, in every combination, and the range under each rank covers the middle 90% of the results. Hosts mostly stay close to where they are, but makers can move a lot. If two ranges overlap, look at what each company publishes before you read much into who comes first.</p>
 <p><a href="./disclosure-index.html">Get the data</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md">What changed</a> · <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Tell us if we got it wrong</a></p>
 </section>
 <section><h2>So which provider emits less?</h2>

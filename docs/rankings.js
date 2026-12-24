@@ -36,11 +36,12 @@
     dot.append(row.querySelector('img').cloneNode());
     const bars = [...row.querySelectorAll('i')];
     const grades = bars.map(bar => Number(bar.dataset.grade));
-    const rank = row.querySelector('summary span');
+    const rank = row.querySelector('summary span').firstChild;
+    const range = rank.nextSibling;
     const value = row.querySelector('summary b');
     row.addEventListener('pointerenter', () => dot.classList.add('highlight'));
     row.addEventListener('pointerleave', () => dot.classList.remove('highlight'));
-    return {row, name, grades, bars, dot, rank, value, overall: [rank.textContent, value.textContent]};
+    return {row, name, grades, bars, dot, rank, range, value, overall: [rank.textContent, value.textContent]};
   });
 
   // Best level first, so an empty top row reads as a finding.
@@ -95,9 +96,10 @@
       const group = companies.filter(c => section.contains(c.row));
       const graded = byCriterion && group.every(c => Number.isFinite(c.grades[current]));
       const ordered = graded ? [...group].sort((a, b) => b.grades[current] - a.grades[current]) : group;
-      for (const {row, rank, value, grades, overall} of ordered) {
+      for (const {row, rank, range, value, grades, overall} of ordered) {
         section.append(row);
         rank.textContent = graded ? 1 + group.filter(c => c.grades[current] > grades[current]).length : overall[0];
+        range.hidden = graded; // The range is for the overall score.
         value.textContent = graded ? grades[current] + '/3' : overall[1];
       }
     }
