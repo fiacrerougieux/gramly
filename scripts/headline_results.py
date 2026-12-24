@@ -95,7 +95,7 @@ def build() -> dict:
 def problems(name: str, text: str, d: dict) -> list[str]:
     """Figures in one page that disagree with the results file."""
     busy, load, router = d["busy"], d["light_load"], d["router"]
-    text = re.sub(r"<[^>]+>|\*\*|\]\([^)]*\)|\[|\"\s*\n\s*\"", "", text)
+    text = re.sub(r"</?[a-zA-Z!][^>]*>|\*\*|\]\([^)]*\)|\[|\"\s*\n\s*\"", "", text)
     lo, hi = busy["interval_95"]
     found = []
 

@@ -772,5 +772,70 @@ class StandardsReportingTests(unittest.TestCase):
         self.assertEqual(tpu["infra_kg_mid"], 0.0)
 
 
+class EmpiricalCalibration2026Tests(unittest.TestCase):
+    """Tests for 2026 opt-in hardware additions, batch-aware IT/GPU, duty-cycle idle, and draft_model."""
+
+    def test_new_opt_in_hardware_entries_and_evidence_grades(self):
+        hw = tc.PROVIDER_HARDWARE["hardware"]
+        for key in ("rtx6000pro", "h100_nvl", "h100_pcie", "h200_nvl", "a100", "l40s", "l4",
+                    "mi350x", "gaudi3", "gaudi2", "ascend_910b", "ascend_950dt", "kunlun_p800",
+                    "cambricon_mlu590", "zhenwu_m890", "inferentia2", "furiosa_rngd",
+                    "qualcomm_ai100_ultra", "mi455x", "maia300", "mtia300", "mtia400",
+                    "jalapeno", "qualcomm_ai200"):
+            self.assertIn(key, hw, key)
+            self.assertTrue(hw[key].get("opt_in"), f"{key} should be opt_in")
+            self.assertTrue(hw[key].get("evidence_grade"), f"{key} missing evidence_grade")
+
+    def test_batch_aware_gpu_load_and_it_to_gpu(self):
+        self.assertEqual(tc.gpu_load_fraction_band(64), tc.GPU_LOAD_FRACTION_BAND)
+        self.assertEqual(tc.gpu_load_fraction_band(1), tc.GPU_LOAD_FRACTION_B1_BAND)
+        self.assertLess(tc.gpu_load_fraction_band(1)[1], tc.gpu_load_fraction_band(8)[1])
+        self.assertLess(tc.gpu_load_fraction_band(8)[1], tc.gpu_load_fraction_band(64)[1])
+        self.assertGreater(tc.it_to_gpu_band(700.0, "air_node", batch=1)[1],
+                           tc.it_to_gpu_band(700.0, "air_node", batch=8)[1])
+        self.assertGreater(tc.it_to_gpu_band(700.0, "air_node", batch=8)[1],
+                           tc.it_to_gpu_band(700.0, "air_node", batch=64)[1])
+
+    def test_agentic_duty_cycle(self):
+        lo, mid, hi = tc.agentic_idle_duty_band(0.50, "h100")
+        self.assertTrue(1.0 < lo < mid < hi)
+        self.assertGreater(tc.agentic_idle_duty_band(0.50, "gaudi3")[1], mid)
+        self.assertGreater(tc.agentic_idle_duty_band(0.50, "Cerebras")[1], mid)
+        with self.assertRaises(ValueError):
+            tc.agentic_idle_duty_band(1.0, "h100")
+        # tool_wait_share must reject non-agentic regimes and stack on top of active B=1 host uplift (never below single_stream)
+        gen = {"model": "meta-llama/llama-3.3-70b-instruct", "provider_name": "DeepInfra",
+               "native_tokens_prompt": 4000, "native_tokens_completion": 500, "generation_time": 12000}
+        with self.assertRaises(ValueError):
+            tc.footprint(gen, zones=["FR"], serving_regime="single_node", tool_wait_share=0.5, offline=True)
+        fp_b1 = tc.footprint(gen, zones=["FR"], serving_regime="single_stream", offline=True)
+        fp_ag0 = tc.footprint(gen, zones=["FR"], serving_regime="agentic_single_stream", tool_wait_share=0.0, offline=True)
+        fp_ag50 = tc.footprint(gen, zones=["FR"], serving_regime="agentic_single_stream", tool_wait_share=0.5, offline=True)
+        self.assertGreater(fp_ag0.energy_wh, fp_b1.energy_wh)
+        self.assertGreater(fp_ag50.energy_wh, fp_ag0.energy_wh)
+
+    def test_draft_model_band_covers_measured_savings_and_costs(self):
+        # arXiv:2602.09113 Table 1, GPU energy saving factors, CoGA-20/DyGA-20 on decoder-only pairs
+        saving = [.83, .72, .89, .80, .73, .82, .93, .75, .89, .88, .71, .85, 1.23, 1.10, .79, 1.26, 1.06, .80,
+                  1.33, 1.12, .64, 1.38, 1.14, .64, 1.05, 1.14, .84, .79, .90, .66]
+        mult = sorted(1 / s for s in saving)
+        for batch in (1, 64):
+            for moe in (False, True):
+                lo, mid, hi = tc.speculative_decode_band("draft_model", batch, is_moe=moe)
+                self.assertAlmostEqual(lo, mult[0], delta=0.01)
+                self.assertAlmostEqual(mid, (mult[14] + mult[15]) / 2, delta=0.01)
+                self.assertGreaterEqual(hi, mult[-1])
+                # EAGLE-3 on Llama-70B summarisation: whole-system saving factor 0.77
+                self.assertGreaterEqual(tc.speculative_decode_band("eagle", batch, is_moe=moe)[2], round(1 / .77, 2))
+
+    def test_no_provider_default_uses_an_opt_in_chip(self):
+        hw = tc.PROVIDER_HARDWARE["hardware"]
+        for provider, tiers in tc.PROVIDER_HARDWARE["provider_defaults"].items():
+            for tier in ("large_moe", "dense_or_small"):
+                chips = tiers.get(tier) or {}
+                for chip in ([chips] if isinstance(chips, str) else chips):
+                    self.assertFalse(hw.get(chip, {}).get("opt_in"), (provider, chip))
+
+
 if __name__ == "__main__":
     unittest.main()

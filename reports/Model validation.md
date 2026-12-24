@@ -1,6 +1,6 @@
 # Model validation report
 
-*Generated: 2026-12-24 (`grams-per-token v0.10.0`) by `scripts/validate_model.py`.*
+*Generated: 2026-12-25 (`grams-per-token v0.10.0`) by `scripts/validate_model.py`.*
 
 Offline calibration and validation across vendored ML.ENERGY v3, SemiAnalysis InferenceX and MLCommons MaxQ wall measurements.
 
@@ -221,10 +221,10 @@ The paper reports only the scheme with the largest saving per model and batch (T
 | Dense MTP B=64 | 25-52% (gemma-4-12B-it, gemma-4-31B-it) | `(0.48, 0.65, 0.85)` |
 | MoE MTP B=1 | 15-39% (4 MoE models) | `(0.61, 0.70, 0.85)` |
 | MoE MTP B=64 | 15-36% (4 MoE models) | `(0.64, 0.72, 0.85)` |
-| Dense EAGLE3 B=1 | Never best; bounded by best scheme 54-62% on Qwen3 | `(0.45, 0.65, 0.90)` |
-| Dense EAGLE3 B=64 | Costs energy on Qwen3-14B (Section 4) | `(0.75, 0.92, 1.10)` |
-| MoE EAGLE3 B=1 | Bounded by GLM-4.7-Flash MTP head, 22% | `(0.78, 0.90, 1.05)` |
-| MoE EAGLE3 B=64 | Bounded by GLM-4.7-Flash MTP head, 15% | `(0.85, 0.97, 1.10)` |
+| Dense EAGLE3 B=1 | Never best; bounded by best scheme 54-62% on Qwen3 | `(0.45, 0.65, 1.30)` |
+| Dense EAGLE3 B=64 | Costs energy on Qwen3-14B (Section 4) | `(0.75, 0.92, 1.30)` |
+| MoE EAGLE3 B=1 | Bounded by GLM-4.7-Flash MTP head, 22% | `(0.78, 0.90, 1.30)` |
+| MoE EAGLE3 B=64 | Bounded by GLM-4.7-Flash MTP head, 15% | `(0.85, 0.97, 1.30)` |
 
 The web comparison uses the dense EAGLE band at B=8 for Live and B=64 for Batch.
 

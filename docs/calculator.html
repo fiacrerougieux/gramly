@@ -2615,7 +2615,7 @@ if(typeof SCORE!=="undefined"){
 const FP_MODEL=MODELS.find(m=>m[1]==="minimax/minimax-m2.5")||MODELS[0];
 const FP_TURNS=40,FP_IN=20000,FP_OUT=300,Z2=3.29,SG=.12,LN10=Math.LN10;
 const CACHE=[{l:'0%',s:'0%',ic:'db0',c:0},{l:'50%',s:'50%',ic:'db50',c:.5},{l:'90%',s:'90%',ic:'db90',c:.9}];
-const SPEC=[{l:'None',s:'None',ic:'sp0',m:[[1,1,1],[1,1,1]]},{l:'EAGLE',s:'EAGLE',ic:'sp1',m:[[.60,.79,1.0],[.75,.92,1.10]]}]; // m[speed]: decode multiplier, dense EAGLE at B=8 (Interactive) and B=64 (Batched), from speculative_decode_band (arXiv:2610.40287); can cost energy at B=64
+const SPEC=[{l:'None',s:'None',ic:'sp0',m:[[1,1,1],[1,1,1]]},{l:'EAGLE',s:'EAGLE',ic:'sp1',m:[[.60,.79,1.30],[.75,.92,1.30]]}]; // m[speed]: decode multiplier, dense EAGLE at B=8 (Interactive) and B=64 (Batched), from speculative_decode_band (arXiv:2610.40287, arXiv:2602.09113); can cost energy at any batch size
 const SPEED=[{l:'Interactive (B=8)',s:'Live B=8',ic:'sd0',reg:'interactive'},{l:'Batched (B=64)',s:'Batch B=64',ic:'sd1',reg:'single_node'}];
 const CHIP=[
  {id:'h100',l:'H100',s:'H100',ic:'gpu'},
