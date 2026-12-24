@@ -72,7 +72,7 @@
     }
     levels.forEach(({level, button}) => button.setAttribute('aria-pressed', level === filter));
     byId('matches').textContent = (visible ? visible + ' shown' : 'No matches') +
-      (label ? ' · ' + (filter === 0 ? 'No qualifying disclosure' : label) : '');
+      (label ? ' · ' + (filter === 0 ? 'Nothing found that counts' : label) : '');
     byId('matches').parentElement.hidden = !query && filter === null;
     for (const section of sections) {
       const count = section.querySelectorAll('.company:not([hidden])').length;
@@ -140,7 +140,7 @@
     for (const {level, button, logos} of levels) {
       const group = companies.filter(c => c.grades[index] === level);
       const total = document.createElement('b');
-      const title = level ? labels[level] : 'No disclosure found';
+      const title = level ? labels[level] : 'Nothing found that counts';
       total.textContent = group.length;
       button.replaceChildren(total, level ? levelLabels[key][level - 1] : 'None found');
       button.title = title;
@@ -151,7 +151,7 @@
         dot.setAttribute('aria-label', dot.title + '. Show evidence');
       }
       const empty = document.createElement('p');
-      empty.textContent = 'No company reaches this level';
+      empty.textContent = 'Nobody yet';
       logos.replaceChildren(...(group.length ? group.map(c => c.dot) : [empty]));
     }
     applyFilter();

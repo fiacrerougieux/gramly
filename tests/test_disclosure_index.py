@@ -160,7 +160,7 @@ class DisclosureIndexTests(unittest.TestCase):
                 self.assertIn(f'<span>{rank}</span><strong><img src="./{url}"', row)
                 self.assertIn(f'alt="">{company["name"]}</strong>', row)
                 self.assertIn(f'<b>{company["points"] / company["max_points"]:.0%}</b>', row)
-                self.assertIn("Suggest a correction", row)
+                self.assertIn("Tell us if we got it wrong", row)
                 grades = [str(company["grades"][k]["g"]) for k in bdi.CRITERION_NAMES]
                 self.assertEqual(re.findall(r'data-grade="([^"]+)"', row), grades)
 
@@ -195,7 +195,7 @@ class DisclosureIndexTests(unittest.TestCase):
             self.assertIn(f'["{code}","{label}"', index_html)
 
         gallery_html = (ROOT / "docs" / "lab" / "gallery.html").read_text(encoding="utf-8")
-        self.assertIn(f"Latest Disclosure Index snapshot ({as_of}, {co_n} companies):", gallery_html)
+        self.assertIn(f"Companies in each tier ({as_of}, {co_n} companies):", gallery_html)
 
 
 if __name__ == "__main__":

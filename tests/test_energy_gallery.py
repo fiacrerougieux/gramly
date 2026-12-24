@@ -50,7 +50,7 @@ class EnergyGalleryTests(unittest.TestCase):
         self.assertIn('id="m-dl-svg"', page)
         self.assertIn('id="m-dl-png"', page)
         self.assertIn('id="timeline"', page)
-        self.assertIn("Hardware generation efficiency", page)
+        self.assertIn("How much energy does each chip use?", page)
         self.assertIn('id="bibtex-box"', page)
         self.assertIn("sebastianraschka.com/llm-architecture-gallery", page)
         priced = sum(1 for m in models if m.get("cost_ref_usd") is not None)

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI provider disclosure rankings | Gramly</title>
+<title>Which AI companies publish their energy use? | Gramly</title>
 <link rel="canonical" href="https://fiacrerougieux.github.io/gramly/">
 <link rel="icon" href="./favicon.svg">
 <link rel="stylesheet" href="./@THEME@">
 <link rel="stylesheet" href="./@STYLES@">
-<meta name="description" content="Compare public disclosures from AI inference hosts and model makers. Inspect the evidence for energy use, location and hardware.">
-<meta property="og:title" content="AI provider disclosure rankings | Gramly">
+<meta name="description" content="Which AI companies tell you how much energy a request uses, where it runs and on what chips. Every score links to its source.">
+<meta property="og:title" content="Which AI companies publish their energy use? | Gramly">
 </head>
 <body class="rankings">
 <a href="#main-content" class="skip-link">Skip to content</a>
@@ -37,7 +37,7 @@
  <symbol id="training" viewBox="0 0 24 24"><path d="M3 3v18h18M5 6q3 0 5 6t11 5M5 11l4 5 4-4 4 2 4-5"/></symbol>
 </svg>
 <div class="title">
- <h1>AI disclosure rankings</h1>
+ <h1>Which AI companies publish their energy use?</h1>
  <span>Updated <time datetime="@DATE@">@DATE@</time></span>
 </div>
 <div id="criteria" role="group" aria-label="Choose a disclosure criterion" hidden>
@@ -46,7 +46,7 @@
 <section class="finding" aria-label="Finding">
  <div>
   <h2 class="lead" aria-live="polite">@FINDING@</h2>
-  <p>Higher scores mean more public information. They say nothing about which provider emits less. <a href="./research.html">See how gaps affect estimates</a>.</p>
+  <p>A high score means the company publishes a lot. It does not mean it emits less. <a href="./research.html">See what the gaps do to our estimates</a>.</p>
  </div>
  <div id="levels" hidden></div>
 </section>
@@ -55,26 +55,26 @@
   <button type="button" data-order="score" aria-pressed="true">Overall score</button>
   <button type="button" data-order="criterion" aria-pressed="false"></button>
  </div>
- <label hidden id="finder">Find a company<input type="search" id="search" placeholder="Search both rankings"></label>
+ <label hidden id="finder">Find a company<input type="search" id="search" placeholder="Search both lists"></label>
 </div>
 <div class="filters" hidden><span id="matches" role="status"></span><button id="reset" type="button">Clear filters</button></div>
-<p class="key"><span class="strip" aria-hidden="true"><i class="g1"></i><i class="g3"></i></span>Width shows a criterion’s weight. Fill shows its grade. The filled share is the score.</p>
+<p class="key"><span class="strip" aria-hidden="true"><i class="g1"></i><i class="g3"></i></span>Wider blocks count for more. The more that is filled in, the higher the score.</p>
 <div class="columns" id="rankings">
 @HOSTS@
 @MAKERS@
 </div>
 <div class="notes">
 <section id="methodology">
-<h2>How the scores work</h2>
-<p>We grade each criterion from 0 to 3 using <a href="./disclosure-index.html">public evidence</a>. A zero means the review found no qualifying disclosure. The score is the percentage of available weighted points, rounded for display. Ties share a rank. Each bar fills from empty (0) to full (3).</p>
-<p>Location, energy per request and model size carry four times the weight of a standard criterion. Hardware carries twice the weight. Model size and training apply only to makers. These weights reflect Gramly’s judgement about which inputs most affect estimates.</p>
-<p><a href="./disclosure-index.html">Download the data</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md">Review changes</a> · <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Submit a correction</a></p>
+<h2>How do we score them?</h2>
+<p>We look at what each company has <a href="./disclosure-index.html">published</a> and give it 0 to 3 on each criterion. A 0 means we looked and found nothing that counts. The score is the share of the points it could have got. Companies with the same points share a rank.</p>
+<p>Location, energy per request and model size count four times. Hardware counts twice. Model size and training only apply to companies that make models. The weights are our call, based on what changes an estimate the most.</p>
+<p><a href="./disclosure-index.html">Get the data</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md">What changed</a> · <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Tell us if we got it wrong</a></p>
 </section>
-<section><h2>Can we tell which endpoint emits less?</h2>
-<p>In a <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md">routing study</a>, the leading endpoint scored below the 0.85 decision threshold for 15 of 17 models. The score is modelled. We still need measured outcomes to calibrate it.</p>
-<a href="./research.html">Read the findings and reproduce the experiments</a></section>
+<section><h2>So which provider emits less?</h2>
+<p>Mostly we can’t say. When we <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md">tried to pick one</a>, the best provider missed our 0.85 cut-off for 15 of 17 models. The score comes from our model, and we still need real measurements to check it.</p>
+<a href="./research.html">See what we found and run it yourself</a></section>
 </div>
-<footer>Gramly · <a href="https://github.com/fiacrerougieux/gramly">GitHub</a> · <a href="https://github.com/fiacrerougieux/gramly#citation">Cite the dataset</a></footer>
+<footer>Gramly · <a href="https://github.com/fiacrerougieux/gramly">GitHub</a> · <a href="https://github.com/fiacrerougieux/gramly#citation">Cite the data</a></footer>
 </main>
 <script type="application/json" id="rubric">@RUBRIC@</script>
 <script src="./@SCRIPT@"></script>

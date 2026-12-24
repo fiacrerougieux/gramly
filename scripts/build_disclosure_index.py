@@ -67,11 +67,11 @@ OUT_CHANGELOG = ROOT / "reports" / "Disclosure changelog.md"
 OUT_HTML = ROOT / "docs" / "disclosure-index.html"
 
 TIERS: list[tuple[str, str, float]] = [
-    ("S", "Labels every request", 0.75),
-    ("A", "Estimable inference, broadest disclosure", 0.40),
-    ("B", "Estimable core, major gaps remain", 0.30),
-    ("C", "Partial disclosure, or flagship size hidden", 0.20),
-    ("D", "Country and fleet chips only", 0.15),
+    ("S", "Tells you for every request", 0.75),
+    ("A", "Enough to estimate a request, and the most published", 0.40),
+    ("B", "Enough to estimate a request, with big gaps", 0.30),
+    ("C", "Some of it, or hides the size of its main model", 0.20),
+    ("D", "Little more than the country and the chips", 0.15),
     ("F", "Close to nothing", 0.00),
 ]
 
@@ -1040,13 +1040,13 @@ def render_rankings(index: dict[str, Any]) -> str:
     companies = index["companies"]
     # Each statement counts companies at or above the specified rubric level.
     findings = {
-        "per_request_energy": (3, "per-request energy readings via API"),
-        "location": (3, "per-request serving locations in API responses or logs"),
-        "hardware": (2, "hardware by model or endpoint"),
-        "model_size": (3, "total and active parameter counts"),
-        "pue": (2, "power usage effectiveness by region or site"),
-        "accounting": (2, "location- and market-based emissions or hourly carbon-free shares"),
-        "water_embodied": (2, "water or embodied emissions per request"),
+        "per_request_energy": (3, "the energy each request used, through the API"),
+        "location": (3, "where each request ran, in the API response or logs"),
+        "hardware": (2, "which chips run each model or endpoint"),
+        "model_size": (3, "how big their models are, total and active"),
+        "pue": (2, "data centre efficiency (PUE) by region or site"),
+        "accounting": (2, "emissions both with and without green contracts, or their hourly carbon-free share"),
+        "water_embodied": (2, "water or manufacturing emissions per request"),
         "training": (1, "compute, energy or emissions for the final training run"),
     }
     buttons = []
@@ -1055,7 +1055,7 @@ def render_rankings(index: dict[str, Any]) -> str:
         grades = [c["grades"][key]["g"] for c in companies if c["grades"][key]["g"] != "na"]
         count = sum(g >= threshold for g in grades)
         role = "companies" if len(grades) == len(companies) else "makers"
-        verb = "documents" if count == 1 else "document"
+        verb = "publishes" if count == 1 else "publish"
         finding = f"{count} of {len(grades)} {role} {verb} {description}."
         if key == "per_request_energy":
             initial_finding = finding
@@ -1064,14 +1064,14 @@ def render_rankings(index: dict[str, Any]) -> str:
                        f'<use href="#{key}"/></svg>{escape(name)}</button>')
 
     improvements = {
-        "per_request_energy": "Return the energy used by each request in the API response.",
-        "location": "Include the serving region in each response or request log.",
-        "model_size": "Publish the total and active parameter counts for the model.",
-        "hardware": "Identify the accelerator used at each endpoint.",
-        "pue": "Publish independently assured power usage effectiveness for each site.",
-        "accounting": "Report hourly carbon-free electricity shares.",
-        "water_embodied": "Publish assured per-request water and embodied emissions data.",
-        "training": "Include experiments, failed runs and post-training in the development footprint.",
+        "per_request_energy": "Send back the energy each request used in the API response.",
+        "location": "Say which region ran the request, in the response or the log.",
+        "model_size": "Publish how many parameters the model has, total and active.",
+        "hardware": "Say which chip runs each endpoint.",
+        "pue": "Publish the PUE of each site, checked by an auditor.",
+        "accounting": "Publish the carbon-free share of electricity, hour by hour.",
+        "water_embodied": "Publish audited water and manufacturing emissions per request.",
+        "training": "Count the experiments, failed runs and post-training too.",
     }
 
     def row(company: dict[str, Any], rank: int) -> str:
@@ -1084,7 +1084,7 @@ def render_rankings(index: dict[str, Any]) -> str:
             bars.append(f'<i class="g{grade}" data-grade="{grade}" title="{escape(name)} {status}"></i>')
             if grade == "na":
                 continue
-            finding = escape(rubric[key][grade]) if grade else "No qualifying disclosure found"
+            finding = escape(rubric[key][grade]) if grade else "Nothing found that counts"
             url = item.get("src", "")
             if url.startswith(("https://", "http://")):
                 finding = f'<a href="{escape(url)}">{finding}</a>'
@@ -1095,7 +1095,7 @@ def render_rankings(index: dict[str, Any]) -> str:
         improvement = ""
         if gaps:
             key = max(gaps, key=lambda k: (3 - grades[k]["g"]) * CRITERIA_WEIGHTS[k])
-            improvement = f'<p><b>Suggested disclosure</b> {improvements[key]}</p>'
+            improvement = f'<p><b>What would help most</b> {improvements[key]}</p>'
         name = escape(company["name"])
         logo = versioned("logos/" + COMPANY_LOGOS[company["name"]] + ".svg")
         score = company["points"] / company["max_points"]
@@ -1104,9 +1104,9 @@ def render_rankings(index: dict[str, Any]) -> str:
             f'<img src="./{logo}" width="24" height="24" alt="">{name}</strong>'
             f'<span class="strip" aria-hidden="true">{"".join(bars)}</span>'
             f'<b>{score:.0%}</b></summary>'
-            f'<div class="evidence">{company["points"]} of {company["max_points"]} weighted points. '
-            f'Dates show when we checked each field.<ul>{"".join(evidence)}</ul>{improvement}'
-            f'<a href="{REPO_URL}/issues/new?template=provider-data-correction.yml">Suggest a correction</a>'
+            f'<div class="evidence">{company["points"]} of {company["max_points"]} points. '
+            f'The dates are when we last checked.<ul>{"".join(evidence)}</ul>{improvement}'
+            f'<a href="{REPO_URL}/issues/new?template=provider-data-correction.yml">Tell us if we got it wrong</a>'
             '</div></details>'
         )
 
@@ -1180,8 +1180,8 @@ def render_html(index: dict[str, Any], history: dict[str, Any]) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Inference Disclosure Index | Gramly</title>
-<meta name="description" content="Download provider disclosure grades, grid zones and facility efficiency assumptions. Review sources and historical changes.">
+<title>The data behind the rankings | Gramly</title>
+<meta name="description" content="Download what AI companies publish about energy, location and chips, with the grid and PUE numbers we use and where they come from.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <style>{(ROOT / "docs/theme.css").read_text(encoding="utf-8")}</style>
 <style>
@@ -1242,16 +1242,16 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
 <main>
 <header>
   <div class="eyebrow">Gramly &nbsp; / &nbsp; Provider data &nbsp; / &nbsp; {as_of}</div>
-  <h1>AI Inference Disclosure Index</h1>
+  <h1>The data behind the rankings</h1>
   <div class="nav-links">
     <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences</a>
     <a href="https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md">Methods</a>
     <a href="https://github.com/fiacrerougieux/gramly#citation">Cite Gramly</a>
   </div>
-  <p>See what AI providers disclose about where they run models, which hardware they use and how much energy each request takes. Filter by company or explore the infrastructure behind each endpoint.</p>
+  <p>This is everything we have on what AI companies publish: where they run models, on what chips and how much energy a request takes. You can filter it here or download the lot. We call it the AI Inference Disclosure Index if you need to cite it.</p>
   <div class="nav-links">
-    <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md">Markdown changelog</a>
-    <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Submit provider correction</a>
+    <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md">What changed</a>
+    <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Tell us if we got it wrong</a>
   </div>
   <div class="downloads">
     <a class="btn" href="https://raw.githubusercontent.com/fiacrerougieux/gramly/main/data/disclosure_index.json">Download JSON (v{ver})</a>
@@ -1262,14 +1262,14 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
 </header>
 
 <section aria-labelledby="sec-summary">
-  <h2 id="sec-summary">Index snapshot</h2>
+  <h2 id="sec-summary">How many companies in each tier</h2>
   <div class="stats" id="stats"></div>
   <div class="tier-grid" id="tier-grid"></div>
-  <p class="note">These eight criteria cover the inputs needed to estimate a request's electricity and carbon footprint. Scores are weighted by their impact on the final CO2e number: serving location, model size and per-request energy carry 4x weight, hardware carries 2x, and PUE, carbon accounting, water/embodied and training carry 1x; makers that hide their flagship model size without API-level energy are capped at Tier C. No company currently reaches Tier S (75% or more), and all grades rest strictly on public, linkable primary documents published by the company itself.</p>
+  <p class="note">To estimate the electricity and carbon of a request you need to know eight things. Location, model size and energy per request change the answer the most, so they count 4x. Hardware counts 2x. PUE, carbon accounting, water and manufacturing, and training count 1x. If a maker hides the size of its main model and does not give energy through the API, it can’t get above Tier C. Nobody has reached Tier S yet (75% or more). We only count documents the company has published itself and that we can link to.</p>
 </section>
 
 <section aria-labelledby="sec-companies">
-  <h2 id="sec-companies">Company disclosure scorecard</h2>
+  <h2 id="sec-companies">Company by company</h2>
   <div class="controls">
     <label for="co-role">Role:</label>
     <select id="co-role">
@@ -1290,11 +1290,11 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
     <input id="co-search" type="search" placeholder="Filter company name..." aria-label="Filter company name">
   </div>
   <div class="wrap" id="co-table" aria-live="polite"></div>
-  <p class="note">Spread columns compare high/low CO2e uncertainty ratios on one reference open-weight request (gpt-oss-120b, 500 in / 500 out) with name only, with what the company publishes today, and with full infrastructure disclosure.</p>
+  <p class="note">The spread columns show how wide our CO2e range is (high divided by low) for the same request (gpt-oss-120b, 500 in / 500 out). First knowing only the company name, then with what it publishes today, then if it published everything about its infrastructure.</p>
 </section>
 
 <section aria-labelledby="sec-providers">
-  <h2 id="sec-providers">Mapped provider &amp; endpoint infrastructure</h2>
+  <h2 id="sec-providers">Where each provider runs</h2>
   <div class="controls">
     <label for="pr-conf">Location confidence:</label>
     <select id="pr-conf">
@@ -1316,23 +1316,23 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
     <input id="pr-search" type="search" placeholder="Search provider or zone..." aria-label="Search provider or grid zone">
   </div>
   <div class="wrap" id="pr-table" aria-live="polite"></div>
-  <p class="note">Grid carbon intensity ranges show harmonised IPCC lifecycle gCO2e/kWh across each provider's candidate zones. Renewable contracts (hourly CFE or annual PPAs/RECs) are recorded alongside physical intensity and never alter location-based emissions.</p>
+  <p class="note">The grid range covers every zone the provider might use, in lifecycle gCO2e/kWh. We list renewable contracts next to it (hourly CFE or annual PPAs/RECs), but they never change our emissions numbers.</p>
 </section>
 
 <section aria-labelledby="sec-changelog">
-  <h2 id="sec-changelog">Longitudinal disclosure changelog</h2>
-  <p class="note">Verified historical transitions from repository snapshots. Monthly checks run via <code>disclosure-watch.yml</code>; grade updates always require a linked primary source.</p>
+  <h2 id="sec-changelog">What has changed</h2>
+  <p class="note">We check the sources every month (<code>disclosure-watch.yml</code>). A grade only changes if there is a source we can link to.</p>
   <ul class="timeline" id="changelog"></ul>
 </section>
 
 <section aria-labelledby="sec-cite">
-  <h2 id="sec-cite">Cite this dataset</h2>
+  <h2 id="sec-cite">Cite this</h2>
   <pre class="cite" id="cite-box"></pre>
-  <p class="note">Input SHA-256 checksums are embedded in <code>data/disclosure_index.json</code> under <code>_meta.input_hashes</code> so external trackers and researchers can pin exact index revisions.</p>
+  <p class="note">If you need to pin an exact version, the SHA-256 checksums of the inputs are in <code>data/disclosure_index.json</code> under <code>_meta.input_hashes</code>.</p>
 </section>
 
 <footer>
-  <a href="./calculator.html#tools">Gramly calculator</a> · <a href="./lab/calibration.html">Calibration leaderboard</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences &amp; provenance</a><br>
+  <a href="./calculator.html#tools">Gramly calculator</a> · <a href="./lab/calibration.html">Calibration leaderboard</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Licences and sources</a><br>
   Self-contained offline snapshot generated by <code>scripts/build_disclosure_index.py</code>. No external scripts or network requests.
 </footer>
 </main>
@@ -1349,9 +1349,9 @@ const M = INDEX.meta;
 
 el('stats').innerHTML = [
   [S.company_count, 'Graded companies (' + S.maker_count + ' makers, ' + S.host_count + ' hosts)'],
-  [S.s_tier_count + ' / ' + S.company_count, 'Reach Tier S (>=75% disclosure)'],
-  [S.provider_count, 'Mapped inference providers'],
-  [S.zone_count, 'Harmonised lifecycle grid zones'],
+  [S.s_tier_count + ' / ' + S.company_count, 'In Tier S (75% or more)'],
+  [S.provider_count, 'Providers'],
+  [S.zone_count, 'Grid zones'],
 ].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');
 
 el('tier-grid').innerHTML = M.tiers.map(t =>
@@ -1446,7 +1446,7 @@ function renderProviders() {{
       '<td>' + esc(flags.join(', ') || 'none') + '</td>' +
       '<td>' + tierBadge + '</td></tr>';
   }}).join('');
-  el('pr-table').innerHTML = '<p class="note">Showing ' + rows.length + ' of ' + INDEX.providers.length + ' mapped providers.</p>' +
+  el('pr-table').innerHTML = '<p class="note">Showing ' + rows.length + ' of ' + INDEX.providers.length + ' providers.</p>' +
     '<table><thead><tr>' + head.map((h, i) => '<th scope="col"' + (i === 3 || i === 4 ? ' class="num"' : '') + '>' + esc(h) + '</th>').join('') +
     '</tr></thead><tbody>' + (body || '<tr><td colspan="7">No providers match the active filter.</td></tr>') + '</tbody></table>';
 }}

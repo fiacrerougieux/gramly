@@ -653,7 +653,7 @@
       `    <button type="button" data-unit="call" aria-pressed="${state.unitMode === "call"}" id="dcp-unit-call">${initialCallText}</button>` +
       "  </div>" +
       '  <div class="dcp-seg">' +
-      '    <button type="button" data-cut="toggle" aria-pressed="false">Show nvidia-smi blind spot</button>' +
+      '    <button type="button" data-cut="toggle" aria-pressed="false">Show what nvidia-smi misses</button>' +
       "  </div>" +
       "</div>" +
       '<div class="dcp-kpis" aria-live="polite"></div>' +
@@ -663,7 +663,7 @@
       '    <span><i class="dcp-sw loss"></i>Waste heat &amp; conversion loss</span>' +
       '    <span><i class="dcp-sw overhead"></i>Fabric, host &amp; I/O</span>' +
       '    <span><i class="dcp-sw memory"></i>HBM memory</span>' +
-      '    <span><i class="dcp-sw compute"></i>Tensor Core math</span>' +
+      '    <span><i class="dcp-sw compute"></i>Does the maths</span>' +
       "  </span>" +
       `  <a class="dcp-deep" id="dcp-deep-link" href="${deepBase}"${deepExternal ? ' target="_blank" rel="noopener noreferrer"' : ""}>Open full 8-layer data centre tour -></a>` +
       "</div>";
@@ -684,8 +684,8 @@
       kpiEl.innerHTML =
         `<div class="dcp-kpi"><span>Utility meter</span><b>${formatShortVal(totalShare, state.unitMode, state)}</b><small>${arch.summary_tag}</small></div>` +
         `<div class="dcp-kpi"><span>GPU board (NVML)</span><b>${formatShortVal(nvmlShare, state.unitMode, state)}</b><small>${(nvmlShare * 100).toFixed(1)}% of building</small></div>` +
-        `<div class="dcp-kpi"><span>Active silicon</span><b>${formatShortVal(silShare, state.unitMode, state)}</b><small>${(silShare * 100).toFixed(1)}% reaches die + HBM</small></div>` +
-        `<div class="dcp-kpi hi"><span>Tensor Core math</span><b>${formatShortVal(tenShare, state.unitMode, state)}</b><small>${(tenShare * 100).toFixed(1)}% does arithmetic</small></div>`;
+        `<div class="dcp-kpi"><span>Reaches the chip</span><b>${formatShortVal(silShare, state.unitMode, state)}</b><small>${(silShare * 100).toFixed(1)}% goes to the die and HBM</small></div>` +
+        `<div class="dcp-kpi hi"><span>Does the maths</span><b>${formatShortVal(tenShare, state.unitMode, state)}</b><small>${(tenShare * 100).toFixed(1)}% goes to the Tensor Cores</small></div>`;
 
       if (deepLink) deepLink.href = tourLink(deepBase, deepExternal, state);
       if (callBtn) {
@@ -789,7 +789,7 @@
     if (sankeyStage) {
       sankeyRenderer = createSankeyCanvasRenderer(sankeyStage, { compact: false, height: 420 });
       if (sankeyPlayBtn) {
-        sankeyPlayBtn.textContent = sankeyRenderer.isPlaying() ? "Pause flow" : "Play flow";
+        sankeyPlayBtn.textContent = sankeyRenderer.isPlaying() ? "Pause" : "Play";
         sankeyPlayBtn.setAttribute("aria-pressed", String(sankeyRenderer.isPlaying()));
       }
     }
@@ -820,10 +820,10 @@
         const sil = byId.active_silicon.share_of_facility_active * sc;
         const ten = byId.tensor_compute.share_of_facility_active * sc;
         sankeyKpis.innerHTML =
-          `<div class="dcp-kpi"><span>Facility PUE loss</span><b>${formatShortVal(pueLoss, state.unitMode, state)}</b><small>${(pueLoss * 100).toFixed(1)}% · PUE ${arch.pue.toFixed(2)}</small></div>` +
+          `<div class="dcp-kpi"><span>Cooling and power losses</span><b>${formatShortVal(pueLoss, state.unitMode, state)}</b><small>${(pueLoss * 100).toFixed(1)}% · PUE ${arch.pue.toFixed(2)}</small></div>` +
           `<div class="dcp-kpi"><span>GPU board (NVML)</span><b>${formatShortVal(nvml, state.unitMode, state)}</b><small>${(nvml * 100).toFixed(1)}% of building</small></div>` +
-          `<div class="dcp-kpi"><span>Active silicon</span><b>${formatShortVal(sil, state.unitMode, state)}</b><small>${(sil * 100).toFixed(1)}% reaches die + HBM</small></div>` +
-          `<div class="dcp-kpi hi"><span>Tensor Core math</span><b>${formatShortVal(ten, state.unitMode, state)}</b><small>${(ten * 100).toFixed(1)}% does arithmetic</small></div>`;
+          `<div class="dcp-kpi"><span>Reaches the chip</span><b>${formatShortVal(sil, state.unitMode, state)}</b><small>${(sil * 100).toFixed(1)}% goes to the die and HBM</small></div>` +
+          `<div class="dcp-kpi hi"><span>Does the maths</span><b>${formatShortVal(ten, state.unitMode, state)}</b><small>${(ten * 100).toFixed(1)}% goes to the Tensor Cores</small></div>`;
       }
 
       sankeyRenderer.render(state);
@@ -863,7 +863,7 @@
       sankeyPlayBtn.addEventListener("click", () => {
         const next = !sankeyRenderer.isPlaying();
         sankeyRenderer.setPlaying(next);
-        sankeyPlayBtn.textContent = next ? "Pause flow" : "Play flow";
+        sankeyPlayBtn.textContent = next ? "Pause" : "Play";
         sankeyPlayBtn.setAttribute("aria-pressed", String(next));
       });
     }
@@ -1083,8 +1083,8 @@
       if (meterReadout) {
         meterReadout.innerHTML =
           `<div class="dcp-kpi"><span>Measured at ${active.short}</span><b>${measuredPct.toFixed(1)}%</b><small>${active.label}</small></div>` +
-          `<div class="dcp-kpi warn"><span>Unmeasured blind spot</span><b>${missedPct.toFixed(1)}%</b><small>${active.misses}</small></div>` +
-          `<div class="dcp-kpi hi"><span>Hidden multiplier</span><b>${mult.toFixed(2)}x</b><small>${active.who_uses}</small></div>`;
+          `<div class="dcp-kpi warn"><span>Not measured</span><b>${missedPct.toFixed(1)}%</b><small>${active.misses}</small></div>` +
+          `<div class="dcp-kpi hi"><span>Real total / meter</span><b>${mult.toFixed(2)}x</b><small>${active.who_uses}</small></div>`;
       }
 
       const rect = meterStage.getBoundingClientRect();

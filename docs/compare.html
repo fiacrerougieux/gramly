@@ -41,16 +41,16 @@ tr:first-child td{color:var(--accent);font-weight:bold}
 <script src="./navigation.js"></script>
 <main>
 <header>
-<div class="eyebrow">Gramly Compare · Measured and synthetic runs</div>
+<div class="eyebrow">Estimates against a meter, and against each other</div>
 <h1>Which estimate comes closest?</h1>
-<p>Compare native estimators against 18 measured MLPerf runs, or <a href="#synthetic">explore why estimates differ</a> on 50 synthetic requests.</p>
+<p>We ran each estimator on 18 MLPerf runs where someone measured the power. Further down there are 50 made-up requests to see <a href="#synthetic">why the estimates differ</a>.</p>
 </header>
 <section>
-<div class="eyebrow">Measured reference · 8-GPU server at the wall</div>
+<div class="eyebrow">Against a meter · 8-GPU server at the wall</div>
 <h2 id="summary"></h2>
 <div id="scores" class="stats"></div>
-<p class="note">Typical error is the geometric mean of the larger of prediction / meter and meter / prediction. A perfect score is 1×. Each run counts equally. These saturated servers do not establish accuracy for individual API calls.</p>
-<label>Inspect a measured run<select id="meter"></select></label>
+<p class="note">1× is perfect. 2× means an estimate is typically double or half the meter (geometric mean, each run counts the same). These servers were running flat out though, so this does not tell you how good an estimate is for one API call.</p>
+<label>Pick a run<select id="meter"></select></label>
 <div aria-live="polite">
 <h2 id="reading"></h2>
 <p id="shape"></p>
@@ -58,13 +58,13 @@ tr:first-child td{color:var(--accent);font-weight:bold}
 <thead><tr><th>Estimator</th><th>J/output token</th><th>Error</th><th>Factor</th></tr></thead>
 <tbody id="forecasts"></tbody></table>
 </div>
-<p class="note">Reference = measured node AC watts divided by output tokens per second. Predictions use representative token counts, assumed precision and batch 64. Gramly models the GPU family with an H100 proxy for NVL. The peers use their own 80 GB GPU curves. No cooling, fleet idle uplift or embodied emissions. Token-Energy Law covers decode only, so it has no whole-server score.</p>
-<p class="note"><a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20measurements.json">First six readings</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/mlperf_power.json">Remaining twelve</a> · <a href="./calibration.html">Calibration leaderboard with equation baselines</a></p>
+<p class="note">The meter value is the AC power of the server divided by its output tokens per second. For the estimates we used typical token counts, an assumed precision and batch 64. Gramly uses the GPU family, with an H100 standing in for the NVL. The others use their own 80 GB GPU curves. Cooling, idle servers and manufacturing are left out. Token-Energy Law only covers decode, so it has no score for the whole server.</p>
+<p class="note"><a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20measurements.json">The first six readings</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/mlperf_power.json">The other twelve</a> · <a href="./calibration.html">More methods, checked against meters</a></p>
 </section>
 <section id="synthetic">
-<div class="eyebrow">Synthetic replay · No meter reading</div>
+<div class="eyebrow">Made-up requests · No meter</div>
 <h2>Why do estimates differ?</h2>
-<p>These requests have no independent energy measurement. The percentages below show disagreement between tools. They cannot identify the most accurate estimate.</p>
+<p>Nobody measured these requests. You can see how far apart the tools are, but you can’t tell which one is right.</p>
 <div class="field">
 <label>Model<select id="model"></select></label>
 <label>Workload<select id="scenario"></select></label>
@@ -73,22 +73,22 @@ tr:first-child td{color:var(--accent);font-weight:bold}
 <p id="counts"></p>
 <div class="stats" id="stats"></div>
 <p class="note" id="track"></p>
-<p class="note">Facility electricity per request. Gramly reports its central estimate. Peers use the midpoint of their returned range. Bands have different meanings. Embodied emissions are separate from electricity.</p>
+<p class="note">This is the electricity per request for the whole data centre. For Gramly we use the middle estimate, and for the others the middle of the range they give. The ranges don’t mean the same thing from one tool to the next. Manufacturing is separate.</p>
 </section>
 <section aria-live="polite">
-<div class="eyebrow">Difference in watt-hours</div>
+<div class="eyebrow">Where the gap comes from, in watt-hours</div>
 <h2 id="headline"></h2>
 <div id="drivers"></div>
 <p id="why"></p>
-<p class="note">Each bar shows how a rerun changes the gap. Start with zero input, change batch from 16 to 64 on controlled cases, add uncached input, then apply cache hits. The order assigns interactions to later steps. The residual includes all remaining differences.</p>
+<p class="note">Each bar is how much the gap moves when we change one thing and run it again. We start with no input, go from batch 16 to 64 (on the controlled cases), add uncached input, then add the cache. The order matters: if two things interact, the later step gets it. The residual is everything else.</p>
 </section>
 <section id="decode" hidden><h2>Decode only · active IT</h2><p id="law"></p>
-<p class="note">Token-Energy Law is a dense-model equation reimplementation assuming 50 output tokens/s per sequence and one H100. Gramly allocates host overhead proportionally and removes idle overhead and PUE. Neither value measures serving speed or power.</p></section>
+<p class="note">We rewrote the Token-Energy Law equation for dense models, with 50 output tokens/s per sequence on one H100. For Gramly we share the host power in proportion and take out idle and PUE. Neither number is a measurement.</p></section>
 <section>
-<h2>Reproduce this request</h2>
+<h2>Run it yourself</h2>
 <code id="command"></code>
-<p><a id="permalink">Link to this case</a> · <a id="json" download="comparison.json">Download JSON</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/estimator_comparison.csv">Pairwise CSV</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/comparison/README.md">Setup and methods</a></p>
-<details><summary>Inspect inputs, native outputs and version hashes</summary><pre id="raw"></pre></details>
+<p><a id="permalink">Link to this case</a> · <a id="json" download="comparison.json">Download JSON</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/estimator_comparison.csv">All pairs (CSV)</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/comparison/README.md">How it works</a></p>
+<details><summary>Inputs, raw outputs and version hashes</summary><pre id="raw"></pre></details>
 </section>
 </main>
 <script>
@@ -124,7 +124,7 @@ function render(){
     }
     get('stats').append(card);
   }
-  get('track').textContent=c.law?'Controlled · '+c.params_b[0]+'B dense, 16-bit, batch 64, PUE 1.2. Gramly uses H100 and peers use their 80 GB GPU curves.':'Native defaults · Closed model sizes and hosting assumptions differ. Gramly uses '+c.results.Gramly.hardware+'.';
+  get('track').textContent=c.law?'Same settings · '+c.params_b[0]+'B dense, 16-bit, batch 64, PUE 1.2. Gramly uses H100 and peers use their 80 GB GPU curves.':'Each tool’s own defaults · They guess different sizes for closed models and different hosting. Gramly uses '+c.results.Gramly.hardware+'.';
   get('headline').textContent=p.a+' vs '+p.b+' · '+signed(p.percent)+'% ('+signed(p.delta_wh)+' Wh)';
   const drivers=[['Residual',p.residual_wh],['Batch',p.batch_wh],['Prompt',p.prompt_wh],['Cache reads',p.cache_wh]].filter(d=>d[1]!=null);
   const scale=Math.max(...drivers.map(d=>Math.abs(d[1])),1e-12);
@@ -151,7 +151,7 @@ get('json').href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{typ
 document.querySelectorAll('.field select').forEach(el=>el.onchange=render);
 render();
 const ranked=Object.entries(data.wall.scores).sort((a,b)=>a[1].typical_factor-b[1].typical_factor);
-get('summary').textContent=ranked[0][0]+' has the lowest typical error across '+data.wall.rows.length+' runs';
+get('summary').textContent=ranked[0][0]+' came closest over '+data.wall.rows.length+' runs';
 for(const [name,s] of ranked){
   const card=document.createElement('div'), number=document.createElement('b');
   number.textContent=s.typical_factor.toFixed(2)+'× typical error';

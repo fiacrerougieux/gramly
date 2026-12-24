@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Endpoint comparator | Gramly</title>
-<meta name="description" content="Generate appliance-style AI Endpoint Carbon Labels (SVG, JSON, Markdown) and RFP multi-endpoint carbon comparisons with explicit disclosure tiers and uncertainty bands.">
+<title>Compare providers | Gramly</title>
+<meta name="description" content="Compare the emissions of AI providers for the same coding session, and make a carbon label for one of them.">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="../theme.css?v=1b680e7b61ca">
 <style>
@@ -47,13 +47,13 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)
 <script src="../navigation.js"></script>
 <main>
 <header>
-  <div class="eyebrow">Gramly &nbsp; / &nbsp; Endpoint Carbon Label &nbsp; / &nbsp; Spec v1.0.0</div>
-  <h1>Endpoint comparator</h1>
-  <p>Choose a model and provider to estimate emissions for a coding session. Download the label or compare providers to see where their estimated ranges overlap.</p>
+  <div class="eyebrow">Gramly &nbsp; / &nbsp; Carbon label &nbsp; / &nbsp; Spec v1.0.0</div>
+  <h1>Which provider emits less for your model?</h1>
+  <p>Pick a model and a provider and we estimate what a coding session emits. You can download it as a label. Further down there is a table with all the providers side by side.</p>
 </header>
 
 <section aria-labelledby="sec-gen">
-  <h2 id="sec-gen">Generate a label</h2>
+  <h2 id="sec-gen">Make a label</h2>
   <div class="grid">
     <div class="panel">
       <div class="field">
@@ -61,20 +61,20 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)
         <select id="sel-model"></select>
       </div>
       <div class="field">
-        <label for="sel-prov">Provider &amp; region endpoint</label>
+        <label for="sel-prov">Provider and region</label>
         <select id="sel-prov"></select>
       </div>
       <div class="field">
-        <label for="sel-hw">Accelerator hardware</label>
+        <label for="sel-hw">Chip</label>
         <select id="sel-hw"></select>
       </div>
       <div class="field">
-        <label for="sel-reg">Serving concurrency regime</label>
+        <label for="sel-reg">Requests at once</label>
         <select id="sel-reg">
-          <option value="single_node" selected>Shared production API (B=64, 16-256)</option>
-          <option value="interactive">Interactive low-latency (B=8, 2-32)</option>
-          <option value="single_stream">Single-stream dedicated (B=1, 1-4)</option>
-          <option value="large_ep">Large-EP disaggregated MoE (B=4096)</option>
+          <option value="single_node" selected>Normal shared API (B=64, 16-256)</option>
+          <option value="interactive">Light load (B=8, 2-32)</option>
+          <option value="single_stream">A server to yourself (B=1, 1-4)</option>
+          <option value="large_ep">Very large MoE cluster (B=4096)</option>
         </select>
       </div>
       <p class="note" id="serve-note" style="margin:6px 0 0"></p>
@@ -94,20 +94,20 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)
 </section>
 
 <section aria-labelledby="sec-rfp">
-  <h2 id="sec-rfp">RFP endpoint comparison sheet</h2>
+  <h2 id="sec-rfp">All providers side by side</h2>
   <p id="rfp-verdict" class="note"></p>
   <div class="controls">
-    <label><input type="checkbox" id="chk-served"> Only endpoints verified to serve this model</label>
-    <button class="btn" id="btn-rfp-csv" type="button">Download RFP CSV</button>
-    <button class="btn" id="btn-rfp-md" type="button">Copy RFP Markdown</button>
+    <label><input type="checkbox" id="chk-served"> Only providers we know offer this model</label>
+    <button class="btn" id="btn-rfp-csv" type="button">Download CSV</button>
+    <button class="btn" id="btn-rfp-md" type="button">Copy Markdown table</button>
   </div>
   <div class="wrap" id="rfp-table" aria-live="polite"></div>
-  <p class="note">Reference workload: 40-call coding session (40 x 20k input at 90% cache reuse, 300 output = 800k input / 12k output). Location-based lifecycle grid electricity plus amortised hardware embodied carbon. Renewable claims are shown separately and never subtracted.</p>
+  <p class="note">The session is 40 calls with 20k tokens in (90% cached) and 300 out each, so 800k in and 12k out. We count electricity on the average local grid and a share of making the hardware. We never subtract renewable contracts.</p>
 </section>
 
 <footer>
-  <a href="../calculator.html#tools">Gramly calculator</a> · <a href="../disclosure-index.html">AI Disclosure Index</a> · <a href="./calibration.html">Calibration Leaderboard</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md">Methodology</a><br>
-  Powered offline by parity-tested <code>docs/estimator.js</code>. Modelled scenarios only (not metered GHG certificates).
+  <a href="../calculator.html#tools">Gramly calculator</a> · <a href="../disclosure-index.html">Data</a> · <a href="./calibration.html">Check against meters</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md">How we work it out</a><br>
+  These are estimates from <code>docs/estimator.js</code>. Nobody metered these sessions.
 </footer>
 </main>
 <script src="../estimator.js"></script>
@@ -331,7 +331,7 @@ PROV.forEach((p, i) => {
 });
 const autoOpt = document.createElement('option');
 autoOpt.value = 'auto';
-autoOpt.textContent = 'Auto (provider fleet default)';
+autoOpt.textContent = 'Auto (what the provider usually runs)';
 el('sel-hw').appendChild(autoOpt);
 Object.keys(HW).forEach(k => {
   const o = document.createElement('option');
@@ -352,7 +352,7 @@ function renderAll() {
 
   const served = !p.serves || p.serves.m.includes(m[1]);
   el('serve-note').textContent = p.serves
-    ? (served ? 'Verified served on this endpoint (as of ' + p.serves.d + ').' : 'Note: this model is not listed in this endpoint\'s checked served catalogue; shown as a scenario.')
+    ? (served ? 'This provider offers this model (checked ' + p.serves.d + ').' : 'This provider does not list this model. This is what it would emit if it did.')
     : 'Endpoint served catalogue unchecked; shown as a scenario.';
 
   el('svg-host').innerHTML = buildSvg(currentRes);
@@ -381,11 +381,11 @@ function renderAll() {
 
   el('rfp-verdict').textContent = list.length > 1
     ? (sep > 0
-      ? sep + ' of ' + (list.length - 1) + ' endpoints separate cleanly above ' + list[0].p.name + '\'s upper bound.'
-      : 'All ' + list.length + ' compared endpoint bands overlap under current disclosure; carbon alone cannot break ties.')
-    : 'Select another filter to compare multiple endpoints.';
+      ? 'For ' + sep + ' of the ' + (list.length - 1) + ' other providers, even the low end is above the top of the range for ' + list[0].p.name + '. This assumes all the servers are equally busy.'
+      : 'All ' + list.length + ' ranges overlap, so you can’t pick on carbon alone.')
+    : 'There is only one provider here. Change the filter to compare more.';
 
-  const head = ['Rank','Endpoint','Tier','DQ','Grid (g/kWh)','PUE','Session CO2e (low / mid / high)','Separation vs #1'];
+  const head = ['Rank','Provider','Tier','DQ','Grid (g/kWh)','PUE','Session CO2e (low / mid / high)','Compared with #1'];
   const body = currentRfp.map(r => {
     const t = r.disc.tier || 'U';
     const stCls = r.status === 'lowest_midpoint' ? 'st-low' : r.status === 'separated_higher' ? 'st-hi' : 'st-ov';
@@ -429,8 +429,8 @@ el('btn-json').onclick = () => {
 };
 el('btn-md').onclick = async () => {
   if (!currentRes) return;
-  try { await navigator.clipboard.writeText(buildMarkdown(currentRes)); el('copy-msg').textContent = 'Copied Markdown label to clipboard.'; }
-  catch { el('copy-msg').textContent = 'Clipboard blocked by browser; use grams-label --markdown in CLI.'; }
+  try { await navigator.clipboard.writeText(buildMarkdown(currentRes)); el('copy-msg').textContent = 'Label copied.'; }
+  catch { el('copy-msg').textContent = 'Your browser blocked the copy. You can run grams-label --markdown instead.'; }
 };
 el('btn-rfp-csv').onclick = () => {
   const cols = ['rank','model','endpoint','disclosure_tier','dq_mean','dq_worst','grid_mid_g_per_kwh','pue_mid','session_g_low','session_g_mid','session_g_high','status'];
@@ -449,8 +449,8 @@ el('btn-rfp-md').onclick = async () => {
     '| ---: | :--- | :--- | ---: | ---: | ---: | ---: | :--- |',
     ...currentRfp.map(r => '| ' + r.rank + ' | **' + r.p.name + '** | ' + (r.disc.tier || 'n/a') + ' | ' + r.dqMean.toFixed(1) + '/' + r.dqWorst + ' | ' + Math.round(r.gMid) + ' | ' + r.pue[1].toFixed(2) + ' | ' + fmtG(r.sess.lo) + ' / **' + fmtG(r.sess.mid) + '** / ' + fmtG(r.sess.hi) + ' | `' + r.status + '` |'),
   ];
-  try { await navigator.clipboard.writeText(lines.join('\n') + '\n'); el('copy-msg').textContent = 'Copied RFP Markdown table to clipboard.'; }
-  catch { el('copy-msg').textContent = 'Clipboard blocked by browser; use grams-label --rfp in CLI.'; }
+  try { await navigator.clipboard.writeText(lines.join('\n') + '\n'); el('copy-msg').textContent = 'Table copied.'; }
+  catch { el('copy-msg').textContent = 'Your browser blocked the copy. You can run grams-label --rfp instead.'; }
 };
 
 ['sel-model','sel-prov','sel-hw','sel-reg','chk-served'].forEach(id => el(id).addEventListener('change', renderAll));

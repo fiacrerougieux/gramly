@@ -672,7 +672,7 @@ def build_static_html_blocks() -> dict[str, str]:
                         if r["grades"][c]["g"] != "na"
                     )
                     if not r.get("own_models_estimable", True) and share(r) >= 0.30:
-                        tip_lines += "\nCapped at Tier C: flagship model size & per-request energy undisclosed."
+                        tip_lines += "\nCan't get above Tier C: it hides the size of its main model and the energy per request."
                     role_lbl = "maker" if r["role"] == "maker" else "host"
                     cap_tag = " (capped)" if (not r.get("own_models_estimable", True) and share(r) >= 0.30) else ""
                     cell_parts.append(
@@ -697,19 +697,19 @@ def build_static_html_blocks() -> dict[str, str]:
         trn_n = sum(1 for r in makers if isinstance(r["grades"]["training"]["g"], int) and r["grades"]["training"]["g"] >= 1)
         meth_suffix = f": {' and '.join(meth)}" if meth else ""
         blocks["SC_LEDE"] = _esc(
-            f"{c_word} disclosures, graded 0 to 3 from each company's own published documents as of {_fmt_dmy(as_of)}. "
-            f"{where_n} of {len(rows)} companies say which region serves a request; {len(meth)} of {len(makers)} model makers publish an "
-            f"energy-per-request figure with its method{meth_suffix}; {api_n or 'none'} report energy per request through the API; "
-            f"{trn_n or 'none'} of {len(makers)} publish training emissions for their current flagship."
+            f"{c_word} disclosures, graded 0 to 3 from what each company has published itself, as of {_fmt_dmy(as_of)}. "
+            f"{where_n} of {len(rows)} companies say which region ran a request. {len(meth)} of {len(makers)} model makers publish the "
+            f"energy per request and how they worked it out{meth_suffix}. {api_n or 'None'} {'gives' if api_n == 1 else 'give'} it through the API. "
+            f"{trn_n or 'None'} of {len(makers)} {'publishes' if trn_n == 1 else 'publish'} the training emissions of their current main model."
         )
         blocks["SC_TIER"] = "".join(tier_html)
         blocks["SC_TIER_NOTE"] = _esc(
-            f"Tier = impact-weighted share of public disclosure points as of {_fmt_dmy(as_of)}: "
-            "model size, per-request energy and inference location carry 4x weight (biggest drivers of CO2e uncertainty), "
-            "hardware carries 2x, and PUE, Scope 2 accounting, water/embodied and training carry 1x. "
-            "Thresholds: S 75%+, A 40%, B 30%, C 20%, D 15%, F under 15%. "
-            "Makers whose own flagship models cannot be estimated (neither model size nor per-request API energy disclosed) "
-            "are capped at Tier C. Hover a name for its grades; click for the detail."
+            f"The tier is the share of points each company got, as of {_fmt_dmy(as_of)}. "
+            "Model size, energy per request and location count 4x because they change the CO2e the most. "
+            "Hardware counts 2x. PUE, Scope 2 accounting, water and manufacturing, and training count 1x. "
+            "You need 75% for S, 40% for A, 30% for B, 20% for C and 15% for D. Under 15% is F. "
+            "If a maker publishes neither the size of its main model nor energy through the API, it can't get above Tier C. "
+            "Hover a name for its grades, or click it for the detail."
         )
         pz_path = ROOT / "data" / "provider_zones.json"
         pz_count = len(json.loads(pz_path.read_text(encoding="utf-8")).get("providers", {})) if pz_path.exists() else 0
@@ -734,18 +734,17 @@ def build_static_html_blocks() -> dict[str, str]:
                 f'(<a href="{_esc(f["src"])}">{_esc(_fmt_dmy(f.get("date", "")))}</a>)</li>'
             )
         silent_html = (
-            f'<p class="small mute" style="margin-top:6px">No per-request figure published: {_esc(", ".join(silent))}.</p>'
+            f'<p class="small mute" style="margin-top:6px">These publish no figure per request: {_esc(", ".join(silent))}.</p>'
             if silent
             else ""
         )
-        blocks["SC_FIGS"] = f"<b>Per-request figures the makers publish</b><ul>{''.join(fig_items)}</ul>{silent_html}"
+        blocks["SC_FIGS"] = f"<b>What the makers say one request uses</b><ul>{''.join(fig_items)}</ul>{silent_html}"
         blocks["SC_FOOT"] = (
             f"Bars: one reference request ({_esc(ref['model'].split('/')[1])}, {ref['tokens_prompt']} tokens in, "
-            f"{ref['tokens_completion']} out) on each company's infrastructure, estimated three ways. Grey uses the name alone "
-            "(worldwide grid mix, default PUE, average chips); black uses only what the company publishes; red is what location, "
-            "PUE and chip disclosure would leave. The red range is the energy model's own uncertainty, which only a measured per-request "
-            "figure would close. Hover a square for the quote that earned it; click for the source. The page re-reads every source monthly "
-            "and flags changes for review. Data: "
+            f"{ref['tokens_completion']} out) on each company, estimated three ways. Grey is if we only know the name "
+            "(worldwide grid mix, default PUE, average chips). Black uses what the company publishes. Red is what would be left if it "
+            "published location, PUE and chip. The red part comes from our energy model, so only a measured figure per request would "
+            "shrink it. Hover a square for the quote behind the grade, or click it for the source. We check every source monthly. Data: "
             '<a href="https://github.com/fiacrerougieux/gramly/blob/main/data/scorecard.csv">CSV</a> · '
             '<a href="https://github.com/fiacrerougieux/gramly/blob/main/data/disclosure.json">grades and quotes</a> · '
             'Missed something? <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Send a correction</a>.'
@@ -864,22 +863,22 @@ def build_static_html_blocks() -> dict[str, str]:
         for g in bg.get("gaps", []):
             code = str(g.get("bias_code", "either"))
             status = str(g.get("status", ""))
-            cat = "System boundary" if g.get("category") == "boundary" else "Practical workload"
+            cat = "Outside our boundary" if g.get("category") == "boundary" else "Depends on what you run"
             gap_rows.append(
                 f'<tr>'
                 f'<th scope="row">{_esc(g["item"])}'
                 f'<small class="gap-meta">{_esc(cat)} · {_esc(status)}</small></th>'
                 f'<td>{_esc(g["magnitude"])}</td>'
                 f'<td><span class="bias-pill bias-{_esc(code)}">{_esc(g["bias_label"])}</span></td>'
-                f'<td>{_esc(g["rationale"])} <b>Action:</b> {_esc(g["action"])}</td>'
+                f'<td>{_esc(g["rationale"])} <b>What to do:</b> {_esc(g["action"])}</td>'
                 f'</tr>'
             )
         blocks["BOUNDARY_GAPS"] = (
             '<thead><tr>'
-            '<th scope="col">What\'s not counted</th>'
-            '<th scope="col">Rough magnitude</th>'
-            '<th scope="col">Direction of bias</th>'
-            '<th scope="col">Why excluded &amp; how to act on it</th>'
+            '<th scope="col">What we leave out</th>'
+            '<th scope="col">How big it can be</th>'
+            '<th scope="col">What it does to our number</th>'
+            '<th scope="col">Why, and what you can do</th>'
             '</tr></thead><tbody>'
             + "".join(gap_rows)
             + '</tbody>'

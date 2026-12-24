@@ -76,7 +76,7 @@ class CalibrationLeaderboardTests(unittest.TestCase):
         self.assertNotIn("<script src=", html)
         self.assertNotIn('rel="stylesheet"', html)
         self.assertIn("Standing Observed vs Predicted", md)
-        self.assertIn("Closing the wall-power gap", html)
+        self.assertIn("We need more meters", html)
 
     def test_standing_table_and_roadmap_present(self):
         board = json.loads(cl.OUT_JSON.read_text(encoding="utf-8"))
