@@ -53,7 +53,9 @@ class Tsinghua(unittest.TestCase):
         self.assertAlmostEqual(ts.bias([2, 0.5]), 1)
         rows = [{"mid": m, "steady_j": s} for m, s in ((1, 10), (2, 20), (3, 900))]
         self.assertAlmostEqual(ts.rank_agreement(rows), 1)
-        self.assertTrue(math.isfinite(ts.typical([r["ratio"] for r in ts.score(self.data)])))
+        scored = ts.score(self.data)
+        self.assertTrue(math.isfinite(ts.typical([r["ratio"] for r in scored])))
+        self.assertTrue(all(0 < r["req_j"] < r["cycle_j"] for r in scored))
 
 
 if __name__ == "__main__":

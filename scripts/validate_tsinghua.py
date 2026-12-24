@@ -57,7 +57,9 @@ def score(data: dict) -> list[dict]:
     for row in data["rows"]:
         if row["active_b"] is not None:
             p = predict(row, meta)
-            result.append({**row, **p, "ratio": p["mid"] / row["steady_j"], "inside": p["low"] <= row["steady_j"] <= p["high"]})
+            req_j = row["cycle_j"] * row["request_kj"] / row["cycle_kj"]
+            result.append({**row, **p, "ratio": p["mid"] / row["steady_j"], "inside": p["low"] <= row["steady_j"] <= p["high"],
+                           "req_j": req_j, "req_ratio": p["mid"] / req_j, "req_inside": p["low"] <= req_j <= p["high"]})
     return result
 
 
@@ -78,12 +80,12 @@ def bias(ratios: list[float]) -> float:
     return math.exp(stats.mean(math.log(r) for r in ratios))
 
 
-def rank_agreement(rows: list[dict]) -> float:
+def rank_agreement(rows: list[dict], key: str = "steady_j") -> float:
     """Spearman's correlation. Python 3.11 has no ranked option, and these values have no ties."""
     def ranks(values):
         order = sorted(values)
         return [order.index(v) for v in values]
-    return stats.correlation(ranks([r["mid"] for r in rows]), ranks([r["steady_j"] for r in rows]))
+    return stats.correlation(ranks([r["mid"] for r in rows]), ranks([r[key] for r in rows]))
 
 
 def mlenergy_gpt_oss() -> dict[int, float]:
@@ -102,6 +104,7 @@ def report(data: dict) -> str:
         alt = score(data)
     by = {t: [r for r in rows if r["task"] == t] for t in TASKS}
     ratios = [r["ratio"] for r in rows]
+    req_ratios = [r["req_ratio"] for r in rows]
     rest = [r["ratio"] for r in rows if r["id"] != GPT_OSS]
     oss = [r for r in rows if r["id"] == GPT_OSS]
     alt_oss = [r for r in alt if r["id"] == GPT_OSS]
@@ -111,9 +114,10 @@ def report(data: dict) -> str:
     slow = min(next(r for r in tc.INFERENCEX_POWER[GPT_OSS]["rows"] if r["scenario"] == "1k/1k" and r["gpu_family"] == "h200")["curve_gpu"])
     cycle = {t: stats.median(r["cycle_kj"] / r["request_kj"] for r in data["rows"] if r["task"] == t) for t in TASKS}
 
-    def summary(label, pick):
-        x = [r["ratio"] for r in pick]
-        return (f"| {label} | {len(pick)} | {typical(x):.2f}× | {bias(x):.2f}× | {sum(r['inside'] for r in pick)} of {len(pick)} | {rank_agreement(pick):.2f} |")
+    def summary(label, pick, ratio_key="ratio", inside_key="inside", measure_key="steady_j"):
+        x = [r[ratio_key] for r in pick]
+        return (f"| {label} | {len(pick)} | {typical(x):.2f}× | {bias(x):.2f}× | "
+                f"{sum(r[inside_key] for r in pick)} of {len(pick)} | {rank_agreement(pick, measure_key):.2f} |")
 
     out = [
         "# Gramly's GPU energy against Tsinghua's benchmark", "",
@@ -124,6 +128,13 @@ def report(data: dict) -> str:
         "| Workload | Runs | Typical error | Average ratio | Inside range | Rank agreement |", "|---|---:|---:|---:|---:|---:|",
         *(summary(TASKS[t], by[t]) for t in TASKS), "",
         "Average ratio is estimate divided by reading, so above 1 means too high. Rank agreement is Spearman's correlation: 1 means the models are in the same order.", "",
+        "### Request-only energy sensitivity", "",
+        f"The headline uses the paper's steady-state figure. Using request-only GPU energy per token (`cycle_j × request_kj ÷ cycle_kj`), "
+        f"typical error across all {len(rows)} runs is **{typical(req_ratios):.2f}×** (vs {typical(ratios):.2f}× steady-state) "
+        f"and **{sum(r['req_inside'] for r in rows)} of {len(rows)}** readings fall inside the default range (vs {sum(r['inside'] for r in rows)} of {len(rows)}). "
+        "We keep steady-state as the headline rather than switching after seeing the smaller error.", "",
+        "| Workload (request-only) | Runs | Typical error | Average ratio | Inside range | Rank agreement |", "|---|---:|---:|---:|---:|---:|",
+        *(summary(TASKS[t], by[t], "req_ratio", "req_inside", "req_j") for t in TASKS), "",
         "## Every run", "",
         "| Model | Workload | Measured J/token | Default low / mid / high | Default ÷ measured | Estimate built from |", "|---|---|---:|---|---:|---|",
         *(f"| {r['model']} | {TASKS[r['task']]} | {r['steady_j']:.3f} | {r['low']:.2f} / {r['mid']:.2f} / {r['high']:.2f} | {r['ratio']:.2f} | "
@@ -145,7 +156,7 @@ def report(data: dict) -> str:
         f"and {cycle['code']:.1f} times for code ({data['_meta']['requests']['code']:,} requests). "
         "The estimator leaves this out. It matters for short jobs on a server started for them, not for a service that stays up.", "",
         "## Method and limits", "",
-        "- Measured values are the paper's steady-state GPU joules per output token.",
+        "- Measured values in the headline are the paper's steady-state GPU joules per output token; request-only GPU energy (`cycle_j × request_kj ÷ cycle_kj`) is shown alongside it.",
         "- The default uses its usual batch of 64 on an H100. The benchmark allowed up to 128 active sequences, and does not report how many ran.",
         "- Input length is the paper's average per workload. Reply length is worked out from its energy totals.",
         "- To get GPU energy, the default is divided by its own server-to-GPU ratio. Its range still includes the spread in that ratio, so it is slightly wide.",

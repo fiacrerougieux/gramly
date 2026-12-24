@@ -734,7 +734,7 @@ def render_markdown(board: dict[str, Any]) -> str:
         "",
         f"Gramly's default estimator assumes **{standing['default_serving_regime_label']}** (`--regime single_node`). "
         "On [21 busy server runs across six systems](MLPerf%20power%20validation.md) defaults averaged about 4 times the measured energy, with 1/21 in band. "
-        "On [one lightly loaded server](Light%20load%20validation.md) they were about 30 times too low. "
+        "On [one lightly loaded server](Light%20load%20validation.md) they were about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours). "
         f"Across all **{standing['n_total']}** standing whole-server AC/IT rows ({standing['n_mlperf']} MLPerf + {standing['n_operator_wall']} operator paired exports), "
         f"the default sits at **{st_sum['typical_error_x']:.2g}x typical error** ({st_sum['geometric_bias']:.2g}x geometric bias, **{st_sum['in_band']}/{st_sum['n']}** in band). "
         "Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.",

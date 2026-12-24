@@ -8,7 +8,7 @@ This leaderboard evaluates Gramly and published peer methodologies head-to-head 
 
 ## Closing the wall-power gap: Metered ground-truth roadmap
 
-Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--regime single_node`). On [21 busy server runs across six systems](MLPerf%20power%20validation.md) defaults averaged about 4 times the measured energy, with 1/21 in band. On [one lightly loaded server](Light%20load%20validation.md) they were about 30 times too low. Across all **18** standing whole-server AC/IT rows (18 MLPerf + 0 operator paired exports), the default sits at **3.9x typical error** (3.9x geometric bias, **1/18** in band). Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.
+Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--regime single_node`). On [21 busy server runs across six systems](MLPerf%20power%20validation.md) defaults averaged about 4 times the measured energy, with 1/21 in band. On [one lightly loaded server](Light%20load%20validation.md) they were about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours). Across all **18** standing whole-server AC/IT rows (18 MLPerf + 0 operator paired exports), the default sits at **3.9x typical error** (3.9x geometric bias, **1/18** in band). Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.
 
 | Stage | Milestone | Status | Detail |
 | :--- | :--- | :--- | :--- |

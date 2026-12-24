@@ -53,7 +53,9 @@ Qwen3-VL and Llama 4 Scout have too few single-model hours for a curve.
 | qwen3_vl_235b | 4 of 8 | 800 | 3,656 | 4.57 | 1.6 / 3.8 / 9.0 | 0.82 |
 | qwen3_vl_235b | 8 of 8 | 965 | 4,481 | 4.64 | 1.6 / 3.8 / 9.0 | 0.81 |
 
-Adding GPUs barely raises output at this load, so energy per token goes up. The default does not know how many GPUs are in use. From GPU power, the server conversion gives 0.99 to 1.05 times the server's own sensor. Reply limits were 1,000 to 2,000 tokens. We assume 1,500 out and 500 in. This is the same server, so it adds load levels and not another system.
+Adding GPUs barely raises output at this load, so energy per token goes up. The default does not know how many GPUs are in use. From GPU power, the server conversion gives 0.99 to 1.05 times the server's own sensor. Reply limits were 1,000 to 2,000 tokens. We assume 1,500 out and 500 in, assume the paper's token rates count output tokens, and note that Table VI's energy figures are rounded to 0.01 Wh per 1,000 tokens. This is the same server, so it adds load levels and not another system.
+
+**AMD row inflation on gpt-oss-120b:** Gramly's H100 estimate for `gpt-oss-120b` scales an AMD MI325X row (see [Tsinghua GPU validation](Tsinghua%20GPU%20validation.md)), which lifts the default and hides how low it is at light load. With NVIDIA rows only, `gpt-oss-120b` falls from 0.80–1.06× to 0.62–0.83× of the reading, and typical error across all eight runs rises from 1.35× to 1.46×.
 
 ## Totals
 
@@ -62,7 +64,7 @@ Adding GPUs barely raises output at this load, so energy per token goes up. The 
 | All metered hours | 645 | 87.5 | 2.7 | 3.0 |
 | Hours with requests | 206 | 29.4 | 2.7 | 3.0 |
 
-The idle allowance is the estimator's fleet average. It was never meant for a server this quiet.
+The idle allowance is the estimator's fleet average. It was never meant for a server this quiet. With NVIDIA rows only (excluding the AMD MI325X row for `gpt-oss-120b`), the whole-month default drops from 2.7 to 2.2 J/token, so the shortfall widens from about 32× to about 40×.
 
 ## Server power from GPU power
 
@@ -112,14 +114,14 @@ All three are the same kind of eight-GPU H100 server. Other models need their ow
 
 | Model | Requests/s | Server W | J/token | Default ÷ sensor, H100 profile | Default ÷ sensor, B200 profile |
 |---|---:|---:|---:|---:|---:|
-| qwen3.8-27b | 1 | 1,265 | 5.524 | 0.11 | 0.07 |
+| qwen3.8-27b | 1 | 1,265 | 5.529 | 0.11 | 0.07 |
 | qwen3.8-27b | 2 | 1,306 | 2.870 | 0.21 | 0.13 |
-| qwen3.8-27b | 4 | 1,315 | 1.621 | 0.37 | 0.23 |
+| qwen3.8-27b | 4 | 1,315 | 1.622 | 0.37 | 0.23 |
 | qwen3.8-27b | 8 | 1,362 | 0.904 | 0.66 | 0.41 |
 | qwen3.8-27b | 16 | 1,341 | 0.896 | 0.67 | 0.41 |
-| gpt-oss-20b | 1 | 804 | 3.496 | 0.10 | 0.04 |
-| gpt-oss-20b | 2 | 869 | 1.918 | 0.18 | 0.08 |
-| gpt-oss-20b | 4 | 902 | 1.103 | 0.31 | 0.14 |
+| gpt-oss-20b | 1 | 804 | 3.500 | 0.10 | 0.04 |
+| gpt-oss-20b | 2 | 869 | 1.917 | 0.18 | 0.08 |
+| gpt-oss-20b | 4 | 902 | 1.102 | 0.31 | 0.14 |
 | gpt-oss-20b | 8 | 978 | 0.590 | 0.57 | 0.26 |
 | gpt-oss-20b | 16 | 1,053 | 0.315 | 1.07 | 0.48 |
 

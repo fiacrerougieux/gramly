@@ -114,6 +114,12 @@ def report(rows: list[dict]) -> str:
     for s in found:
         machines[s["machine"]].append(s)
     comparable = {r["source"] for r in rows if not r.get("not_comparable")}
+    m6_name = "Mac mini M6 32 GB"
+    m6_points = {u: math.exp(stats.mean(math.log(r["j_per_token"]) for r in rows
+                                        if r["machine"] == m6_name and r["model"] == "Qwen4-35B-A3B" and r["users"] == u
+                                        and not r.get("not_comparable")))
+                 for u in (1, 4, 16)}
+    sec_no_m6 = typical([(s["machine"], s["ratio"]) for s in found if s["group"] == "secondary" and s["machine"] != m6_name])
     out = [
         "# Does Gramly predict how load changes energy per token?", "",
         f"**The test {'passed' if ev['passed'] else 'failed'}.** On {p['n']} new sweeps without speculative drafting, the predicted fall in energy per token "
@@ -136,6 +142,9 @@ def report(rows: list[dict]) -> str:
         "", "## What this means", "",
         f"- Gramly overstates the fall on {sum(s['ratio'] > 1 for s in found)} of {len(found)} sweeps.",
         "- Errors are smallest on NVIDIA machines and largest on Macs. This split was noticed after scoring, so treat it as a lead and not a finding.",
+        f"- On the {m6_name} secondary sweep, energy per token falls from {m6_points[1]:.2f} J/token at 1 user to {m6_points[4]:.2f} at 4 users, "
+        f"then rebounds to {m6_points[16]:.2f} at 16 users (the data do not establish the cause). Leaving out that sweep lowers secondary typical error "
+        f"from {ev['secondary']['error']:.2f}× to {sec_no_m6:.2f}×; we keep it in the table.",
         f"- The earlier close match ({seen['error']:.2f}×) holds on the {seen['n']} sweeps that suggested it. It does not carry over to new machines and engines.",
         "- Do not use Gramly's batch setting to compare load levels on Apple hardware.",
         "- Nothing here tests data-centre servers. For those see the [light load report](Light%20load%20validation.md).", "",

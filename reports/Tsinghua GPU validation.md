@@ -11,6 +11,15 @@ On 24 runs of 12 open models, the default is typically off by **1.8 times** and 
 
 Average ratio is estimate divided by reading, so above 1 means too high. Rank agreement is Spearman's correlation: 1 means the models are in the same order.
 
+### Request-only energy sensitivity
+
+The headline uses the paper's steady-state figure. Using request-only GPU energy per token (`cycle_j × request_kj ÷ cycle_kj`), typical error across all 24 runs is **1.61×** (vs 1.75× steady-state) and **20 of 24** readings fall inside the default range (vs 16 of 24). We keep steady-state as the headline rather than switching after seeing the smaller error.
+
+| Workload (request-only) | Runs | Typical error | Average ratio | Inside range | Rank agreement |
+|---|---:|---:|---:|---:|---:|
+| Chat | 12 | 1.68× | 1.59× | 9 of 12 | 0.86 |
+| Code completion | 12 | 1.54× | 1.29× | 11 of 12 | 0.83 |
+
 ## Every run
 
 | Model | Workload | Measured J/token | Default low / mid / high | Default ÷ measured | Estimate built from |
@@ -56,7 +65,7 @@ Counting startup and shutdown, GPU energy was a median 4.5 times the request ene
 
 ## Method and limits
 
-- Measured values are the paper's steady-state GPU joules per output token.
+- Measured values in the headline are the paper's steady-state GPU joules per output token; request-only GPU energy (`cycle_j × request_kj ÷ cycle_kj`) is shown alongside it.
 - The default uses its usual batch of 64 on an H100. The benchmark allowed up to 128 active sequences, and does not report how many ran.
 - Input length is the paper's average per workload. Reply length is worked out from its energy totals.
 - To get GPU energy, the default is divided by its own server-to-GPU ratio. Its range still includes the spread in that ratio, so it is slightly wide.

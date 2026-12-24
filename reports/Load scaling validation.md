@@ -1,12 +1,12 @@
 # Does Gramly predict how load changes energy per token?
 
-**The test failed.** On 3 new sweeps without speculative drafting, the predicted fall in energy per token was off by **1.92 times** on average. The pass mark was 1.5. Ignoring load would be off by 5.0 times.
+**The test failed.** On 5 new sweeps without speculative drafting, the predicted fall in energy per token was off by **1.82 times** on average. The pass mark was 1.5. Ignoring load would be off by 4.9 times.
 
 The rule was committed before these sweeps were scored. It is at the top of `scripts/validate_load_scaling.py`.
 
 | Group | Sweeps | Machines | Typical error | If load is ignored |
 |---|---:|---:|---:|---:|
-| **New, no drafting (the test)** | 3 | 2 | 1.92× | 5.0× |
+| **New, no drafting (the test)** | 5 | 2 | 1.82× | 4.9× |
 | New, drafting on or unclear | 17 | 4 | 3.32× | 2.7× |
 | Already seen when the claim was made | 4 | 2 | 1.10× | 11.7× |
 
@@ -20,14 +20,15 @@ Typical error is averaged within each machine and then across machines.
 | 1x GB10 (DGX Spark / MSI EdgeXpert) | 2 | 11.2 | 12.5 | 1.1 |
 | DGX Spark (GB10) 128 GB | 7 | 5.2 to 7.1 | 7.2 to 13.3 | 1.2 to 2.1 |
 | Mac Studio M5 Ultra 256 GB | 2 | 2.4 to 3.4 | 3.6 to 9.2 | 1.5 to 2.7 |
-| Mac Studio M5 Ultra 512 GB | 1 | 4.4 | 12.7 | 2.9 |
+| Mac Studio M5 Ultra 512 GB | 3 | 4.1 to 4.4 | 8.4 to 12.8 | 1.9 to 3.1 |
 | Mac mini M5 Pro 64 GB | 9 | 2.5 to 3.6 | 7.2 to 13.3 | 2.4 to 5.3 |
 | Mac mini M6 32 GB | 1 | 1.0 | 9.5 | 9.2 |
 
 ## What this means
 
-- Gramly overstates the fall on 24 of 24 sweeps.
+- Gramly overstates the fall on 26 of 26 sweeps.
 - Errors are smallest on NVIDIA machines and largest on Macs. This split was noticed after scoring, so treat it as a lead and not a finding.
+- On the Mac mini M6 32 GB secondary sweep, energy per token falls from 0.41 J/token at 1 user to 0.27 at 4 users, then rebounds to 0.51 at 16 users (the data do not establish the cause). Leaving out that sweep lowers secondary typical error from 3.32× to 2.37×; we keep it in the table.
 - The earlier close match (1.10×) holds on the 4 sweeps that suggested it. It does not carry over to new machines and engines.
 - Do not use Gramly's batch setting to compare load levels on Apple hardware.
 - Nothing here tests data-centre servers. For those see the [light load report](Light%20load%20validation.md).
@@ -39,6 +40,8 @@ Typical error is averaged within each machine and then across machines.
 | primary | DGX Spark (GB10) 128 GB | Qwen4-35B-A3B | inferd 0.7.8 | none | quick64 / exact | 16384 | 1 to 16 | 6.13× | 7.25× | 1.18 |
 | primary | DGX Spark (GB10) 128 GB | Qwen4-35B-A3B | inferd 0.7.8 | none | quick64 / fast | 16384 | 1 to 16 | 5.17× | 7.25× | 1.40 |
 | primary | Mac Studio M5 Ultra 512 GB | NemoChonk-Nano 95B-A7B | inferd 0.8.0 | none | quick64 / exact (fast = exact for this model) | 4096 | 1 to 32 | 4.42× | 12.70× | 2.87 |
+| primary | Mac Studio M5 Ultra 512 GB | NemoChonk-Nano 95B-A7B | inferd 0.8.0 line (development build 3c8651a) | none | quick64 / exact (fast = exact for this model) | 4096 | 1 to 32 | 4.13× | 12.78× | 3.10 |
+| primary | Mac Studio M5 Ultra 512 GB | NemoChonk-Nano 95B-A7B | inferd 0.8.0 line (development build 3c8651a) | none | quick64 / exact (fast = exact for this model) | 16384 | 1 to 32 | 4.32× | 8.39× | 1.94 |
 | secondary | DGX Spark (GB10) 128 GB | Qwen4-35B-A3B | inferd 0.7.1 | built-in MTP head (3 drafts) | agent-test sweep / fast | 4096 | 1 to 32 | 6.47× | 13.29× | 2.05 |
 | secondary | DGX Spark (GB10) 128 GB | Qwen4-35B-A3B | inferd 0.7.8 | release default | quick64 / fast | 4096 | 1 to 32 | 7.12× | 13.29× | 1.87 |
 | secondary | DGX Spark (GB10) 128 GB | Qwen4-35B-A3B | inferd 0.7.8 | release default | quick64 / fast | 4096 | 1 to 32 | 6.28× | 13.29× | 2.12 |
@@ -63,7 +66,7 @@ Typical error is averaged within each machine and then across machines.
 
 ## Limits
 
-- The test has only 3 sweeps on 2 machines. All come from one project, whose authors make the engine.
+- The test has only 5 sweeps on 2 machines. All come from one project, whose authors make the engine.
 - Users are not the same as active batch. The estimator is given the user count.
 - No small machine has a profile, so the H100 one is used. The test covers the shape of the curve, not its level.
 - Smart plugs were not checked against a reference meter.

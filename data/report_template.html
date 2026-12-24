@@ -337,7 +337,7 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-tertiary); }
   left.appendChild(el("p", { cls: "flag" }, [
     el("b", { text: "Assumed serving regime: " }),
     (R.serving_regime_label || "single-node B=16–256 (default B=64)") +
-    ". Uncalibrated against whole-server AC wall power (defaults averaged about 4× the measured energy on 21 busy 8-GPU server runs across 6 systems, 1/21 in band, and were about 30× too low on one lightly loaded server; large EP fleets can be ~3–7× lower). "
+    ". Uncalibrated against whole-server AC wall power (defaults averaged about 4× the measured energy on 21 busy 8-GPU server runs across 6 systems, 1/21 in band, and were about 30× too low over a month on one lightly loaded server — 439 of 645 hours had no requests, ~11× in active hours; large EP fleets can be ~3–7× lower). "
   ]));
   left.appendChild(el("p", { cls: "note", text: "Totals sum per-call scenarios. Open-weight GPU calibration groups had energy band coverage of " + Math.round(R.coverage[0] * 100) + "–" + Math.round(R.coverage[1] * 100) +
     "%. This does not establish coverage for closed models or portfolio totals." }));

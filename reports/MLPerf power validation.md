@@ -94,7 +94,7 @@ Two desktop runs have no GPU profile and are not scored:
 | System | Mode | Batch | AC W | J/credited token |
 |---|---|---:|---:|---:|
 | PCSPECIALIST RTX 4090 | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/CTuning/results/PCSPECIALIST_AMD_AM5_PC_with_Nvidia_RTX_4090-nvidia_original-gpu-tensorrt-vdefault-default_config/gptj-99.9/offline/performance/run_1) | 7 | 543 | 1.688 |
-| PCSPECIALIST RTX 4090 | [SingleStream](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/CTuning/results/PCSPECIALIST_AMD_AM5_PC_with_Nvidia_RTX_4090-nvidia_original-gpu-tensorrt-vdefault-default_config/gptj-99.9/singlestream/performance/run_1) | 1 | 440 | 5.059 |
+| PCSPECIALIST RTX 4090 | [SingleStream](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/CTuning/results/PCSPECIALIST_AMD_AM5_PC_with_Nvidia_RTX_4090-nvidia_original-gpu-tensorrt-vdefault-default_config/gptj-99.9/singlestream/performance/run_1) | 1 | 440 | 5.064 |
 
 ## Limits
 

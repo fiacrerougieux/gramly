@@ -38,7 +38,8 @@ class LoadScaling(unittest.TestCase):
         ev = scaling.evaluate(json.loads(scaling.DATA.read_text(encoding="utf-8"))["rows"])
         self.assertEqual(scaling.PASS_AT, 1.5)
         self.assertFalse(ev["passed"])
-        self.assertTrue(math.isclose(ev["primary"]["error"], 1.92, abs_tol=0.01))
+        self.assertEqual(ev["primary"]["n"], 5)
+        self.assertTrue(math.isclose(ev["primary"]["error"], 1.82, abs_tol=0.01))
 
 
 if __name__ == "__main__":
