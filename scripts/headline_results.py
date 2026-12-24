@@ -1,0 +1,110 @@
+"""Keep the headline accuracy figures the same everywhere they are published.
+
+data/headline_results.json is built from the MLPerf, light load and router audit studies. --check fails
+when that file is stale or when a public page states a different figure.
+
+    python3 scripts/headline_results.py --check
+    python3 scripts/headline_results.py --write
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import re
+import statistics as stats
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from scripts import validate_light_load as light  # noqa: E402
+from scripts import validate_mlperf_power as power  # noqa: E402
+
+DATA = ROOT / "data/headline_results.json"
+AUDIT = ROOT / "reports/Router baseline audit.md"
+PAGES = ("README.md", "METHODOLOGY.md", "docs/index.html", "docs/research.html", "docs/tools.html", "docs/calculator.html",
+         "docs/llms.txt", "app/public/dashboard.js", "data/report_template.html", "token_carbon.py",
+         "reports/Calibration leaderboard.md")
+
+
+def build() -> dict:
+    ev = power.evaluate(power.load())
+    h, frozen = ev["headline"], ev["frozen_18"]
+    hours = light.usable(light.load())
+    idle = stats.median(light.idle_watts(hours))
+    month, active = light.score(hours, idle), light.score([x for x in hours if x["tokens"]], idle)
+    below, models = re.search(r"\*\*(\d+)/(\d+) models \(", AUDIT.read_text(encoding="utf-8")).groups()
+    return {
+        "_meta": {
+            "command": "python3 scripts/headline_results.py --write",
+            "run_sets": {
+                "6": "Power-limited (MaxQ) runs in reports/Wall validation.md. Part of the 18.",
+                "18": "Frozen historical comparison in reports/Candidate validation.md. Part of the 21.",
+                "21": "Every public MLPerf chat-model power run with a GPU profile, in reports/MLPerf power validation.md.",
+            },
+            "interval": "t interval on system means. It belongs with system_mean, not run_mean.",
+        },
+        "busy": {
+            "runs": h["runs"], "systems": h["systems"], "in_band": h["in_band"],
+            "system_mean": round(h["system_mean"], 2), "interval_95": [round(h["low"], 1), round(h["high"], 1)],
+            "run_mean": round(h["mean"], 2), "min": round(h["min"], 2), "max": round(h["max"], 2),
+        },
+        "frozen_18": {"runs": frozen["runs"], "in_band": frozen["in_band"], "run_mean": round(frozen["mean"], 2)},
+        "light_load": {
+            "hours": month["hours"], "hours_without_requests": month["hours"] - active["hours"],
+            "month_times_low": round(1 / month["ratio"], 1), "active_times_low": round(1 / active["ratio"], 1),
+        },
+        "router": {"models": int(models), "below_threshold": int(below)},
+    }
+
+
+def problems(name: str, text: str, d: dict) -> list[str]:
+    """Figures in one page that disagree with the results file."""
+    busy, load, router = d["busy"], d["light_load"], d["router"]
+    text = re.sub(r"<[^>]+>|\*\*|\]\([^)]*\)|\[|\"\s*\n\s*\"", "", text)
+    lo, hi = busy["interval_95"]
+    found = []
+
+    def expect(pattern: str, *want: str) -> None:
+        for m in re.finditer(pattern, text):
+            if m.groups() != want:
+                found.append(f"{name}: {m[0]!r} should give {', '.join(want)}")
+
+    expect(r"95% interval (\d+\.\d) to (\d+\.\d)", f"{lo:.1f}", f"{hi:.1f}")
+    # An interval on system means must sit beside the system mean, never the run mean.
+    for m in re.finditer(r"95% interval \d", text):
+        if f"{busy['system_mean']:.1f}" not in text[max(0, m.start() - 160):m.start()]:
+            found.append(f"{name}: the 95% interval belongs with the system average, {busy['system_mean']:.1f}")
+    expect(r"(\d+) busy (?:8-GPU |chat |whole-server |server )*(?:MLPerf )?runs", str(busy["runs"]))
+    expect(r"(\d+)/21\b", str(busy["in_band"]))
+    expect(r"(\d+) of (\d+) hours had no requests", str(load["hours_without_requests"]), str(load["hours"]))
+    expect(r"(\d+) of (\d+) models", str(router["below_threshold"]), str(router["models"]))
+    for m in re.finditer(r"about (\d+)(?: times|×|x) too low", text):
+        if not any(abs(int(m[1]) / load[k] - 1) < 0.1 for k in ("month_times_low", "active_times_low")):
+            found.append(f"{name}: {m[0]!r} matches neither light load figure")
+    if re.search(r"85% confidence|confident pick", text):
+        found.append(f"{name}: the router score is not a calibrated confidence")
+    return found
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--write", action="store_true")
+    mode.add_argument("--check", action="store_true")
+    args = ap.parse_args(argv)
+    d = build()
+    text = json.dumps(d, indent=1) + "\n"
+    if args.write:
+        DATA.write_text(text, encoding="utf-8")
+    bad = [p for name in PAGES for p in problems(name, (ROOT / name).read_text(encoding="utf-8"), d)]
+    if not args.write and DATA.read_text(encoding="utf-8") != text:
+        bad.insert(0, "data/headline_results.json is stale")
+    for p in bad:
+        print(p, file=sys.stderr)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

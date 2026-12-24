@@ -71,7 +71,7 @@
 <p><a href="./disclosure-index.html">Download the data</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md">Review changes</a> · <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Submit a correction</a></p>
 </section>
 <section><h2>Can we tell which endpoint emits less?</h2>
-<p>In a <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md">routing study</a>, the leading endpoint fell short of the 85% confidence threshold for 15 of 17 models. The study compares modelled scenarios. We still need measured outcomes to check those choices.</p>
+<p>In a <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md">routing study</a>, the leading endpoint scored below the 0.85 decision threshold for 15 of 17 models. The score is modelled. We still need measured outcomes to calibrate it.</p>
 <a href="./research.html">Read the findings and reproduce the experiments</a></section>
 </div>
 <footer>Gramly · <a href="https://github.com/fiacrerougieux/gramly">GitHub</a> · <a href="https://github.com/fiacrerougieux/gramly#citation">Cite the dataset</a></footer>

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Accuracy figures now come from one results file, and tests fail if a page disagrees with it. The 95% interval of 2.4 to 6.0 now sits beside the average it describes: 3.8 times, weighting each of six systems equally. No estimates changed.
+- The router's 0.85 threshold is described as a modelled score that has not been calibrated against measured outcomes. It was called a confidence threshold before.
+- The README cites the v0.9.0 archive.
+
 ## [0.9.0] - 2026-12-24
 
 - Added two checks on busier servers. With 20 users on the metered H100 server, the default gives 0.47 to 1.06 times the reading. On a liquid-cooled B200 rack, the liquid-cooling formula comes within 3% of the rack meter. No estimates changed.

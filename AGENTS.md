@@ -39,6 +39,9 @@ python3 scripts/no_network.py -- python3 scripts/build_disclosure_index.py --che
 python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py --check
 python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py --check
 
+# Verify headline accuracy figures agree across the README, site, dashboard and reports
+python3 scripts/no_network.py -- python3 scripts/headline_results.py --check
+
 # Verify router baseline audit manifest (fails on changed inputs or digest mismatch; reports source hashes)
 python3 scripts/no_network.py -- python3 scripts/audit_router_baselines.py --verify
 

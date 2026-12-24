@@ -75,7 +75,7 @@ footer{border-top:1px solid var(--rule)}
 <p class="topic">Gramly Research: estimates against whole-server meters</p>
 <h1 id="coverage" aria-live="polite"><span>1 of 18</span> meter readings fell inside our estimated range</h1>
 <p><span id="miss">Our default estimates ran 1.5 to 10.2 times the measured energy.</span> These are retrospective tests of the default estimator on busy eight-GPU servers.</p>
-<p>A wider set of <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md">21 runs across six systems</a> gives an average of about 4 times (95% interval 2.4 to 6.0). On <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md">one lightly loaded server</a> the default was about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours).</p>
+<p>A wider set of <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md">21 runs across six systems</a> averages 3.8 times the measured energy, weighting each system equally (95% interval 2.4 to 6.0). The 18 runs charted here are a fixed subset of those 21, and the 6 power-limited runs are part of the 18. On <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md">one lightly loaded server</a> the default was about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours).</p>
 </header>
 <main>
 <section id="meters" hidden>
@@ -96,13 +96,13 @@ footer{border-top:1px solid var(--rule)}
 <script src="./meters.js?v=8af64f35e684"></script>
 <section class="picks">
 <div>
-<h2>For 15 of 17 models, we can’t confidently pick the lowest-emission endpoint</h2>
-<p>The leading endpoint fell below the router’s 85% threshold against at least one alternative. The comparison uses modelled uncertainty. Metered outcomes remain unknown.</p>
+<h2>For 15 of 17 models, the evidence can’t separate the lowest-emission endpoint</h2>
+<p>The leading endpoint scored below the router’s 0.85 decision threshold against at least one alternative. The score is modelled and has not been calibrated against measured provider outcomes.</p>
 <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md">Routing audit</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md">All reports</a>
 </div>
 <div>
-<div class="squares" role="img" aria-label="17 squares, one for each model. 2 are filled for a confident pick and 15 are empty."><i class=on></i><i class=on></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<p><b>2 confident picks</b>, 15 with too little evidence</p>
+<div class="squares" role="img" aria-label="17 squares, one for each model. 2 are filled for models that met the threshold and 15 are empty."><i class=on></i><i class=on></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p><b>2 met the threshold</b>, 15 with too little evidence</p>
 </div>
 </section>
 <section>
