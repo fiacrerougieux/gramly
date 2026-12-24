@@ -86,7 +86,7 @@ Also freeze these fields:
 | `idle_W` | Loaded idle power of the whole server |
 | `constant_W` | Mean server power from commissioning |
 | `forecast_output_tokens_per_s` | Predicted successful output tokens/s over the whole window, for every cell |
-| `load_model_W` (optional) | For each cap, `[output tokens/s, server W]` points from the load-aware model |
+| `load_model_W` (optional) | For each cap, `[output tokens/s, server W]` points from the load-aware model. The first candidate is the [experimental load model](../../reports/Load%20model.md), with idle and busy watts from commissioning |
 
 Predictions are scored in two groups, because they answer different questions.
 

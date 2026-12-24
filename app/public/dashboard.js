@@ -300,7 +300,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
   }
 
   // Copied from LOAD_SCENARIOS in token_carbon.py; scripts/headline_results.py --check compares them.
-  const LOAD_SCENARIOS = [["Busy server", 0.098, 0.69], ["Moderate load", 0.94, 2.1], ["Light load", 2.8, 15]];
+  const LOAD_SCENARIOS = [["Busy benchmark servers", 0.098, 0.69], ["20 users on an H100 server", 0.94, 2.1], ["Quiet H100 server", 2.8, 15]];
   const IDLE_ALLOWANCE = 1.11;
 
   function context(rows, mid, low, high, comparison, span, shownMid = mid) {

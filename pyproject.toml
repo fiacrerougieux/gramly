@@ -50,7 +50,7 @@ only-include = [
     "statusline.py", "usage_import.py", "usage_sources.py", "data/usage_sources.json", "otel.py", "mcp_server.py", "label.py", "zone_codes.json",
     "data/annual_intensity.json", "data/boundary_gaps.json", "data/closed_model_sizes.json", "data/dc_power_hierarchy.json", "data/disclosure.json",
     "data/google_cfe.json", "data/inferencex_power.json", "data/list_prices.json",
-    "data/model_speeds.json", "data/pareto_results.json", "data/provider_hardware.json",
+    "data/model_speeds.json", "data/pareto_results.json", "data/opt_in_hardware.json", "data/provider_hardware.json",
     "data/server_profiles.json",
     "data/provider_zones.json", "data/report_template.html", "data/training.json",
 ]

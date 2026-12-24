@@ -15,13 +15,14 @@
   "provenance": {
     "estimator_version": "0.9.0",
     "code": {
-      "commit": "184cd058760da471e6d326a5874cb40f9892ac71",
+      "commit": "86711079b7dc44de65e5f0afe4aa1565ee05dc83",
       "dirty": true
     },
     "inputs": {
       "data/server_profiles.json": "86eb5bf79a1ecaf465e9c27b47cb543d7e4c95502bd1ed52346fa21ba6d93421",
       "data/provider_zones.json": "9ccb87bae51a1ec7ecf33b264fe651d3fe8445bc3388c79b678de2caac76efe2",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
+      "data/opt_in_hardware.json": "0d0e1171f452a3c794efaab3f8a2172a227ca1ed3c49782109b8f85b23b8ff63",
       "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
       "data/inferencex_power.json": "de2ccfc9ffe0ca2c3fff73f4643a497a38a1ef174c97d4e18cbf54ea44db30bc",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7",
@@ -30,10 +31,10 @@
     }
   },
   "sources": {
-    "token_carbon.py": "65996d1d9df2248f63c02a7e4f220127c6a34a57de59593b5abb0c2a7c86dcee",
+    "token_carbon.py": "beb4dc9bde8edb33cb4bb8294c43440400bed3348ed9e8592f76348159f7cc81",
     "grid.py": "0b27bce9c3dcb327930fe7cc10ae98b7728226b5a24947f74ddbdabe116a7d5a",
     "router.py": "63ebab942d5b331e2ac3cc55422f14ea41f9b7941a262fdc4c876c9cc6b28150",
-    "provenance.py": "b4a12502edbab08dcc6e41733598b3839c048ca0e31f10ba832ce9f7b730094d",
+    "provenance.py": "3a562141a3c2ce224cda0897136e7118884467e660640febe71d59a5a0a526b1",
     "scripts/audit_router_baselines.py": "7712ba802ef07b47939090ba148c9f75c45fe11e8c31e0a6d0e008a0b1aef67b"
   },
   "result_digest": "0aa2cd573ca02b15863d21361bcafcc01cb6a1a6b77d0dbd3893543e88ff009b",

@@ -32,6 +32,7 @@ ESTIMATOR_INPUTS = (
     "data/server_profiles.json",
     "data/provider_zones.json",
     "data/provider_hardware.json",
+    "data/opt_in_hardware.json",
     "data/annual_intensity.json",
     "data/inferencex_power.json",
     "data/google_cfe.json",

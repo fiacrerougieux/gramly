@@ -259,11 +259,12 @@ WALL_CHECK = ("on 21 busy 8-GPU server runs across 6 systems, defaults averaged 
 # (key, label, lowest, highest, where it was measured). Each pair is the spread of readings, not a confidence
 # interval, and no case is a best guess. scripts/headline_results.py --check recomputes the numbers.
 LOAD_SCENARIOS = (
-    ("busy", "Busy server", 0.098, 0.69, "21 benchmark runs at full load, 6 systems"),
-    ("moderate", "Moderate load", 0.94, 2.1, "one 8-GPU H100 server with 20 steady users, 8 runs"),
-    ("light", "Light load", 2.8, 15.0, "the same server at 30 or more output tokens/s, 117 hours"),
+    ("busy", "Busy benchmark servers", 0.098, 0.69, "21 benchmark runs at full load, 6 systems"),
+    ("moderate", "20 users on an H100 server", 0.94, 2.1, "one 8-GPU H100 server with 20 steady users, 8 runs"),
+    ("light", "Quiet H100 server", 2.8, 15.0, "the same server at 30 or more output tokens/s, 117 hours"),
 )
 LOAD_SCENARIO_NOTE = ("Illustrative: ranges of meter readings on a few NVIDIA servers, applied to this estimate. "
+                      "We can't say how likely each one is, and together they are not an uncertainty range. "
                       "Electricity only. Nearly idle servers use far more per token.")
 LIFETIME_S_LOW = 6 * 365 * 24 * 3600   # 6 yr -> lower embodied/s
 LIFETIME_S_HIGH = 4 * 365 * 24 * 3600  # 4 yr -> higher embodied/s
@@ -528,6 +529,9 @@ INFERENCEX_ALIASES: dict[str, str] = _IX_DB.get("aliases", {})
 
 _HW_PATH = DATA / "provider_hardware.json"
 PROVIDER_HARDWARE: dict = json.loads(_HW_PATH.read_text()) if _HW_PATH.exists() else {}
+# Chips with no measured energy, for hardware= only. Kept apart so the frozen benchmark inputs don't change.
+PROVIDER_HARDWARE.setdefault("hardware", {}).update(
+    json.loads((DATA / "opt_in_hardware.json").read_text(encoding="utf-8"))["hardware"])
 
 _DC_PATH = DATA / "dc_power_hierarchy.json"
 DC_POWER_HIERARCHY: dict = json.loads(_DC_PATH.read_text(encoding="utf-8")) if _DC_PATH.exists() else {}
@@ -2520,7 +2524,7 @@ class Footprint:
         load_line = ""
         if cases := self.load_scenarios():
             load_line = "  server load unknown, so electricity could be:\n" + "".join(
-                f"    {c['label'].lower():<14} {_sig3(c['usage_g_low']*1000)}–{_sig3(c['usage_g_high']*1000)} mg CO2e "
+                f"    {c['label']:<26} {_sig3(c['usage_g_low']*1000)}–{_sig3(c['usage_g_high']*1000)} mg CO2e "
                 f"(based on {c['measured_on']})\n" for c in cases)
         cov = (f"  [regime: {regime_label}; energy range held the measured value in {RANGE_COVERAGE[0]*100:.0f}–{RANGE_COVERAGE[1]*100:.0f}% "
                f"of in-sample GPU cases by group, 1/21 in separate AC wall tests]")

@@ -14,13 +14,13 @@ Gramly is an open research project. We review what AI companies publish about in
 
 ### Server load changes the answer
 
-Energy per token depends heavily on how busy a server is, and providers do not publish that. Gramly shows three cases with equal weight. Each is the range of meter readings divided by our default estimate.
+Energy per token depends heavily on how busy a server is, and providers do not publish that. Gramly shows three reference cases. Each is the range of meter readings divided by our default estimate. We can't say how likely each case is for a provider, and together they are not an uncertainty range.
 
 | Server load | Measured ÷ default | Where it was measured |
 |---|---:|---|
-| Busy | 0.098 to 0.69 | 21 benchmark runs at full load, 6 systems |
-| Moderate | 0.94 to 2.1 | One 8-GPU H100 server with 20 steady users, 8 runs |
-| Light | 2.8 to 15 | The same server at 30 or more output tokens/s, 117 hours |
+| Busy benchmark servers | 0.098 to 0.69 | 21 benchmark runs at full load, 6 systems |
+| 20 users on an H100 server | 0.94 to 2.1 | One 8-GPU H100 server with 20 steady users, 8 runs |
+| Quiet H100 server | 2.8 to 15 | The same server at 30 or more output tokens/s, 117 hours |
 
 These cases are illustrative. They come from a few NVIDIA servers and cover electricity only. The default numbers have not changed.
 
@@ -55,6 +55,12 @@ gen = {"model": "deepseek/deepseek-r1", "provider_name": "DeepInfra", "created_a
 f = tc.footprint(gen, offline=True)
 print(f"{f.usage_g_low:.2g} to {f.usage_g_high:.2g} g CO2e, mid {f.usage_g_mid:.2g}")
 # 0.035 to 1 g CO2e, mid 0.23
+
+for c in f.load_scenarios():   # what meters read on real servers, applied to this request
+    print(f"{c['label']}: {c['usage_g_low']:.2g} to {c['usage_g_high']:.2g} g")
+# Busy benchmark servers: 0.021 to 0.14 g
+# 20 users on an H100 server: 0.2 to 0.44 g
+# Quiet H100 server: 0.59 to 3.1 g
 ```
 
 Grams are gCO2e for the one request. The example shows operational emissions. The calculator also includes a share of hardware manufacturing (`embodied_g`). Offline estimates use annual grid averages.

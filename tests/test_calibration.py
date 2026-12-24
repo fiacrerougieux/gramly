@@ -643,8 +643,24 @@ class CalibrationTests(unittest.TestCase):
                 self.assertIsInstance(entry.get("intensity"), (int, float))
                 self.assertGreaterEqual(entry["intensity"], 0)
 
+    def test_opt_in_chips_are_flagged_and_unused_by_default(self):
+        opt_in = json.loads((DATA / "opt_in_hardware.json").read_text())["hardware"]
+        db = json.loads((DATA / "provider_hardware.json").read_text())
+        self.assertFalse(set(opt_in) & set(db["hardware"]))
+        fleets = json.dumps([db["provider_defaults"], db["provider_model_overrides"], db["global_fallback"]])
+        for g, spec in opt_in.items():
+            with self.subTest(gpu=g):
+                self.assertTrue(spec["opt_in"])
+                self.assertEqual(spec["evidence_grade"], "E")
+                self.assertNotIn(g, fleets)
+                fp = tc.footprint({"model": "deepseek/deepseek-r1", "native_tokens_prompt": 8000,
+                                   "native_tokens_completion": 1000}, zones=["CN"], hardware=g, offline=True)
+                self.assertEqual(fp.provenance["hardware_class"], g)
+                self.assertGreater(fp.energy_wh, 0)
+
     def test_provider_hardware_sources_complete(self):
         hw_db = json.loads((DATA / "provider_hardware.json").read_text())
+        hw_db["hardware"] |= json.loads((DATA / "opt_in_hardware.json").read_text())["hardware"]
         self.assertGreater(len(hw_db["hardware"]), 0)
         for g, spec in hw_db["hardware"].items():
             with self.subTest(gpu=g):
