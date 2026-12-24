@@ -161,6 +161,8 @@ HW_SHORT_LABELS: dict[str, str] = {
     "trainium2": "AWS Trainium2",
     "trainium3": "AWS Trainium3",
     "ascend_910c": "Huawei Ascend 910C",
+    "ascend_950pr": "Huawei Ascend 950PR (est.)",
+    "zhenwu_810e": "Alibaba Zhenwu 810E (est.)",
     "vr200": "NVIDIA Vera Rubin (est.)",
     "h20": "NVIDIA H20 (est.)",
     "maia200": "Microsoft Maia 200 (est.)",
@@ -174,7 +176,8 @@ HW_LOGO: dict[str, list[str]] = {
     "h20": ["H20", "nv"], "mi300x": ["MI300X", "amd"], "mi325x": ["MI325X", "amd"], "mi355x": ["MI355X", "amd"],
     "tpu_v4": ["v4", "tpu"], "tpu_v5e": ["v5e", "tpu"], "tpu_v5p": ["v5p", "tpu"], "tpu_v6e": ["v6e", "tpu"],
     "tpu_v7": ["v7", "tpu"], "trainium2": ["Trn2", "trn"], "trainium3": ["Trn3", "trn"],
-    "ascend_910c": ["910C", "asc"], "maia200": ["M200", "maia"],
+    "ascend_910c": ["910C", "asc"], "ascend_950pr": ["950PR", "asc"],
+    "zhenwu_810e": ["810E", "zw"], "maia200": ["M200", "maia"],
 }
 NON_GPU_LOGO = {"groq": ["LPU", "lpu"], "cerebras": ["WSE-3", "wse"], "sambanova": ["RDU", "rdu"], "tenstorrent": ["TT", "tt"]}
 

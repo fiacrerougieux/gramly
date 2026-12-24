@@ -1033,6 +1033,31 @@ COMPANY_LOGOS = {
     "xAI": "xai"
 }
 
+# Logos for providers we haven't graded. Anyone in neither table gets their initial instead.
+PROVIDER_LOGOS = {
+    "Ant Digital": "antgroup",
+    "Arcee AI": "arcee",
+    "AssemblyAI": "assemblyai",
+    "Clarifai": "clarifai",
+    "Claude Platform on AWS": "claude",
+    "Decart": "decart",
+    "Doubleword": "doubleword",
+    "Featherless": "featherless",
+    "GMICloud": "gmicloud",
+    "Inception": "inception",
+    "Inceptron": "inceptron",
+    "Inferact vLLM": "vllm",
+    "InferenceNet": "inference",
+    "Io Net": "ionet",
+    "Modular": "modular",
+    "Morph": "morph",
+    "NextBit": "nextbit",
+    "Pareto Inference": "pareto",
+    "Phala": "phala",
+    "StreamLake": "streamlake",
+    "Xiaomi": "xiaomimimo",
+}
+
 
 def render_rankings(index: dict[str, Any]) -> str:
     """Rank within roles by unrounded points. Each role has one denominator."""
@@ -1193,7 +1218,7 @@ input[type="search"]{{min-width:220px}}
 .tier-grid{{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}}
 .tier-card{{background:var(--surface);border:1px solid var(--rule);padding:10px 12px;border-top:3px solid var(--accent)}}
 .tier-card b{{font:600 26px/1.1 Georgia,serif;display:block}}
-.tier-card span{{font-size:12px;color:var(--secondary);display:block;margin-top:4px}}
+.tier-card span:not(.badge){{font-size:12px;color:var(--secondary);display:block;margin-top:4px}}
 .badge{{display:inline-block;padding:2px 7px;border-radius:3px;font-size:12px;font-weight:700;letter-spacing:.03em}}
 .t-S{{background:#0d5c54;color:#fff}}
 .t-A{{background:#1c7c71;color:#fff}}
@@ -1213,6 +1238,7 @@ th.num,td.num{{text-align:right}}
 th{{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);background:var(--faint)}}
 tr:last-child td{{border-bottom:0}}
 .company-logo{{vertical-align:middle;margin-right:8px}}
+.initial{{display:inline-block;box-sizing:border-box;width:22px;height:22px;border:1px solid #666;border-radius:5px;color:#111;font:600 12px/20px system-ui,sans-serif;text-align:center}}
 @media(prefers-color-scheme:dark){{.company-logo{{filter:invert(1)}}}}
 .dots{{display:inline-flex;gap:3px;vertical-align:middle}}
 .dots i{{width:8px;height:8px;border-radius:50%;background:var(--rule);display:inline-block}}
@@ -1338,9 +1364,10 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
 </main>
 <script>
 const INDEX = {embedded_json};
-const logos = {json.dumps({name: versioned("logos/" + key + ".svg") for name, key in COMPANY_LOGOS.items()})};
+const logos = {json.dumps({name: versioned("logos/" + key + ".svg") for name, key in (COMPANY_LOGOS | PROVIDER_LOGOS).items()})};
 function companyLogo(name) {{
-  return logos[name] ? '<img class="company-logo" src="./' + logos[name] + '" width="22" height="22" alt="">' : '';
+  return logos[name] ? '<img class="company-logo" src="./' + logos[name] + '" width="22" height="22" alt="">' :
+    '<span class="company-logo initial" aria-hidden="true">' + esc(name.charAt(0)) + '</span>';
 }}
 const el = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
@@ -1438,7 +1465,7 @@ function renderProviders() {{
     const zPreview = p.resolved_zones.slice(0, 4).join(', ') + (p.resolved_zones.length > 4 ? ' (+' + (p.resolved_zones.length - 4) + ')' : '');
     const tierBadge = p.disclosure_tier ? '<span class="badge t-' + esc(p.disclosure_tier) + '">' + esc(p.disclosure_tier) + '</span>' : '<span class="note">ungraded</span>';
     return '<tr>' +
-      '<td>' + companyLogo(p.disclosure_company) + '<b>' + esc(p.name) + '</b></td>' +
+      '<td>' + companyLogo(p.disclosure_company || p.name) + '<b>' + esc(p.name) + '</b></td>' +
       '<td><span class="badge conf-' + esc(p.confidence) + '">' + esc(p.confidence) + '</span></td>' +
       '<td>' + esc(p.zone_count) + ': <span class="note">' + esc(zPreview) + '</span></td>' +
       '<td class="num">' + esc(gridStr) + '</td>' +

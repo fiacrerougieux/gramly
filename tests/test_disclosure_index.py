@@ -164,6 +164,13 @@ class DisclosureIndexTests(unittest.TestCase):
                 grades = [str(company["grades"][k]["g"]) for k in bdi.CRITERION_NAMES]
                 self.assertEqual(re.findall(r'data-grade="([^"]+)"', row), grades)
 
+    def test_every_provider_logo_exists_and_matches_a_provider(self):
+        providers = {p["name"]: p for p in json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))["providers"]}
+        ungraded = {n for n, p in providers.items() if not p["disclosure_company"]}
+        self.assertLessEqual(set(bdi.PROVIDER_LOGOS), ungraded)
+        used = {*bdi.COMPANY_LOGOS.values(), *bdi.PROVIDER_LOGOS.values()}
+        self.assertEqual(used, {p.stem for p in (ROOT / "docs/logos").glob("*.svg")})
+
     def test_docs_and_readme_counts_and_versions_stay_in_sync(self):
         import token_carbon
 

@@ -1,4 +1,5 @@
 import hardwareDb from "../../../data/provider_hardware.json";
+import optInHardware from "../../../data/opt_in_hardware.json";
 import spec from "../../../data/usage_sources.json";
 import { discoverUsage, hash, native, parseUsage, usageRoots, type NativeAgent } from "./usage.ts";
 import type { AppDatabase, SessionRow } from "../db.ts";
@@ -11,7 +12,7 @@ import { discoverOpenCodeFiles, opencodeRoots, parseOpenCodeFile } from "./openc
 import { discoverPiFiles, parsePiFile, piRoots } from "./pi.ts";
 import type { AgentKind, AgentScanSummary, DiscoveredFile, ParsedSession } from "./types.ts";
 
-const hardwareSpecs: Record<string, { rack_profile: string }> = hardwareDb.hardware;
+const hardwareSpecs: Record<string, { rack_profile: string }> = { ...hardwareDb.hardware, ...optInHardware.hardware };
 
 export function sessionRackProfile(hardware: Set<string>): string | null {
   const racks = new Set<string>();

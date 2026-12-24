@@ -528,6 +528,9 @@ INFERENCEX_ALIASES: dict[str, str] = _IX_DB.get("aliases", {})
 
 _HW_PATH = DATA / "provider_hardware.json"
 PROVIDER_HARDWARE: dict = json.loads(_HW_PATH.read_text()) if _HW_PATH.exists() else {}
+# Chips with no measured energy, for hardware= only. Kept apart so the frozen benchmark inputs don't change.
+PROVIDER_HARDWARE.setdefault("hardware", {}).update(
+    json.loads((DATA / "opt_in_hardware.json").read_text(encoding="utf-8"))["hardware"])
 
 _DC_PATH = DATA / "dc_power_hierarchy.json"
 DC_POWER_HIERARCHY: dict = json.loads(_DC_PATH.read_text(encoding="utf-8")) if _DC_PATH.exists() else {}
