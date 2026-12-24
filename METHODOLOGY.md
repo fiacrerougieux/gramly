@@ -44,6 +44,27 @@ The result in joules per generated token already includes prefill, host overhead
 
 The [profile generator](./scripts/validate_candidate.py) uses configuration identifiers from the measured runs. Forecasts exclude target speeds and AC readings. The [validation report](./reports/Candidate%20validation.md) documents the 197 reference submissions, vendor exclusions, assumed batch sizes and transfer model.
 
+### Server load and energy accounting
+
+Providers do not publish how busy their servers are, so each GPU estimate on the default serving setting comes with three cases: busy, moderate and light (`LOAD_SCENARIOS`). None is a best guess. Each case multiplies the default electricity estimate by the lowest and highest ratio of metered to estimated energy seen at that load.
+
+- **Busy:** 21 MLPerf runs at full load on six systems.
+- **Moderate:** eight 15-minute runs with 20 steady users on one 8-GPU H100 server.
+- **Light:** 117 hours on that same server at 30 or more output tokens/s, grouped by output rate. Below that rate the server is close to idle, and energy per token keeps rising with no useful upper limit.
+
+The ranges are illustrative. They show what meters read on a few NVIDIA servers, not a forecast for a provider, and moderate and light load come from a single machine. They leave out manufacturing. They do not appear when the caller sets a different batch or serving regime, or for non-GPU chips. Two providers can run at different loads, so a comparison that assumes equal load can flip.
+
+These terms are used for a server's electricity:
+
+| Term | Meaning | In the estimate |
+|---|---|---|
+| Idle | Power drawn with models loaded and no requests | Default: an 11% allowance (`IDLE_OVERHEAD_MID`). Load cases: already in the meter readings, so the allowance is removed first |
+| Incremental | Energy above idle that requests add | Reported only for the metered server, in [`reports/Light load validation.md`](./reports/Light%20load%20validation.md) |
+| Allocated | All server energy, idle included, shared across the output tokens of the period | The basis of every load case and meter comparison |
+| Startup | Loading a model before it can serve | Not counted |
+
+Allocated energy is an accounting share. Skipping one request saves closer to the incremental figure.
+
 ### Qwen3 Coder estimates
 
 The [30B checkpoint](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct) uses 3.3B of 30.5B parameters per token and selects eight of 128 experts. The [480B checkpoint](https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct) uses 35B of 480B parameters and selects eight of 160 experts. OpenRouter calls the larger model [`qwen/qwen3-coder`](https://openrouter.ai/qwen/qwen3-coder). The explicit FP8 checkpoint defaults to eight-bit weights. Both sizes assume BF16 keys and values.

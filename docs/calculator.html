@@ -802,6 +802,11 @@ main :is(h2,h3),.cmp-verdict .cv-head,#fp .fp-verdict{font-family:var(--sans)!im
 #big{font:650 clamp(32px,4.4vw,56px)/1.06 var(--sans);letter-spacing:-.035em;margin:0}
 #big span{color:var(--accent);white-space:nowrap}
 .central{font-size:20px;line-height:1.4;margin:14px 0 0;max-width:none}
+.loads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 0;padding:0;list-style:none}
+.loads li{background:var(--surface);border-radius:8px;padding:14px 16px;font-size:14px;color:var(--secondary)}
+.loads b{display:block;font-size:15px;color:var(--ink)}
+.loads strong{display:block;font:600 22px/1.3 var(--sans);color:var(--ink);margin:4px 0}
+@media(max-width:700px){.loads{grid-template-columns:1fr}}
 .outside{background:var(--surface);border-radius:8px;padding:14px 16px;margin:20px 0 14px;max-width:none}
 .outside b{color:var(--wine)}
 #call .sub{font-size:14px;color:var(--secondary)}
@@ -889,6 +894,7 @@ main :is(h2,h3),.cmp-verdict .cv-head,#fp .fp-verdict{font-family:var(--sans)!im
   <div id="call" aria-live="polite">
    <p id="headline"></p>
    <h2 id="big"></h2>
+   <ul class="loads" id="loads" aria-label="Electricity emissions by server load"></ul>
    <p class="central" id="central"></p>
    <p class="outside" id="bigcov"></p>
    <div class="sub" id="bigsub"></div><div class="sub" id="energy-method"></div>
@@ -1821,13 +1827,21 @@ function render(){
  const clampX=v=>Math.max(8,Math.min(92,X(v)));
  const close=shown.length===2&&Math.abs(X(shown[1].md)-X(shown[0].md))<16;
  $("axis").innerHTML=(r.hi>r.lo?`<div class="rng" style="left:${X(r.lo)}%;width:${X(r.hi)-X(r.lo)}%"></div>`:"")+Object.entries(ZI).map(([z,v])=>`<div class="d${cand.has(z)?" on":""}" style="left:${X(v)}%" title="${esc(z)} ${v} g/kWh"></div>`).join("")+shown.map((z,i)=>`<div class="lab" style="left:${clampX(z.md)}%;bottom:${14+(close&&i?18:0)}px">${esc(z.z)} ${Math.round(z.md)}</div>`).join("")+[0,200,400,600].map(t=>`<div class="tick" style="left:${X(t)}%">${t}</div>`).join("");
- $("big").innerHTML=`Between <span>${grams(lo)}</span> and <span>${grams(hi)}</span> of CO₂e`;
- $("central").innerHTML=`Central estimate <b>${grams(mid)}</b>. The top of the range is ${sig(ratio)} times the bottom.`;
+ const loads=loadScenarios(r.useMid,S.reg,e.hw.nonGpu);
+ $("loads").hidden=!loads.length;
+ $("loads").innerHTML=loads.map(c=>`<li><b>${esc(c.label)}</b><strong>${grams(c.lo)} to ${grams(c.hi)}</strong>Based on ${esc(c.where)}.</li>`).join("");
+ if(loads.length){
+  $("big").innerHTML=`Between <span>${grams(loads[0].lo)}</span> and <span>${grams(loads[2].hi)}</span> of CO₂e, depending on server load`;
+  $("central").innerHTML=`${esc(LOAD_NOTE)} Our default model gives ${grams(lo)} to ${grams(hi)}, middle ${grams(mid)}, with hardware manufacturing included. It does not know the server’s load.`;
+ }else{
+  $("big").innerHTML=`Between <span>${grams(lo)}</span> and <span>${grams(hi)}</span> of CO₂e`;
+  $("central").innerHTML=`Central estimate <b>${grams(mid)}</b>. The top of the range is ${sig(ratio)} times the bottom.`;
+ }
  providerPlot();
  $("bigsub").textContent=`Electricity plus hardware manufacturing, B=${e.bMid} · ${sig(mid/S.out*1000,2)} µg/out tok · energy ${sig(r.meterLo*1000)}–${sig(r.meterHi*1000)} mWh`;
  const regLab={single_node:"single-node B=16–256 (default B=64)",interactive:"interactive B=8 (4–16)",single_stream:"single-stream B=1",agentic_single_stream:"dedicated single-stream B=1 + host/idle"}[S.reg]||S.reg;
  $("energy-method").textContent=`${e.method} · Serving regime: ${regLab} · Whole-server throughput unavailable.`;
- $("bigcov").innerHTML='<b>The true figure may fall outside this range.</b> On <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md">21 busy server runs</a>, defaults averaged about 4× the meter, and 20 measurements fell outside the range. On one lightly loaded server, defaults were about 30× too low.';
+ $("bigcov").innerHTML='<b>The true figure may fall outside the default range.</b> On <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md">21 busy server runs</a>, defaults averaged about 4× the meter, and 20 measurements fell outside the range. On one lightly loaded server, defaults were about 30× too low.';
  {const t=tokenSplit(e,mid,S.inp+S.cac,S.out);
   $("split").textContent=`By token type (mid): prompt ${sig(t.unc)} mg${S.cac?` · cached prompt ${sig(t.cac)} mg`:""} · generated ${sig(t.gen)} mg. Per million tokens: input ${t.inMt==null?"–":sig(t.inMt/1000)+" g"}, output ${sig(t.outMt/1000)} g. Reasoning tokens count as generated.`;}
  const notes=[];
@@ -1973,7 +1987,8 @@ function renderCompare(){
   const costTxt=Math.abs(costDelta)<1?"similar list cost":`${costDelta>0?"+":""}${Math.round(costDelta)}% est. cost`;
   v.className="cmp-verdict ok";
   const mx=Math.max(a.totHi,b.totHi)||1,bar=(o,lab,win)=>`<div class="cv-row${win?" win":""}"><span class="cv-l">${lab}</span><span class="cv-t"><i class="cv-r" style="left:${(o.totLo/mx*100).toFixed(1)}%;width:${Math.max(.4,(o.totHi-o.totLo)/mx*100).toFixed(1)}%"></i><i class="cv-b" style="width:${Math.max(.3,o.totMid/mx*100).toFixed(1)}%"></i><b class="cv-n" style="left:${Math.max(.3,o.totMid/mx*100).toFixed(1)}%">${sig(o.totMid,2)} mg</b></span></div>`;
-  v.innerHTML=`<div class="cv-head">${esc(w.m[0])} on ${esc(w.p.name.replace(" · "," in "))}: modelled CO₂e is ${Math.round(diffPct)}% lower</div><div class="cv-bars">${bar(a,"A",winA)}${bar(b,"B",!winA)}</div><div class="small mute">${wLbl} paired model score: ${(prob*100).toFixed(0)}% (sensitivity score, not a calibrated probability).</div><div class="small mute">Trade-off: ${costTxt}${stickNote} · latency not modelled · Scope 2 attribution (not guaranteed physical abatement)</div>`;
+  const flip=(l.totMid-w.e.emb)/w.useMid;
+  v.innerHTML=`<div class="cv-head">${esc(w.m[0])} on ${esc(w.p.name.replace(" · "," in "))}: modelled CO₂e is ${Math.round(diffPct)}% lower</div><div class="cv-bars">${bar(a,"A",winA)}${bar(b,"B",!winA)}</div><div class="small mute">${wLbl} paired model score: ${(prob*100).toFixed(0)}% (sensitivity score, not a calibrated probability).</div><div class="small mute">This assumes both servers are equally busy. ${wLbl} loses its lead if its server uses more than ${sig(flip,2)} times the electricity per token we assume and the other does not. Measured servers used ${sig(LOAD_SCENARIOS[0][2],2)} to ${sig(LOAD_SCENARIOS[2][3],2)} times the default, depending on load.</div><div class="small mute">Trade-off: ${costTxt}${stickNote} · latency not modelled · Scope 2 attribution (not guaranteed physical abatement)</div>`;
  }else{
   const costDelta=b.cost>0?((a.cost-b.cost)/b.cost*100):0;
   v.className="cmp-verdict tie";

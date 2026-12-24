@@ -253,6 +253,8 @@ def _fp_to_dict(fp: tc.Footprint, *, size_assumed: bool = False, include_trainin
         "usage_g_mid": round(fp.usage_g_mid, 6),
         "usage_g_high": round(fp.usage_g_high, 6),
         "embodied_g": round(fp.embodied_g, 6),
+        "load_scenarios": fp.load_scenarios(),
+        "load_scenario_note": tc.LOAD_SCENARIO_NOTE,
         "total_g_low": round(fp.usage_g_low + fp.embodied_g, 6),
         "total_g_mid": round(fp.usage_g_mid + fp.embodied_g, 6),
         "total_g_high": round(fp.usage_g_high + fp.embodied_g, 6),

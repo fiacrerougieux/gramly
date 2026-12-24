@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 import statistics as stats
@@ -18,6 +19,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+import token_carbon as tc  # noqa: E402
 from scripts import validate_light_load as light  # noqa: E402
 from scripts import validate_mlperf_power as power  # noqa: E402
 
@@ -26,6 +28,36 @@ AUDIT = ROOT / "reports/Router baseline audit.md"
 PAGES = ("README.md", "METHODOLOGY.md", "docs/index.html", "docs/research.html", "docs/tools.html", "docs/calculator.html",
          "docs/llms.txt", "app/public/dashboard.js", "data/report_template.html", "token_carbon.py",
          "reports/Calibration leaderboard.md")
+
+
+def two(x: float) -> float:
+    return float(f"{x:.2g}")
+
+
+def scenarios(ev: dict, hours: list[dict], idle: float) -> dict:
+    """Lowest and highest meter reading over the default at each load, with how many runs or hours it covers."""
+    busy = ev["headline"]
+    moderate = [1 / r["ratio"] for r in light.load_test()]
+    # Below MIN_EXTRA_RATE the server is close to idle, and energy per token has no useful upper limit.
+    groups = [s for _, s in light.bins(hours, idle) if s["rate"] >= light.MIN_EXTRA_RATE]
+    quiet = [1 / s["ratio"] for s in groups]
+    return {"busy": {"times_default": [two(1 / busy["max"]), two(1 / busy["min"])], "runs": busy["runs"], "systems": busy["systems"]},
+            "moderate": {"times_default": [two(min(moderate)), two(max(moderate))], "runs": len(moderate)},
+            "light": {"times_default": [two(min(quiet)), two(max(quiet))], "hours": sum(s["hours"] for s in groups)}}
+
+
+def scenario_problems(d: dict, estimator: tuple, dashboard: str) -> list[str]:
+    """Load scenarios in the estimator or dashboard that differ from the measurements."""
+    found = []
+    for key, label, lo, hi, where in estimator:
+        want = d["load_scenarios"][key]
+        if [lo, hi] != want["times_default"] or any(str(v) not in re.findall(r"\d+", where) for k, v in want.items() if k != "times_default"):
+            found.append(f"token_carbon.py: the {key} load scenario should give {want}")
+        if f'["{label}", {lo:g}, {hi:g}]' not in dashboard:
+            found.append(f"app/public/dashboard.js: the {key} load scenario differs from token_carbon.py")
+    if not math.isclose(float(re.search(r"IDLE_ALLOWANCE = ([\d.]+)", dashboard)[1]), tc.IDLE_OVERHEAD_MID):
+        found.append("app/public/dashboard.js: IDLE_ALLOWANCE differs from token_carbon.py")
+    return found
 
 
 def build() -> dict:
@@ -55,6 +87,7 @@ def build() -> dict:
             "hours": month["hours"], "hours_without_requests": month["hours"] - active["hours"],
             "month_times_low": round(1 / month["ratio"], 1), "active_times_low": round(1 / active["ratio"], 1),
         },
+        "load_scenarios": scenarios(ev, hours, idle),
         "router": {"models": int(models), "below_threshold": int(below)},
     }
 
@@ -99,6 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.write:
         DATA.write_text(text, encoding="utf-8")
     bad = [p for name in PAGES for p in problems(name, (ROOT / name).read_text(encoding="utf-8"), d)]
+    bad += scenario_problems(d, tc.LOAD_SCENARIOS, (ROOT / "app/public/dashboard.js").read_text(encoding="utf-8"))
     if not args.write and DATA.read_text(encoding="utf-8") != text:
         bad.insert(0, "data/headline_results.json is stale")
     for p in bad:

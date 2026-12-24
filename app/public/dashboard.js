@@ -299,6 +299,10 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
     return "Estimated emissions are "+change(mid/past)+" compared with the previous "+days+" days ("+fmt("carbon",past)+")."+intensity+" Includes today so far.";
   }
 
+  // Copied from LOAD_SCENARIOS in token_carbon.py; scripts/headline_results.py --check compares them.
+  const LOAD_SCENARIOS = [["Busy server", 0.098, 0.69], ["Moderate load", 0.94, 2.1], ["Light load", 2.8, 15]];
+  const IDLE_ALLOWANCE = 1.11;
+
   function context(rows, mid, low, high, comparison, span, shownMid = mid) {
     const dated = rows.filter(r=>r.started);
     const active = new Set(dated.map(r=>+day(new Date(r.started)))).size;
@@ -318,7 +322,10 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       : "";
     return `<article class="card meaning">
       ${header}
-      <h2>${fmt("carbon",shownMid)} CO₂e</h2>
+      <p>Electricity emissions depend on how busy the servers were, which providers do not publish:</p>
+      <ul>${LOAD_SCENARIOS.map(([label,lo,hi])=>`<li><strong>${label}:</strong> ${fmt("carbon",shownMid/IDLE_ALLOWANCE*lo)} to ${fmt("carbon",shownMid/IDLE_ALLOWANCE*hi)} CO₂e</li>`).join("")}</ul>
+      <p class="small">Illustrative: ranges of meter readings on a few NVIDIA servers, applied to your estimate. Nearly idle servers use far more per token.</p>
+      <h3>Default model: ${fmt("carbon",shownMid)} CO₂e</h3>
       ${tierNote}
       <div>Roughly the emissions from driving <strong>${drivingDistance(shownMid)}</strong> in an average US petrol vehicle.</div>
       <p>Full quadrature range of ${fmt("carbon",low)} to ${fmt("carbon",high)} CO₂e · about ${drivingDistance(low)} to ${drivingDistance(high)}</p>

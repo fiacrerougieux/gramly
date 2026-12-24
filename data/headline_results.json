@@ -32,6 +32,30 @@
   "month_times_low": 32.3,
   "active_times_low": 10.9
  },
+ "load_scenarios": {
+  "busy": {
+   "times_default": [
+    0.098,
+    0.69
+   ],
+   "runs": 21,
+   "systems": 6
+  },
+  "moderate": {
+   "times_default": [
+    0.94,
+    2.1
+   ],
+   "runs": 8
+  },
+  "light": {
+   "times_default": [
+    2.8,
+    15.0
+   ],
+   "hours": 117
+  }
+ },
  "router": {
   "models": 17,
   "below_threshold": 15

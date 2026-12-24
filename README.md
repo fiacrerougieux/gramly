@@ -12,6 +12,18 @@ Gramly is an open research project. We review what AI companies publish about in
 - **Decisions.** For [15 of 17 models](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md), the leading endpoint scored below our 0.85 decision threshold against at least one alternative. The score comes from simulated scenarios and has not been calibrated against measured provider outcomes.
 - **Measurement.** On [21 busy whole-server runs across six systems](https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md), defaults averaged 3.8 times the measured energy, weighting each system equally (95% interval 2.4 to 6.0), with 1/21 measurements inside the reported energy band. On [one lightly loaded research server](https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md) they were about 30 times too low over a month (439 of 645 hours had no requests, and it drew 2.5 kW even when idle; about 11 times too low in active hours). Additional checks cover [24 Tsinghua GPU runs](https://github.com/fiacrerougieux/gramly/blob/main/reports/Tsinghua%20GPU%20validation.md) (1.75× typical error), [load scaling on small machines](https://github.com/fiacrerougieux/gramly/blob/main/reports/Load%20scaling%20validation.md) (failed its 1.5× pass mark), and a [20-user H100 server and liquid-cooled B200 rack](https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md). Avoid using these estimates for formal emissions reporting.
 
+### Server load changes the answer
+
+Energy per token depends heavily on how busy a server is, and providers do not publish that. Gramly shows three cases with equal weight. Each is the range of meter readings divided by our default estimate.
+
+| Server load | Measured ÷ default | Where it was measured |
+|---|---:|---|
+| Busy | 0.098 to 0.69 | 21 benchmark runs at full load, 6 systems |
+| Moderate | 0.94 to 2.1 | One 8-GPU H100 server with 20 steady users, 8 runs |
+| Light | 2.8 to 15 | The same server at 30 or more output tokens/s, 117 hours |
+
+These cases are illustrative. They come from a few NVIDIA servers and cover electricity only. The default numbers have not changed.
+
 [Reproduce a result](research/experiments/README.md) · [Review the evidence](reports/README.md) · [Correct a provider record](https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml)
 
 ## Quick start
