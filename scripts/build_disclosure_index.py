@@ -27,6 +27,7 @@ import argparse
 import csv
 import hashlib
 import io
+import itertools
 import json
 import re
 import subprocess
@@ -46,7 +47,7 @@ from scripts.site_assets import versioned  # noqa: E402
 from scripts.scorecard import CRITERIA_WEIGHTS  # noqa: E402
 from scripts.sync_web_constants import CLOUD_MAP  # noqa: E402
 
-SCHEMA_VERSION = "1.1.0"
+SCHEMA_VERSION = "1.2.0"
 REPO_URL = "https://github.com/fiacrerougieux/gramly"
 
 INPUT_FILES = [
@@ -223,6 +224,28 @@ def model_rows(maker: str, entry: dict[str, Any], criteria: list[str]) -> list[d
     return rows
 
 
+def rank_ranges(grades: list[list[int]], weights: list[int]) -> list[tuple[int, int, int]]:
+    """Rank each row, then find how far its rank moves if our weights are wrong.
+
+    Every weight is halved, kept or doubled, in every combination. The range covers the
+    middle 90% of those combinations. Returns (rank, low, high) and ties share a rank.
+    """
+    def ranks(scale: tuple[int, ...]) -> list[int]:
+        w = [a * b for a, b in zip(weights, scale)]
+        points = [sum(g * x for g, x in zip(row, w)) for row in grades]
+        ordered = sorted(points, reverse=True)
+        return [ordered.index(p) + 1 for p in points]
+
+    # 1, 2 and 4 stand for half, the same and double, so the sums stay whole numbers.
+    trials = [ranks(scale) for scale in itertools.product((1, 2, 4), repeat=len(weights))]
+    cut = len(trials) // 20
+    out = []
+    for i, rank in enumerate(ranks((1,) * len(weights))):
+        seen = sorted(t[i] for t in trials)
+        out.append((rank, seen[cut], seen[-1 - cut]))
+    return out
+
+
 def build_index() -> dict[str, Any]:
     """Compile the normalized AI Inference Disclosure Index strictly offline."""
     disc = json.loads((ROOT / "data" / "disclosure.json").read_text(encoding="utf-8"))
@@ -279,6 +302,14 @@ def build_index() -> dict[str, Any]:
             "published_figures": row.get("published_figures", []),
             "boundary_transparency": bt,
         })
+
+    for role in ("host", "maker"):
+        group = [c for c in companies if c["role"] == role]
+        keys = [k for k in criteria if group[0]["grades"][k]["g"] != "na"]
+        ranges = rank_ranges([[int(c["grades"][k]["g"]) for k in keys] for c in group],
+                             [CRITERIA_WEIGHTS[k] for k in keys])
+        for company, (rank, low, high) in zip(group, ranges):
+            company.update(rank=rank, rank_low=low, rank_high=high)
 
     models.sort(key=lambda m: (-m["points"], m["name"].casefold()))
 
@@ -558,6 +589,9 @@ def render_companies_csv(index: dict[str, Any]) -> str:
         "points",
         "max_points",
         "share_pct",
+        "rank",
+        "rank_low",
+        "rank_high",
         "published_criteria",
         "applicable_criteria",
         "own_models_estimable",
@@ -582,6 +616,9 @@ def render_companies_csv(index: dict[str, Any]) -> str:
             c["points"],
             c["max_points"],
             c["share_pct"],
+            c["rank"],
+            c["rank_low"],
+            c["rank_high"],
             c["published_criteria"],
             c["applicable_criteria"],
             "yes" if c["own_models_estimable"] else "no",
@@ -1136,7 +1173,7 @@ def render_rankings(index: dict[str, Any]) -> str:
         "training": "Count the experiments, failed runs and post-training too.",
     }
 
-    def row(company: dict[str, Any], rank: int) -> str:
+    def row(company: dict[str, Any]) -> str:
         grades = company["grades"]
         bars, evidence = [], []
         for key, name in CRITERION_NAMES.items():
@@ -1165,8 +1202,10 @@ def render_rankings(index: dict[str, Any]) -> str:
             why = f'<p>Released {escape(main["released"])}. Why this model? {escape(main["basis"])}</p>'
         logo = versioned("logos/" + COMPANY_LOGOS[company["name"]] + ".svg")
         score = company["points"] / company["max_points"]
+        low, high = company["rank_low"], company["rank_high"]
+        spread = f"{low}" if low == high else f"{low}–{high}"
         return (
-            f'<details class="company" data-name="{name}"><summary><span>{rank}</span><strong>'
+            f'<details class="company" data-name="{name}"><summary><span>{company["rank"]}<small title="Rank range when our weights change">{spread}</small></span><strong>'
             f'<img src="./{logo}" width="24" height="24" alt="">{label}</strong>'
             f'<span class="strip" aria-hidden="true">{"".join(bars)}</span>'
             f'<b>{score:.0%}</b></summary>'
@@ -1181,12 +1220,7 @@ def render_rankings(index: dict[str, Any]) -> str:
         if len({c["max_points"] for c in group}) != 1:
             raise ValueError(f"Inconsistent disclosure denominators for {role}")
         group.sort(key=lambda c: (-c["points"], c["name"].casefold()))
-        rows = []
-        rank = 0
-        for i, company in enumerate(group):
-            if not i or company["points"] != group[i - 1]["points"]:
-                rank = i + 1
-            rows.append(row(company, rank))
+        rows = [row(company) for company in group]
         # Bar widths follow the weights, so the filled share of a strip is the score.
         keys = [k for k in CRITERION_NAMES if group[0]["grades"][k]["g"] != "na"]
         widths = " ".join(f"minmax(0,{CRITERIA_WEIGHTS[k]}fr)" for k in keys)

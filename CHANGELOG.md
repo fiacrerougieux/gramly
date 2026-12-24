@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Each rank now shows how far it moves when we halve or double our weights. Hosts mostly stay close to where they are, but makers can move a lot. The ranges are in the data files too, as `rank_low` and `rank_high`.
+- Checked every quote behind a grade against its source. 56 of 154 did not match on the first pass: some pages had changed or blocked our script, and many were our own summary where the company's words should be. They now quote the source and link to the right page. AI21 loses its location point and Venice AI its hardware point because we found no page that supports them. Crusoe and Nscale lose a PUE point because a design target is not a measured average. Tencent gains a point for water, which we had missed. Baidu and NVIDIA now use their latest reports.
 - The rankings now score each maker on its current main model, and older and other models keep their own dated rows. Before, a maker could keep points for a model it had replaced. Meta, ByteDance and StepFun lose their size points because we found no size published by the maker for Muse Wonder, Seed2.1 Pro or Step 5. Mistral's 2025 footprint figure moves to Mistral Large 2, the model it was measured on.
 - Checked the grades that count the most against their sources. Six locations relied on OpenRouter, which breaks our rule that a company has to publish it itself. StepFun and Venice AI say it on their own pages, Tencent drops to 1, and NVIDIA, SiliconFlow and Tenstorrent drop to 0.
 - Corrected a note in the estimator. The server power slope of 1.36 comes from two points of a sweep, and a fit of all five gives 1.26. No estimates changed.

@@ -52,7 +52,7 @@ Nebius,official,Nebius,A,6,FI;FR;US-CENT-SWPP;US-MIDA-PJM;IS;GB,27.8,204.8,469.4
 Nex AGI,declared,,,1,SG,497.1,497.1,497.1,,,1.1,1.25,1.54,no,no,,,no,no
 NextBit,declared,,,1,ES,153.6,153.6,153.6,,,1.1,1.25,1.54,no,no,,,no,no
 Novita,inferred,Novita AI,D,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
-Nscale,official,Nscale,B,1,NO,28.1,28.1,28.1,1.15,ai_factory,1.1,1.15,1.25,no,no,,annual,no,no
+Nscale,official,Nscale,C,1,NO,28.1,28.1,28.1,1.15,ai_factory,1.1,1.15,1.25,no,no,,annual,no,no
 Nvidia,declared,NVIDIA (Nemotron / NIM),C,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
 OpenAI,inferred,OpenAI,C,2,US-MIDA-PJM;US-TEX-ERCO,415.0,418.6,422.3,,hyperscaler,1.06,1.12,1.2,yes,yes,US-TEX-ERCO,none,no,no
 Parallel,declared,,,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,,1.1,1.25,1.54,no,no,,,no,no
@@ -73,7 +73,7 @@ Switchpoint,declared,,,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-
 Tencent,official,Tencent (Hunyuan),B,1,SG,497.1,497.1,497.1,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
 Tenstorrent,declared,Tenstorrent,F,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
 Together,inferred,Together,D,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
-Venice,declared,Venice AI,D,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
+Venice,declared,Venice AI,F,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
 Xiaomi,declared,,,2,SG;NL,253.6,375.4,497.1,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
 Z.AI,official,Z.AI,C,1,SG,497.1,497.1,497.1,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
 xAI,reported,xAI,F,1,US-TEN-TVA,501.1,501.1,501.1,,ai_factory,1.1,1.18,1.3,no,yes,US-TEN-TVA,none,no,no
