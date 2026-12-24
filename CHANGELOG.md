@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added an experimental load model, in a report only. Given measured throughput, it beats constant power at every load on the metered server (typically 1.03 times off on later hours, against 1.06) and with 20 steady users (1.23 against 1.32). No estimates changed.
 - Added two Chinese chips to the calculator and estimator: Huawei's Ascend 950PR and Alibaba's Zhenwu 810E. Nobody has published measured energy for either, so the ranges are wide, come from spec sheets, and are not used in any provider default. The chip list is now grouped by maker.
 - Every provider on the data page now has a logo, or its initial where we have no openly licensed one. The tier labels on that page are readable again.
 - Estimates now show three server loads (busy, moderate and light) with equal weight, in the calculator, usage report, dashboard, command line and MCP server. Each applies the range of meter readings seen at that load. The default numbers have not changed.
