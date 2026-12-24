@@ -121,10 +121,9 @@ SERVING_REGIME_BATCH: dict[str, tuple[int, tuple[int, int]]] = {
 # (1.94-2.04x) and 73.6-80.1% for gpt-oss-20b (3.79-5.03x), whose GPUs are mostly idle. The mid follows
 # the model that fills its GPUs. Stored as an uplift on the batched H100 ratio, defined below.
 AGENTIC_SINGLE_STREAM_IT_TO_GPU = (1.70, 2.10, 5.00)
-# Autonomous coding-agent non-LLM tool-wait wall-clock share (PASTE arXiv:2603.18897: 35-61%;
+# For `tool_wait_share`: reported share of wall-clock time spent outside the model (PASTE arXiv:2603.18897: 35-61%;
 # Sisyphus arXiv:2612.31724: 13.1-67.3% SWE-Agent, 26.2-50.3% OpenCode) and execution-idle power floor
 # (KTH thesis: ~50% GPU peak with weights resident in HBM; 8xH100 node ~24.5% bare idle; mid 40%).
-AGENTIC_TOOL_WAIT_SHARE_BAND = (0.35, 0.50, 0.67)
 EXECUTION_IDLE_POWER_FLOOR_GPU = 0.40
 # ISPASS 2026 xPU-athalon (arXiv:2604.10852): Cerebras, SambaNova, and Intel Gaudi exhibit 10-60% higher idle power than GPUs.
 GAUDI_IDLE_FLOOR = 0.45
@@ -248,7 +247,7 @@ def it_to_gpu_band(tdp_w: float, rack_profile: str | None = None,
     )
 
 
-def agentic_idle_duty_band(tool_wait_share: float | None = None,
+def agentic_idle_duty_band(tool_wait_share: float,
                            hardware_class: str | None = None) -> tuple[float, float, float]:
     """Explicit duty-cycle x idle-floor multiplier (lo, mid, hi) for dedicated single-user/agent servers.
 
@@ -265,18 +264,11 @@ def agentic_idle_duty_band(tool_wait_share: float | None = None,
         floor_band = (max(0.20, f - 0.10), f, min(0.90, f + 0.10))
     else:
         floor_band = (0.25, EXECUTION_IDLE_POWER_FLOOR_GPU, 0.55)
-    if tool_wait_share is not None:
-        w = float(tool_wait_share)
-        if not (0.0 <= w < 0.99):
-            raise ValueError(f"tool_wait_share must be in [0.0, 0.99), got {tool_wait_share!r}")
-        ratio = w / (1.0 - w)
-        return tuple(round(1.0 + ratio * fl, 3) for fl in floor_band)  # type: ignore[return-value]
-    w0, w1, w2 = AGENTIC_TOOL_WAIT_SHARE_BAND
-    return (
-        round(1.0 + (w0 / (1.0 - w0)) * floor_band[0], 3),
-        round(1.0 + (w1 / (1.0 - w1)) * floor_band[1], 3),
-        round(1.0 + (w2 / (1.0 - w2)) * floor_band[2], 3),
-    )
+    w = float(tool_wait_share)
+    if not (0.0 <= w < 0.99):
+        raise ValueError(f"tool_wait_share must be in [0.0, 0.99), got {tool_wait_share!r}")
+    ratio = w / (1.0 - w)
+    return tuple(round(1.0 + ratio * fl, 3) for fl in floor_band)  # type: ignore[return-value]
 
 
 # H100 SXM (700 W) is the reference: the parametric and ML.ENERGY paths compute at H100 then scale.
@@ -292,25 +284,6 @@ AGENTIC_SINGLE_STREAM_HOST_BAND: tuple[float, float, float] = (
 IDLE_OVERHEAD_LOW = 1.00         # busy saturated cluster (matches active benchmarks)
 IDLE_OVERHEAD_MID = 1.11         # Google Aug 2025: 10% provisioned idle share (1 / 0.90)
 IDLE_OVERHEAD_HIGH_B64 = 1.25    # conservative B=64 fleet headroom (never stacked on B=8)
-# DynamoLLM (HPCA 2025, arXiv:2408.00741): regional/coding clusters see 1.7-2.8x peak/mean (34.6x peak/valley)
-# and waste 42-53% energy under static provisioning without overnight trough-filling.
-IDLE_OVERHEAD_REGIONAL_BAND = (1.05, 1.45, 1.80)
-HYPERSCALE_IDLE_PROVIDERS: frozenset[str] = frozenset({
-    "Google", "Google AI Studio", "Google Vertex", "Google Vertex AI", "Vertex AI",
-    "Azure", "Amazon Bedrock", "OpenAI", "Anthropic",
-})
-
-
-def idle_overhead_band(provider: str | None = None, *,
-                       regional_idle: bool = False) -> tuple[float, float, float]:
-    """Return (lo, mid, hi) provisioned fleet idle multiplier.
-
-    Defaults to Google's 1.00-1.11-1.25 hyperscale band; pass regional_idle=True for regional,
-    enterprise, or coding-skewed shared clusters without global load balancing or trough-filling.
-    """
-    if regional_idle and (provider not in HYPERSCALE_IDLE_PROVIDERS):
-        return IDLE_OVERHEAD_REGIONAL_BAND
-    return (IDLE_OVERHEAD_LOW, IDLE_OVERHEAD_MID, IDLE_OVERHEAD_HIGH_B64)
 
 GPU_MEM_GB, QUANT_BITS, MEM_OVERHEAD = 80, 16, 1.2
 SERVER_NON_GPU_W = 8 * SERVER_BASE_W_PER_GPU_BAND[1]   # host base per 8-GPU server (1,200 W)
@@ -1014,7 +987,7 @@ def speculative_decode_band(mode: str | None, batch: int, is_moe: bool) -> tuple
       EAGLE3: never best in any cell, so no direct saving is reported. On the dense Qwen3 models it is
         bounded by the best scheme (54-62% at B=1), and at B=64 it costs energy on Qwen3-14B (Section 4).
         On MoE (GLM-4.7-Flash) it is bounded by the MTP head (22% at B=1, 15% at B=64).
-    EAGLE bands therefore reach above 1.0x at B=64. Above B=64, bands fade toward 1.0x by B=512.
+    EAGLE bands therefore reach above 1.0x, and arXiv:2602.09113 measures a 1.30x worst case at B=1. Above B=64, bands fade toward 1.0x by B=512.
     """
     m = (mode or "none").lower().strip()
     if m not in SPECULATIVE_MODES:
@@ -1025,13 +998,15 @@ def speculative_decode_band(mode: str | None, batch: int, is_moe: bool) -> tuple
         b1 = (0.61, 0.70, 0.85) if is_moe else (0.40, 0.55, 0.75)
         b64 = (0.64, 0.72, 0.85) if is_moe else (0.48, 0.65, 0.85)
     elif m == "draft_model":
-        # Standalone assistant draft models (CoGA-20/DyGA-20, Dutta et al. arXiv:2602.09113):
-        # increase GPU energy by +4% to +59% even at B=1 when rejected tokens/draft passes dominate.
-        b1 = (0.95, 1.20, 1.59)
-        b64 = (1.05, 1.25, 1.60)
-    else:  # eagle (EAGLE-3: +30% penalty on Llama-70B CNN-DM summarization in arXiv:2602.09113)
+        # Standalone draft model (CoGA-20/DyGA-20, arXiv:2602.09113 Table 1, B=1, RTX A5000/A6000).
+        # Over the 30 GPU-energy cells for its six decoder-only pairs, 1/saving runs 0.72-1.56 with
+        # median 1.16; the worst whole-system cell is 1.59. It saves energy on Llama coding and maths
+        # and costs energy on summarisation. No MoE or larger batch was measured, so the same band
+        # is used for both.
+        b1 = b64 = (0.72, 1.16, 1.59)
+    else:  # eagle: EAGLE-3 costs 30% more on Llama-70B summarisation (arXiv:2602.09113, B=1)
         b1 = (0.78, 0.90, 1.30) if is_moe else (0.45, 0.65, 1.30)
-        b64 = (0.85, 0.97, 1.15) if is_moe else (0.75, 0.92, 1.15)
+        b64 = (0.85, 0.97, 1.30) if is_moe else (0.75, 0.92, 1.30)
     b = max(1.0, float(batch))
     if b <= 64.0:
         t = math.log2(b) / 6.0  # 0.0 at B=1 -> 1.0 at B=64
@@ -1602,6 +1577,15 @@ def hw_it_to_gpu_ratio(gpu_family: str | None, batch: int = DENSE_DEFAULT_BATCH)
     return hw_it_to_gpu_band(gpu_family, batch=batch)[1]
 
 
+def _agentic_tool_wait_bands(tool_wait_share: float, hardware_class: str | None) -> tuple[
+        tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]:
+    """(B=1 host uplift over B=64, tool-wait idle uplift, their product) for an agent on its own server."""
+    b1, b64 = hw_it_to_gpu_band(hardware_class, batch=1), hw_it_to_gpu_band(hardware_class)
+    host = (round(b1[0] / b64[0], 3), round(b1[1] / b64[1], 3), round(b1[2] / b64[2], 3))
+    duty = agentic_idle_duty_band(tool_wait_share, hardware_class)
+    return host, duty, (round(host[0] * duty[0], 3), round(host[1] * duty[1], 3), round(host[2] * duty[2], 3))
+
+
 Z90 = 1.645  # standard-normal quantile of a 5-95% interval
 
 
@@ -2051,8 +2035,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
                        speculative: str | None = None,
                        server_profile: str | None = None, aggregate_tps: float | None = None,
                        ac_w: float | None = None,
-                       tool_wait_share: float | None = None,
-                       regional_idle: bool = False) -> dict:
+                       tool_wait_share: float | None = None) -> dict:
     """Explicit loaded server profile, otherwise the 5-tier empirical-to-parametric IT energy estimator (Wh, excl. PUE) with log-RSS uncertainty.
 
     serving_regime:
@@ -2065,7 +2048,8 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         calibrated to match DeepSeek Day-6 EP144 fleet disclosure order of magnitude.
 
     batch: optional explicit integer concurrency override (overrides serving_regime's default B).
-    speculative: strictly opt-in speculative decoding mode ('none', 'mtp', 'eagle'; arXiv:2610.40287).
+    speculative: strictly opt-in speculative decoding mode ('none', 'mtp', 'eagle', 'draft_model'; arXiv:2610.40287, arXiv:2602.09113).
+    tool_wait_share: optional share of wall-clock time an agent spends in tools (agentic_single_stream only).
     """
     if serving_regime not in SERVING_REGIME_BATCH:
         raise ValueError(
@@ -2349,8 +2333,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         energy_basis = "parametric_it"
 
     # --- Tier 3 (routing physics) / Tier 4 / Tier 5 parametric evaluation ---
-    idle_band = idle_overhead_band(provider, regional_idle=regional_idle) if apply_idle else (1.0, 1.0, 1.0)
-    idle_mid = idle_band[1]
+    idle_mid = IDLE_OVERHEAD_MID if apply_idle else 1.0
     use_parametric_eval = tier >= 4 or energy_source in {"tier3_moe_routing_physics", "tier3_moe_routing_large_ep"}
     if use_parametric_eval:
         active_mid = e_mid_h100.server_wh * hw_mid
@@ -2371,12 +2354,12 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
             rss_factors.append((1.0, 1.0, e_hi_uniform_h100.server_wh / e_mid_h100.server_wh))
         rss_factors.append((hw_lo, hw_mid, hw_hi))
         if apply_idle:
-            rss_factors.append(idle_band)
+            rss_factors.append((IDLE_OVERHEAD_LOW, IDLE_OVERHEAD_MID, IDLE_OVERHEAD_HIGH_B64))
     else:
         it_mid = act_mid * idle_mid
         prefill_it_mid = prefill_act_mid * idle_mid
         if apply_idle:
-            rss_factors.append(idle_band)
+            rss_factors.append((IDLE_OVERHEAD_LOW, IDLE_OVERHEAD_MID, IDLE_OVERHEAD_HIGH_B64))
         if widen_quant:
             # Unreported serving precision on native <16-bit model widens high toward 16-bit via RSS
             rss_factors.append((1.0, 1.0, 1.8 if q_bits >= 8 else 2.5))
@@ -2390,12 +2373,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
     # ON TOP OF the unamortized B=1 active host share (it_to_gpu_band at B=1 vs B=64), never replacing it.
     if serving_regime == "agentic_single_stream":
         if tool_wait_share is not None:
-            hw_cls = hw["hardware_class"]
-            b1_it = hw_it_to_gpu_band(hw_cls, batch=1)
-            b64_it = hw_it_to_gpu_band(hw_cls, batch=DENSE_DEFAULT_BATCH)
-            host_b1 = tuple(round(b1_it[i] / b64_it[i], 3) for i in range(3))
-            duty = agentic_idle_duty_band(tool_wait_share, hw_cls)
-            ag_band = tuple(round(host_b1[i] * duty[i], 3) for i in range(3))
+            ag_band = _agentic_tool_wait_bands(tool_wait_share, hw["hardware_class"])[2]
         else:
             ag_band = AGENTIC_SINGLE_STREAM_HOST_BAND
         it_mid *= ag_band[1]
@@ -3028,8 +3006,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
               batch: int | None = None,
               speculative: str | None = None, server_profile: str | None = None,
               aggregate_tps: float | None = None, ac_w: float | None = None,
-              *, size_scenario: bool = False, tool_wait_share: float | None = None,
-              regional_idle: bool = False) -> Footprint:
+              *, size_scenario: bool = False, tool_wait_share: float | None = None) -> Footprint:
     """Build a footprint from an OpenRouter /generation record."""
     raw_model = gen["model"]
     model = resolve_model_id(raw_model)
@@ -3170,7 +3147,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         streamed_tps=streamed_tps, is_unlisted_model=is_unlisted_model, size_scenario=size_scenario,
         serving_regime=serving_regime, batch=batch, speculative=speculative,
         server_profile=server_profile, aggregate_tps=aggregate_tps, ac_w=ac_w,
-        tool_wait_share=tool_wait_share, regional_idle=regional_idle,
+        tool_wait_share=tool_wait_share,
     )
 
     # Combine IT energy band and PUE band in log space via root-sum-square (prevents worst-corner stacking)
@@ -3288,12 +3265,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         notes.append("serving regime: disaggregated large-EP fleet (B=4096, band 1024-16384; matches DeepSeek EP144 disclosure scale)")
     elif serving_regime == "agentic_single_stream":
         if tool_wait_share is not None:
-            hw_cls = est["hardware_class"]
-            b1_it = hw_it_to_gpu_band(hw_cls, batch=1)
-            b64_it = hw_it_to_gpu_band(hw_cls, batch=DENSE_DEFAULT_BATCH)
-            host_b1 = tuple(round(b1_it[i] / b64_it[i], 3) for i in range(3))
-            duty = agentic_idle_duty_band(tool_wait_share, hw_cls)
-            ag_b = tuple(round(host_b1[i] * duty[i], 3) for i in range(3))
+            host_b1, duty, ag_b = _agentic_tool_wait_bands(tool_wait_share, est["hardware_class"])
             notes.append(
                 f"serving regime: dedicated single-stream agent (B=1, tool_wait_share={tool_wait_share:.0%}) "
                 f"with B=1 host uplift ({host_b1[1]:.2f}x) x duty-cycle idle ({duty[1]:.2f}x) = "

@@ -796,16 +796,13 @@ class EmpiricalCalibration2026Tests(unittest.TestCase):
         self.assertGreater(tc.it_to_gpu_band(700.0, "air_node", batch=8)[1],
                            tc.it_to_gpu_band(700.0, "air_node", batch=64)[1])
 
-    def test_agentic_duty_cycle_and_regional_idle(self):
+    def test_agentic_duty_cycle(self):
         lo, mid, hi = tc.agentic_idle_duty_band(0.50, "h100")
         self.assertTrue(1.0 < lo < mid < hi)
         self.assertGreater(tc.agentic_idle_duty_band(0.50, "gaudi3")[1], mid)
         self.assertGreater(tc.agentic_idle_duty_band(0.50, "Cerebras")[1], mid)
         with self.assertRaises(ValueError):
             tc.agentic_idle_duty_band(1.0, "h100")
-        self.assertEqual(tc.idle_overhead_band("Google", regional_idle=True)[1], tc.IDLE_OVERHEAD_MID)
-        self.assertEqual(tc.idle_overhead_band("DeepInfra", regional_idle=True), tc.IDLE_OVERHEAD_REGIONAL_BAND)
-        self.assertEqual(tc.idle_overhead_band("DeepInfra", regional_idle=False)[1], tc.IDLE_OVERHEAD_MID)
         # tool_wait_share must reject non-agentic regimes and stack on top of active B=1 host uplift (never below single_stream)
         gen = {"model": "meta-llama/llama-3.3-70b-instruct", "provider_name": "DeepInfra",
                "native_tokens_prompt": 4000, "native_tokens_completion": 500, "generation_time": 12000}
@@ -817,12 +814,27 @@ class EmpiricalCalibration2026Tests(unittest.TestCase):
         self.assertGreater(fp_ag0.energy_wh, fp_b1.energy_wh)
         self.assertGreater(fp_ag50.energy_wh, fp_ag0.energy_wh)
 
-    def test_speculative_draft_model_penalty_and_eagle_upper_bound(self):
-        dm_b1 = tc.speculative_decode_band("draft_model", 1, is_moe=False)
-        self.assertGreater(dm_b1[1], 1.0)
-        self.assertGreaterEqual(dm_b1[2], 1.5)
-        e_b1 = tc.speculative_decode_band("eagle", 1, is_moe=False)
-        self.assertAlmostEqual(e_b1[2], 1.30, places=4)
+    def test_draft_model_band_covers_measured_savings_and_costs(self):
+        # arXiv:2602.09113 Table 1, GPU energy saving factors, CoGA-20/DyGA-20 on decoder-only pairs
+        saving = [.83, .72, .89, .80, .73, .82, .93, .75, .89, .88, .71, .85, 1.23, 1.10, .79, 1.26, 1.06, .80,
+                  1.33, 1.12, .64, 1.38, 1.14, .64, 1.05, 1.14, .84, .79, .90, .66]
+        mult = sorted(1 / s for s in saving)
+        for batch in (1, 64):
+            for moe in (False, True):
+                lo, mid, hi = tc.speculative_decode_band("draft_model", batch, is_moe=moe)
+                self.assertAlmostEqual(lo, mult[0], delta=0.01)
+                self.assertAlmostEqual(mid, (mult[14] + mult[15]) / 2, delta=0.01)
+                self.assertGreaterEqual(hi, mult[-1])
+                # EAGLE-3 on Llama-70B summarisation: whole-system saving factor 0.77
+                self.assertGreaterEqual(tc.speculative_decode_band("eagle", batch, is_moe=moe)[2], round(1 / .77, 2))
+
+    def test_no_provider_default_uses_an_opt_in_chip(self):
+        hw = tc.PROVIDER_HARDWARE["hardware"]
+        for provider, tiers in tc.PROVIDER_HARDWARE["provider_defaults"].items():
+            for tier in ("large_moe", "dense_or_small"):
+                chips = tiers.get(tier) or {}
+                for chip in ([chips] if isinstance(chips, str) else chips):
+                    self.assertFalse(hw.get(chip, {}).get("opt_in"), (provider, chip))
 
 
 if __name__ == "__main__":

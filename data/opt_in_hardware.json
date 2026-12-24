@@ -1,7 +1,7 @@
 {
   "_meta": {
     "checked": "2026-12-25",
-    "description": "Chips you can pick by hand but that no provider default uses. The Ascend and Zhenwu have no measured energy. The RTX PRO 6000, H100 NVL and A100 have a few measurements, but not enough to use by default. Same fields as data/provider_hardware.json, which stays unchanged because research/benchmarks/architecture-v1.json is frozen against it. token_carbon.py merges the two.",
+    "description": "Chips you can pick by hand but that no provider default uses. Most have no measured energy per token, so their multipliers are rough estimates from spec sheets and spec listing sites. A few (such as the RTX PRO 6000, H100 NVL, A100, L4 and Gaudi 2) have some measurements or benchmark results, but not enough to use by default. Each chip's evidence_grade and basis say what it rests on. Same fields as data/provider_hardware.json, which stays unchanged because research/benchmarks/architecture-v1.json is frozen against it. token_carbon.py merges the two.",
     "license": "Factual specs from the cited makers' pages, press reports and spec listings; multipliers are ours."
   },
   "hardware": {

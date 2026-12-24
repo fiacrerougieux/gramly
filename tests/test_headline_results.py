@@ -27,6 +27,10 @@ class HeadlineResults(unittest.TestCase):
             with self.subTest(new):
                 self.assertTrue(headline.problems("page", good.replace(old, new), self.data))
 
+    def test_comparison_signs_in_code_do_not_hide_a_claim(self):
+        text = "if x < 0.99: defaults averaged 3.8 times the reading (95% interval 2.1 to 6.0) -> <b>None</b>"
+        self.assertTrue(headline.problems("page", text, self.data))
+
     def test_changed_results_flag_every_page_that_states_them(self):
         moved = copy.deepcopy(self.data)
         moved["busy"]["interval_95"] = [1.0, 9.0]
