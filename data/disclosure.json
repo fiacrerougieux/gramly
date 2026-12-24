@@ -61,7 +61,8 @@
    "A figure that names a model is graded on that model. A figure for a whole product (Gemini Apps, ChatGPT) is graded on the main model.",
    "Every model of a maker shares its company grades: location, pue, hardware, accounting and water_embodied.",
    "The quote field holds the source's own words. Our reading of them goes in the note.",
-   "A design target or projection for PUE is not a fleet average, so it does not count."
+   "A design target or projection for PUE is not a fleet average, so it does not count.",
+   "Hardware needs a chip, named by the company, that it says runs in its own service or data centres. What a model can run on, a test in a paper, or the chips used only for training do not count."
   ]
  },
  "providers": {
@@ -194,11 +195,11 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
-     "quote": "Our accounting includes not only accelerator (e.g., GPU) energy",
-     "date": "2026-12-09",
+     "src": "https://openai.com/index/introducing-gpt-5-3-codex-spark/",
+     "quote": "Codex-Spark runs on Cerebras’ Wafer Scale Engine 3",
+     "date": "2026-02-12",
      "checked": "2026-12-24",
-     "note": "Fleet-level only; chip deals with NVIDIA, AMD, Broadcom and Cerebras announced, nothing per model."
+     "note": "Said of one small model. Another page says Codex on GPT-5.5 runs on NVIDIA GB200 and GB300. Nothing as clear for the main model."
     },
     "model_size": {
      "g": 0,
@@ -1069,11 +1070,11 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
-     "quote": "平頭哥自主研發的 GPU 已實現規模化量產，支持從訓練、微調到推理的端到端 AI 工作負載",
-     "date": "2026-06-18",
+     "src": "https://www.alibabacloud.com/en/press-room/alibaba-announces-comprehensive-full-stack-ai",
+     "quote": "powered by the Zhenwu M890 AI processor",
+     "date": "2026-05-20",
      "checked": "2026-12-24",
-     "note": "T-Head in-house GPU in volume production for training through inference; fleet-level, not mapped to models."
+     "note": "Said of the Panjiu AL128 server, which the same page says is available on Model Studio in China. Nothing for each model."
     },
     "model_size": {
      "g": 3,
@@ -1400,10 +1401,10 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://nebius.com/blog",
-     "quote": "Nebius experiments with GLM-5.2-NVFP4 on B300",
+     "src": "https://docs.nebius.com/compute/virtual-machines/types",
+     "quote": "is reserved for Token Factory dedicated endpoints",
      "checked": "2026-12-24",
-     "note": "The blog names the chips it has tested models on. The model list no longer says which chip serves each model."
+     "note": "Said of its NVIDIA B300 NVLink SM platform. Token Factory is its inference service. Nothing for each model."
     },
     "model_size": {
      "g": "na",
@@ -1797,10 +1798,11 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://groq.com/products",
-     "quote": "connects 256 next-generation LPU accelerators",
+     "src": "https://groq.com/blog/the-groq-lpu-explained",
+     "quote": "is powered by the Language Processing Unit (LPU)",
+     "date": "2025-03-07",
      "checked": "2026-12-24",
-     "note": "Single-architecture LPU fleet; quote describes forthcoming LPX racks. No explicit per-model statement, so 1."
+     "note": "Said of GroqCloud. It is adding NVIDIA Groq 3 LPX and Vera Rubin systems, and nothing says which one serves each model."
     },
     "model_size": {
      "g": "na",
@@ -1864,11 +1866,11 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026025762/cerebras-sx1april2026.htm",
-     "quote": "our wafer-scale engine, our CS-system",
-     "date": "2026-04",
+     "src": "https://www.cerebras.ai/blog/introducing-cerebras-inference-ai-at-instant-speed",
+     "quote": "Powered by the third generation Wafer Scale Engine, Cerebras inference runs Llama3.1 20x faster than GPU solutions",
+     "date": "2024-08-27",
      "checked": "2026-12-24",
-     "note": "Uniform CS-3 fleet but no explicit per-model statement; GB300 prefill + CS-3 decode announced."
+     "note": "Said of the service at launch. Nothing for the models it serves now."
     },
     "model_size": {
      "g": "na",
@@ -1939,10 +1941,11 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct",
-     "quote": "H100-80GB (TDP of 700W) type hardware",
+     "src": "https://about.fb.com/news/2026/03/expanding-metas-custom-silicon-to-power-our-ai-workloads/",
+     "quote": "We deploy hundreds of thousands of MTIA chips for inference workloads across both organic content and ads on our apps",
+     "date": "2026-03-11",
      "checked": "2026-12-24",
-     "note": "This is the hardware used for training. Nothing on what serves requests."
+     "note": "Fleet level, and mostly ranking and ads. Nothing on which chip serves its language models."
     },
     "model_size": {
      "g": 0,
@@ -2208,10 +2211,11 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://ernie.baidu.com/research/posts/ernie-evolve/",
-     "quote": "ERNIE-5.5-Flash could already run on Kunlunxin P800",
+     "src": "https://qianfan.cloud.baidu.com/qianfandev/topic/685927",
+     "quote": "刚才Robin点亮了昆仑芯P800的三万卡集群",
+     "date": "2025-04-25",
      "checked": "2026-12-24",
-     "note": "Says what the model can run on. The post also mentions GPUs, and nothing says which chip serves the API."
+     "note": "From a Baidu speech: it had just switched on a cluster of 30,000 Kunlunxin P800 cards. Nothing on which chip serves ERNIE 5.5."
     },
     "model_size": {
      "g": 3,
@@ -2328,11 +2332,9 @@
      "note": "FY25 Sustainability Report applies Uptime 1.56 industry average for estimates rather than metered own fleet PUE."
     },
     "hardware": {
-     "g": 1,
-     "src": "https://docs.api.nvidia.com/nim/docs/product",
-     "quote": "NIM microservices API endpoints accelerated by DGX Cloud",
+     "g": 0,
      "checked": "2026-12-24",
-     "note": "Names the platform and not the chip behind each model."
+     "note": "The docs say the API runs on DGX Cloud but do not name the chip. The model cards only list what the models can run on."
     },
     "model_size": {
      "g": 3,
@@ -2533,11 +2535,9 @@
      "note": "No standalone PUE disclosure."
     },
     "hardware": {
-     "g": 1,
-     "src": "https://cohere.com/blog/command-a",
-     "quote": "With a serving footprint of just two A100s or H100s",
+     "g": 0,
      "checked": "2026-12-24",
-     "note": "Says what Command A can run on. Nothing on which chip serves the API."
+     "note": "The Command A post says what the model can run on. Nothing on which chip serves the API."
     },
     "model_size": {
      "g": 3,
@@ -2629,11 +2629,9 @@
      "note": "No PUE disclosure found."
     },
     "hardware": {
-     "g": 1,
-     "src": "https://arxiv.org/abs/2507.19427",
-     "quote": "Our implementation on Hopper GPUs achieves a decoding throughput of up to 4,039 tokens per second per GPU",
+     "g": 0,
      "checked": "2026-12-24",
-     "note": "From the Step-3 report, so it only says what kind of chip StepFun has used."
+     "note": "The Step-3 report gives test results on NVIDIA Hopper GPUs. Nothing on which chip serves the API."
     },
     "model_size": {
      "g": 0,

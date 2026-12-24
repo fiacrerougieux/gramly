@@ -254,6 +254,7 @@ describe("Phase A: Importers, FTS5 search, and offline emissions", () => {
     bounded.close();
 
     const res1 = await importLocalSessions(db, emissions, {
+      saveText: true,
       claudeRoots: [claudeRoot],
       codexRoots: [path.join(tmpDir, "codex", "sessions")],
       piRoots: [path.join(tmpDir, "pi", "sessions")],
@@ -266,6 +267,7 @@ describe("Phase A: Importers, FTS5 search, and offline emissions", () => {
 
     // Re-importing unchanged files adds nothing
     const res2 = await importLocalSessions(db, emissions, {
+      saveText: true,
       claudeRoots: [claudeRoot],
       codexRoots: [path.join(tmpDir, "codex", "sessions")],
       piRoots: [path.join(tmpDir, "pi", "sessions")],
@@ -972,4 +974,102 @@ test("Closed-model sessions expose assumed size rows, evidence grades, and low/h
   } finally {
     jsClient.stop();
   }
+});
+
+describe("Imported text is opt-in and can be deleted", () => {
+  const secret = "zebrafish-kumquat";
+  const setup = (name: string) => {
+    const root = path.join(tmpDir, name, "projects");
+    const proj = path.join(root, "-Users-dev-private");
+    fs.mkdirSync(proj, { recursive: true });
+    const line = (id: string, n: number) => [
+      JSON.stringify({ sessionId: id, timestamp: "2026-12-10T10:00:00Z", cwd: "/Users/dev/private", message: { role: "user", content: `${secret} question ${n}` } }),
+      JSON.stringify({ sessionId: id, requestId: `r${n}`, timestamp: "2026-12-10T10:00:05Z", message: { id: `m${n}`, role: "assistant", model: "claude-sonnet-4-5", content: [{ type: "text", text: `${secret} answer` }], usage: { input_tokens: 500, output_tokens: 100 } } }),
+    ].join("\n") + "\n";
+    fs.writeFileSync(path.join(proj, "a.jsonl"), line("a", 1));
+    fs.writeFileSync(path.join(proj, "b.jsonl"), line("b", 2));
+    const dbPath = path.join(tmpDir, name, "db.sqlite");
+    const opts = { claudeRoots: [root], codexRoots: [], piRoots: [], opencodeRoots: [], geminiRoots: [], antigravityRoots: [] };
+    // Any trace of the words in the database, its write-ahead log or shared memory file.
+    const onDisk = () => ["", "-wal", "-shm"].some((ext) => fs.existsSync(dbPath + ext) &&
+      [secret, "zebrafish", "kumquat"].some((word) => fs.readFileSync(dbPath + ext).includes(word)));
+    return { dbPath, opts, onDisk, append: () => fs.appendFileSync(path.join(proj, "a.jsonl"), line("a", 3)) };
+  };
+
+  test("the default import keeps usage and writes no message text or title to disk", async () => {
+    const { dbPath, opts, onDisk } = setup("usage-only");
+    const db = new AppDatabase(dbPath);
+    try {
+      expect((await importLocalSessions(db, emissions, opts)).imported).toBe(2);
+      const { session, messages } = db.getSession("claude-code:a");
+      expect(messages).toEqual([]);
+      expect(session!.title).toBe("private session");
+      expect(session!.input_tokens).toBe(500);
+      expect(session!.messages).toBe(2);
+      expect(db.matchingSessions("zebrafish")).toEqual([]);
+      expect(onDisk()).toBe(false);
+    } finally { db.close(); }
+    expect(onDisk()).toBe(false);
+  });
+
+  test("opting in later saves the text of unchanged files, and a usage-only import leaves saved text alone", async () => {
+    const { dbPath, opts, append } = setup("opt-in");
+    const db = new AppDatabase(dbPath);
+    try {
+      await importLocalSessions(db, emissions, opts);
+      expect((await importLocalSessions(db, emissions, { ...opts, saveText: true })).imported).toBe(2);
+      expect((await importLocalSessions(db, emissions, { ...opts, saveText: true })).skippedUnchanged).toBe(2);
+      expect(db.matchingSessions("zebrafish").sort()).toEqual(["claude-code:a", "claude-code:b"]);
+      append();
+      expect((await importLocalSessions(db, emissions, opts)).imported).toBe(1);
+      const { session, messages } = db.getSession("claude-code:a");
+      expect(messages).toHaveLength(2);
+      expect(session!.title).toBe(`${secret} question 1`);
+      expect(session!.input_tokens).toBe(1000);
+    } finally { db.close(); }
+  });
+
+  test("deleting also clears words left in freed pages by earlier versions", async () => {
+    const { dbPath, opts, onDisk } = setup("leftovers");
+    const db = new AppDatabase(dbPath);
+    try {
+      await importLocalSessions(db, emissions, { ...opts, saveText: true });
+      db.db.exec("PRAGMA secure_delete = OFF; DELETE FROM messages WHERE session_id = 'claude-code:b';");
+      expect(onDisk()).toBe(true);
+      db.deleteAllText();
+      expect(onDisk()).toBe(false);
+    } finally { db.close(); }
+  });
+
+  test("the routes delete one session or all text, and the words leave the database files", async () => {
+    const { dbPath, opts, onDisk } = setup("delete");
+    const port = 34571;
+    const ctx = createApp({ port, dbPath, workspaceDir: tmpDir, emissions });
+    const req = (p: string, init: RequestInit = {}, auth: string = ctx.token) => ctx.app.fetch(new Request(`http://127.0.0.1:${port}${p}`, {
+      ...init, headers: { Host: `127.0.0.1:${port}`, Authorization: `Bearer ${auth}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
+    }));
+    try {
+      await importLocalSessions(ctx.db, emissions, { ...opts, saveText: true });
+      expect(onDisk()).toBe(true);
+      expect(await (await req("/api/saved-text")).json()).toEqual({ sessions: 2 });
+      expect((await req("/api/saved-text", { method: "DELETE" }, "wrong")).status).toBe(401);
+      expect((await req("/api/saved-text", { method: "DELETE", headers: { Origin: "http://evil.example" } })).status).toBe(403);
+      expect((await req("/api/import", { method: "POST", body: JSON.stringify({ agents: [], saveText: "yes" }) })).status).toBe(400);
+
+      const b = "/api/sessions/" + encodeURIComponent("claude-code:b");
+      expect((await req(b, { method: "DELETE" })).status).toBe(200);
+      expect((await req(b)).status).toBe(404);
+      expect((await req(b, { method: "DELETE" })).status).toBe(404);
+      expect(ctx.db.matchingSessions("zebrafish")).toEqual(["claude-code:a"]);
+      expect(ctx.db.usageDays()).toHaveLength(1);
+
+      expect(await (await req("/api/saved-text", { method: "DELETE" })).json()).toEqual({ ok: true, sessions: 1 });
+      const { session, messages } = ctx.db.getSession("claude-code:a");
+      expect(messages).toEqual([]);
+      expect(session!.title).toBe("private session");
+      expect(session!.input_tokens).toBe(500);
+      expect(onDisk()).toBe(false);
+    } finally { ctx.dispose(); }
+    expect(onDisk()).toBe(false);
+  });
 });

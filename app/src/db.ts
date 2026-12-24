@@ -102,6 +102,7 @@ export class AppDatabase {
     this.db.exec("PRAGMA busy_timeout = 5000;");
     this.db.exec("PRAGMA journal_mode = WAL;");
     this.db.exec("PRAGMA foreign_keys = ON;");
+    this.db.exec("PRAGMA secure_delete = ON;"); // zero deleted rows instead of leaving them in free pages
     this.migrate();
   }
 
@@ -272,15 +273,58 @@ export class AppDatabase {
     );
   }
 
+  hasMessages(sessionId: string): boolean {
+    return this.db.query("SELECT 1 FROM messages WHERE session_id = ? LIMIT 1").get(sessionId) !== null;
+  }
+
+  /** Sessions with message text, or with a title that may come from it (usage-only sources have no file_path). */
+  savedText(): { sessions: number } {
+    return this.db.query(`SELECT count(*) AS sessions FROM sessions WHERE id IN (SELECT session_id FROM messages)
+      OR (file_path IS NOT NULL AND title <> project || ' session')`).get() as { sessions: number };
+  }
+
+  /** Remove a session with its text, usage and file record. The original transcript is not touched. */
+  deleteSession(id: string): boolean {
+    const removed = this.db.transaction(() => {
+      this.db.query("DELETE FROM messages WHERE session_id = ?").run(id);
+      this.db.query("DELETE FROM usage_calls WHERE session_id = ?").run(id);
+      this.db.query("DELETE FROM imported_files WHERE session_id = ?").run(id);
+      return this.db.query("DELETE FROM sessions WHERE id = ?").run(id).changes > 0;
+    })();
+    if (removed) this.purge();
+    return removed;
+  }
+
+  /** Remove all imported message text and the titles taken from it. Usage totals stay. */
+  deleteAllText(): number {
+    const { sessions } = this.savedText();
+    this.db.transaction(() => {
+      this.db.query("UPDATE sessions SET title = project || ' session' WHERE file_path IS NOT NULL").run();
+      this.db.query("DELETE FROM messages").run();
+    })();
+    this.purge();
+    return sessions;
+  }
+
+  // Deleted words can survive in the search index, the write-ahead log and pages freed by earlier
+  // versions, so rebuild the index, compact the file and empty the log.
+  private purge(): void {
+    this.db.exec("INSERT INTO messages_fts(messages_fts) VALUES('rebuild');");
+    this.db.exec("VACUUM;");
+    this.db.exec("PRAGMA wal_checkpoint(TRUNCATE);");
+  }
+
+  /** With messages null (usage only), text and title saved by an earlier import are left as they are. */
   upsertSessionWithMessages(
     session: SessionRow,
-    messages: MessageRow[],
+    messages: MessageRow[] | null,
     fileMeta?: { path: string; agent: string; mtime_ms: number; size: number },
     usage: {key:string;request?:string;at:string|null;grade:string;input:number;output:number;energy:number;cost:number;low:number;carbon:number;high:number}[] = [],
   ): void {
     const tx = this.db.transaction(() => {
       // Remove existing messages so FTS5 triggers stay completely clean
-      this.db.query("DELETE FROM messages WHERE session_id = ?").run(session.id);
+      if (messages) this.db.query("DELETE FROM messages WHERE session_id = ?").run(session.id);
+      const keepTitle = !messages && this.hasMessages(session.id);
 
       this.db
         .query(`
@@ -291,7 +335,7 @@ export class AppDatabase {
             size_kind, explain_json, file_path
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(id) DO UPDATE SET
-            agent=excluded.agent, project=excluded.project, title=excluded.title,
+            agent=excluded.agent, project=excluded.project, title=${keepTitle ? "sessions.title" : "excluded.title"},
             started=excluded.started, ended=excluded.ended, messages=excluded.messages,
             input_tokens=excluded.input_tokens, output_tokens=excluded.output_tokens,
             cache_read_tokens=excluded.cache_read_tokens, cache_write_tokens=excluded.cache_write_tokens,
@@ -330,7 +374,7 @@ export class AppDatabase {
       const insMsg = this.db.query(
         "INSERT INTO messages (session_id, ts, role, text, model, input_tokens, output_tokens) VALUES (?, ?, ?, ?, ?, ?, ?)",
       );
-      for (const m of messages) {
+      for (const m of messages ?? []) {
         insMsg.run(
           session.id,
           m.ts ?? null,

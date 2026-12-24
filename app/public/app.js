@@ -75,7 +75,7 @@ const importPeriod = $("#import-period");
 const importPicker = datePicker("import",importPeriod,updateImportSummary);
 function updateImportSummary() {
   const {label,error} = importPicker.read();
-  $("#import-summary").textContent = error || label+" · Saves full sessions with activity in this range. Totals use only calls on selected dates.";
+  $("#import-summary").textContent = error || label+" · Imports whole sessions with activity in this range. Totals use only calls on selected dates.";
   $("#btn-import").disabled = !!error || !state.lastScanCount;
 }
 $("#btn-scan").addEventListener("click", async () => {
@@ -116,11 +116,11 @@ $("#btn-import").addEventListener("click", async () => {
     const res = await apiFetch("/api/import", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ agents, range, maxFiles: $("#import-limit").checked ? 100 : undefined }),
+      body: JSON.stringify({ agents, range, maxFiles: $("#import-limit").checked ? 100 : undefined, saveText: $("#import-text").checked }),
     }).then((r) => r.json());
     if (!res.ok) throw Error("Import failed");
     $("#notice").textContent = `Imported ${res.imported} (${res.skippedUnchanged} unchanged, ${res.errors} failed). ${res.skipped} skipped records, ${res.duplicates} duplicates. ` + (res.errors ? "Check the estimator and retry import." : "");
-    await ui.reload();
+    await Promise.all([ui.reload(), loadSavedText()]);
     ui.showImport(periodValue,range);
     $("#btn-import").textContent="Import selected sessions";
   } catch (err) {
@@ -232,6 +232,16 @@ async function openSession(id) {
   };
   renderSessionMeta();
 
+  $("#btn-delete-session").onclick = async () => {
+    if (!confirm("Delete this session from Gramly? The original log stays on this computer, so importing it again brings the session back.")) return;
+    try {
+      const response = await apiFetch(`/api/sessions/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (!response.ok) throw Error();
+      $("#notice").textContent = "Session deleted.";
+      await Promise.all([ui.reload(), loadSavedText()]);
+    } catch { $("#notice").textContent = "Could not delete this session. Try again."; }
+    $("#inspector").close();
+  };
   $("#inspector").showModal();
   $("#inspector").scrollTop=0;
   $("#session-messages").innerHTML = (data.messages || [])
@@ -242,8 +252,24 @@ async function openSession(id) {
         <div>${esc(m.text)}</div>
       </div>`,
     )
-    .join("");
+    .join("") || '<p class="small muted">No message text saved for this session.</p>';
 }
+
+async function loadSavedText() {
+  const { sessions } = await apiFetch("/api/saved-text").then((r) => r.json());
+  $("#saved-text").classList.toggle("hidden", !sessions);
+  $("#saved-text-count").textContent = `Message text saved for ${fmtNum(sessions)} session(s).`;
+}
+$("#btn-delete-text").addEventListener("click", async () => {
+  if (!confirm("Delete all saved message text, and the titles taken from it? Your usage totals stay.")) return;
+  try {
+    const response = await apiFetch("/api/saved-text", { method: "DELETE" });
+    if (!response.ok) throw Error();
+    const { sessions } = await response.json();
+    $("#notice").textContent = `Deleted the text of ${fmtNum(sessions)} session(s).`;
+    await Promise.all([ui.reload(), loadSavedText()]);
+  } catch { $("#notice").textContent = "Could not delete the text. Try again."; }
+});
 
 // ---- Chat & Models ----
 async function loadModels() {
@@ -600,3 +626,4 @@ $("#btn-save-size").addEventListener("click", async () => {
 // Boot
 loadHealth().catch(()=>$("#status-pill").textContent="Offline");
 ui.reload().catch(err=>$("#notice").textContent=err.message);
+loadSavedText().catch(()=>{});

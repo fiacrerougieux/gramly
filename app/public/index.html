@@ -53,14 +53,18 @@
 <label>Through <input type="date" id="import-through" required></label></div>
 <div class="small muted" id="import-summary" role="status"></div>
 <label><input type="checkbox" id="import-limit" checked> Limit to the 100 most recently modified matching files</label>
+<div><label><input type="checkbox" id="import-text"> Also save the text of my conversations</label></div>
+<div class="small muted">Off by default: we only save token counts, times, models, project names and file paths. If you turn it on, your messages are saved unencrypted on this computer so you can search and read them here.</div>
 </div>
 <button class="btn primary hidden" id="btn-import">Import selected sessions</button></div></section>
 <section class="panel" id="dashboard"></section>
 <section class="panel" id="tab-sessions">
-<input type="search" id="search-input" aria-label="Search messages" placeholder="Search message text…">
+<input type="search" id="search-input" aria-label="Search messages" placeholder="Search saved message text…">
+<div id="saved-text" class="row gap hidden"><span class="small muted" id="saved-text-count"></span>
+<button class="btn secondary small" id="btn-delete-text">Delete saved text</button></div>
 <div id="sessions-list" class="card"></div><div id="search-results" class="hidden list"></div></section>
 <dialog id="inspector" aria-labelledby="session-detail-title"><form method="dialog"><button class="btn">Close</button></form>
-<h2 id="session-detail-title"></h2><div id="session-detail-meta"></div><div id="session-messages" class="messages-view"></div></dialog>
+<h2 id="session-detail-title"></h2><div id="session-detail-meta"></div><p><button class="btn secondary small" id="btn-delete-session">Delete session</button></p><div id="session-messages" class="messages-view"></div></dialog>
     <!-- CHAT TAB -->
     <section id="tab-chat" class="panel">
       <div id="approval-bar" class="approval-bar hidden" role="alert"></div>

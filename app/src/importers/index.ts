@@ -57,6 +57,8 @@ export interface ImportOptions extends ScanOptions {
   agents?: AgentKind[];
   maxFiles?: number;
   range?: { start: number; endExclusive: number };
+  /** Save message text and the title taken from it. Off by default: only usage is saved. */
+  saveText?: boolean;
 }
 
 export interface ImportResult {
@@ -129,7 +131,7 @@ export function scanLocalSessions(options?: ScanOptions): {
     agents,
     totalFiles: agents.reduce((n, a) => n + a.fileCount, 0),
     privacyNote:
-      "Everything stays on this computer. Transcripts are indexed into a local SQLite database only after you click Import.",
+      "Everything stays on this computer. Import saves usage only, unless you choose to save the text of your conversations too.",
   };
 }
 
@@ -211,7 +213,10 @@ export async function importLocalSessions(
     const fingerprint = metadataOnly ? hash(file.filePath) : file.filePath;
     if (!range) result.scanned++;
     const prev = db.getImportedFile(fingerprint);
-    const unchanged = prev && prev.mtime_ms === file.mtimeMs && prev.size === file.size;
+    const saveText = options?.saveText === true && !metadataOnly;
+    // A file already imported as usage only is read again once the user asks for its text.
+    const unchanged = prev && prev.mtime_ms === file.mtimeMs && prev.size === file.size &&
+      (!saveText || db.hasMessages(prev.session_id));
     if (unchanged && !isMultiSessionDb && !range && !options?.upload && file.agent !== "codex") {
       result.skippedUnchanged += 1;
       continue;
@@ -419,7 +424,7 @@ export async function importLocalSessions(
         id: parsed.id,
         agent: parsed.agent,
         project: parsed.project,
-        title: parsed.title,
+        title: saveText || metadataOnly ? parsed.title : `${parsed.project} session`,
         started: parsed.started,
         ended: parsed.ended,
         messages: parsed.messages.length,
@@ -472,7 +477,7 @@ export async function importLocalSessions(
       const isLast = sIdx === matchedSessions.length - 1;
       db.upsertSessionWithMessages(
         row,
-        parsed.messages.map((m) => ({
+        !saveText ? null : parsed.messages.map((m) => ({
           session_id: parsed.id,
           ts: m.ts,
           role: m.role,
