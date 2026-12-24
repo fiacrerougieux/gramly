@@ -19,7 +19,7 @@
 
 - Added 659 openly licensed wall-power rows for desktops and small AI computers, kept apart from data-centre results.
 
-- Added a month of metered data from a lightly used LLM server. It used about 88 joules per output token, some 30 times the default estimate, mostly because it draws 2.5 kW when idle.
+- Added a month of metered data from a lightly used LLM server. It used about 88 joules per output token, some 30 times the default estimate over the month (439 of 645 hours had no requests, and it draws 2.5 kW when idle; about 11 times in active hours).
 
 - Added 17 MLPerf power runs. On 21 busy whole-server runs across six systems, the default averages about 4 times the measured energy. GPT-J runs are reported separately because beam search hides the bias.
 
