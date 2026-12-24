@@ -236,6 +236,8 @@ def build_generated_block() -> str:
         f"IT_RATIO={_js(list(tc.IT_TO_GPU_RATIO_BAND))},"
         f"SRV_SLOPE={tc.SERVER_GPU_SLOPE},SRV_BASE_W={tc.SERVER_NON_GPU_W};"
     )
+    lines.append(f"const LOAD_SCENARIOS={_js([list(c) for c in tc.LOAD_SCENARIOS])},"
+                 f"LOAD_NOTE={_js(tc.LOAD_SCENARIO_NOTE)};")
     pue_cls = {k: list(v) for k, v in tc.PUE_CLASS_BANDS.items()}
     lines.append(f"const PUE_CLS={_js(pue_cls)};")
     lines.append(f"const PUE_DEF={_js(list(tc.DEFAULT_PUE_BAND))};")

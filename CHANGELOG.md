@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Estimates now show three server loads (busy, moderate and light) with equal weight, in the calculator, usage report, dashboard, command line and MCP server. Each applies the range of meter readings seen at that load. The default numbers have not changed.
+- Calculator comparisons say how much busier or quieter a server would have to be to change the result.
+- The methodology defines idle, incremental, allocated and startup energy.
 - Accuracy figures now come from one results file, and tests fail if a page disagrees with it. The 95% interval of 2.4 to 6.0 now sits beside the average it describes: 3.8 times, weighting each of six systems equally. No estimates changed.
 - The router's 0.85 threshold is described as a modelled score that has not been calibrated against measured outcomes. It was called a confidence threshold before.
 - The README cites the v0.9.0 archive.

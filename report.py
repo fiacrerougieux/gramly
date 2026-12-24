@@ -749,6 +749,8 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
         "timing": timing or {},
         "serving_regime": "single_node",
         "serving_regime_label": "single-node B=16-256 (default B=64)",
+        "load_scenarios": tc.load_scenarios(total["mid"], total["wh_mid"]),
+        "load_scenario_note": tc.LOAD_SCENARIO_NOTE,
         "basis": [
             "Location-based: each provider region's grid average "
             + ("for the hour of the call where a live backend answers, else for the year"
@@ -979,6 +981,7 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
             "total_co2e_kg_high": round(u_hi_kg + emb_kg, 6),
             "closed_model_estimated_share": rep.get("estimated_share", 0.0),
         },
+        "load_scenarios": rep.get("load_scenarios", []),
         "by_provider": by_provider,
         "by_model": models_out,
         "reduction_levers": levers[:5],

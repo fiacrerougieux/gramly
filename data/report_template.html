@@ -45,6 +45,8 @@ section { border-top: 1px solid var(--rule); padding: 26px 0 8px; }
 .big small { font-size: 22px; color: var(--text-secondary); letter-spacing: 0; }
 .midline { margin-top: 8px; font-size: 15px; }
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 20px; }
+.cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; margin: 10px 0; }
+@media (max-width: 600px) { .cases { grid-template-columns: 1fr; } }
 .stat b { display: block; font-size: 20px; font-weight: 600; }
 .stat span { color: var(--text-secondary); font-size: 12.5px; }
 .basis { margin-top: 18px; }
@@ -331,7 +333,16 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-tertiary); }
   var u = unitFor(T.mid);
   var hero = el("div", { cls: "hero" });
   var left = el("div");
-  left.appendChild(el("div", { cls: "big" }, [sig(T.lo / u[1]) + "–" + sig(T.hi / u[1]) + " ", el("small", { text: u[0] + " CO₂e" })]));
+  var cases = R.load_scenarios || [];
+  if (cases.length) {
+    left.appendChild(el("p", { cls: "midline", text: "Electricity CO₂e depends on how busy the servers were, which providers do not publish:" }));
+    left.appendChild(el("div", { cls: "cases" }, cases.map(function (c) {
+      return el("div", { cls: "stat" }, [el("b", { text: fmtG(c.usage_g_low) + " to " + fmtG(c.usage_g_high) }), el("span", { text: c.label + ". Based on " + c.measured_on + "." })]);
+    })));
+    left.appendChild(el("p", { cls: "note", text: R.load_scenario_note }));
+    left.appendChild(el("p", { cls: "midline", text: "Default model, which does not know the load:" }));
+  }
+  left.appendChild(el("div", { cls: cases.length ? "midline" : "big" }, [sig(T.lo / u[1]) + "–" + sig(T.hi / u[1]) + " ", el("small", { text: u[0] + " CO₂e" })]));
   left.appendChild(el("p", { cls: "midline" }, ["Mid estimate " + fmtG(T.mid) + ". Electricity used by your calls, location-based. Embodied hardware adds about " + fmtG(T.emb) + " (no range; not included). ",
     el("a", { href: "#method", text: "How was this estimated?" })]));
   left.appendChild(el("p", { cls: "flag" }, [

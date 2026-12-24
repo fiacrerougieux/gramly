@@ -12,6 +12,7 @@ const REGIMES={"single_node":[64,[16,256]],"interactive":[8,[2,32]],"single_stre
 const QBYTES={"4":0.53,"6":0.75,"8":1.0,"16":2.0,"32":4.0};
 const PRE_WH_B=7.9e-07,MFU=[0.65,0.5,0.35],CREAD=[0.02,0.05,0.1];
 const IDLE=[1.0,1.11,1.25],IT_RATIO=[1.35,1.599,1.858],SRV_SLOPE=1.35,SRV_BASE_W=1200.0;
+const LOAD_SCENARIOS=[["busy","Busy server",0.098,0.69,"21 benchmark runs at full load, 6 systems"],["moderate","Moderate load",0.94,2.1,"one 8-GPU H100 server with 20 steady users, 8 runs"],["light","Light load",2.8,15.0,"the same server at 30 or more output tokens/s, 117 hours"]],LOAD_NOTE="Illustrative: ranges of meter readings on a few NVIDIA servers, applied to this estimate. Electricity only. Nearly idle servers use far more per token.";
 const PUE_CLS={"hyperscaler":[1.06,1.12,1.2],"ai_factory":[1.1,1.18,1.3],"neocloud_colo":[1.15,1.25,1.4],"chinese_hyperscale":[1.18,1.22,1.26],"retail_colo":[1.3,1.45,1.54]};
 const PUE_DEF=[1.1,1.25,1.54];
 const ZI={"IE":256.5,"DE":329.7,"SE-SE2":35.3,"SE-SE3":35.3,"FR":41.4,"GB":217.4,"FI":57.5,"NL":253.6,"BE":149.8,"ES":153.6,"IS":27.8,"NO":28.1,"CZ":401.5,"IT":284.8,"PL":588.6,"IL":492.7,"SG":497.1,"CN":525.3,"SA":692.0,"KR":417.1,"MY-WM":602.0,"ID":680.3,"JP":477.3,"IN":670.1,"TW":633.2,"AU-NSW":706.6,"AU-VIC":855.7,"AU-QLD":750.6,"AU-SA":295.6,"AU-WA":604.7,"AU-TAS":228.7,"AU-NT":746.1,"CA-QC":25.0,"CA-BC":44.9,"CA-ON":99.6,"CA-AB":439.0,"US-CAL-CISO":277.0,"US-MIDA-PJM":415.0,"US-TEX-ERCO":422.3,"US-MIDW-MISO":500.0,"US-SE-SOCO":486.6,"US-SW-AZPS":412.6,"US-NY-NYIS":301.2,"US-TEN-TVA":501.1,"US-CENT-SWPP":469.4,"US-NE-ISNE":345.2,"US-NW-BPAT":56.0,"US-NW-AVA":354.0,"US-NW-NEVP":354.0,"US-NW-PACE":354.0,"US-NW-PACW":354.0};
@@ -256,6 +257,11 @@ function tokenSplit(e,tot,inTok,outTok){
  const unc=tot*pre*(1-e.crShare),cac=tot*pre*e.crShare,gen=tot*out;
  return{unc,cac,gen,inMt:inTok>0?(unc+cac)/inTok*1e6:null,outMt:outTok>0?gen/outTok*1e6:null};
 }
+// Electricity if the server were busy, moderately or lightly loaded. Readings include idle power, so the default allowance comes off first.
+function loadScenarios(use,reg="single_node",nonGpu=false){
+ if(reg!=="single_node"||nonGpu)return[];
+ return LOAD_SCENARIOS.map(([key,label,lo,hi,where])=>({key,label,where,lo:use/IDLE[1]*lo,hi:use/IDLE[1]*hi}));
+}
 function combineLogRss(mid,factors){
  // Keeps zero endpoints: a zero low makes the combined low 0; a zero-mid factor keeps a positive high.
  let sL=0,sH=0,zLo=false,absHi=1,zMid=false;
@@ -444,5 +450,5 @@ function estimateServer(key,aggregateTps=null,acW=null){
 }
 
 if(typeof module!=="undefined"&&module.exports){
- module.exports={estimateServer,SERVER_PROFILES,ENERGY_METHODS,MODELS,PROV,HW,ZI,CLOUD,GR,GR_W,PUE_CLS,PUE_DEF,MODEL_PRICES,MODEL_PRICE_BASIS,MODEL_CAVEATS,PRICES_AS_OF,estimateIT,blendZone,cfeIntensity,contractView,tokenSplit,predDur,combineLogRss,mean,wMean,med};
+ module.exports={loadScenarios,estimateServer,SERVER_PROFILES,ENERGY_METHODS,MODELS,PROV,HW,ZI,CLOUD,GR,GR_W,PUE_CLS,PUE_DEF,MODEL_PRICES,MODEL_PRICE_BASIS,MODEL_CAVEATS,PRICES_AS_OF,estimateIT,blendZone,cfeIntensity,contractView,tokenSplit,predDur,combineLogRss,mean,wMean,med};
 }

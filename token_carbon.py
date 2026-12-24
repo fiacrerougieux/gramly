@@ -255,6 +255,16 @@ RANGE_COVERAGE = (0.78, 0.95)
 WALL_CHECK = ("on 21 busy 8-GPU server runs across 6 systems, defaults averaged 3.8x the measured energy, "
               "weighting systems equally (95% interval 2.4 to 6.0x, 1/21 in band); on one lightly loaded server they were about 30x too low "
               "over a month (439 of 645 hours had no requests; about 11x in active hours)")
+# Metered whole-server energy divided by the default estimate (without its idle allowance) at three loads:
+# (key, label, lowest, highest, where it was measured). Each pair is the spread of readings, not a confidence
+# interval, and no case is a best guess. scripts/headline_results.py --check recomputes the numbers.
+LOAD_SCENARIOS = (
+    ("busy", "Busy server", 0.098, 0.69, "21 benchmark runs at full load, 6 systems"),
+    ("moderate", "Moderate load", 0.94, 2.1, "one 8-GPU H100 server with 20 steady users, 8 runs"),
+    ("light", "Light load", 2.8, 15.0, "the same server at 30 or more output tokens/s, 117 hours"),
+)
+LOAD_SCENARIO_NOTE = ("Illustrative: ranges of meter readings on a few NVIDIA servers, applied to this estimate. "
+                      "Electricity only. Nearly idle servers use far more per token.")
 LIFETIME_S_LOW = 6 * 365 * 24 * 3600   # 6 yr -> lower embodied/s
 LIFETIME_S_HIGH = 4 * 365 * 24 * 3600  # 4 yr -> higher embodied/s
 
@@ -2390,6 +2400,21 @@ def training_view(model: str, tokens: int) -> dict | None:
     }
 
 
+def _sig3(x: float) -> str:
+    return f"{x:,.0f}" if x >= 100 else f"{x:.3g}"
+
+
+def load_scenarios(usage_g: float, energy_wh: float, idle_overhead: float = IDLE_OVERHEAD_MID) -> list[dict]:
+    """Electricity and its CO2e if the server were busy, moderately or lightly loaded.
+
+    The readings already include idle power, so the default's idle allowance is removed first.
+    """
+    return [{"key": key, "label": label, "measured_on": where,
+             "energy_wh_low": energy_wh / idle_overhead * lo, "energy_wh_high": energy_wh / idle_overhead * hi,
+             "usage_g_low": usage_g / idle_overhead * lo, "usage_g_high": usage_g / idle_overhead * hi}
+            for key, label, lo, hi, where in LOAD_SCENARIOS]
+
+
 @dataclass
 class Footprint:
     model: str
@@ -2427,6 +2452,14 @@ class Footprint:
     data_quality: dict = field(default_factory=dict)    # 1 (measured for this case) .. 5 (rough default) per input
     training: dict | None = None          # amortised training, separate line (never in usage_g_* / embodied_g)
     power_breakdown: dict | None = None   # L0-L7 physical power hierarchy breakdown (conserving Wh & operational gCO2e)
+
+    def load_scenarios(self) -> list[dict]:
+        """Busy, moderate and light cases, or nothing where the caller fixed the load or the chip is not a GPU."""
+        p = self.provenance
+        if (p.get("server") or p.get("serving_regime") != "single_node" or p.get("batch") != DENSE_DEFAULT_BATCH
+                or p.get("speculative_mode") != "none" or p.get("hardware_class") == "non_gpu"):
+            return []
+        return load_scenarios(self.usage_g_mid, self.energy_wh, self.idle_overhead)
 
     def summary(self) -> str:
         z = ", ".join(f"{x['zone']}={x['carbonIntensity']:.0f} ({x['source'].split()[0]})" for x in self.zones
@@ -2484,6 +2517,11 @@ class Footprint:
             "agentic_single_stream": "dedicated single-stream B=1 + host/idle",
             "large_ep": "disaggregated EP fleet B=4096 (1024–16384)",
         }.get(regime, regime)
+        load_line = ""
+        if cases := self.load_scenarios():
+            load_line = "  server load unknown, so electricity could be:\n" + "".join(
+                f"    {c['label'].lower():<14} {_sig3(c['usage_g_low']*1000)}–{_sig3(c['usage_g_high']*1000)} mg CO2e "
+                f"(based on {c['measured_on']})\n" for c in cases)
         cov = (f"  [regime: {regime_label}; energy range held the measured value in {RANGE_COVERAGE[0]*100:.0f}–{RANGE_COVERAGE[1]*100:.0f}% "
                f"of in-sample GPU cases by group, 1/21 in separate AC wall tests]")
         if self.provenance.get("server"):
@@ -2493,7 +2531,8 @@ class Footprint:
         elif self.provenance.get("energy_method"):
             cov = f"  {self.provenance['energy_method']}. No matched whole-server run.\n" + cov
         return (f"{self.model}{est_tag} via {self.provider or 'unspecified provider'}: {self.tokens_out} out / {self.tokens_in} in{cache_s} tokens\n"
-                f"  energy {self.energy_wh*1000:.2f} mWh{e_rng}  |  grid gCO2e/kWh: {z}\n"
+                f"{load_line}"
+                f"  {'default model: ' if load_line else ''}energy {self.energy_wh*1000:.2f} mWh{e_rng}  |  grid gCO2e/kWh: {z}\n"
                 f"  usage, location-based {self.usage_g_low*1000:.3f}–{self.usage_g_high*1000:.3f} mg (mid {self.usage_g_mid*1000:.3f})"
                 f"  + embodied {self.embodied_g*1000:.3f} mg\n"
                 + (f"  ≈ {self.g_per_out_token_low*1e6:.2f}–{self.g_per_out_token_high*1e6:.2f} µgCO2e/out-token"
@@ -3454,7 +3493,8 @@ def main(argv: list[str] | None = None) -> int:
         else:  # run from a checkout
             import provenance
         # Footprint.provenance is this estimate's own record; the run's code and input hashes sit beside it.
-        print(json.dumps({**asdict(fp), "run_provenance": provenance.record()}, indent=2))
+        print(json.dumps({**asdict(fp), "load_scenarios": fp.load_scenarios(),
+                          "run_provenance": provenance.record()}, indent=2))
     else:
         if resp is not None and not a.quiet:
             print(resp["choices"][0]["message"]["content"].strip(), "\n", file=sys.stderr)
