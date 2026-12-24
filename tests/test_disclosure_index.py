@@ -71,7 +71,7 @@ class DisclosureIndexTests(unittest.TestCase):
         mistral = next(c for c in index["companies"] if c["name"] == "Mistral")
         self.assertEqual(google["tier"], "C")  # capped: flagship model size & per-request energy undisclosed
         self.assertEqual(deepseek["tier"], "B")
-        self.assertEqual(mistral["tier"], "B")
+        self.assertEqual(mistral["tier"], "A")
         meta = next(c for c in index["companies"] if c["name"] == "Meta (Llama)")
         nova = next(c for c in index["companies"] if c["name"] == "Amazon Nova")
         nscale = next(c for c in index["companies"] if c["name"] == "Nscale")

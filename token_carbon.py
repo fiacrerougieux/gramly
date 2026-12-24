@@ -531,7 +531,7 @@ INFERENCEX_ALIASES: dict[str, str] = _IX_DB.get("aliases", {})
 
 _HW_PATH = DATA / "provider_hardware.json"
 PROVIDER_HARDWARE: dict = json.loads(_HW_PATH.read_text()) if _HW_PATH.exists() else {}
-# Chips with no measured energy, for hardware= only. Kept apart so the frozen benchmark inputs don't change.
+# Chips with little or no measured energy, for hardware= only. Kept apart so the frozen benchmark inputs don't change.
 PROVIDER_HARDWARE.setdefault("hardware", {}).update(
     json.loads((DATA / "opt_in_hardware.json").read_text(encoding="utf-8"))["hardware"])
 
@@ -1594,7 +1594,8 @@ def _pick_ix_row(rows: list[dict], gpu_family: str | None, scenario: str,
 
     def rank_key(r: dict):
         g = r["gpu_family"]
-        known_gpu = 1 if g in hw_table else 0
+        # An opt-in chip's row answers for that chip only, never as the source for another one.
+        known_gpu = 1 if g in hw_table and not hw_table[g].get("opt_in") else 0
         has_it = 1 if r["basis"] in {"both", "it_modeled"} else 0
         row_bits = QUANT_TO_BITS.get(r["precision"], 16)
         exact_p = 1 if row_bits == q_bits else 0
@@ -2153,7 +2154,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
             )
             # If precision was reported and no row matches, use the parametric
             # estimate at that precision. A different bit width is not a measurement.
-            if src_row and src_row["gpu_family"] in hw_table:
+            if src_row and src_row["gpu_family"] in hw_table and not hw_table[src_row["gpu_family"]].get("opt_in"):
                 src_q = QUANT_TO_BITS.get(src_row["precision"], q_bits)
                 src_m = _hw_mult(src_row["gpu_family"], is_moe, quant_bits=src_q)
                 lo, mid, hi, pre, basis, op = _transfer_empirical_row(
@@ -3446,7 +3447,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--zones", help="comma-separated Electricity Maps zones, e.g. SE-SE3,FR")
     p.add_argument("--max-tokens", type=int, default=200)
     p.add_argument("--quantization", help="override weight precision, e.g. fp8, fp4, bf16")
-    p.add_argument("--hardware", help="override GPU hardware family, e.g. h100, h200, b200, gb200, mi355x")
+    p.add_argument("--hardware", help="override GPU hardware family, e.g. h100, h200, b200, gb200, mi355x, rtx6000pro")
     p.add_argument("--regime", choices=sorted(SERVING_REGIME_BATCH), default="single_node",
                    help="Serving concurrency regime: single_node (B=64), interactive (B=8), single_stream (B=1), agentic_single_stream (B=1 + host/idle), or large_ep (B=4096)")
     p.add_argument("--batch", type=int, default=None, help="Explicit serving concurrency batch size override (e.g. 1, 8, 64)")

@@ -67,6 +67,18 @@ We've since added two chips as opt-in placeholders, grade E, in no provider defa
 
 The working is in the `basis` field of `data/opt_in_hardware.json`. The 810E's 400 W comes from specs shown on Chinese state television ([Tom's Hardware](https://www.tomshardware.com/pc-components/gpus/alibaba-ai-chip-goes-head-to-head-with-nvidia-h20)). The 950PR's 600 W is a press figure ([TrendForce](https://www.trendforce.com/news/2026/03/23/news-huawei-debuts-atlas-350-on-ascend-950pr-with-in-house-hbm-touting-2-8x-h20-performance/)). We found no usable power figure for the Ascend 950DT, Zhenwu M890, Baidu Kunlun P800 or Cambricon Siyuan 590, so they stay out. This replaces the advice on the 810E below.
 
+### Update, 24 December 2026: three more NVIDIA chips
+
+We've added three chips to pick by hand. We do have measurements for these, but only a few, so they are in no provider default.
+
+| Key | Power | Memory | MoE multiplier | Dense multiplier | What was measured |
+|---|---:|---:|---|---|---|
+| `rtx6000pro` | 600 W | 96 GB at 1.6 TB/s | 0.5, 0.75, 1.9 | 0.75, 1.05, 2.1 | One MoE model on InferenceX, GPU power |
+| `h100_nvl` | 400 W | 94 GB at 3.9 TB/s | 0.7, 0.8, 1.1 | 0.7, 0.8, 1.0 | Eight MLPerf runs on one server, wall power |
+| `a100` | 400 W | 80 GB at 2.0 TB/s | 1.0, 1.45, 2.9 | 0.95, 1.1, 2.0 | Five runs of dense Qwen3 models, GPU power |
+
+The H100 NVL runs are a year newer than the H100 SXM runs we compare them with, so some of its gain may come from software. The A100's MoE range and the RTX PRO 6000's dense range come from specs or from another chip. The working is in the `basis` field of `data/opt_in_hardware.json`.
+
 ### Five chips stay out
 
 **Meta MTIA** has "hundreds of thousands" of chips in production, mostly for ranking and recommendation. The GenAI-first MTIA 450 and 500 do not reach mass deployment until 2027, and nothing serves external API traffic ([Meta](https://ai.meta.com/blog/meta-mtia-scale-ai-chips-for-billions/)). **OpenAI's Jalapeño** delivered its first sample in June 2026, with "small prototype" deployment in late 2026 and full production in H1 2028 ([CNBC](https://www.cnbc.com/2026/06/24/openai-and-broadcom-reveal-jalapeno-first-ai-chip-in-partnership.html)). **MI455X/Helios** is ramping at Oracle and OpenAI with no TDP, and Anthropic's MI450 capacity starts in 2027. **Alibaba T-Head Zhenwu** (810E at 400 W, more than 560,000 chips shipped) and **Cambricon Siyuan** have no energy data and no disclosed share of Qwen or Doubao serving ([TrendForce](https://www.trendforce.com/news/2026/05/21/news-alibaba-t-head-unveils-zhenwu-m890-with-3x-performance-vs-prior-gen-new-ai-chips-planned-for-3q273q28/); [Tom's Hardware](https://www.tomshardware.com/tech-industry/semiconductors/cambricon-targets-500000-ai-chips-in-2026-as-china-accelerates-domestic-hardware-push)). The estimator's Alibaba default already models only international, non-mainland nodes on Hopper. No vendor in this group has published any embodied-carbon data.

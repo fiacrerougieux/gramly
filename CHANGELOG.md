@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Energy per request now needs an actual figure from the company. Saying "10x more efficient" is not enough, so Nebius, Cerebras and Groq lose their point. Crusoe goes to 2 because it published joules per token with the boundary and prompt length. Mistral gets 1 for its CO2e per Le Chat response, and SiliconFlow gets 1 for a figure in its Hong Kong listing filing.
+- Rechecked 94 zeros for PUE, carbon accounting and water across 35 companies. ByteDance gains a point for PUE and one for accounting, both from its Chinese CSR reports. 15 zeros could not be confirmed because a company page would not open, and their notes now say so. Many other notes are corrected or more specific.
+- Added three NVIDIA chips to pick by hand: the RTX PRO 6000, H100 NVL and A100. Each has a few measurements, but not enough for a default, so no default estimates changed.
+
 ## [0.10.0] - 2026-12-24
 
 - The dashboard now saves usage only when you import sessions. Saving the text of your conversations is a choice, off by default. You can delete one session, or all saved text, from the Sessions page. Text imported by earlier versions stays until you delete it. Chats and traces run through the dashboard are still saved with their text.

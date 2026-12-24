@@ -92,6 +92,7 @@ These documents record evidence gathering and design rationale at the date shown
 
 | File | Date | Topic |
 |---|---|---|
+| [`Disclosure lighter zeros recheck.md`](./Disclosure%20lighter%20zeros%20recheck.md) | 2026-12-24 | Recheck of 94 zero grades for PUE, carbon accounting and water, with the evidence in `research_notes/`. |
 | [Repository audit](Repository%20audit%208ce09f0.md) | Revisions 8ce09f0 and de0a1c2 | Historical review of the estimator and routing code. |
 | [Audit research agenda evidence](Audit%20research%20agenda%20evidence.md) | Undated | Historical research priorities and proposed boundary corrections. |
 | [Comparable repositories and validation experiments](Comparable%20repositories%20and%20validation%20experiments.md) | 2026-12-11 | External comparisons and proposed validation designs. |
