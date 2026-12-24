@@ -24,6 +24,8 @@ def _sample_record(**overrides):
         "hardware": "h100",
         "precision": "fp8",
         "serving_regime": "interactive",
+        "meter_type": "external_ac",
+        "n_gpus": 8,
         "metered_scope": "it",
         "metered_attribution": "allocated",
         "metered_energy_wh": 5.0,
@@ -69,7 +71,7 @@ class MeteredExportsTests(unittest.TestCase):
         self.assertAlmostEqual(norm_sw["attributed_wh"], 5.0, places=5)
 
         # GPU-only reading is never wall-eligible (retained as GPU evidence only)
-        norm_gpu = ime.validate_record(_sample_record(metered_scope="gpu"))
+        norm_gpu = ime.validate_record(_sample_record(metered_scope="gpu", meter_type="gpu_sensor"))
         self.assertFalse(norm_gpu["wall_eligible"])
         self.assertEqual(norm_gpu["meter_check"]["reason"], "gpu_only")
         self.assertIsNone(norm_gpu["observed_it_j_per_out_tok"])
@@ -78,6 +80,19 @@ class MeteredExportsTests(unittest.TestCase):
         # Synthetic records are rejected
         with self.assertRaises(ValueError):
             ime.validate_record(_sample_record(synthetic=True))
+
+    def test_meter_type_and_gpu_count_are_required(self):
+        for bad in ({"meter_type": None}, {"meter_type": "guess"}, {"meter_type": "gpu_sensor"}, {"n_gpus": None}, {"n_gpus": 0},
+                    {"n_gpus": 1.5}, {"precision": "mystery"}, {"metered_scope": "gpu"}):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                ime.validate_record(_sample_record(**bad))
+        sensor = ime.validate_record(_sample_record(meter_type="server_sensor"))
+        self.assertFalse(sensor["wall_eligible"])
+        self.assertIsNotNone(sensor["observed_it_j_per_out_tok"])
+
+    def test_precision_reaches_the_estimate(self):
+        fp8, bf16 = (ime.score_record(ime.validate_record(_sample_record(precision=p)))["pred_default_single_node"]["mid_j"] for p in ("fp8", "bf16"))
+        self.assertGreater(bf16, fp8)
 
     def test_record_from_reconcile_conversion(self):
         summary = {
@@ -99,6 +114,8 @@ class MeteredExportsTests(unittest.TestCase):
             serving_regime="interactive",
             provenance_url="https://example.org/pilot-01",
             license_id="CC-BY-4.0",
+            meter_type="external_ac",
+            n_gpus=8,
         )
         norm = ime.validate_record(rec)
         self.assertTrue(norm["wall_eligible"])
@@ -115,6 +132,8 @@ class MeteredExportsTests(unittest.TestCase):
                 serving_regime="interactive",
                 provenance_url="https://example.org/bad",
                 license_id="CC-BY-4.0",
+                meter_type="external_ac",
+                n_gpus=8,
             )
 
     def test_standing_table_updates_when_operator_export_arrives(self):
@@ -127,7 +146,7 @@ class MeteredExportsTests(unittest.TestCase):
                         "_meta": {"schema_version": "1.0"},
                         "records": [
                             _sample_record(),
-                            _sample_record(id="op-gpu-only-01", metered_scope="gpu"),
+                            _sample_record(id="op-gpu-only-01", metered_scope="gpu", meter_type="gpu_sensor"),
                         ],
                     }
                 ),
@@ -156,7 +175,7 @@ class MeteredExportsTests(unittest.TestCase):
         )
         summary = fp.summary()
         self.assertIn("regime: single-node B=16", summary)
-        self.assertIn("0/6 in separate AC wall tests", summary)
+        self.assertIn("1/21 in separate AC wall tests", summary)
 
 
 if __name__ == "__main__":

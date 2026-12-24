@@ -13,6 +13,11 @@
       "allocated",
       "shared_window"
     ],
+    "meter_types": [
+      "external_ac",
+      "server_sensor",
+      "gpu_sensor"
+    ],
     "serving_regimes": [
       "single_stream",
       "agentic_single_stream",
@@ -20,7 +25,7 @@
       "single_node",
       "large_ep"
     ],
-    "how_to_contribute": "Export a drained window with studies/server_meter/reconcile.py or a router.py settlement ledger, validate with scripts/ingest_meter_export.py --validate, append to records, and run python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py."
+    "how_to_contribute": "Export a drained window with studies/server_meter/reconcile.py or a router.py settlement ledger, state the meter type and GPU count, validate with scripts/ingest_meter_export.py --validate, append to records, and run python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py."
   },
   "records": []
 }

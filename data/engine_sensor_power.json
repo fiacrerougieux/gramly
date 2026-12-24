@@ -1,0 +1,25 @@
+{
+ "_meta": {
+  "description": "GPU and whole-server watts for four serving engines on one server. The server's own sensor, not an external meter.",
+  "checked": "2026-12-24",
+  "source": "Niu, Zhang, Zhao and Chen, Energy Efficient or Exhaustive? Benchmarking Power Consumption of LLM Inference Engines, HotCarbon 2025, Figures 2 to 4",
+  "url": "https://hotcarbon.org/assets/2025/paper-11.pdf",
+  "license": "Figures cited from the paper. No text or tables reproduced.",
+  "server": "2x H100 94 GB, 2x Xeon Gold 6426Y",
+  "n_gpus": 2,
+  "model": "Llama 3.1 8B",
+  "workload": "Batch 256, 2,000 output tokens",
+  "max_output_tokens": 2000,
+  "meter": "IPMI for the server, NVML for both GPUs together",
+  "caveats": [
+   "Use the watts only. Energy per response divided by energy per token gives more than 2,000 tokens for two engines, so the token counts do not agree.",
+   "The paper does not say whether the sensor reads AC input or DC output, or how accurate it is."
+  ]
+ },
+ "rows": [
+  {"engine": "Transformers", "gpu_w": 566.4, "server_w": 1055.0, "published_j_per_token": 3.658, "published_j_per_response": 536.126},
+  {"engine": "DeepSpeed", "gpu_w": 586.2, "server_w": 1063.1, "published_j_per_token": 1.377, "published_j_per_response": 542.900},
+  {"engine": "TensorRT-LLM", "gpu_w": 456.1, "server_w": 1003.1, "published_j_per_token": 0.208, "published_j_per_response": 510.368},
+  {"engine": "vLLM", "gpu_w": 784.0, "server_w": 1382.2, "published_j_per_token": 0.143, "published_j_per_response": 700.849}
+ ]
+}

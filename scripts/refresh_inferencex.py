@@ -98,6 +98,11 @@ def _quantile(vals: list[float], q: float) -> float:
     return s[lo] + frac * (s[hi] - s[lo])
 
 
+def _power_checked(row: dict) -> bool:
+    """Whether InferenceX validated this row's GPU watts. Rows without a verdict are usable but unchecked."""
+    return bool(row.get("measuredGpuWatts")) and row.get("unavailableReason") not in {"telemetry", "hardware"}
+
+
 def _fetch(ix_model: str, scenario_param: str, precision: str) -> tuple[str, dict | None]:
     qs = urllib.parse.urlencode({
         "model": ix_model,
@@ -228,6 +233,7 @@ def collect() -> dict:
                         "scenario": scen_label,
                         "basis": basis,
                         "n_points": max(len(it_js), len(gpu_js)),
+                        "n_power_checked": sum(_power_checked(r) for r in grp),
                         "frameworks": sorted(hw_keys),
                         "interactivity_tok_s_p50": round(statistics.median(intvtys), 2) if intvtys else None,
                         "run_id": run_ids[-1] if run_ids else None,

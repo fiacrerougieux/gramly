@@ -87,5 +87,24 @@ class MlperfPower(unittest.TestCase):
                 self.assertEqual(power.main(["--check", "--logs", str(Path(tmp))]), 1)
 
 
+class PublishedClaim(unittest.TestCase):
+    def test_headline_text_matches_the_measurements(self):
+        import token_carbon as tc
+        from scripts import validate_light_load as light
+        root = Path(__file__).resolve().parents[1]
+        s = power.evaluate(power.load())["headline"]
+        self.assertEqual((s["runs"], s["systems"], s["in_band"], round(s["mean"])), (21, 6, 1, 4))
+        self.assertIn(f"{s['low']:.1f} to {s['high']:.1f}x", tc.WALL_CHECK)
+        month = light.score(light.usable(light.load()), 2500)
+        self.assertAlmostEqual(month["measured"] / month["mid"], 30, delta=5)
+        for name in ("docs/research.html", "docs/tools.html", "docs/calculator.html", "docs/llms.txt", "app/public/dashboard.js",
+                     "data/report_template.html", "METHODOLOGY.md", "README.md"):
+            text = (root / name).read_text(encoding="utf-8")
+            self.assertRegex(text, r"21 (busy|runs)", name)
+            self.assertRegex(text, r"30(×| times) too low", name)
+            for old in ("3 to 7 times", "3–7× high", "3.05–7.14", "six whole-server tests"):
+                self.assertNotIn(old, text, name)
+
+
 if __name__ == "__main__":
     unittest.main()

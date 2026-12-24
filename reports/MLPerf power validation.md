@@ -2,7 +2,7 @@
 
 On 21 saturated whole-server runs across 6 systems, the default estimate averaged **3.9 times** the measured energy per output token (95% interval 2.4 to 6.0). Single runs ranged from 1.45 to 10.2 times. The reported energy range contained **1/21** measurements.
 
-Every scored run is a busy eight-GPU NVIDIA server running TensorRT-LLM. These results say nothing about lightly loaded servers.
+Every scored run is a busy eight-GPU NVIDIA server running TensorRT-LLM. On a [lightly loaded server](Light%20load%20validation.md) the error runs the other way.
 
 | Set | Runs | Systems | Mean ratio | Range | In band | System mean (95% interval) |
 |---|---:|---:|---:|---|---:|---|
@@ -94,7 +94,7 @@ Two desktop runs have no GPU profile and are not scored:
 | System | Mode | Batch | AC W | J/credited token |
 |---|---|---:|---:|---:|
 | PCSPECIALIST RTX 4090 | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/CTuning/results/PCSPECIALIST_AMD_AM5_PC_with_Nvidia_RTX_4090-nvidia_original-gpu-tensorrt-vdefault-default_config/gptj-99.9/offline/performance/run_1) | 7 | 543 | 1.688 |
-| PCSPECIALIST RTX 4090 | [SingleStream](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/CTuning/results/PCSPECIALIST_AMD_AM5_PC_with_Nvidia_RTX_4090-nvidia_original-gpu-tensorrt-vdefault-default_config/gptj-99.9/singlestream/performance/run_1) | 1 | 440 | 5.059 |
+| PCSPECIALIST RTX 4090 | [SingleStream](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/CTuning/results/PCSPECIALIST_AMD_AM5_PC_with_Nvidia_RTX_4090-nvidia_original-gpu-tensorrt-vdefault-default_config/gptj-99.9/singlestream/performance/run_1) | 1 | 440 | 5.064 |
 
 ## Limits
 

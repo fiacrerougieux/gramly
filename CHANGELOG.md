@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- Added two checks on busier servers. With 20 users on the metered H100 server, the default gives 0.47 to 1.06 times the reading. On a liquid-cooled B200 rack, the liquid-cooling formula comes within 3% of the rack meter. No estimates changed.
+
+- Compared GPU energy with 24 runs of 12 open models from Tsinghua's October 2026 benchmark. The default is typically off by 1.8 times and tends to be high. The report explains why gpt-oss-120b is about four times too high. No estimates changed.
+
+- Updated a server study to its second version, which remeasured the hardware. The top of the dedicated agent range rises from 3 to 5 times GPU energy, so agent estimates have a higher upper bound. Middle estimates are unchanged.
+
+- Checked InferenceX GPU readings that carry no validation verdict against 123 matched runs that passed. The older watts are 0.98 times the later ones at the median, so they stay in use. No estimates changed.
+
+- Checked the step from GPU power to server power on a second machine. Across four serving engines on a two-GPU H100 server, it gives 0.91 to 1.03 times the server's own sensor.
+
+- Updated the accuracy statement on the site, in reports, in the MCP server and in the dashboard. It now covers 21 busy server runs across six systems, and one lightly loaded server.
+- Contributed meter exports must now state the meter type and GPU count. Only external AC meters enter the whole-server table. They are now scored at their stated precision, where before every record was scored as 8-bit.
+
+- Tested whether the batch setting predicts how energy per token falls as users are added. It missed its pass mark on small machines, with the largest errors on Macs.
+
+- Added 659 openly licensed wall-power rows for desktops and small AI computers, kept apart from data-centre results.
+
+- Added a month of metered data from a lightly used LLM server. It used about 88 joules per output token, some 30 times the default estimate, mostly because it draws 2.5 kW when idle.
+
 - Added 17 MLPerf power runs. On 21 busy whole-server runs across six systems, the default averages about 4 times the measured energy. GPT-J runs are reported separately because beam search hides the bias.
 
 - The rankings lead with one finding per criterion and group company logos by disclosure level. Bar widths show each criterion’s weight, so the filled share is the score. Order either list by score or by one criterion, or select a logo to open that company’s evidence.

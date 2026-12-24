@@ -69,8 +69,8 @@ MAX_MESSAGE_BYTES = 2 * 1024 * 1024  # 2 MiB guard against oversized stdin paylo
 
 _CAVEAT = (
     "Modelled sensitivity scenario, not a wall-plug measurement. "
-    "Default estimates ran 3.05-7.14x high against six power-limited 8-GPU AC benchmarks "
-    "(0/6 inside reported band); do not use for formal GHG accounting."
+    f"Against whole-server AC meters: {tc.WALL_CHECK}. "
+    "Do not use for formal GHG accounting."
 )
 
 TOOL_DEFINITIONS: list[dict[str, Any]] = [
@@ -530,8 +530,8 @@ def read_resource(uri: str) -> dict[str, Any]:
             f"grams-per-token (Gramly) {tc.__version__} methodology limits:\n"
             "- Modelled sensitivity scenarios assuming single-node shared API concurrency (B=16-256, default B=64), "
             "not wall-plug measurements.\n"
-            "- Against six power-limited 8-GPU AC wall-power benchmarks (reports/Wall validation.md), "
-            "default estimates ran 3.05-7.14x high (0/6 inside reported band).\n"
+            f"- Against whole-server AC meters: {tc.WALL_CHECK} "
+            "(reports/MLPerf power validation.md, reports/Light load validation.md).\n"
             "- Scope: operational inference electricity (with idle headroom and PUE) plus 5-year "
             "amortised server embodied hardware. Excludes cooling water, networks, end-user devices, "
             "and model training (opt-in separate line).\n"

@@ -157,7 +157,7 @@ class McpProtocolAndToolsTests(unittest.TestCase):
         # resources
         uris = [r["uri"] for r in by_id[9]["resources"]]
         self.assertEqual(uris, ["gramly://methodology/limits", "gramly://catalog/summary"])
-        self.assertIn("3.05-7.14x", by_id[10]["contents"][0]["text"])
+        self.assertIn("1/21 in band", by_id[10]["contents"][0]["text"])
         cat = json.loads(by_id[11]["contents"][0]["text"])
         self.assertTrue(cat["offline_only"])
         self.assertGreater(cat["open_weight_models"], 10)

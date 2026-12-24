@@ -700,8 +700,8 @@
       "power_end": "02-20-2024 02:45:15.312",
       "meter_samples": 10619,
       "mean_w": 439.84573,
-      "samples_s": 1.26,
-      "output_tokens_s": 86.94
+      "samples_s": 1.25886,
+      "output_tokens_s": 86.8616
     },
     {
       "id": "v4.0-dell-h100-gptj-99.9-offline",

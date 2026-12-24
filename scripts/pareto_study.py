@@ -1455,6 +1455,7 @@ def build_report(res: dict) -> str:
 
     pf_agentic_solved = set(res["pareto"]["agentic_pjm_per_solved"])
     ag_mults = [r["agentic_vs_batched_mult"] for r in open_rows]
+    host = tc.AGENTIC_SINGLE_STREAM_HOST_BAND
     lines += [
         "",
         "## 4. Single-stream agent sensitivity (dedicated server vs. batched cloud API)",
@@ -1462,12 +1463,11 @@ def build_report(res: dict) -> str:
         "The main tables above model **shared, batched cloud API serving** (`serving_regime='single_node'`, `B = 64`), where "
         "each sequential agent turn shares GPU/host capacity with concurrent API users and local client/sandbox CPU energy is "
         "outside the provider boundary. By contrast, profiling of dedicated single-stream LLM agents on Blackwell hardware "
-        "(Luo et al., `arXiv:2609.29707`) shows that GPU-only telemetry misses `41–45%` of total system energy across reasoning "
-        "and agentic workloads (higher during subprocess tool-wait gaps), and sequential unbatched agent runs can consume up to "
-        "`~63x` more system energy per output token than saturated batched serving.",
+        "(Luo et al., `arXiv:2609.29707v2`) shows that GPU-only telemetry misses `48–80%` of system energy on agent tasks, "
+        "and sequential unbatched agent runs use `32–105x` the system energy per output token of batched serving.",
         "",
         f"Replaying the exact same `N = {meta['n_sample']}` SWE-bench trajectories under `serving_regime='agentic_single_stream'` "
-        f"(`B = 1` unbatched inference plus `1.50x` unamortized host CPU/DRAM and tool-wait idle uplift, band `1.21–2.14x` over "
+        f"(`B = 1` unbatched inference plus `{host[1]:.2f}x` unamortized host CPU/DRAM and tool-wait idle uplift, band `{host[0]:.2f}–{host[2]:.2f}x` over "
         f"batched `IT/GPU = {tc.IT_TO_GPU_RATIO:.3f}`) raises standardized H200 US-PJM footprints by **`{min(ag_mults):.1f}x–{max(ag_mults):.1f}x`** "
         f"depending on how weight-read vs. prefill/KV-dominated each model's trajectory is:",
         "",

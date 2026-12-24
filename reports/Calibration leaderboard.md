@@ -6,9 +6,9 @@ This leaderboard evaluates Gramly and published peer methodologies head-to-head 
 
 **Scoring rule:** Typical error = exp(mean(|log(pred/measured)|)), so 0.5x and 2.0x incur identical 2.00x error. Geometric bias = exp(mean(log(pred/measured))); values < 1 underestimate and > 1 overestimate.
 
-## Closing the 0/6 wall-power gap: Metered ground-truth roadmap
+## Closing the wall-power gap: Metered ground-truth roadmap
 
-Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--regime single_node`). Against the 6 power-limited MLPerf MaxQ AC wall-power runs, defaults ran about 3 to 7 times high with **0/6** in band. Across all **18** standing whole-server AC/IT rows (18 MLPerf + 0 operator paired exports), the default sits at **3.9x typical error** (3.9x geometric bias, **1/18** in band). Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.
+Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--regime single_node`). On [21 busy server runs across six systems](MLPerf%20power%20validation.md) defaults averaged about 4 times the measured energy, with 1/21 in band. On [one lightly loaded server](Light%20load%20validation.md) they were about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours). Across all **18** standing whole-server AC/IT rows (18 MLPerf + 0 operator paired exports), the default sits at **3.9x typical error** (3.9x geometric bias, **1/18** in band). Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.
 
 | Stage | Milestone | Status | Detail |
 | :--- | :--- | :--- | :--- |
@@ -18,7 +18,7 @@ Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--r
 
 **How operators contribute paired meter exports:**
 1. Capture a drained window with `studies/server_meter/reconcile.py` or a `router.py` settlement ledger with `--metered-scope` (`facility`, `it`, or `gpu`) and `--metered-attribution` (`request`, `allocated`, or `shared_window` with `--metered-share`).
-2. Validate and format the record with `python3 scripts/ingest_meter_export.py --from-reconcile <summary.json> ...` (or `--validate` after appending to `data/metered_exports.json`). GPU-only readings are retained as GPU-boundary evidence and never replace whole-server AC wall power.
+2. Validate and format the record with `python3 scripts/ingest_meter_export.py --from-reconcile <summary.json> ...` (or `--validate` after appending to `data/metered_exports.json`). State the meter type and GPU count. Only external AC meters enter the table below. GPU-only readings are retained as GPU-boundary evidence and never replace whole-server AC wall power.
 3. Run `python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py` and open a PR. The standing Observed vs Predicted table below updates automatically.
 
 ### Standing Observed vs Predicted (Whole-Server AC / IT)

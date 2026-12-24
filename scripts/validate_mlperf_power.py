@@ -66,12 +66,12 @@ def measure(detail: str, summary: str, spl: str, row: dict) -> dict:
         return found.pop()
 
     if row["scenario"] == "SingleStream":
-        # One query at a time: LoadGen prints the rate without overheads as its throughput.
-        samples = float(re.search(r"^QPS w/o loadgen overhead\s*:\s*([0-9.]+)", summary, re.M)[1])
+        # One query at a time: QPS w/o loadgen overhead is rounded to 2 decimals, so invert mean latency in ns.
+        samples = 1e9 / float(re.search(r"^Mean latency \(ns\)\s*:\s*([0-9.]+)", summary, re.M)[1])
     else:
         samples = rate("samples")
     tokens = samples * GPTJ_TOKENS if row["workload"] == "gptj" else rate("tokens")
-    return {**marks, "meter_samples": n, "mean_w": round(watts, 5), "samples_s": samples,
+    return {**marks, "meter_samples": n, "mean_w": round(watts, 5), "samples_s": round(samples, 5),
             "output_tokens_s": round(tokens, 4)}
 
 
@@ -174,7 +174,7 @@ def report(rows: list[dict]) -> str:
         f"Single runs ranged from {h['min']:.2f} to {h['max']:.1f} times. "
         f"The reported energy range contained **{h['in_band']}/{h['runs']}** measurements.", "",
         "Every scored run is a busy eight-GPU NVIDIA server running TensorRT-LLM. "
-        "These results say nothing about lightly loaded servers.", "",
+        "On a [lightly loaded server](Light%20load%20validation.md) the error runs the other way.", "",
         "| Set | Runs | Systems | Mean ratio | Range | In band | System mean (95% interval) |",
         "|---|---:|---:|---:|---|---:|---|",
         line("**Chat models**", h), line("Of which the frozen 18-run suite", ev["frozen_18"]),

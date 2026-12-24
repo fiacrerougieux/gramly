@@ -1,0 +1,50 @@
+{
+ "_meta": {
+   "description": "GPU energy per output token for 13 open models on one server with eight H100s. GPU sensors only, so never part of the whole-server headline.",
+   "checked": "2026-12-24",
+   "source": "Tsinghua University, Large Language Model Inference Energy Efficiency Evaluation, Benchmark 1.5, October 2026, Figures 4-2 and 4-3 and Tables B-1 to B-3",
+   "url": "https://aitra.ai/assets/research/Tsinghua-LLM-Inference-Energy-Efficiency-Benchmark-1.5-EN-2026-10.pdf",
+   "methods": "https://www.aitra.ai/benchmark/results/tsinghua-1-5/methodology",
+   "license": "Figures cited from the paper, which states no licence for reuse. No text or tables reproduced.",
+   "server": "8x H100 80 GB, tensor parallelism across all eight, at most 128 active sequences, requests queued",
+   "meter": "NVML through Zeus",
+   "input_tokens": {
+     "chat": 580,
+     "code": 2000
+   },
+   "requests": {
+     "chat": 256,
+     "code": 1024
+   },
+   "sizes": "Active parameters from each publisher's model card. DeepSeek-V4-Flash's card gives none, so it is not scored.",
+   "left_out": "Image runs, because the estimator has no image tokens, and the supplementary SGLang runs, which have no energy per token."
+ },
+ "rows": [
+  {"test": "0003", "model": "Sarashina 2.2", "id": "sbintuitions/sarashina2.2-3b", "total_b": 3, "active_b": 3, "bits": 16, "task": "chat", "engine": "vLLM", "steady_j": 0.156, "cycle_j": 1.503, "request_kj": 24.561, "cycle_kj": 193.66},
+  {"test": "0008", "model": "DeepSeek-V4-Flash", "id": "deepseek/deepseek-v4-flash", "total_b": 284, "active_b": null, "bits": 8, "task": "chat", "engine": "vLLM", "steady_j": 3.848, "cycle_j": 8.293, "request_kj": 616.88, "cycle_kj": 1528.18},
+  {"test": "0012", "model": "Granite 4.2", "id": "ibm-granite/granite-4.2-30b", "total_b": 30, "active_b": 30, "bits": 8, "task": "chat", "engine": "vLLM", "steady_j": 0.253, "cycle_j": 1.319, "request_kj": 64.119, "cycle_kj": 291.679},
+  {"test": "0014", "model": "Ling 3.0 Flash", "id": "inclusionai/ling-3.0-flash", "total_b": 124, "active_b": 5.1, "bits": 8, "task": "chat", "engine": "vLLM", "steady_j": 0.71, "cycle_j": 6.383, "request_kj": 159.398, "cycle_kj": 1237.85},
+  {"test": "0017", "model": "MiniMax-M3", "id": "minimax/minimax-m3", "total_b": 428, "active_b": 23, "bits": 8, "task": "chat", "engine": "vLLM", "steady_j": 1.202, "cycle_j": 3.761, "request_kj": 244.546, "cycle_kj": 622.307},
+  {"test": "0020", "model": "Mistral Medium 3.5", "id": "mistralai/mistral-medium-3.5", "total_b": 128, "active_b": 128, "bits": 8, "task": "chat", "engine": "vLLM", "steady_j": 0.747, "cycle_j": 3.244, "request_kj": 128.877, "cycle_kj": 428.45},
+  {"test": "0024", "model": "gpt-oss-120b", "id": "openai/gpt-oss-120b", "total_b": 117, "active_b": 5.1, "bits": 4, "task": "chat", "engine": "vLLM", "steady_j": 0.323, "cycle_j": 2.31, "request_kj": 73.658, "cycle_kj": 400.652},
+  {"test": "0032", "model": "Qwen3.5-397B", "id": "qwen/qwen3.5-397b-a17b", "total_b": 397, "active_b": 17, "bits": 8, "task": "chat", "engine": "vLLM", "steady_j": 1.1, "cycle_j": 4.39, "request_kj": 289.457, "cycle_kj": 1099.917},
+  {"test": "0035", "model": "Gemma 4 31B", "id": "google/gemma-4-31b-it", "total_b": 30.7, "active_b": 30.7, "bits": 16, "task": "chat", "engine": "vLLM", "steady_j": 0.516, "cycle_j": 3.963, "request_kj": 87.0, "cycle_kj": 533.601},
+  {"test": "0038", "model": "Llama 4 Maverick", "id": "meta-llama/llama-4-maverick", "total_b": 400, "active_b": 17, "bits": 8, "task": "chat", "engine": "vLLM", "steady_j": 0.634, "cycle_j": 4.054, "request_kj": 75.334, "cycle_kj": 383.53},
+  {"test": "0040", "model": "Hy3", "id": "tencent/hy3", "total_b": 295, "active_b": 21, "bits": 8, "task": "chat", "engine": "vLLM", "steady_j": 0.852, "cycle_j": 5.221, "request_kj": 116.888, "cycle_kj": 541.336},
+  {"test": "0043", "model": "MiMo-V2.5", "id": "xiaomi/mimo-v2.5", "total_b": 310, "active_b": 15, "bits": 8, "task": "chat", "engine": "SGLang", "steady_j": 0.947, "cycle_j": 4.002, "request_kj": 186.918, "cycle_kj": 653.128},
+  {"test": "0049", "model": "GLM-5.3-Flash", "id": "z-ai/glm-5.3-flash", "total_b": 320, "active_b": 18, "bits": 8, "task": "chat", "engine": "vLLM", "steady_j": 2.068, "cycle_j": 6.991, "request_kj": 460.091, "cycle_kj": 1409.872},
+  {"test": "0004", "model": "Sarashina 2.2", "id": "sbintuitions/sarashina2.2-3b", "total_b": 3, "active_b": 3, "bits": 16, "task": "code", "engine": "vLLM", "steady_j": 0.301, "cycle_j": 0.45, "request_kj": 379.138, "cycle_kj": 552.784},
+  {"test": "0009", "model": "DeepSeek-V4-Flash", "id": "deepseek/deepseek-v4-flash", "total_b": 284, "active_b": null, "bits": 8, "task": "code", "engine": "vLLM", "steady_j": 1.543, "cycle_j": 3.114, "request_kj": 1074.524, "cycle_kj": 2155.76},
+  {"test": "0013", "model": "Granite 4.2", "id": "ibm-granite/granite-4.2-30b", "total_b": 30, "active_b": 30, "bits": 8, "task": "code", "engine": "vLLM", "steady_j": 0.702, "cycle_j": 1.361, "request_kj": 273.269, "cycle_kj": 506.193},
+  {"test": "0015", "model": "Ling 3.0 Flash", "id": "inclusionai/ling-3.0-flash", "total_b": 124, "active_b": 5.1, "bits": 8, "task": "code", "engine": "vLLM", "steady_j": 1.377, "cycle_j": 5.148, "request_kj": 415.851, "cycle_kj": 1513.54},
+  {"test": "0018", "model": "MiniMax-M3", "id": "minimax/minimax-m3", "total_b": 428, "active_b": 23, "bits": 8, "task": "code", "engine": "vLLM", "steady_j": 1.978, "cycle_j": 2.864, "request_kj": 990.942, "cycle_kj": 1378.711},
+  {"test": "0021", "model": "Mistral Medium 3.5", "id": "mistralai/mistral-medium-3.5", "total_b": 128, "active_b": 128, "bits": 8, "task": "code", "engine": "vLLM", "steady_j": 1.52, "cycle_j": 2.06, "request_kj": 995.478, "cycle_kj": 1295.061},
+  {"test": "0025", "model": "gpt-oss-120b", "id": "openai/gpt-oss-120b", "total_b": 117, "active_b": 5.1, "bits": 4, "task": "code", "engine": "vLLM", "steady_j": 0.447, "cycle_j": 0.691, "request_kj": 657.298, "cycle_kj": 1005.501},
+  {"test": "0033", "model": "Qwen3.5-397B", "id": "qwen/qwen3.5-397b-a17b", "total_b": 397, "active_b": 17, "bits": 8, "task": "code", "engine": "vLLM", "steady_j": 2.579, "cycle_j": 6.809, "request_kj": 494.229, "cycle_kj": 1304.905},
+  {"test": "0036", "model": "Gemma 4 31B", "id": "google/gemma-4-31b-it", "total_b": 30.7, "active_b": 30.7, "bits": 16, "task": "code", "engine": "vLLM", "steady_j": 1.129, "cycle_j": 2.056, "request_kj": 532.62, "cycle_kj": 989.376},
+  {"test": "0039", "model": "Llama 4 Maverick", "id": "meta-llama/llama-4-maverick", "total_b": 400, "active_b": 17, "bits": 8, "task": "code", "engine": "vLLM", "steady_j": 1.025, "cycle_j": 2.252, "request_kj": 293.973, "cycle_kj": 592.973},
+  {"test": "0041", "model": "Hy3", "id": "tencent/hy3", "total_b": 295, "active_b": 21, "bits": 8, "task": "code", "engine": "vLLM", "steady_j": 1.494, "cycle_j": 2.83, "request_kj": 586.474, "cycle_kj": 1002.534},
+  {"test": "0044", "model": "MiMo-V2.5", "id": "xiaomi/mimo-v2.5", "total_b": 310, "active_b": 15, "bits": 8, "task": "code", "engine": "SGLang", "steady_j": 1.77, "cycle_j": 3.197, "request_kj": 614.935, "cycle_kj": 1090.82},
+  {"test": "0050", "model": "GLM-5.3-Flash", "id": "z-ai/glm-5.3-flash", "total_b": 320, "active_b": 18, "bits": 8, "task": "code", "engine": "vLLM", "steady_j": 2.771, "cycle_j": 5.2, "request_kj": 1028.126, "cycle_kj": 2015.128}
+ ]
+}

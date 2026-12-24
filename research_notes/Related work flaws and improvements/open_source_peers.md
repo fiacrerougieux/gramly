@@ -149,5 +149,5 @@ These are suggestions for grams-per-token, derived from the cited findings rathe
 
 ### Gaps
 - Not verified against grams-per-token's code: whether it already reports water, marginal emissions, provenance IDs or measured fractions. These recommendations assume it does not, based on the brief.
-- No peer was found that uses provider-disclosed per-request energy telemetry from OpenRouter or the major providers. Berget's measured data covers only its own models. I found no evidence that any provider exposes per-request energy in its API as of December 2026.
+- No peer was found that uses provider-disclosed per-request energy telemetry from OpenRouter or the major providers. Berget's measured data covers only its own models. **Correction, 24 December 2026:** two providers do return energy per request. [Neuralwatt](https://docs.neuralwatt.com/energy-methodology) shares out GPU counter readings by tokens. [GreenPT](https://docs.greenpt.ai/sustainability/carbon-calculations) returns a figure that matches a fixed wattage times runtime, so it is modelled, not measured.
 - I did not find a published OpenTelemetry GenAI semantic convention for energy or carbon attributes, and did not search further.
