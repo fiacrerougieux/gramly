@@ -217,7 +217,7 @@ export function parseUsage(file: DiscoveredFile, diag: Diagnostics, upload?: str
     : path.basename(path.dirname(file.filePath));
   if (agent === "droid") session = path.basename(file.filePath, ".json");
   let model, provider;
-  const previous = new Map<string, number[]>(),
+  const previous = new Map<string, ReturnType<typeof counters>>(),
     recorded = new Set<string>(),
     occurrences = new Map<string, number>();
   const sessions = new Map<string, ParsedSession>(),
@@ -272,21 +272,25 @@ export function parseUsage(file: DiscoveredFile, diag: Diagnostics, upload?: str
         if (["session.shutdown", "session.usage_checkpoint"].includes(typ)) {
           if (Object.keys(data.usageAccountingWatermarks ?? {}).length) continue;
           for (const [name, m] of Object.entries(data.modelMetrics ?? {}) as [string, Row][]) {
-            if (recorded.has(name) || !m.usage) continue;
+            const meter = hash([sid, name]); // counters restart with each session
+            if (recorded.has(meter) || !m.usage) continue;
             const c = counters(fmt, m.usage),
-              current = [c.inputTokens, c.outputTokens],
-              last = previous.get(name) ?? [0, 0];
-            if (current.some((x, i) => x < last[i])) {
+              last = previous.get(meter),
+              since = (k: "inputTokens" | "outputTokens" | "cacheReadTokens" | "cacheWriteTokens" | "reasoningTokens") =>
+                c[k] - (last?.[k] ?? 0);
+            if (since("inputTokens") < 0 || since("outputTokens") < 0) {
               diag.skipped++;
               continue;
             }
-            previous.set(name, current);
-            const delta = current[0] + current[1] - last[0] - last[1];
-            if (delta)
-              save(sid, [name, current], {
+            previous.set(meter, c);
+            if (since("inputTokens") + since("outputTokens"))
+              save(sid, [name, [c.inputTokens, c.outputTokens]], {
                 ...c,
-                inputTokens: current[0] - last[0],
-                outputTokens: current[1] - last[1],
+                inputTokens: since("inputTokens"),
+                outputTokens: since("outputTokens"),
+                cacheReadTokens: Math.max(0, since("cacheReadTokens")),
+                cacheWriteTokens: Math.max(0, since("cacheWriteTokens")),
+                reasoningTokens: Math.max(0, since("reasoningTokens")),
                 createdAt: iso(stamp),
                 provider: null,
                 model: name,
@@ -298,7 +302,7 @@ export function parseUsage(file: DiscoveredFile, diag: Diagnostics, upload?: str
         if (typ !== "session.usage_record") continue;
         u = data.usage;
         raw = u.model;
-        recorded.add(raw);
+        recorded.add(hash([sid, raw]));
         if (u.accounting?.sourceSessionId && u.accounting.sequence > 0) {
           sid = u.accounting.sourceSessionId;
           uid = u.accounting.sequence;

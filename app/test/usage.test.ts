@@ -124,6 +124,29 @@ test("Date selection follows individual calls, with the original session retaine
   }
 });
 
+test("Copilot checkpoints become increments for every counter and restart with each session", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gramly-copilot-"));
+  try {
+    const filePath = path.join(root, "events.jsonl");
+    const start = (sessionId: string) => ({ type: "session.start", data: { sessionId } });
+    const checkpoint = (inputTokens: number, outputTokens: number, cacheReadTokens: number, reasoningTokens: number) => ({
+      type: "session.usage_checkpoint",
+      timestamp: "2026-01-01T12:00:00Z",
+      data: { modelMetrics: { "gpt-5": { usage: { inputTokens, outputTokens, cacheReadTokens, reasoningTokens } } } },
+    });
+    const rows = [start("a"), checkpoint(100, 20, 50, 5), checkpoint(150, 30, 70, 9), start("b"), checkpoint(40, 10, 0, 0)];
+    fs.writeFileSync(filePath, rows.map((r) => JSON.stringify(r)).join("\n"));
+    const stats = { skipped: 0, duplicates: 0 };
+    const sessions = parseUsage({ agent: "copilot", filePath, project: "", size: 1, mtimeMs: 1 }, stats);
+    expect(
+      sessions.map((s) => s.calls.map((c) => [c.inputTokens, c.outputTokens, c.cacheReadTokens, c.reasoningTokens])),
+    ).toEqual([[[100, 20, 50, 5], [50, 10, 20, 4]], [[40, 10, 0, 0]]]);
+    expect(stats.skipped).toBe(0);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("Local export import requires dashboard auth, allowlisted source and file bytes", async () => {
   const ctx = createApp({ dbPath: ":memory:", port: 3199, emissions: new EmissionsClient({ mode: "js" }) });
   try {

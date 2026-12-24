@@ -12,8 +12,10 @@ import {
   cleanToolEnv,
   redactSecrets,
   resolveInsideWorkspace,
+  runShell,
   SandboxedBashRunner,
   SandboxUnavailableError,
+  shellReadRules,
   WorkspaceJailError,
 } from "../src/security/jail.ts";
 import { createApp } from "../src/server.ts";
@@ -364,6 +366,63 @@ describe("Phase B: Security boundaries (jail, env scrubbing, fail-closed sandbox
     const ws = path.join(tmpDir, "ws");
     await expect(runner.exec("echo hi", ws, { onData: () => {} })).rejects.toThrow(SandboxUnavailableError);
   });
+
+  test("shell read rules close the home folder and reopen only the workspace and language tools", () => {
+    const ws = fs.realpathSync(path.join(tmpDir, "ws"));
+    const { denyRead, allowRead } = shellReadRules(ws);
+    expect(denyRead).toContain(os.homedir());
+    for (const name of [".env", ".git", ".ssh"]) expect(denyRead).toContain(path.join(ws, name));
+    expect(allowRead[0]).toBe(ws);
+    for (const p of allowRead.slice(1)) {
+      expect(p.startsWith(os.homedir() + path.sep)).toBe(true);
+      expect(denyRead).not.toContain(p);
+    }
+  });
+
+  test("sandboxed shell reads the workspace but not its neighbours or protected files", async () => {
+    const runner = new SandboxedBashRunner();
+    // Under the checkout, since the system temp folder stays readable.
+    const base = fs.mkdtempSync(path.join(import.meta.dir, "..", "node_modules", ".jail-"));
+    const ws = path.join(base, "ws");
+    fs.mkdirSync(ws);
+    fs.writeFileSync(path.join(base, "neighbour.txt"), "NEIGHBOUR");
+    fs.writeFileSync(path.join(ws, "ok.txt"), "READABLE");
+    fs.writeFileSync(path.join(ws, ".env"), "PROTECTED");
+    try {
+      if (!(await runner.ensureInitialized(ws)).available) return; // no OS sandbox on this machine
+      let out = "";
+      const result = await runner.exec("cat ok.txt; cat ../neighbour.txt; cat .env; git --version", ws, {
+        onData: d => { out += d; },
+      });
+      if (process.platform === "linux" && out.includes("bwrap:")) return; // user namespaces are blocked here
+      expect(out).toContain("READABLE");
+      expect(out).not.toContain("NEIGHBOUR");
+      expect(out).not.toContain("PROTECTED");
+      expect(result.exitCode).toBe(0);
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
+  }, 20_000);
+
+  test("timeout, abort and the output limit stop every process a command started", async () => {
+    if (process.platform === "win32") return;
+    const start = Date.now();
+    const quiet = { onData: () => {} };
+    await expect(runShell("sleep 9 | cat", tmpDir, { ...quiet, timeout: 0.2 })).rejects.toThrow("timeout:0.2");
+    await expect(runShell("sleep 9 & exit 0", tmpDir, { ...quiet, timeout: 0.2 })).rejects.toThrow("timeout:0.2");
+    const ctl = new AbortController();
+    setTimeout(() => ctl.abort(), 200);
+    await expect(runShell("sleep 9 | cat", tmpDir, { ...quiet, signal: ctl.signal })).rejects.toThrow("aborted");
+    await expect(runShell("echo no", tmpDir, { ...quiet, signal: ctl.signal })).rejects.toThrow("aborted");
+
+    let out = "";
+    const flood = await runShell("yes | cat", tmpDir, { onData: d => { out += d; } }, 1000);
+    expect(flood.exitCode).toBe(1);
+    expect(out).toContain("output passed the 1000 byte limit");
+    expect(out.length).toBeLessThan(1100);
+    expect((await runShell("exit 3", tmpDir, quiet)).exitCode).toBe(3);
+    expect(Date.now() - start).toBeLessThan(6000);
+  }, 15_000);
 
   test("ApprovalManager resolves Allow/Deny and cancels on AbortSignal without deadlocking", async () => {
     const approvals = new ApprovalManager();

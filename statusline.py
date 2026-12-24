@@ -114,6 +114,7 @@ def _estimate_transcript(transcript_path: Path, *, provider: str = "Anthropic",
         isinstance(hit, dict)
         and hit.get("size") == st.st_size
         and hit.get("mtime_ns") == st.st_mtime_ns
+        and "failed_calls" in hit  # entries written before failures were counted
     ):
         return {**hit, "cache_hit": True}
 
@@ -121,7 +122,7 @@ def _estimate_transcript(transcript_path: Path, *, provider: str = "Anthropic",
     if not calls:
         summary = {
             "size": st.st_size, "mtime_ns": st.st_mtime_ns,
-            "calls": 0, "lo_g": 0.0, "mid_g": 0.0, "hi_g": 0.0, "embodied_g": 0.0,
+            "calls": 0, "failed_calls": 0, "lo_g": 0.0, "mid_g": 0.0, "hi_g": 0.0, "embodied_g": 0.0,
             "tokens_prompt": 0, "tokens_cached": 0, "tokens_out": 0,
             "cache_hit": False,
         }
@@ -133,10 +134,12 @@ def _estimate_transcript(transcript_path: Path, *, provider: str = "Anthropic",
     speeds = report.speed_table(calls)
     timed_calls, _ = report.fill_speeds(calls, speeds)
     lo = mid = hi = emb = 0.0
-    t_in = t_cached = t_out = 0
+    t_in = t_cached = t_out = failed = 0
     for c in timed_calls:
         est = report.estimate_call(c, offline=True)
-        if "err" not in est:
+        if "err" in est:
+            failed += 1
+        else:
             lo += est["lo"]
             mid += est["mid"]
             hi += est["hi"]
@@ -147,7 +150,7 @@ def _estimate_transcript(transcript_path: Path, *, provider: str = "Anthropic",
 
     summary = {
         "size": st.st_size, "mtime_ns": st.st_mtime_ns,
-        "calls": len(calls),
+        "calls": len(calls), "failed_calls": failed,
         "lo_g": round(lo, 6), "mid_g": round(mid, 6), "hi_g": round(hi, 6), "embodied_g": round(emb, 6),
         "tokens_prompt": t_in, "tokens_cached": t_cached, "tokens_out": t_out,
         "cache_hit": False,
@@ -197,13 +200,18 @@ def estimate_statusline_payload(payload: dict[str, Any], *, provider: str = "Ant
                 )
             except ValueError:
                 est = {"err": "invalid"}
-            if "err" not in est:
+            if "err" in est:
+                summary = {
+                    "calls": 1, "failed_calls": 1, "lo_g": 0.0, "mid_g": 0.0, "hi_g": 0.0, "embodied_g": 0.0,
+                    "tokens_prompt": 0, "tokens_cached": 0, "tokens_out": 0, "cache_hit": False,
+                }
+            else:
                 c_read = int(cur.get("cache_read_input_tokens") or 0)
                 c_write = int(cur.get("cache_creation_input_tokens") or 0)
                 t_in = int(cur.get("input_tokens") or 0) + c_read + c_write
                 t_out = int(cur.get("output_tokens") or 0)
                 summary = {
-                    "calls": 1,
+                    "calls": 1, "failed_calls": 0,
                     "lo_g": round(est["lo"], 6), "mid_g": round(est["mid"], 6),
                     "hi_g": round(est["hi"], 6), "embodied_g": round(est["emb"], 6),
                     "tokens_prompt": t_in, "tokens_cached": c_read, "tokens_out": t_out,
@@ -212,7 +220,7 @@ def estimate_statusline_payload(payload: dict[str, Any], *, provider: str = "Ant
 
     if summary is None:
         summary = {
-            "calls": 0, "lo_g": 0.0, "mid_g": 0.0, "hi_g": 0.0, "embodied_g": 0.0,
+            "calls": 0, "failed_calls": 0, "lo_g": 0.0, "mid_g": 0.0, "hi_g": 0.0, "embodied_g": 0.0,
             "tokens_prompt": 0, "tokens_cached": 0, "tokens_out": 0, "cache_hit": False,
         }
 
@@ -221,6 +229,7 @@ def estimate_statusline_payload(payload: dict[str, Any], *, provider: str = "Ant
         "model_id": model_id,
         "cost_usd": cost_usd,
         "calls": summary["calls"],
+        "failed_calls": summary["failed_calls"],
         "lo_g": summary["lo_g"],
         "mid_g": summary["mid_g"],
         "hi_g": summary["hi_g"],
@@ -245,12 +254,18 @@ def format_statusline(data: dict[str, Any], *, verbose: bool = False,
     mid = float(data.get("mid_g") or 0.0)
     lo = float(data.get("lo_g") or 0.0)
     hi = float(data.get("hi_g") or 0.0)
-    if data.get("calls", 0) == 0 or mid <= 0:
+    calls = int(data.get("calls") or 0)
+    failed = int(data.get("failed_calls") or 0)
+    if failed and failed >= calls:
+        parts.append("CO2e not estimated")
+    elif calls == 0 or mid <= 0:
         parts.append("CO2e 0 g")
     elif show_range:
         parts.append(f"CO2e {_fmt_g(mid)} ({_fmt_g(lo)}-{_fmt_g(hi)})")
     else:
         parts.append(f"CO2e ~{_fmt_g(mid)}")
+    if 0 < failed < calls:
+        parts.append(f"{failed} of {calls} calls not estimated")
 
     if verbose and data.get("calls", 0) > 0:
         tot_tok = int(data.get("tokens_prompt") or 0) + int(data.get("tokens_out") or 0)

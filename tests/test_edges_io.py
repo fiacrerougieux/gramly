@@ -178,7 +178,9 @@ class RuntimeIO(unittest.TestCase):
                 model={"id": "x"},
                 context_window={"current_usage": {"input_tokens": -1}},
             )
-            self.assertEqual(sl.estimate_statusline_payload(payload)["calls"], 0)
+            data = sl.estimate_statusline_payload(payload)
+            self.assertEqual((data["calls"], data["failed_calls"]), (1, 1))
+            self.assertEqual(sl.format_statusline(data), "CO2e not estimated")
 
     def test_statusline_stdin(self):
         for raw in ('{"model":{"id":"example"}}', "{"):

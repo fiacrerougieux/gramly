@@ -5,6 +5,10 @@
 - Energy per request now needs an actual figure from the company. Saying "10x more efficient" is not enough, so Nebius, Cerebras and Groq lose their point. Crusoe goes to 2 because it published joules per token with the boundary and prompt length. Mistral gets 1 for its CO2e per Le Chat response, and SiliconFlow gets 1 for a figure in its Hong Kong listing filing.
 - Rechecked 94 zeros for PUE, carbon accounting and water across 35 companies. ByteDance gains a point for PUE and one for accounting, both from its Chinese CSR reports. 15 zeros could not be confirmed because a company page would not open, and their notes now say so. Many other notes are corrected or more specific.
 - Added three NVIDIA chips to pick by hand: the RTX PRO 6000, H100 NVL and A100. Each has a few measurements, but not enough for a default, so no default estimates changed.
+- Fixed the procurement export (`grams-report --procurement`). It split each model's CO2e and cost between providers by number of calls, so a provider with a few large calls looked much too small. Each provider now gets the total of its own calls. Prompt tokens, cache writes, cache hit rate and saved percentages were empty or 0 and are now filled in, and `saved_usd` is gone because it was always empty. If you have an old export, run it again.
+- The status line says when some calls could not be estimated. Before, it could show 0 g when nothing had been estimated.
+- Copilot CLI checkpoints now count only the new cache and reasoning tokens in the dashboard, and a second session in the same log file is no longer skipped.
+- Shell commands in the dashboard chat can no longer read your home folder outside the workspace. Tools installed in unusual places in your home folder may stop working there. A timeout or cancel now stops everything the command started, and output is limited to 10 MB.
 
 ## [0.10.0] - 2026-12-24
 

@@ -311,3 +311,19 @@ class UsageEdges(unittest.TestCase):
         stats = ui.ParseStats()
         self.assertEqual(len(list(sources.parse("copilot", self.path, stats))), 1)
         self.assertIn("counter reset", stats.skipped_reasons)
+
+    def test_copilot_counters_restart_with_each_session(self):
+        def usage(n):
+            return {"inputTokens": n, "outputTokens": 1}
+
+        def checkpoint(n):
+            return {"type": "session.usage_checkpoint", "data": {"modelMetrics": {"gpt-5": {"usage": usage(n)}}}}
+
+        def start(sid):
+            return {"type": "session.start", "data": {"sessionId": sid}}
+
+        self.lines(start("a"), checkpoint(50), checkpoint(80), start("b"), checkpoint(20))
+        stats = ui.ParseStats()
+        rows = list(sources.parse("copilot", self.path, stats))
+        self.assertEqual([r["excluded"] for r in rows], [51, 30, 21])
+        self.assertNotIn("counter reset", stats.skipped_reasons, stats.skipped_reasons)

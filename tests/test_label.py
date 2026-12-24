@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
 
 import label  # noqa: E402
 import report  # noqa: E402
+import usage_import as ui  # noqa: E402
 
 
 class EndpointLabelTests(unittest.TestCase):
@@ -218,6 +219,16 @@ class ProcurementExportTests(unittest.TestCase):
             self.assertIn("NOT a formal", proc["certification_status"])
             self.assertGreater(proc["totals"]["calls"], 0)
             self.assertTrue(proc["by_provider"])
+            t, out = payload["total"], proc["totals"]
+            self.assertGreater(t["prompt"], 0)
+            self.assertGreater(t["write"], 0)
+            self.assertEqual(out["prompt_tokens"], t["prompt"])
+            self.assertEqual(out["cache_write_tokens"], t["write"])
+            self.assertEqual(out["uncached_tokens"], t["prompt"] - t["cached"] - t["write"])
+            self.assertEqual(out["cache_hit_rate_pct"], round(100 * t["cached"] / t["prompt"], 1))
+            self.assertEqual(sum(m["prompt_tokens"] for m in proc["by_model"]), t["prompt"])
+            self.assertEqual([lv["saved_pct"] for lv in proc["reduction_levers"]],
+                             [lv["saved_pct"] for lv in (payload["advice"] + payload["advice_other"])[:5]])
 
             json_file = out_dir / "procurement_summary.json"
             csv_file = out_dir / "procurement_providers.csv"
@@ -228,6 +239,28 @@ class ProcurementExportTests(unittest.TestCase):
             csv_rows = list(csv.DictReader(csv_file.read_text(encoding="utf-8").splitlines()))
             self.assertEqual(len(csv_rows), len(proc["by_provider"]))
             self.assertEqual(csv_rows[0]["organization"], "Acme Platform")
+
+    def test_each_provider_keeps_its_own_calls(self):
+        """One small and one large call to the same model must not be averaged across providers."""
+        def call(cid, provider, out, usd):
+            return ui.Call(call_id=cid, agent="openrouter", model_raw="deepseek/deepseek-chat",
+                           model="deepseek/deepseek-chat", provider=provider, created_at="2026-02-01T12:00:00+00:00",
+                           tokens_prompt=1000, tokens_cached=0, tokens_out=out, logged_cost_usd=usd)
+        calls = [call("a", "DeepSeek", 100, 0.01), call("b", "Nebius", 10000, 0.99)]
+        est = {c.call_id: report.estimate_call(c) for c in calls}
+        rep = report.build_report(calls, est, [], sources=[], skipped={}, notes=[], names=None, share=False,
+                                  method="test")
+        proc = report.build_procurement_export(rep)
+        rows = {r["provider"]: r for r in proc["by_provider"]}
+        self.assertGreater(est["b"]["mid"], 5 * est["a"]["mid"])
+        for c in calls:
+            row, e = rows[c.provider], est[c.call_id]
+            self.assertEqual(row["calls"], 1)
+            self.assertAlmostEqual(row["estimated_spend_usd"], c.logged_cost_usd, places=3)
+            for key, field in (("lo", "low"), ("mid", "mid"), ("hi", "high")):
+                self.assertAlmostEqual(row[f"usage_co2e_kg_{field}"], e[key] / 1000, places=5)
+        self.assertAlmostEqual(sum(r["usage_co2e_kg_mid"] for r in rows.values()),
+                               proc["totals"]["usage_co2e_kg_mid"], places=5)
 
 
 if __name__ == "__main__":

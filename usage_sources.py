@@ -265,14 +265,14 @@ def parse(agent, path, stats):
                     if data.get("usageAccountingWatermarks"):
                         continue
                     for name, metrics in data.get("modelMetrics", {}).items():
-                        if name in recorded or not metrics.get("usage"):
+                        if (sid, name) in recorded or not metrics.get("usage"):
                             continue
                         current = counters(fmt, metrics["usage"])[:2]
-                        last = previous.get(name, (0, 0))
+                        last = previous.get((sid, name), (0, 0))
                         if any(a < b for a, b in zip(current, last)):
                             stats.skip("counter reset")
                             continue
-                        previous[name] = current
+                        previous[sid, name] = current
                         delta = sum(current) - sum(last)
                         if delta:
                             yield dict(
@@ -286,7 +286,7 @@ def parse(agent, path, stats):
                     continue
                 u = data["usage"]
                 raw = u["model"]
-                recorded.add(raw)
+                recorded.add((sid, raw))
                 acct = u.get("accounting") or {}
                 if acct.get("sourceSessionId") and acct.get("sequence", 0) > 0:
                     sid, uid = acct["sourceSessionId"], acct["sequence"]
