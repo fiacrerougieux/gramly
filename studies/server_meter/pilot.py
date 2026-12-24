@@ -16,8 +16,68 @@ from . import reconcile as meter
 from .reconcile import read_csv, reconcile, require, utc
 
 
+MIN_WINDOW_S = 900
+# Fixed before any real run. The plan hashes this file, so a later change invalidates it.
+PASS = dict(typical_error=1.20, bias=(0.95, 1.05), runs=45, blocks=5)
+# Constant power is the rule to beat, separately for each kind of information.
+REFERENCE = {"measured": "constant", "forecast": "constant_forecast"}
+
+
 def digest(path):
     return sha256(path.read_bytes()).hexdigest()
+
+
+def positive(v):
+    return type(v) in (float, int) and math.isfinite(v) and v > 0
+
+
+def is_digest(v):
+    return len(v) == 64 and all(c in "0123456789abcdef" for c in v)
+
+
+def watts_at(curve, rate):
+    """Interpolate frozen [output tokens/s, server W] points, held flat beyond the ends."""
+    if rate <= curve[0][0]:
+        return curve[0][1]
+    for (r0, w0), (r1, w1) in zip(curve, curve[1:]):
+        if rate <= r1:
+            return w0 + (w1 - w0) * (rate - r0) / (r1 - r0)
+    return curve[-1][1]
+
+
+def check_forecasts(config, cells):
+    require(bool(config["estimator_revision"]), "Record forecast revision")
+    require(
+        is_digest(config["commissioning_sha256"]),
+        "Record the commissioning results digest",
+    )
+    require(
+        all(positive(config[k]) for k in ("idle_W", "constant_W")),
+        "Need frozen idle and constant watts",
+    )
+    for cap, trace in cells:
+        key = f"{cap}/{trace}"
+        curve = config["forecasts"][key]
+        require(
+            set(curve) == {"default", *map(str, range(1, cap + 1))}
+            and all(map(positive, curve.values())),
+            "Incomplete AC Wh/task curve",
+        )
+        require(
+            positive(config["forecast_output_tokens_per_s"][key]),
+            "Need a throughput forecast for every cell",
+        )
+    if "load_model_W" in config:
+        for cap in config["caps"]:
+            curve = config["load_model_W"][str(cap)]
+            rates = [r for r, _ in curve]
+            require(
+                curve
+                and rates == sorted(set(rates))
+                and rates[0] >= 0
+                and all(positive(w) for _, w in curve),
+                "Need load model points in increasing throughput order",
+            )
 
 
 def plan(config):
@@ -30,29 +90,51 @@ def plan(config):
     )
     require(
         len(rates) >= 2
-        and all(
-            type(r) in (float, int) and math.isfinite(r) and 0 < r <= 1e6 for r in rates
-        )
+        and all(positive(r) and r <= 1e6 for r in rates)
         and rates == sorted(set(rates)),
         "Need increasing positive arrival rates",
     )
-    for key in ("blocks", "tasks", "prompt_tokens", "output_tokens", "tolerance_ms"):
+    for key in ("blocks", "arrival_s", "prompt_tokens", "output_tokens", "tolerance_ms"):
         require(type(config[key]) is int and config[key] > 0, key)
+    require(config["output_tokens"] >= 2, "Need at least two output tokens")
+    overload = config["backlog_rps"]
     require(
-        config["tasks"] > max(caps) and config["output_tokens"] >= 2,
-        "Need more tasks than slots and at least two output tokens",
+        positive(overload) and max(rates) < overload <= 1e6,
+        "Backlog arrivals must outpace every fixed rate",
     )
     require(
         type(config["synthetic"]) is bool and type(config["seed"]) is int,
         "Specify synthetic flag and integer seed",
     )
+    require(
+        config["synthetic"] or config["arrival_s"] >= MIN_WINDOW_S,
+        "Real runs need at least 15 minutes of arrivals",
+    )
     for key in ("setup_sha256", "workload_sha256"):
-        value = config[key]
-        require(len(value) == 64 and all(c in "0123456789abcdef" for c in value), key)
+        require(is_digest(config[key]), key)
+    stage = config["stage"]
+    require(stage in ("commissioning", "scored"), "Unknown stage")
+    if stage == "commissioning":
+        require(
+            config["blocks"] == 1 and "forecasts" not in config,
+            "Commission with one block and no forecasts",
+        )
+    require(
+        stage == "commissioning" or config["synthetic"] or "forecasts" in config,
+        "Freeze forecasts before scored runs",
+    )
     rng = random.Random(config["seed"])
-    traces = {"backlog": [0] * config["tasks"]}
+
+    def arrivals(rate):
+        return [
+            round(i * 1e6 / rate)
+            for i in range(math.floor(config["arrival_s"] * rate) + 1)
+        ]
+
+    # Fill every slot at once, then keep arriving faster than the server can finish.
+    traces = {"backlog": [0] * (max(caps) - 1) + arrivals(overload)}
     for rate in rates:
-        traces[str(rate)] = [round(i * 1e6 / rate) for i in range(config["tasks"])]
+        traces[str(rate)] = arrivals(rate)
     runs = []
     for block in range(1, config["blocks"] + 1):
         cells = list(itertools.product(caps, traces))
@@ -64,17 +146,7 @@ def plan(config):
                 )
             )
     if "forecasts" in config:
-        require(bool(config["estimator_revision"]), "Record forecast revision")
-        for cap, trace in itertools.product(caps, traces):
-            curve = config["forecasts"][f"{cap}/{trace}"]
-            require(
-                set(curve) == {"default", *map(str, range(1, cap + 1))}
-                and all(
-                    type(v) in (float, int) and math.isfinite(v) and v > 0
-                    for v in curve.values()
-                ),
-                "Incomplete AC Wh/task curve",
-            )
+        check_forecasts(config, itertools.product(caps, traces))
     return dict(
         config=config,
         offsets_us=traces,
@@ -94,6 +166,10 @@ def inspect_run(folder, design, cell):
         "Setup mismatch",
     )
     result = reconcile(folder)
+    require(
+        cfg["synthetic"] or result["window_s"] >= MIN_WINDOW_S,
+        "Window shorter than 15 minutes",
+    )
     require(math.isfinite(result["ac_Wh"]) and result["ac_Wh"] > 0, "Bad AC total")
     start, end = utc(meta["start_utc"]), utc(meta["end_utc"])
     arrival = {}
@@ -128,6 +204,9 @@ def inspect_run(folder, design, cell):
             "Arrival outside tolerance",
         )
 
+    # A backlog is only a backlog if work was always waiting while tasks still arrived.
+    settled = start + timedelta(milliseconds=cfg["tolerance_ms"])
+    last_arrival = max(arrival.values())
     starts.sort()
     stops.sort()
     counts = Counter()
@@ -140,6 +219,8 @@ def inspect_run(folder, design, cell):
         require(1 <= active <= cell["cap"], "Active count outside cap")
         pending = bisect_right(starts, t) - bisect_left(stops, t)
         require(active <= pending, "More active sequences than outstanding attempts")
+        if cell["trace"] == "backlog" and settled < t <= last_arrival:
+            require(pending >= cell["cap"], "Backlog ran dry")
         counts[active] += 1
         previous = t
     n = counts.total()
@@ -161,21 +242,79 @@ def inspect_run(folder, design, cell):
         },
     )
     if "forecasts" in cfg and ttft:
-        curve = cfg["forecasts"][f"{cell['cap']}/{cell['trace']}"]
-        lo, hi = math.floor(batch), math.ceil(batch)
-        observed = curve[str(lo)] + (batch - lo) * (curve[str(hi)] - curve[str(lo)])
-        predictions = dict(
-            default=curve["default"], cap=curve[str(cell["cap"])], observed=observed
-        )
-        errors = {
-            k: math.log(v / result["ac_Wh_per_success"]) for k, v in predictions.items()
-        }
-        result.update(
-            predicted_Wh_per_success=predictions,
-            log_errors=errors,
-            improvement=abs(errors["default"]) - abs(errors["observed"]),
-        )
+        score_run(result, cfg, f"{cell['cap']}/{cell['trace']}", batch)
     return result
+
+
+def score_run(result, cfg, key, batch):
+    """Score frozen predictions, grouped by whether they saw this run's telemetry."""
+    curve = cfg["forecasts"][key]
+    lo, hi = math.floor(batch), math.ceil(batch)
+    rate = result["successful_output_tokens_per_s"]
+    guess = cfg["forecast_output_tokens_per_s"][key]
+    cap = key.split("/")[0]
+
+    def per_task(watts, tokens_per_s):
+        return watts * cfg["output_tokens"] / tokens_per_s / 3600
+
+    measured = dict(
+        observed=curve[str(lo)] + (batch - lo) * (curve[str(hi)] - curve[str(lo)]),
+        idle=per_task(cfg["idle_W"], rate),
+        constant=per_task(cfg["constant_W"], rate),
+    )
+    forecast = dict(
+        default=curve["default"],
+        cap=curve[cap],
+        idle_forecast=per_task(cfg["idle_W"], guess),
+        constant_forecast=per_task(cfg["constant_W"], guess),
+    )
+    if "load_model_W" in cfg:
+        points = cfg["load_model_W"][cap]
+        measured["load"] = per_task(watts_at(points, rate), rate)
+        forecast["load_forecast"] = per_task(watts_at(points, guess), guess)
+    predictions = dict(measured=measured, forecast=forecast)
+    errors = {
+        group: {k: math.log(v / result["ac_Wh_per_success"]) for k, v in rows.items()}
+        for group, rows in predictions.items()
+    }
+    result.update(
+        predicted_Wh_per_success=predictions,
+        log_errors=errors,
+        throughput_log_error=math.log(guess / rate),
+        improvement=abs(errors["forecast"]["default"])
+        - abs(errors["measured"]["observed"]),
+    )
+
+
+def summarise(errors):
+    return dict(
+        bias=math.exp(mean(errors)), typical_error=math.exp(mean(map(abs, errors)))
+    )
+
+
+def score_group(group, blocks, enough):
+    """Errors for each method, its gain over constant power, and the frozen pass marks."""
+    reference = REFERENCE[group]
+    scores = {}
+    for method in next(iter(next(iter(blocks.values())).values()))["log_errors"][group]:
+        rows = {
+            i: [r["log_errors"][group] for r in b.values()] for i, b in blocks.items()
+        }
+        gains = {
+            i: mean(abs(e[reference]) - abs(e[method]) for e in b)
+            for i, b in rows.items()
+        }
+        score = summarise([e[method] for b in rows.values() for e in b])
+        low, high = PASS["bias"]
+        score.update(
+            gain_over_constant_by_block=gains,
+            passes=enough
+            and score["typical_error"] <= PASS["typical_error"]
+            and low <= score["bias"] <= high
+            and (method == reference or min(gains.values()) > 0),
+        )
+        scores[method] = score
+    return scores
 
 
 def analyse(design, root):
@@ -203,11 +342,18 @@ def analyse(design, root):
     }
     summary = dict(
         synthetic=cfg["synthetic"],
+        stage=cfg["stage"],
+        # Commissioning and synthetic runs never count towards the 45.
+        accepted_runs=sum(map(len, complete.values()))
+        if cfg["stage"] == "scored" and not cfg["synthetic"]
+        else 0,
         runs=rows,
         complete_blocks=list(complete),
         failed_blocks=sorted(blocks.keys() - complete.keys()),
         utc_days=sorted({utc(r["start_utc"]).date().isoformat() for r in rows}),
     )
+    if cfg["stage"] == "commissioning":
+        summary["constant_W"] = mean(r["mean_ac_W"] for r in rows)
     if not complete:
         return summary
     comparisons = []
@@ -235,15 +381,16 @@ def analyse(design, root):
         summary["absolute_log_error_reduction"] = dict(
             by_block=gains, average=mean(gains.values())
         )
-        summary["scores"] = {}
-        for method in ("default", "cap", "observed"):
-            errors = [
-                r["log_errors"][method] for b in complete.values() for r in b.values()
-            ]
-            summary["scores"][method] = dict(
-                bias=math.exp(mean(errors)),
-                typical_error=math.exp(mean(map(abs, errors))),
-            )
+        done = [r for b in complete.values() for r in b.values()]
+        enough = (
+            summary["accepted_runs"] >= PASS["runs"]
+            and len(complete) >= PASS["blocks"]
+            and not summary["failed_blocks"]
+        )
+        summary["throughput_forecast"] = summarise(
+            [r["throughput_log_error"] for r in done]
+        )
+        summary["scores"] = {g: score_group(g, complete, enough) for g in REFERENCE}
     return summary
 
 

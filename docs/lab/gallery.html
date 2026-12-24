@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Energy gallery | Gramly</title>
-<meta name="description" content="Visual reference gallery of LLM inference energy and carbon anatomy across open-weight and closed models, showing uncertainty bands, power stacks, and disclosure tiers.">
+<meta name="description" content="How much energy and carbon each AI model uses for the same request, how wide the range is and where the electricity goes.">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="../theme.css?v=1b680e7b61ca">
 <style>
@@ -123,15 +123,15 @@ h1 span{color:var(--accent)}
 <header>
   <p class="topic">Energy gallery: 49 models, one request of 1,000 tokens in and 1,000 out</p>
   <h1>Ranges overlap for <span>78%</span> of model pairs</h1>
-  <p class="lede">Central estimates run from 0.027 g to 21 g of CO₂e. The top of a model’s range is typically 36 times the bottom, so a small gap between two central estimates tells you little. Select a model to see where its electricity goes.</p>
+  <p class="lede">Our middle estimates go from 0.027 g to 21 g of CO₂e. For a typical model the top of the range is 36 times the bottom though, so a small gap between two models tells you very little. Click a model to see where its electricity goes.</p>
 </header>
   <div class="toolbar">
     <input type="search" id="g-search" placeholder="Filter by model or maker " aria-label="Filter models">
     <select id="g-sort" aria-label="Sort models">
-      <option value="gmid-asc" selected>Sort: Lowest mid g CO2e</option>
-      <option value="gmid-desc">Sort: Highest mid g CO2e</option>
-      <option value="spread-asc">Sort: Narrowest uncertainty</option>
-      <option value="total-desc">Sort: Largest total parameters</option>
+      <option value="gmid-asc" selected>Sort: Lowest CO2e</option>
+      <option value="gmid-desc">Sort: Highest CO2e</option>
+      <option value="spread-asc">Sort: Narrowest range</option>
+      <option value="total-desc">Sort: Biggest model</option>
       <option value="name-asc">Sort: Name (A-Z)</option>
     </select>
   </div>
@@ -2259,17 +2259,17 @@ h1 span{color:var(--accent)}
   </div>
 </details>
   </div>
-  <p class="note">Dots show central estimates and bars show modelled ranges on a logarithmic scale: each labelled step is ten times the last. Overlap counts all 1,176 pairs of models. For transformer diagrams, open-weight models link to <a href="https://sebastianraschka.com/llm-architecture-gallery/">Sebastian Raschka's LLM Architecture Gallery</a>.</p>
+  <p class="note">The dot is our middle estimate and the bar is the range. The scale is logarithmic, so each step is ten times the last. We counted the overlap over all 1,176 pairs of models. If you want to see how the open-weight models are built, we link to <a href="https://sebastianraschka.com/llm-architecture-gallery/">Sebastian Raschka's LLM Architecture Gallery</a>.</p>
   <div class="dl-row">
     <a class="btn" href="https://raw.githubusercontent.com/fiacrerougieux/gramly/main/data/energy_gallery.json" download="energy_gallery.json">Download JSON</a>
     <a class="btn" href="https://raw.githubusercontent.com/fiacrerougieux/gramly/main/data/energy_gallery.csv" download="energy_gallery.csv">Download CSV</a>
-    <a class="btn" href="./label.html">Generate Carbon Label</a>
+    <a class="btn" href="./label.html">Make a carbon label</a>
   </div>
 </section>
 
 <section id="compare" aria-labelledby="sec-diff">
   <h2 id="sec-diff">Compare two models</h2>
-  <p class="note">Select any two models below, or click <b>Set as A</b> / <b>Set as B</b> under any model. The link updates automatically so you can share exact comparisons.</p>
+  <p class="note">Pick two models here, or click <b>Set as A</b> / <b>Set as B</b> under a model. The link in your browser changes with it, so you can share it.</p>
   <div class="diff-controls">
     <div class="field">
       <label for="sel-a">Model A</label>
@@ -2381,42 +2381,42 @@ h1 span{color:var(--accent)}
     </div>
     <div class="diff-actions">
       <button type="button" class="btn" id="btn-swap">Swap A / B</button>
-      <button type="button" class="btn pri" id="btn-share">Copy diff link</button>
-      <button type="button" class="btn" id="btn-diff-svg">Export Diff SVG</button>
-      <button type="button" class="btn" id="btn-diff-png">Export Diff PNG</button>
+      <button type="button" class="btn pri" id="btn-share">Copy link</button>
+      <button type="button" class="btn" id="btn-diff-svg">Download SVG</button>
+      <button type="button" class="btn" id="btn-diff-png">Download PNG</button>
     </div>
   </div>
   <p class="note" id="diff-share-msg" aria-live="polite" style="min-height:18px;margin:0 0 8px"></p>
   <div class="diff-kpis" id="diff-kpis" aria-live="polite"></div>
   <div class="diff-wrap">
     <table class="diff-tbl" id="diff-tbl">
-      <thead><tr><th>Metric (1k in, 1k out)</th><th id="th-a">Model A</th><th id="th-b">Model B</th><th>Delta / Ratio</th></tr></thead>
+      <thead><tr><th>Metric (1k in, 1k out)</th><th id="th-a">Model A</th><th id="th-b">Model B</th><th>Difference</th></tr></thead>
       <tbody id="diff-body"></tbody>
     </table>
   </div>
 </section>
 
 <section id="timeline" aria-labelledby="sec-timeline" style="margin-top:28px">
-  <h2 id="sec-timeline">Hardware efficiency and disclosure</h2>
-  <p class="note">How accelerator generations shift energy per token (from <code>data/provider_hardware.json</code>) alongside how model transparency shrinks carbon uncertainty across the 49 profiled models.</p>
+  <h2 id="sec-timeline">Newer chips, and what companies publish</h2>
+  <p class="note">On the left is how the energy per token changes with the chip (from <code>data/provider_hardware.json</code>). On the right is how the range shrinks when we know more about the model, for the 49 models here.</p>
   <div class="tl-grid">
     <div class="tl-card">
-      <h3>Hardware generation efficiency (MoE J/tok vs H100)</h3>
-      <p class="note">Dots show mid multipliers; shaded bars show the curated low-to-high range relative to NVIDIA H100 SXM (1.00x dashed line).</p>
+      <h3>How much energy does each chip use? (MoE, per token, against an H100)</h3>
+      <p class="note">The dot is the middle and the bar is the range. The dashed line is an NVIDIA H100 SXM (1.00x).</p>
       <svg class="tl-svg" viewBox="0 0 540 308" role="img" aria-label="Relative MoE inference energy per output token across GPU and TPU generations compared to H100 SXM"><line x1="168.0" y1="14" x2="168.0" y2="284" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/><text x="168.0" y="300" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity="0.65">0.0x</text><line x1="267.4" y1="14" x2="267.4" y2="284" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/><text x="267.4" y="300" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity="0.65">0.5x</text><line x1="366.8" y1="14" x2="366.8" y2="284" stroke="currentColor" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 3"/><text x="366.8" y="300" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity="0.65">1.0x</text><line x1="466.1" y1="14" x2="466.1" y2="284" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/><text x="466.1" y="300" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity="0.65">1.5x</text><text x="160" y="34" text-anchor="end" font-size="11.5" fill="currentColor">NVIDIA H100 SXM</text><rect x="366.8" y="25" width="3.0" height="10" rx="3" fill="#4c9aa0" fill-opacity="0.28"/><circle cx="366.8" cy="30" r="4.5" fill="#4c9aa0"/><text x="536" y="34" text-anchor="end" font-size="11" font-weight="600" fill="currentColor">1.00x</text><text x="160" y="60" text-anchor="end" font-size="11.5" fill="currentColor">NVIDIA H200 SXM</text><rect x="297.2" y="51" width="49.7" height="10" rx="3" fill="#08626b" fill-opacity="0.28"/><circle cx="301.2" cy="56" r="4.5" fill="#08626b"/><text x="536" y="60" text-anchor="end" font-size="11" font-weight="600" fill="currentColor">0.67x</text><text x="160" y="86" text-anchor="end" font-size="11.5" fill="currentColor">NVIDIA B200</text><rect x="227.6" y="77" width="69.6" height="10" rx="3" fill="#08626b" fill-opacity="0.28"/><circle cx="257.4" cy="82" r="4.5" fill="#08626b"/><text x="536" y="86" text-anchor="end" font-size="11" font-weight="600" fill="currentColor">0.45x</text><text x="160" y="112" text-anchor="end" font-size="11.5" fill="currentColor">NVIDIA GB200 NVL72</text><rect x="207.8" y="103" width="89.4" height="10" rx="3" fill="#08626b" fill-opacity="0.28"/><circle cx="257.4" cy="108" r="4.5" fill="#08626b"/><text x="536" y="112" text-anchor="end" font-size="11" font-weight="600" fill="currentColor">0.45x</text><text x="160" y="138" text-anchor="end" font-size="11.5" fill="currentColor">NVIDIA GB300 NVL72</text><rect x="203.8" y="129" width="83.5" height="10" rx="3" fill="#08626b" fill-opacity="0.28"/><circle cx="247.5" cy="134" r="4.5" fill="#08626b"/><text x="536" y="138" text-anchor="end" font-size="11" font-weight="600" fill="currentColor">0.40x</text><text x="160" y="164" text-anchor="end" font-size="11.5" fill="currentColor">AMD Instinct MI300X</text><rect x="346.9" y="155" width="119.2" height="10" rx="3" fill="#8a5a10" fill-opacity="0.28"/><circle cx="406.5" cy="160" r="4.5" fill="#8a5a10"/><text x="536" y="164" text-anchor="end" font-size="11" font-weight="600" fill="currentColor">1.20x</text><text x="160" y="190" text-anchor="end" font-size="11.5" fill="currentColor">AMD Instinct MI355X</text><rect x="257.4" y="181" width="79.5" height="10" rx="3" fill="#8a5a10" fill-opacity="0.28"/><circle cx="287.2" cy="186" r="4.5" fill="#8a5a10"/><text x="536" y="190" text-anchor="end" font-size="11" font-weight="600" fill="currentColor">0.60x</text><text x="160" y="216" text-anchor="end" font-size="11.5" fill="currentColor">Google TPU v5p</text><rect x="277.3" y="207" width="119.2" height="10" rx="3" fill="#920f39" fill-opacity="0.28"/><circle cx="327.0" cy="212" r="4.5" fill="#920f39"/><text x="536" y="216" text-anchor="end" font-size="11" font-weight="600" fill="currentColor">0.80x</text><text x="160" y="242" text-anchor="end" font-size="11.5" fill="currentColor">Google TPU v6e</text><rect x="237.6" y="233" width="99.4" height="10" rx="3" fill="#920f39" fill-opacity="0.28"/><circle cx="277.3" cy="238" r="4.5" fill="#920f39"/><text x="536" y="242" text-anchor="end" font-size="11" font-weight="600" fill="currentColor">0.55x</text><text x="160" y="268" text-anchor="end" font-size="11.5" fill="currentColor">Google TPU v7 Ironwood</text><rect x="211.7" y="259" width="85.5" height="10" rx="3" fill="#920f39" fill-opacity="0.28"/><circle cx="237.6" cy="264" r="4.5" fill="#920f39"/><text x="536" y="268" text-anchor="end" font-size="11" font-weight="600" fill="currentColor">0.35x</text></svg>
     </div>
     <div class="tl-card">
-      <h3>The transparency gap (evidence tier vs energy band width)</h3>
-      <p class="note">Direct GPU telemetry narrows the median 90% energy band sharply compared with opaque closed models (excluding grid-location spread).</p>
+      <h3>How wide the range is, by what we know</h3>
+      <p class="note">If someone measured the GPU, the median 90% energy range is a lot narrower than for a closed model. The grid is not included here.</p>
       <svg class="tl-svg" viewBox="0 0 540 186" role="img" aria-label="Median 90 percent energy uncertainty band width by epistemic evidence tier"><text x="170" y="36" text-anchor="end" font-size="11.5" fill="currentColor">Metered (GPU telemetry)</text><rect x="178" y="24" width="54.4" height="16" rx="4" fill="#08626b" fill-opacity="0.82"/><text x="238.4" y="36" font-size="11.5" font-weight="700" fill="currentColor">5.0x (17)</text><text x="170" y="72" text-anchor="end" font-size="11.5" fill="currentColor">Open weights (modelled)</text><rect x="178" y="60" width="67.5" height="16" rx="4" fill="#2c6b8e" fill-opacity="0.82"/><text x="251.5" y="72" font-size="11.5" font-weight="700" fill="currentColor">6.2x (17)</text><text x="170" y="108" text-anchor="end" font-size="11.5" fill="currentColor">Closed (probed bounds)</text><rect x="178" y="96" width="201.9" height="16" rx="4" fill="#9e5a22" fill-opacity="0.82"/><text x="385.9" y="108" font-size="11.5" font-weight="700" fill="currentColor">18.5x (9)</text><text x="170" y="144" text-anchor="end" font-size="11.5" fill="currentColor">Closed (estimated)</text><rect x="178" y="132" width="258.9" height="16" rx="4" fill="#920f39" fill-opacity="0.82"/><text x="442.9" y="144" font-size="11.5" font-weight="700" fill="currentColor">23.7x (6)</text><text x="178" y="180" font-size="10.5" fill="currentColor" fill-opacity="0.65">Median 90% energy band width (Wh high / low, excl. grid spread) and model count</text></svg>
-      <p class="note" style="margin-top:10px">Latest Disclosure Index snapshot (2026-12-22, 45 companies): Tier A: 6, Tier B: 11, Tier C: 12, Tier D: 10, Tier F: 6. <a href="../disclosure-index.html">Explore full Disclosure Index</a>.</p>
+      <p class="note" style="margin-top:10px">Companies in each tier (2026-12-22, 45 companies): Tier A: 6, Tier B: 11, Tier C: 12, Tier D: 10, Tier F: 6. <a href="../disclosure-index.html">See all the data</a>.</p>
     </div>
   </div>
 </section>
 
 <section id="cite" aria-labelledby="sec-cite" style="margin-top:28px">
   <h2 id="sec-cite">Cite this gallery</h2>
-  <p class="note">Use this BibTeX entry when referencing Gramly Energy Anatomy cards, uncertainty bands, or the <code>energy_gallery.json</code> dataset in reports, RFCs, or papers.</p>
+  <p class="note">If you use the cards, the ranges or <code>energy_gallery.json</code>, please cite this:</p>
   <pre id="bibtex-box" style="background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px;overflow-x:auto;font-size:12.5px;line-height:1.5">@misc{gramly_energy_gallery_2026,
   title        = {Gramly Energy gallery},
   author       = {Rougieux, Fiacre and Gramly Contributors},
@@ -2431,7 +2431,7 @@ h1 span{color:var(--accent)}
 </section>
 
 <footer>
-  <p>Generated offline by <code>scripts/build_energy_gallery.py</code> from <code>token_carbon.py</code>, <code>data/closed_model_sizes.json</code>, <code>data/mlenergy_v3.json</code>, <code>data/inferencex_power.json</code>, <code>data/disclosure_index.json</code> and <code>data/pareto_results.json</code>. Reference request: 1000 uncached input tokens + 1000 output tokens under offline annual grid intensity.</p>
+  <p>Built by <code>scripts/build_energy_gallery.py</code> from <code>token_carbon.py</code>, <code>data/closed_model_sizes.json</code>, <code>data/mlenergy_v3.json</code>, <code>data/inferencex_power.json</code>, <code>data/disclosure_index.json</code> and <code>data/pareto_results.json</code>. The request is 1000 uncached tokens in and 1000 out, on yearly average grids.</p>
 </footer>
 </main>
 
@@ -2698,33 +2698,33 @@ h1 span{color:var(--accent)}
     const ratio = higher.g_mid / Math.max(lower.g_mid, 1e-9);
     const deltaG = higher.g_mid - lower.g_mid;
     const vCls = pWin >= 0.9 ? 'verdict-hi' : (pWin >= 0.75 ? 'verdict-mid' : 'verdict-ov');
-    const vTxt = pWin >= 0.9 ? 'High-confidence lower carbon' : (pWin >= 0.75 ? 'Likely lower carbon' : 'Bands overlap (inconclusive)');
+    const vTxt = pWin >= 0.9 ? 'Lower, clear in our model' : (pWin >= 0.75 ? 'Probably lower' : 'Too close to say');
 
     let abateMain = 'n/a';
-    let abateSub = 'List price missing for one or both models';
+    let abateSub = 'We are missing a price';
     if (a.cost_ref_usd !== null && b.cost_ref_usd !== null && deltaG > 1e-6) {
       const extraCost = lower.cost_ref_usd - higher.cost_ref_usd;
       if (extraCost <= 0) {
-        abateMain = 'Win-win';
-        abateSub = `${lower.name} saves both carbon and $${Math.abs(extraCost * 1000).toFixed(2)} / 1k req`;
+        abateMain = 'Cheaper too';
+        abateSub = `${lower.name} emits less and saves $${Math.abs(extraCost * 1000).toFixed(2)} / 1k req`;
       } else {
         const usdPerTonne = (extraCost / (deltaG / 1e6));
         abateMain = `$${Math.round(usdPerTonne).toLocaleString()} / tCO2e`;
-        abateSub = usdPerTonne > 190 ? 'Exceeds $190/tCO2e social cost of carbon' : 'Below $190/tCO2e social cost of carbon';
+        abateSub = usdPerTonne > 190 ? 'More than the $190/tCO2e social cost of carbon' : 'Less than the $190/tCO2e social cost of carbon';
       }
     }
 
     diffKpis.innerHTML = `
-      <div class="diff-kpi">Mid carbon ratio<b>${ratio.toFixed(2)}x</b><small>${lower.name} is lower by ${fmtG(deltaG)} g / 1k out</small></div>
-      <div class="diff-kpi">Probabilistic win rate<b class="${vCls}">${(pWin * 100).toFixed(0)}%</b><small>P(${lower.name} &lt; ${higher.name}): ${vTxt}</small></div>
-      <div class="diff-kpi">Implied abatement cost<b>${abateMain}</b><small>${abateSub}</small></div>
+      <div class="diff-kpi">Middle estimates<b>${ratio.toFixed(2)}x</b><small>${lower.name} is lower by ${fmtG(deltaG)} g / 1k out</small></div>
+      <div class="diff-kpi">Model score<b class="${vCls}">${(pWin * 100).toFixed(0)}%</b><small>P(${lower.name} &lt; ${higher.name}): ${vTxt}</small></div>
+      <div class="diff-kpi">Price of the carbon you avoid<b>${abateMain}</b><small>${abateSub}</small></div>
     `;
 
     const whRatio = (b.wh_mid / Math.max(a.wh_mid, 1e-9)).toFixed(2) + 'x';
     const gRatio = (b.g_mid / Math.max(a.g_mid, 1e-9)).toFixed(2) + 'x';
     const costRatio = (a.cost_ref_usd && b.cost_ref_usd) ? (b.cost_ref_usd / a.cost_ref_usd).toFixed(2) + 'x' : 'n/a';
     diffBody.innerHTML = `
-      <tr><td>Epistemic tier</td><td>${a.epistemic_label}</td><td>${b.epistemic_label}</td><td>Tier ${a.disclosure_tier} vs ${b.disclosure_tier}</td></tr>
+      <tr><td>What we know</td><td>${a.epistemic_label}</td><td>${b.epistemic_label}</td><td>Tier ${a.disclosure_tier} vs ${b.disclosure_tier}</td></tr>
       <tr><td>Size &amp; sparsity</td><td>${a.size_text}</td><td>${b.size_text}</td><td>${a.architecture} vs ${b.architecture}</td></tr>
       <tr><td>IT electricity (mid)</td><td>${fmtG(a.wh_mid)} Wh (${fmtG(a.wh_low)}-${fmtG(a.wh_high)})</td><td>${fmtG(b.wh_mid)} Wh (${fmtG(b.wh_low)}-${fmtG(b.wh_high)})</td><td>B/A = ${whRatio}</td></tr>
       <tr><td>Operational carbon</td><td><b>${fmtG(a.g_mid)} g</b> (${fmtG(a.g_low)}-${fmtG(a.g_high)} g)</td><td><b>${fmtG(b.g_mid)} g</b> (${fmtG(b.g_low)}-${fmtG(b.g_high)} g)</td><td>B/A = ${gRatio}</td></tr>
@@ -2754,9 +2754,9 @@ h1 span{color:var(--accent)}
     updateDiff(true);
     try {
       await navigator.clipboard.writeText(location.href);
-      shareMsg.textContent = 'Copied shareable comparison link to clipboard.';
+      shareMsg.textContent = 'Link copied.';
     } catch {
-      shareMsg.textContent = 'URL updated in address bar: ' + location.href;
+      shareMsg.textContent = 'Copy this link: ' + location.href;
     }
   });
   btnDiffSvg.addEventListener('click', () => {
@@ -2772,7 +2772,7 @@ h1 span{color:var(--accent)}
   btnCopyBib.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(bibBox.textContent);
-      bibMsg.textContent = 'Copied BibTeX to clipboard.';
+      bibMsg.textContent = 'BibTeX copied.';
     } catch {
       bibMsg.textContent = 'Select and copy the BibTeX block above.';
     }

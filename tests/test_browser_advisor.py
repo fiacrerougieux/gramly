@@ -44,7 +44,7 @@ class BrowserAdvisorTests(unittest.TestCase):
           let rows=[];for(let t=0;t<12;t++)rows.push(JSON.stringify({session_id:"s",model:"meta-llama/llama-3.1-8b-instruct",
             provider_name:"DeepInfra",native_tokens_prompt:100+10*t,native_tokens_completion:100}));
           OUT.k=run(rows.join("\\n"),"1");''')
-        m = re.search(r"Physical reduction [-−]([\d.]+)%", out["k"])
+        m = re.search(r"What you could cut [-−]([\d.]+)%", out["k"])
         self.assertGreater(float(m.group(1)), 20.0)
 
     def test_absent_cache_count_is_unknown_not_a_miss(self):
@@ -54,10 +54,10 @@ class BrowserAdvisorTests(unittest.TestCase):
             if(c!==null)o.native_tokens_cached=c;r.push(JSON.stringify(o));}return r.join("\\n");};
           run(rows(0),"0");OUT.cold=String($("advList").innerHTML);
           run(rows(null),"0");OUT.unk=String($("advList").innerHTML);''')
-        self.assertIn("Prompt caching", out["cold"])
-        self.assertNotIn("report no cached-token count", out["cold"])
-        self.assertNotIn("Prompt caching", out["unk"])
-        self.assertIn("4 of 4 call(s) report no cached-token count", out["unk"])
+        self.assertIn("Cache your prompts", out["cold"])
+        self.assertNotIn("don’t say how much was cached", out["cold"])
+        self.assertNotIn("Cache your prompts", out["unk"])
+        self.assertIn("4 of 4 call(s) don’t say how much was cached", out["unk"])
 
     def test_imports(self):
         out = self._node('''

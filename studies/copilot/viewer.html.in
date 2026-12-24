@@ -33,38 +33,38 @@ tr:last-child td{border:0}
 </div>
 <script>/*navigation.js*/</script>
 <main>
-<header><div class="eyebrow">Gramly &nbsp; / &nbsp; Workload study &nbsp; / &nbsp; 1–7 June 2026</div>
+<header><div class="eyebrow">Gramly &nbsp; / &nbsp; Coding agents &nbsp; / &nbsp; 1–7 June 2026</div>
 <h1>How much of a coding session comes from cache?</h1>
 <p id="lede"></p>
-<p class="note">Microsoft sampled non-enterprise GitHub Copilot agent sessions. Each user turn may trigger several model calls. Token counts tell us how much work was requested. Server electricity and execution locations were unobserved.</p></header>
-<section><h2>Compare session sizes</h2>
+<p class="note">Microsoft published a sample of GitHub Copilot agent sessions, without the enterprise ones. One message from the user can trigger several model calls. We get the token counts, but we don’t know how much electricity the servers used or where they were.</p></header>
+<section><h2>How big is a session?</h2>
 <label for="scope">Show sessions with</label>
-<select id="scope"><option value="all">Any level of token reporting</option><option value="complete">Token counts on every call</option><option value="complete_40_calls">Complete counts and exactly 40 calls</option><option value="matched">Complete counts near the Gramly example</option></select>
+<select id="scope"><option value="all">Any token counts</option><option value="complete">Token counts on every call</option><option value="complete_40_calls">Token counts on every call, and exactly 40 calls</option><option value="matched">The ones closest to our example</option></select>
 <div aria-live="polite" id="report"></div>
-<p class="note">The Gramly example has 40 calls, 800,000 input and 12,000 output tokens, with 90% of input cached. The nearest group allows ±25% on each token total and requires exactly 40 calls. Each percentile is calculated independently.</p></section>
-<section><h2>Where reuse varies</h2>
-<p>These charts use all sessions with observed counts. Compare how much of the prompt was reused with how much total input each group contributed.</p>
-<select id="measure" aria-label="Measure"><option value="cache_share">Cached share of prompt tokens</option><option value="session_median_cache">Median session cache share</option><option value="volume">Share of all prompt tokens</option><option value="sessions">Share of all sessions</option><option value="gap">Cached share by time between calls</option></select>
+<p class="note">Our example has 40 calls, 800,000 tokens in and 12,000 out, with 90% of the input cached. The closest sessions have exactly 40 calls and are within ±25% on each token total. Each percentile is worked out on its own, so a row is not one session.</p></section>
+<section><h2>Which sessions use the cache the most?</h2>
+<p>This uses every session with token counts. You can see how much of the prompt came from cache, and how much of the total input each group makes up.</p>
+<select id="measure" aria-label="Measure"><option value="cache_share">Share of the prompt from cache</option><option value="session_median_cache">Cache share of the median session</option><option value="volume">Share of all prompt tokens</option><option value="sessions">Share of all sessions</option><option value="gap">Cache share by time between calls</option></select>
 <div id="chart" aria-live="polite"></div><p id="axis" class="note"></p></section>
-<section><h2>Can a fixed cache share predict uncached input?</h2>
-<p>We used 1–5 June to estimate cache shares, then tested on 6–7 June. All methods know the prompt total. The call-count method also knows the final number of calls in each session.</p>
-<select aria-label="Holdout sample" id="hold"><option value="observed">Any positive observed prompt total</option><option value="complete">Complete reporting and positive input</option></select>
+<section><h2>Can you just assume a cache share?</h2>
+<p>We worked out the cache shares on 1–5 June and tested them on 6–7 June. Every method knows the size of the prompt. The call-count one also knows how many calls the session ended up with.</p>
+<select aria-label="Holdout sample" id="hold"><option value="observed">All sessions with some input</option><option value="complete">Only those with token counts on every call</option></select>
 <div id="score" aria-live="polite"></div>
-<p class="note">Bias compares total predicted uncached tokens with the observed total. Absolute error sums the absolute token errors across sessions before dividing by observed uncached tokens. A small overall bias can hide large individual misses. This is one weekend in one product.</p></section>
-<footer><a href="./index.html">Gramly home</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/copilot/README.md">Methods</a><br>Source · Microsoft, <a href="https://github.com/Azure/AzurePublicDataset/releases/tag/ghcp-coding-agent-2026">GitHub Copilot coding agent traces</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Derived aggregates and comparisons by Gramly. No external scripts or data requests.</footer>
+<p class="note">Bias is how far off we are on the total of uncached tokens. Absolute error adds up the miss on each session, whichever way it goes, and divides by the real total. You can get the total about right and still be far off on each session. This is also just one weekend, for one product.</p></section>
+<footer><a href="./index.html">Gramly home</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/copilot/README.md">How we did it</a><br>Source · Microsoft, <a href="https://github.com/Azure/AzurePublicDataset/releases/tag/ghcp-coding-agent-2026">GitHub Copilot coding agent traces</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The totals and comparisons are ours. The page loads nothing from other sites.</footer>
 </main>
 <script>
 const data=/*DATA*/;
 const el=id=>document.getElementById(id), fmt=n=>Number(n).toLocaleString('en-AU',{maximumFractionDigits:0}), pct=x=>(100*x).toFixed(1)+'%';
 const {summary,dist,calls,timing,holdout}=data, t=summary.totals;
-el('lede').textContent=fmt(t.sessions)+' sessions · '+fmt(t.turns)+' user turns · '+fmt(t.calls)+' model calls. '+fmt(t.calls-t.observed_calls)+' calls lack usable token counts. Missing values are excluded from token sums.';
+el('lede').textContent=fmt(t.sessions)+' sessions · '+fmt(t.turns)+' user turns · '+fmt(t.calls)+' model calls. '+fmt(t.calls-t.observed_calls)+' calls have no usable token counts, so we leave them out of the sums.';
 function table(head,body){return '<div class="wrap"><table><thead><tr>'+head.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function update(){
  const k=el('scope').value, s=k==='all'?t:summary.cohorts[k], rows=dist.filter(r=>r.scope===k);
  const cache=rows.find(r=>r.metric==='cache_share');
  const labels={calls:'Model calls',turns:'User turns',prompt:'Input',cached:'Cached input',uncached:'Uncached input',output:'Output',cache_share:'Cached share'};
  const items=rows.map(r=>[labels[r.metric],...['p10','p50','p90'].map(q=>r.metric==='cache_share'?pct(r[q]):fmt(r[q]))]);
- el('report').innerHTML='<div class="stats">'+[[fmt(s.sessions),'Sessions'],[pct(s.cache_share),'Share of input cached'],[pct(cache.p50),'Median session cache share']].map(([x,y])=>'<div><b>'+x+'</b>'+y+'</div>').join('')+'</div>'+table(['Per session','P10','Median','P90'],items)+'<p class="note">'+fmt(s.with_tokens)+' sessions with recorded token counts. The cache share uses '+fmt(s.positive_prompt_sessions)+' sessions with positive input. Partial records omit unreported calls from token sums.</p>';
+ el('report').innerHTML='<div class="stats">'+[[fmt(s.sessions),'Sessions'],[pct(s.cache_share),'Share of input cached'],[pct(cache.p50),'Median session cache share']].map(([x,y])=>'<div><b>'+x+'</b>'+y+'</div>').join('')+'</div>'+table(['Per session','P10','Median','P90'],items)+'<p class="note">'+fmt(s.with_tokens)+' sessions have token counts. The cache share uses the '+fmt(s.positive_prompt_sessions)+' with some input. If a session is missing counts for some calls, those calls are not in the sums.</p>';
 }
 function chart(){
  const k=el('measure').value,gap=k==='gap', order=['first','0-2 min','2-10 min','10-30 min','30+ min','overlap','changed model','unknown'];
@@ -73,7 +73,7 @@ function chart(){
  let v=k==='volume'?r.prompt/t.prompt:k==='sessions'?r.sessions/t.sessions:gap?+r.cache_share:+r[k];
  return '<span>'+r.group+(gap?'':' calls')+'</span><div class="rail"><div class="track" style="width:'+v*100+'%"></div></div><b>'+pct(v)+'</b>'
  }).join('')+'</div>';
- el('axis').textContent=gap?'Gap is the next listed timestamp minus the preceding timestamp and duration. Time bands require the same model label. Negative gaps are shown separately. These associations cannot identify a cache expiry rule.':'Groups use the total number of model calls in each session, including calls without token counts. Bars run from 0 to 100%.';
+ el('axis').textContent=gap?'The gap is the time from the end of one call to the start of the next, for the same model. Some gaps are negative, and we show them separately. This does not tell us when the cache expires.':'Sessions are grouped by how many model calls they have, with or without token counts. Bars run from 0 to 100%.';
 }
 function scores(){
  const methods={'50%':'Fixed 50%','90%':'Fixed 90%',weekday:'Weekday total',call_group:'By call count'};

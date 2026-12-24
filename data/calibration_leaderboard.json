@@ -21,7 +21,7 @@
       "title": "Whole-Server AC Wall Power (8-GPU MLPerf)",
       "unit": "AC J / output token",
       "n_rows": 18,
-      "description": "18 audited 8-GPU AC wall-power runs (6 MaxQ MLPerf 4.0/4.1 runs + 12 MLPerf 5.0/5.1 runs) spanning H100, H100 NVL, H200 and B200 across dense (8B, 70B, 405B) and MoE (Mixtral 8x7B) models. These are saturated high-throughput benchmark servers, not lightly loaded interactive traffic.",
+      "description": "18 audited 8-GPU AC wall-power runs (6 MaxQ MLPerf 4.0/4.1 runs + 12 MLPerf 5.0/5.1 runs) spanning H100, H100 NVL, H200 and B200 across dense (8B, 70B, 405B) and MoE (Mixtral 8x7B) models. These are benchmark servers running flat out, so they say little about a server with light traffic.",
       "leaderboard": [
         {
           "method_id": "gramly_candidate_roofline",
@@ -1971,21 +1971,21 @@
       "milestones": [
         {
           "stage": "Stage 1",
-          "title": "Whole-server AC audit and settlement meter-scope logic",
+          "title": "Check the default against servers measured at the wall",
           "status": "done",
-          "detail": "Audited 6 MaxQ runs (0/6 in band, 3.05 to 7.14x high) and 12 MLPerf 5.0/5.1 AC wall runs (1/18 in band, 3.90x typical error). Built settlement meter-scope checks (facility / it / gpu x request / allocated / shared_window) in router.py and private AC reconciliation in studies/server_meter/reconcile.py."
+          "detail": "We checked 6 MaxQ runs (0/6 in band, 3.05 to 7.14x high) and 12 MLPerf 5.0/5.1 AC wall runs (1/18 in band, 3.90x typical error). We also added meter checks (facility / it / gpu x request / allocated / shared_window) in router.py and private AC reconciliation in studies/server_meter/reconcile.py."
         },
         {
           "stage": "Stage 2",
-          "title": "Operator-contributed paired meter exports across serving regimes",
+          "title": "Get meter readings from people who run servers, at different loads",
           "status": "open",
-          "detail": "Currently 0 of 10 target operator wall/IT windows ingested in data/metered_exports.json (0 of 3 target non-benchmark serving regimes: interactive, single_node, large_ep; 0 GPU-only evidence records held separately)."
+          "detail": "We have 0 of the 10 wall/IT windows we want in data/metered_exports.json (0 of 3 kinds of load outside benchmarks: interactive, single_node, large_ep; 0 GPU-only records kept separately)."
         },
         {
           "stage": "Stage 3",
-          "title": "Regime-calibrated default and unseen-hardware holdout",
+          "title": "Fix the default, and test it on hardware it has not seen",
           "status": "blocked_on_stage_2",
-          "detail": "Recalibrate the default single_node (B=16-256) energy curve and per-regime uncertainty bands against multi-regime AC wall ground truth, holding out at least one unseen GPU/model family before changing defaults."
+          "detail": "Refit the default single_node (B=16-256) curve and the range for each load on wall readings. Before we change anything we keep back at least one GPU or model family to test on."
         }
       ]
     }

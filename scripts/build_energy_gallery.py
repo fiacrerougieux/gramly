@@ -593,7 +593,7 @@ def _transparency_gap_svg(cards: list[dict]) -> tuple[str, str]:
     tiers = summary.get("tier_counts", {})
     tier_txt = ", ".join(f"Tier {k}: {tiers[k]}" for k in ("S", "A", "B", "C", "D", "F") if tiers.get(k))
     hist_note = (
-        f"Latest Disclosure Index snapshot ({meta.get('as_of', 'n/a')}, {summary.get('company_count', 0)} companies): "
+        f"Companies in each tier ({meta.get('as_of', 'n/a')}, {summary.get('company_count', 0)} companies): "
         f"{tier_txt}."
     )
     return svg, hist_note
@@ -725,7 +725,7 @@ def render_html(data: dict) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Energy gallery | Gramly</title>
-<meta name="description" content="Visual reference gallery of LLM inference energy and carbon anatomy across open-weight and closed models, showing uncertainty bands, power stacks, and disclosure tiers.">
+<meta name="description" content="How much energy and carbon each AI model uses for the same request, how wide the range is and where the electricity goes.">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="../{versioned("theme.css")}">
 <style>
@@ -844,15 +844,15 @@ h1 span{{color:var(--accent)}}
 <header>
   <p class="topic">Energy gallery: {summ['total_models']} models, one request of 1,000 tokens in and 1,000 out</p>
   <h1>Ranges overlap for <span>{overlaps / len(pairs):.0%}</span> of model pairs</h1>
-  <p class="lede">Central estimates run from {_fmt_num(min(c['g_mid'] for c in cards))} g to {_fmt_num(max(c['g_mid'] for c in cards))} g of CO₂e. The top of a model’s range is typically {typical_spread:.0f} times the bottom, so a small gap between two central estimates tells you little. Select a model to see where its electricity goes.</p>
+  <p class="lede">Our middle estimates go from {_fmt_num(min(c['g_mid'] for c in cards))} g to {_fmt_num(max(c['g_mid'] for c in cards))} g of CO₂e. For a typical model the top of the range is {typical_spread:.0f} times the bottom though, so a small gap between two models tells you very little. Click a model to see where its electricity goes.</p>
 </header>
   <div class="toolbar">
     <input type="search" id="g-search" placeholder="Filter by model or maker " aria-label="Filter models">
     <select id="g-sort" aria-label="Sort models">
-      <option value="gmid-asc" selected>Sort: Lowest mid g CO2e</option>
-      <option value="gmid-desc">Sort: Highest mid g CO2e</option>
-      <option value="spread-asc">Sort: Narrowest uncertainty</option>
-      <option value="total-desc">Sort: Largest total parameters</option>
+      <option value="gmid-asc" selected>Sort: Lowest CO2e</option>
+      <option value="gmid-desc">Sort: Highest CO2e</option>
+      <option value="spread-asc">Sort: Narrowest range</option>
+      <option value="total-desc">Sort: Biggest model</option>
       <option value="name-asc">Sort: Name (A-Z)</option>
     </select>
   </div>
@@ -874,17 +874,17 @@ h1 span{{color:var(--accent)}}
   <div id="g-grid">
 {chr(10).join(card_blocks)}
   </div>
-  <p class="note">Dots show central estimates and bars show modelled ranges on a logarithmic scale: each labelled step is ten times the last. Overlap counts all {len(pairs):,} pairs of models. For transformer diagrams, open-weight models link to <a href="https://sebastianraschka.com/llm-architecture-gallery/">Sebastian Raschka's LLM Architecture Gallery</a>.</p>
+  <p class="note">The dot is our middle estimate and the bar is the range. The scale is logarithmic, so each step is ten times the last. We counted the overlap over all {len(pairs):,} pairs of models. If you want to see how the open-weight models are built, we link to <a href="https://sebastianraschka.com/llm-architecture-gallery/">Sebastian Raschka's LLM Architecture Gallery</a>.</p>
   <div class="dl-row">
     <a class="btn" href="https://raw.githubusercontent.com/fiacrerougieux/gramly/main/data/energy_gallery.json" download="energy_gallery.json">Download JSON</a>
     <a class="btn" href="https://raw.githubusercontent.com/fiacrerougieux/gramly/main/data/energy_gallery.csv" download="energy_gallery.csv">Download CSV</a>
-    <a class="btn" href="./label.html">Generate Carbon Label</a>
+    <a class="btn" href="./label.html">Make a carbon label</a>
   </div>
 </section>
 
 <section id="compare" aria-labelledby="sec-diff">
   <h2 id="sec-diff">Compare two models</h2>
-  <p class="note">Select any two models below, or click <b>Set as A</b> / <b>Set as B</b> under any model. The link updates automatically so you can share exact comparisons.</p>
+  <p class="note">Pick two models here, or click <b>Set as A</b> / <b>Set as B</b> under a model. The link in your browser changes with it, so you can share it.</p>
   <div class="diff-controls">
     <div class="field">
       <label for="sel-a">Model A</label>
@@ -900,42 +900,42 @@ h1 span{{color:var(--accent)}}
     </div>
     <div class="diff-actions">
       <button type="button" class="btn" id="btn-swap">Swap A / B</button>
-      <button type="button" class="btn pri" id="btn-share">Copy diff link</button>
-      <button type="button" class="btn" id="btn-diff-svg">Export Diff SVG</button>
-      <button type="button" class="btn" id="btn-diff-png">Export Diff PNG</button>
+      <button type="button" class="btn pri" id="btn-share">Copy link</button>
+      <button type="button" class="btn" id="btn-diff-svg">Download SVG</button>
+      <button type="button" class="btn" id="btn-diff-png">Download PNG</button>
     </div>
   </div>
   <p class="note" id="diff-share-msg" aria-live="polite" style="min-height:18px;margin:0 0 8px"></p>
   <div class="diff-kpis" id="diff-kpis" aria-live="polite"></div>
   <div class="diff-wrap">
     <table class="diff-tbl" id="diff-tbl">
-      <thead><tr><th>Metric (1k in, 1k out)</th><th id="th-a">Model A</th><th id="th-b">Model B</th><th>Delta / Ratio</th></tr></thead>
+      <thead><tr><th>Metric (1k in, 1k out)</th><th id="th-a">Model A</th><th id="th-b">Model B</th><th>Difference</th></tr></thead>
       <tbody id="diff-body"></tbody>
     </table>
   </div>
 </section>
 
 <section id="timeline" aria-labelledby="sec-timeline" style="margin-top:28px">
-  <h2 id="sec-timeline">Hardware efficiency and disclosure</h2>
-  <p class="note">How accelerator generations shift energy per token (from <code>data/provider_hardware.json</code>) alongside how model transparency shrinks carbon uncertainty across the 49 profiled models.</p>
+  <h2 id="sec-timeline">Newer chips, and what companies publish</h2>
+  <p class="note">On the left is how the energy per token changes with the chip (from <code>data/provider_hardware.json</code>). On the right is how the range shrinks when we know more about the model, for the 49 models here.</p>
   <div class="tl-grid">
     <div class="tl-card">
-      <h3>Hardware generation efficiency (MoE J/tok vs H100)</h3>
-      <p class="note">Dots show mid multipliers; shaded bars show the curated low-to-high range relative to NVIDIA H100 SXM (1.00x dashed line).</p>
+      <h3>How much energy does each chip use? (MoE, per token, against an H100)</h3>
+      <p class="note">The dot is the middle and the bar is the range. The dashed line is an NVIDIA H100 SXM (1.00x).</p>
       {silicon_svg}
     </div>
     <div class="tl-card">
-      <h3>The transparency gap (evidence tier vs energy band width)</h3>
-      <p class="note">Direct GPU telemetry narrows the median 90% energy band sharply compared with opaque closed models (excluding grid-location spread).</p>
+      <h3>How wide the range is, by what we know</h3>
+      <p class="note">If someone measured the GPU, the median 90% energy range is a lot narrower than for a closed model. The grid is not included here.</p>
       {transp_svg}
-      <p class="note" style="margin-top:10px">{html.escape(hist_note)} <a href="../disclosure-index.html">Explore full Disclosure Index</a>.</p>
+      <p class="note" style="margin-top:10px">{html.escape(hist_note)} <a href="../disclosure-index.html">See all the data</a>.</p>
     </div>
   </div>
 </section>
 
 <section id="cite" aria-labelledby="sec-cite" style="margin-top:28px">
   <h2 id="sec-cite">Cite this gallery</h2>
-  <p class="note">Use this BibTeX entry when referencing Gramly Energy Anatomy cards, uncertainty bands, or the <code>energy_gallery.json</code> dataset in reports, RFCs, or papers.</p>
+  <p class="note">If you use the cards, the ranges or <code>energy_gallery.json</code>, please cite this:</p>
   <pre id="bibtex-box" style="background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px;overflow-x:auto;font-size:12.5px;line-height:1.5">@misc{{gramly_energy_gallery_2026,
   title        = {{Gramly Energy gallery}},
   author       = {{Rougieux, Fiacre and Gramly Contributors}},
@@ -950,7 +950,7 @@ h1 span{{color:var(--accent)}}
 </section>
 
 <footer>
-  <p>Generated offline by <code>scripts/build_energy_gallery.py</code> from <code>token_carbon.py</code>, <code>data/closed_model_sizes.json</code>, <code>data/mlenergy_v3.json</code>, <code>data/inferencex_power.json</code>, <code>data/disclosure_index.json</code> and <code>data/pareto_results.json</code>. Reference request: {REF_IN_TOKENS} uncached input tokens + {REF_OUT_TOKENS} output tokens under offline annual grid intensity.</p>
+  <p>Built by <code>scripts/build_energy_gallery.py</code> from <code>token_carbon.py</code>, <code>data/closed_model_sizes.json</code>, <code>data/mlenergy_v3.json</code>, <code>data/inferencex_power.json</code>, <code>data/disclosure_index.json</code> and <code>data/pareto_results.json</code>. The request is {REF_IN_TOKENS} uncached tokens in and {REF_OUT_TOKENS} out, on yearly average grids.</p>
 </footer>
 </main>
 
@@ -1217,33 +1217,33 @@ h1 span{{color:var(--accent)}}
     const ratio = higher.g_mid / Math.max(lower.g_mid, 1e-9);
     const deltaG = higher.g_mid - lower.g_mid;
     const vCls = pWin >= 0.9 ? 'verdict-hi' : (pWin >= 0.75 ? 'verdict-mid' : 'verdict-ov');
-    const vTxt = pWin >= 0.9 ? 'High-confidence lower carbon' : (pWin >= 0.75 ? 'Likely lower carbon' : 'Bands overlap (inconclusive)');
+    const vTxt = pWin >= 0.9 ? 'Lower, clear in our model' : (pWin >= 0.75 ? 'Probably lower' : 'Too close to say');
 
     let abateMain = 'n/a';
-    let abateSub = 'List price missing for one or both models';
+    let abateSub = 'We are missing a price';
     if (a.cost_ref_usd !== null && b.cost_ref_usd !== null && deltaG > 1e-6) {{
       const extraCost = lower.cost_ref_usd - higher.cost_ref_usd;
       if (extraCost <= 0) {{
-        abateMain = 'Win-win';
-        abateSub = `${{lower.name}} saves both carbon and $${{Math.abs(extraCost * 1000).toFixed(2)}} / 1k req`;
+        abateMain = 'Cheaper too';
+        abateSub = `${{lower.name}} emits less and saves $${{Math.abs(extraCost * 1000).toFixed(2)}} / 1k req`;
       }} else {{
         const usdPerTonne = (extraCost / (deltaG / 1e6));
         abateMain = `$${{Math.round(usdPerTonne).toLocaleString()}} / tCO2e`;
-        abateSub = usdPerTonne > 190 ? 'Exceeds $190/tCO2e social cost of carbon' : 'Below $190/tCO2e social cost of carbon';
+        abateSub = usdPerTonne > 190 ? 'More than the $190/tCO2e social cost of carbon' : 'Less than the $190/tCO2e social cost of carbon';
       }}
     }}
 
     diffKpis.innerHTML = `
-      <div class="diff-kpi">Mid carbon ratio<b>${{ratio.toFixed(2)}}x</b><small>${{lower.name}} is lower by ${{fmtG(deltaG)}} g / 1k out</small></div>
-      <div class="diff-kpi">Probabilistic win rate<b class="${{vCls}}">${{(pWin * 100).toFixed(0)}}%</b><small>P(${{lower.name}} &lt; ${{higher.name}}): ${{vTxt}}</small></div>
-      <div class="diff-kpi">Implied abatement cost<b>${{abateMain}}</b><small>${{abateSub}}</small></div>
+      <div class="diff-kpi">Middle estimates<b>${{ratio.toFixed(2)}}x</b><small>${{lower.name}} is lower by ${{fmtG(deltaG)}} g / 1k out</small></div>
+      <div class="diff-kpi">Model score<b class="${{vCls}}">${{(pWin * 100).toFixed(0)}}%</b><small>P(${{lower.name}} &lt; ${{higher.name}}): ${{vTxt}}</small></div>
+      <div class="diff-kpi">Price of the carbon you avoid<b>${{abateMain}}</b><small>${{abateSub}}</small></div>
     `;
 
     const whRatio = (b.wh_mid / Math.max(a.wh_mid, 1e-9)).toFixed(2) + 'x';
     const gRatio = (b.g_mid / Math.max(a.g_mid, 1e-9)).toFixed(2) + 'x';
     const costRatio = (a.cost_ref_usd && b.cost_ref_usd) ? (b.cost_ref_usd / a.cost_ref_usd).toFixed(2) + 'x' : 'n/a';
     diffBody.innerHTML = `
-      <tr><td>Epistemic tier</td><td>${{a.epistemic_label}}</td><td>${{b.epistemic_label}}</td><td>Tier ${{a.disclosure_tier}} vs ${{b.disclosure_tier}}</td></tr>
+      <tr><td>What we know</td><td>${{a.epistemic_label}}</td><td>${{b.epistemic_label}}</td><td>Tier ${{a.disclosure_tier}} vs ${{b.disclosure_tier}}</td></tr>
       <tr><td>Size &amp; sparsity</td><td>${{a.size_text}}</td><td>${{b.size_text}}</td><td>${{a.architecture}} vs ${{b.architecture}}</td></tr>
       <tr><td>IT electricity (mid)</td><td>${{fmtG(a.wh_mid)}} Wh (${{fmtG(a.wh_low)}}-${{fmtG(a.wh_high)}})</td><td>${{fmtG(b.wh_mid)}} Wh (${{fmtG(b.wh_low)}}-${{fmtG(b.wh_high)}})</td><td>B/A = ${{whRatio}}</td></tr>
       <tr><td>Operational carbon</td><td><b>${{fmtG(a.g_mid)}} g</b> (${{fmtG(a.g_low)}}-${{fmtG(a.g_high)}} g)</td><td><b>${{fmtG(b.g_mid)}} g</b> (${{fmtG(b.g_low)}}-${{fmtG(b.g_high)}} g)</td><td>B/A = ${{gRatio}}</td></tr>
@@ -1273,9 +1273,9 @@ h1 span{{color:var(--accent)}}
     updateDiff(true);
     try {{
       await navigator.clipboard.writeText(location.href);
-      shareMsg.textContent = 'Copied shareable comparison link to clipboard.';
+      shareMsg.textContent = 'Link copied.';
     }} catch {{
-      shareMsg.textContent = 'URL updated in address bar: ' + location.href;
+      shareMsg.textContent = 'Copy this link: ' + location.href;
     }}
   }});
   btnDiffSvg.addEventListener('click', () => {{
@@ -1291,7 +1291,7 @@ h1 span{{color:var(--accent)}}
   btnCopyBib.addEventListener('click', async () => {{
     try {{
       await navigator.clipboard.writeText(bibBox.textContent);
-      bibMsg.textContent = 'Copied BibTeX to clipboard.';
+      bibMsg.textContent = 'BibTeX copied.';
     }} catch {{
       bibMsg.textContent = 'Select and copy the BibTeX block above.';
     }}

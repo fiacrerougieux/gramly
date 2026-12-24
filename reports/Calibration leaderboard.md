@@ -6,15 +6,15 @@ This leaderboard evaluates Gramly and published peer methodologies head-to-head 
 
 **Scoring rule:** Typical error = exp(mean(|log(pred/measured)|)), so 0.5x and 2.0x incur identical 2.00x error. Geometric bias = exp(mean(log(pred/measured))); values < 1 underestimate and > 1 overestimate.
 
-## Closing the wall-power gap: Metered ground-truth roadmap
+## We need more meters
 
-Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--regime single_node`). On [21 busy server runs across six systems](MLPerf%20power%20validation.md) defaults averaged about 4 times the measured energy, with 1/21 in band. On [one lightly loaded server](Light%20load%20validation.md) they were about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours). Across all **18** standing whole-server AC/IT rows (18 MLPerf + 0 operator paired exports), the default sits at **3.9x typical error** (3.9x geometric bias, **1/18** in band). Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.
+Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--regime single_node`). On [21 busy server runs across six systems](MLPerf%20power%20validation.md) defaults averaged about 4 times the measured energy, with 1/21 in band. On [one lightly loaded server](Light%20load%20validation.md) they were about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours). Across all **18** standing whole-server AC/IT rows (18 MLPerf + 0 operator paired exports), the default sits at **3.9x typical error** (3.9x geometric bias, **1/18** in band). The benchmarks run flat out, so we need readings at other loads before we can fix the default.
 
 | Stage | Milestone | Status | Detail |
 | :--- | :--- | :--- | :--- |
-| **Stage 1** | Whole-server AC audit and settlement meter-scope logic | `done` | Audited 6 MaxQ runs (0/6 in band, 3.05 to 7.14x high) and 12 MLPerf 5.0/5.1 AC wall runs (1/18 in band, 3.90x typical error). Built settlement meter-scope checks (facility / it / gpu x request / allocated / shared_window) in router.py and private AC reconciliation in studies/server_meter/reconcile.py. |
-| **Stage 2** | Operator-contributed paired meter exports across serving regimes | `open` | Currently 0 of 10 target operator wall/IT windows ingested in data/metered_exports.json (0 of 3 target non-benchmark serving regimes: interactive, single_node, large_ep; 0 GPU-only evidence records held separately). |
-| **Stage 3** | Regime-calibrated default and unseen-hardware holdout | `blocked_on_stage_2` | Recalibrate the default single_node (B=16-256) energy curve and per-regime uncertainty bands against multi-regime AC wall ground truth, holding out at least one unseen GPU/model family before changing defaults. |
+| **Stage 1** | Check the default against servers measured at the wall | `done` | We checked 6 MaxQ runs (0/6 in band, 3.05 to 7.14x high) and 12 MLPerf 5.0/5.1 AC wall runs (1/18 in band, 3.90x typical error). We also added meter checks (facility / it / gpu x request / allocated / shared_window) in router.py and private AC reconciliation in studies/server_meter/reconcile.py. |
+| **Stage 2** | Get meter readings from people who run servers, at different loads | `open` | We have 0 of the 10 wall/IT windows we want in data/metered_exports.json (0 of 3 kinds of load outside benchmarks: interactive, single_node, large_ep; 0 GPU-only records kept separately). |
+| **Stage 3** | Fix the default, and test it on hardware it has not seen | `blocked_on_stage_2` | Refit the default single_node (B=16-256) curve and the range for each load on wall readings. Before we change anything we keep back at least one GPU or model family to test on. |
 
 **How operators contribute paired meter exports:**
 1. Capture a drained window with `studies/server_meter/reconcile.py` or a `router.py` settlement ledger with `--metered-scope` (`facility`, `it`, or `gpu`) and `--metered-attribution` (`request`, `allocated`, or `shared_window` with `--metered-share`).
@@ -46,7 +46,7 @@ Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--r
 
 ## 1. Whole-Server AC Wall Power (N = 18 audited 8-GPU MLPerf runs)
 
-18 audited 8-GPU AC wall-power runs (6 MaxQ MLPerf 4.0/4.1 runs + 12 MLPerf 5.0/5.1 runs) spanning H100, H100 NVL, H200 and B200 across dense (8B, 70B, 405B) and MoE (Mixtral 8x7B) models. These are saturated high-throughput benchmark servers, not lightly loaded interactive traffic.
+18 audited 8-GPU AC wall-power runs (6 MaxQ MLPerf 4.0/4.1 runs + 12 MLPerf 5.0/5.1 runs) spanning H100, H100 NVL, H200 and B200 across dense (8B, 70B, 405B) and MoE (Mixtral 8x7B) models. These are benchmark servers running flat out, so they say little about a server with light traffic.
 
 | Method | Status | Typical error | Median error | Geom. bias | Within 2x | Worst | Underest. | In band |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

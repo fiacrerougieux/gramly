@@ -19,6 +19,10 @@ from .pilot import inspect_run, plan
 from .reconcile import read_csv, require, utc
 
 
+# A deep backlog can leave a request queued for over an hour.
+QUEUE_TIMEOUT_S = 4 * 3600
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -86,7 +90,7 @@ def sample(port):
 
 
 def submit(port, request_id, payload, due):
-    conn = HTTPConnection("127.0.0.1", port, timeout=600)
+    conn = HTTPConnection("127.0.0.1", port, timeout=QUEUE_TIMEOUT_S)
     try:
         time.sleep(max(0, due - time.monotonic()))
         start = time.monotonic()
@@ -120,7 +124,7 @@ def replay(root, design, cell, start, port, interval):
     prompts = json.loads(raw)
     require(
         isinstance(prompts, list)
-        and len(prompts) == cfg["tasks"]
+        and len(prompts) == max(map(len, design["offsets_us"].values()))
         and all(
             isinstance(p, list)
             and len(p) == cfg["prompt_tokens"]
@@ -146,11 +150,15 @@ def replay(root, design, cell, start, port, interval):
                 print(json.dumps(sample(port)), file=out, flush=True)
             print(json.dumps(sample(port)), file=out)
 
-    with ThreadPoolExecutor(len(prompts) + 1) as pool:
+    offsets = design["offsets_us"][cell["trace"]]
+    with ThreadPoolExecutor(len(offsets) + 1) as pool:
         sampler = pool.submit(monitor)
         futures = []
         try:
-            for i, offset in enumerate(design["offsets_us"][cell["trace"]]):
+            for i, offset in enumerate(offsets):
+                due = epoch + offset / 1e6
+                # Hand over just before dispatch so finished threads are reused.
+                time.sleep(max(0, due - 1 - time.monotonic()))
                 key = f"{run}-{i}"
                 payload = json.dumps(
                     dict(
@@ -163,9 +171,7 @@ def replay(root, design, cell, start, port, interval):
                         request_id=key,
                     )
                 ).encode()
-                futures.append(
-                    pool.submit(submit, port, key, payload, epoch + offset / 1e6)
-                )
+                futures.append(pool.submit(submit, port, key, payload, due))
             records = [f.result() for f in futures]
         finally:
             stop.set()
@@ -242,7 +248,7 @@ def export(root, design, cell):
         len(by_id)
         == len(attempts)
         == len(client["requests"])
-        == design["config"]["tasks"],
+        == len(design["offsets_us"][cell["trace"]]),
         "Expected one attempt per task",
     )
     for i, record in enumerate(client["requests"]):

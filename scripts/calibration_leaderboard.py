@@ -332,7 +332,7 @@ def evaluate_wall_suite() -> dict[str, Any]:
         "description": (
             "18 audited 8-GPU AC wall-power runs (6 MaxQ MLPerf 4.0/4.1 runs + 12 MLPerf 5.0/5.1 runs) "
             "spanning H100, H100 NVL, H200 and B200 across dense (8B, 70B, 405B) and MoE (Mixtral 8x7B) models. "
-            "These are saturated high-throughput benchmark servers, not lightly loaded interactive traffic."
+            "These are benchmark servers running flat out, so they say little about a server with light traffic."
         ),
         "leaderboard": leaderboard,
         "rows": rows,
@@ -582,31 +582,31 @@ def evaluate_standing_observed_vs_predicted(
     milestones = [
         {
             "stage": "Stage 1",
-            "title": "Whole-server AC audit and settlement meter-scope logic",
+            "title": "Check the default against servers measured at the wall",
             "status": "done",
             "detail": (
-                "Audited 6 MaxQ runs (0/6 in band, 3.05 to 7.14x high) and 12 MLPerf 5.0/5.1 AC wall runs "
-                "(1/18 in band, 3.90x typical error). Built settlement meter-scope checks (facility / it / gpu x "
+                "We checked 6 MaxQ runs (0/6 in band, 3.05 to 7.14x high) and 12 MLPerf 5.0/5.1 AC wall runs "
+                "(1/18 in band, 3.90x typical error). We also added meter checks (facility / it / gpu x "
                 "request / allocated / shared_window) in router.py and private AC reconciliation in studies/server_meter/reconcile.py."
             ),
         },
         {
             "stage": "Stage 2",
-            "title": "Operator-contributed paired meter exports across serving regimes",
+            "title": "Get meter readings from people who run servers, at different loads",
             "status": "open" if len(op_wall) < 10 else "done",
             "detail": (
-                f"Currently {len(op_wall)} of 10 target operator wall/IT windows ingested in data/metered_exports.json "
-                f"({len(op_regimes)} of 3 target non-benchmark serving regimes: interactive, single_node, large_ep; "
-                f"{len(op_gpu)} GPU-only evidence records held separately)."
+                f"We have {len(op_wall)} of the 10 wall/IT windows we want in data/metered_exports.json "
+                f"({len(op_regimes)} of 3 kinds of load outside benchmarks: interactive, single_node, large_ep; "
+                f"{len(op_gpu)} GPU-only records kept separately)."
             ),
         },
         {
             "stage": "Stage 3",
-            "title": "Regime-calibrated default and unseen-hardware holdout",
+            "title": "Fix the default, and test it on hardware it has not seen",
             "status": "blocked_on_stage_2" if len(op_wall) < 10 else "open",
             "detail": (
-                "Recalibrate the default single_node (B=16-256) energy curve and per-regime uncertainty bands against "
-                "multi-regime AC wall ground truth, holding out at least one unseen GPU/model family before changing defaults."
+                "Refit the default single_node (B=16-256) curve and the range for each load on wall readings. Before we change "
+                "anything we keep back at least one GPU or model family to test on."
             ),
         },
     ]
@@ -730,14 +730,14 @@ def render_markdown(board: dict[str, Any]) -> str:
         "",
         f"**Scoring rule:** {m['metric_definition']}",
         "",
-        "## Closing the wall-power gap: Metered ground-truth roadmap",
+        "## We need more meters",
         "",
         f"Gramly's default estimator assumes **{standing['default_serving_regime_label']}** (`--regime single_node`). "
         "On [21 busy server runs across six systems](MLPerf%20power%20validation.md) defaults averaged about 4 times the measured energy, with 1/21 in band. "
         "On [one lightly loaded server](Light%20load%20validation.md) they were about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours). "
         f"Across all **{standing['n_total']}** standing whole-server AC/IT rows ({standing['n_mlperf']} MLPerf + {standing['n_operator_wall']} operator paired exports), "
         f"the default sits at **{st_sum['typical_error_x']:.2g}x typical error** ({st_sum['geometric_bias']:.2g}x geometric bias, **{st_sum['in_band']}/{st_sum['n']}** in band). "
-        "Until multi-regime operator meter exports calibrate the default against whole-server AC wall power, every downstream estimate inherits that serving-regime assumption.",
+        "The benchmarks run flat out, so we need readings at other loads before we can fix the default.",
         "",
         "| Stage | Milestone | Status | Detail |",
         "| :--- | :--- | :--- | :--- |",
@@ -862,7 +862,7 @@ def render_html(board: dict[str, Any]) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calibration | Gramly</title>
-<meta name="description" content="Reproducible offline calibration leaderboard comparing Gramly, EcoLogits, green-ai, and Token-Energy Law against 470 audited AC wall-power and ML.ENERGY v3 GPU runs.">
+<meta name="description" content="How close are Gramly, EcoLogits, green-ai and Token-Energy Law to 470 runs where someone measured the energy?">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <style>{(ROOT / "docs/theme.css").read_text(encoding="utf-8")}</style>
 <style>
@@ -906,53 +906,53 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
 <script>{(ROOT / "docs/navigation.js").read_text(encoding="utf-8")}</script>
 <main>
 <header>
-  <div class="eyebrow">Gramly &nbsp; / &nbsp; Open Benchmark &nbsp; / &nbsp; v{ver}</div>
-  <h1>Calibration against measured energy</h1>
-  <p>Head-to-head offline evaluation of Gramly and published peer estimators (EcoLogits, green-ai, Token-Energy Law) across {total} pinned measurements: 18 audited 8-GPU AC wall-power runs and 452 ML.ENERGY v3 GPU runs.</p>
+  <div class="eyebrow">Gramly &nbsp; / &nbsp; Estimates against meters &nbsp; / &nbsp; v{ver}</div>
+  <h1>Which estimator is closest to the meter?</h1>
+  <p>We compared Gramly, EcoLogits, green-ai and Token-Energy Law with {total} measurements. 18 are audited runs on 8-GPU servers, measured at the wall. The other 452 are ML.ENERGY v3 runs that only measure the GPU.</p>
   <div class="nav-links">
-    <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Calibration%20leaderboard.md">Full Markdown report</a>
+    <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Calibration%20leaderboard.md">Full report</a>
   </div>
   <div style="margin-top:14px">
-    <a class="btn" href="https://raw.githubusercontent.com/fiacrerougieux/gramly/main/data/calibration_leaderboard.json">Download JSON results</a>
+    <a class="btn" href="https://raw.githubusercontent.com/fiacrerougieux/gramly/main/data/calibration_leaderboard.json">Download the results (JSON)</a>
   </div>
 </header>
 
 <section aria-labelledby="sec-overview">
-  <h2 id="sec-overview">Benchmark overview</h2>
+  <h2 id="sec-overview">The short version</h2>
   <div class="stats" id="stats"></div>
-  <p class="note">Typical error is exp(mean(|log(pred/measured)|)), so halving (0.5x) and doubling (2.0x) receive the same 2.00x penalty. Diagnostic rows that use measured target throughput or latency are shaded separately from blind forecasts.</p>
+  <p class="note">1x is perfect. If an estimate is half or double the meter, we call that a 2.00x error (exp(mean(|log(pred/measured)|))). Some rows get to use the measured speed or latency of the run, so they are not real forecasts. Those are shaded.</p>
 </section>
 
 <section aria-labelledby="sec-roadmap" id="sec-roadmap-block">
-  <h2 id="sec-roadmap">Closing the wall-power gap: Metered ground-truth roadmap</h2>
+  <h2 id="sec-roadmap">We need more meters</h2>
   <p id="roadmap-lede" class="note"></p>
   <div class="eq-list" id="roadmap-stages"></div>
   <div class="eq-card" style="margin:14px 0">
-    <b>Contribute a paired meter export</b>
+    <b>Do you have a server with a meter?</b>
     <div class="note" style="margin-top:6px">
-      1. Record a drained window with <code>studies/server_meter/reconcile.py</code> or a <code>router.py</code> settlement ledger using <code>--metered-scope</code> (<code>facility</code>, <code>it</code>, or <code>gpu</code>) and <code>--metered-attribution</code> (<code>request</code>, <code>allocated</code>, or <code>shared_window</code> with <code>--metered-share</code>).<br>
-      2. Validate and format with <code>python3 scripts/ingest_meter_export.py --validate</code> after adding the record to <code>data/metered_exports.json</code>. State the meter type and GPU count. Only external AC meters enter the table below (GPU-only readings stay in GPU evidence and never replace AC wall power).<br>
-      3. Run <code>python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py</code> and open a PR. The standing table below updates automatically.
+      1. Record a stretch where all requests finish, with <code>studies/server_meter/reconcile.py</code> or a <code>router.py</code> settlement ledger with <code>--metered-scope</code> (<code>facility</code>, <code>it</code>, or <code>gpu</code>) and <code>--metered-attribution</code> (<code>request</code>, <code>allocated</code>, or <code>shared_window</code> with <code>--metered-share</code>).<br>
+      2. Add it to <code>data/metered_exports.json</code> with the type of meter and the number of GPUs, then run <code>python3 scripts/ingest_meter_export.py --validate</code>. Only external AC meters go in the table below. We keep GPU-only readings separately.<br>
+      3. Run <code>python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py</code> and open a PR. The table below will update.
     </div>
   </div>
-  <h3>Standing Observed vs Predicted (whole-server AC / IT)</h3>
+  <h3>Meter against our default (whole server, AC / IT)</h3>
   <div class="wrap" id="standing-table" aria-live="polite"></div>
 </section>
 
 <section aria-labelledby="sec-board">
-  <h2 id="sec-board">Head-to-head scores</h2>
+  <h2 id="sec-board">Every method, side by side</h2>
   <div class="controls">
-    <label for="suite-sel">Suite:</label>
+    <label for="suite-sel">Measured on:</label>
     <select id="suite-sel">
-      <option value="wall_ac_18">Suite 1: Whole-Server AC Wall Power (N = 18 MLPerf runs)</option>
-      <option value="mlenergy_dense_gpu">Suite 2: ML.ENERGY v3 Dense GPU-Only (N = 202 runs)</option>
-      <option value="mlenergy_dense_gpu:batch_64_matched">Suite 2b: ML.ENERGY Dense at B = 64</option>
-      <option value="mlenergy_dense_gpu:h100_in_sample">Suite 2c: ML.ENERGY Dense H100 (in-sample for Gramly)</option>
-      <option value="mlenergy_dense_gpu:b200_cross_chip">Suite 2d: ML.ENERGY Dense B200 (cross-chip scaling)</option>
-      <option value="mlenergy_moe_gpu">Suite 3: ML.ENERGY v3 MoE GPU-Only (N = 250 runs)</option>
-      <option value="mlenergy_moe_gpu:batch_64_matched">Suite 3b: ML.ENERGY MoE at B = 64</option>
-      <option value="mlenergy_moe_gpu:h100_moe">Suite 3c: ML.ENERGY MoE H100</option>
-      <option value="mlenergy_moe_gpu:b200_moe">Suite 3d: ML.ENERGY MoE B200</option>
+      <option value="wall_ac_18">1: Whole server at the wall (18 MLPerf runs)</option>
+      <option value="mlenergy_dense_gpu">2: GPU only, dense models (202 ML.ENERGY v3 runs)</option>
+      <option value="mlenergy_dense_gpu:batch_64_matched">2b: Dense at B = 64</option>
+      <option value="mlenergy_dense_gpu:h100_in_sample">2c: Dense on H100 (we fitted Gramly on these)</option>
+      <option value="mlenergy_dense_gpu:b200_cross_chip">2d: Dense on B200 (does it carry over to another chip?)</option>
+      <option value="mlenergy_moe_gpu">3: GPU only, MoE models (250 ML.ENERGY v3 runs)</option>
+      <option value="mlenergy_moe_gpu:batch_64_matched">3b: MoE at B = 64</option>
+      <option value="mlenergy_moe_gpu:h100_moe">3c: MoE on H100</option>
+      <option value="mlenergy_moe_gpu:b200_moe">3d: MoE on B200</option>
     </select>
   </div>
   <p id="suite-desc" class="note"></p>
@@ -960,13 +960,13 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
 </section>
 
 <section aria-labelledby="sec-wall-chart">
-  <h2 id="sec-wall-chart">Per-run log-ratio profile (18 AC wall-power runs)</h2>
+  <h2 id="sec-wall-chart">Run by run (18 runs at the wall)</h2>
   <div class="controls">
     <label for="method-sel">Method:</label>
     <select id="method-sel"></select>
   </div>
   <div id="wall-bars" aria-live="polite"></div>
-  <p class="note">Center line is exact agreement (1.0x). Bars extending right overestimate measured AC J/token (terracotta); bars extending left underestimate (teal). Axis spans 0.1x to 10x on a log scale.</p>
+  <p class="note">The line in the middle is a perfect match (1.0x). Bars to the right are too high (terracotta) and bars to the left are too low (teal). The scale is logarithmic, from 0.1x to 10x.</p>
 </section>
 
 <section aria-labelledby="sec-methods">
@@ -975,7 +975,7 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
 </section>
 
 <footer>
-  <a href="../calculator.html#tools">Gramly calculator</a> · <a href="../disclosure-index.html">AI Disclosure Index</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences</a><br>
+  <a href="../calculator.html#tools">Gramly calculator</a> · <a href="../disclosure-index.html">Data</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences</a><br>
   Reproducible offline build generated by <code>scripts/calibration_leaderboard.py</code>. No external scripts or network calls.
 </footer>
 </main>
@@ -992,19 +992,19 @@ const bestWall = wall.leaderboard.find(r => r.category !== 'diagnostic');
 const bestDense = dense.leaderboard.find(r => r.category !== 'diagnostic');
 
 el('stats').innerHTML = [
-  [DATA._meta.total_measured_runs, 'Pinned measured runs (AC wall + GPU)'],
-  [standing.summary_default_vs_observed.in_band + '/' + standing.summary_default_vs_observed.n, 'Default B=64 in-band on whole-server AC runs (' + standing.summary_default_vs_observed.typical_error_x.toPrecision(2) + 'x typical error)'],
-  [standing.n_operator_wall + '/' + standing.roadmap.target_operator_windows, 'Operator paired AC/IT meter exports ingested'],
-  [bestWall.typical_error_x.toPrecision(2) + 'x', 'Best blind forecast on 18 AC wall runs (' + bestWall.name.split(' (')[0] + ')'],
+  [DATA._meta.total_measured_runs, 'Measured runs (wall and GPU)'],
+  [standing.summary_default_vs_observed.in_band + '/' + standing.summary_default_vs_observed.n, 'Whole-server runs inside our default range at B=64 (' + standing.summary_default_vs_observed.typical_error_x.toPrecision(2) + 'x typical error)'],
+  [standing.n_operator_wall + '/' + standing.roadmap.target_operator_windows, 'Meter exports from people running servers (AC or IT)'],
+  [bestWall.typical_error_x.toPrecision(2) + 'x', 'Best real forecast on the 18 wall runs (' + bestWall.name.split(' (')[0] + ')'],
 ].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');
 
 const stSum = standing.summary_default_vs_observed;
 el('roadmap-lede').textContent =
-  'Default estimates assume ' + standing.default_serving_regime_label +
-  '. Across all ' + standing.n_total + ' standing whole-server AC/IT rows (' +
-  standing.n_mlperf + ' MLPerf + ' + standing.n_operator_wall + ' operator exports), the default sits at ' +
-  stSum.typical_error_x.toPrecision(2) + 'x typical error (' + stSum.in_band + '/' + stSum.n +
-  ' in band). Until multi-regime operator meter exports calibrate the default against wall power, every downstream number inherits that serving-regime assumption.';
+  'By default we assume ' + standing.default_serving_regime_label +
+  '. Over the ' + standing.n_total + ' whole-server runs (' +
+  standing.n_mlperf + ' MLPerf + ' + standing.n_operator_wall + ' from operators) we are typically off by ' +
+  stSum.typical_error_x.toPrecision(2) + 'x, with ' + stSum.in_band + '/' + stSum.n +
+  ' inside our range. These are benchmarks running flat out, so we need readings at other loads before we can fix the default.';
 
 el('roadmap-stages').innerHTML = standing.roadmap.milestones.map(ms => {{
   const cls = ms.status === 'done' ? 'p-oos' : ms.status === 'open' ? 'p-xfer' : 'p-diag';

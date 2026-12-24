@@ -54,16 +54,18 @@ class Collection(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
-        setup, workload = b'{"model":"stub"}', b"[[1,2],[3,4],[5,6]]"
+        setup, workload = b'{"model":"stub"}', b"[[1,2],[3,4],[5,6],[7,8],[9,10],[11,12]]"
         (root / "setup.json").write_bytes(setup)
         (root / "workload.json").write_bytes(workload)
         cfg = dict(
             synthetic=True,
+            stage="scored",
             blocks=1,
             seed=42,
             caps=[1, 2],
-            tasks=3,
-            rates_rps=[4, 8],
+            arrival_s=1,
+            rates_rps=[1, 2],
+            backlog_rps=4,
             prompt_tokens=2,
             output_tokens=2,
             tolerance_ms=1000,
@@ -71,7 +73,7 @@ class Collection(unittest.TestCase):
             workload_sha256=sha256(workload).hexdigest(),
         )
         design = pilot.plan(cfg)
-        cell = next(c for c in design["runs"] if c["trace"] == "4" and c["cap"] == 1)
+        cell = next(c for c in design["runs"] if c["trace"] == "2" and c["cap"] == 1)
         run = cell["run_id"]
         server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         server.calls = []

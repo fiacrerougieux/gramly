@@ -28,6 +28,9 @@ MIN_COVERAGE = 0.9
 EDGES = (0, 1, 3, 10, 30, 100, 300, math.inf)
 # Below this rate, energy above idle is within the noise of the idle reading.
 MIN_EXTRA_RATE = 30
+# Watts for the simple baselines come from this many opening days. Later hours are scored.
+TRAIN_DAYS = 7
+BASELINES = {"default": "Default", "idle": "Idle power only", "constant": "Constant power", "idle_plus": "Idle plus default"}
 # Estimator name, total and active billions of parameters, weight bits. Qwen3-VL uses the text model as a proxy.
 # Scout ran on two 80 GB cards, so its weights were at most 8-bit. gpt-oss ships as 4-bit.
 SHAPES = {
@@ -151,6 +154,38 @@ def engine_check() -> list[dict]:
              "implied_tokens": r["published_j_per_response"] / r["published_j_per_token"]} for r in data["rows"]]
 
 
+def errors(ratios: list[float]) -> tuple[float, float]:
+    """Typical factor and signed average factor, predicted over measured."""
+    if not ratios:
+        return math.nan, math.nan
+    logs = [math.log(r) for r in ratios]
+    return math.exp(stats.mean(map(abs, logs))), math.exp(stats.mean(logs))
+
+
+def baselines(hours: list[dict], days: int = TRAIN_DAYS) -> dict:
+    """Score baselines that know only this server's earlier watts, given measured throughput.
+
+    With the same measured throughput on both sides, a joules-per-token ratio is a watts ratio.
+    """
+    cut = sorted({h["hour_utc"][:10] for h in hours})[days]
+    train = [h for h in hours if h["hour_utc"] < cut]
+    train_active = [h["server_w"] for h in train if h["tokens"]]
+    idle, constant = stats.median(idle_watts(train)), stats.mean(train_active)
+
+    def ratios(default_w, server_w):
+        return {"default": default_w / server_w, "idle": idle / server_w,
+                "constant": constant / server_w, "idle_plus": (idle + default_w) / server_w}
+
+    later = [(output(h) / 3600, ratios(predict(h["tokens"])[1] / 3600, h["server_w"]))
+             for h in hours if h["hour_utc"] >= cut and h["tokens"]]
+    steady = [ratios(r["mid"] * r["tokens_s"], r["server_w"]) for r in load_test()]
+    groups = [("Under 30", [r for rate, r in later if rate < 30]), ("30 to 100", [r for rate, r in later if 30 <= rate < 100]),
+              ("100 to 300", [r for rate, r in later if 100 <= rate < 300]), ("Over 300", [r for rate, r in later if rate >= 300]),
+              ("All later hours", [r for _, r in later]), ("20 steady users", steady)]
+    return {"idle_w": idle, "constant_w": constant, "train_hours": len(train_active),
+            "groups": [(label, len(rows), {k: errors([r[k] for r in rows]) for k in BASELINES}) for label, rows in groups]}
+
+
 def sensor_table(data: dict) -> list[tuple[str, int, float, float, float]]:
     table = []
     for host in sorted({r["server"] for r in data["sensor_check"]}):
@@ -183,6 +218,11 @@ def report(data: dict) -> str:
     alt_miss = [r["ratio"] for r in alt_test]
     oss20 = [r["ratio"] for r in test if r["model"] == "gpt_oss_120b"]
     alt_oss20 = [r["ratio"] for r in alt_test if r["model"] == "gpt_oss_120b"]
+    simple = baselines(hours)
+    scored = {label: (n, e) for label, n, e in simple["groups"]}
+    later_n, later = scored["All later hours"]
+    steady = scored["20 steady users"][1]
+    cutoffs = [dict((label, e) for label, _, e in baselines(hours, d)["groups"])["All later hours"]["constant"][0] for d in (3, 7, 10, 14)]
     odd = [r for r in engines if r["implied_tokens"] > 2000]
 
     def num(v):
@@ -237,6 +277,22 @@ def report(data: dict) -> str:
         f"The idle allowance is the estimator's fleet average. It was never meant for a server this quiet. "
         f"With NVIDIA rows only (excluding the AMD MI325X row for `gpt-oss-120b`), the whole-month default drops from {month['mid']:.1f} to {alt_month['mid']:.1f} J/token, "
         f"so the shortfall widens from about {month['measured'] / month['mid']:.0f}× to about {alt_month['measured'] / alt_month['mid']:.0f}×.", "",
+        "## What a constant already gets right", "",
+        "Any load-aware model has to beat simple rules that know nothing about the model or the chips. We take this server's power from the first "
+        f"{TRAIN_DAYS} days and score the {later_n} later hours with requests. **Every row is given the measured throughput**, so this compares watts and does not forecast demand.", "",
+        f"- **Idle power only:** always {simple['idle_w']:,.0f} W, the idle median.",
+        f"- **Constant power:** always {simple['constant_w']:,.0f} W, the average of {simple['train_hours']} hours with requests.",
+        f"- **Idle plus default:** {simple['idle_w']:,.0f} W plus the default estimate. This counts some idle power twice, because the default already comes from the total power of busy hardware.", "",
+        "Each cell is the typical error, then the average ratio of estimate to meter.", "",
+        "| Output tokens/s | Hours or runs | " + " | ".join(BASELINES.values()) + " |", "|---|---:|" + "---:|" * len(BASELINES),
+        *(f"| {label} | {n} | " + " | ".join(f"{num(e[k][0]) if e[k][0] >= 10 else format(e[k][0], '.2f')}×, {format(e[k][1], '.2f' if e[k][1] >= 0.1 else '.2g')}" for k in BASELINES) + " |"
+          for label, n, e in simple["groups"]), "",
+        f"Constant power is typically off by {later['constant'][0]:.2f}× on later hours, and stays between {min(cutoffs):.2f}× and {max(cutoffs):.2f}× if the first 3, 10 or 14 days are used instead. "
+        f"Idle plus default scores {later['idle_plus'][0]:.2f}×, but its lead comes from hours below 100 tokens/s. "
+        f"With 20 steady users, constant power is off by {steady['constant'][0]:.2f}× and idle plus default by {steady['idle_plus'][0]:.2f}×. "
+        "Neither rule carries over to a busier load on the same machine.", "",
+        "So a low error on quiet hours is weak evidence for a detailed model. The [measurement pilot](../studies/server_meter/README.md) scores every model against constant power, "
+        "with measured and forecast throughput kept apart.", "",
         "## Server power from GPU power", "",
         f"The estimator converts GPU power to server power as {tc.SERVER_NON_GPU_W:,.0f} W plus {tc.SERVER_GPU_SLOPE} times GPU power. "
         f"Applied to the logged GPU readings, it gives **{stats.median(host):.3f} times** the meter at the median hour "

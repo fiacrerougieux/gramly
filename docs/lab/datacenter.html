@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gramly">
-<meta property="og:title" content="Where 1,000 Watts Go: Interactive AI Data Centre Power Map">
-<meta property="og:description" content="Follow electricity through all 8 layers of an AI data centre, from 34.5 kV substation to 0.8 V Tensor Cores.">
+<meta property="og:title" content="Where do 1,000 watts go in an AI data centre?">
+<meta property="og:description" content="Follow the electricity through an AI data centre, from the 34.5 kV substation to the 0.8 V chip. There are 8 layers.">
 <meta property="og:image" content="https://fiacrerougieux.github.io/gramly/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../theme.css?v=1b680e7b61ca">
@@ -61,24 +61,24 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
 <div class="wrap">
   <nav class="jump" aria-label="Tour sections">
     <a href="#sankey">01 Flow</a>
-    <a href="#icicle">02 8-Layer Anatomy</a>
-    <a href="#meter">03 Meter Blind Spot</a>
-    <a href="#workload">04 Phase &amp; Idle Cliff</a>
-    <a href="#physics">05 Chip energy</a>
+    <a href="#icicle">02 Layers</a>
+    <a href="#meter">03 Meter</a>
+    <a href="#workload">04 Load</a>
+    <a href="#physics">05 Inside the chip</a>
   </nav>
 </div>
 
 <main>
   <section class="hero-head" id="sankey">
     <div class="wrap">
-      <span class="beat-num">01 / UTILITY TO TRANSISTOR FLOW</span>
-      <h1>Where 1,000 Watts go inside an AI data centre</h1>
-      <p class="cap">Switch cooling regimes, add fleet idle, or hover any stream. Every watt splits cleanly from 34.5 kV substation to 0.8 V silicon.</p>
+      <span class="beat-num">01 / FROM THE GRID TO THE CHIP</span>
+      <h1>Where do 1,000 watts go in an AI data centre?</h1>
+      <p class="cap">Say 1,000 W comes in at the 34.5 kV substation. This shows how much of it reaches the chip at 0.8 V and what takes the rest. You can change the type of data centre, add idle servers, or hover a stream to see what it is.</p>
 
       <div class="dcp-bar">
         <div class="dcp-seg" id="beat-sankey-arch" role="group" aria-label="Data centre archetype"></div>
         <div class="dcp-seg">
-          <button type="button" id="beat-sankey-idle" aria-pressed="false">+10% fleet idle (1.11x)</button>
+          <button type="button" id="beat-sankey-idle" aria-pressed="false">+10% idle servers (1.11x)</button>
         </div>
         <div class="dcp-seg" id="beat-sankey-unit" role="group" aria-label="Display unit">
           <button type="button" data-unit="watts" aria-pressed="true">1,000 W</button>
@@ -86,7 +86,7 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
           <button type="button" data-unit="call" aria-pressed="false">Call Wh / g</button>
         </div>
         <div class="dcp-seg">
-          <button type="button" id="beat-sankey-play" aria-pressed="true">Pause flow</button>
+          <button type="button" id="beat-sankey-play" aria-pressed="true">Pause</button>
         </div>
       </div>
 
@@ -94,21 +94,21 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
       <div class="dcp-stage" id="beat-sankey-stage"></div>
       <div class="dcp-foot-row">
         <span class="dcp-leg">
-          <span><i class="dcp-sw loss"></i>Waste heat &amp; conversion loss</span>
-          <span><i class="dcp-sw overhead"></i>Cluster fabric, host &amp; I/O</span>
-          <span><i class="dcp-sw memory"></i>HBM &amp; on-die SRAM</span>
-          <span><i class="dcp-sw compute"></i>Tensor Cores / MXUs</span>
+          <span><i class="dcp-sw loss"></i>Cooling and conversion losses</span>
+          <span><i class="dcp-sw overhead"></i>Network, host and I/O</span>
+          <span><i class="dcp-sw memory"></i>Memory (HBM and SRAM)</span>
+          <span><i class="dcp-sw compute"></i>Compute (Tensor Cores / MXUs)</span>
         </span>
-        <span>Exact conservation: 100.0% at every split</span>
+        <span>Every split adds up to 100.0%</span>
       </div>
     </div>
   </section>
 
   <section class="beat" id="icicle">
     <div class="wrap">
-      <span class="beat-num">02 / ZOOMABLE PHYSICAL HIERARCHY (L0 TO L7)</span>
-      <h2>Click any layer to zoom inside the hardware stack</h2>
-      <p class="cap">Nine orders of magnitude from campus substation (MW) to silicon die (pJ). Click a block to drill in; click the breadcrumb to zoom back out.</p>
+      <span class="beat-num">02 / THE LAYERS (L0 TO L7)</span>
+      <h2>What is inside each layer?</h2>
+      <p class="cap">Click a block to zoom in. To go back out, click the path above the chart. It goes from the substation of the campus (MW) all the way to one operation on the chip (pJ).</p>
 
       <div class="tier-rail" aria-label="Eight data centre tiers">
         <div class="tier-pill"><b>L0 Grid</b><span>115-500 kV</span></div>
@@ -129,9 +129,9 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
 
   <section class="beat" id="meter">
     <div class="wrap">
-      <span class="beat-num">03 / ISO/IEC 30134-2 METERING BOUNDARIES</span>
-      <h2>Where you put the meter changes the answer by 2x+</h2>
-      <p class="cap">Drag the red probe across the conversion chain. Everything left of the probe is invisible to that benchmark.</p>
+      <span class="beat-num">03 / WHERE THE METER IS (ISO/IEC 30134-2)</span>
+      <h2>What does your meter miss?</h2>
+      <p class="cap">Drag the red probe. The meter does not see anything to the left of it. Depending on where you put it the answer can change by more than 2x.</p>
 
       <div class="dcp-bar">
         <div class="dcp-seg" id="beat-meter-btns" role="group" aria-label="Metering boundary"></div>
@@ -143,9 +143,9 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
 
   <section class="beat" id="workload">
     <div class="wrap">
-      <span class="beat-num">04 / INFERENCE PHASE &amp; HARDWARE IDLE CLIFF</span>
-      <h2>Low-batch decode and high idle floors inflate overhead</h2>
-      <p class="cap">Left: switch serving phase to see fixed host and cooling shares swell. Right: drag utilization across GPU, TPU and non-GPU silicon.</p>
+      <span class="beat-num">04 / LOAD AND IDLE POWER</span>
+      <h2>Why does a quiet server use more per token?</h2>
+      <p class="cap">The host and the idle power are there whatever you do, so with fewer tokens each one costs more. On the left, change the phase and see how the shares move. On the right, drag the load and compare GPUs, TPUs and other chips.</p>
 
       <div class="dcp-split">
         <div>
@@ -156,7 +156,7 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
         </div>
         <div>
           <div class="dcp-slider-row">
-            <label for="beat-idle-util">Fleet utilization</label>
+            <label for="beat-idle-util">How busy the chips are</label>
             <input type="range" id="beat-idle-util" min="10" max="100" step="5" value="50">
             <output id="beat-idle-util-out" for="beat-idle-util">50% utilization</output>
           </div>
@@ -168,9 +168,9 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
 
   <section class="beat" id="physics">
     <div class="wrap">
-      <span class="beat-num">05 / SILICON ENERGY PHYSICS (L7 TO L3)</span>
-      <h2>Moving a byte across optics costs 750x more than an FP8 multiply</h2>
-      <p class="cap">Trigger a token type to fire pulses across the actual data paths that dominate its energy.</p>
+      <span class="beat-num">05 / INSIDE THE CHIP (L7 TO L3)</span>
+      <h2>Moving data costs more than the maths</h2>
+      <p class="cap">Sending a byte over optics takes 750x more energy than an FP8 multiply. Pick a type of token to see where its energy goes. The values are illustrative.</p>
 
       <div class="dcp-bar">
         <div class="dcp-seg" id="beat-phys-btns" role="group" aria-label="Token simulation scenario"></div>
@@ -182,8 +182,8 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
 </main>
 
 <footer class="foot"><div class="wrap">
-  <div>Sources: ISO/IEC 30134-2:2026 · LBNL 2024 · Elsworth et al. (Google, arXiv:2508.15734) · NVIDIA SuperPOD &amp; ORv3 · Patel et al. (ISCA 2024) · xPU-athalon (ISPASS 2026). <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/dc_power_hierarchy.json">Raw JSON dataset</a></div>
-  <div><a href="../calculator.html#tools">Back to Gramly calculator</a> · <a href="./label.html">Endpoint label</a> · <a href="../disclosure-index.html">Disclosure index</a></div>
+  <div>Sources: ISO/IEC 30134-2:2026 · LBNL 2024 · Elsworth et al. (Google, arXiv:2508.15734) · NVIDIA SuperPOD &amp; ORv3 · Patel et al. (ISCA 2024) · xPU-athalon (ISPASS 2026). <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/dc_power_hierarchy.json">Get the data (JSON)</a></div>
+  <div><a href="../calculator.html#tools">Calculator</a> · <a href="./label.html">Compare providers</a> · <a href="../disclosure-index.html">Data</a></div>
 </div></footer>
 
 <script src="../vendor/d3.v7.min.js"></script>

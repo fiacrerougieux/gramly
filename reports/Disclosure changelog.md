@@ -22,11 +22,11 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 
 | Tier | Threshold | Meaning | Companies |
 | :--- | :--- | :--- | ---: |
-| **S** | >= 75% | Labels every request | 0 |
-| **A** | >= 40% | Estimable inference, broadest disclosure | 6 |
-| **B** | >= 30% | Estimable core, major gaps remain | 11 |
-| **C** | >= 20% | Partial disclosure, or flagship size hidden | 12 |
-| **D** | >= 15% | Country and fleet chips only | 10 |
+| **S** | >= 75% | Tells you for every request | 0 |
+| **A** | >= 40% | Enough to estimate a request, and the most published | 6 |
+| **B** | >= 30% | Enough to estimate a request, with big gaps | 11 |
+| **C** | >= 20% | Some of it, or hides the size of its main model | 12 |
+| **D** | >= 15% | Little more than the country and the chips | 10 |
 | **F** | < 10% | Close to nothing | 6 |
 
 ## Longitudinal changelog

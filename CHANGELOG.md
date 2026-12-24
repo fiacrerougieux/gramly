@@ -4,6 +4,9 @@
 
 - Estimates now show three server loads (busy, moderate and light) with equal weight, in the calculator, usage report, dashboard, command line and MCP server. Each applies the range of meter readings seen at that load. The default numbers have not changed.
 - Calculator comparisons say how much busier or quieter a server would have to be to change the result.
+- Added simple baselines to the light-load report. On the metered server, assuming constant power is typically off by 1.06 times on later hours when throughput is known, and by 1.32 times with 20 steady users. No estimates changed.
+- Revised the measurement pilot before any real run. Windows last at least 15 minutes, nine commissioning runs are excluded, known and forecast throughput are scored separately, and a method must beat constant power in every block.
+- Rewrote the titles and text on every page of the site in plainer words, including the disclosure tier labels and the notes in `data/boundary_gaps.json`. The figures have not changed.
 - The methodology defines idle, incremental, allocated and startup energy.
 - Accuracy figures now come from one results file, and tests fail if a page disagrees with it. The 95% interval of 2.4 to 6.0 now sits beside the average it describes: 3.8 times, weighting each of six systems equally. No estimates changed.
 - The router's 0.85 threshold is described as a modelled score that has not been calibrated against measured outcomes. It was called a confidence threshold before.
