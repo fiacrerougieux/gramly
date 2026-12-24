@@ -7,8 +7,8 @@
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.10.0, snapshot 2026-12-24). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
-      "data/disclosure.json": "dcbaade29ccba1c16c8791c717708ffc05f578b2cbdd9bc02620506b827a01e3",
-      "data/scorecard.json": "f120e74d26c3424f2d60ae72adee695bec35400d6add010bbcfb4fe0cf569a1d",
+      "data/disclosure.json": "8ef019ddaa5c4bf44a7c7d11d4d4af5a047b269700d3ed7ce5ef374334d4494a",
+      "data/scorecard.json": "eae2539737b49af31e23ce9b4cdefae1d665cbb121ceddc120e042ace49e92ec",
       "data/provider_zones.json": "9ccb87bae51a1ec7ecf33b264fe651d3fe8445bc3388c79b678de2caac76efe2",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
@@ -117,14 +117,14 @@
     "hardware_count": 21,
     "google_cfe_region_count": 47,
     "s_tier_count": 0,
-    "mean_company_share_pct": 24.2,
+    "mean_company_share_pct": 24.5,
     "tier_counts": {
       "S": 0,
-      "A": 6,
-      "B": 7,
-      "C": 13,
+      "A": 7,
+      "B": 4,
+      "C": 16,
       "D": 9,
-      "F": 10
+      "F": 9
     },
     "confidence_counts": {
       "official": 15,
@@ -138,6 +138,101 @@
     "hourly_cfe_provider_count": 2
   },
   "companies": [
+    {
+      "name": "Crusoe",
+      "role": "host",
+      "zones_key": "Crusoe",
+      "main_model": null,
+      "tier": "A",
+      "tier_label": "Enough to estimate a request, and the most published",
+      "points": 21,
+      "max_points": 39,
+      "share_pct": 53.8,
+      "published_criteria": 5,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 34.02,
+      "spread_today": 26.92,
+      "spread_full": 11.76,
+      "grades": {
+        "location": {
+          "g": 2,
+          "src": "https://docs.crusoe.ai/locations/index.html",
+          "quote": "Houston, TX | us-southcentral1-a",
+          "checked": "2026-12-24",
+          "note": "Seven named data centres with region IDs; managed inference not tied to a region. Page undated (© 2026)."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "Design figures only: 1.31 for Abilene, and 1.2 to 1.4 across its designs. A design target is not a measured average."
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+          "quote": "Running on Crusoe® Cloud's NVIDIA H100s in our Iceland data center — powered entirely by geothermal and hydroelectric energy — Neuralwatt demonstrated a 33% increase in AI inference throughput…",
+          "date": "2026-05",
+          "checked": "2026-12-24",
+          "note": "Fleet-level GPUs only (2025 Impact Report; also lists an AMD MI300X/MI355X deal)."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-10",
+          "note": "Hosts do not grade model_size."
+        },
+        "per_request_energy": {
+          "g": 2,
+          "src": "https://www.crusoe.ai/resources/blog/how-green-is-crusoes-inference-engine",
+          "quote": "26.9% less energy per output token (1.686 → 1.232 J/tok)",
+          "date": "2026-10-09",
+          "checked": "2026-12-24",
+          "note": "GPU board power only, for GLM-5.2 on eight B200s, with 1,024 tokens in, 256 out and 256 requests at once. A benchmark on their production setup, not live traffic. Host, cooling and power losses are left out."
+        },
+        "accounting": {
+          "g": 2,
+          "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+          "quote": "Location-based: 18,600 mtCO2e (2025)",
+          "date": "2026-05",
+          "checked": "2026-12-24",
+          "note": "Market-based 0 mtCO2e with 100% annual matching by PPAs/RECs/GOs; no hourly CFE."
+        },
+        "water_embodied": {
+          "g": 1,
+          "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+          "quote": "In 2025, our emissions include the embodied carbon of the first two buildings at our Abilene Stargate campus.",
+          "date": "2026-05",
+          "checked": "2026-12-24",
+          "note": "Scope 3 total 579,400 mtCO2e incl. embodied; water is design-level (closed-loop), nothing per request."
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-11",
+          "note": "Training belongs to the model's trainer; hosts do not grade training."
+        }
+      },
+      "published_figures": [
+        {
+          "what": "Per output token, GLM-5.2 benchmark",
+          "wh": null,
+          "g_co2e": null,
+          "ml_water": null,
+          "basis": "1.232 J per output token, GPU boards only (eight B200s, 1,024 tokens in, 256 out, 256 requests at once)",
+          "date": "2026-10-09",
+          "src": "https://www.crusoe.ai/resources/blog/how-green-is-crusoes-inference-engine"
+        }
+      ],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "published_method",
+        "boundary_score": 1,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE."
+      },
+      "rank": 1,
+      "rank_low": 1,
+      "rank_high": 2
+    },
     {
       "name": "AWS (Bedrock)",
       "role": "host",
@@ -217,96 +312,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 1,
+      "rank": 2,
       "rank_low": 1,
-      "rank_high": 5
-    },
-    {
-      "name": "Nebius",
-      "role": "host",
-      "zones_key": "Nebius",
-      "main_model": null,
-      "tier": "A",
-      "tier_label": "Enough to estimate a request, and the most published",
-      "points": 19,
-      "max_points": 39,
-      "share_pct": 48.7,
-      "published_criteria": 6,
-      "applicable_criteria": 6,
-      "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 24.84,
-      "spread_full": 6.27,
-      "grades": {
-        "location": {
-          "g": 2,
-          "src": "https://nebius.com/services/token-factory/enterprise-grade-inference",
-          "quote": "located in Finland and France and US",
-          "checked": "2026-12-24",
-          "note": "Region base URLs (eu-north1 default, eu-west1, us-central1) let the caller pin a region, but nothing is reported per request, so 2 not 3."
-        },
-        "pue": {
-          "g": 2,
-          "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
-          "quote": "\"Finland-1 1.20\" … \"France-1 1.23\"",
-          "date": "2026-07",
-          "checked": "2026-12-24",
-          "note": "Measured per-site PUE for two sites (fleet 1.25 on 7 sites); not externally assured, colocation PUE partner-reported."
-        },
-        "hardware": {
-          "g": 1,
-          "src": "https://docs.nebius.com/compute/virtual-machines/types",
-          "quote": "is reserved for Token Factory dedicated endpoints",
-          "checked": "2026-12-24",
-          "note": "Said of its NVIDIA B300 NVLink SM platform. Token Factory is its inference service. Nothing for each model."
-        },
-        "model_size": {
-          "g": "na",
-          "checked": "2026-12-10",
-          "note": "Hosts do not grade model_size."
-        },
-        "per_request_energy": {
-          "g": 1,
-          "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
-          "quote": "Nebius-designed servers… draw ~20% less electricity per unit of compute than the most popular off-the-shelf alternatives (empirical benchmarking)",
-          "date": "2026-07",
-          "checked": "2026-12-24",
-          "note": "Server-level headline claim, not a per-token or per-request figure or method."
-        },
-        "accounting": {
-          "g": 2,
-          "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
-          "quote": "Scope 2 emissions are reported under both location-based",
-          "date": "2026-07",
-          "checked": "2026-12-24",
-          "note": "Scope 2 MB 61,161 t, LB 27,074 t; renewable claims annual and site-level, no hourly CFE."
-        },
-        "water_embodied": {
-          "g": 1,
-          "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
-          "quote": "Total data center water withdrawal 23,909",
-          "date": "2026-07",
-          "checked": "2026-12-24",
-          "note": "Fleet water withdrawal (m3, 2025); Scope 3 including embodied hardware not calculated."
-        },
-        "training": {
-          "g": "na",
-          "checked": "2026-12-11",
-          "note": "Training belongs to the model's trainer; hosts do not grade training."
-        }
-      },
-      "published_figures": [],
-      "boundary_transparency": {
-        "pue_category": "undisclosed",
-        "pue_boundary_disclosed": true,
-        "per_request_boundary": "headline_only_unbounded",
-        "boundary_score": 1,
-        "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
-      },
-      "rank": 1,
-      "rank_low": 1,
-      "rank_high": 2
+      "rank_high": 3
     },
     {
       "name": "Azure",
@@ -394,42 +402,43 @@
       "rank_high": 3
     },
     {
-      "name": "Cerebras",
+      "name": "Nebius",
       "role": "host",
-      "zones_key": "Cerebras",
+      "zones_key": "Nebius",
       "main_model": null,
       "tier": "B",
       "tier_label": "Enough to estimate a request, with big gaps",
       "points": 15,
       "max_points": 39,
       "share_pct": 38.5,
-      "published_criteria": 4,
+      "published_criteria": 5,
       "applicable_criteria": 6,
       "own_models_estimable": true,
       "spread_name_only": 34.02,
-      "spread_today": 33.05,
-      "spread_full": 12.25,
+      "spread_today": 24.84,
+      "spread_full": 6.27,
       "grades": {
         "location": {
           "g": 2,
-          "src": "https://www.cerebras.ai/blog/okc",
-          "quote": "Today in Oklahoma City, I stood with our team and cut the ribbon on Cerebras’ newest AI datacenter",
-          "date": "2025-09-22",
+          "src": "https://nebius.com/services/token-factory/enterprise-grade-inference",
+          "quote": "located in Finland and France and US",
           "checked": "2026-12-24",
-          "note": "Named sites: Oklahoma City, plus \"early deployments in California to high-capacity builds in Dallas and Minneapolis\". 2025 press release lists six new sites."
+          "note": "Region base URLs (eu-north1 default, eu-west1, us-central1) let the caller pin a region, but nothing is reported per request, so 2 not 3."
         },
         "pue": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No PUE published; S-1 full-text search found no PUE."
+          "g": 2,
+          "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
+          "quote": "\"Finland-1 1.20\" … \"France-1 1.23\"",
+          "date": "2026-07",
+          "checked": "2026-12-24",
+          "note": "Measured per-site PUE for two sites (fleet 1.25 on 7 sites); not externally assured, colocation PUE partner-reported."
         },
         "hardware": {
           "g": 1,
-          "src": "https://www.cerebras.ai/blog/introducing-cerebras-inference-ai-at-instant-speed",
-          "quote": "Powered by the third generation Wafer Scale Engine, Cerebras inference runs Llama3.1 20x faster than GPU solutions",
-          "date": "2024-08-27",
+          "src": "https://docs.nebius.com/compute/virtual-machines/types",
+          "quote": "is reserved for Token Factory dedicated endpoints",
           "checked": "2026-12-24",
-          "note": "Said of the service at launch. Nothing for the models it serves now."
+          "note": "Said of its NVIDIA B300 NVLink SM platform. Token Factory is its inference service. Nothing for each model."
         },
         "model_size": {
           "g": "na",
@@ -437,25 +446,25 @@
           "note": "Hosts do not grade model_size."
         },
         "per_request_energy": {
-          "g": 1,
-          "src": "https://www.cerebras.ai/blog/okc",
-          "quote": "our systems use about one-third the power of the fastest GPUs",
-          "date": "2025-09-22",
+          "g": 0,
           "checked": "2026-12-24",
-          "note": "Relative headline, no J/token method."
+          "note": "Only a comparison: its servers use about 20% less electricity per unit of compute than common alternatives. No energy per token or per request."
         },
         "accounting": {
-          "g": 1,
-          "src": "https://www.cerebras.ai/blog/okc",
-          "quote": "Every kilowatt-hour consumed here is matched with renewable energy added back to the grid.",
-          "date": "2025-09-22",
+          "g": 2,
+          "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
+          "quote": "Scope 2 emissions are reported under both location-based",
+          "date": "2026-07",
           "checked": "2026-12-24",
-          "note": "Site-level (Oklahoma City) annual matching implied; no inventory."
+          "note": "Scope 2 MB 61,161 t, LB 27,074 t; renewable claims annual and site-level, no hourly CFE."
         },
         "water_embodied": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "Only qualitative closed-loop cooling statement; no water or embodied figures."
+          "g": 1,
+          "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
+          "quote": "Total data center water withdrawal 23,909",
+          "date": "2026-07",
+          "checked": "2026-12-24",
+          "note": "Fleet water withdrawal (m3, 2025); Scope 3 including embodied hardware not calculated."
         },
         "training": {
           "g": "na",
@@ -466,176 +475,15 @@
       "published_figures": [],
       "boundary_transparency": {
         "pue_category": "undisclosed",
-        "pue_boundary_disclosed": false,
-        "per_request_boundary": "headline_only_unbounded",
-        "boundary_score": 0,
+        "pue_boundary_disclosed": true,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 1,
         "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
       "rank": 4,
-      "rank_low": 3,
-      "rank_high": 6
-    },
-    {
-      "name": "Groq",
-      "role": "host",
-      "zones_key": "Groq",
-      "main_model": null,
-      "tier": "B",
-      "tier_label": "Enough to estimate a request, with big gaps",
-      "points": 14,
-      "max_points": 39,
-      "share_pct": 35.9,
-      "published_criteria": 3,
-      "applicable_criteria": 6,
-      "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 38.29,
-      "spread_full": 11.89,
-      "grades": {
-        "location": {
-          "g": 2,
-          "src": "https://groq.com/products",
-          "quote": "About 54 MW live across 13 data centers on four continents",
-          "checked": "2026-12-24",
-          "note": "Lists 11 named sites (e.g. US-1 Liberty Lake); Saudi site conflicts (Riyadh vs Dammam). Page undated, mentions Q3 2026."
-        },
-        "pue": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No PUE, renewable, water or emissions disclosure found."
-        },
-        "hardware": {
-          "g": 1,
-          "src": "https://groq.com/blog/the-groq-lpu-explained",
-          "quote": "is powered by the Language Processing Unit (LPU)",
-          "date": "2025-03-07",
-          "checked": "2026-12-24",
-          "note": "Said of GroqCloud. It is adding NVIDIA Groq 3 LPX and Vera Rubin systems, and nothing says which one serves each model."
-        },
-        "model_size": {
-          "g": "na",
-          "checked": "2026-12-10",
-          "note": "Hosts do not grade model_size."
-        },
-        "per_request_energy": {
-          "g": 1,
-          "src": "https://groq.com/lpu/",
-          "quote": "up to 10x more efficiently from an energy perspective compared to GPUs",
-          "date": "2025-03-07",
-          "checked": "2026-12-24",
-          "note": "Relative headline only; the 2024 power white papers now 404, no J/token method."
-        },
-        "accounting": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No renewable claim or inventory found."
-        },
-        "water_embodied": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No water or embodied figures found."
-        },
-        "training": {
-          "g": "na",
-          "checked": "2026-12-11",
-          "note": "Training belongs to the model's trainer; hosts do not grade training."
-        }
-      },
-      "published_figures": [],
-      "boundary_transparency": {
-        "pue_category": "undisclosed",
-        "pue_boundary_disclosed": false,
-        "per_request_boundary": "headline_only_unbounded",
-        "boundary_score": 0,
-        "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
-      },
-      "rank": 5,
-      "rank_low": 4,
-      "rank_high": 7
-    },
-    {
-      "name": "Crusoe",
-      "role": "host",
-      "zones_key": "Crusoe",
-      "main_model": null,
-      "tier": "B",
-      "tier_label": "Enough to estimate a request, with big gaps",
-      "points": 13,
-      "max_points": 39,
-      "share_pct": 33.3,
-      "published_criteria": 4,
-      "applicable_criteria": 6,
-      "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 26.92,
-      "spread_full": 11.76,
-      "grades": {
-        "location": {
-          "g": 2,
-          "src": "https://docs.crusoe.ai/locations/index.html",
-          "quote": "Houston, TX | us-southcentral1-a",
-          "checked": "2026-12-24",
-          "note": "Seven named data centres with region IDs; managed inference not tied to a region. Page undated (© 2026)."
-        },
-        "pue": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "Only a design range of 1.2 to 1.4. A design target is not a measured average."
-        },
-        "hardware": {
-          "g": 1,
-          "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
-          "quote": "Running on Crusoe® Cloud's NVIDIA H100s in our Iceland data center — powered entirely by geothermal and hydroelectric energy — Neuralwatt demonstrated a 33% increase in AI inference throughput…",
-          "date": "2026-05",
-          "checked": "2026-12-24",
-          "note": "Fleet-level GPUs only (2025 Impact Report; also lists an AMD MI300X/MI355X deal)."
-        },
-        "model_size": {
-          "g": "na",
-          "checked": "2026-12-10",
-          "note": "Hosts do not grade model_size."
-        },
-        "per_request_energy": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "Only throughput multiples for managed inference (MemoryAlloy); no energy figure, so the lower grade."
-        },
-        "accounting": {
-          "g": 2,
-          "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
-          "quote": "Location-based: 18,600 mtCO2e (2025)",
-          "date": "2026-05",
-          "checked": "2026-12-24",
-          "note": "Market-based 0 mtCO2e with 100% annual matching by PPAs/RECs/GOs; no hourly CFE."
-        },
-        "water_embodied": {
-          "g": 1,
-          "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
-          "quote": "In 2025, our emissions include the embodied carbon of the first two buildings at our Abilene Stargate campus.",
-          "date": "2026-05",
-          "checked": "2026-12-24",
-          "note": "Scope 3 total 579,400 mtCO2e incl. embodied; water is design-level (closed-loop), nothing per request."
-        },
-        "training": {
-          "g": "na",
-          "checked": "2026-12-11",
-          "note": "Training belongs to the model's trainer; hosts do not grade training."
-        }
-      },
-      "published_figures": [],
-      "boundary_transparency": {
-        "pue_category": "undisclosed",
-        "pue_boundary_disclosed": false,
-        "per_request_boundary": "undisclosed",
-        "boundary_score": 0,
-        "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
-      },
-      "rank": 6,
-      "rank_low": 4,
-      "rank_high": 7
+      "rank_low": 2,
+      "rank_high": 4
     },
     {
       "name": "Google Cloud (Vertex)",
@@ -716,9 +564,89 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 7,
+      "rank": 5,
       "rank_low": 4,
       "rank_high": 11
+    },
+    {
+      "name": "Cerebras",
+      "role": "host",
+      "zones_key": "Cerebras",
+      "main_model": null,
+      "tier": "C",
+      "tier_label": "Some of it, or hides the size of its main model",
+      "points": 11,
+      "max_points": 39,
+      "share_pct": 28.2,
+      "published_criteria": 3,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 34.02,
+      "spread_today": 33.05,
+      "spread_full": 12.25,
+      "grades": {
+        "location": {
+          "g": 2,
+          "src": "https://www.cerebras.ai/blog/okc",
+          "quote": "Today in Oklahoma City, I stood with our team and cut the ribbon on Cerebras’ newest AI datacenter",
+          "date": "2025-09-22",
+          "checked": "2026-12-24",
+          "note": "Named sites: Oklahoma City, plus \"early deployments in California to high-capacity builds in Dallas and Minneapolis\". 2025 press release lists six new sites."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No PUE in its May 2026 prospectus or the quarterly reports since."
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://www.cerebras.ai/blog/introducing-cerebras-inference-ai-at-instant-speed",
+          "quote": "Powered by the third generation Wafer Scale Engine, Cerebras inference runs Llama3.1 20x faster than GPU solutions",
+          "date": "2024-08-27",
+          "checked": "2026-12-24",
+          "note": "Said of the service at launch. Nothing for the models it serves now."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-10",
+          "note": "Hosts do not grade model_size."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "Only a comparison: its systems use \"about one-third the power of the fastest GPUs\". No energy per token or per request."
+        },
+        "accounting": {
+          "g": 1,
+          "src": "https://www.cerebras.ai/blog/okc",
+          "quote": "Every kilowatt-hour consumed here is matched with renewable energy added back to the grid.",
+          "date": "2025-09-22",
+          "checked": "2026-12-24",
+          "note": "Site-level (Oklahoma City) annual matching implied; no inventory."
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "Only qualitative closed-loop cooling statement; no water or embodied figures."
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-11",
+          "note": "Training belongs to the model's trainer; hosts do not grade training."
+        }
+      },
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 6,
+      "rank_low": 5,
+      "rank_high": 8
     },
     {
       "name": "Nscale",
@@ -747,7 +675,7 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Only a projection of about 1.1 for Glomfjord. A design target is not a measured average."
+          "note": "Targets only: about 1.1 for Glomfjord, and 1.1 to 1.15 in its service overview. Its November 2026 listing filing gives no value."
         },
         "hardware": {
           "g": 1,
@@ -775,7 +703,7 @@
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "Closed-loop liquid cooling noted qualitatively; no water or embodied figures published."
         },
         "training": {
@@ -793,9 +721,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 8,
-      "rank_low": 7,
-      "rank_high": 9
+      "rank": 6,
+      "rank_low": 5,
+      "rank_high": 8
     },
     {
       "name": "Databricks (Mosaic AI)",
@@ -823,8 +751,8 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
-          "note": "Private SaaS platform; no standalone corporate PUE or ESG report published."
+          "checked": "2026-12-24",
+          "note": "No PUE or ESG report found."
         },
         "hardware": {
           "g": 1,
@@ -845,12 +773,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-22",
-          "note": "No standalone corporate Scope 2 inventory or renewable claim published."
+          "checked": "2026-12-24",
+          "note": "No emissions inventory or renewable claim found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures published."
         },
         "training": {
@@ -868,8 +796,8 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 9,
-      "rank_low": 8,
+      "rank": 8,
+      "rank_low": 7,
       "rank_high": 10
     },
     {
@@ -897,8 +825,8 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
-          "note": "No standalone annual ESG report or fleet PUE published."
+          "checked": "2026-12-24",
+          "note": "No PUE from the company. A 1.15 in its 2023 forum comes from a user."
         },
         "hardware": {
           "g": 1,
@@ -919,12 +847,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-22",
-          "note": "No standalone Scope 2 inventory or renewable percentage published."
+          "checked": "2026-12-24",
+          "note": "No emissions inventory or renewable claim found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures published."
         },
         "training": {
@@ -942,8 +870,8 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 9,
-      "rank_low": 8,
+      "rank": 8,
+      "rank_low": 7,
       "rank_high": 10
     },
     {
@@ -972,7 +900,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No PUE, emissions, renewable or water disclosure found."
         },
         "hardware": {
@@ -994,12 +922,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No renewable claim or inventory found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures found."
         },
         "training": {
@@ -1017,8 +945,84 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 9,
-      "rank_low": 8,
+      "rank": 8,
+      "rank_low": 7,
+      "rank_high": 10
+    },
+    {
+      "name": "Groq",
+      "role": "host",
+      "zones_key": "Groq",
+      "main_model": null,
+      "tier": "C",
+      "tier_label": "Some of it, or hides the size of its main model",
+      "points": 10,
+      "max_points": 39,
+      "share_pct": 25.6,
+      "published_criteria": 2,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 34.02,
+      "spread_today": 38.29,
+      "spread_full": 11.89,
+      "grades": {
+        "location": {
+          "g": 2,
+          "src": "https://groq.com/products",
+          "quote": "About 54 MW live across 13 data centers on four continents",
+          "checked": "2026-12-24",
+          "note": "Lists 11 named sites (e.g. US-1 Liberty Lake); Saudi site conflicts (Riyadh vs Dammam). Page undated, mentions Q3 2026."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No PUE, renewable, water or emissions disclosure found."
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://groq.com/blog/the-groq-lpu-explained",
+          "quote": "is powered by the Language Processing Unit (LPU)",
+          "date": "2025-03-07",
+          "checked": "2026-12-24",
+          "note": "Said of GroqCloud. It is adding NVIDIA Groq 3 LPX and Vera Rubin systems, and nothing says which one serves each model."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-10",
+          "note": "Hosts do not grade model_size."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "Only a comparison: \"up to 10x more efficiently\" than GPUs. No energy per token or per request."
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No renewable claim or inventory found."
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No water or embodied figures found."
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-11",
+          "note": "Training belongs to the model's trainer; hosts do not grade training."
+        }
+      },
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 8,
+      "rank_low": 7,
       "rank_high": 10
     },
     {
@@ -1047,8 +1051,8 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
-          "note": "Impact Report does not publish a fleet PUE number."
+          "checked": "2026-12-24",
+          "note": "No PUE in its 2026 Impact Report or 2025 inventory. A 2023 study it paid for assumes 1.55, a world average."
         },
         "hardware": {
           "g": 1,
@@ -1072,7 +1076,7 @@
           "src": "https://cf-assets.www.cloudflare.com/slt3lc6tev37/2lg914L21Lyfpcya6weavX/1f239ca65b697e5b3b1ce89bb7141c41/Cloudflare_2024_Emissions_Inventory.pdf",
           "quote": "Scope 2 (Location-based) Facilities 1611 3% Network 61,171 97% Scope 2 (Market-based) 1 0",
           "checked": "2026-12-24",
-          "note": "Both methods for 2024, in tonnes of CO2e."
+          "note": "Both methods for 2024, in tonnes of CO2e. Its 2025 inventory leaves out cooling and other facility energy at data centres it doesn't own."
         },
         "water_embodied": {
           "g": 1,
@@ -1097,8 +1101,8 @@
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
       "rank": 12,
-      "rank_low": 7,
-      "rank_high": 12
+      "rank_low": 6,
+      "rank_high": 13
     },
     {
       "name": "CoreWeave",
@@ -1127,7 +1131,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "10-K says \"We are collecting the necessary PUE data\"; no value published."
         },
         "hardware": {
@@ -1145,8 +1149,8 @@
         },
         "per_request_energy": {
           "g": 0,
-          "checked": "2026-12-10",
-          "note": "No per-request energy figure or method found."
+          "checked": "2026-12-24",
+          "note": "Only a comparison (\"10x tokens-per-second per megawatt\"). No energy per token or per request."
         },
         "accounting": {
           "g": 1,
@@ -1158,8 +1162,8 @@
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-10",
-          "note": "No water or embodied figures found."
+          "checked": "2026-12-24",
+          "note": "It has pledged to report water use every year. No figures yet."
         },
         "training": {
           "g": "na",
@@ -1177,8 +1181,8 @@
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
       "rank": 13,
-      "rank_low": 10,
-      "rank_high": 13
+      "rank_low": 9,
+      "rank_high": 14
     },
     {
       "name": "Baseten",
@@ -1206,7 +1210,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No standalone PUE disclosure."
         },
         "hardware": {
@@ -1228,12 +1232,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No renewable claim or Scope 2 inventory found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures found."
         },
         "training": {
@@ -1253,7 +1257,7 @@
       },
       "rank": 14,
       "rank_low": 14,
-      "rank_high": 14
+      "rank_high": 15
     },
     {
       "name": "DeepInfra",
@@ -1281,7 +1285,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No PUE, emissions, renewable or water disclosure found."
         },
         "hardware": {
@@ -1304,12 +1308,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No renewable claim or inventory found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures found."
         },
         "training": {
@@ -1329,7 +1333,7 @@
       },
       "rank": 14,
       "rank_low": 14,
-      "rank_high": 14
+      "rank_high": 15
     },
     {
       "name": "Modal",
@@ -1357,7 +1361,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No standalone PUE disclosure."
         },
         "hardware": {
@@ -1379,12 +1383,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No renewable claim or Scope 2 inventory found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures found."
         },
         "training": {
@@ -1404,7 +1408,7 @@
       },
       "rank": 14,
       "rank_low": 14,
-      "rank_high": 14
+      "rank_high": 15
     },
     {
       "name": "Novita AI",
@@ -1433,7 +1437,7 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No PUE disclosure found."
+          "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026."
         },
         "hardware": {
           "g": 1,
@@ -1455,12 +1459,12 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No renewable claim or Scope 2 inventory found."
+          "note": "No renewable claim or Scope 2 inventory found. Not confirmed: its trust centre could not be read on 24 December 2026."
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026."
         },
         "training": {
           "g": "na",
@@ -1479,7 +1483,7 @@
       },
       "rank": 14,
       "rank_low": 14,
-      "rank_high": 14
+      "rank_high": 15
     },
     {
       "name": "SambaNova",
@@ -1507,7 +1511,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No fleet PUE published (only ~10 kW SambaRack IT power spec)."
         },
         "hardware": {
@@ -1529,12 +1533,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No renewable claim or Scope 2 inventory found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures found."
         },
         "training": {
@@ -1554,7 +1558,93 @@
       },
       "rank": 14,
       "rank_low": 14,
-      "rank_high": 14
+      "rank_high": 15
+    },
+    {
+      "name": "SiliconFlow",
+      "role": "host",
+      "zones_key": "SiliconFlow",
+      "main_model": null,
+      "tier": "D",
+      "tier_label": "Little more than the country and the chips",
+      "points": 6,
+      "max_points": 39,
+      "share_pct": 15.4,
+      "published_criteria": 2,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 34.02,
+      "spread_today": 34.02,
+      "spread_full": 11.84,
+      "grades": {
+        "location": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "OpenRouter lists a US data centre, but we found no page from the company that says so."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "A PUE of 1.3 is used for one benchmark in its June 2026 filing. It is not described as a measured average."
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://www.siliconflow.com/",
+          "quote": "NVIDIA H100 / H200, AMD MI300, RTX 4090",
+          "checked": "2026-12-24",
+          "note": "Fleet-level heterogeneous GPU disclosure; no per-endpoint chip."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-22",
+          "note": "Hosts do not grade model_size."
+        },
+        "per_request_energy": {
+          "g": 1,
+          "src": "https://www1.hkexnews.hk/app/sehk/2026/108701/documents/sehk26063002928.pdf",
+          "quote": "MiniMax-M2.5 registers a per-token energy footprint of 49.2 Wh per million tokens",
+          "date": "2026-06-30",
+          "checked": "2026-12-24",
+          "note": "From its Hong Kong listing filing (p. 160), for the whole data centre at a PUE of 1.3. No prompt length or batch size, so 1."
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "Scope 2 of 18,059.44 kg CO2e for 2025, on one basis only. Almost all its computing power is leased. No renewable share."
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "Its June 2026 filing says \"data regarding water resource usage is currently unavailable\"."
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-22",
+          "note": "Training belongs to the model's trainer; hosts do not grade training."
+        }
+      },
+      "published_figures": [
+        {
+          "what": "Per million tokens, MiniMax-M2.5",
+          "wh": null,
+          "g_co2e": null,
+          "ml_water": null,
+          "basis": "49.2 Wh per million tokens at data centre level, PUE 1.3. Prompt length not stated.",
+          "date": "2026-06-30",
+          "src": "https://www1.hkexnews.hk/app/sehk/2026/108701/documents/sehk26063002928.pdf"
+        }
+      ],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "headline_only_unbounded",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 14,
+      "rank_low": 6,
+      "rank_high": 21
     },
     {
       "name": "Together",
@@ -1583,8 +1673,8 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-10",
-          "note": "No PUE, emissions, renewable or water disclosure found."
+          "checked": "2026-12-24",
+          "note": "No PUE for its sites. The 1.3 in a December 2026 pricing post is an input to a cost model."
         },
         "hardware": {
           "g": 1,
@@ -1606,12 +1696,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-10",
-          "note": "Only qualitative \"sustainable\" / \"reduced environmental impact\" language; no renewable share or inventory."
+          "checked": "2026-12-24",
+          "note": "No renewable share or emissions inventory. A 2023 post called one zone, run on flared gas, \"100% carbon negative\"."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures found."
         },
         "training": {
@@ -1631,7 +1721,7 @@
       },
       "rank": 14,
       "rank_low": 14,
-      "rank_high": 14
+      "rank_high": 15
     },
     {
       "name": "Venice AI",
@@ -1658,7 +1748,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No PUE disclosure found."
         },
         "hardware": {
@@ -1678,12 +1768,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No renewable claim or Scope 2 inventory found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures found."
         },
         "training": {
@@ -1701,7 +1791,7 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 20,
+      "rank": 21,
       "rank_low": 20,
       "rank_high": 25
     },
@@ -1729,8 +1819,8 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
-          "note": "No PUE disclosure possible without miner facility telemetry."
+          "checked": "2026-12-24",
+          "note": "No PUE published. Models run on independent operators' hardware."
         },
         "hardware": {
           "g": 1,
@@ -1751,12 +1841,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No renewable claim or Scope 2 inventory."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures."
         },
         "training": {
@@ -1774,9 +1864,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 21,
-      "rank_low": 20,
-      "rank_high": 21
+      "rank": 22,
+      "rank_low": 21,
+      "rank_high": 22
     },
     {
       "name": "FriendliAI",
@@ -1802,7 +1892,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No PUE disclosure found."
         },
         "hardware": {
@@ -1824,12 +1914,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No renewable claim or Scope 2 inventory found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures found."
         },
         "training": {
@@ -1847,9 +1937,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 21,
-      "rank_low": 20,
-      "rank_high": 21
+      "rank": 22,
+      "rank_low": 21,
+      "rank_high": 22
     },
     {
       "name": "Parasail",
@@ -1875,7 +1965,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No PUE disclosure found."
         },
         "hardware": {
@@ -1897,12 +1987,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No renewable claim or Scope 2 inventory found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures found."
         },
         "training": {
@@ -1920,82 +2010,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 21,
-      "rank_low": 20,
-      "rank_high": 21
-    },
-    {
-      "name": "SiliconFlow",
-      "role": "host",
-      "zones_key": "SiliconFlow",
-      "main_model": null,
-      "tier": "F",
-      "tier_label": "Close to nothing",
-      "points": 2,
-      "max_points": 39,
-      "share_pct": 5.1,
-      "published_criteria": 1,
-      "applicable_criteria": 6,
-      "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 34.02,
-      "spread_full": 11.84,
-      "grades": {
-        "location": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "OpenRouter lists a US data centre, but we found no page from the company that says so."
-        },
-        "pue": {
-          "g": 0,
-          "checked": "2026-12-22",
-          "note": "No PUE disclosure found."
-        },
-        "hardware": {
-          "g": 1,
-          "src": "https://www.siliconflow.com/",
-          "quote": "NVIDIA H100 / H200, AMD MI300, RTX 4090",
-          "checked": "2026-12-24",
-          "note": "Fleet-level heterogeneous GPU disclosure; no per-endpoint chip."
-        },
-        "model_size": {
-          "g": "na",
-          "checked": "2026-12-22",
-          "note": "Hosts do not grade model_size."
-        },
-        "per_request_energy": {
-          "g": 0,
-          "checked": "2026-12-22",
-          "note": "No per-request inference energy figure or method published."
-        },
-        "accounting": {
-          "g": 0,
-          "checked": "2026-12-22",
-          "note": "No renewable claim or Scope 2 inventory found."
-        },
-        "water_embodied": {
-          "g": 0,
-          "checked": "2026-12-22",
-          "note": "No water or embodied figures found."
-        },
-        "training": {
-          "g": "na",
-          "checked": "2026-12-22",
-          "note": "Training belongs to the model's trainer; hosts do not grade training."
-        }
-      },
-      "published_figures": [],
-      "boundary_transparency": {
-        "pue_category": "undisclosed",
-        "pue_boundary_disclosed": false,
-        "per_request_boundary": "undisclosed",
-        "boundary_score": 0,
-        "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
-      },
-      "rank": 21,
-      "rank_low": 20,
-      "rank_high": 21
+      "rank": 22,
+      "rank_low": 21,
+      "rank_high": 22
     },
     {
       "name": "Tenstorrent",
@@ -2022,7 +2039,7 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No fleet PUE published."
+          "note": "No fleet PUE published. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
         },
         "hardware": {
           "g": 1,
@@ -2044,12 +2061,12 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No renewable claim or Scope 2 inventory found."
+          "note": "No renewable claim or Scope 2 inventory found. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
         },
         "training": {
           "g": "na",
@@ -2066,9 +2083,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 21,
-      "rank_low": 20,
-      "rank_high": 21
+      "rank": 22,
+      "rank_low": 21,
+      "rank_high": 22
     },
     {
       "name": "Alibaba (Qwen)",
@@ -2161,7 +2178,104 @@
       },
       "rank": 1,
       "rank_low": 1,
-      "rank_high": 3
+      "rank_high": 4
+    },
+    {
+      "name": "Mistral",
+      "role": "maker",
+      "zones_key": "Mistral",
+      "main_model": {
+        "name": "Mistral Large 4",
+        "released": "2026-10",
+        "basis": "Model card: \"our largest and most capable model to date\"."
+      },
+      "tier": "A",
+      "tier_label": "Enough to estimate a request, and the most published",
+      "points": 24,
+      "max_points": 54,
+      "share_pct": 44.4,
+      "published_criteria": 5,
+      "applicable_criteria": 8,
+      "own_models_estimable": true,
+      "spread_name_only": 34.02,
+      "spread_today": 18.13,
+      "spread_full": 12.2,
+      "grades": {
+        "location": {
+          "g": 1,
+          "src": "https://docs.mistral.ai/inference/regional-inference",
+          "quote": "Use the US regional endpoint to support inference processing within the United States.",
+          "checked": "2026-12-24",
+          "note": "Customer-selectable US or EU endpoint; the EU one spans \"Multiple data centers in EU and EFTA countries\", so country at best, coarser than grid zone. The help-centre \"Sweden\" article is gone (404); the current help article says only \"By default, your data is hosted in the European Union.\""
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No PUE published."
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://mistral.ai/cloud/",
+          "quote": "GB200 serving production",
+          "checked": "2026-12-24",
+          "note": "From the Mistral Compute timeline, dated February 2026. Nothing for each model."
+        },
+        "model_size": {
+          "g": 3,
+          "src": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B",
+          "quote": "Mistral Large 4 is our largest and most capable model to date: a 1 trillion-parameter natively multimodal Mixture-of-Experts model with 49 billion active parameters per token…",
+          "checked": "2026-12-24",
+          "note": "Flagship API model is Mistral Large 4 (`mistral-large-4`; docs models page: \"Our most capable model for agentic coding and cybersecurity.\"). Open weights; ~1T total / 49B active (52B with embeddings and output layers)."
+        },
+        "per_request_energy": {
+          "g": 1,
+          "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
+          "quote": "the marginal impacts of inference, more precisely the use of our AI assistant Le Chat for a 400-token response",
+          "date": "2025-07-22",
+          "checked": "2026-12-24",
+          "note": "CO2e per 400-token Le Chat response, over the whole life cycle. It is for the product, so it is graded on the main model. No energy (Wh) is given and the full study is unpublished, so 1."
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No emissions inventory or renewable claim found."
+        },
+        "water_embodied": {
+          "g": 2,
+          "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
+          "quote": "45 mL of water",
+          "date": "2025-07-22",
+          "checked": "2026-12-24",
+          "note": "Per-response water and embodied impacts (lifecycle analysis), peer-reviewed by Resilio and Hubblo but not assured."
+        },
+        "training": {
+          "g": 0,
+          "checked": "2026-12-11",
+          "note": "Mistral Large 4 card names '3,800 NVIDIA Grace Blackwell GPUs' but no hours, energy or CO2e. The Large 2 LCA (Jul 2025, 20.4 ktCO2e) bundles training with 18 months of use, with no split. Noted, not graded."
+        }
+      },
+      "published_figures": [
+        {
+          "what": "Per 400-token Le Chat response, lifecycle",
+          "wh": null,
+          "g_co2e": 1.14,
+          "ml_water": 45,
+          "basis": "400-token Le Chat response (Mistral Large 2), lifecycle incl. training and embodied, as of Jan 2025; also 0.16 mg Sb eq.",
+          "date": "2025-07-22",
+          "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai"
+        }
+      ],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "headline_only_unbounded",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 2,
+      "rank_low": 1,
+      "rank_high": 5
     },
     {
       "name": "Baidu (ERNIE)",
@@ -2246,9 +2360,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 2,
+      "rank": 3,
       "rank_low": 2,
-      "rank_high": 5
+      "rank_high": 6
     },
     {
       "name": "Tencent (Hunyuan)",
@@ -2332,9 +2446,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 2,
+      "rank": 3,
       "rank_low": 2,
-      "rank_high": 5
+      "rank_high": 6
     },
     {
       "name": "Google (Gemini)",
@@ -2443,103 +2557,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3)."
       },
-      "rank": 4,
+      "rank": 5,
       "rank_low": 1,
       "rank_high": 12
-    },
-    {
-      "name": "Mistral",
-      "role": "maker",
-      "zones_key": "Mistral",
-      "main_model": {
-        "name": "Mistral Large 4",
-        "released": "2026-10",
-        "basis": "Model card: \"our largest and most capable model to date\"."
-      },
-      "tier": "B",
-      "tier_label": "Enough to estimate a request, with big gaps",
-      "points": 20,
-      "max_points": 54,
-      "share_pct": 37.0,
-      "published_criteria": 4,
-      "applicable_criteria": 8,
-      "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 18.13,
-      "spread_full": 12.2,
-      "grades": {
-        "location": {
-          "g": 1,
-          "src": "https://docs.mistral.ai/inference/regional-inference",
-          "quote": "Use the US regional endpoint to support inference processing within the United States.",
-          "checked": "2026-12-24",
-          "note": "Customer-selectable US or EU endpoint; the EU one spans \"Multiple data centers in EU and EFTA countries\", so country at best, coarser than grid zone. The help-centre \"Sweden\" article is gone (404); the current help article says only \"By default, your data is hosted in the European Union.\""
-        },
-        "pue": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No PUE published."
-        },
-        "hardware": {
-          "g": 1,
-          "src": "https://mistral.ai/cloud/",
-          "quote": "GB200 serving production",
-          "checked": "2026-12-24",
-          "note": "From the Mistral Compute timeline, dated February 2026. Nothing for each model."
-        },
-        "model_size": {
-          "g": 3,
-          "src": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B",
-          "quote": "Mistral Large 4 is our largest and most capable model to date: a 1 trillion-parameter natively multimodal Mixture-of-Experts model with 49 billion active parameters per token…",
-          "checked": "2026-12-24",
-          "note": "Flagship API model is Mistral Large 4 (`mistral-large-4`; docs models page: \"Our most capable model for agentic coding and cybersecurity.\"). Open weights; ~1T total / 49B active (52B with embeddings and output layers)."
-        },
-        "per_request_energy": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "The July 2025 life-cycle figure is for Mistral Large 2, so it is graded on that row. Nothing found for Mistral Large 4."
-        },
-        "accounting": {
-          "g": 0,
-          "checked": "2026-12-10",
-          "note": "No emissions inventory or renewable claim found."
-        },
-        "water_embodied": {
-          "g": 2,
-          "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
-          "quote": "45 mL of water",
-          "date": "2025-07-22",
-          "checked": "2026-12-24",
-          "note": "Per-response water and embodied impacts (lifecycle analysis), peer-reviewed by Resilio and Hubblo but not assured."
-        },
-        "training": {
-          "g": 0,
-          "checked": "2026-12-11",
-          "note": "Mistral Large 4 card names '3,800 NVIDIA Grace Blackwell GPUs' but no hours, energy or CO2e. The Large 2 LCA (Jul 2025, 20.4 ktCO2e) bundles training with 18 months of use, with no split. Noted, not graded."
-        }
-      },
-      "published_figures": [
-        {
-          "what": "Per 400-token Le Chat response, lifecycle",
-          "wh": null,
-          "g_co2e": 1.14,
-          "ml_water": 45,
-          "basis": "400-token Le Chat response (Mistral Large 2), lifecycle incl. training and embodied, as of Jan 2025; also 0.16 mg Sb eq.",
-          "date": "2025-07-22",
-          "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai"
-        }
-      ],
-      "boundary_transparency": {
-        "pue_category": "undisclosed",
-        "pue_boundary_disclosed": false,
-        "per_request_boundary": "undisclosed",
-        "boundary_score": 0,
-        "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
-      },
-      "rank": 5,
-      "rank_low": 4,
-      "rank_high": 7
     },
     {
       "name": "DeepSeek",
@@ -2572,7 +2592,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No ESG or sustainability report, PUE or emissions inventory found."
         },
         "hardware": {
@@ -2596,12 +2616,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No renewable claim or emissions inventory found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures found."
         },
         "training": {
@@ -2654,7 +2674,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "Annual report claims \"high Power Usage Effectiveness (\"PUE\") levels\" with no number."
         },
         "hardware": {
@@ -2678,12 +2698,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-10",
-          "note": "Scope 2 567.36 t (mostly office-scale), method unstated, no renewable claim."
+          "checked": "2026-12-24",
+          "note": "Scope 2 of 567.36 t for 2025, basis not stated. Its prospectus limits energy use to offices. No renewable claim."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "Office water only (960.64 t); nothing for compute."
         },
         "training": {
@@ -2735,8 +2755,8 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-10",
-          "note": "PUE is used as an input in the Dec 2026 paper (\"site-specific or provider-specific regional averages\") but no PUE values are published."
+          "checked": "2026-12-24",
+          "note": "PUE is an input in the December 2026 paper, with no value given. Its mean total and IT energy (2.9 and 2.5 Wh) imply about 1.16, but that is our calculation, so we don't grade it."
         },
         "hardware": {
           "g": 1,
@@ -2852,7 +2872,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No standalone PUE disclosure."
         },
         "hardware": {
@@ -2873,12 +2893,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No corporate Scope 2 inventory or renewable claim published."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No water or embodied emissions figures published."
         },
         "training": {
@@ -2898,7 +2918,7 @@
       },
       "rank": 9,
       "rank_low": 7,
-      "rank_high": 12
+      "rank_high": 13
     },
     {
       "name": "Amazon Nova",
@@ -3013,8 +3033,8 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-10",
-          "note": "No ESG report, PUE or emissions inventory found; company is private with no HKEX filing."
+          "checked": "2026-12-24",
+          "note": "No PUE found. No public prospectus as of 24 December 2026."
         },
         "hardware": {
           "g": 1,
@@ -3038,12 +3058,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No renewable claim or emissions inventory found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures found."
         },
         "training": {
@@ -3093,8 +3113,8 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
-          "note": "FY25 Sustainability Report applies Uptime 1.56 industry average for estimates rather than metered own fleet PUE."
+          "checked": "2026-12-24",
+          "note": "For colocated sites, its FY26 report uses an industry average PUE from an Uptime Institute survey. No PUE for its own fleet."
         },
         "hardware": {
           "g": 0,
@@ -3122,7 +3142,7 @@
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "The FY26 report gives 451,297 cubic metres withdrawn for the company, but does not say how much is for data centers."
+          "note": "The FY26 report gives 451,297 cubic metres of water and 954,865 tonnes of CO2e from bought equipment, both for the whole company. Neither says how much is for data centres."
         },
         "training": {
           "g": 0,
@@ -3171,7 +3191,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No standalone PUE disclosure."
         },
         "hardware": {
@@ -3192,12 +3212,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No renewable claim or emissions inventory found."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
+          "checked": "2026-12-24",
           "note": "No water or embodied figures found."
         },
         "training": {
@@ -3218,6 +3238,92 @@
       "rank": 13,
       "rank_low": 10,
       "rank_high": 20
+    },
+    {
+      "name": "ByteDance (Seed)",
+      "role": "maker",
+      "zones_key": "Seed",
+      "main_model": {
+        "name": "Seed2.1 Pro",
+        "released": "2026-06",
+        "basis": "Seed's site: the larger of the two Seed2.1 models."
+      },
+      "tier": "C",
+      "tier_label": "Some of it, or hides the size of its main model",
+      "points": 12,
+      "max_points": 54,
+      "share_pct": 22.2,
+      "published_criteria": 4,
+      "applicable_criteria": 8,
+      "own_models_estimable": false,
+      "spread_name_only": 34.02,
+      "spread_today": 9.75,
+      "spread_full": 11.07,
+      "grades": {
+        "location": {
+          "g": 2,
+          "src": "https://ai.byteplus.com/ark/region:ap-southeast-1/docs/region-availability",
+          "quote": "ModelArk currently supports the following regions: Johor, Asia Pacific (AP): Region ID: ap-southeast-1",
+          "checked": "2026-12-24",
+          "note": "The page also lists Dublin (eu-west-1). A region is where the compute for inference is mainly provisioned."
+        },
+        "pue": {
+          "g": 1,
+          "src": "https://gongyi.bytedance.com/report",
+          "quote": "2025 年自持数据中心年度运行 PUE（数据中心电源使用效率）为 1.18",
+          "date": "2026-04-27",
+          "checked": "2026-12-24",
+          "note": "Average for 2025 across the data centres it holds itself, from its China CSR report (p. 102). One named site, Douyin-Chindata, is given as low as 1.13, but one site is not enough for a 2."
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://arxiv.org/pdf/2508.19559",
+          "quote": "various GPU types (e.g. NVIDIA H20 and L20)",
+          "date": "2025-08",
+          "checked": "2026-12-24",
+          "note": "From the 2025 paper on its production serving platform, tested with Doubao-Seed-1.6-thinking. Nothing on Seed2.1."
+        },
+        "model_size": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No parameter count published for Seed2.1."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-22",
+          "note": "No per-request inference energy figure or method published."
+        },
+        "accounting": {
+          "g": 1,
+          "src": "https://gongyi.bytedance.com/report",
+          "quote": "2024 年字节跳动中国区数据中心绿电占总电量比例超过 35%",
+          "date": "2025-05-06",
+          "checked": "2026-12-24",
+          "note": "Over 35% green power in its China data centres in 2024 (2024 CSR report, PDF p. 56). The 2025 report gives a 40% \"carbon neutrality rate\" without defining it. TikTok's UK company files Scope 2 both ways, but it covers only part of the group."
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "One site only: water use (WUE) under 0.15 in 2025 at the Douyin-Chindata data centre. No fleet total."
+        },
+        "training": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No training compute, energy or CO2e found for Seed2.1 Pro."
+        }
+      },
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 13,
+      "rank_low": 6,
+      "rank_high": 16
     },
     {
       "name": "Z.AI",
@@ -3250,7 +3356,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "FY2025 ESG report covers office energy only; no PUE."
         },
         "hardware": {
@@ -3272,12 +3378,12 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "FY2025 ESG Scope 2 (596.41 t) is office-only and location-based with no renewable claim; \"prefer renewable-powered suppliers\" is a procurement policy, not a claim."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "Water reported is office-level only (20,035.5 t); nothing for compute."
         },
         "training": {
@@ -3298,86 +3404,6 @@
       "rank": 13,
       "rank_low": 11,
       "rank_high": 15
-    },
-    {
-      "name": "ByteDance (Seed)",
-      "role": "maker",
-      "zones_key": "Seed",
-      "main_model": {
-        "name": "Seed2.1 Pro",
-        "released": "2026-06",
-        "basis": "Seed's site: the larger of the two Seed2.1 models."
-      },
-      "tier": "D",
-      "tier_label": "Little more than the country and the chips",
-      "points": 10,
-      "max_points": 54,
-      "share_pct": 18.5,
-      "published_criteria": 2,
-      "applicable_criteria": 8,
-      "own_models_estimable": false,
-      "spread_name_only": 34.02,
-      "spread_today": 9.75,
-      "spread_full": 11.07,
-      "grades": {
-        "location": {
-          "g": 2,
-          "src": "https://ai.byteplus.com/ark/region:ap-southeast-1/docs/region-availability",
-          "quote": "ModelArk currently supports the following regions: Johor, Asia Pacific (AP): Region ID: ap-southeast-1",
-          "checked": "2026-12-24",
-          "note": "The page also lists Dublin (eu-west-1). A region is where the compute for inference is mainly provisioned."
-        },
-        "pue": {
-          "g": 0,
-          "checked": "2026-12-22",
-          "note": "Privately held; no public fleet or site PUE disclosed."
-        },
-        "hardware": {
-          "g": 1,
-          "src": "https://arxiv.org/pdf/2508.19559",
-          "quote": "various GPU types (e.g. NVIDIA H20 and L20)",
-          "date": "2025-08",
-          "checked": "2026-12-24",
-          "note": "From the 2025 paper on its production serving platform, tested with Doubao-Seed-1.6-thinking. Nothing on Seed2.1."
-        },
-        "model_size": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "No parameter count published for Seed2.1."
-        },
-        "per_request_energy": {
-          "g": 0,
-          "checked": "2026-12-22",
-          "note": "No per-request inference energy figure or method published."
-        },
-        "accounting": {
-          "g": 0,
-          "checked": "2026-12-22",
-          "note": "No public Scope 2 inventory or renewable matching claim published."
-        },
-        "water_embodied": {
-          "g": 0,
-          "checked": "2026-12-22",
-          "note": "No water or embodied emissions figures published."
-        },
-        "training": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "No training compute, energy or CO2e found for Seed2.1 Pro."
-        }
-      },
-      "published_figures": [],
-      "boundary_transparency": {
-        "pue_category": "undisclosed",
-        "pue_boundary_disclosed": false,
-        "per_request_boundary": "undisclosed",
-        "boundary_score": 0,
-        "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
-      },
-      "rank": 15,
-      "rank_low": 7,
-      "rank_high": 16
     },
     {
       "name": "Meta (Llama)",
@@ -3461,8 +3487,8 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 15,
-      "rank_low": 8,
+      "rank": 16,
+      "rank_low": 9,
       "rank_high": 16
     },
     {
@@ -3496,7 +3522,7 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No PUE, sustainability report or emissions inventory found; S-1 has risk-factor language only."
         },
         "hardware": {
@@ -3519,13 +3545,13 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-10",
+          "checked": "2026-12-24",
           "note": "No renewable claim or emissions inventory; S-1 (Oct 2026) flags on-site gas generation at some planned sites."
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-10",
-          "note": "No water or embodied figures. A pledge to publish site-level emissions/water with yearly verification is reported by secondary sources; primary page not located, nothing published."
+          "checked": "2026-12-24",
+          "note": "It has pledged to publish yearly site metrics checked by a third party (anthropic.com/policy/infrastructure). No figure yet."
         },
         "training": {
           "g": 0,
@@ -3577,7 +3603,7 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No PUE disclosure found."
+          "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026."
         },
         "hardware": {
           "g": 1,
@@ -3600,12 +3626,12 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No renewable claim or emissions inventory found."
+          "note": "No renewable claim or emissions inventory found. Not confirmed: its trust centre could not be read on 24 December 2026."
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026."
         },
         "training": {
           "g": 0,
@@ -3658,7 +3684,7 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-10",
-          "note": "No PUE, sustainability report or emissions inventory found."
+          "note": "No PUE, sustainability report or emissions inventory found. Not confirmed: x.ai could not be read on 24 December 2026."
         },
         "hardware": {
           "g": 1,
@@ -3681,12 +3707,12 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-10",
-          "note": "No renewable claim or inventory; prospectus says operations \"rely significantly on natural gas and gas turbine technology\"."
+          "note": "No renewable claim or inventory; prospectus says operations \"rely significantly on natural gas and gas turbine technology\". Not confirmed: x.ai could not be read on 24 December 2026."
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-10",
-          "note": "No water or embodied figures found."
+          "note": "One site only: SpaceX says Colossus I uses \"about 820,000 gallons a day\". No fleet total. Not confirmed: x.ai could not be read on 24 December 2026."
         },
         "training": {
           "g": 0,
@@ -3737,7 +3763,7 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No PUE disclosure found."
+          "note": "No PUE disclosure found. Not confirmed: stepfun.com could not be read on 24 December 2026."
         },
         "hardware": {
           "g": 0,
@@ -3757,12 +3783,12 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No renewable claim or emissions inventory found."
+          "note": "No renewable claim or emissions inventory found. Not confirmed: stepfun.com could not be read on 24 December 2026."
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found. Not confirmed: stepfun.com could not be read on 24 December 2026."
         },
         "training": {
           "g": 0,
@@ -3842,6 +3868,68 @@
           "g": 0,
           "checked": "2026-12-24",
           "note": "No training compute, energy or CO2e found for Qwen4-Max."
+        }
+      }
+    },
+    {
+      "name": "Mistral Large 4",
+      "maker": "Mistral",
+      "released": "2026-10",
+      "main": true,
+      "tier": "A",
+      "points": 24,
+      "max_points": 54,
+      "share_pct": 44.4,
+      "estimable": true,
+      "grades": {
+        "model_size": {
+          "g": 3,
+          "src": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B",
+          "quote": "Mistral Large 4 is our largest and most capable model to date: a 1 trillion-parameter natively multimodal Mixture-of-Experts model with 49 billion active parameters per token…",
+          "checked": "2026-12-24",
+          "note": "Flagship API model is Mistral Large 4 (`mistral-large-4`; docs models page: \"Our most capable model for agentic coding and cybersecurity.\"). Open weights; ~1T total / 49B active (52B with embeddings and output layers)."
+        },
+        "per_request_energy": {
+          "g": 1,
+          "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
+          "quote": "the marginal impacts of inference, more precisely the use of our AI assistant Le Chat for a 400-token response",
+          "date": "2025-07-22",
+          "checked": "2026-12-24",
+          "note": "CO2e per 400-token Le Chat response, over the whole life cycle. It is for the product, so it is graded on the main model. No energy (Wh) is given and the full study is unpublished, so 1."
+        },
+        "training": {
+          "g": 0,
+          "checked": "2026-12-11",
+          "note": "Mistral Large 4 card names '3,800 NVIDIA Grace Blackwell GPUs' but no hours, energy or CO2e. The Large 2 LCA (Jul 2025, 20.4 ktCO2e) bundles training with 18 months of use, with no split. Noted, not graded."
+        }
+      }
+    },
+    {
+      "name": "Seed1.6",
+      "maker": "ByteDance (Seed)",
+      "released": "2025-06",
+      "main": false,
+      "tier": "A",
+      "points": 24,
+      "max_points": 54,
+      "share_pct": 44.4,
+      "estimable": true,
+      "grades": {
+        "model_size": {
+          "g": 3,
+          "src": "https://seed.bytedance.com/en/blog/introduction-to-techniques-used-in-seed1-6",
+          "quote": "23B active parameters and 230B total parameters",
+          "checked": "2026-12-24"
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No energy figure per request that names this model."
+        },
+        "training": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No training compute, energy or CO2e found for Seed1.6."
         }
       }
     },
@@ -4083,35 +4171,6 @@
       }
     },
     {
-      "name": "Seed1.6",
-      "maker": "ByteDance (Seed)",
-      "released": "2025-06",
-      "main": false,
-      "tier": "A",
-      "points": 22,
-      "max_points": 54,
-      "share_pct": 40.7,
-      "estimable": true,
-      "grades": {
-        "model_size": {
-          "g": 3,
-          "src": "https://seed.bytedance.com/en/blog/introduction-to-techniques-used-in-seed1-6",
-          "quote": "23B active parameters and 230B total parameters",
-          "checked": "2026-12-24"
-        },
-        "per_request_energy": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "No energy figure per request that names this model."
-        },
-        "training": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "No training compute, energy or CO2e found for Seed1.6."
-        }
-      }
-    },
-    {
       "name": "Gemini 4 Carbon",
       "maker": "Google (Gemini)",
       "released": "2026-12",
@@ -4139,36 +4198,6 @@
           "g": 0,
           "checked": "2026-12-24",
           "note": "No training compute, energy or CO2e found for Gemini 4 Carbon."
-        }
-      }
-    },
-    {
-      "name": "Mistral Large 4",
-      "maker": "Mistral",
-      "released": "2026-10",
-      "main": true,
-      "tier": "B",
-      "points": 20,
-      "max_points": 54,
-      "share_pct": 37.0,
-      "estimable": true,
-      "grades": {
-        "model_size": {
-          "g": 3,
-          "src": "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B",
-          "quote": "Mistral Large 4 is our largest and most capable model to date: a 1 trillion-parameter natively multimodal Mixture-of-Experts model with 49 billion active parameters per token…",
-          "checked": "2026-12-24",
-          "note": "Flagship API model is Mistral Large 4 (`mistral-large-4`; docs models page: \"Our most capable model for agentic coding and cybersecurity.\"). Open weights; ~1T total / 49B active (52B with embeddings and output layers)."
-        },
-        "per_request_energy": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "The July 2025 life-cycle figure is for Mistral Large 2, so it is graded on that row. Nothing found for Mistral Large 4."
-        },
-        "training": {
-          "g": 0,
-          "checked": "2026-12-11",
-          "note": "Mistral Large 4 card names '3,800 NVIDIA Grace Blackwell GPUs' but no hours, energy or CO2e. The Large 2 LCA (Jul 2025, 20.4 ktCO2e) bundles training with 18 months of use, with no split. Noted, not graded."
         }
       }
     },
@@ -4459,8 +4488,7 @@
         "per_request_energy": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "The figure is for Mistral Large 2: CO2e, water and resources per 400-token response, but no energy (Wh), and the full study is unpublished.",
-          "quote": "1.14 gCO₂e"
+          "note": "The 2025 study gives CO2e per response for Le Chat, so that figure is graded on the main model. Nothing is given for this model alone."
         },
         "training": {
           "g": 0,
@@ -4793,6 +4821,34 @@
       }
     },
     {
+      "name": "Seed2.1 Pro",
+      "maker": "ByteDance (Seed)",
+      "released": "2026-06",
+      "main": true,
+      "tier": "C",
+      "points": 12,
+      "max_points": 54,
+      "share_pct": 22.2,
+      "estimable": false,
+      "grades": {
+        "model_size": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No parameter count published for Seed2.1."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-22",
+          "note": "No per-request inference energy figure or method published."
+        },
+        "training": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No training compute, energy or CO2e found for Seed2.1 Pro."
+        }
+      }
+    },
+    {
       "name": "Muse Wonder",
       "maker": "Meta (Llama)",
       "released": "2026-10",
@@ -4817,34 +4873,6 @@
           "g": 0,
           "checked": "2026-12-24",
           "note": "No training compute, energy or CO2e found for Muse Wonder."
-        }
-      }
-    },
-    {
-      "name": "Seed2.1 Pro",
-      "maker": "ByteDance (Seed)",
-      "released": "2026-06",
-      "main": true,
-      "tier": "D",
-      "points": 10,
-      "max_points": 54,
-      "share_pct": 18.5,
-      "estimable": false,
-      "grades": {
-        "model_size": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "No parameter count published for Seed2.1."
-        },
-        "per_request_energy": {
-          "g": 0,
-          "checked": "2026-12-22",
-          "note": "No per-request inference energy figure or method published."
-        },
-        "training": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "No training compute, energy or CO2e found for Seed2.1 Pro."
         }
       }
     },
@@ -5538,7 +5566,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "Cerebras",
-      "disclosure_tier": "B"
+      "disclosure_tier": "C"
     },
     {
       "name": "Chutes",
@@ -5900,7 +5928,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "Crusoe",
-      "disclosure_tier": "B"
+      "disclosure_tier": "A"
     },
     {
       "name": "Databricks",
@@ -6655,7 +6683,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "Groq",
-      "disclosure_tier": "B"
+      "disclosure_tier": "C"
     },
     {
       "name": "Inception",
@@ -7192,7 +7220,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "Mistral",
-      "disclosure_tier": "B"
+      "disclosure_tier": "A"
     },
     {
       "name": "Modal",
@@ -7489,7 +7517,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "Nebius",
-      "disclosure_tier": "A"
+      "disclosure_tier": "B"
     },
     {
       "name": "Nex AGI",
@@ -8276,7 +8304,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "ByteDance (Seed)",
-      "disclosure_tier": "D"
+      "disclosure_tier": "C"
     },
     {
       "name": "SiliconFlow",
@@ -8326,7 +8354,7 @@
       "has_served_catalog": false,
       "has_zone_weights": false,
       "disclosure_company": "SiliconFlow",
-      "disclosure_tier": "F"
+      "disclosure_tier": "D"
     },
     {
       "name": "StepFun",

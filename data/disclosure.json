@@ -62,7 +62,8 @@
    "Every model of a maker shares its company grades: location, pue, hardware, accounting and water_embodied.",
    "The quote field holds the source's own words. Our reading of them goes in the note.",
    "A design target or projection for PUE is not a fleet average, so it does not count.",
-   "Hardware needs a chip, named by the company, that it says runs in its own service or data centres. What a model can run on, a test in a paper, or the chips used only for training do not count."
+   "Hardware needs a chip, named by the company, that it says runs in its own service or data centres. What a model can run on, a test in a paper, or the chips used only for training do not count.",
+   "per_request_energy needs an actual figure from the company, such as energy per request, per output token or per million tokens. A comparison (\"10x more efficient\", \"a third of the power\") does not count. A CO2e figure per response counts as a headline figure even without the energy behind it."
   ]
  },
  "providers": {
@@ -190,8 +191,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "PUE is used as an input in the Dec 2026 paper (\"site-specific or provider-specific regional averages\") but no PUE values are published."
+     "checked": "2026-12-24",
+     "note": "PUE is an input in the December 2026 paper, with no value given. Its mean total and IT energy (2.9 and 2.5 Wh) imply about 1.16, but that is our calculation, so we don't grade it."
     },
     "hardware": {
      "g": 1,
@@ -340,7 +341,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No PUE, sustainability report or emissions inventory found; S-1 has risk-factor language only."
     },
     "hardware": {
@@ -363,13 +364,13 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No renewable claim or emissions inventory; S-1 (Oct 2026) flags on-site gas generation at some planned sites."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "No water or embodied figures. A pledge to publish site-level emissions/water with yearly verification is reported by secondary sources; primary page not located, nothing published."
+     "checked": "2026-12-24",
+     "note": "It has pledged to publish yearly site metrics checked by a third party (anthropic.com/policy/infrastructure). No figure yet."
     },
     "training": {
      "g": 0,
@@ -415,7 +416,7 @@
     "pue": {
      "g": 0,
      "checked": "2026-12-10",
-     "note": "No PUE, sustainability report or emissions inventory found."
+     "note": "No PUE, sustainability report or emissions inventory found. Not confirmed: x.ai could not be read on 24 December 2026."
     },
     "hardware": {
      "g": 1,
@@ -438,12 +439,12 @@
     "accounting": {
      "g": 0,
      "checked": "2026-12-10",
-     "note": "No renewable claim or inventory; prospectus says operations \"rely significantly on natural gas and gas turbine technology\"."
+     "note": "No renewable claim or inventory; prospectus says operations \"rely significantly on natural gas and gas turbine technology\". Not confirmed: x.ai could not be read on 24 December 2026."
     },
     "water_embodied": {
      "g": 0,
      "checked": "2026-12-10",
-     "note": "No water or embodied figures found."
+     "note": "One site only: SpaceX says Colossus I uses \"about 820,000 gallons a day\". No fleet total. Not confirmed: x.ai could not be read on 24 December 2026."
     },
     "training": {
      "g": 0,
@@ -509,7 +510,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No PUE published."
     },
     "hardware": {
@@ -527,13 +528,16 @@
      "note": "Flagship API model is Mistral Large 4 (`mistral-large-4`; docs models page: \"Our most capable model for agentic coding and cybersecurity.\"). Open weights; ~1T total / 49B active (52B with embeddings and output layers)."
     },
     "per_request_energy": {
-     "g": 0,
+     "g": 1,
+     "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
+     "quote": "the marginal impacts of inference, more precisely the use of our AI assistant Le Chat for a 400-token response",
+     "date": "2025-07-22",
      "checked": "2026-12-24",
-     "note": "The July 2025 life-cycle figure is for Mistral Large 2, so it is graded on that row. Nothing found for Mistral Large 4."
+     "note": "CO2e per 400-token Le Chat response, over the whole life cycle. It is for the product, so it is graded on the main model. No energy (Wh) is given and the full study is unpublished, so 1."
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No emissions inventory or renewable claim found."
     },
     "water_embodied": {
@@ -586,6 +590,13 @@
      "from": 1,
      "to": 0,
      "note": "The July 2025 life-cycle figure is for Mistral Large 2, so it is graded on that row. Nothing found for Mistral Large 4."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "per_request_energy",
+     "from": 0,
+     "to": 1,
+     "note": "The July 2025 figure is for Le Chat, a whole product, so it counts for the main model. We had it on Mistral Large 2 only."
     }
    ],
    "main_model": {
@@ -608,8 +619,7 @@
       "per_request_energy": {
        "g": 0,
        "checked": "2026-12-24",
-       "note": "The figure is for Mistral Large 2: CO2e, water and resources per 400-token response, but no energy (Wh), and the full study is unpublished.",
-       "quote": "1.14 gCO₂e"
+       "note": "The 2025 study gives CO2e per response for Le Chat, so that figure is graded on the main model. Nothing is given for this model alone."
       },
       "training": {
        "g": 0,
@@ -636,7 +646,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No ESG or sustainability report, PUE or emissions inventory found."
     },
     "hardware": {
@@ -660,12 +670,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No renewable claim or emissions inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -754,8 +764,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "No ESG report, PUE or emissions inventory found; company is private with no HKEX filing."
+     "checked": "2026-12-24",
+     "note": "No PUE found. No public prospectus as of 24 December 2026."
     },
     "hardware": {
      "g": 1,
@@ -779,12 +789,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No renewable claim or emissions inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -854,7 +864,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "FY2025 ESG report covers office energy only; no PUE."
     },
     "hardware": {
@@ -876,12 +886,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "FY2025 ESG Scope 2 (596.41 t) is office-only and location-based with no renewable claim; \"prefer renewable-powered suppliers\" is a procurement policy, not a claim."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Water reported is office-level only (20,035.5 t); nothing for compute."
     },
     "training": {
@@ -959,7 +969,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Annual report claims \"high Power Usage Effectiveness (\"PUE\") levels\" with no number."
     },
     "hardware": {
@@ -983,12 +993,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "Scope 2 567.36 t (mostly office-scale), method unstated, no renewable claim."
+     "checked": "2026-12-24",
+     "note": "Scope 2 of 567.36 t for 2025, basis not stated. Its prospectus limits energy use to offices. No renewable claim."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Office water only (960.64 t); nothing for compute."
     },
     "training": {
@@ -1412,12 +1422,9 @@
      "note": "Hosts do not grade model_size."
     },
     "per_request_energy": {
-     "g": 1,
-     "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
-     "quote": "Nebius-designed servers… draw ~20% less electricity per unit of compute than the most popular off-the-shelf alternatives (empirical benchmarking)",
-     "date": "2026-07",
+     "g": 0,
      "checked": "2026-12-24",
-     "note": "Server-level headline claim, not a per-token or per-request figure or method."
+     "note": "Only a comparison: its servers use about 20% less electricity per unit of compute than common alternatives. No energy per token or per request."
     },
     "accounting": {
      "g": 2,
@@ -1452,6 +1459,13 @@
      "from": null,
      "to": 9,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "per_request_energy",
+     "from": 1,
+     "to": 0,
+     "note": "A comparison without a figure no longer counts."
     }
    ]
   },
@@ -1468,7 +1482,7 @@
     "pue": {
      "g": 0,
      "checked": "2026-12-24",
-     "note": "Only a design range of 1.2 to 1.4. A design target is not a measured average."
+     "note": "Design figures only: 1.31 for Abilene, and 1.2 to 1.4 across its designs. A design target is not a measured average."
     },
     "hardware": {
      "g": 1,
@@ -1484,9 +1498,12 @@
      "note": "Hosts do not grade model_size."
     },
     "per_request_energy": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "Only throughput multiples for managed inference (MemoryAlloy); no energy figure, so the lower grade."
+     "g": 2,
+     "src": "https://www.crusoe.ai/resources/blog/how-green-is-crusoes-inference-engine",
+     "quote": "26.9% less energy per output token (1.686 → 1.232 J/tok)",
+     "date": "2026-10-09",
+     "checked": "2026-12-24",
+     "note": "GPU board power only, for GLM-5.2 on eight B200s, with 1,024 tokens in, 256 out and 256 requests at once. A benchmark on their production setup, not live traffic. Host, cooling and power losses are left out."
     },
     "accounting": {
      "g": 2,
@@ -1510,10 +1527,21 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
-   "published_figures": [],
+   "published_figures": [
+    {
+     "what": "Per output token, GLM-5.2 benchmark",
+     "wh": null,
+     "g_co2e": null,
+     "ml_water": null,
+     "basis": "1.232 J per output token, GPU boards only (eight B200s, 1,024 tokens in, 256 out, 256 requests at once)",
+     "date": "2026-10-09",
+     "src": "https://www.crusoe.ai/resources/blog/how-green-is-crusoes-inference-engine"
+    }
+   ],
    "watch": [
     "https://www.crusoe.ai/resources/blog/crusoes-2025-impact-report",
-    "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf"
+    "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+    "https://www.crusoe.ai/resources/blog/how-green-is-crusoes-inference-engine"
    ],
    "history": [
     {
@@ -1522,6 +1550,13 @@
      "from": null,
      "to": 7,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "per_request_energy",
+     "from": 0,
+     "to": 2,
+     "note": "Crusoe published joules per output token with the boundary and prompt length in October 2026. We had missed it."
     }
    ]
   },
@@ -1538,7 +1573,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "10-K says \"We are collecting the necessary PUE data\"; no value published."
     },
     "hardware": {
@@ -1556,8 +1591,8 @@
     },
     "per_request_energy": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "No per-request energy figure or method found."
+     "checked": "2026-12-24",
+     "note": "Only a comparison (\"10x tokens-per-second per megawatt\"). No energy per token or per request."
     },
     "accounting": {
      "g": 1,
@@ -1569,8 +1604,8 @@
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "No water or embodied figures found."
+     "checked": "2026-12-24",
+     "note": "It has pledged to report water use every year. No figures yet."
     },
     "training": {
      "g": "na",
@@ -1605,8 +1640,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "No PUE, emissions, renewable or water disclosure found."
+     "checked": "2026-12-24",
+     "note": "No PUE for its sites. The 1.3 in a December 2026 pricing post is an input to a cost model."
     },
     "hardware": {
      "g": 1,
@@ -1628,12 +1663,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "Only qualitative \"sustainable\" / \"reduced environmental impact\" language; no renewable share or inventory."
+     "checked": "2026-12-24",
+     "note": "No renewable share or emissions inventory. A 2023 post called one zone, run on flared gas, \"100% carbon negative\"."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -1668,7 +1703,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No PUE, emissions, renewable or water disclosure found."
     },
     "hardware": {
@@ -1690,12 +1725,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No renewable claim or inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -1730,7 +1765,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No PUE, emissions, renewable or water disclosure found."
     },
     "hardware": {
@@ -1753,12 +1788,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No renewable claim or inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -1793,7 +1828,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No PUE, renewable, water or emissions disclosure found."
     },
     "hardware": {
@@ -1810,21 +1845,18 @@
      "note": "Hosts do not grade model_size."
     },
     "per_request_energy": {
-     "g": 1,
-     "src": "https://groq.com/lpu/",
-     "quote": "up to 10x more efficiently from an energy perspective compared to GPUs",
-     "date": "2025-03-07",
+     "g": 0,
      "checked": "2026-12-24",
-     "note": "Relative headline only; the 2024 power white papers now 404, no J/token method."
+     "note": "Only a comparison: \"up to 10x more efficiently\" than GPUs. No energy per token or per request."
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No renewable claim or inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -1845,6 +1877,13 @@
      "from": null,
      "to": 4,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "per_request_energy",
+     "from": 1,
+     "to": 0,
+     "note": "A comparison without a figure no longer counts."
     }
    ]
   },
@@ -1861,8 +1900,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "No PUE published; S-1 full-text search found no PUE."
+     "checked": "2026-12-24",
+     "note": "No PUE in its May 2026 prospectus or the quarterly reports since."
     },
     "hardware": {
      "g": 1,
@@ -1878,12 +1917,9 @@
      "note": "Hosts do not grade model_size."
     },
     "per_request_energy": {
-     "g": 1,
-     "src": "https://www.cerebras.ai/blog/okc",
-     "quote": "our systems use about one-third the power of the fastest GPUs",
-     "date": "2025-09-22",
+     "g": 0,
      "checked": "2026-12-24",
-     "note": "Relative headline, no J/token method."
+     "note": "Only a comparison: its systems use \"about one-third the power of the fastest GPUs\". No energy per token or per request."
     },
     "accounting": {
      "g": 1,
@@ -1895,7 +1931,7 @@
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-10",
+     "checked": "2026-12-24",
      "note": "Only qualitative closed-loop cooling statement; no water or embodied figures."
     },
     "training": {
@@ -1915,6 +1951,13 @@
      "from": null,
      "to": 5,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "per_request_energy",
+     "from": 1,
+     "to": 0,
+     "note": "A comparison without a figure no longer counts."
     }
    ]
   },
@@ -2328,8 +2371,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "FY25 Sustainability Report applies Uptime 1.56 industry average for estimates rather than metered own fleet PUE."
+     "checked": "2026-12-24",
+     "note": "For colocated sites, its FY26 report uses an industry average PUE from an Uptime Institute survey. No PUE for its own fleet."
     },
     "hardware": {
      "g": 0,
@@ -2357,7 +2400,7 @@
     "water_embodied": {
      "g": 0,
      "checked": "2026-12-24",
-     "note": "The FY26 report gives 451,297 cubic metres withdrawn for the company, but does not say how much is for data centers."
+     "note": "The FY26 report gives 451,297 cubic metres of water and 954,865 tonnes of CO2e from bought equipment, both for the whole company. Neither says how much is for data centres."
     },
     "training": {
      "g": 0,
@@ -2427,9 +2470,12 @@
      "note": "The page also lists Dublin (eu-west-1). A region is where the compute for inference is mainly provisioned."
     },
     "pue": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "Privately held; no public fleet or site PUE disclosed."
+     "g": 1,
+     "src": "https://gongyi.bytedance.com/report",
+     "quote": "2025 年自持数据中心年度运行 PUE（数据中心电源使用效率）为 1.18",
+     "date": "2026-04-27",
+     "checked": "2026-12-24",
+     "note": "Average for 2025 across the data centres it holds itself, from its China CSR report (p. 102). One named site, Douyin-Chindata, is given as low as 1.13, but one site is not enough for a 2."
     },
     "hardware": {
      "g": 1,
@@ -2450,14 +2496,17 @@
      "note": "No per-request inference energy figure or method published."
     },
     "accounting": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "No public Scope 2 inventory or renewable matching claim published."
+     "g": 1,
+     "src": "https://gongyi.bytedance.com/report",
+     "quote": "2024 年字节跳动中国区数据中心绿电占总电量比例超过 35%",
+     "date": "2025-05-06",
+     "checked": "2026-12-24",
+     "note": "Over 35% green power in its China data centres in 2024 (2024 CSR report, PDF p. 56). The 2025 report gives a 40% \"carbon neutrality rate\" without defining it. TikTok's UK company files Scope 2 both ways, but it covers only part of the group."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No water or embodied emissions figures published."
+     "checked": "2026-12-24",
+     "note": "One site only: water use (WUE) under 0.15 in 2025 at the Douyin-Chindata data centre. No fleet total."
     },
     "training": {
      "g": 0,
@@ -2467,7 +2516,8 @@
    },
    "published_figures": [],
    "watch": [
-    "https://seed.bytedance.com/"
+    "https://seed.bytedance.com/",
+    "https://gongyi.bytedance.com/report"
    ],
    "history": [
     {
@@ -2483,6 +2533,20 @@
      "from": 3,
      "to": 0,
      "note": "No parameter count published for Seed2.1."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "pue",
+     "from": 0,
+     "to": 1,
+     "note": "Its CSR report gives a measured average. We had missed it."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "accounting",
+     "from": 0,
+     "to": 1,
+     "note": "Its CSR report gives a renewable share. We had missed it."
     }
    ],
    "main_model": {
@@ -2531,7 +2595,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No standalone PUE disclosure."
     },
     "hardware": {
@@ -2552,12 +2616,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No corporate Scope 2 inventory or renewable claim published."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No water or embodied emissions figures published."
     },
     "training": {
@@ -2626,7 +2690,7 @@
     "pue": {
      "g": 0,
      "checked": "2026-12-22",
-     "note": "No PUE disclosure found."
+     "note": "No PUE disclosure found. Not confirmed: stepfun.com could not be read on 24 December 2026."
     },
     "hardware": {
      "g": 0,
@@ -2646,12 +2710,12 @@
     "accounting": {
      "g": 0,
      "checked": "2026-12-22",
-     "note": "No renewable claim or emissions inventory found."
+     "note": "No renewable claim or emissions inventory found. Not confirmed: stepfun.com could not be read on 24 December 2026."
     },
     "water_embodied": {
      "g": 0,
      "checked": "2026-12-22",
-     "note": "No water or embodied figures found."
+     "note": "No water or embodied figures found. Not confirmed: stepfun.com could not be read on 24 December 2026."
     },
     "training": {
      "g": 0,
@@ -2745,7 +2809,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No standalone PUE disclosure."
     },
     "hardware": {
@@ -2766,12 +2830,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No renewable claim or emissions inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -2893,7 +2957,7 @@
     "pue": {
      "g": 0,
      "checked": "2026-12-22",
-     "note": "No PUE disclosure found."
+     "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026."
     },
     "hardware": {
      "g": 1,
@@ -2916,12 +2980,12 @@
     "accounting": {
      "g": 0,
      "checked": "2026-12-22",
-     "note": "No renewable claim or emissions inventory found."
+     "note": "No renewable claim or emissions inventory found. Not confirmed: its trust centre could not be read on 24 December 2026."
     },
     "water_embodied": {
      "g": 0,
      "checked": "2026-12-22",
-     "note": "No water or embodied figures found."
+     "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026."
     },
     "training": {
      "g": 0,
@@ -2962,7 +3026,7 @@
     "pue": {
      "g": 0,
      "checked": "2026-12-24",
-     "note": "Only a projection of about 1.1 for Glomfjord. A design target is not a measured average."
+     "note": "Targets only: about 1.1 for Glomfjord, and 1.1 to 1.15 in its service overview. Its November 2026 listing filing gives no value."
     },
     "hardware": {
      "g": 1,
@@ -2990,7 +3054,7 @@
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "Closed-loop liquid cooling noted qualitatively; no water or embodied figures published."
     },
     "training": {
@@ -3026,8 +3090,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "Private SaaS platform; no standalone corporate PUE or ESG report published."
+     "checked": "2026-12-24",
+     "note": "No PUE or ESG report found."
     },
     "hardware": {
      "g": 1,
@@ -3048,12 +3112,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No standalone corporate Scope 2 inventory or renewable claim published."
+     "checked": "2026-12-24",
+     "note": "No emissions inventory or renewable claim found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures published."
     },
     "training": {
@@ -3088,8 +3152,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No standalone annual ESG report or fleet PUE published."
+     "checked": "2026-12-24",
+     "note": "No PUE from the company. A 1.15 in its 2023 forum comes from a user."
     },
     "hardware": {
      "g": 1,
@@ -3110,12 +3174,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No standalone Scope 2 inventory or renewable percentage published."
+     "checked": "2026-12-24",
+     "note": "No emissions inventory or renewable claim found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures published."
     },
     "training": {
@@ -3154,8 +3218,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "Impact Report does not publish a fleet PUE number."
+     "checked": "2026-12-24",
+     "note": "No PUE in its 2026 Impact Report or 2025 inventory. A 2023 study it paid for assumes 1.55, a world average."
     },
     "hardware": {
      "g": 1,
@@ -3179,7 +3243,7 @@
      "src": "https://cf-assets.www.cloudflare.com/slt3lc6tev37/2lg914L21Lyfpcya6weavX/1f239ca65b697e5b3b1ce89bb7141c41/Cloudflare_2024_Emissions_Inventory.pdf",
      "quote": "Scope 2 (Location-based) Facilities 1611 3% Network 61,171 97% Scope 2 (Market-based) 1 0",
      "checked": "2026-12-24",
-     "note": "Both methods for 2024, in tonnes of CO2e."
+     "note": "Both methods for 2024, in tonnes of CO2e. Its 2025 inventory leaves out cooling and other facility energy at data centres it doesn't own."
     },
     "water_embodied": {
      "g": 1,
@@ -3224,7 +3288,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No fleet PUE published (only ~10 kW SambaRack IT power spec)."
     },
     "hardware": {
@@ -3246,12 +3310,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No renewable claim or Scope 2 inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -3288,7 +3352,7 @@
     "pue": {
      "g": 0,
      "checked": "2026-12-22",
-     "note": "No fleet PUE published."
+     "note": "No fleet PUE published. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
     },
     "hardware": {
      "g": 1,
@@ -3310,12 +3374,12 @@
     "accounting": {
      "g": 0,
      "checked": "2026-12-22",
-     "note": "No renewable claim or Scope 2 inventory found."
+     "note": "No renewable claim or Scope 2 inventory found. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
     },
     "water_embodied": {
      "g": 0,
      "checked": "2026-12-22",
-     "note": "No water or embodied figures found."
+     "note": "No water or embodied figures found. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
     },
     "training": {
      "g": "na",
@@ -3360,7 +3424,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No standalone PUE disclosure."
     },
     "hardware": {
@@ -3382,12 +3446,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No renewable claim or Scope 2 inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -3427,7 +3491,7 @@
     "pue": {
      "g": 0,
      "checked": "2026-12-22",
-     "note": "No PUE disclosure found."
+     "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026."
     },
     "hardware": {
      "g": 1,
@@ -3449,12 +3513,12 @@
     "accounting": {
      "g": 0,
      "checked": "2026-12-22",
-     "note": "No renewable claim or Scope 2 inventory found."
+     "note": "No renewable claim or Scope 2 inventory found. Not confirmed: its trust centre could not be read on 24 December 2026."
     },
     "water_embodied": {
      "g": 0,
      "checked": "2026-12-22",
-     "note": "No water or embodied figures found."
+     "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026."
     },
     "training": {
      "g": "na",
@@ -3490,8 +3554,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No PUE disclosure found."
+     "checked": "2026-12-24",
+     "note": "A PUE of 1.3 is used for one benchmark in its June 2026 filing. It is not described as a measured average."
     },
     "hardware": {
      "g": 1,
@@ -3506,19 +3570,22 @@
      "note": "Hosts do not grade model_size."
     },
     "per_request_energy": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "No per-request inference energy figure or method published."
+     "g": 1,
+     "src": "https://www1.hkexnews.hk/app/sehk/2026/108701/documents/sehk26063002928.pdf",
+     "quote": "MiniMax-M2.5 registers a per-token energy footprint of 49.2 Wh per million tokens",
+     "date": "2026-06-30",
+     "checked": "2026-12-24",
+     "note": "From its Hong Kong listing filing (p. 160), for the whole data centre at a PUE of 1.3. No prompt length or batch size, so 1."
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No renewable claim or Scope 2 inventory found."
+     "checked": "2026-12-24",
+     "note": "Scope 2 of 18,059.44 kg CO2e for 2025, on one basis only. Almost all its computing power is leased. No renewable share."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No water or embodied figures found."
+     "checked": "2026-12-24",
+     "note": "Its June 2026 filing says \"data regarding water resource usage is currently unavailable\"."
     },
     "training": {
      "g": "na",
@@ -3526,9 +3593,20 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
-   "published_figures": [],
+   "published_figures": [
+    {
+     "what": "Per million tokens, MiniMax-M2.5",
+     "wh": null,
+     "g_co2e": null,
+     "ml_water": null,
+     "basis": "49.2 Wh per million tokens at data centre level, PUE 1.3. Prompt length not stated.",
+     "date": "2026-06-30",
+     "src": "https://www1.hkexnews.hk/app/sehk/2026/108701/documents/sehk26063002928.pdf"
+    }
+   ],
    "watch": [
-    "https://www.siliconflow.com/"
+    "https://www.siliconflow.com/",
+    "https://www1.hkexnews.hk/app/sehk/2026/108701/documents/sehk26063002928.pdf"
    ],
    "history": [
     {
@@ -3544,6 +3622,13 @@
      "from": 1,
      "to": 0,
      "note": "OpenRouter lists a US data centre, but we found no page from the company that says so."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "per_request_energy",
+     "from": 0,
+     "to": 1,
+     "note": "Its Hong Kong filing gives a figure we had missed."
     }
    ]
   },
@@ -3562,7 +3647,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No standalone PUE disclosure."
     },
     "hardware": {
@@ -3584,12 +3669,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No renewable claim or Scope 2 inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -3627,7 +3712,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No PUE disclosure found."
     },
     "hardware": {
@@ -3647,12 +3732,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No renewable claim or Scope 2 inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -3685,7 +3770,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No PUE disclosure found."
     },
     "hardware": {
@@ -3707,12 +3792,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No renewable claim or Scope 2 inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -3746,7 +3831,7 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No PUE disclosure found."
     },
     "hardware": {
@@ -3768,12 +3853,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No renewable claim or Scope 2 inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures found."
     },
     "training": {
@@ -3806,8 +3891,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No PUE disclosure possible without miner facility telemetry."
+     "checked": "2026-12-24",
+     "note": "No PUE published. Models run on independent operators' hardware."
     },
     "hardware": {
      "g": 1,
@@ -3828,12 +3913,12 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No renewable claim or Scope 2 inventory."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
+     "checked": "2026-12-24",
      "note": "No water or embodied figures."
     },
     "training": {

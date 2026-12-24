@@ -506,7 +506,8 @@ class CalibrationTests(unittest.TestCase):
 
         ml = json.loads((DATA / "mlenergy_v3.json").read_text())["rows"]
         ix = json.loads((DATA / "inferencex_power.json").read_text())["models"]
-        hw = tc.PROVIDER_HARDWARE["hardware"]
+        # The same file validate_model.py scores against, so opt-in chips never enter the accuracy figures.
+        hw = json.loads((DATA / "provider_hardware.json").read_text())["hardware"]
 
         def scores():
             return (vm.run_unseen_tier3_moe(ml), vm.run_moe_lomo(ix, hw),
@@ -651,12 +652,28 @@ class CalibrationTests(unittest.TestCase):
         for g, spec in opt_in.items():
             with self.subTest(gpu=g):
                 self.assertTrue(spec["opt_in"])
-                self.assertEqual(spec["evidence_grade"], "E")
+                self.assertIn(spec["evidence_grade"], {"E", "D energy, E embodied"})
                 self.assertNotIn(g, fleets)
                 fp = tc.footprint({"model": "deepseek/deepseek-r1", "native_tokens_prompt": 8000,
                                    "native_tokens_completion": 1000}, zones=["CN"], hardware=g, offline=True)
                 self.assertEqual(fp.provenance["hardware_class"], g)
                 self.assertGreater(fp.energy_wh, 0)
+
+    def test_opt_in_chip_row_answers_only_for_that_chip(self):
+        model = "qwen/qwen3.5-397b-a17b"
+        rows = tc.INFERENCEX_POWER[model]["rows"]
+        self.assertIn("rtx6000pro", {r["gpu_family"] for r in rows})
+        own = tc._pick_ix_row(rows, "rtx6000pro", "8k/1k", 4, True)
+        self.assertEqual(own["gpu_family"], "rtx6000pro")
+        near = tc._pick_ix_row(rows, None, "8k/1k", 4, True, target_hw_mid=0.75, target_fp4=True)
+        self.assertNotEqual(near["gpu_family"], "rtx6000pro")
+        rec = {"model": model, "native_tokens_prompt": 8000, "native_tokens_completion": 1000}
+        fp = tc.footprint(rec, zones=["CN"], hardware="rtx6000pro", quantization="fp4", offline=True)
+        self.assertEqual(fp.provenance["energy_source"], "tier1_empirical_exact")
+        only = {model: {**tc.INFERENCEX_POWER[model], "rows": [own]}}
+        with mock.patch.dict(tc.INFERENCEX_POWER, only):
+            fp = tc.footprint(rec, zones=["CN"], hardware="h100", quantization="fp4", offline=True)
+        self.assertNotIn("tier2", fp.provenance["energy_source"])
 
     def test_provider_hardware_sources_complete(self):
         hw_db = json.loads((DATA / "provider_hardware.json").read_text())

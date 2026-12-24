@@ -10,7 +10,7 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | :--- | ---: |
 | Graded companies (makers / hosts) | 45 (20 / 25) |
 | Companies reaching Tier S (>=75% of disclosure points) | 0 |
-| Mean company disclosure score | 24.2% |
+| Mean company disclosure score | 24.5% |
 | Mapped inference providers / endpoints | 78 |
 | Providers with official location docs | 15 |
 | Providers with published PUE | 9 |
@@ -23,11 +23,11 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | Tier | Threshold | Meaning | Companies |
 | :--- | :--- | :--- | ---: |
 | **S** | >= 75% | Tells you for every request | 0 |
-| **A** | >= 40% | Enough to estimate a request, and the most published | 6 |
-| **B** | >= 30% | Enough to estimate a request, with big gaps | 7 |
-| **C** | >= 20% | Some of it, or hides the size of its main model | 13 |
+| **A** | >= 40% | Enough to estimate a request, and the most published | 7 |
+| **B** | >= 30% | Enough to estimate a request, with big gaps | 4 |
+| **C** | >= 20% | Some of it, or hides the size of its main model | 16 |
 | **D** | >= 15% | Little more than the country and the chips | 9 |
-| **F** | < 15% | Close to nothing | 10 |
+| **F** | < 15% | Close to nothing | 9 |
 
 ## Longitudinal changelog
 
