@@ -124,7 +124,8 @@ AGENTIC_SINGLE_STREAM_IT_TO_GPU = (1.70, 2.10, 5.00)
 SPECULATIVE_MODES: frozenset[str] = frozenset({"none", "mtp", "eagle"})
 # Additive KV-cache decode energy coefficient (J per decimal GB of KV read per output token on H100).
 # Anchored between Token-Energy Law (arXiv:2610.28576: 0.180-0.184 J/GB on GH200, 0.189-0.193 on GB300
-# with separate P_tau*tau) and SIMPLE Table 7 (arXiv:2611.03330: ~0.258 J/GB without separate time term).
+# with separate P_tau*tau) and SIMPLE Table 7 (arXiv:2611.03330: ~0.258 J/GB, from how its decode energy
+# grows with output length for the 8B model, with no separate time term).
 KV_BETA_J_PER_GB = 0.22
 # Token-Energy Law (arXiv:2610.28576) dense BF16 decode reference parameters: (c_J, alpha_J_GB, beta_J_GB, P_tau_W)
 TOKEN_ENERGY_LAW_HOPPER = (0.013, 0.118, 0.182, 139.0)
@@ -157,10 +158,11 @@ DEFAULT_L_KV = 12_000.0                    # fallback KV-cache decode scaling le
 # Whole-server IT power from GPU power: P_server = SERVER_BASE_W_PER_GPU * n_gpu + SERVER_GPU_SLOPE * P_gpu.
 # A fixed host base (CPUs, fans, NICs, board) plus a slope for what scales with GPU draw (PSU and VRM
 # losses, fan speed, CPU work per request), not one constant multiplier.
-#   - slope 1.36: system W per GPU W across a 1-16 req/s sweep on a 2-GPU Blackwell server (arXiv 2609.29707v1)
-#   - base 150 W/GPU: the same server's intercept (285 W / 2 GPUs = 142 W) and the 1,200 W per 8-GPU
+#   - slope 1.36: system W per GPU W between the first and last points (1 and 16 req/s) of a sweep on a
+#     2-GPU Blackwell server (arXiv 2609.29707v1). A least-squares fit of all five points gives 1.26 and 343 W
+#   - base 150 W/GPU: the intercept of that two-point line (285 W / 2 GPUs = 142 W) and the 1,200 W per 8-GPU
 #     server host draw used by the parametric path (EcoLogits)
-#   - v2 of that paper remeasured the server: slope 1.25-1.29, base 199-229 W/GPU. The values above stay
+#   - v2 of that paper remeasured the server: slope 1.25-1.29, base 199-229 W/GPU (least squares). The values above stay
 #     because they match a PDU on an 8-GPU H100 server to 2% (reports/Light load validation.md)
 #   - GPU load 0.86 of TDP at large batch (arXiv 2603.17280), 0.70 at moderate batch, 0.95 near the cap
 # Checked against audited MLPerf Inference Power wall readings for 8-GPU nodes: B200 (9.0-10.4 kW) and

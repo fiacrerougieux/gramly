@@ -71,12 +71,12 @@ class DisclosureIndexTests(unittest.TestCase):
         mistral = next(c for c in index["companies"] if c["name"] == "Mistral")
         self.assertEqual(google["tier"], "C")  # capped: flagship model size & per-request energy undisclosed
         self.assertEqual(deepseek["tier"], "B")
-        self.assertEqual(mistral["tier"], "A")
+        self.assertEqual(mistral["tier"], "B")
         meta = next(c for c in index["companies"] if c["name"] == "Meta (Llama)")
         nova = next(c for c in index["companies"] if c["name"] == "Amazon Nova")
         nscale = next(c for c in index["companies"] if c["name"] == "Nscale")
         chutes = next(c for c in index["companies"] if c["name"] == "Chutes")
-        self.assertEqual(meta["tier"], "A")
+        self.assertEqual(meta["tier"], "D")
         self.assertEqual(nova["tier"], "C")
         self.assertFalse(nova["own_models_estimable"])
         self.assertEqual(nscale["tier"], "B")
@@ -150,7 +150,7 @@ class DisclosureIndexTests(unittest.TestCase):
         for role in ("host", "maker"):
             group = [c for c in index["companies"] if c["role"] == role]
             section = page.split(f'id="{role}s">')[1].split("</section>")[0]
-            rows = section.split('<details class="company">')[1:]
+            rows = section.split('<details class="company"')[1:]
             self.assertEqual(len(rows), len(group))
             for row, company in zip(rows, sorted(group, key=lambda c: (-c["points"], c["name"].casefold()))):
                 rank = 1 + sum(c["points"] > company["points"] for c in group)
@@ -158,11 +158,31 @@ class DisclosureIndexTests(unittest.TestCase):
                 self.assertTrue((ROOT / "docs/logos" / f"{logo}.svg").is_file())
                 url = bdi.versioned(f"logos/{logo}.svg")
                 self.assertIn(f'<span>{rank}</span><strong><img src="./{url}"', row)
-                self.assertIn(f'alt="">{company["name"]}</strong>', row)
+                label = company["name"]
+                if role == "maker":
+                    label = f'<span>{company["main_model"]["name"]}<small>{label}</small></span>'
+                self.assertIn(f'alt="">{label}</strong>', row)
                 self.assertIn(f'<b>{company["points"] / company["max_points"]:.0%}</b>', row)
                 self.assertIn("Tell us if we got it wrong", row)
                 grades = [str(company["grades"][k]["g"]) for k in bdi.CRITERION_NAMES]
                 self.assertEqual(re.findall(r'data-grade="([^"]+)"', row), grades)
+
+    def test_model_rows_share_company_grades_and_keep_their_own(self):
+        index = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
+        makers = {c["name"]: c for c in index["companies"] if c["role"] == "maker"}
+        mains = {m["maker"]: m for m in index["models"] if m["main"]}
+        self.assertEqual(set(mains), set(makers))
+        self.assertEqual(index["summary"]["model_count"], len(index["models"]))
+        for maker, m in mains.items():
+            for k in ("points", "max_points", "tier", "share_pct"):
+                self.assertEqual(m[k], makers[maker][k], maker)
+        llama = next(m for m in index["models"] if m["name"] == "Llama 4 Maverick")
+        # Size 3 (weight 4) and training 1 are the only differences from Meta's main model.
+        self.assertEqual(llama["points"] - mains["Meta (Llama)"]["points"], 13)
+        page = bdi.render_rankings(index)
+        others = page.split('<details class="others">')[1].split("</details>")[0]
+        for m in index["models"]:
+            self.assertEqual(f'<th scope="row">{m["name"]}</th>' in others, not m["main"], m["name"])
 
     def test_every_provider_logo_exists_and_matches_a_provider(self):
         providers = {p["name"]: p for p in json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))["providers"]}

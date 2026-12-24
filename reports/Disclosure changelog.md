@@ -1,6 +1,6 @@
 # AI Inference Disclosure Changelog
 
-*Index version:* `0.9.0-2026-12-22` (schema `1.0.0`, data as of `2026-12-22`).
+*Index version:* `0.9.0-2026-12-24` (schema `1.1.0`, data as of `2026-12-24`).
 
 This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **45 graded companies**, **78 mapped endpoints**, and **51 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
 
@@ -10,7 +10,7 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | :--- | ---: |
 | Graded companies (makers / hosts) | 45 (20 / 25) |
 | Companies reaching Tier S (>=75% of disclosure points) | 0 |
-| Mean company disclosure score | 26.3% |
+| Mean company disclosure score | 23.7% |
 | Mapped inference providers / endpoints | 78 |
 | Providers with official location docs | 15 |
 | Providers with published PUE | 9 |
@@ -23,13 +23,25 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | Tier | Threshold | Meaning | Companies |
 | :--- | :--- | :--- | ---: |
 | **S** | >= 75% | Tells you for every request | 0 |
-| **A** | >= 40% | Enough to estimate a request, and the most published | 6 |
-| **B** | >= 30% | Enough to estimate a request, with big gaps | 11 |
-| **C** | >= 20% | Some of it, or hides the size of its main model | 12 |
-| **D** | >= 15% | Little more than the country and the chips | 10 |
-| **F** | < 10% | Close to nothing | 6 |
+| **A** | >= 40% | Enough to estimate a request, and the most published | 3 |
+| **B** | >= 30% | Enough to estimate a request, with big gaps | 10 |
+| **C** | >= 20% | Some of it, or hides the size of its main model | 13 |
+| **D** | >= 15% | Little more than the country and the chips | 9 |
+| **F** | < 10% | Close to nothing | 10 |
 
 ## Longitudinal changelog
+
+### 2026-12-24 (`model-rankings`)
+
+*Makers ranked by their main model; sources checked again*
+
+- Companies added (24): AI21 Labs (Jamba), Amazon Nova, Baidu (ERNIE), Baseten, ByteDance (Seed), Chutes, Cloudflare (Workers AI), Cohere, Databricks (Mosaic AI), DigitalOcean (Gradient AI), FriendliAI, Meta (Llama), Modal, NVIDIA (Nemotron / NIM), Novita AI, Nscale, Parasail, Perplexity, SambaNova, SiliconFlow, StepFun, Tencent (Hunyuan), Tenstorrent, Venice AI
+- Company **DeepInfra**: tier D -> F
+- Company **Mistral**: score 7/24 -> 6/24, per_request_energy (1 -> 0)
+- Company **Moonshot AI**: tier D -> F
+- Company **Together**: tier D -> F
+- Company **Z.AI**: tier D -> F, score 4/24 -> 3/24, model_size (3 -> 2)
+- Providers added (5): Databricks, DigitalOcean, Meta, Modal, Nscale
 
 ### 2026-12-18 (`062e3bb`)
 

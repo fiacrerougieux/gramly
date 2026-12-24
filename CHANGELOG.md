@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The rankings now score each maker on its current main model, and older and other models keep their own dated rows. Before, a maker could keep points for a model it had replaced. Meta, ByteDance and StepFun lose their size points because we found no size published by the maker for Muse Wonder, Seed2.1 Pro or Step 5. Mistral's 2025 footprint figure moves to Mistral Large 2, the model it was measured on.
+- Checked the grades that count the most against their sources. Six locations relied on OpenRouter, which breaks our rule that a company has to publish it itself. StepFun and Venice AI say it on their own pages, Tencent drops to 1, and NVIDIA, SiliconFlow and Tenstorrent drop to 0.
+- Corrected a note in the estimator. The server power slope of 1.36 comes from two points of a sweep, and a fit of all five gives 1.26. No estimates changed.
 - Added an experimental load model, in a report only. Given measured throughput, it beats constant power at every load on the metered server (typically 1.03 times off on later hours, against 1.06) and with 20 steady users (1.23 against 1.32). No estimates changed.
 - Tested whether a busy-server correction transfers to a system it has not seen. It cuts the typical error from 3.9 to 1.6 times, but makes one of six systems worse.
 - The light load report explains why the same server is quoted as about 32, 11 and 46 times the default.

@@ -22,7 +22,8 @@
   let byCriterion = false;
 
   const companies = rows.map(row => {
-    const name = row.querySelector('strong').textContent;
+    const model = row.querySelector('strong > span')?.firstChild.textContent;
+    const name = (model ? model + ', ' : '') + row.dataset.name;
     const dot = document.createElement('button');
     dot.type = 'button';
     dot.addEventListener('click', () => {
