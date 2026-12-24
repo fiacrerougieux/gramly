@@ -58,7 +58,8 @@ def timestamp(value):
     return datetime.strptime(value, "%m-%d-%Y %H:%M:%S.%f")
 
 
-def meter_window(text, start, end):
+def meter_window(text, start, end, total_only=False):
+    """Mean watts inside [start, end). Set total_only for older logs without per-channel readings."""
     samples = []
     for fields in csv.reader(text.splitlines()):
         if not fields:
@@ -76,7 +77,9 @@ def meter_window(text, start, end):
                 for i in range(4, len(fields))
                 if fields[i] == "Watts"
             ]
-            if not channels or not math.isclose(sum(channels), power, abs_tol=0.5):
+            if total_only and not channels:
+                pass
+            elif not channels or not math.isclose(sum(channels), power, abs_tol=0.5):
                 raise ValueError("Channel sum differs from total")
             samples.append((time, power))
     if (
