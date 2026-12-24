@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The dashboard now saves usage only when you import sessions. Saving the text of your conversations is a choice, off by default. You can delete one session, or all saved text, from the Sessions page. Text imported by earlier versions stays until you delete it. Chats and traces run through the dashboard are still saved with their text.
+- A hardware point now needs a chip the company names and says it runs in its own service or data centres. Saying what a model can run on, or what it was trained on, is not enough. Cohere, NVIDIA and StepFun lose their point. Alibaba, Baidu, Cerebras, Groq, Meta, Nebius and OpenAI keep theirs with a better source.
 - Rechecked the grades of 0 that count the most: location, hardware, model size and energy per request. Nine were wrong because the company had published something we missed. Alibaba gives total and active sizes for Qwen4-Max, which moves it from 11th to 1st among makers. Azure, Baidu, ByteDance, MiniMax, Mistral, Moonshot, Perplexity and Tencent each name a chip they use, so they gain one hardware point. The energy zeros were searched in groups and none changed.
 - The disclosure changelog said tier F was below 10%. The cutoff is 15%, and the report now says so.
 - Each rank now shows how far it moves when we halve or double our weights. Hosts mostly stay close to where they are, but makers can move a lot. The ranges are in the data files too, as `rank_low` and `rank_high`.

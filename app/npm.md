@@ -16,6 +16,6 @@ Open **Import** to scan local sources or select a Cursor CSV or OpenTelemetry JS
 
 Chat tools are limited to the startup project folder. Set `GRAMLY_WORKSPACE` to choose another project. Starting in your home directory or the filesystem root disables workspace chat.
 
-Imported conversation text and settings persist in `~/.grams-per-token` after npm cache cleanup or uninstall. Keep this directory private. Chat requests go to your selected provider. Emissions are estimates.
+Import saves usage only (token counts, times, models, project names and file paths) unless you tick **Also save the text of my conversations**. You can delete one session, or all saved text, from the Sessions page. Text imported by earlier versions stays until you delete it. Chats and traces run through the dashboard are still saved with their text. Data and settings persist in `~/.grams-per-token` after npm cache cleanup or uninstall. Keep this directory private. Chat requests go to your selected provider. Emissions are estimates.
 
 [Full documentation](https://github.com/fiacrerougieux/gramly)

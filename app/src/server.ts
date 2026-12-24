@@ -113,10 +113,13 @@ export function createApp(options?: AppServerOptions) {
       range?: { start: number; endExclusive: number };
       agents?: typeof ALL_AGENTS;
       maxFiles?: number;
+      saveText?: boolean;
     };
     if (!body || typeof body !== "object" || Array.isArray(body)) return c.json({ok:false},400);
     if (body.agents !== undefined && (!Array.isArray(body.agents) || body.agents.some(a=>!ALL_AGENTS.includes(a))))
       return c.json({ok:false,error:"Invalid agent"},400);
+    if (body.saveText !== undefined && typeof body.saveText !== "boolean")
+      return c.json({ok:false,error:"saveText must be true or false"},400);
     const range = body.range;
     if (range !== undefined && (!range || !Number.isSafeInteger(range.start) ||
         !Number.isSafeInteger(range.endExclusive) || range.start >= range.endExclusive)) {
@@ -126,6 +129,7 @@ export function createApp(options?: AppServerOptions) {
       range,
       agents: body.agents,
       maxFiles: body.maxFiles,
+      saveText: body.saveText,
     });
     return c.json({ ok: true, ...result });
   });
@@ -163,6 +167,15 @@ export function createApp(options?: AppServerOptions) {
     if (!detail.session) return c.json({ ok: false, error: "Session not found" }, 404);
     return c.json(detail);
   });
+
+  app.delete("/api/sessions/:id", (c) => {
+    const id = decodeURIComponent(c.req.param("id"));
+    if (!db.deleteSession(id)) return c.json({ ok: false, error: "Session not found" }, 404);
+    return c.json({ ok: true });
+  });
+
+  app.get("/api/saved-text", (c) => c.json(db.savedText()));
+  app.delete("/api/saved-text", (c) => c.json({ ok: true, sessions: db.deleteAllText() }));
 
   app.get("/api/search", (c) => {
     const q = c.req.query("q") || "";
