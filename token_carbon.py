@@ -252,8 +252,8 @@ INFRA_EMBODIED_UPLIFT_BAND = (1.25, 1.325, 1.40)
 # (reports/Model validation.md §5: ML.ENERGY dense B200 78.4%, H100 92.2%, InferenceX MoE 95.0%).
 RANGE_COVERAGE = (0.78, 0.95)
 # Default against whole-server AC meters (reports/MLPerf power validation.md, reports/Light load validation.md).
-WALL_CHECK = ("on 21 busy 8-GPU server runs across 6 systems, defaults averaged about 4x the measured energy "
-              "(95% interval 2.4 to 6.0x, 1/21 in band); on one lightly loaded server they were about 30x too low "
+WALL_CHECK = ("on 21 busy 8-GPU server runs across 6 systems, defaults averaged 3.8x the measured energy, "
+              "weighting systems equally (95% interval 2.4 to 6.0x, 1/21 in band); on one lightly loaded server they were about 30x too low "
               "over a month (439 of 645 hours had no requests; about 11x in active hours)")
 LIFETIME_S_LOW = 6 * 365 * 24 * 3600   # 6 yr -> lower embodied/s
 LIFETIME_S_HIGH = 4 * 365 * 24 * 3600  # 4 yr -> higher embodied/s

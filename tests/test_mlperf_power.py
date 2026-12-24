@@ -94,7 +94,8 @@ class PublishedClaim(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         s = power.evaluate(power.load())["headline"]
         self.assertEqual((s["runs"], s["systems"], s["in_band"], round(s["mean"])), (21, 6, 1, 4))
-        self.assertIn(f"{s['low']:.1f} to {s['high']:.1f}x", tc.WALL_CHECK)
+        self.assertIn(f"{s['system_mean']:.1f}x the measured energy, weighting systems equally "
+                      f"(95% interval {s['low']:.1f} to {s['high']:.1f}x", tc.WALL_CHECK)
         month = light.score(light.usable(light.load()), 2500)
         self.assertAlmostEqual(month["measured"] / month["mid"], 30, delta=5)
         for name in ("docs/research.html", "docs/tools.html", "docs/calculator.html", "docs/llms.txt", "app/public/dashboard.js",

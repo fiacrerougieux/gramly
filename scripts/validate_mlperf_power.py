@@ -170,7 +170,8 @@ def report(rows: list[dict]) -> str:
     out = [
         "# Gramly against every public MLPerf LLM power run", "",
         f"On {h['runs']} saturated whole-server runs across {h['systems']} systems, the default estimate averaged "
-        f"**{h['mean']:.1f} times** the measured energy per output token (95% interval {h['low']:.1f} to {h['high']:.1f}). "
+        f"**{h['system_mean']:.2f} times** the measured energy per output token, weighting each system equally "
+        f"(95% interval {h['low']:.1f} to {h['high']:.1f}). Weighting each run equally gives {h['mean']:.2f} times. "
         f"Single runs ranged from {h['min']:.2f} to {h['max']:.1f} times. "
         f"The reported energy range contained **{h['in_band']}/{h['runs']}** measurements.", "",
         "Every scored run is a busy eight-GPU NVIDIA server running TensorRT-LLM. "

@@ -1,0 +1,39 @@
+{
+ "_meta": {
+  "command": "python3 scripts/headline_results.py --write",
+  "run_sets": {
+   "6": "Power-limited (MaxQ) runs in reports/Wall validation.md. Part of the 18.",
+   "18": "Frozen historical comparison in reports/Candidate validation.md. Part of the 21.",
+   "21": "Every public MLPerf chat-model power run with a GPU profile, in reports/MLPerf power validation.md."
+  },
+  "interval": "t interval on system means. It belongs with system_mean, not run_mean."
+ },
+ "busy": {
+  "runs": 21,
+  "systems": 6,
+  "in_band": 1,
+  "system_mean": 3.77,
+  "interval_95": [
+   2.4,
+   6.0
+  ],
+  "run_mean": 3.9,
+  "min": 1.45,
+  "max": 10.17
+ },
+ "frozen_18": {
+  "runs": 18,
+  "in_band": 1,
+  "run_mean": 3.9
+ },
+ "light_load": {
+  "hours": 645,
+  "hours_without_requests": 439,
+  "month_times_low": 32.3,
+  "active_times_low": 10.9
+ },
+ "router": {
+  "models": 17,
+  "below_threshold": 15
+ }
+}

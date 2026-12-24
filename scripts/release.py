@@ -44,6 +44,7 @@ VERSION_RE = re.compile(r'^__version__ = "(\d+)\.(\d+)\.(\d+)"$', re.M)
 CITATION_VERSION_RE = re.compile(r'^version:\s*"[^"]+"$', re.M)
 CITATION_DATE_RE = re.compile(r'^date-released:\s*"[^"]+"$', re.M)
 BIBTEX_VERSION_RE = re.compile(r'^(\s*version\s*=\s*\{)\d+\.\d+\.\d+(\},?)$', re.M)
+ARCHIVE_DOI_RE = re.compile(r"To cite the exact \*\*v[\d.]+\*\* archive, use \[[^\]]+\]\([^)]+\)")
 PLAIN_CITATION_VERSION_RE = re.compile(r'(\*Gramly \(grams-per-token\)\* \(Version )\d+\.\d+\.\d+(\))')
 
 TYPES = {"feat": "minor", "fix": "patch", "perf": "patch", "data": "patch",
@@ -199,10 +200,23 @@ def write_citation(version: str, date: str) -> list[Path]:
     return updated
 
 
+def write_doi(doi: str) -> None:
+    """Point the README at the current version's archive. Zenodo mints the DOI after the release is published."""
+    if not re.fullmatch(r"10\.5281/zenodo\.\d+", doi):
+        sys.exit("expected a Zenodo DOI such as 10.5281/zenodo.123")
+    version = ".".join(map(str, current_version()))
+    text, n = ARCHIVE_DOI_RE.subn(f"To cite the exact **v{version}** archive, use [{doi}](https://doi.org/{doi})",
+                                  README_FILE.read_text(encoding="utf-8"))
+    if n != 1:
+        sys.exit("README.md needs exactly one archive citation line")
+    README_FILE.write_text(text, encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lint", action="store_true", help="Check every commit since the last tag")
     ap.add_argument("--lint-message", metavar="FILE", help="Check one commit message file (commit-msg hook)")
+    ap.add_argument("--doi", help="After release: put this version's Zenodo DOI in README.md")
     ap.add_argument("--write", action="store_true", help="Update files, commit and tag (never pushes)")
     ap.add_argument("--bump", choices=["major", "minor", "patch"], help="Override the computed bump")
     ap.add_argument("--date", default=None, help="Release date, YYYY-MM-DD (default: today, UTC)")
@@ -215,6 +229,10 @@ def main(argv: list[str] | None = None) -> int:
         if why:
             print(f"commit message: {why}\nSee scripts/release.py for the convention.", file=sys.stderr)
             return 1
+        return 0
+
+    if a.doi:
+        write_doi(a.doi)
         return 0
 
     tag = last_tag()
@@ -257,6 +275,7 @@ def main(argv: list[str] | None = None) -> int:
     git("commit", "-q", "-m", f"chore(release): v{new}", *[x for t in a.trailer for x in ("--trailer", t)])
     git("tag", "-a", f"v{new}", "-m", f"v{new}")
     print(f"committed and tagged v{new}; push with: git push --follow-tags")
+    print("once Zenodo archives the release, run: python3 scripts/release.py --doi 10.5281/zenodo.<id>")
     return 0
 
 

@@ -90,6 +90,20 @@ class Writing(unittest.TestCase):
         self.assertIn('date-released: "2026-12-20"\n', text)
         self.assertIn('title: "Gramly"\n', text)
 
+    def test_archive_doi_names_the_current_version(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "README.md"
+            line = "To cite the exact **v0.1.0** archive, use [10.5281/zenodo.1](https://doi.org/10.5281/zenodo.1). Next."
+            f.write_text(line)
+            with mock.patch.object(release, "README_FILE", f), mock.patch.object(release, "current_version", lambda: (0, 2, 0)):
+                self.assertEqual(release.main(["--doi", "10.5281/zenodo.22"]), 0)
+                self.assertEqual(f.read_text(), line.replace("0.1.0", "0.2.0").replace("zenodo.1", "zenodo.22"))
+                with self.assertRaises(SystemExit):
+                    release.write_doi("zenodo.22")
+                f.write_text("no citation")
+                with self.assertRaises(SystemExit):
+                    release.write_doi("10.5281/zenodo.22")
+
 
 if __name__ == "__main__":
     unittest.main()
