@@ -66,6 +66,29 @@ Adding GPUs barely raises output at this load, so energy per token goes up. The 
 
 The idle allowance is the estimator's fleet average. It was never meant for a server this quiet. With NVIDIA rows only (excluding the AMD MI325X row for `gpt-oss-120b`), the whole-month default drops from 2.7 to 2.2 J/token, so the shortfall widens from about 32× to about 40×.
 
+## What a constant already gets right
+
+Any load-aware model has to beat simple rules that know nothing about the model or the chips. We take this server's power from the first 7 days and score the 189 later hours with requests. **Every row is given the measured throughput**, so this compares watts and does not forecast demand.
+
+- **Idle power only:** always 2,527 W, the idle median.
+- **Constant power:** always 2,729 W, the average of 17 hours with requests.
+- **Idle plus default:** 2,527 W plus the default estimate. This counts some idle power twice, because the default already comes from the total power of busy hardware.
+
+Each cell is the typical error, then the average ratio of estimate to meter.
+
+| Output tokens/s | Hours or runs | Default | Idle power only | Constant power | Idle plus default |
+|---|---:|---:|---:|---:|---:|
+| Under 30 | 75 | 622×, 0.0016 | 1.01×, 0.99 | 1.07×, 1.07 | 1.01×, 1.00 |
+| 30 to 100 | 34 | 15.6×, 0.064 | 1.07×, 0.93 | 1.04×, 1.01 | 1.02×, 1.00 |
+| 100 to 300 | 67 | 7.57×, 0.13 | 1.12×, 0.90 | 1.05×, 0.97 | 1.05×, 1.04 |
+| Over 300 | 13 | 2.81×, 0.36 | 1.27×, 0.79 | 1.18×, 0.85 | 1.17×, 1.15 |
+| All later hours | 189 | 46.4×, 0.022 | 1.08×, 0.93 | 1.06×, 1.01 | 1.04×, 1.02 |
+| 20 steady users | 8 | 1.35×, 0.75 | 1.43×, 0.70 | 1.32×, 0.76 | 1.46×, 1.46 |
+
+Constant power is typically off by 1.06× on later hours, and stays between 1.06× and 1.07× if the first 3, 10 or 14 days are used instead. Idle plus default scores 1.04×, but its lead comes from hours below 100 tokens/s. With 20 steady users, constant power is off by 1.32× and idle plus default by 1.46×. Neither rule carries over to a busier load on the same machine.
+
+So a low error on quiet hours is weak evidence for a detailed model. The [measurement pilot](../studies/server_meter/README.md) scores every model against constant power, with measured and forecast throughput kept apart.
+
 ## Server power from GPU power
 
 The estimator converts GPU power to server power as 1,200 W plus 1.35 times GPU power. Applied to the logged GPU readings, it gives **0.983 times** the meter at the median hour (range 0.97 to 1.03). These readings were not used to fit it. So the shortfall above comes from how idle time and load are shared among tokens, not from this conversion.

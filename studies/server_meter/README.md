@@ -33,7 +33,17 @@ The [experiment protocol](../../reports/Serving%20experiment.md) defines the wid
 
 ### Freeze the design
 
-Start from [example.json](example.json). Its hashes are placeholders and its rates are illustrative. The example crosses caps 16, 32 and 64 with simultaneous submission and fixed rates of 1 and 4 requests/s. Each of five independently shuffled blocks contains all nine cells. Each run replays the same 256 tasks with 512 uncached input and 256 generated tokens. Choose rates during commissioning to span light and heavy demand. Check that the burst keeps the engine busy and that the clock tolerance distinguishes the timed traces. Spread blocks across at least two days.
+Start from [example.json](example.json). Its hashes are placeholders and its rates are illustrative. The example crosses caps 16, 32 and 64 with a backlog and fixed rates of 1 and 4 requests/s. Each of five independently shuffled blocks contains all nine cells. Every task has 512 uncached input and 256 generated tokens. Spread blocks across at least two days.
+
+**Every scored window lasts at least 15 minutes.** The earlier design sent 256 tasks per run. At 1,500 output tokens/s that takes about 44 seconds, or one or two readings from a meter that updates every 30 seconds. Arrivals now continue for `arrival_s` seconds, 960 in the example. All traces take tasks in order from the same workload, so a faster trace uses more of them.
+
+The backlog trace fills every slot at the start, then sends `backlog_rps` requests/s. Set that rate above what the server can finish at the largest cap. Analysis stops if the queue runs dry while tasks are still arriving. With the example rates, a server finishing 2.5 requests/s needs about 50 minutes to clear the backlog, so allow several hours per block.
+
+### Commission first
+
+Run one nine-cell block with `"stage": "commissioning"` and no forecasts. Use it to check feeds, clocks, window lengths, rates and the backlog. **These nine runs never count towards the 45**, whether or not they change the protocol. Their analysis reports `constant_W`, the mean server power across the runs. Record loaded idle power separately for `idle_W`.
+
+Then write a new config with `"stage": "scored"`, the SHA-256 of the commissioning results in `commissioning_sha256`, and the forecasts below. The planner refuses a real scored plan without them.
 
 For real collection, copy the example outside Git, set synthetic to false and replace both hashes. Hash the exact ordered workload and a separate fixed setup manifest with SHA-256. Record checkpoint, tokenizer, precision, engine revision, host, GPU layout, clocks, power caps, cache and retry policies, meter channels, resolution, uncertainty and clock checks in that manifest. Exclude the two experimental factors from the fixed setup. Keep source files, meter data and any private hashes outside Git.
 
@@ -53,7 +63,7 @@ Follow the plan's runs array in order. Warm up before each scored window. Start 
 Under "$PILOT/exports" create run-0001, run-0002 and so on. Use the [basic meter files](synthetic/) with these additions.
 
 - In run.json include the complete corresponding plan row, both configuration hashes and expected_decode_steps from an independent engine counter. Supply the actual settings and workload hashes from the run. Use consistent feed IDs throughout.
-- In attempts.csv use task IDs 0 through tasks minus one. Add first_token_utc and last_token_utc for successes. Arrival means server ingress. Only the earliest attempt per task must match the trace within tolerance_ms. Failed attempts and retries still consume energy.
+- In attempts.csv use task IDs from 0, one per offset in the trace. Add first_token_utc and last_token_utc for successes. Arrival means server ingress. Only the earliest attempt per task must match the trace within tolerance_ms. Failed attempts and retries still consume energy.
 - Add steps.csv with header `run_id,step,utc,active`. Record one row per decode step in order from step 1, counting active sequences once across all ranks. Exclude idle and prefill-only steps. Use one sequence per attempt. Retain raw queue, clock, power and token timing logs separately for verification.
 
 ### Analyse the paired blocks
@@ -66,9 +76,39 @@ python3 -m studies.server_meter.pilot analyse "$PILOT/plan.json" "$FROZEN_SHA256
 
 Invalid exports stop analysis. Preserve exclusions and repeat the whole affected block. A run with zero successes retains its Wh and excludes its block from paired summaries. Report failures alongside ratios to expose selection effects. Ratios divide Wh per successful task by the lowest cap at fixed demand or by backlog at fixed cap. The geometric mean weights blocks equally. Inspect per-block values and UTC days before interpreting repeatability. The latency fields describe successful attempts only. Mean token spacing per request excludes the first token and cannot establish a percentile of individual inter-token gaps.
 
-For optional prospective scoring, add estimator_revision and forecasts to the config **before freezing**. Each key combines cap and trace as in `16/backlog` or `16/1`. Each value maps default and every integer batch from 1 to the cap (string keys) to positive predicted whole-server AC Wh per successful task, including idle within the same window definition. For example, a synthetic cap-two curve is `{"default":4,"1":2,"2":1}`. Use the same fixed estimator and assumptions across arms. Do not substitute GPU joules or fit to the scored windows. Omit forecasts if no comparable prediction exists.
+For prospective scoring, add estimator_revision and forecasts to the config **before freezing**. Each key combines cap and trace as in `16/backlog` or `16/1`. Each value maps default and every integer batch from 1 to the cap (string keys) to positive predicted whole-server AC Wh per successful task, including idle within the same window definition. For example, a synthetic cap-two curve is `{"default":4,"1":2,"2":1}`. Use the same fixed estimator and assumptions across arms. Do not substitute GPU joules or fit to the scored windows. Every real scored plan needs them.
 
-Observed batch is the unweighted mean across decode steps. The scorer interpolates adjacent frozen predictions at that mean. Positive improvement means lower absolute log error than default. Bias is the geometric mean predicted/measured ratio. Typical error is the exponential of mean absolute log error. The cap arm is diagnostic. This is conditional scoring given observed concurrency. It does not forecast queueing from arrival rates. Results are descriptive and require independent confirmation before changing production.
+Also freeze these fields:
+
+| Field | Meaning |
+|---|---|
+| `commissioning_sha256` | Digest of the commissioning results |
+| `idle_W` | Loaded idle power of the whole server |
+| `constant_W` | Mean server power from commissioning |
+| `forecast_output_tokens_per_s` | Predicted successful output tokens/s over the whole window, for every cell |
+| `load_model_W` (optional) | For each cap, `[output tokens/s, server W]` points from the load-aware model |
+
+Predictions are scored in two groups, because they answer different questions.
+
+| Group | Question | Methods |
+|---|---|---|
+| `measured` | Can we reconstruct energy from the server's own telemetry? | `observed` batch, `idle`, `constant`, `load` |
+| `forecast` | Can we predict energy before the run? | `default`, `cap`, `idle_forecast`, `constant_forecast`, `load_forecast` |
+
+In the measured group, `idle`, `constant` and `load` divide watts by the same throughput the meter window had. Throughput cancels, so their error is purely an error in watts. `throughput_forecast` scores the predicted throughput on its own. At a fixed rate the server can keep up with, that forecast is nearly given by the arrival rate, so read the backlog cells separately.
+
+### Pass marks
+
+These are fixed in `PASS` in [pilot.py](pilot.py), whose hash is part of the frozen plan. A method passes on one system only if all of these hold:
+
+- at least 45 accepted runs in five complete blocks, with no failed block
+- typical error of at most 1.20×
+- bias from 0.95 to 1.05
+- lower error than constant power in **every** block, within its own group
+
+Constant power is the bar because it is hard to beat. On the metered ORFEO server it is typically off by [1.06× on later hours](../../reports/Light%20load%20validation.md#what-a-constant-already-gets-right) without knowing the model or the chips. Passing on one system does not show that a method works elsewhere.
+
+Observed batch is the unweighted mean across decode steps. The scorer interpolates adjacent frozen predictions at that mean. Positive improvement means the observed-batch prediction has lower absolute log error than default. It compares across groups, so it shows the value of knowing the batch and not which method is better. Bias is the geometric mean predicted/measured ratio. Typical error is the exponential of mean absolute log error. The cap arm is diagnostic. Results are descriptive and require independent confirmation before changing production.
 
 Run the synthetic checks with `python3 scripts/no_network.py -- python3 -m unittest tests.test_server_meter tests.test_server_pilot`.
 
@@ -98,9 +138,9 @@ No new trace data are redistributed. Preserve a genuinely unseen hardware/model 
 
 ## Phase 4 collection
 
-Run the client on the dedicated node with Python 3.11+, NVIDIA drivers and vLLM listening on loopback. Commission one engine with prefix caching disabled, no retries, one sequence per request, and the planned server max_num_seqs. Check the engine accepts token-ID completions, ignore_eos, add_special_tokens=false and request_id. Confirm it preserves the submitted identifier at ingress and provides the [two scheduler gauges](https://docs.vllm.ai/en/latest/design/metrics/). Pin the engine and collector revisions in setup.json. Do a disposable rehearsal first. A 256-thread burst may exceed the example 20 ms tolerance. Verify ingress against the frozen schedule before scoring.
+Run the client on the dedicated node with Python 3.11+, NVIDIA drivers and vLLM listening on loopback. Commission one engine with prefix caching disabled, no retries, one sequence per request, and the planned server max_num_seqs. Check the engine accepts token-ID completions, ignore_eos, add_special_tokens=false and request_id. Confirm it preserves the submitted identifier at ingress and provides the [two scheduler gauges](https://docs.vllm.ai/en/latest/design/metrics/). Pin the engine and collector revisions in setup.json. Do a disposable rehearsal first. The opening burst fills the largest cap at once and may exceed the example 20 ms tolerance. A deep backlog holds thousands of connections open, so raise the open-file limit on both client and server. Verify ingress against the frozen schedule before scoring.
 
-1. Store an ordered JSON array of fixed-length integer token-ID arrays in workload.json and the fixed manifest including a string model field in setup.json under PILOT. Hash their exact bytes for the Phase 3 plan. Use private storage with umask 077. Pre-arm all AC channels and the instrumented engine. Choose START as a future UTC ISO timestamp coinciding with a real meter sample, allowing several seconds to prepare. Set RUN to the next plan ID.
+1. Store an ordered JSON array of fixed-length integer token-ID arrays in workload.json, one per task of the longest trace, and the fixed manifest including a string model field in setup.json under PILOT. Hash their exact bytes for the Phase 3 plan. Use private storage with umask 077. Pre-arm all AC channels and the instrumented engine. Choose START as a future UTC ISO timestamp coinciding with a real meter sample, allowing several seconds to prepare. Set RUN to the next plan ID.
 2. Warm up and drain. Run the replay command below. It sends requests independently of responses. It writes timing, HTTP status and token counts without text to raw/RUN/client.json and samples scheduler gauges and nvidia-smi to telemetry.jsonl. The default interval is a one-second pause between samples. Verify monitoring overhead, gauge freshness and GPU identities. Transport errors invalidate the collection. Keep the raw directory for diagnosis.
 3. Drain and stop the meter on a common endpoint. Supply the three instrument files below under raw/RUN. Export after checking clocks, feeds and isolation. The exporter validates with Phase 3 before publishing exports/RUN. Repeat in plan order, then run the Phase 3 analysis.
 
@@ -122,6 +162,6 @@ The client cannot observe exact decode steps or physical AC feeds through stock 
 
 ### Partner pilot request
 
-Seek dedicated access to a single engine with independent cumulative AC counters on every feed, server ingress and decoder instrumentation, and a second GPU configuration for replication. Agree on meter uncertainty, clock alignment, privacy and publication of aggregates before scheduling. Reserve commissioning plus five randomised nine-cell blocks over at least two days on each system. Record idle controls separately. Archive the plan and both methods' prospective throughput and AC predictions before measurement. The experimental sequence cap differs from a GPU board power limit. Phase 3's observed-batch score alone cannot test the Phase 2 power-cap baseline. Establish a matching workload and hardware specification for both predictors first.
+Seek dedicated access to a single engine with independent cumulative AC counters on every feed, server ingress and decoder instrumentation, and a second GPU configuration for replication. Agree on meter uncertainty, clock alignment, privacy and publication of aggregates before scheduling. Ask for the meter's update interval and 15-minute windows with exact counter readings at both ends. Reserve a nine-run commissioning block plus five randomised nine-cell blocks over at least two days on each system. Record idle controls separately. Archive the plan and both methods' prospective throughput and AC predictions before measurement. The experimental sequence cap differs from a GPU board power limit. Phase 3's observed-batch score alone cannot test the Phase 2 power-cap baseline. Establish a matching workload and hardware specification for both predictors first.
 
-Require at least 45 valid independent controlled runs, typical throughput and AC energy errors each at most 1.20×, energy bias from 0.95 through 1.05 and reproducible paired gains over cap only on both systems before considering integration. Report block-level differences and failures. Keep second-system outcomes sealed through model selection.
+Before considering integration, require the [pass marks](#pass-marks) and a typical throughput error of at most 1.20× on both systems, plus reproducible paired gains over cap only. Report block-level differences and failures. Keep second-system outcomes sealed through model selection.

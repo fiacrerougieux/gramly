@@ -34,6 +34,6 @@ Use the [disclosure index](../docs/disclosure-index.html) and [minimum disclosur
 
 ## GR-06 · Independent experimental validation · Seeking partners
 
-**Can the model meet the targets on an unseen dedicated server?** We expect mode plus cap to outperform cap alone under controlled arrivals.
+**Can the model meet the targets on an unseen dedicated server?** We expect mode plus cap to outperform cap alone under controlled arrivals. Any load-aware model must also beat constant server power.
 
 The [pilot](../studies/server_meter/README.md) has synthetic checks only. Next, collect a randomised sweep with independently metered AC, compare paired forecasts and publish failures and exclusions. One machine cannot establish transfer. Reserve a second site for replication.

@@ -44,6 +44,26 @@ class LightLoad(unittest.TestCase):
         self.assertEqual(light.bins([mixed], 2500, "gpt_oss_120b"), [])
         self.assertEqual(len(light.bins([mixed], 2500)), 1)
 
+    def test_baselines_learn_only_from_earlier_days(self):
+        def on(day, h, watts, out=0):
+            return {**hour(watts, out), "hour_utc": f"2026-01-{day:02}T{h:02}:00"}
+        hours = [on(1, 0, 1000), on(1, 1, 1000), on(1, 2, 1000), on(1, 3, 2000, 3600), on(2, 0, 4000, 3600), on(2, 1, 9000)]
+        result = light.baselines(hours, 1)
+        self.assertEqual((result["idle_w"], result["constant_w"], result["train_hours"]), (1000, 2000, 1))
+        scores = {label: (n, e) for label, n, e in result["groups"] if n}["All later hours"]
+        self.assertEqual(scores[0], 1)  # the idle hour has no tokens to score
+        self.assertAlmostEqual(scores[1]["constant"][0], 2)
+        self.assertAlmostEqual(scores[1]["constant"][1], 0.5)
+        self.assertAlmostEqual(scores[1]["idle"][1], 0.25)
+
+    def test_constant_power_is_hard_to_beat_on_quiet_hours(self):
+        result = light.baselines(light.usable(light.load()))
+        scores = {label: e for label, _, e in result["groups"]}
+        self.assertAlmostEqual(result["constant_w"], 2729, delta=1)
+        self.assertLess(scores["All later hours"]["constant"][0], 1.07)
+        self.assertGreater(scores["20 steady users"]["constant"][0], 1.3)
+        self.assertGreater(scores["20 steady users"]["idle_plus"][0], scores["20 steady users"]["constant"][0])
+
     def test_source_data_is_consistent_and_anonymous(self):
         data = light.load()
         self.assertEqual(data["_meta"]["license"], "CC-BY-4.0")
