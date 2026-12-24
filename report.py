@@ -671,11 +671,13 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
         if e["kind"] == "estimated":
             est_mid += e["mid"]
         mm = model_meta.setdefault(c.model, {"kind": e["kind"], "tiers": defaultdict(int), "providers": defaultdict(int),
+                                             "by_provider": defaultdict(_blank),
                                              "zones": {}, "loc": set(), "dq": defaultdict(list),
                                              "located": 0, "pue": set(), "hw": set(), "methods": defaultdict(int)})
         if e.get("tier"):
             mm["tiers"][e["tier"]] += 1
         mm["providers"][c.provider or "unknown"] += 1
+        _add(mm["by_provider"][c.provider or "unknown"], c, e, usd)
         mm["zones"].update(e.get("grid") or {})
         mm["loc"].add(e.get("loc") or "")
         mm["pue"].add(tuple(e.get("pue") or ()))
@@ -707,6 +709,8 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
         row = {"model": m, **acc, "kind": mm["kind"], "tier": tiers[0] if tiers else None,
                "other_tiers": {t: mm["tiers"][t] for t in tiers[1:]},
                "providers": dict(mm["providers"]),
+               "provider_totals": {p: {k: v[k] for k in ("calls", "usd", "lo", "mid", "hi", "emb")}
+                                   for p, v in mm["by_provider"].items()},
                "zones": {z: v for z, v in sorted(mm["zones"].items())},
                "location": sorted(x for x in mm["loc"] if x),
                "pue": [list(p) for p in sorted(mm["pue"]) if p],
@@ -856,14 +860,12 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
 
     for m in rep.get("models", []):
         m_calls = int(m.get("calls") or 0)
-        providers = m.get("providers") or {"unknown": m_calls}
-        total_p_calls = sum(int(v) for v in providers.values()) or 1
         models_out.append({
             "model": m["model"],
             "size_basis": m.get("kind"),
             "closed_tier": m.get("tier"),
             "calls": m_calls,
-            "prompt_tokens": int(m.get("in") or 0),
+            "prompt_tokens": int(m["prompt"]),
             "cached_tokens": int(m.get("cached") or 0),
             "output_tokens": int(m.get("out") or 0),
             "estimated_spend_usd": round(float(m.get("usd") or 0.0), 4),
@@ -872,10 +874,10 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
             "usage_co2e_kg_high": round(float(m.get("hi") or 0.0) / 1000.0, 6),
             "embodied_co2e_kg": round(float(m.get("emb") or 0.0) / 1000.0, 6),
             "data_quality": m.get("data_quality") or {},
-            "providers": dict(providers),
+            "providers": dict(m["providers"]),
         })
-        for pname, pcalls in providers.items():
-            share = float(pcalls) / float(total_p_calls)
+        # Each provider keeps the sum of its own calls: grids, prices and request sizes all differ.
+        for pname, pt in m["provider_totals"].items():
             p_entry = tc.PROVIDER_ZONES.get(pname, {})
             raw_proc = p_entry.get("procurement")
             proc_info: dict = raw_proc if isinstance(raw_proc, dict) else {}
@@ -895,12 +897,12 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
                 "embodied_co2e_kg": 0.0,
                 "models": set(),
             })
-            acc["calls"] += int(pcalls)
-            acc["estimated_spend_usd"] += float(m.get("usd") or 0.0) * share
-            acc["usage_co2e_kg_low"] += (float(m.get("lo") or 0.0) / 1000.0) * share
-            acc["usage_co2e_kg_mid"] += (float(m.get("mid") or 0.0) / 1000.0) * share
-            acc["usage_co2e_kg_high"] += (float(m.get("hi") or 0.0) / 1000.0) * share
-            acc["embodied_co2e_kg"] += (float(m.get("emb") or 0.0) / 1000.0) * share
+            acc["calls"] += pt["calls"]
+            acc["estimated_spend_usd"] += pt["usd"]
+            acc["usage_co2e_kg_low"] += pt["lo"] / 1000.0
+            acc["usage_co2e_kg_mid"] += pt["mid"] / 1000.0
+            acc["usage_co2e_kg_high"] += pt["hi"] / 1000.0
+            acc["embodied_co2e_kg"] += pt["emb"] / 1000.0
             acc["models"].add(m["model"])
 
     by_provider = []
@@ -924,8 +926,9 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
             "models": sorted(acc["models"]),
         })
 
-    prompt_toks = int(t.get("in") or 0)
+    prompt_toks = int(t["prompt"])
     cached_toks = int(t.get("cached") or 0)
+    write_toks = int(t["write"])
     cache_pct = round(100.0 * cached_toks / prompt_toks, 1) if prompt_toks > 0 else 0.0
     emb_kg = round(float(t.get("emb") or 0.0) / 1000.0, 6)
     u_lo_kg = round(float(t.get("lo") or 0.0) / 1000.0, 6)
@@ -940,12 +943,11 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
             "saved_co2e_kg_low": round(float(sg[0]) / 1000.0, 6),
             "saved_co2e_kg_mid": round(float(sg[1]) / 1000.0, 6),
             "saved_co2e_kg_high": round(float(sg[2]) / 1000.0, 6),
-            "saved_pct": lv.get("pct"),
-            "saved_usd": lv.get("saved_usd"),
+            "saved_pct": lv.get("saved_pct"),
         })
 
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "is_modelled": True,
         "certification_status": (
             "Modelled scenario only; NOT a formal GHG Protocol / ISO 14064-1 assured inventory. "
@@ -967,8 +969,8 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
             "calls": int(t.get("calls") or 0),
             "prompt_tokens": prompt_toks,
             "cached_tokens": cached_toks,
-            "uncached_tokens": max(0, prompt_toks - cached_toks),
-            "cache_write_tokens": int(t.get("cache_write") or 0),
+            "uncached_tokens": max(0, prompt_toks - cached_toks - write_toks),
+            "cache_write_tokens": write_toks,
             "output_tokens": int(t.get("out") or 0),
             "cache_hit_rate_pct": cache_pct,
             "estimated_spend_usd": round(float(t.get("usd") or 0.0), 4),

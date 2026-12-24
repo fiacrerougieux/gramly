@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -113,6 +113,116 @@ export const DEFAULT_ALLOWED_DOMAINS = [
   "raw.githubusercontent.com",
 ];
 
+// Shell commands cannot read these. The workspace and the tools below are opened again inside them.
+const PRIVATE_ROOTS = [os.homedir(), "/Users", "/home", "/Volumes", "/mnt", "/media"];
+
+// Language tools people install in their home folder. Folders known to hold credentials
+// (such as ~/.cargo or ~/.local/share as a whole) are left out on purpose.
+const HOME_TOOLS = [
+  ".bun/bin", ".bun/install", ".deno/bin", ".cargo/bin", ".rustup", "go/bin", ".local/bin", ".npm-global",
+  ".nvm", ".volta", ".fnm", ".local/share/fnm", ".local/share/mise", ".local/share/uv", ".local/share/pnpm",
+  "Library/pnpm", "Library/Python", ".asdf", ".pyenv", ".rbenv", "miniconda3", "anaconda3", "miniforge3",
+];
+
+/** Read rules for shell commands. A protected path inside the workspace stays blocked. */
+export function shellReadRules(workspaceReal: string): { denyRead: string[]; allowRead: string[] } {
+  const exists = (p: string) => fs.existsSync(p);
+  return {
+    denyRead: [
+      ...new Set(PRIVATE_ROOTS.filter(exists)),
+      ...defaultDeniedReadPaths(),
+      ...protectedNames.map(name => path.join(workspaceReal, name)),
+    ],
+    allowRead: [workspaceReal, ...HOME_TOOLS.map(name => path.join(os.homedir(), name)).filter(exists)],
+  };
+}
+
+const MAX_OUTPUT_BYTES = 10 * 1024 * 1024;
+const running = new Set<number>();
+
+function killTree(pid: number): void {
+  try {
+    if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"], { windowsHide: true });
+    else process.kill(-pid, "SIGKILL");
+  } catch {
+    // Already gone.
+  }
+}
+
+// Commands have their own process group, so Ctrl-C in the terminal does not reach them.
+process.on("exit", () => running.forEach(killTree));
+
+export interface ShellOptions {
+  onData: (data: Buffer) => void;
+  signal?: AbortSignal;
+  timeout?: number;
+}
+
+/** Runs a command that is already wrapped. A timeout, an abort or too much output stops everything it started. */
+export async function runShell(
+  script: string,
+  cwd: string,
+  options: ShellOptions,
+  maxOutputBytes = MAX_OUTPUT_BYTES,
+): Promise<{ exitCode: number | null }> {
+  if (options.signal?.aborted) throw new Error("aborted");
+
+  return new Promise((resolve, reject) => {
+    const child = spawn("sh", ["-c", script], {
+      cwd,
+      // The home folder is unreadable in the sandbox, and git stops if it cannot open its global config.
+      env: { ...cleanToolEnv(process.env), GIT_CONFIG_GLOBAL: os.devNull },
+      stdio: ["ignore", "pipe", "pipe"],
+      detached: process.platform !== "win32", // own process group, so the whole tree can be stopped
+    });
+    const pid = child.pid;
+    if (pid) running.add(pid);
+
+    // "timeout:<seconds>" and "aborted" are the messages pi's bash tool looks for.
+    let stopped: Error | undefined;
+    const stop = (reason: Error) => {
+      stopped ??= reason;
+      if (pid) killTree(pid);
+    };
+    const timer = options.timeout && options.timeout > 0
+      ? setTimeout(() => stop(new Error(`timeout:${options.timeout}`)), options.timeout * 1000)
+      : undefined;
+    const onAbort = () => stop(new Error("aborted"));
+    options.signal?.addEventListener("abort", onAbort, { once: true });
+    const finish = () => {
+      if (timer) clearTimeout(timer);
+      options.signal?.removeEventListener("abort", onAbort);
+      if (pid) running.delete(pid);
+    };
+
+    let bytes = 0;
+    let overLimit = false;
+    const onChunk = (chunk: Buffer) => {
+      if (overLimit) return;
+      const room = maxOutputBytes - bytes;
+      bytes += chunk.length;
+      if (chunk.length <= room) return options.onData(chunk);
+      overLimit = true;
+      options.onData(chunk.subarray(0, room));
+      options.onData(Buffer.from(`\n[Stopped: output passed the ${maxOutputBytes} byte limit]\n`));
+      if (pid) killTree(pid);
+    };
+    child.stdout?.on("data", onChunk);
+    child.stderr?.on("data", onChunk);
+
+    child.on("error", (err) => {
+      finish();
+      reject(err);
+    });
+
+    child.on("close", (code) => {
+      finish();
+      if (stopped) reject(stopped);
+      else resolve({ exitCode: overLimit ? 1 : code });
+    });
+  });
+}
+
 export interface SandboxStatus {
   available: boolean;
   platform: NodeJS.Platform;
@@ -179,16 +289,17 @@ export class SandboxedBashRunner {
         return this.status;
       }
 
-      const denied = [...defaultDeniedReadPaths(), ...protectedNames.map(name => path.join(workspaceReal, name))];
+      const { denyRead, allowRead } = shellReadRules(workspaceReal);
       const config: SandboxRuntimeConfig = {
         network: {
           allowedDomains: [...new Set([...this.allowedDomains, ...(extraAllowedDomains ?? [])])],
           deniedDomains: [],
         },
         filesystem: {
-          denyRead: denied,
+          denyRead,
+          allowRead,
           allowWrite: [workspaceReal],
-          denyWrite: denied,
+          denyWrite: [...defaultDeniedReadPaths(), ...protectedNames.map(name => path.join(workspaceReal, name))],
         },
       };
 
@@ -215,11 +326,7 @@ export class SandboxedBashRunner {
   async exec(
     command: string,
     workspaceDir: string,
-    options: {
-      onData: (data: Buffer) => void;
-      signal?: AbortSignal;
-      timeout?: number;
-    },
+    options: ShellOptions,
   ): Promise<{ exitCode: number | null; blocked?: boolean; blockReason?: string }> {
     const st = await this.ensureInitialized(workspaceDir);
     if (!st.available) {
@@ -236,39 +343,6 @@ export class SandboxedBashRunner {
       commandText: command,
     });
 
-    return new Promise((resolve, reject) => {
-      const child = spawn("sh", ["-c", wrapped], {
-        cwd: workspaceReal,
-        env: cleanToolEnv(process.env),
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      if (options.timeout && options.timeout > 0) {
-        timer = setTimeout(() => {
-          child.kill("SIGKILL");
-        }, options.timeout * 1000);
-      }
-
-      const onAbort = () => {
-        child.kill("SIGKILL");
-      };
-      options.signal?.addEventListener("abort", onAbort, { once: true });
-
-      child.stdout?.on("data", (chunk: Buffer) => options.onData(chunk));
-      child.stderr?.on("data", (chunk: Buffer) => options.onData(chunk));
-
-      child.on("error", (err) => {
-        if (timer) clearTimeout(timer);
-        options.signal?.removeEventListener("abort", onAbort);
-        reject(err);
-      });
-
-      child.on("close", (code) => {
-        if (timer) clearTimeout(timer);
-        options.signal?.removeEventListener("abort", onAbort);
-        resolve({ exitCode: code });
-      });
-    });
+    return runShell(wrapped, workspaceReal, options);
   }
 }

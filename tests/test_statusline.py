@@ -55,6 +55,29 @@ class StatuslineTests(unittest.TestCase):
         self.assertIn("tok", line)
         self.assertIn("call", line)
 
+    def test_failed_estimates_are_shown(self):
+        tp = _first_claude_jsonl()
+        real = statusline.report.estimate_call
+        total = statusline._estimate_transcript(tp, use_cache=False)
+        self.assertGreater(total["calls"], 1)
+        self.assertEqual(total["failed_calls"], 0)
+        seen = []
+
+        def first_fails(c, **kw):
+            seen.append(c)
+            return {"err": "ValueError: x"} if len(seen) == 1 else real(c, **kw)
+
+        with mock.patch.object(statusline.report, "estimate_call", side_effect=first_fails):
+            some = statusline._estimate_transcript(tp, use_cache=False)
+        self.assertEqual(some["failed_calls"], 1)
+        self.assertEqual(some["tokens_prompt"], total["tokens_prompt"])
+        self.assertIn(f"1 of {total['calls']} calls not estimated", statusline.format_statusline(some))
+        with mock.patch.object(statusline.report, "estimate_call", return_value={"err": "ValueError: x"}):
+            none = statusline._estimate_transcript(tp, use_cache=False)
+        line = statusline.format_statusline(none, verbose=True)
+        self.assertIn("CO2e not estimated", line)
+        self.assertNotIn("0 g", line)
+
     def test_fallback_to_current_usage_when_transcript_missing(self):
         payload = {
             "transcript_path": "/nonexistent/session.jsonl",
