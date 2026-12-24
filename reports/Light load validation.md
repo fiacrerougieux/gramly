@@ -66,6 +66,19 @@ Adding GPUs barely raises output at this load, so energy per token goes up. The 
 
 The idle allowance is the estimator's fleet average. It was never meant for a server this quiet. With NVIDIA rows only (excluding the AMD MI325X row for `gpt-oss-120b`), the whole-month default drops from 2.7 to 2.2 J/token, so the shortfall widens from about 32× to about 40×.
 
+## Why we quote different factors for this server
+
+They all come from the same readings, but they measure different things.
+
+| Figure | What it is |
+|---|---|
+| about 32× too low | All energy over all 645 hours, idle hours included, against the default for all the tokens |
+| about 11× too low | The same, for the 206 hours with requests |
+| 46× typical error | Every later hour with requests counts the same (189 hours), so the many hours with very few tokens dominate |
+| 2.8× to 15× too low | Only hours at 30 or more output tokens/s, grouped by rate. The calculator's quiet server case uses this one |
+
+None of these include the idle allowance.
+
 ## What a constant already gets right
 
 Any load-aware model has to beat simple rules that know nothing about the model or the chips. We take this server's power from the first 7 days and score the 189 later hours with requests. **Every row is given the measured throughput**, so this compares watts and does not forecast demand.

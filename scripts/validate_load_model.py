@@ -105,6 +105,21 @@ def busy_servers(idle_share: float) -> dict[str, list[dict]]:
     return dict(sorted(systems.items()))
 
 
+def transfer() -> list[dict]:
+    """Fit one busy-server correction, and the range of readings, without a system. Then test on it."""
+    systems = defaultdict(list)
+    for r, band in mlperf.evaluate(mlperf.load())["chat"]:
+        systems[r["system"]].append(mlperf.measured_j(r) / band[1])
+    rows = []
+    for name, seen in sorted(systems.items()):
+        others = [v for k, v in systems.items() if k != name]
+        # Systems count equally, because runs on one server are not independent.
+        factor = math.exp(stats.mean(stats.mean(map(math.log, v)) for v in others))
+        low, high = min(map(min, others)), max(map(max, others))
+        rows += [{"system": name, "default": 1 / x, "corrected": factor / x, "covered": low <= x <= high} for x in seen]
+    return rows
+
+
 def report() -> str:
     o = orfeo()
     rows, steady = o["rows"], o["steady"]
@@ -122,6 +137,9 @@ def report() -> str:
     lo, hi = day_interval(rows)
     cuts = [orfeo(d)["rows"] for d in (3, 10, 14)]
     wins = sum(abs(math.log(r["load"])) < abs(math.log(r["constant"])) for r in steady)
+    moved, left_out = transfer(), defaultdict(list)
+    for r in moved:
+        left_out[r["system"]].append(r)
     capped = sum(r["load"] == r["busy"] for r in runs)
     won = all(typical(v, "load") < typical(v, "constant") for _, v in [*bands, ("", steady)])
     out = [
@@ -160,6 +178,17 @@ def report() -> str:
         "So these runs check our figure for a full server, and say little about the formula itself. What it adds is one rule that covers quiet and full servers.", "",
         f"On the two-GPU server it still reads low at 1 request per second ({min(r['load'] for r in second):.2f} of the sensor at worst). "
         "Those GPUs draw close to full power as soon as a few requests overlap, and the formula assumes power rises in line with tokens.", "",
+        "## Does a busy-server correction transfer?", "",
+        "The calculator's busy case is the range of these MLPerf readings divided by our default. To see if that carries over to a new system, "
+        "we leave one out, take the range and a single correction factor from the other five, and test on the one we left out.", "",
+        "| System left out | Runs | Default | Corrected | Runs inside the others' range |", "|---|---:|---:|---:|---:|",
+        *(f"| {name} | {len(v)} | {cell(v, 'default')} | {cell(v, 'corrected')} | {sum(r['covered'] for r in v)} |" for name, v in left_out.items()),
+        f"| All | {len(moved)} | {cell(moved, 'default')} | {cell(moved, 'corrected')} | {sum(r['covered'] for r in moved)} |", "",
+        "Only partly. The correction helps on most systems, but "
+        + " and ".join(f"on the {k} it makes things worse, and covers {sum(r['covered'] for r in v)} of its {len(v)} runs" for k, v in left_out.items() if typical(v, "corrected") > typical(v, "default"))
+        + ". So the busy case is an example of what meters have read, and not a correction to apply to any busy server. "
+        "The other two cases come from one machine, so we can't run this test on them. "
+        "The correction doesn't know the throughput and the load model does, so their errors can't be compared directly.", "",
         "## What we tried and dropped", "",
         f"The rejected version assumes {DUTY_SHARE:.0%} of the GPUs run at full power whenever there is a request. It lost to constant power above 30 tokens/s, so we didn't take it further.", "",
         "## Limits", "",

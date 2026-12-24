@@ -39,6 +39,13 @@ class LoadModelTests(unittest.TestCase):
             after = model.orfeo()
         self.assertEqual((before["idle"], before["constant"]), (after["idle"], after["constant"]))
 
+    def test_left_out_system_cannot_set_its_own_correction(self):
+        rows = model.transfer()
+        self.assertEqual(len(rows), 21)
+        worse = [r for r in rows if "SR780a" in r["system"]]
+        self.assertFalse(any(r["covered"] for r in worse))
+        self.assertGreater(light.errors([r["corrected"] for r in worse])[0], light.errors([r["default"] for r in worse])[0])
+
     def test_report_is_current_and_stale_copies_fail(self):
         self.assertEqual(model.main(["--check"]), 0)
         with tempfile.TemporaryDirectory() as tmp:

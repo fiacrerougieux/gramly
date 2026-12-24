@@ -43,7 +43,7 @@ class LoadScenarios(unittest.TestCase):
 
     def test_summary_puts_the_cases_before_the_default(self):
         text = call().summary()
-        self.assertLess(text.index("light load"), text.index("default model"))
+        self.assertLess(text.index("Quiet H100 server"), text.index("default model"))
         self.assertNotIn("e+", text.split("default model")[0])
 
     def test_mcp_result_carries_the_cases(self):

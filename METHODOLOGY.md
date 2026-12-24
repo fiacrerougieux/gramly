@@ -46,13 +46,13 @@ The [profile generator](./scripts/validate_candidate.py) uses configuration iden
 
 ### Server load and energy accounting
 
-Providers do not publish how busy their servers are, so each GPU estimate on the default serving setting comes with three cases: busy, moderate and light (`LOAD_SCENARIOS`). None is a best guess. Each case multiplies the default electricity estimate by the lowest and highest ratio of metered to estimated energy seen at that load.
+Providers do not publish how busy their servers are, so each GPU estimate on the default serving setting comes with three cases: busy, moderate and light (`LOAD_SCENARIOS`). None is a best guess, and no probability is assigned to any of them. Each case multiplies the default electricity estimate by the lowest and highest ratio of metered to estimated energy seen at that load.
 
-- **Busy:** 21 MLPerf runs at full load on six systems.
-- **Moderate:** eight 15-minute runs with 20 steady users on one 8-GPU H100 server.
-- **Light:** 117 hours on that same server at 30 or more output tokens/s, grouped by output rate. Below that rate the server is close to idle, and energy per token keeps rising with no useful upper limit.
+- **Busy benchmark servers:** 21 MLPerf runs at full load on six systems.
+- **20 users on an H100 server:** eight 15-minute runs with 20 steady users on one 8-GPU H100 server.
+- **Quiet H100 server:** 117 hours on that same server at 30 or more output tokens/s, grouped by output rate. Below that rate the server is close to idle, and energy per token keeps rising with no useful upper limit.
 
-The ranges are illustrative. They show what meters read on a few NVIDIA servers, not a forecast for a provider, and moderate and light load come from a single machine. They leave out manufacturing. They do not appear when the caller sets a different batch or serving regime, or for non-GPU chips. Two providers can run at different loads, so a comparison that assumes equal load can flip.
+The ranges are illustrative. They show what meters read on a few NVIDIA servers, not a forecast for a provider, and the last two come from a single machine. The span from the lowest to the highest is not an uncertainty range. When we fit the busy case on five systems and test it on the sixth, it [misses one system entirely](reports/Load%20model.md#does-a-busy-server-correction-transfer). They leave out manufacturing. They do not appear when the caller sets a different batch or serving regime, or for non-GPU chips. Two providers can run at different loads, so a comparison that assumes equal load can flip.
 
 These terms are used for a server's electricity:
 

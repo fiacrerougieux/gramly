@@ -83,7 +83,7 @@ class OfflineLibraryExample(unittest.TestCase):
         m = re.search(r"To estimate a request offline.*?```python\n(.*?)```", README, re.S)
         self.assertIsNotNone(m)
         code = m.group(1)
-        expected = re.search(r"^# (.+)$", code, re.M).group(1)
+        expected = "\n".join(re.findall(r"^# (.+)$", code, re.M))
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             exec(compile(code, "README example", "exec"), {})

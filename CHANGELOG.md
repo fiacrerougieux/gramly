@@ -3,9 +3,11 @@
 ## Unreleased
 
 - Added an experimental load model, in a report only. Given measured throughput, it beats constant power at every load on the metered server (typically 1.03 times off on later hours, against 1.06) and with 20 steady users (1.23 against 1.32). No estimates changed.
+- Tested whether a busy-server correction transfers to a system it has not seen. It cuts the typical error from 3.9 to 1.6 times, but makes one of six systems worse.
+- The light load report explains why the same server is quoted as about 32, 11 and 46 times the default.
 - Added two Chinese chips to the calculator and estimator: Huawei's Ascend 950PR and Alibaba's Zhenwu 810E. Nobody has published measured energy for either, so the ranges are wide, come from spec sheets, and are not used in any provider default. The chip list is now grouped by maker.
 - Every provider on the data page now has a logo, or its initial where we have no openly licensed one. The tier labels on that page are readable again.
-- Estimates now show three server loads (busy, moderate and light) with equal weight, in the calculator, usage report, dashboard, command line and MCP server. Each applies the range of meter readings seen at that load. The default numbers have not changed.
+- Estimates now show three reference cases for server load (busy benchmark servers, 20 users on an H100 server, and a quiet H100 server), with no probability assigned, in the calculator, usage report, dashboard, command line and MCP server. Each applies the range of meter readings seen at that load. The default numbers have not changed.
 - Calculator comparisons say how much busier or quieter a server would have to be to change the result.
 - Added simple baselines to the light-load report. On the metered server, assuming constant power is typically off by 1.06 times on later hours when throughput is known, and by 1.32 times with 20 steady users. No estimates changed.
 - Revised the measurement pilot before any real run. Windows last at least 15 minutes, nine commissioning runs are excluded, known and forecast throughput are scored separately, and a method must beat constant power in every block.

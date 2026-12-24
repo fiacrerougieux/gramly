@@ -223,6 +223,7 @@ def report(data: dict) -> str:
     later_n, later = scored["All later hours"]
     steady = scored["20 steady users"][1]
     cutoffs = [dict((label, e) for label, _, e in baselines(hours, d)["groups"])["All later hours"]["constant"][0] for d in (3, 7, 10, 14)]
+    quiet = [1 / s["ratio"] for _, s in top if s["rate"] >= MIN_EXTRA_RATE]
     odd = [r for r in engines if r["implied_tokens"] > 2000]
 
     def num(v):
@@ -277,6 +278,14 @@ def report(data: dict) -> str:
         f"The idle allowance is the estimator's fleet average. It was never meant for a server this quiet. "
         f"With NVIDIA rows only (excluding the AMD MI325X row for `gpt-oss-120b`), the whole-month default drops from {month['mid']:.1f} to {alt_month['mid']:.1f} J/token, "
         f"so the shortfall widens from about {month['measured'] / month['mid']:.0f}× to about {alt_month['measured'] / alt_month['mid']:.0f}×.", "",
+        "## Why we quote different factors for this server", "",
+        "They all come from the same readings, but they measure different things.", "",
+        "| Figure | What it is |", "|---|---|",
+        f"| about {month['measured'] / month['mid']:.0f}× too low | All energy over all {month['hours']} hours, idle hours included, against the default for all the tokens |",
+        f"| about {busy['measured'] / busy['mid']:.0f}× too low | The same, for the {busy['hours']} hours with requests |",
+        f"| {later['default'][0]:.0f}× typical error | Every later hour with requests counts the same ({later_n} hours), so the many hours with very few tokens dominate |",
+        f"| {min(quiet):.2g}× to {max(quiet):.2g}× too low | Only hours at {MIN_EXTRA_RATE} or more output tokens/s, grouped by rate. The calculator's quiet server case uses this one |", "",
+        "None of these include the idle allowance.", "",
         "## What a constant already gets right", "",
         "Any load-aware model has to beat simple rules that know nothing about the model or the chips. We take this server's power from the first "
         f"{TRAIN_DAYS} days and score the {later_n} later hours with requests. **Every row is given the measured throughput**, so this compares watts and does not forecast demand.", "",

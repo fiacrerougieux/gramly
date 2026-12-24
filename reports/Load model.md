@@ -61,6 +61,22 @@ On the benchmark servers the gain comes from the upper limit. The load model rea
 
 On the two-GPU server it still reads low at 1 request per second (0.51 of the sensor at worst). Those GPUs draw close to full power as soon as a few requests overlap, and the formula assumes power rises in line with tokens.
 
+## Does a busy-server correction transfer?
+
+The calculator's busy case is the range of these MLPerf readings divided by our default. To see if that carries over to a new system, we leave one out, take the range and a single correction factor from the other five, and test on the one we left out.
+
+| System left out | Runs | Default | Corrected | Runs inside the others' range |
+|---|---:|---:|---:|---:|
+| Dell PowerEdge XE9680 | 2 | 3.19×, 3.19 | 1.22×, 0.82 | 2 |
+| Fujitsu PRIMERGY CDI (H100 NVL) | 6 | 5.05×, 5.05 | 1.58×, 1.42 | 4 |
+| Lenovo SR680a V3 B200 | 3 | 5.96×, 5.96 | 1.73×, 1.73 | 3 |
+| Lenovo SR780a V3 B200 | 4 | 1.78×, 1.78 | 2.46×, 0.41 | 0 |
+| NVIDIA DGX-H100 | 2 | 3.26×, 3.26 | 1.19×, 0.84 | 2 |
+| NVIDIA H200-SXM x8 | 4 | 5.15×, 5.15 | 1.45×, 1.45 | 4 |
+| All | 21 | 3.90×, 3.90 | 1.63×, 1.04 | 15 |
+
+Only partly. The correction helps on most systems, but on the Lenovo SR780a V3 B200 it makes things worse, and covers 0 of its 4 runs. So the busy case is an example of what meters have read, and not a correction to apply to any busy server. The other two cases come from one machine, so we can't run this test on them. The correction doesn't know the throughput and the load model does, so their errors can't be compared directly.
+
 ## What we tried and dropped
 
 The rejected version assumes 25% of the GPUs run at full power whenever there is a request. It lost to constant power above 30 tokens/s, so we didn't take it further.
