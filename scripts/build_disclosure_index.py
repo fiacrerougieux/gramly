@@ -991,9 +991,9 @@ def render_changelog(index: dict[str, Any], history: dict[str, Any]) -> str:
         "| Tier | Threshold | Meaning | Companies |",
         "| :--- | :--- | :--- | ---: |",
     ]
+    lowest = min(t["min_share"] for t in m["tiers"] if t["min_share"] > 0)
     for t in m["tiers"]:
-        pct = int(round(t["min_share"] * 100))
-        thresh = f">= {pct}%" if pct > 0 else "< 10%"
+        thresh = f">= {t['min_share']:.0%}" if t["min_share"] > 0 else f"< {lowest:.0%}"
         lines.append(f"| **{t['code']}** | {thresh} | {t['label']} | {s['tier_counts'][t['code']]} |")
 
     lines.extend([

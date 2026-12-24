@@ -512,9 +512,11 @@
      "note": "No PUE published."
     },
     "hardware": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "No hardware named in the LCA; the GB300 cluster at Bruyères-le-Châtel is known only from third parties."
+     "g": 1,
+     "src": "https://mistral.ai/cloud/",
+     "quote": "GB200 serving production",
+     "checked": "2026-12-24",
+     "note": "From the Mistral Compute timeline, dated February 2026. Nothing for each model."
     },
     "model_size": {
      "g": 3,
@@ -746,8 +748,8 @@
    "grades": {
     "location": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "Privacy policy (2026-11-25) names no location, only \"servers located outside of your country of residence\", and excludes Open Platform API data."
+     "checked": "2026-12-24",
+     "note": "The privacy policy only says data can be stored on \"servers located outside of your country of residence\"."
     },
     "pue": {
      "g": 0,
@@ -755,9 +757,12 @@
      "note": "No ESG report, PUE or emissions inventory found; company is private with no HKEX filing."
     },
     "hardware": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "Model cards mention H20 GPUs only for benchmark evaluation, not API serving."
+     "g": 1,
+     "src": "https://www.usenix.org/system/files/fast25-qin.pdf",
+     "quote": "requests on the A800 and H800 clusters",
+     "date": "2025-02",
+     "checked": "2026-12-24",
+     "note": "From the 2025 paper on the platform that serves Kimi. It is older than the K3 models, so it only says what kind of chip Moonshot has used."
     },
     "model_size": {
      "g": 3,
@@ -853,8 +858,8 @@
     },
     "hardware": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "No serving hardware disclosed; the Ascend NPU note in the GLM-5.3 card is for self-hosters."
+     "checked": "2026-12-24",
+     "note": "The GLM-5.3-Flash post says it was served on \"Chinese AI chips\" but names no chip, and says nothing about GLM-5.4."
     },
     "model_size": {
      "g": 2,
@@ -957,9 +962,12 @@
      "note": "Annual report claims \"high Power Usage Effectiveness (\"PUE\") levels\" with no number."
     },
     "hardware": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "Asset-light, compute rented (Alibaba Cloud); no serving hardware disclosed."
+     "g": 1,
+     "src": "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/main/docs/MiniMax_M4_Technical_Report.pdf",
+     "quote": "Using our deployments on the Zhenwu M890 and Ascend 950DT supernodes",
+     "date": "2026-12",
+     "checked": "2026-12-24",
+     "note": "From the M4 report. It does not say these chips serve the public API, so we take the lower grade."
     },
     "model_size": {
      "g": 3,
@@ -1068,9 +1076,12 @@
      "note": "T-Head in-house GPU in volume production for training through inference; fleet-level, not mapped to models."
     },
     "model_size": {
-     "g": 0,
+     "g": 3,
+     "src": "https://www.alibabacloud.com/press-room/alibaba-unveils-qwen4-max",
+     "quote": "Built as an MoE model with 2.4 trillion total parameters, Qwen4-Max activates only 71 billion per token",
+     "date": "2026-11-16",
      "checked": "2026-12-24",
-     "note": "No parameter count published for Qwen4-Max."
+     "note": "Total and active counts from the launch post. The weights are not public."
     },
     "per_request_energy": {
      "g": 0,
@@ -1235,9 +1246,12 @@
      "note": "FY25 table: PUE Global 1.17, Americas 1.16, APAC 1.28, EMEA 1.16 (WUE 0.27 / 0.34 / 0.25 / 0.03 L/kWh), owned datacenters only. Continental only (per-region fact sheets removed), so the lower grade."
     },
     "hardware": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "No Microsoft page about serving hardware was retrieved; Maia/GB200 announcements probably support 1 but were not sourced, so the lower grade."
+     "g": 1,
+     "src": "https://blogs.microsoft.com/blog/2026/10/12/microsoft-to-expand-azure-maia-system-to-multi-gigawatt-deployments/",
+     "quote": "Maia 200 is now serving Microsoft production workloads",
+     "date": "2026-10-12",
+     "checked": "2026-12-24",
+     "note": "It also says the chip runs OpenAI models, but not which ones, and Foundry was still to come. Fleet level."
     },
     "model_size": {
      "g": "na",
@@ -2062,9 +2076,11 @@
      "note": "Average for owned data centres in 2025. No table by site."
     },
     "hardware": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "No serving hardware disclosed per model or fleet for API endpoints."
+     "g": 1,
+     "src": "https://github.com/Tencent/hpc-ops",
+     "quote": "Deeply optimized kernels tailored for NVIDIA H20 GPUs",
+     "checked": "2026-12-24",
+     "note": "The same page says the library powers \"large-scale production inference in Tencent\". Nothing for each model."
     },
     "model_size": {
      "g": 3,
@@ -2191,9 +2207,11 @@
      "note": "The figure is 1.20 for 2025. It covers self-built data centres only, and there is no table by site."
     },
     "hardware": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "No per-model or fleet serving hardware disclosed for API endpoints."
+     "g": 1,
+     "src": "https://ernie.baidu.com/research/posts/ernie-evolve/",
+     "quote": "ERNIE-5.5-Flash could already run on Kunlunxin P800",
+     "checked": "2026-12-24",
+     "note": "Says what the model can run on. The post also mentions GPUs, and nothing says which chip serves the API."
     },
     "model_size": {
      "g": 3,
@@ -2336,8 +2354,8 @@
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No corporate fleet data center water total or per-request embodied figure published."
+     "checked": "2026-12-24",
+     "note": "The FY26 report gives 451,297 cubic metres withdrawn for the company, but does not say how much is for data centers."
     },
     "training": {
      "g": 0,
@@ -2412,9 +2430,12 @@
      "note": "Privately held; no public fleet or site PUE disclosed."
     },
     "hardware": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "No serving hardware disclosed for Seed/Doubao API endpoints."
+     "g": 1,
+     "src": "https://arxiv.org/pdf/2508.19559",
+     "quote": "various GPU types (e.g. NVIDIA H20 and L20)",
+     "date": "2025-08",
+     "checked": "2026-12-24",
+     "note": "From the 2025 paper on its production serving platform, tested with Doubao-Seed-1.6-thinking. Nothing on Seed2.1."
     },
     "model_size": {
      "g": 0,
@@ -2617,7 +2638,7 @@
     "model_size": {
      "g": 0,
      "checked": "2026-12-24",
-     "note": "StepFun's own page for Step 5 gives no size. OpenRouter lists 600B total and 27B active, but that is not StepFun's own document."
+     "note": "StepFun's own page for Step 5 gives no size. It publishes 600B total and 27B active for Step 5 Preview, but does not say Step 5 is the same size."
     },
     "per_request_energy": {
      "g": 0,
@@ -2731,8 +2752,8 @@
     },
     "hardware": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No serving hardware disclosed for AI21 API endpoints."
+     "checked": "2026-12-24",
+     "note": "The model cards say what is needed to run Jamba yourself. Nothing on what serves the API."
     },
     "model_size": {
      "g": 3,
@@ -2877,9 +2898,12 @@
      "note": "No PUE disclosure found."
     },
     "hardware": {
-     "g": 0,
-     "checked": "2026-12-22",
-     "note": "No serving hardware disclosed."
+     "g": 1,
+     "src": "https://research.perplexity.ai/articles/hosting-qwen-on-blackwell",
+     "quote": "How we serve Qwen3 235B on NVIDIA GB200 NVL72 racks",
+     "date": "2026-05-12",
+     "checked": "2026-12-24",
+     "note": "Said of the Qwen models behind part of its traffic. Nothing as clear for Sonar Pro."
     },
     "model_size": {
      "g": 0,
@@ -3611,7 +3635,7 @@
     "hardware": {
      "g": 0,
      "checked": "2026-12-24",
-     "note": "It says requests run on Venice-controlled or partner GPUs, but we found no page that says which ones."
+     "note": "It says it gets GPUs \"from a variety of partners\" but does not name them."
     },
     "model_size": {
      "g": "na",
@@ -3658,8 +3682,8 @@
    "grades": {
     "location": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "Global bare-metal aggregator across partner facilities; OpenRouter endpoints do not disclose location."
+     "checked": "2026-12-24",
+     "note": "The privacy policy allows the US, the EU or any other country where it has facilities. A blog post counts 26 data centers but does not say where."
     },
     "pue": {
      "g": 0,
@@ -3719,8 +3743,8 @@
    "grades": {
     "location": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "Global multi-cloud serverless inference; OpenRouter endpoints do not disclose location."
+     "checked": "2026-12-24",
+     "note": "The product page says \"multi-region\" but names no region."
     },
     "pue": {
      "g": 0,

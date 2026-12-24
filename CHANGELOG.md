@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rechecked the grades of 0 that count the most: location, hardware, model size and energy per request. Nine were wrong because the company had published something we missed. Alibaba gives total and active sizes for Qwen4-Max, which moves it from 11th to 1st among makers. Azure, Baidu, ByteDance, MiniMax, Mistral, Moonshot, Perplexity and Tencent each name a chip they use, so they gain one hardware point. The energy zeros were searched in groups and none changed.
+- The disclosure changelog said tier F was below 10%. The cutoff is 15%, and the report now says so.
 - Each rank now shows how far it moves when we halve or double our weights. Hosts mostly stay close to where they are, but makers can move a lot. The ranges are in the data files too, as `rank_low` and `rank_high`.
 - Checked every quote behind a grade against its source. 56 of 154 did not match on the first pass: some pages had changed or blocked our script, and many were our own summary where the company's words should be. They now quote the source and link to the right page. AI21 loses its location point and Venice AI its hardware point because we found no page that supports them. Crusoe and Nscale lose a PUE point because a design target is not a measured average. Tencent gains a point for water, which we had missed. Baidu and NVIDIA now use their latest reports.
 - The rankings now score each maker on its current main model, and older and other models keep their own dated rows. Before, a maker could keep points for a model it had replaced. Meta, ByteDance and StepFun lose their size points because we found no size published by the maker for Muse Wonder, Seed2.1 Pro or Step 5. Mistral's 2025 footprint figure moves to Mistral Large 2, the model it was measured on.

@@ -133,7 +133,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Alibaba (Qwen)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -343,7 +343,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Alibaba (Qwen)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -511,7 +511,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Alibaba (Qwen)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -637,7 +637,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Alibaba (Qwen)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -805,7 +805,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Alibaba (Qwen)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -973,7 +973,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Alibaba (Qwen)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1141,7 +1141,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "B",
    "disclosure_org": "MiniMax",
    "swe_bench_g_pjm": 12.86,
    "swe_bench_res_pct": 75.8,
@@ -1309,7 +1309,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Alibaba (Qwen)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1561,7 +1561,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "C",
+   "disclosure_tier": "A",
    "disclosure_org": "Alibaba (Qwen)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,

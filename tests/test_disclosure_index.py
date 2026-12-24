@@ -243,6 +243,10 @@ class DisclosureIndexTests(unittest.TestCase):
         for code, label, _ in bdi.TIERS:
             self.assertIn(f'["{code}","{label}"', index_html)
 
+        changelog = (ROOT / "reports" / "Disclosure changelog.md").read_text(encoding="utf-8")
+        self.assertIn("| **D** | >= 15% |", changelog)
+        self.assertIn("| **F** | < 15% |", changelog)
+
         gallery_html = (ROOT / "docs" / "lab" / "gallery.html").read_text(encoding="utf-8")
         self.assertIn(f"Companies in each tier ({as_of}, {co_n} companies):", gallery_html)
 
