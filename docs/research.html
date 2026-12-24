@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gramly Research | Inference electricity and validation</title>
-<meta name="description" content="Explore inference energy forecasts, measured errors, datasets and reproducible experiments from Gramly Research.">
+<title>Gramly Research | Checking our estimates against power meters</title>
+<meta name="description" content="How far off Gramly's AI energy estimates are when we check them against real power meters, with the data and code to rerun it.">
 <link rel="canonical" href="https://fiacrerougieux.github.io/gramly/research.html">
 <link rel="icon" href="./favicon.svg">
 <link rel="stylesheet" href="./theme.css?v=1b680e7b61ca">
@@ -52,7 +52,7 @@ footer{border-top:1px solid var(--rule)}
  summary{grid-template-columns:minmax(0,1fr) 22px;row-gap:8px}
  summary:after{grid-area:1 / 2}
  summary b,summary span{grid-column:1 / -1}
- summary b:before{content:"Evidence  "}
+ summary b:before{content:"Now  "}
  summary span:before{content:"Target  "}
 }
 </style>
@@ -71,11 +71,12 @@ footer{border-top:1px solid var(--rule)}
 </div>
 <script src="./navigation.js"></script>
 <header>
-<nav class="section-links" aria-label="Research sections"><a href="#meters">Meter readings</a><a href="#projects">Projects</a><a href="#data">Datasets</a><a href="#reproduce">Reproduce</a><a href="#join">Collaborate</a></nav>
-<p class="topic">Gramly Research: estimates against whole-server meters</p>
-<h1 id="coverage" aria-live="polite"><span>1 of 18</span> meter readings fell inside our estimated range</h1>
-<p><span id="miss">Our default estimates ran 1.5 to 10.2 times the measured energy.</span> These are retrospective tests of the default estimator on busy eight-GPU servers.</p>
-<p>A wider set of <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md">21 runs across six systems</a> averages 3.8 times the measured energy, weighting each system equally (95% interval 2.4 to 6.0). The 18 runs charted here are a fixed subset of those 21, and the 6 power-limited runs are part of the 18. On <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md">one lightly loaded server</a> the default was about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours).</p>
+<nav class="section-links" aria-label="Research sections"><a href="#meters">Meter readings</a><a href="#projects">What we are working on</a><a href="#data">Data</a><a href="#reproduce">Run it yourself</a><a href="#join">Work with us</a></nav>
+<p class="topic">Gramly Research: checking our estimates against power meters</p>
+<h1 id="coverage" aria-live="polite"><span>1 of 18</span> meter readings landed in our range</h1>
+<p><span id="miss">Our default estimates ran 1.5 to 10.2 times the measured energy.</span> These are busy servers with eight GPUs, and the readings were already public when we ran the test.</p>
+<p>We also have a bigger set of <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md">21 runs across six systems</a>. There our estimates average 3.8 times the measured energy, counting each system equally (95% interval 2.4 to 6.0). The 18 runs in the chart are part of those 21, and the 6 power-limited runs are part of the 18.</p>
+<p>On a quiet server it goes the other way. On <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md">one server with few users</a> our default was about 30 times too low over a month. That server sat idle a lot though: 439 of 645 hours had no requests. Counting only the hours with requests, we were about 11 times too low.</p>
 </header>
 <main>
 <section id="meters" hidden>
@@ -84,95 +85,95 @@ footer{border-top:1px solid var(--rule)}
 <label>Scale <select id="units"><option value="ratio">Relative to meter</option><option value="joules">Joules per token</option></select></label>
 </div>
 <div id="meter-plot" class="plot"></div>
-<p class="note">Shaded bars show the estimated range. The scale is logarithmic, so equal distances mean equal ratios. <a href="./lab/calibration.html#sec-roadmap">Read the measurement table</a></p>
+<p class="note">The shaded bar is our range. The scale is logarithmic. <a href="./lab/calibration.html#sec-roadmap">See the table</a></p>
 </section>
 <section id="estimators" hidden>
-<h2>Three published defaults mostly ran high. An experimental forecast came closer.</h2>
-<p>Each dot is one of the same 18 runs. A dot on the meter line is an exact match.</p>
+<h2>Other estimators run high too</h2>
+<p>Same 18 runs, one dot each. A dot on the meter line is spot on. EcoLogits and green-ai are typically off by 2.8 times and our default by 3.9 times. Our experimental forecast is off by 1.3 times, but it assumes a busy server, so the calculator does not use it.</p>
 <div id="estimator-plot" class="plot"></div>
-<p class="note">The right-hand figure is typical error, where 1× is perfect. The experimental forecast describes a loaded server and is not the calculator’s default. <a href="./compare.html">Compare estimators run by run</a></p>
+<p class="note">The number on the right is the typical error. 1× is perfect. <a href="./compare.html">See every run</a></p>
 </section>
 <script src="./meter-runs.js?v=609bef7bcff7"></script>
 <script src="./meters.js?v=8af64f35e684"></script>
 <section class="picks">
 <div>
-<h2>For 15 of 17 models, the evidence can’t separate the lowest-emission endpoint</h2>
-<p>The leading endpoint scored below the router’s 0.85 decision threshold against at least one alternative. The score is modelled and has not been calibrated against measured provider outcomes.</p>
+<h2>For 15 of 17 models we can’t say which provider emits least</h2>
+<p>The router only picks a provider if it scores at least 0.85 against every other one. For these 15 the best one fell short against at least one other. The score comes from our model, and we have not checked it against measured providers.</p>
 <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md">Routing audit</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md">All reports</a>
 </div>
 <div>
 <div class="squares" role="img" aria-label="17 squares, one for each model. 2 are filled for models that met the threshold and 15 are empty."><i class=on></i><i class=on></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<p><b>2 met the threshold</b>, 15 with too little evidence</p>
+<p><b>2 models have a pick</b>, 15 are too close to call</p>
 </div>
 </section>
 <section>
-<h2>What can a customer verify?</h2>
-<p>Where a service is available and where it ran a particular request are different questions. The <a href="./index.html">rankings</a> track which answers a customer can find in company documents.</p>
-<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Minimum%20provider%20disclosure.md">Simulation of missing inputs</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md">Scientific roadmap</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/research/METHODOLOGY.md">Methods and governance</a>
+<h2>What can you check as a customer?</h2>
+<p>Say you want to know where your request ran. Companies often list the regions they offer, but that does not tell you which one handled your request. The <a href="./index.html">rankings</a> show what each company publishes.</p>
+<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Minimum%20provider%20disclosure.md">What if providers told us more?</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md">Roadmap</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/research/METHODOLOGY.md">Methods</a>
 </section>
 <section id="results">
-<h2>Scientific scorecard</h2>
-<p>All five objectives remain open. Expand a row for the measurement conditions, baseline and code. These programme targets are stricter than the original server study criteria.</p>
-<div class="labels"><span>Objective</span><span>Evidence</span><span>Target</span></div>
+<h2>How we are going against our targets</h2>
+<p>We have not hit any of the five yet. Open a row to see how we measured it and the code. These targets are tighter than the ones in our first server study.</p>
+<div class="labels"><span>What</span><span>Now</span><span>Target</span></div>
 <details>
-<summary>Server throughput error <b>1.271×</b><span>≤1.20×</span></summary>
-<p>Mode + cap predicts generated tokens per second for 18 eight-GPU MLPerf runs. It adjusts for board power limits and calibrates on other GPU families in the same Offline or Server scenario. Mode alone scored 1.275×. Paired scenarios share hardware.</p>
+<summary>Error on server speed <b>1.271×</b><span>≤1.20×</span></summary>
+<p>This is how well we predict tokens per second on 18 MLPerf runs with eight GPUs. The method (Mode + cap) corrects for the GPU power limit and learns from other GPU families in the same Offline or Server test. Without the power limit it scored 1.275×. Offline and Server runs share the same hardware, so they are not independent.</p>
 <p><a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Load%20validation.md#eight-gpu-server-experiment">Server design</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/scripts/validate_load.py">Validation code</a></p>
 </details>
 <details>
-<summary>Server AC energy error <b>1.283×</b><span>≤1.20×</span></summary>
-<p>For the same 18 runs, divide fixed hybrid watts by predicted throughput for AC joules per generated token. Cap alone scored 1.281×, so adding mode calibration did not improve energy error.</p>
+<summary>Error on server electricity <b>1.283×</b><span>≤1.20×</span></summary>
+<p>Same 18 runs. We divide our estimate of the server’s watts by the predicted speed to get joules per token at the wall. Using the power limit alone scored 1.281×, so the extra calibration did not help here.</p>
 <p><a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Load%20validation.md#ac-joules-per-generated-token">Conditions and baselines</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/scripts/validate_load.py">Validation code</a></p>
 </details>
 <details>
-<summary>Server AC energy bias <b>0.942</b><span>0.95–1.05</span></summary>
-<p>Mode + cap underpredicts on the geometric average across those 18 runs. The pooled ratio hides opposite errors on H100 and B200. It passed the original 0.90–1.10 criterion.</p>
+<summary>Bias on server electricity <b>0.942</b><span>0.95–1.05</span></summary>
+<p>On average we come out a bit low on those 18 runs. H100 and B200 are off in opposite directions though, and the average hides that. It did pass our first target of 0.90 to 1.10.</p>
 <p><a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Load%20validation.md#typical-energy-error-by-held-out-gpu-family">Family holdouts</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/scripts/validate_load.py">Validation code</a></p>
 </details>
 <details>
-<summary>Kestrel throughput transfer <b>1.523×</b><span>≤1.20×</span></summary>
-<p>On an independent four-H100 dataset, the frozen saturation curve used a 10 requests/s anchor and peak running requests from the other workload. Empirical gain scored 1.172× across 970 higher-rate windows in 54 series. We inspected the data before choosing the protocol. CPU and GPU telemetry cannot establish whole-server AC.</p>
+<summary>Error on another dataset (Kestrel) <b>1.523×</b><span>≤1.20×</span></summary>
+<p>Here we take our speed curve to someone else’s server with four H100s. We fix it at 10 requests/s, take the peak number of running requests from the other workload, then predict the higher rates. A simple rule based on the measured gain did better, at 1.172× over 970 windows in 54 series. We had looked at the data before choosing the test. Kestrel only logs CPU and GPU power, so it can’t tell us about the whole server.</p>
 <p><a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/kestrel/README.md">Transfer assumptions</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/kestrel/benchmark.py">Benchmark code</a></p>
 </details>
 <details>
-<summary>Dedicated controlled runs <b>0</b><span>≥45</span></summary>
-<p>Three sequence caps, three arrival patterns and five randomised blocks on a dedicated AC-metered node. Only accepted real runs count. The example is synthetic.</p>
+<summary>Runs on our own metered test <b>0</b><span>≥45</span></summary>
+<p>The plan is one metered server to ourselves, with three batch limits, three request patterns and five repeats in random order. We have not run it yet. The example in the repo uses made-up data and does not count.</p>
 <p><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/protocols/README.md">Run register</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/server_meter/README.md">Pilot conditions</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/server_meter/pilot.py">Planner</a></p>
 </details>
-<p>Typical error gives equal weight to doubling and halving. A factor of 1× is exact. Bias is the geometric mean of predicted divided by measured values. <a href="https://github.com/fiacrerougieux/gramly/blob/main/research/METHODOLOGY.md#measurement-contract">Metric definitions</a></p>
+<p>Typical error treats twice too high and half too low the same, and 1× is perfect. Bias is the average (geometric mean) of predicted over measured. <a href="https://github.com/fiacrerougieux/gramly/blob/main/research/METHODOLOGY.md#measurement-contract">Definitions</a></p>
 </section>
-<section id="projects"><h2>Projects and open questions</h2>
+<section id="projects"><h2>What we are working on</h2>
 <div class="grid">
-<article><small>GR-01 · Active</small><h3><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md#gr-01--inference-energy-prediction--active">Inference energy prediction</a></h3>Can better throughput estimates improve joules per generated token?</article>
-<article><small>GR-02 · Initial validation complete</small><h3><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md#gr-02--load-aware-inference-modelling--initial-validation-complete">Load-aware inference modelling</a></h3>Does a saturation curve transfer across demand regimes?</article>
-<article><small>GR-03 · Active</small><h3><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md#gr-03--gpu-to-grid-electricity-accounting--active">GPU-to-grid electricity accounting</a></h3>When does a site average misstate the electricity drawn from the grid?</article>
-<article><small>GR-04 · Planned</small><h3><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md#gr-04--uncertainty-calibration--planned">Uncertainty calibration</a></h3>Do nominal 90% intervals cover unseen hardware?</article>
-<article><small>GR-05 · Active</small><h3><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md#gr-05--provider-transparency-and-disclosure--active">Provider transparency and disclosure</a></h3>Which disclosures narrow an estimate most?</article>
-<article><small>GR-06 · Seeking partners</small><h3><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md#gr-06--independent-experimental-validation--seeking-partners">Independent experimental validation</a></h3>Can the model meet the targets on an unseen dedicated server?</article>
+<article><small>GR-01 · Active</small><h3><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md#gr-01--predicting-energy-per-token--active">Predicting energy per token</a></h3>If we predict server speed better, do we get better joules per token?</article>
+<article><small>GR-02 · First test done</small><h3><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md#gr-02--busy-and-quiet-servers--first-test-done">Busy and quiet servers</a></h3>Does a speed curve fitted at one load still work at another?</article>
+<article><small>GR-03 · Active</small><h3><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md#gr-03--from-the-gpu-to-the-grid--active">From the GPU to the grid</a></h3>When does a site average give the wrong grid electricity?</article>
+<article><small>GR-04 · Planned</small><h3><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md#gr-04--how-wide-should-our-ranges-be--planned">How wide should our ranges be?</a></h3>Do our 90% ranges hold on hardware we have not seen?</article>
+<article><small>GR-05 · Active</small><h3><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md#gr-05--what-providers-publish--active">What providers publish</a></h3>Which published number would help our estimates most?</article>
+<article><small>GR-06 · Looking for partners</small><h3><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/ROADMAP.md#gr-06--testing-on-a-new-server--looking-for-partners">Testing on a new server</a></h3>Do we hit the targets on a server we have never seen?</article>
 </div></section>
-<section id="data"><h2>Dataset catalogue</h2>
+<section id="data"><h2>The data</h2>
 <dl>
-<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/data/mlperf_power_runs.json">MLPerf LLM power · server AC</a></dt><dd>35 public LLM power runs: 21 chat runs across six systems, with GPT-J beam search kept apart. <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md">Report</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20measurements.json">Frozen 18-run subset</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Throughput%20references.json">Throughput references</a>.</dd>
-<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/data/orfeo_llm_server.json">ORFEO &amp; server meters · PDU and sensors</a></dt><dd>645 PDU-metered hours on a lightly loaded 8×H100 server, a 20-user load test, a two-GPU four-engine sweep and a liquid-cooled B200 rack. <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md">Report</a>.</dd>
-<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/data/tsinghua_gpu_energy.json">Tsinghua October 2026 · GPU</a></dt><dd>24 GPU-metered runs across 12 open models on an 8×H100 server. <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Tsinghua%20GPU%20validation.md">Report</a>.</dd>
-<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/data/small_machine_power.json">Small-machine wall power · AC</a></dt><dd>659 openly licensed wall-power rows for desktops and compact AI machines, kept apart from data-centre results. <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Load%20scaling%20validation.md">Load scaling test</a>.</dd>
-<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/data/mlenergy_v3.json">ML.ENERGY v3 · GPU</a></dt><dd>Single-GPU concurrency sweeps with checkpoint holdouts.</dd>
-<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/kestrel/README.md#reproduce-the-comparison">Kestrel v2 · CPU and GPU</a></dt><dd>External arrival-rate sweeps for transfer testing. Download separately under the source terms.</dd>
-<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/facilities/README.md">Facility ratings</a> and <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/annual_intensity.json">grid intensity</a></dt><dd>Scenario inputs for overhead and emissions. Individual requests have no site match.</dd>
-<dt><a href="./disclosure-index.html">Provider disclosures</a></dt><dd>Evidence of public reporting and gaps in endpoint information.</dd>
+<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/data/mlperf_power_runs.json">MLPerf LLM power · server AC</a></dt><dd>35 public LLM runs with power readings. 21 are chat models on six systems. We keep GPT-J separate because it uses beam search. <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md">Report</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20measurements.json">The 18 runs charted above</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Throughput%20references.json">Speed references</a>.</dd>
+<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/data/orfeo_llm_server.json">ORFEO &amp; server meters · PDU and sensors</a></dt><dd>645 metered hours on a quiet server with eight H100s, and a test with 20 users on the same server. Also four serving engines on a two-GPU server, and a liquid-cooled B200 rack. <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md">Report</a>.</dd>
+<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/data/tsinghua_gpu_energy.json">Tsinghua October 2026 · GPU</a></dt><dd>24 runs of 12 open models on a server with eight H100s. GPU power only. <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Tsinghua%20GPU%20validation.md">Report</a>.</dd>
+<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/data/small_machine_power.json">Small-machine wall power · AC</a></dt><dd>659 wall-power readings from desktops and small AI machines, all openly licensed. We keep them separate from the data centre results. <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Load%20scaling%20validation.md">Our test on them</a>.</dd>
+<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/data/mlenergy_v3.json">ML.ENERGY v3 · GPU</a></dt><dd>One GPU with more and more requests at once. We hold out whole models for testing.</dd>
+<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/kestrel/README.md#reproduce-the-comparison">Kestrel v2 · CPU and GPU</a></dt><dd>Someone else’s tests at different request rates. You need to download it yourself, under their terms.</dd>
+<dt><a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/facilities/README.md">Facility ratings</a> and <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/annual_intensity.json">grid intensity</a></dt><dd>What we use for data centre overhead and grid emissions. We can’t match a request to a site.</dd>
+<dt><a href="./disclosure-index.html">Provider disclosures</a></dt><dd>What companies publish and what is missing.</dd>
 </dl>
-<a href="https://github.com/fiacrerougieux/gramly/blob/main/research/datasets/README.md">Full catalogue</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Sources and licences</a> · <a href="./calibration.html">Calibration leaderboard</a>
+<a href="https://github.com/fiacrerougieux/gramly/blob/main/research/datasets/README.md">All datasets</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Sources and licences</a> · <a href="./calibration.html">Calibration leaderboard</a>
 </section>
-<section id="reproduce"><h2>Reproduce the results</h2>
-<p>From a <a href="https://github.com/fiacrerougieux/gramly">Gramly checkout</a> with Python 3.11 or later, verify both reports offline. Compare the Mode + cap rows in the <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Load%20validation.json">forecast data</a>.</p>
+<section id="reproduce"><h2>Run it yourself</h2>
+<p>You need Python 3.11 or later and a <a href="https://github.com/fiacrerougieux/gramly">copy of the repo</a>. These commands check both reports, no internet needed. Then look at the Mode + cap rows in the <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Load%20validation.json">forecast data</a>.</p>
 <pre tabindex="0"><code>git rev-parse HEAD
 python3 scripts/no_network.py -- python3 scripts/validate_hybrid.py --check
 python3 scripts/no_network.py -- python3 scripts/validate_load.py --check</code></pre>
-<a href="https://github.com/fiacrerougieux/gramly/blob/main/research/experiments/README.md">Full reproduction guide</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/kestrel/README.md#reproduce-the-comparison">Kestrel environment and checksums</a>
+<a href="https://github.com/fiacrerougieux/gramly/blob/main/research/experiments/README.md">Full guide</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/kestrel/README.md#reproduce-the-comparison">Kestrel setup and checksums</a>
 </section>
 <section class="grid">
-<div><h2>Publications</h2><p>Read the <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Hybrid%20validation.md">hybrid</a> and <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Load%20validation.md">load-aware</a> technical reports. Our first working paper on variable serving conditions is planned.</p><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/publications/README.md">Publication register</a></div>
-<div id="join"><h2>Collaborate</h2><p>Students and researchers can replicate a benchmark or review a protocol. We seek one dedicated GPU server with independently metered AC and permission to publish anonymised aggregates.</p><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/COLLABORATE.md">Propose a collaboration</a></div>
+<div><h2>Papers</h2><p>We have two technical reports, <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Hybrid%20validation.md">hybrid</a> and <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Load%20validation.md">load-aware</a>. The first working paper will be about how server load changes the numbers. We have not written it yet.</p><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/publications/README.md">List of papers</a></div>
+<div id="join"><h2>Work with us</h2><p>Do you have a GPU server with a power meter? That is what we need most. We would need it to ourselves for the tests, and your OK to publish anonymised totals. Students and researchers can also rerun a benchmark or review our test plan.</p><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/COLLABORATE.md">Get in touch on GitHub</a></div>
 </section>
 </main>
 <footer><a href="./calculator.html#tools">Gramly calculator</a><a href="https://github.com/fiacrerougieux/gramly/blob/main/research/README.md">Research on GitHub</a><a href="https://github.com/fiacrerougieux/gramly/blob/main/CITATION.cff">Cite Gramly</a></footer>
