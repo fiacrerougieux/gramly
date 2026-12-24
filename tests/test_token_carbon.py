@@ -772,5 +772,58 @@ class StandardsReportingTests(unittest.TestCase):
         self.assertEqual(tpu["infra_kg_mid"], 0.0)
 
 
+class EmpiricalCalibration2026Tests(unittest.TestCase):
+    """Tests for 2026 opt-in hardware additions, batch-aware IT/GPU, duty-cycle idle, and draft_model."""
+
+    def test_new_opt_in_hardware_entries_and_evidence_grades(self):
+        hw = tc.PROVIDER_HARDWARE["hardware"]
+        for key in ("rtx6000pro", "h100_nvl", "h100_pcie", "h200_nvl", "a100", "l40s", "l4",
+                    "mi350x", "gaudi3", "gaudi2", "ascend_910b", "ascend_950dt", "kunlun_p800",
+                    "cambricon_mlu590", "zhenwu_m890", "inferentia2", "furiosa_rngd",
+                    "qualcomm_ai100_ultra", "mi455x", "maia300", "mtia300", "mtia400",
+                    "jalapeno", "qualcomm_ai200"):
+            self.assertIn(key, hw, key)
+            self.assertTrue(hw[key].get("opt_in"), f"{key} should be opt_in")
+            self.assertTrue(hw[key].get("evidence_grade"), f"{key} missing evidence_grade")
+
+    def test_batch_aware_gpu_load_and_it_to_gpu(self):
+        self.assertEqual(tc.gpu_load_fraction_band(64), tc.GPU_LOAD_FRACTION_BAND)
+        self.assertEqual(tc.gpu_load_fraction_band(1), tc.GPU_LOAD_FRACTION_B1_BAND)
+        self.assertLess(tc.gpu_load_fraction_band(1)[1], tc.gpu_load_fraction_band(8)[1])
+        self.assertLess(tc.gpu_load_fraction_band(8)[1], tc.gpu_load_fraction_band(64)[1])
+        self.assertGreater(tc.it_to_gpu_band(700.0, "air_node", batch=1)[1],
+                           tc.it_to_gpu_band(700.0, "air_node", batch=8)[1])
+        self.assertGreater(tc.it_to_gpu_band(700.0, "air_node", batch=8)[1],
+                           tc.it_to_gpu_band(700.0, "air_node", batch=64)[1])
+
+    def test_agentic_duty_cycle_and_regional_idle(self):
+        lo, mid, hi = tc.agentic_idle_duty_band(0.50, "h100")
+        self.assertTrue(1.0 < lo < mid < hi)
+        self.assertGreater(tc.agentic_idle_duty_band(0.50, "gaudi3")[1], mid)
+        self.assertGreater(tc.agentic_idle_duty_band(0.50, "Cerebras")[1], mid)
+        with self.assertRaises(ValueError):
+            tc.agentic_idle_duty_band(1.0, "h100")
+        self.assertEqual(tc.idle_overhead_band("Google", regional_idle=True)[1], tc.IDLE_OVERHEAD_MID)
+        self.assertEqual(tc.idle_overhead_band("DeepInfra", regional_idle=True), tc.IDLE_OVERHEAD_REGIONAL_BAND)
+        self.assertEqual(tc.idle_overhead_band("DeepInfra", regional_idle=False)[1], tc.IDLE_OVERHEAD_MID)
+        # tool_wait_share must reject non-agentic regimes and stack on top of active B=1 host uplift (never below single_stream)
+        gen = {"model": "meta-llama/llama-3.3-70b-instruct", "provider_name": "DeepInfra",
+               "native_tokens_prompt": 4000, "native_tokens_completion": 500, "generation_time": 12000}
+        with self.assertRaises(ValueError):
+            tc.footprint(gen, zones=["FR"], serving_regime="single_node", tool_wait_share=0.5, offline=True)
+        fp_b1 = tc.footprint(gen, zones=["FR"], serving_regime="single_stream", offline=True)
+        fp_ag0 = tc.footprint(gen, zones=["FR"], serving_regime="agentic_single_stream", tool_wait_share=0.0, offline=True)
+        fp_ag50 = tc.footprint(gen, zones=["FR"], serving_regime="agentic_single_stream", tool_wait_share=0.5, offline=True)
+        self.assertGreater(fp_ag0.energy_wh, fp_b1.energy_wh)
+        self.assertGreater(fp_ag50.energy_wh, fp_ag0.energy_wh)
+
+    def test_speculative_draft_model_penalty_and_eagle_upper_bound(self):
+        dm_b1 = tc.speculative_decode_band("draft_model", 1, is_moe=False)
+        self.assertGreater(dm_b1[1], 1.0)
+        self.assertGreaterEqual(dm_b1[2], 1.5)
+        e_b1 = tc.speculative_decode_band("eagle", 1, is_moe=False)
+        self.assertAlmostEqual(e_b1[2], 1.30, places=4)
+
+
 if __name__ == "__main__":
     unittest.main()
