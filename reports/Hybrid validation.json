@@ -1055,7 +1055,7 @@
     "scripts/serving_candidate.py": "b69e7649d2c4e290c0c725a17d4c071e5c81060f106a2164a85241ed21dea1d0",
     "scripts/validate_candidate.py": "b7ebfc245375a0ac5908cb0f1055349a913dd9f7cf23c9e856b876ee15523096",
     "scripts/validate_hybrid.py": "c20264bda36bad0a9fc54557eb41a8f1e9acc258bdf17f5e0ccc0cb01a03d143",
-    "token_carbon.py": "f540d115eb9a6bef5bc4b2af2d5c41c7ddb3bc9fe74f601ea70649f59503a1f2"
+    "token_carbon.py": "6a10e9b721e8aeaeaa486baf3e4d6da92d35f8f76594e2ea10a816912e319dd3"
   },
   "source_sha256": {
     "5.0": "5a9edf18b4272a85eaac8e15a96680b1562dee73d2fdae95efdfcd29ca63e570",

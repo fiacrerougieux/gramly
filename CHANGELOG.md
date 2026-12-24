@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.10.0] - 2026-12-24
+
 - The dashboard now saves usage only when you import sessions. Saving the text of your conversations is a choice, off by default. You can delete one session, or all saved text, from the Sessions page. Text imported by earlier versions stays until you delete it. Chats and traces run through the dashboard are still saved with their text.
 - A hardware point now needs a chip the company names and says it runs in its own service or data centres. Saying what a model can run on, or what it was trained on, is not enough. Cohere, NVIDIA and StepFun lose their point. Alibaba, Baidu, Cerebras, Groq, Meta, Nebius and OpenAI keep theirs with a better source.
 - Rechecked the grades of 0 that count the most: location, hardware, model size and energy per request. Nine were wrong because the company had published something we missed. Alibaba gives total and active sizes for Qwen4-Max, which moves it from 11th to 1st among makers. Azure, Baidu, ByteDance, MiniMax, Mistral, Moonshot, Perplexity and Tencent each name a chip they use, so they gain one hardware point. The energy zeros were searched in groups and none changed.
@@ -25,6 +27,24 @@
 - Accuracy figures now come from one results file, and tests fail if a page disagrees with it. The 95% interval of 2.4 to 6.0 now sits beside the average it describes: 3.8 times, weighting each of six systems equally. No estimates changed.
 - The router's 0.85 threshold is described as a modelled score that has not been calibrated against measured outcomes. It was called a confidence threshold before.
 - The README cites the v0.9.0 archive.
+
+### Features
+
+- **estimator:** show busy, moderate and light server cases (01cfb75)
+- **pilot:** score every model against constant power (731362d)
+- **site:** give every provider an icon and add two Chinese chips (2cb6e8a)
+- **validation:** test an experimental server load model (8671107)
+- **disclosure:** rank makers by their main model and recheck sources (017198e)
+- **disclosure:** show rank ranges and quote every source word for word (89b7819)
+- **dashboard:** import usage only by default and add delete buttons (ccb68b3)
+
+### Fixes
+
+- **docs:** pair the accuracy interval with its average and check published figures (90f0e79)
+
+### Data
+
+- **disclosure:** correct nine zero grades that companies had published (99b0aad)
 
 ## [0.9.0] - 2026-12-24
 
