@@ -1,7 +1,7 @@
 {
  "_meta": {
   "version": "1.0",
-  "as_of": "2026-12-22",
+  "as_of": "2026-12-24",
   "scope": "Public, linkable documents by the company itself. Third-party estimates and press reports do not earn grades.",
   "rubric": {
    "location": [
@@ -55,9 +55,13 @@
   },
   "rules": [
    "When unsure between two grades, the lower.",
-   "model_size grades the company's flagship API model; open-weight releases are noted, not graded, when the flagship is closed.",
+   "Makers are ranked by their main model: the one the maker's own site or docs put forward as its flagship. When a new one ships, the old one moves to other_models.",
    "Hosts do not grade model_size (\"na\").",
-   "training grades the flagship's own model-level disclosure, location-based. A market-based zero, \"100% offset\" or a company-wide inventory does not count. Older or open-weight releases are noted, not graded. Lifetime tokens or a per-token factor is noted, not a grade step. Hosts do not grade training (\"na\")."
+   "training is graded for each model, location-based. A market-based zero, \"100% offset\" or a company-wide inventory does not count. Lifetime tokens or a per-token factor is noted, not a grade step. Hosts do not grade training (\"na\").",
+   "A figure that names a model is graded on that model. A figure for a whole product (Gemini Apps, ChatGPT) is graded on the main model.",
+   "Every model of a maker shares its company grades: location, pue, hardware, accounting and water_embodied.",
+   "A figure that names a model is graded on that model. A figure for a whole product (Gemini Apps, ChatGPT) is graded on the main model.",
+   "Every model of a maker shares its company grades: location, pue, hardware, accounting and water_embodied."
   ]
  },
  "providers": {
@@ -90,8 +94,8 @@
     },
     "model_size": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "Gemini parameter counts are not disclosed. Open-weight Gemma sizes are published but Gemma is not the served Gemini model (noted, not graded)."
+     "checked": "2026-12-24",
+     "note": "No parameter count published for Gemini 4 Carbon or any other Gemini model."
     },
     "per_request_energy": {
      "g": 2,
@@ -119,8 +123,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-11",
-     "note": "Nothing for Gemini. Gemma 1 (Feb 2024) gave ~131 tCO2e for pretraining (would be a 1); Gemma 3 cards give none. Noted, not graded."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Gemini 4 Carbon."
     }
    },
    "published_figures": [
@@ -162,7 +166,13 @@
      "to": 1,
      "note": "Quote check: Vertex docs commit Gemini ML processing to country/multi-region, not the named region."
     }
-   ]
+   ],
+   "main_model": {
+    "name": "Gemini 4 Carbon",
+    "released": "2026-12",
+    "basis": "Google AI docs: \"Our strongest reasoning model\"."
+   },
+   "other_models": []
   },
   "OpenAI": {
    "role": "maker",
@@ -192,8 +202,8 @@
     },
     "model_size": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "Closed GPT models serving ChatGPT/API have no published size. Open-weight gpt-oss-120b (117B/5.1B active) and gpt-oss-20b (21B/3.6B) are noted, not graded."
+     "checked": "2026-12-24",
+     "note": "No parameter count published for GPT-6.3 Astra or the other GPT models in the API."
     },
     "per_request_energy": {
      "g": 2,
@@ -221,8 +231,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-11",
-     "note": "Nothing for the GPT-5 line. Open-weight gpt-oss-120b: 'required 2.1 million H100-hours' (Aug 2025; would be a 1, RL scope not stated). Noted, not graded."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for GPT-6.3 Astra."
     }
    },
    "published_figures": [
@@ -280,6 +290,37 @@
      "to": 7,
      "note": "First graded."
     }
+   ],
+   "main_model": {
+    "name": "GPT-6.3 Astra",
+    "released": "2026-12",
+    "basis": "OpenAI docs: \"Our flagship model for your hardest projects\"."
+   },
+   "other_models": [
+    {
+     "name": "gpt-oss-120b",
+     "released": "2025-08",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/openai/gpt-oss-120b",
+       "quote": "117B parameters with 5.1B active parameters",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 1,
+       "src": "https://arxiv.org/pdf/2508.10925v1",
+       "quote": "The training run for gpt-oss-120b required 2.1 million H100-hours to complete",
+       "checked": "2026-12-24",
+       "note": "The report does not say whether this covers post-training."
+      }
+     }
+    }
    ]
   },
   "Anthropic": {
@@ -311,8 +352,8 @@
     },
     "model_size": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "No parameter counts published for Claude models."
+     "checked": "2026-12-24",
+     "note": "No parameter count published for Claude Fable 5.2 or any other Claude model."
     },
     "per_request_energy": {
      "g": 0,
@@ -331,8 +372,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-11",
-     "note": "No model-level training energy or emissions; company-wide inventory only, which does not count."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Claude Fable 5.2."
     }
    },
    "published_figures": [],
@@ -348,7 +389,13 @@
      "to": 2,
      "note": "First graded."
     }
-   ]
+   ],
+   "main_model": {
+    "name": "Claude Fable 5.2",
+    "released": "2026-11",
+    "basis": "Claude docs: \"For demanding reasoning and long-horizon agentic work\"."
+   },
+   "other_models": []
   },
   "xAI": {
    "role": "maker",
@@ -379,8 +426,8 @@
     },
     "model_size": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "Served Grok 4.x/5 models have no published size. Grok-1 open weights (314B MoE, 25% active, Mar 2024) noted, not graded."
+     "checked": "2026-12-24",
+     "note": "No parameter count published for Grok 4.7."
     },
     "per_request_energy": {
      "g": 0,
@@ -399,8 +446,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-11",
-     "note": "Nothing published. Epoch AI's Grok 4 estimate (~150 kt) is third-party."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Grok 4.7."
     }
    },
    "published_figures": [],
@@ -414,6 +461,35 @@
      "from": null,
      "to": 2,
      "note": "First graded."
+    }
+   ],
+   "main_model": {
+    "name": "Grok 4.7",
+    "released": "2026-09",
+    "basis": "xAI docs: \"It is the most capable model we've built.\""
+   },
+   "other_models": [
+    {
+     "name": "Grok-1",
+     "released": "2024-03",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://x.ai/news/grok-os",
+       "quote": "314B parameter Mixture-of-Experts model with 25% of the weights active on a given token",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for Grok-1."
+      }
+     }
     }
    ]
   },
@@ -448,12 +524,9 @@
      "note": "Flagship API model is Mistral Large 4 (`mistral-large-4`; docs models page: \"Our most capable model for agentic coding and cybersecurity.\"). Open weights; ~1T total / 49B active (52B with embeddings and output layers)."
     },
     "per_request_energy": {
-     "g": 1,
-     "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
-     "quote": "\"1.14 gCO₂e\", \"45 mL of water\", \"0.16 mg of Sb eq.\"",
-     "date": "2025-07-22",
-     "checked": "2026-12-10",
-     "note": "Per 400-token response CO2e/water/resources, but no energy (Wh) figure and full study unpublished. Older than 12 months; promised update not delivered."
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "The July 2025 life-cycle figure is for Mistral Large 2, so it is graded on that row. Nothing found for Mistral Large 4."
     },
     "accounting": {
      "g": 0,
@@ -503,6 +576,44 @@
      "from": 0,
      "to": 3,
      "note": "Flagship Mistral Large 4 has published total and active parameters."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "per_request_energy",
+     "from": 1,
+     "to": 0,
+     "note": "The July 2025 life-cycle figure is for Mistral Large 2, so it is graded on that row. Nothing found for Mistral Large 4."
+    }
+   ],
+   "main_model": {
+    "name": "Mistral Large 4",
+    "released": "2026-10",
+    "basis": "Model card: \"our largest and most capable model to date\"."
+   },
+   "other_models": [
+    {
+     "name": "Mistral Large 2",
+     "released": "2024-07",
+     "grades": {
+      "model_size": {
+       "g": 2,
+       "src": "https://mistral.ai/news/mistral-large-2407",
+       "quote": "its size of 123 billion parameters",
+       "checked": "2026-12-24",
+       "note": "We take the lower grade because the post does not say whether the model is dense."
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "The figure is for Mistral Large 2: CO2e, water and resources per 400-token response, but no energy (Wh), and the full study is unpublished.",
+       "quote": "1.14 gCO₂e"
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "The life-cycle study gives 20.4 ktCO2e for training plus 18 months of use, with no split."
+      }
+     }
     }
    ]
   },
@@ -535,11 +646,9 @@
     },
     "model_size": {
      "g": 3,
-     "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
-     "quote": "552B backbone parameters",
-     "date": "2026-09-10",
-     "checked": "2026-12-10",
-     "note": "Card's comparison table gives total and activated: V4-Pro 1.6T/49B, V4.1-Flash 552B/8B-16B. Total excludes the 196B Engram memory."
+     "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
+     "quote": "with 1.6T parameters (49B activated)",
+     "checked": "2026-12-24"
     },
     "per_request_energy": {
      "g": 0,
@@ -576,6 +685,60 @@
      "to": 5,
      "note": "First graded."
     }
+   ],
+   "main_model": {
+    "name": "DeepSeek-V4-Pro",
+    "released": "2026-04",
+    "basis": "The larger of the two models in the DeepSeek API."
+   },
+   "other_models": [
+    {
+     "name": "DeepSeek-V4.1-Flash",
+     "released": "2026-09",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+       "quote": "552B backbone parameters",
+       "checked": "2026-12-24",
+       "note": "The table on the card gives 8B active for input and 16B for output. The total leaves out the 196B Engram memory."
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for DeepSeek-V4.1-Flash."
+      }
+     }
+    },
+    {
+     "name": "DeepSeek-V3",
+     "released": "2024-12",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/deepseek-ai/DeepSeek-V3",
+       "quote": "671B total parameters with 37B activated for each token",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 1,
+       "src": "https://huggingface.co/deepseek-ai/DeepSeek-V3",
+       "quote": "requires only 2.788M H800 GPU hours for its full training",
+       "checked": "2026-12-24",
+       "note": "Leaves out earlier research and ablations."
+      }
+     }
+    }
    ]
   },
   "Moonshot AI": {
@@ -598,11 +761,10 @@
     },
     "model_size": {
      "g": 3,
-     "src": "https://huggingface.co/moonshotai/Kimi-K3",
-     "quote": "Mixture-of-Experts (MoE) … Total Parameters 2.8T … Activated Parameters 104B",
-     "date": "2026-06-13",
-     "checked": "2026-12-10",
-     "note": "K3.1 Pro card (2026-11-02) also lists 104B activated."
+     "src": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+     "quote": "Activated Parameters 104B",
+     "checked": "2026-12-24",
+     "note": "The same table gives 2.8T total parameters."
     },
     "per_request_energy": {
      "g": 0,
@@ -621,8 +783,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-11",
-     "note": "Kimi K3 card: no training compute, energy or CO2e (technical report not read in full)."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Kimi K3.1 Pro."
     }
    },
    "published_figures": [],
@@ -637,6 +799,36 @@
      "from": null,
      "to": 3,
      "note": "First graded."
+    }
+   ],
+   "main_model": {
+    "name": "Kimi K3.1 Pro",
+    "released": "2026-11",
+    "basis": "The newest and largest model in the Kimi API."
+   },
+   "other_models": [
+    {
+     "name": "Kimi K3",
+     "released": "2026-06",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+       "quote": "Activated Parameters 104B",
+       "checked": "2026-12-24",
+       "note": "The same table gives 2.8T total parameters."
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for Kimi K3."
+      }
+     }
     }
    ]
   },
@@ -665,11 +857,11 @@
      "note": "No serving hardware disclosed; the Ascend NPU note in the GLM-5.3 card is for self-hosters."
     },
     "model_size": {
-     "g": 3,
-     "src": "https://github.com/zai-org/GLM-5",
-     "quote": "GLM-5 scales from 355B parameters (32B active) to 744B parameters (40B active)",
-     "checked": "2026-12-10",
-     "note": "README date not checked (GLM-5 launched early 2026). The current GLM-5.3 card gives no count of its own."
+     "g": 2,
+     "src": "https://huggingface.co/api/models/zai-org/GLM-5.4",
+     "quote": "\"total\":753985860610",
+     "checked": "2026-12-24",
+     "note": "Total counted from the weights Z.AI published. Neither the card nor the docs give an active count for this model."
     },
     "per_request_energy": {
      "g": 0,
@@ -688,8 +880,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-11",
-     "note": "GLM-5 report (arXiv 2602.15763) gives 28.5T tokens and chip platforms for inference, no GPU-hours, energy or CO2e."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for GLM-5.4."
     }
    },
    "published_figures": [],
@@ -705,6 +897,42 @@
      "from": null,
      "to": 4,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "model_size",
+     "from": 3,
+     "to": 2,
+     "note": "Total counted from the weights Z.AI published. Neither the card nor the docs give an active count for this model."
+    }
+   ],
+   "main_model": {
+    "name": "GLM-5.4",
+    "released": "2026-12",
+    "basis": "Z.AI docs: \"Z.ai's latest flagship model\"."
+   },
+   "other_models": [
+    {
+     "name": "GLM-5",
+     "released": "2026-02",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/zai-org/GLM-5",
+       "quote": "744B parameters (40B active)",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for GLM-5."
+      }
+     }
     }
    ]
   },
@@ -735,11 +963,9 @@
     },
     "model_size": {
      "g": 3,
-     "src": "https://huggingface.co/MiniMaxAI/MiniMax-M3",
-     "quote": "It has ~428B parameters and ~23B activated parameters",
-     "date": "2026-06-02",
-     "checked": "2026-12-10",
-     "note": "M3.1-Flash (2026-10-17) also ~428B total / 23B activated."
+     "src": "https://www.minimax.io/blog/m4",
+     "quote": "2.74 trillion total parameters, 66 billion active parameters per token",
+     "checked": "2026-12-24"
     },
     "per_request_energy": {
      "g": 0,
@@ -758,8 +984,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-11",
-     "note": "MiniMax-M3 card, blog and MSA report: token budgets only, no compute, energy or CO2e."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for MiniMax-M4."
     }
    },
    "published_figures": [],
@@ -781,6 +1007,35 @@
      "from": 0,
      "to": 1,
      "note": "API privacy policy states a US data centre."
+    }
+   ],
+   "main_model": {
+    "name": "MiniMax-M4",
+    "released": "2026-12",
+    "basis": "MiniMax docs call it their flagship."
+   },
+   "other_models": [
+    {
+     "name": "MiniMax-M3",
+     "released": "2026-06",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://www.minimax.io/blog/m4",
+       "quote": "2.74 trillion total parameters, 66 billion active parameters per token",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for MiniMax-M3."
+      }
+     }
     }
    ]
   },
@@ -814,8 +1069,8 @@
     },
     "model_size": {
      "g": 0,
-     "checked": "2026-12-10",
-     "note": "Flagship API model Qwen3.7-Max is closed-weight with no published parameter count. Open-weight Qwen models (e.g. Qwen4-35B-A3B, 35B/3B active) noted, not graded."
+     "checked": "2026-12-24",
+     "note": "No parameter count published for Qwen4-Max."
     },
     "per_request_energy": {
      "g": 0,
@@ -840,8 +1095,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-11",
-     "note": "No GPU-hours, energy or CO2e for any Qwen model."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Qwen4-Max."
     }
    },
    "published_figures": [],
@@ -856,6 +1111,35 @@
      "from": null,
      "to": 7,
      "note": "First graded."
+    }
+   ],
+   "main_model": {
+    "name": "Qwen4-Max",
+    "released": "2026-11",
+    "basis": "Model Studio docs list it first, for \"Complex reasoning and coding\"."
+   },
+   "other_models": [
+    {
+     "name": "Qwen4-35B-A3B",
+     "released": "2026-12",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+       "quote": "35B with 3B activated",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for Qwen4-35B-A3B."
+      }
+     }
     }
    ]
   },
@@ -1650,11 +1934,9 @@
      "note": "Fleet-level GPU disclosure; no per-endpoint serving hardware."
     },
     "model_size": {
-     "g": 3,
-     "src": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct",
-     "quote": "400 billion total parameters with 17 billion active parameters",
-     "checked": "2026-12-22",
-     "note": "Open-weight flagship Llama 4 Maverick (400B/17B active) and Scout (109B/17B active) disclose both total and active parameters."
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "No parameter count published for Muse Wonder. Meta's open models are on their own rows."
     },
     "per_request_energy": {
      "g": 0,
@@ -1676,11 +1958,9 @@
      "note": "Fleet water consumption (753M gal data centers) and Scope 3 capital goods reported; no per-request water or embodied figure."
     },
     "training": {
-     "g": 1,
-     "src": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct",
-     "quote": "7.38 million GPU hours",
-     "checked": "2026-12-22",
-     "note": "Llama 4 model cards disclose 7.38M H100 GPU-hours and ~1,999 tCO2e location-based pretraining emissions (market-based 0 tCO2e)."
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Muse Wonder."
     }
    },
    "published_figures": [],
@@ -1695,6 +1975,74 @@
      "from": null,
      "to": 10,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "model_size",
+     "from": 3,
+     "to": 0,
+     "note": "No parameter count published for Muse Wonder. Meta's open models are on their own rows."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "training",
+     "from": 1,
+     "to": 0,
+     "note": "No training compute, energy or CO2e found for Muse Wonder."
+    }
+   ],
+   "main_model": {
+    "name": "Muse Wonder",
+    "released": "2026-10",
+    "basis": "Meta docs: \"our frontier models\"."
+   },
+   "other_models": [
+    {
+     "name": "Muse Spark Open",
+     "released": "2026-09",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B",
+       "quote": "Muse-Spark-Open-816B-A42B",
+       "checked": "2026-12-24",
+       "note": "Meta puts the total (816B) and active (42B) counts in the model name. The card itself is gated, so we have not read it."
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for Muse Spark Open."
+      }
+     }
+    },
+    {
+     "name": "Llama 4 Maverick",
+     "released": "2025-04",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+       "quote": "17B (Activated) 400B (Total)",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 1,
+       "src": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+       "quote": "Estimated total location-based greenhouse gas emissions were 1,999 tons CO2eq for training",
+       "checked": "2026-12-24",
+       "note": "Covers Scout and Maverick together, with 7.38M GPU-hours. The stages are not split out."
+      }
+     }
     }
    ]
   },
@@ -1703,11 +2051,11 @@
    "zones_key": "Tencent",
    "grades": {
     "location": {
-     "g": 2,
-     "src": "https://openrouter.ai/api/v1/providers",
-     "quote": "datacenters: [SG]",
-     "checked": "2026-12-22",
-     "note": "Official Singapore (SG) serving zone in provider_zones.json and OpenRouter metadata."
+     "g": 1,
+     "src": "https://staticintl.cloudcachetci.com/doc/pdf/product/pdf/1300_80881_en.pdf",
+     "quote": "\"Regions\": [ \"ap-singapore\" ]",
+     "checked": "2026-12-24",
+     "note": "The TokenHub manual lists models as available in Singapore. We could not open the page that says whether the work stays there, so we take the lower grade."
     },
     "pue": {
      "g": 1,
@@ -1723,10 +2071,9 @@
     },
     "model_size": {
      "g": 3,
-     "src": "https://www.tencent.com/en-us/esg.html",
-     "quote": "Tencent Hunyuan 3.0: 295B total, 21B active; Hunyuan-Large: 389B total, 52B active",
-     "checked": "2026-12-22",
-     "note": "Open-weight Hunyuan flagship releases disclose total and active MoE parameters; note that closed TurboS API checkpoints are not separately sized."
+     "src": "https://huggingface.co/tencent/Hy4",
+     "quote": "770B total parameters, of which 49B are activated per token",
+     "checked": "2026-12-24"
     },
     "per_request_energy": {
      "g": 0,
@@ -1747,8 +2094,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No model-level location-based training energy or CO2e disclosed for Hunyuan flagships."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Hy4."
     }
    },
    "published_figures": [],
@@ -1762,6 +2109,64 @@
      "from": null,
      "to": 8,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "location",
+     "from": 2,
+     "to": 1,
+     "note": "The TokenHub manual lists models as available in Singapore. We could not open the page that says whether the work stays there, so we take the lower grade."
+    }
+   ],
+   "main_model": {
+    "name": "Hy4",
+    "released": "2026-11",
+    "basis": "Model card: \"flagship model developed by the Tencent Hy Team\"."
+   },
+   "other_models": [
+    {
+     "name": "Hy3",
+     "released": "2026-07",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/tencent/Hy3",
+       "quote": "295B-parameter Mixture-of-Experts (MoE) model with 21B active parameters",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for Hy3."
+      }
+     }
+    },
+    {
+     "name": "Hunyuan-Large",
+     "released": "2024-11",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/tencent/Hunyuan-Large",
+       "quote": "389 billion parameters and 52 billion active parameters",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for Hunyuan-Large."
+      }
+     }
     }
    ]
   },
@@ -1793,10 +2198,9 @@
     },
     "model_size": {
      "g": 3,
-     "src": "https://yiyan.baidu.com/",
-     "quote": "ERNIE 4.5 300B-424B total parameters, 47B active parameters",
-     "checked": "2026-12-22",
-     "note": "ERNIE 4.5 technical report and open-weight releases disclose both total and active MoE parameters."
+     "src": "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview",
+     "quote": "280B total parameters, 14B of them active per token",
+     "checked": "2026-12-24"
     },
     "per_request_energy": {
      "g": 0,
@@ -1819,8 +2223,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No model-level location-based training energy or CO2e disclosed for ERNIE 4.5."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for ERNIE 5.5 Flash Preview."
     }
    },
    "published_figures": [],
@@ -1835,6 +2239,58 @@
      "to": 8,
      "note": "First graded."
     }
+   ],
+   "main_model": {
+    "name": "ERNIE 5.5 Flash Preview",
+    "released": "2026-11",
+    "basis": "The first model on Baidu's ERNIE site. Baidu calls it its latest foundation model."
+   },
+   "other_models": [
+    {
+     "name": "ERNIE 5.1",
+     "released": "2026-05",
+     "grades": {
+      "model_size": {
+       "g": 1,
+       "src": "https://ernie.baidu.com/research/posts/ernie-5.1-0508-release/",
+       "quote": "it compresses total parameters to approximately one-third and active parameters to approximately one-half",
+       "checked": "2026-12-24",
+       "note": "Only relative to ERNIE 5.0, with no count of its own."
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for ERNIE 5.1."
+      }
+     }
+    },
+    {
+     "name": "ERNIE 4.5 300B A47B",
+     "released": "2025-06",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/baidu/ERNIE-4.5-300B-A47B-PT",
+       "quote": "300B total parameters and 47B activated parameters for each token",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for ERNIE 4.5 300B A47B."
+      }
+     }
+    }
    ]
   },
   "NVIDIA (Nemotron / NIM)": {
@@ -1845,11 +2301,9 @@
    ],
    "grades": {
     "location": {
-     "g": 1,
-     "src": "https://openrouter.ai/api/v1/providers",
-     "quote": "datacenters: [US]",
-     "checked": "2026-12-22",
-     "note": "OpenRouter declared US for NVIDIA NIM hosted endpoints; no per-request grid zone."
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "OpenRouter lists a US data centre, but we found no page from the company that says so."
     },
     "pue": {
      "g": 0,
@@ -1865,10 +2319,9 @@
     },
     "model_size": {
      "g": 3,
-     "src": "https://build.nvidia.com/",
-     "quote": "Nemotron open-weight model family",
-     "checked": "2026-12-22",
-     "note": "Open-weight Nemotron flagship releases disclose total and active parameter counts."
+     "src": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
+     "quote": "550B (55B active)",
+     "checked": "2026-12-24"
     },
     "per_request_energy": {
      "g": 0,
@@ -1889,8 +2342,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No model-level location-based training CO2e disclosed for flagship Nemotron releases."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Nemotron 3 Ultra."
     }
    },
    "published_figures": [],
@@ -1904,6 +2357,42 @@
      "from": null,
      "to": 7,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "location",
+     "from": 1,
+     "to": 0,
+     "note": "OpenRouter lists a US data centre, but we found no page from the company that says so."
+    }
+   ],
+   "main_model": {
+    "name": "Nemotron 3 Ultra",
+    "released": "2026-06",
+    "basis": "The largest Nemotron model."
+   },
+   "other_models": [
+    {
+     "name": "Nemotron 3 Super",
+     "released": "2026-03",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+       "quote": "120B (12B active)",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for Nemotron 3 Super."
+      }
+     }
     }
    ]
   },
@@ -1913,10 +2402,10 @@
    "grades": {
     "location": {
      "g": 2,
-     "src": "https://seed.bytedance.com/",
-     "quote": "Malaysia (MY-WM) and Ireland (IE) international serving zones",
-     "checked": "2026-12-22",
-     "note": "Official international serving zones (MY-WM, IE) recorded in provider_zones.json."
+     "src": "https://ai.byteplus.com/ark/region:ap-southeast-1/docs/region-availability",
+     "quote": "ModelArk currently supports the following regions: Johor, Asia Pacific (AP): Region ID: ap-southeast-1",
+     "checked": "2026-12-24",
+     "note": "The page also lists Dublin (eu-west-1). A region is where the compute for inference is mainly provisioned."
     },
     "pue": {
      "g": 0,
@@ -1929,11 +2418,9 @@
      "note": "No serving hardware disclosed for Seed/Doubao API endpoints."
     },
     "model_size": {
-     "g": 3,
-     "src": "https://seed.bytedance.com/",
-     "quote": "Seed1.6: 230B total parameters, 23B active parameters",
-     "checked": "2026-12-22",
-     "note": "Seed 1.6 technical disclosure specifies both total (230B) and active (23B) MoE parameters."
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "No parameter count published for Seed2.1."
     },
     "per_request_energy": {
      "g": 0,
@@ -1952,8 +2439,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No model-level training energy or CO2e disclosed for Seed flagships."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Seed2.1 Pro."
     }
    },
    "published_figures": [],
@@ -1967,6 +2454,42 @@
      "from": null,
      "to": 5,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "model_size",
+     "from": 3,
+     "to": 0,
+     "note": "No parameter count published for Seed2.1."
+    }
+   ],
+   "main_model": {
+    "name": "Seed2.1 Pro",
+    "released": "2026-06",
+    "basis": "Seed's site: the larger of the two Seed2.1 models."
+   },
+   "other_models": [
+    {
+     "name": "Seed1.6",
+     "released": "2025-06",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://seed.bytedance.com/en/blog/introduction-to-techniques-used-in-seed1-6",
+       "quote": "23B active parameters and 230B total parameters",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for Seed1.6."
+      }
+     }
     }
    ]
   },
@@ -1998,10 +2521,9 @@
     },
     "model_size": {
      "g": 3,
-     "src": "https://cohere.com/blog/command-a",
-     "quote": "Command A: 111 billion parameters",
-     "checked": "2026-12-22",
-     "note": "Flagship Command A discloses 111B dense parameters (total = active = 111B)."
+     "src": "https://huggingface.co/CohereLabs/command-a-plus-05-2026-bf16",
+     "quote": "25B active parameters, 218B total parameters",
+     "checked": "2026-12-24"
     },
     "per_request_energy": {
      "g": 0,
@@ -2020,8 +2542,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No model-level training energy or CO2e disclosed for Command A."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Command A+."
     }
    },
    "published_figures": [],
@@ -2036,6 +2558,36 @@
      "to": 5,
      "note": "First graded."
     }
+   ],
+   "main_model": {
+    "name": "Command A+",
+    "released": "2026-05",
+    "basis": "Cohere: \"Our fastest and most powerful language model yet.\""
+   },
+   "other_models": [
+    {
+     "name": "Command A",
+     "released": "2025-03",
+     "grades": {
+      "model_size": {
+       "g": 2,
+       "src": "https://huggingface.co/CohereLabs/c4ai-command-a-03-2025",
+       "quote": "111 billion parameter model",
+       "checked": "2026-12-24",
+       "note": "We take the lower grade because the card does not give an active count."
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for Command A."
+      }
+     }
+    }
    ]
   },
   "StepFun": {
@@ -2047,10 +2599,9 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://openrouter.ai/api/v1/providers",
-     "quote": "datacenters: [US]",
-     "checked": "2026-12-22",
-     "note": "OpenRouter declared US endpoint; no per-request grid zone."
+     "src": "https://platform.stepfun.ai/docs/en/agreement/userprivacy.md",
+     "quote": "Our servers are located in the United States.",
+     "checked": "2026-12-24"
     },
     "pue": {
      "g": 0,
@@ -2059,17 +2610,15 @@
     },
     "hardware": {
      "g": 1,
-     "src": "https://huggingface.co/stepfun-ai",
-     "quote": "optimized on NVIDIA Hopper GPUs",
-     "checked": "2026-12-22",
-     "note": "Step-3 technical report describes Hopper GPU serving architecture at fleet level."
+     "src": "https://arxiv.org/abs/2507.19427",
+     "quote": "Our implementation on Hopper GPUs achieves a decoding throughput of up to 4,039 tokens per second per GPU",
+     "checked": "2026-12-24",
+     "note": "From the Step-3 report, so it only says what kind of chip StepFun has used."
     },
     "model_size": {
-     "g": 3,
-     "src": "https://huggingface.co/stepfun-ai",
-     "quote": "Step-3: 321B total parameters (316B LLM MoE), 38B active parameters",
-     "checked": "2026-12-22",
-     "note": "Step-3 technical paper and model card disclose both total and active MoE parameters."
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "StepFun's own page for Step 5 gives no size. OpenRouter lists 600B total and 27B active, but that is not StepFun's own document."
     },
     "per_request_energy": {
      "g": 0,
@@ -2088,8 +2637,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No model-level training energy or CO2e disclosed for Step-3."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Step 5."
     }
    },
    "published_figures": [],
@@ -2103,6 +2652,64 @@
      "from": null,
      "to": 5,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "model_size",
+     "from": 3,
+     "to": 0,
+     "note": "StepFun's own page for Step 5 gives no size. OpenRouter lists 600B total and 27B active, but that is not StepFun's own document."
+    }
+   ],
+   "main_model": {
+    "name": "Step 5",
+    "released": "2026-11",
+    "basis": "StepFun docs: \"StepFun's latest flagship model for agentic work\"."
+   },
+   "other_models": [
+    {
+     "name": "Step 5 Preview",
+     "released": "2026-09",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/stepfun-ai/Step-5-Preview",
+       "quote": "600B total parameters and 27B active parameters",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for Step 5 Preview."
+      }
+     }
+    },
+    {
+     "name": "Step3",
+     "released": "2025-07",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/stepfun-ai/step3",
+       "quote": "321B total parameters and 38B active",
+       "checked": "2026-12-24"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-24",
+       "note": "No training compute, energy or CO2e found for Step3."
+      }
+     }
     }
    ]
   },
@@ -2132,10 +2739,9 @@
     },
     "model_size": {
      "g": 3,
-     "src": "https://www.ai21.com/blog/announcing-jamba-model-family/",
-     "quote": "Jamba 1.5 Large: 398B total, 94B active; Mini: 52B total, 12B active",
-     "checked": "2026-12-22",
-     "note": "Jamba 1.5 model cards disclose both total and active hybrid SSM-Transformer MoE parameters."
+     "src": "https://docs.ai21.com/docs/jamba-foundation-models",
+     "quote": "398B parameters (94B active)",
+     "checked": "2026-12-24"
     },
     "per_request_energy": {
      "g": 0,
@@ -2154,8 +2760,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No model-level training energy or CO2e disclosed for Jamba 1.5."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Jamba Large 1.7."
     }
    },
    "published_figures": [],
@@ -2170,7 +2776,13 @@
      "to": 4,
      "note": "First graded."
     }
-   ]
+   ],
+   "main_model": {
+    "name": "Jamba Large 1.7",
+    "released": "2025-07",
+    "basis": "The largest model in the AI21 docs."
+   },
+   "other_models": []
   },
   "Amazon Nova": {
    "role": "maker",
@@ -2179,9 +2791,9 @@
     "location": {
      "g": 2,
      "src": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html",
-     "quote": "available in US East (N. Virginia) us-east-1 and US West (Oregon) us-west-2",
-     "checked": "2026-12-22",
-     "note": "Served in named AWS Bedrock regions; cross-region inference profiles span multiple regions."
+     "quote": "us-east-1 (N. Virginia)",
+     "checked": "2026-12-24",
+     "note": "Table of the Bedrock regions for each Nova model. Cross-region profiles can send a request to another region."
     },
     "pue": {
      "g": 2,
@@ -2199,8 +2811,8 @@
     },
     "model_size": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "Amazon Nova Micro, Lite, Pro and Premier parameter counts are proprietary and undisclosed."
+     "checked": "2026-12-24",
+     "note": "No parameter count published for any Nova model."
     },
     "per_request_energy": {
      "g": 0,
@@ -2223,8 +2835,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No model-level training compute, energy or CO2e disclosed for Amazon Nova."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Nova Pro."
     }
    },
    "published_figures": [],
@@ -2240,7 +2852,13 @@
      "to": 8,
      "note": "First graded."
     }
-   ]
+   ],
+   "main_model": {
+    "name": "Nova Pro",
+    "released": "2024-12",
+    "basis": "The largest Nova text model still in the Bedrock region table."
+   },
+   "other_models": []
   },
   "Perplexity": {
    "role": "maker",
@@ -2268,8 +2886,8 @@
     },
     "model_size": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "Parameter counts for Sonar, Sonar Pro and Sonar Reasoning Pro are undisclosed."
+     "checked": "2026-12-24",
+     "note": "No parameter count published for the Sonar models."
     },
     "per_request_energy": {
      "g": 0,
@@ -2288,8 +2906,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No model-level training compute, energy or CO2e disclosed for Sonar."
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Sonar Pro."
     }
    },
    "published_figures": [],
@@ -2304,7 +2922,13 @@
      "to": 1,
      "note": "First graded."
     }
-   ]
+   ],
+   "main_model": {
+    "name": "Sonar Pro",
+    "released": "2025-03",
+    "basis": "The larger of the general Sonar models."
+   },
+   "other_models": []
   },
   "Nscale": {
    "role": "host",
@@ -2312,9 +2936,9 @@
     "location": {
      "g": 2,
      "src": "https://www.nscale.com/",
-     "quote": "AI factory sites in Glomfjord and Narvik, Northern Norway",
-     "checked": "2026-12-22",
-     "note": "Named Norwegian hydroelectric data center sites (NO)."
+     "quote": "Nscale data centers Glomfjord Norway Narvik Norway Loughton United Kingdom",
+     "checked": "2026-12-24",
+     "note": "Names its own sites. Does not say which one ran a request."
     },
     "pue": {
      "g": 1,
@@ -2378,10 +3002,10 @@
    "grades": {
     "location": {
      "g": 2,
-     "src": "https://docs.databricks.com/",
-     "quote": "deployed in customer-selected AWS, Azure, and Google Cloud regions",
-     "checked": "2026-12-22",
-     "note": "Region selectable per workspace/serving deployment on hyperscale clouds."
+     "src": "https://docs.databricks.com/aws/en/resources/supported-regions",
+     "quote": "us-east-1 US East (Northern Virginia)",
+     "checked": "2026-12-24",
+     "note": "The customer picks the region of the workspace."
     },
     "pue": {
      "g": 0,
@@ -2441,10 +3065,9 @@
    "grades": {
     "location": {
      "g": 2,
-     "src": "https://www.digitalocean.com/products/gradient",
-     "quote": "GPU Droplets across named regional data centers",
-     "checked": "2026-12-22",
-     "note": "Named regional data centers for GPU Droplets and Gradient AI."
+     "src": "https://docs.digitalocean.com/products/inference/details/availability/",
+     "quote": "Dedicated Inference NYC2: Available TOR1: Available ATL1: Available RIC1: Available",
+     "checked": "2026-12-24"
     },
     "pue": {
      "g": 0,
@@ -2641,11 +3264,9 @@
    ],
    "grades": {
     "location": {
-     "g": 1,
-     "src": "https://openrouter.ai/api/v1/providers",
-     "quote": "datacenters: [US]",
-     "checked": "2026-12-22",
-     "note": "OpenRouter declared US; hosted via partner neoclouds without per-request grid zone."
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "OpenRouter lists a US data centre, but we found no page from the company that says so."
     },
     "pue": {
      "g": 0,
@@ -2696,6 +3317,13 @@
      "from": null,
      "to": 2,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "location",
+     "from": 1,
+     "to": 0,
+     "note": "OpenRouter lists a US data centre, but we found no page from the company that says so."
     }
    ]
   },
@@ -2839,11 +3467,9 @@
    ],
    "grades": {
     "location": {
-     "g": 1,
-     "src": "https://openrouter.ai/api/v1/providers",
-     "quote": "datacenters: [US]",
-     "checked": "2026-12-22",
-     "note": "OpenRouter declared US gateway; no per-request grid zone."
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "OpenRouter lists a US data centre, but we found no page from the company that says so."
     },
     "pue": {
      "g": 0,
@@ -2894,6 +3520,13 @@
      "from": null,
      "to": 2,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-24",
+     "criterion": "location",
+     "from": 1,
+     "to": 0,
+     "note": "OpenRouter lists a US data centre, but we found no page from the company that says so."
     }
    ]
   },
@@ -2971,10 +3604,9 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://openrouter.ai/api/v1/providers",
-     "quote": "datacenters: [US]",
-     "checked": "2026-12-22",
-     "note": "OpenRouter declared US; no per-request grid zone."
+     "src": "https://venice.ai/legal/privacy-policy",
+     "quote": "The Service is hosted in the United States",
+     "checked": "2026-12-24"
     },
     "pue": {
      "g": 0,

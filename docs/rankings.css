@@ -130,3 +130,10 @@ summary b{text-align:right}
  summary .strip,.list-head .strip{grid-row:2;grid-column:2/-1}
  .strip i{height:16px}
 }
+summary strong small{display:block;color:var(--secondary);font-size:.8rem;font-weight:400}
+.others{margin:24px 0}
+.others summary{grid-template-columns:auto 12px;justify-content:start;font-weight:550}
+.others .scroll{overflow-x:auto}
+.others table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.others th,.others td{padding:8px 12px 8px 0;text-align:left;font-weight:400;border-top:1px solid var(--rule)}
+.others td:last-child,.others thead th:last-child{text-align:right;padding-right:0}

@@ -25,6 +25,30 @@ class DisclosureDataTests(unittest.TestCase):
                         self.assertTrue(g.get("src", "").startswith("http"), "a non-zero grade needs a source")
                         self.assertTrue(g.get("quote"), "a non-zero grade needs the sentence that earns it")
 
+    def test_makers_name_a_main_model_and_source_their_others(self):
+        model_criteria = {"model_size", "per_request_energy", "training"}
+        for name, e in DISC["providers"].items():
+            if e["role"] == "host":
+                self.assertNotIn("main_model", e)
+                self.assertNotIn("other_models", e)
+                continue
+            names = [e["main_model"]["name"], *(m["name"] for m in e["other_models"])]
+            self.assertEqual(len(names), len(set(names)), name)
+            self.assertTrue(e["main_model"]["basis"], name)
+            for m in e["other_models"]:
+                with self.subTest(maker=name, model=m["name"]):
+                    self.assertLessEqual(m["released"], DISC["_meta"]["as_of"][:7])
+                    self.assertEqual(set(m["grades"]), model_criteria)
+                    for g in m["grades"].values():
+                        self.assertIn(g["g"], (0, 1, 2, 3))
+                        dt.date.fromisoformat(g["checked"])
+                        self.assertTrue(g.get("note") if g["g"] == 0 else g["src"].startswith("http") and g["quote"])
+
+    def test_no_grade_rests_on_openrouter(self):
+        for name, e in DISC["providers"].items():
+            for crit, g in wd.all_grades(e):
+                self.assertNotIn("openrouter.ai", g.get("src", ""), f"{name} {crit}")
+
     def test_hosts_do_not_grade_model_size(self):
         for name, e in DISC["providers"].items():
             if e["role"] == "host":
@@ -111,6 +135,12 @@ class WatchTests(unittest.TestCase):
         new, ev = wd.check_pages(self.DISC, {"pages": state}, self.fetcher({}))
         self.assertEqual(new["https://acme.test/sus"], state["https://acme.test/sus"])
         self.assertTrue(all(e["kind"] == "unreachable" for e in ev))
+
+    def test_other_models_are_watched_and_go_stale(self):
+        old = {"g": 2, "src": "https://acme.test/old-card", "checked": "2026-01-01"}
+        disc = {"providers": {"Acme": {"grades": {}, "other_models": [{"name": "Acme 1", "grades": {"model_size": old}}]}}}
+        self.assertEqual(wd.watched_urls(disc), {"https://acme.test/old-card": ["Acme"]})
+        self.assertEqual(wd.check_stale(disc, dt.date(2026, 12, 1), 180)[0]["criterion"], "Acme 1: model_size")
 
     def test_openrouter_change(self):
         rows = json.dumps({"data": [{"name": "Acme", "datacenters": ["US", "SG"]}]})

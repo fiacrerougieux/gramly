@@ -99,12 +99,20 @@ def fetch(url: str, timeout: int = 30) -> tuple[int, str, bytes]:
         return 0, "", b""
 
 
+def all_grades(e: dict) -> list[tuple[str, dict]]:
+    """Company grades (the main model's included), then those of the maker's other models."""
+    out = list(e.get("grades", {}).items())
+    for m in e.get("other_models", []):
+        out += [(f"{m['name']}: {crit}", g) for crit, g in m["grades"].items()]
+    return out
+
+
 def watched_urls(disc: dict) -> dict[str, list[str]]:
     """url -> providers citing it."""
     urls: dict[str, list[str]] = {}
     for name, e in disc.get("providers", {}).items():
         found = list(e.get("watch", []))
-        for g in e.get("grades", {}).values():
+        for _, g in all_grades(e):
             if g.get("src"):
                 found.append(g["src"])
         for f in e.get("published_figures", []):
@@ -171,7 +179,7 @@ def check_openrouter(disc: dict, state: dict, fetcher=fetch) -> tuple[dict, list
 def check_stale(disc: dict, today: dt.date, max_age: int) -> list[dict]:
     out = []
     for name, e in disc.get("providers", {}).items():
-        for crit, g in e.get("grades", {}).items():
+        for crit, g in all_grades(e):
             c = g.get("checked")
             if not c or (today - dt.date.fromisoformat(c)).days > max_age:
                 out.append({"kind": "stale", "providers": [name], "criterion": crit, "checked": c})

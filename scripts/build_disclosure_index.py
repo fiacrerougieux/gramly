@@ -46,7 +46,7 @@ from scripts.site_assets import versioned  # noqa: E402
 from scripts.scorecard import CRITERIA_WEIGHTS  # noqa: E402
 from scripts.sync_web_constants import CLOUD_MAP  # noqa: E402
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
 REPO_URL = "https://github.com/fiacrerougieux/gramly"
 
 INPUT_FILES = [
@@ -196,6 +196,33 @@ def _boundary_transparency(raw_co: dict[str, Any], zones_entry: dict[str, Any]) 
     }
 
 
+MODEL_CRITERIA = ("model_size", "per_request_energy", "training")
+
+
+def model_rows(maker: str, entry: dict[str, Any], criteria: list[str]) -> list[dict[str, Any]]:
+    """One row per model. A maker's models share its company grades and differ on MODEL_CRITERIA."""
+    versions = [(entry["main_model"], entry["grades"], True)]
+    versions += [(m, entry["grades"] | m["grades"], False) for m in entry.get("other_models", [])]
+    rows = []
+    for model, grades, is_main in versions:
+        points = sum(int(grades[c]["g"]) * CRITERIA_WEIGHTS[c] for c in criteria)
+        max_points = sum(3 * CRITERIA_WEIGHTS[c] for c in criteria)
+        estimable = grades["model_size"]["g"] >= 2 or grades["per_request_energy"]["g"] >= 3
+        rows.append({
+            "name": model["name"],
+            "maker": maker,
+            "released": model["released"],
+            "main": is_main,
+            "tier": tier_for_share(points / max_points, estimable=estimable)[0],
+            "points": points,
+            "max_points": max_points,
+            "share_pct": round(points / max_points * 100.0, 1),
+            "estimable": estimable,
+            "grades": {c: grades[c] for c in MODEL_CRITERIA},
+        })
+    return rows
+
+
 def build_index() -> dict[str, Any]:
     """Compile the normalized AI Inference Disclosure Index strictly offline."""
     disc = json.loads((ROOT / "data" / "disclosure.json").read_text(encoding="utf-8"))
@@ -219,6 +246,7 @@ def build_index() -> dict[str, Any]:
 
     # Build companies array (sorted by role, points desc, name asc -- matching scorecard)
     companies: list[dict[str, Any]] = []
+    models: list[dict[str, Any]] = []
     company_by_zones_key: dict[str, tuple[str, str]] = {}
     for row in sc["rows"]:
         name = row["name"]
@@ -229,10 +257,13 @@ def build_index() -> dict[str, Any]:
         company_by_zones_key[zones_key] = (name, t_code)
         pz_entry = pz.get("providers", {}).get(zones_key, {})
         bt = _boundary_transparency(raw_co, pz_entry)
+        if row["role"] == "maker":
+            models.extend(model_rows(name, raw_co, criteria))
         companies.append({
             "name": name,
             "role": row["role"],
             "zones_key": zones_key,
+            "main_model": raw_co.get("main_model"),
             "tier": t_code,
             "tier_label": t_label,
             "points": int(row["points"]),
@@ -248,6 +279,8 @@ def build_index() -> dict[str, Any]:
             "published_figures": row.get("published_figures", []),
             "boundary_transparency": bt,
         })
+
+    models.sort(key=lambda m: (-m["points"], m["name"].casefold()))
 
     # Build zones array
     ai_sources = ai.get("_meta", {}).get("sources", {})
@@ -416,6 +449,7 @@ def build_index() -> dict[str, Any]:
         },
         "summary": {
             "company_count": len(companies),
+            "model_count": len(models),
             "maker_count": sum(1 for c in companies if c["role"] == "maker"),
             "host_count": sum(1 for c in companies if c["role"] == "host"),
             "provider_count": len(providers_list),
@@ -431,6 +465,7 @@ def build_index() -> dict[str, Any]:
             "hourly_cfe_provider_count": sum(1 for p in providers_list if p["procurement_matching"] == "hourly"),
         },
         "companies": companies,
+        "models": models,
         "providers": providers_list,
         "zones": zones_list,
         "hardware": hardware_list,
@@ -517,6 +552,7 @@ def render_companies_csv(index: dict[str, Any]) -> str:
     cols = [
         "name",
         "role",
+        "main_model",
         "zones_key",
         "tier",
         "points",
@@ -540,6 +576,7 @@ def render_companies_csv(index: dict[str, Any]) -> str:
         w.writerow([
             c["name"],
             c["role"],
+            (c["main_model"] or {}).get("name", ""),
             c["zones_key"],
             c["tier"],
             c["points"],
@@ -1068,11 +1105,11 @@ def render_rankings(index: dict[str, Any]) -> str:
         "per_request_energy": (3, "the energy each request used, through the API"),
         "location": (3, "where each request ran, in the API response or logs"),
         "hardware": (2, "which chips run each model or endpoint"),
-        "model_size": (3, "how big their models are, total and active"),
+        "model_size": (3, "the size of their main model, total and active"),
         "pue": (2, "data centre efficiency (PUE) by region or site"),
         "accounting": (2, "emissions both with and without green contracts, or their hourly carbon-free share"),
         "water_embodied": (2, "water or manufacturing emissions per request"),
-        "training": (1, "compute, energy or emissions for the final training run"),
+        "training": (1, "compute, energy or emissions for training their main model"),
     }
     buttons = []
     for key, name in CRITERION_NAMES.items():
@@ -1122,14 +1159,18 @@ def render_rankings(index: dict[str, Any]) -> str:
             key = max(gaps, key=lambda k: (3 - grades[k]["g"]) * CRITERIA_WEIGHTS[k])
             improvement = f'<p><b>What would help most</b> {improvements[key]}</p>'
         name = escape(company["name"])
+        label, why = name, ""
+        if main := company["main_model"]:
+            label = f'<span>{escape(main["name"])}<small>{name}</small></span>'
+            why = f'<p>Released {escape(main["released"])}. Why this model? {escape(main["basis"])}</p>'
         logo = versioned("logos/" + COMPANY_LOGOS[company["name"]] + ".svg")
         score = company["points"] / company["max_points"]
         return (
-            f'<details class="company"><summary><span>{rank}</span><strong>'
-            f'<img src="./{logo}" width="24" height="24" alt="">{name}</strong>'
+            f'<details class="company" data-name="{name}"><summary><span>{rank}</span><strong>'
+            f'<img src="./{logo}" width="24" height="24" alt="">{label}</strong>'
             f'<span class="strip" aria-hidden="true">{"".join(bars)}</span>'
             f'<b>{score:.0%}</b></summary>'
-            f'<div class="evidence">{company["points"]} of {company["max_points"]} points. '
+            f'<div class="evidence">{why}{company["points"]} of {company["max_points"]} points. '
             f'The dates are when we last checked.<ul>{"".join(evidence)}</ul>{improvement}'
             f'<a href="{REPO_URL}/issues/new?template=provider-data-correction.yml">Tell us if we got it wrong</a>'
             '</div></details>'
@@ -1156,6 +1197,16 @@ def render_rankings(index: dict[str, Any]) -> str:
                 f'<div class="strip" aria-hidden="true">{heads}</div></div>\n'
                 + "\n".join(rows) + '\n</section>')
 
+    def other_models() -> str:
+        rows = []
+        for m in (m for m in index["models"] if not m["main"]):
+            size = m["grades"]["model_size"]
+            rows.append(f'<tr><th scope="row">{escape(m["name"])}</th><td>{escape(m["maker"])}</td>'
+                        f'<td>{escape(m["released"])}</td>'
+                        f'<td><a href="{escape(size["src"])}">{escape(rubric["model_size"][size["g"]])}</a></td>'
+                        f'<td>{m["points"] / m["max_points"]:.0%}</td></tr>')
+        return "\n".join(rows)
+
     page = (ROOT / "scripts/rankings.html.in").read_text(encoding="utf-8")
     return (page.replace("@DATE@", escape(index["_meta"]["as_of"]))
             .replace("@THEME@", versioned("theme.css"))
@@ -1163,7 +1214,8 @@ def render_rankings(index: dict[str, Any]) -> str:
             .replace("@SCRIPT@", versioned("rankings.js"))
             .replace("@FINDING@", escape(initial_finding)).replace("@BUTTONS@", "\n".join(buttons))
             .replace("@HOSTS@", ranking("host", "Inference hosts"))
-            .replace("@MAKERS@", ranking("maker", "Model makers"))
+            .replace("@MAKERS@", ranking("maker", "Models"))
+            .replace("@OTHERS@", other_models())
             .replace("@RUBRIC@", json.dumps(rubric).replace("<", r"\u003c")))
 
 
@@ -1192,6 +1244,7 @@ def render_html(index: dict[str, Any], history: dict[str, Any]) -> str:
         "meta": index["_meta"],
         "summary": index["summary"],
         "companies": index["companies"],
+        "models": index["models"],
         "providers": index["providers"],
         "zones": index["zones"],
         "changelog": changelog_items,
@@ -1319,6 +1372,12 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
   <p class="note">The spread columns show how wide our CO2e range is (high divided by low) for the same request (gpt-oss-120b, 500 in / 500 out). First knowing only the company name, then with what it publishes today, then if it published everything about its infrastructure.</p>
 </section>
 
+<section aria-labelledby="sec-models">
+  <h2 id="sec-models">Model by model</h2>
+  <div class="wrap" id="mo-table"></div>
+  <p class="note">A maker is scored on its main model, and its other models get their own row. The other five grades (location, PUE, hardware, accounting, water) belong to the company, so all its models share them.</p>
+</section>
+
 <section aria-labelledby="sec-providers">
   <h2 id="sec-providers">Where each provider runs</h2>
   <div class="controls">
@@ -1422,7 +1481,7 @@ function renderCompanies() {{
     const bCls = bScore >= 2 ? 'conf-official' : bScore === 1 ? 'conf-reported' : 'conf-unknown';
     const bTitle = 'PUE cat: ' + (bt.pue_category || 'undisclosed') + ' | Per-req: ' + (bt.per_request_boundary || 'undisclosed');
     return '<tr>' +
-      '<td>' + companyLogo(c.name) + '<b>' + esc(c.name) + '</b>' + details + '</td>' +
+      '<td>' + companyLogo(c.name) + '<b>' + esc(c.name) + '</b>' + (c.main_model ? ' <span class="note">' + esc(c.main_model.name) + '</span>' : '') + details + '</td>' +
       '<td>' + esc(c.role) + '</td>' +
       '<td><span class="badge t-' + esc(c.tier) + '">' + esc(c.tier) + '</span></td>' +
       '<td class="num">' + esc(c.points) + '/' + esc(c.max_points) + ' (' + esc(c.share_pct) + '%)</td>' +
@@ -1434,6 +1493,16 @@ function renderCompanies() {{
     head.map((h, i) => '<th scope="col"' + (i === 3 || i === head.length - 1 ? ' class="num"' : '') + '>' + esc(h) + '</th>').join('') +
     '</tr></thead><tbody>' + (body || '<tr><td colspan="' + head.length + '">No companies match the active filter.</td></tr>') + '</tbody></table>';
 }}
+
+el('mo-table').innerHTML = '<table><thead><tr>' +
+  ['Model', 'Maker', 'Released', 'Tier', 'Score', 'Size', 'Req E', 'Train'].map(h => '<th scope="col">' + h + '</th>').join('') +
+  '</tr></thead><tbody>' + INDEX.models.map(m =>
+    '<tr><td><b>' + esc(m.name) + '</b>' + (m.main ? ' <span class="badge">main</span>' : '') + '</td><td>' + esc(m.maker) + '</td><td>' + esc(m.released) + '</td>' +
+    '<td><span class="badge t-' + esc(m.tier) + '">' + esc(m.tier) + '</span></td><td class="num">' + esc(m.points) + '/' + esc(m.max_points) + ' (' + esc(m.share_pct) + '%)</td>' +
+    ['model_size', 'per_request_energy', 'training'].map(k => {{
+      const g = m.grades[k];
+      return '<td title="' + esc(g.quote || g.note || '') + '">' + (g.src ? '<a href="' + esc(g.src) + '" target="_blank" rel="noopener">' + dots(g.g) + '</a>' : dots(g.g)) + '</td>';
+    }}).join('') + '</tr>').join('') + '</tbody></table>';
 
 function renderProviders() {{
   const conf = el('pr-conf').value;

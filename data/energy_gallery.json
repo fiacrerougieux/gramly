@@ -49,7 +49,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "B",
    "disclosure_org": "Mistral",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -91,7 +91,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "D",
    "disclosure_org": "Meta (Llama)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -175,7 +175,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "B",
    "disclosure_org": "Mistral",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -385,7 +385,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "B",
    "disclosure_org": "Mistral",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -721,7 +721,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "D",
    "disclosure_org": "Meta (Llama)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -763,7 +763,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "D",
    "disclosure_org": "Meta (Llama)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1015,7 +1015,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "D",
    "disclosure_org": "Meta (Llama)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1057,7 +1057,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "B",
    "disclosure_org": "Mistral",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1099,7 +1099,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "D",
    "disclosure_org": "Meta (Llama)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1183,7 +1183,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "B",
    "disclosure_org": "Mistral",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1225,7 +1225,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "B",
    "disclosure_org": "Mistral",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,
@@ -1603,7 +1603,7 @@
     "fleet_idle": 0.0793,
     "facility_pue": 0.2
    },
-   "disclosure_tier": "A",
+   "disclosure_tier": "D",
    "disclosure_org": "Meta (Llama)",
    "swe_bench_g_pjm": null,
    "swe_bench_res_pct": null,

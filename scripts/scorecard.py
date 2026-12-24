@@ -157,7 +157,7 @@ def build() -> dict:
         b = bars(name, e)
         spread = lambda x: round(x["hi"] / x["lo"], 2) if x["lo"] > 0 else None  # noqa: E731
         rows.append({
-            "name": name, "role": e["role"], "grades": grades,
+            "name": name, "role": e["role"], "main_model": e.get("main_model", {}).get("name"), "grades": grades,
             "published": len(published), "applicable": len(applicable),
             "points": sum(grades[c]["g"] * CRITERIA_WEIGHTS[c] for c in published),
             "max_points": sum(3 * CRITERIA_WEIGHTS[c] for c in applicable),
