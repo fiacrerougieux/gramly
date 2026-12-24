@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.9.0] - 2026-12-24
+
 - Added two checks on busier servers. With 20 users on the metered H100 server, the default gives 0.47 to 1.06 times the reading. On a liquid-cooled B200 rack, the liquid-cooling formula comes within 3% of the rack meter. No estimates changed.
 
 - Compared GPU energy with 24 runs of 12 open models from Tsinghua's October 2026 benchmark. The default is typically off by 1.8 times and tends to be high. The report explains why gpt-oss-120b is about four times too high. No estimates changed.
@@ -34,6 +36,32 @@
 - The website opens on separate disclosure rankings for inference hosts and model makers. Explore eight criteria, check company sources and compare estimates with meter readings on the research page. Saved calculator links still work. The [usage guide](USAGE.md) covers local reports, dashboard setup and integrations.
 - The energy gallery, power map, comparator and calibration page moved to `docs/lab/`. Existing links redirect there.
 - Eight provider entries now explain which routing assumptions remain unverified. Estimates are unchanged.
+
+### Features
+
+- **site:** lead with disclosure rankings and measured energy comparisons (cefbc4d)
+- **site:** show company logos and match dashboard colours in the rankings (948d886)
+- **rankings:** fit the chart on phones and open company details from logos (dc2569f)
+- **site:** lead four pages with their finding and draw ranges as charts (2b630a9)
+- **validation:** fix the load scaling rule before scoring (15be2e3)
+- **validation:** report the load scaling test, which failed (764421f)
+- **validation:** check InferenceX power readings without a verdict (8ef51e8)
+- **validation:** compare GPU energy with Tsinghua's benchmark (5dd3502)
+
+### Fixes
+
+- **site:** refresh cached ranking styles, chart script and company marks (4ec80cd)
+- **docs:** state measured accuracy from all runs and tighten meter exports (e65aff9)
+- **agents:** use version 2 of the Blackwell server study (54debdb)
+- **validation:** address measurement review findings across PRs 58-67 (e75777c)
+
+### Data
+
+- **mlperf:** score the default against all 35 public LLM power runs (7fc3eb0)
+- **orfeo:** compare the default with a lightly loaded metered server (435334e)
+- **power:** add small-machine wall power and a server sensor sweep (4946f45)
+- **power:** check the GPU to server conversion on a second machine (4ba49f0)
+- **power:** add a 20-user load test and a liquid-cooled rack (407742b)
 
 ## [0.8.0] - 2026-12-23
 
