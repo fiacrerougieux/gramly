@@ -1,11 +1,11 @@
 name,role,main_model,zones_key,tier,points,max_points,share_pct,rank,rank_low,rank_high,published_criteria,applicable_criteria,own_models_estimable,spread_name_only,spread_today,spread_full,boundary_score,pue_category,per_request_boundary,location,pue,hardware,model_size,per_request_energy,accounting,water_embodied,training
 AWS (Bedrock),host,,Amazon Bedrock,A,19,39,48.7,1,1,5,5,6,yes,34.02,7.81,14.41,1,undisclosed,undisclosed,3,2,1,na,0,2,1,na
 Nebius,host,,Nebius,A,19,39,48.7,1,1,2,6,6,yes,34.02,24.84,6.27,1,undisclosed,headline_only_unbounded,2,2,1,na,1,2,1,na
-Azure,host,,Azure,A,16,39,41.0,3,2,5,5,6,yes,34.02,32.69,12.07,0,undisclosed,headline_only_unbounded,2,1,0,na,1,2,1,na
-Cerebras,host,,Cerebras,B,15,39,38.5,4,2,6,4,6,yes,34.02,33.05,12.25,0,undisclosed,headline_only_unbounded,2,0,1,na,1,1,0,na
+Azure,host,,Azure,A,18,39,46.2,3,2,3,6,6,yes,34.02,32.69,12.07,0,undisclosed,headline_only_unbounded,2,1,1,na,1,2,1,na
+Cerebras,host,,Cerebras,B,15,39,38.5,4,3,6,4,6,yes,34.02,33.05,12.25,0,undisclosed,headline_only_unbounded,2,0,1,na,1,1,0,na
 Groq,host,,Groq,B,14,39,35.9,5,4,7,3,6,yes,34.02,38.29,11.89,0,undisclosed,headline_only_unbounded,2,0,1,na,1,0,0,na
 Crusoe,host,,Crusoe,B,13,39,33.3,6,4,7,4,6,yes,34.02,26.92,11.76,0,undisclosed,undisclosed,2,0,1,na,0,2,1,na
-Google Cloud (Vertex),host,,Google,B,12,39,30.8,7,3,11,5,6,yes,34.02,8.1,11.94,1,undisclosed,undisclosed,1,2,1,na,0,3,1,na
+Google Cloud (Vertex),host,,Google,B,12,39,30.8,7,4,11,5,6,yes,34.02,8.1,11.94,1,undisclosed,undisclosed,1,2,1,na,0,3,1,na
 Nscale,host,,Nscale,C,11,39,28.2,8,7,9,3,6,yes,34.02,4.06,4.11,0,undisclosed,undisclosed,2,0,1,na,0,1,0,na
 Databricks (Mosaic AI),host,,Databricks,C,10,39,25.6,9,8,10,2,6,yes,34.02,23.43,11.65,0,undisclosed,undisclosed,2,0,1,na,0,0,0,na
 DigitalOcean (Gradient AI),host,,DigitalOcean,C,10,39,25.6,9,8,10,2,6,yes,34.02,23.43,11.89,0,undisclosed,undisclosed,2,0,1,na,0,0,0,na
@@ -24,23 +24,23 @@ FriendliAI,host,,Friendli,F,2,39,5.1,21,20,21,1,6,yes,34.02,34.02,12.2,0,undiscl
 Parasail,host,,Parasail,F,2,39,5.1,21,20,21,1,6,yes,34.02,34.02,12.2,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
 SiliconFlow,host,,SiliconFlow,F,2,39,5.1,21,20,21,1,6,yes,34.02,34.02,11.84,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
 Tenstorrent,host,,Tenstorrent,F,2,39,5.1,21,20,21,1,6,yes,34.02,34.02,11.89,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
-Google (Gemini),maker,Gemini 4 Carbon,Google AI Studio,C,21,54,38.9,1,1,11,6,8,no,34.02,34.63,35.34,2,undisclosed,point_a_incl_idle,1,2,1,0,2,3,2,0
-Baidu (ERNIE),maker,ERNIE 5.5 Flash Preview,Baidu,B,20,54,37.0,2,1,5,5,8,yes,34.02,8.41,12.88,0,undisclosed,undisclosed,1,1,0,3,0,2,1,0
-Tencent (Hunyuan),maker,Hy4,Tencent,B,20,54,37.0,2,1,5,5,8,yes,34.02,8.38,6.51,0,undisclosed,undisclosed,1,1,0,3,0,2,1,0
-Cohere,maker,Command A+,Cohere,B,18,54,33.3,4,1,9,3,8,yes,34.02,23.43,11.89,0,undisclosed,undisclosed,1,0,1,3,0,0,0,0
-DeepSeek,maker,DeepSeek-V4-Pro,DeepSeek,B,18,54,33.3,4,1,9,3,8,yes,34.02,14.97,18.38,0,undisclosed,undisclosed,1,0,1,3,0,0,0,0
-Mistral,maker,Mistral Large 4,Mistral,B,18,54,33.3,4,3,10,3,8,yes,34.02,18.13,12.2,0,undisclosed,undisclosed,1,0,0,3,0,0,2,0
-OpenAI,maker,GPT-6.3 Astra,OpenAI,C,17,54,31.5,7,2,14,5,8,no,34.02,23.43,12.09,1,undisclosed,published_method,1,0,1,0,2,1,2,0
-MiniMax,maker,MiniMax-M4,Minimax,C,16,54,29.6,8,6,12,2,8,yes,34.02,23.43,11.84,0,undisclosed,undisclosed,1,0,0,3,0,0,0,0
-NVIDIA (Nemotron / NIM),maker,Nemotron 3 Ultra,Nvidia,C,16,54,29.6,8,3,14,3,8,yes,34.02,38.34,11.89,0,undisclosed,undisclosed,0,0,1,3,0,2,0,0
-Amazon Nova,maker,Nova Pro,Amazon Nova,C,15,54,27.8,10,1,13,5,8,no,34.02,7.98,12.03,1,undisclosed,undisclosed,2,2,1,0,0,2,1,0
-Alibaba (Qwen),maker,Qwen4-Max,Alibaba,C,14,54,25.9,11,3,14,5,8,no,34.02,7.1,6.51,0,undisclosed,undisclosed,2,1,1,0,0,2,1,0
-AI21 Labs (Jamba),maker,Jamba Large 1.7,AI21,C,12,54,22.2,12,8,19,1,8,yes,34.02,34.02,11.99,0,undisclosed,undisclosed,0,0,0,3,0,0,0,0
-Moonshot AI,maker,Kimi K3.1 Pro,Moonshot AI,C,12,54,22.2,12,8,19,1,8,yes,34.02,34.02,12.5,0,undisclosed,undisclosed,0,0,0,3,0,0,0,0
-Z.AI,maker,GLM-5.4,Z.AI,C,12,54,22.2,12,10,14,2,8,yes,34.02,8.38,12.5,0,undisclosed,undisclosed,1,0,0,2,0,0,0,0
-Meta (Llama),maker,Muse Wonder,Meta,D,10,54,18.5,15,8,16,5,8,no,34.02,22.04,11.57,0,undisclosed,undisclosed,1,1,1,0,0,2,1,0
-ByteDance (Seed),maker,Seed2.1 Pro,Seed,F,8,54,14.8,16,8,19,1,8,no,34.02,9.75,11.07,0,undisclosed,undisclosed,2,0,0,0,0,0,0,0
-Anthropic,maker,Claude Fable 5.2,Anthropic,F,6,54,11.1,17,13,17,2,8,no,34.02,23.43,12.03,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
-StepFun,maker,Step 5,StepFun,F,6,54,11.1,17,13,17,2,8,no,34.02,23.43,12.17,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
-xAI,maker,Grok 4.7,xAI,F,6,54,11.1,17,13,17,2,8,no,34.02,23.43,12.46,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
-Perplexity,maker,Sonar Pro,Perplexity,F,4,54,7.4,20,18,20,1,8,no,34.02,23.43,11.33,0,undisclosed,undisclosed,1,0,0,0,0,0,0,0
+Alibaba (Qwen),maker,Qwen4-Max,Alibaba,A,26,54,48.1,1,1,3,6,8,yes,34.02,7.1,6.51,0,undisclosed,undisclosed,2,1,1,3,0,2,1,0
+Baidu (ERNIE),maker,ERNIE 5.5 Flash Preview,Baidu,A,22,54,40.7,2,2,5,6,8,yes,34.02,13.18,12.88,0,undisclosed,undisclosed,1,1,1,3,0,2,1,0
+Tencent (Hunyuan),maker,Hy4,Tencent,A,22,54,40.7,2,2,5,6,8,yes,34.02,7.1,6.51,0,undisclosed,undisclosed,1,1,1,3,0,2,1,0
+Google (Gemini),maker,Gemini 4 Carbon,Google AI Studio,C,21,54,38.9,4,1,12,6,8,no,34.02,34.63,35.34,2,undisclosed,point_a_incl_idle,1,2,1,0,2,3,2,0
+Mistral,maker,Mistral Large 4,Mistral,B,20,54,37.0,5,4,7,4,8,yes,34.02,18.13,12.2,0,undisclosed,undisclosed,1,0,1,3,0,0,2,0
+Cohere,maker,Command A+,Cohere,B,18,54,33.3,6,5,9,3,8,yes,34.02,23.43,11.89,0,undisclosed,undisclosed,1,0,1,3,0,0,0,0
+DeepSeek,maker,DeepSeek-V4-Pro,DeepSeek,B,18,54,33.3,6,5,9,3,8,yes,34.02,14.97,18.38,0,undisclosed,undisclosed,1,0,1,3,0,0,0,0
+MiniMax,maker,MiniMax-M4,Minimax,B,18,54,33.3,6,5,9,3,8,yes,34.02,23.43,11.84,0,undisclosed,undisclosed,1,0,1,3,0,0,0,0
+OpenAI,maker,GPT-6.3 Astra,OpenAI,C,17,54,31.5,9,2,14,5,8,no,34.02,23.43,12.09,1,undisclosed,published_method,1,0,1,0,2,1,2,0
+NVIDIA (Nemotron / NIM),maker,Nemotron 3 Ultra,Nvidia,C,16,54,29.6,10,5,14,3,8,yes,34.02,38.34,11.89,0,undisclosed,undisclosed,0,0,1,3,0,2,0,0
+Amazon Nova,maker,Nova Pro,Amazon Nova,C,15,54,27.8,11,3,14,5,8,no,34.02,7.98,12.03,1,undisclosed,undisclosed,2,2,1,0,0,2,1,0
+Moonshot AI,maker,Kimi K3.1 Pro,Moonshot AI,C,14,54,25.9,12,9,19,2,8,yes,34.02,34.02,12.5,0,undisclosed,undisclosed,0,0,1,3,0,0,0,0
+AI21 Labs (Jamba),maker,Jamba Large 1.7,AI21,C,12,54,22.2,13,10,20,1,8,yes,34.02,34.02,11.99,0,undisclosed,undisclosed,0,0,0,3,0,0,0,0
+Z.AI,maker,GLM-5.4,Z.AI,C,12,54,22.2,13,11,15,2,8,yes,34.02,8.38,12.5,0,undisclosed,undisclosed,1,0,0,2,0,0,0,0
+ByteDance (Seed),maker,Seed2.1 Pro,Seed,D,10,54,18.5,15,7,16,2,8,no,34.02,9.75,11.07,0,undisclosed,undisclosed,2,0,1,0,0,0,0,0
+Meta (Llama),maker,Muse Wonder,Meta,D,10,54,18.5,15,9,16,5,8,no,34.02,22.04,11.57,0,undisclosed,undisclosed,1,1,1,0,0,2,1,0
+Anthropic,maker,Claude Fable 5.2,Anthropic,F,6,54,11.1,17,14,17,2,8,no,34.02,23.43,12.03,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
+Perplexity,maker,Sonar Pro,Perplexity,F,6,54,11.1,17,14,17,2,8,no,34.02,23.43,11.33,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
+StepFun,maker,Step 5,StepFun,F,6,54,11.1,17,14,17,2,8,no,34.02,23.43,12.17,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
+xAI,maker,Grok 4.7,xAI,F,6,54,11.1,17,14,17,2,8,no,34.02,23.43,12.46,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0

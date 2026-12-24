@@ -1,6 +1,6 @@
 name,confidence,disclosure_company,disclosure_tier,zone_count,resolved_zones,grid_min_g_per_kwh,grid_mid_g_per_kwh,grid_max_g_per_kwh,pue_published,pue_class,pue_low,pue_mid,pue_high,has_zone_pue,has_btm_gas,btm_zones,procurement_matching,has_zone_weights,has_served_catalog
 AI21,inferred,AI21 Labs (Jamba),C,1,US-MIDA-PJM,415.0,415.0,415.0,,hyperscaler,1.06,1.12,1.2,no,no,,,no,no
-Alibaba,official,Alibaba (Qwen),C,1,SG,497.1,497.1,497.1,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
+Alibaba,official,Alibaba (Qwen),A,1,SG,497.1,497.1,497.1,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
 Amazon Bedrock,official,AWS (Bedrock),A,2,US-MIDA-PJM;US-NW-PACW,354.0,384.5,415.0,1.14,hyperscaler,1.08,1.14,1.22,yes,no,,annual,no,yes
 Amazon Nova,official,Amazon Nova,C,2,US-MIDA-PJM;US-NW-PACW,354.0,384.5,415.0,1.14,hyperscaler,1.08,1.14,1.22,yes,no,,annual,no,no
 Ant Digital,declared,,,2,SG;MY-WM,497.1,549.5,602.0,,,1.1,1.25,1.54,no,no,,,no,no
@@ -8,7 +8,7 @@ Anthropic,inferred,Anthropic,F,5,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-NY-NYIS
 Arcee AI,declared,,,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,,1.1,1.25,1.54,no,no,,,no,no
 AssemblyAI,declared,,,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,,1.1,1.25,1.54,no,no,,,no,no
 Azure,official,Azure,A,22,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;GB;DE;FR;IE;NL;SE-SE3;FI;JP;SG;AU-NSW;IN;KR,35.3,176.5,706.6,1.17,hyperscaler,1.12,1.17,1.24,yes,no,,annual,yes,yes
-Baidu,inferred,Baidu (ERNIE),B,1,CN,525.3,525.3,525.3,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
+Baidu,inferred,Baidu (ERNIE),A,1,CN,525.3,525.3,525.3,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
 BaseTen,unknown,Baseten,D,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
 Cerebras,official,Cerebras,B,5,US-CAL-CISO;US-TEX-ERCO;US-CENT-SWPP;US-MIDW-MISO;CA-QC,25.0,338.7,500.0,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
 Chutes,unknown,Chutes,F,22,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;GB;DE;FR;IE;NL;SE-SE3;FI;JP;SG;AU-NSW;IN;KR,35.3,397.5,706.6,,,1.1,1.25,1.54,no,no,,,no,no
@@ -41,7 +41,7 @@ Ionstream,declared,,,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZ
 KT,declared,,,1,KR,417.1,417.1,417.1,,,1.1,1.25,1.54,no,no,,,no,no
 Mara,reported,,,1,US-TEX-ERCO,422.3,422.3,422.3,,neocloud_colo,1.15,1.25,1.4,no,yes,US-TEX-ERCO,,no,no
 Meta,inferred,Meta (Llama),D,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,1.08,hyperscaler,1.06,1.08,1.12,no,no,,annual,no,no
-Minimax,declared,MiniMax,C,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
+Minimax,declared,MiniMax,B,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
 Mistral,reported,Mistral,B,22,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;GB;DE;FR;IE;NL;SE-SE3;FI;JP;SG;AU-NSW;IN;KR,35.3,397.5,706.6,,neocloud_colo,1.15,1.25,1.4,no,no,,none,no,no
 Modal,inferred,Modal,D,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
 ModelRun,declared,,,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,,1.1,1.25,1.54,no,no,,,no,no
@@ -65,12 +65,12 @@ Perplexity,inferred,Perplexity,F,2,US-MIDA-PJM;US-CAL-CISO,277.0,346.0,415.0,,ne
 Phala,inferred,,,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,,1.1,1.25,1.54,no,no,,,no,no
 River,declared,,,2,FI;IS,27.8,42.6,57.5,,,1.1,1.25,1.54,no,no,,,no,no
 SambaNova,inferred,SambaNova,D,1,US-CAL-CISO,277.0,277.0,277.0,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
-Seed,official,ByteDance (Seed),F,2,MY-WM;IE,256.5,429.2,602.0,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
+Seed,official,ByteDance (Seed),D,2,MY-WM;IE,256.5,429.2,602.0,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
 SiliconFlow,declared,SiliconFlow,F,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
 StepFun,declared,StepFun,F,1,US-MIDA-PJM,415.0,415.0,415.0,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
 StreamLake,inferred,,,1,CN,525.3,525.3,525.3,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
 Switchpoint,declared,,,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,,1.1,1.25,1.54,no,no,,,no,no
-Tencent,official,Tencent (Hunyuan),B,1,SG,497.1,497.1,497.1,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
+Tencent,official,Tencent (Hunyuan),A,1,SG,497.1,497.1,497.1,,chinese_hyperscale,1.18,1.22,1.26,no,no,,,no,no
 Tenstorrent,declared,Tenstorrent,F,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
 Together,inferred,Together,D,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
 Venice,declared,Venice AI,F,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,404.0,501.1,,neocloud_colo,1.15,1.25,1.4,no,no,,,no,no
