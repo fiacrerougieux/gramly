@@ -234,6 +234,8 @@ def estimate_statusline_payload(payload: dict[str, Any], *, provider: str = "Ant
         "mid_g": summary["mid_g"],
         "hi_g": summary["hi_g"],
         "embodied_g": summary["embodied_g"],
+        "load_scenarios": [{k: c[k] for k in ("key", "label", "usage_g_low", "usage_g_high")}
+                           for c in tc.load_scenarios(summary["mid_g"], 0.0)] if summary["mid_g"] > 0 else [],
         "tokens_prompt": summary["tokens_prompt"],
         "tokens_cached": summary["tokens_cached"],
         "tokens_out": summary["tokens_out"],
@@ -252,8 +254,6 @@ def format_statusline(data: dict[str, Any], *, verbose: bool = False,
         parts.append(f"${data['cost_usd']:.2f}")
 
     mid = float(data.get("mid_g") or 0.0)
-    lo = float(data.get("lo_g") or 0.0)
-    hi = float(data.get("hi_g") or 0.0)
     calls = int(data.get("calls") or 0)
     failed = int(data.get("failed_calls") or 0)
     if failed and failed >= calls:
@@ -261,9 +261,11 @@ def format_statusline(data: dict[str, Any], *, verbose: bool = False,
     elif calls == 0 or mid <= 0:
         parts.append("CO2e 0 g")
     elif show_range:
-        parts.append(f"CO2e {_fmt_g(mid)} ({_fmt_g(lo)}-{_fmt_g(hi)})")
+        # Server load is the biggest unknown, so show both ends of it instead of one middle figure.
+        cases = {c["key"]: f"{_fmt_g(c['usage_g_low'])}-{_fmt_g(c['usage_g_high'])}" for c in tc.load_scenarios(mid, 0.0)}
+        parts.append(f"CO2e {cases['busy']} on busy servers, {cases['light']} on quiet ones")
     else:
-        parts.append(f"CO2e ~{_fmt_g(mid)}")
+        parts.append(f"CO2e ~{_fmt_g(mid)} (default scenario)")
     if 0 < failed < calls:
         parts.append(f"{failed} of {calls} calls not estimated")
 
@@ -292,7 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--provider", default="Anthropic",
                     help="serving provider for Claude Code calls (Anthropic, Bedrock, Vertex)")
     ap.add_argument("--verbose", action="store_true", help="include token total, cache share and call count")
-    ap.add_argument("--no-range", action="store_true", help="hide the low-high range and print ~mid only")
+    ap.add_argument("--no-range", action="store_true", help="print the default scenario only, without the server load cases")
     ap.add_argument("--with-cost", action="store_true", help="include Claude Code's session USD cost")
     ap.add_argument("--with-model", action="store_true", help="include the active model display name")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of a status line")

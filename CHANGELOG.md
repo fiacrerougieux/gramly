@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The status line now shows two server loads instead of one middle figure.** For example, `CO2e 0.4-2.7 g on busy servers, 11-59 g on quiet ones`. Providers do not publish the load, and it moves the result more than anything else. `--no-range` still prints one figure, now marked as the default scenario.
+- Labels and the report's terminal summary also lead with the busy, 20-user and quiet cases. The old middle figure is called the default scenario. No default estimates changed. The label spec is now 1.1.0, so label hashes change too.
+- Reports, the dashboard and the procurement export separate models with published sizes from closed models whose sizes we guessed. The new field is `by_size_basis`, and the export schema is now 1.3.0.
+- Estimates warn when their modelled energy and speed need more power than the GPUs allow. At the default load this affects Mixtral 8x7B, Gemma 4 26B and the two Qwen3 30B models. The result is in `implied_gpu_power_share`.
 - **Chat in the dashboard now needs a project folder.** Start Gramly with `GRAMLY_WORKSPACE` set to its path. Chat used to work in whichever folder you started from. It also can't change Gramly's own files any more.
 - **The dashboard no longer writes to pi's `models.json`.** With Ollama running, it replaced your Ollama settings there. If the file had comments, which pi allows, it replaced the whole file. An Ollama entry added by an earlier version stays until you remove it.
 - Saving an API key stops with an error if pi's `auth.json` can't be read. It used to overwrite the file.

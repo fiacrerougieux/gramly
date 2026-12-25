@@ -228,6 +228,9 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
         notes.append("Published open-weight model parameter counts.")
         if caveat := tc.MODEL_CAVEATS.get(tc.resolve_model_id(slug)):
             notes.append(caveat)
+    if (est.get("power_share") or 0) > 1:
+        notes.append(f"Check this estimate: its modelled energy and speed imply {est['power_share']:.0%} of the GPUs' power limit "
+                     "at batch 64, which a server cannot sustain. The energy is probably too high.")
     if offline:
         notes.append("Offline annual grid averages used (no live grid API key configured).")
     grid_weighting = est.get("grid_weighting", "equal")

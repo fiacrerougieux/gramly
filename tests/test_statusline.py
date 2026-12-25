@@ -55,6 +55,12 @@ class StatuslineTests(unittest.TestCase):
         self.assertIn("tok", line)
         self.assertIn("call", line)
 
+    def test_server_load_leads_and_the_middle_figure_is_named(self):
+        data = statusline._estimate_transcript(_first_claude_jsonl(), use_cache=False)
+        line = statusline.format_statusline(data)
+        self.assertRegex(line, r"CO2e [^,]+ on busy servers, [^,]+ on quiet ones")
+        self.assertIn("(default scenario)", statusline.format_statusline(data, show_range=False))
+
     def test_failed_estimates_are_shown(self):
         tp = _first_claude_jsonl()
         real = statusline.report.estimate_call

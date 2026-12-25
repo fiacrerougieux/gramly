@@ -36,6 +36,7 @@ type MeterResult = {
 interface EstimatorModule {
   MODELS: Array<unknown[]>;
   MODEL_CAVEATS: Record<string, string>;
+  powerWarning: (m: unknown[], it: EstimatorITResult) => string | null;
   sizedModel: (id: string, total: number, active: number, known?: unknown[], sweep?: boolean) => unknown[];
   combineSizeBands: (sizeLo: number, serveLo: number, mid: number, serveHi: number, sizeHi: number) => [number, number];
   meterFootprint: (it: EstimatorITResult, pue: number[], grid: GridProfile["grid"]) => MeterResult;
@@ -306,6 +307,7 @@ export class JsFallbackEstimator {
       gridMap,
       hwCls: it.hw.cls,
       energyMethod: it.method,
+      powerWarning: this.est.powerWarning(modelTuple, it),
     };
   }
 
@@ -428,6 +430,7 @@ export class JsFallbackEstimator {
       notes.push(`Estimated closed-model size (tier: ${sizeTier}); size & serving spreads combined in quadrature.`);
     }
 
+    if (res.powerWarning) notes.push(res.powerWarning);
     notes.push("Estimated with built-in JS fallback (docs/estimator.js, offline annual grids; install Python 3.11+ for full sidecar parity and live grid keys).");
     if (prov.gridWeighting === "capacity_prior") {
       notes.push("Grid midpoint weighted by operating-capacity prior (range spans full min-max candidate envelope).");

@@ -106,6 +106,18 @@ test("Qwen3 Coder cloud estimates use published sizes and flag the 480B limitati
   expect(small.notes?.join(" ")).not.toContain("480B");
 });
 
+test("both estimators flag results that need more power than the GPUs allow", async () => {
+  const js = new EmissionsClient({ mode: "js" });
+  await js.start();
+  for (const backend of [emissions, js]) {
+    const call = { provider: "DeepInfra", input_tokens: 300, output_tokens: 256 };
+    const over = await backend.estimate({ ...call, model: "mistralai/mixtral-8x7b-instruct" });
+    const fine = await backend.estimate({ ...call, model: "openai/gpt-oss-120b" });
+    expect(over.notes?.join(" ")).toContain("122% of the GPUs' power limit at batch 64");
+    expect(fine.notes?.join(" ")).not.toContain("power limit");
+  }
+});
+
 test("Claude subagents and id-less calls survive a failed import and retry", async () => {
   const root = path.join(tmpDir, "retry");
   const project = path.join(root, "project");

@@ -369,6 +369,7 @@ def estimate_call(c: ui.Call, variant: dict | None = None, *, offline: bool = Tr
            "size_lo": runs["low"].usage_g_mid, "size_hi": runs["high"].usage_g_mid,
            "size_wh_lo": runs["low"].energy_wh, "size_wh_hi": runs["high"].energy_wh,
            "energy_method": m.provenance["energy_method"], "energy_source": m.provenance["energy_source"],
+           "power_share": m.provenance.get("implied_gpu_power_share"),
            "emb": m.embodied_g, "emb_lo": m.embodied_g_low, "emb_hi": m.embodied_g_high, "kind": kind, "tier": tier,
            # footprint()'s split shares usage + embodied grams; keep only the usage part
            "split": [m.token_split_g.get(k, 0.0) * _usage_frac(m) for k in SPLIT_KEYS]}
@@ -657,7 +658,8 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
     cost_basis: dict[str, int] = defaultdict(int)
     notes = list(notes)
     accounting: set[str] = set()
-    est_mid = 0.0
+    by_size = {"published": _blank(), "estimated": _blank()}
+    over_power: dict[str, float] = {}
     first = last = None
     for c in calls:
         e = est.get(c.call_id)
@@ -686,8 +688,9 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
             if c.created_at and (not sm["start"] or c.created_at < sm["start"]):
                 sm["start"] = c.created_at
             sm["models"][c.model] += 1
-        if e["kind"] == "estimated":
-            est_mid += e["mid"]
+        _add(by_size[e["kind"]], c, e, usd, us)
+        if (e.get("power_share") or 0) > 1:
+            over_power[c.model] = max(over_power.get(c.model, 0.0), e["power_share"])
         mm = model_meta.setdefault(c.model, {"kind": e["kind"], "tiers": defaultdict(int), "providers": defaultdict(int),
                                              "by_provider": defaultdict(_blank),
                                              "zones": {}, "loc": set(), "dq": defaultdict(list),
@@ -759,6 +762,10 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
     used_tiers = sorted({t for r in models_out for t in ([r["tier"]] if r["tier"] else []) + list(r["other_tiers"])})
     if {"production", "consumption"}.issubset(accounting):
         notes.append("This report mixes production and consumption grid accounting.")
+    if over_power:
+        notes.append("Check these models: " + ", ".join(f"{m} ({share:.0%})" for m, share in sorted(over_power.items()))
+                     + ". Their modelled energy and speed imply more than 100% of the GPUs' power limit, which a server "
+                       "cannot sustain, so their energy is probably too high.")
     rep = {
         "grid_accounting": sorted(accounting),
         "title": "Your AI usage footprint",
@@ -794,7 +801,9 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
         "sources": sources,
         "skipped": skipped,
         "total": total,
-        "estimated_share": round(est_mid / total["mid"], 3) if total["mid"] else 0.0,
+        "estimated_share": round(by_size["estimated"]["mid"] / total["mid"], 3) if total["mid"] else 0.0,
+        # Closed models rest on guessed sizes, so keep them apart from the published ones.
+        "by_size_basis": {k: {f: v[f] for f in ("calls", "lo", "mid", "hi", "emb_lo", "emb", "emb_hi", "wh_mid")} for k, v in by_size.items()},
         "cost_basis": dict(cost_basis),
         "errors": dict(errors),
         "coverage": list(tc.RANGE_COVERAGE),
@@ -956,7 +965,7 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
         })
 
     return {
-        "schema_version": "1.2.0",
+        "schema_version": "1.3.0",
         "is_modelled": True,
         "certification_status": (
             "Modelled scenario only; NOT a formal GHG Protocol / ISO 14064-1 assured inventory. "
@@ -993,6 +1002,10 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
             "total_co2e_kg_mid": round(u_mid_kg + emb_kg, 6),
             "total_co2e_kg_high": round(u_hi_kg + emb_hi_kg, 6),
             "closed_model_estimated_share": rep.get("estimated_share", 0.0),
+            "by_size_basis": {k: {"calls": v["calls"], "usage_co2e_kg_low": round(v["lo"] / 1000.0, 6),
+                                  "usage_co2e_kg_mid": round(v["mid"] / 1000.0, 6),
+                                  "usage_co2e_kg_high": round(v["hi"] / 1000.0, 6)}
+                              for k, v in rep["by_size_basis"].items()},
         },
         "load_scenarios": rep.get("load_scenarios", []),
         "by_provider": by_provider,
@@ -1305,8 +1318,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Only excluded usage recorded. No carbon estimate. Report in {out}")
     elif not a.quiet:
         t = rep["total"]
-        print(f"\nUsage emissions, location-based: {fmt_g(t['lo'])} to {fmt_g(t['hi'])} CO2e (mid {fmt_g(t['mid'])}); "
-              f"embodied hardware about {fmt_g(t['emb'])} more.")
+        print("\nElectricity CO2e, location-based. It depends on how busy the servers were, which providers do not publish:")
+        for case in rep["load_scenarios"]:
+            print(f"  {case['label']:<26} {fmt_g(case['usage_g_low'])} to {fmt_g(case['usage_g_high'])}")
+        print(f"Default scenario: {fmt_g(t['lo'])} to {fmt_g(t['hi'])} (middle {fmt_g(t['mid'])}). "
+              f"Embodied hardware adds {fmt_g(t['emb_lo'])} to {fmt_g(t['emb_hi'])}.")
+        sizes = rep["by_size_basis"]
+        if sizes["estimated"]["calls"]:
+            print(f"Published model sizes: {fmt_g(sizes['published']['mid'])}. "
+                  f"Guessed sizes (closed models): {fmt_g(sizes['estimated']['mid'])}.")
         print(f"Report: {out / 'report.html'}")
         if proc is not None:
             print(f"Procurement export: {out / 'procurement_summary.json'} & {out / 'procurement_providers.csv'}")

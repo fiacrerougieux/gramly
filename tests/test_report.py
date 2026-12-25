@@ -434,6 +434,29 @@ class Estimation(unittest.TestCase):
         for k in ("lo", "mid", "hi", "emb", "emb_lo", "emb_hi"):
             self.assertAlmostEqual(rep["total"][k], sum(e[k] for e in est.values()), delta=1e-5 * rep["total"][k])
 
+    def test_guessed_sizes_are_kept_apart_from_published_ones(self):
+        calls = [_call(call_id="a"), _call(call_id="b", model="deepseek/deepseek-v3.1", provider="DeepInfra")]
+        est = {c.call_id: report.estimate_call(c) for c in calls}
+        rep = report.build_report(calls, est, [], sources=[], skipped={}, names=None, share=False, notes=[], method="m")
+        sizes = rep["by_size_basis"]
+        self.assertEqual((sizes["published"]["calls"], sizes["estimated"]["calls"]), (1, 1))
+        for k in ("lo", "mid", "hi"):
+            self.assertAlmostEqual(sizes["published"][k], est["b"][k], delta=1e-5 * est["b"][k])
+            self.assertAlmostEqual(sizes["estimated"][k], est["a"][k], delta=1e-5 * est["a"][k])
+        self.assertAlmostEqual(rep["estimated_share"], est["a"]["mid"] / rep["total"]["mid"], places=3)
+        self.assertFalse(any("power limit" in n for n in rep["notes"]))
+        exported = report.build_procurement_export(rep)["totals"]["by_size_basis"]
+        self.assertEqual(exported["estimated"]["calls"], 1)
+
+    def test_impossible_gpu_power_is_reported(self):
+        c = _call(model="mistralai/mixtral-8x7b-instruct", provider="DeepInfra", tokens_cache_write=0)
+        e = report.estimate_call(c)
+        self.assertGreater(e["power_share"], 1)
+        rep = report.build_report([c], {c.call_id: e}, [], sources=[], skipped={}, names=None, share=False, notes=[], method="m")
+        self.assertTrue(any("mixtral-8x7b" in n and "power limit" in n for n in rep["notes"]))
+        gen, usage = report._gen(c, {})
+        self.assertTrue(any("cannot sustain" in n for n in tc.footprint(gen, usage=usage, offline=True).notes))
+
     def test_closed_model_embodied_range_includes_its_size_range(self):
         e = report.estimate_call(_call(model="anthropic/claude-opus-4.6"))
         self.assertEqual(e["kind"], "estimated")

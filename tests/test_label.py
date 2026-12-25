@@ -180,6 +180,11 @@ class EndpointLabelTests(unittest.TestCase):
         self.assertFalse(explicit.size_assumed)
         self.assertIn("user override", explicit.disclosed_vs_modelled[3]["value"])
 
+    def test_label_says_when_there_are_no_load_cases(self):
+        lbl = label.endpoint_label("openai/gpt-oss-120b", "DeepInfra", regime="single_stream")
+        self.assertEqual(lbl.load_scenarios, [])
+        self.assertIn("Not available for this load setting or chip", label.render_label_svg(lbl))
+
     def test_svg_markdown_and_text_renderers_are_valid_and_emdash_free(self):
         lbl = label.endpoint_label("openai/gpt-oss-120b", "DeepInfra", offline=True)
         svg = label.render_label_svg(lbl)
@@ -204,6 +209,13 @@ class EndpointLabelTests(unittest.TestCase):
             places=4,
         )
 
+        self.assertEqual([c["key"] for c in lbl.load_scenarios], ["busy", "moderate", "light"])
+        for out in (svg, md, txt):
+            self.assertIn("Busy ", out)
+            self.assertIn("| Quiet ", out)
+        # The load cases replay the default electricity, so they move with it.
+        busy = lbl.load_scenarios[0]
+        self.assertAlmostEqual(busy["usage_g_high"], lbl.per_coding_session["usage_g_mid"] / 1.11 * 0.69, places=4)
         for out in (svg, md, txt, qtxt):
             self.assertNotIn("\u2014", out)
         self.assertEqual(len(qtxt.splitlines()), 1)

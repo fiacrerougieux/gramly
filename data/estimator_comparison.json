@@ -12,8 +12,8 @@
       "reports/Wall measurements.json": "27725f802f984def3dd5716b571407b374003358a6ebd26dc7766a0fc123448e",
       "data/mlperf_power.json": "a4652faad959bfe15c50f4ddfdc2355819a70206d4508f728034db0baa6e2dff",
       "scripts/build_comparison.py": "99b2d1136130dc1ef89ce5f4dfc828410ef5b664faf4d324c73eee25329336c1",
-      "token_carbon.py": "92aa7c14f5cad94d0341da7c2bfdd51d88aee83013f4fa28b38750859da7e9df",
-      "report.py#estimate_call": "865f5e5ec3c2d9822da5f6747db15fd69ca791c0513085b00189b2266a9080b5",
+      "token_carbon.py": "b25d21195b6ff6a628e93d8e192b658eff68771dba308540a4486da7be354674",
+      "report.py#estimate_call": "5f6961fff7769923096bed57fb7dee3e3d3535f7513edd33865e4094a958beed",
       "report.py#estimate_response": "0cb034dcbdb43e3ba8c47c5e0294f619c7a08f21792e45cf2da053a4aeeff4b0"
     }
   },
