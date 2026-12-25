@@ -2463,14 +2463,13 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+     "checked": "2026-12-25",
+     "note": "No PUE disclosure found.",
      "reviewed": {
       "Company site": "https://novita.ai/",
-      "Terms of service": "https://novita.ai/legal/terms-of-service"
-     },
-     "unreadable": "https://trust.novita.ai/"
+      "Terms of service": "https://novita.ai/legal/terms-of-service",
+      "Trust centre": "https://trust.novita.ai/"
+     }
     },
     "hardware": {
      "g": 1,
@@ -2491,25 +2490,23 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No renewable claim or Scope 2 inventory found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+     "checked": "2026-12-25",
+     "note": "No renewable claim or Scope 2 inventory found.",
      "reviewed": {
       "Company site": "https://novita.ai/",
-      "Terms of service": "https://novita.ai/legal/terms-of-service"
-     },
-     "unreadable": "https://trust.novita.ai/"
+      "Terms of service": "https://novita.ai/legal/terms-of-service",
+      "Trust centre": "https://trust.novita.ai/"
+     }
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+     "checked": "2026-12-25",
+     "note": "No water or embodied figures found.",
      "reviewed": {
       "Company site": "https://novita.ai/",
-      "Terms of service": "https://novita.ai/legal/terms-of-service"
-     },
-     "unreadable": "https://trust.novita.ai/"
+      "Terms of service": "https://novita.ai/legal/terms-of-service",
+      "Trust centre": "https://trust.novita.ai/"
+     }
     },
     "training": {
      "g": "na",
@@ -6751,13 +6748,13 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No PUE disclosure found. Not confirmed: stepfun.com could not be read on 24 December 2026.",
+     "checked": "2026-12-25",
+     "note": "No PUE disclosure found.",
      "reviewed": {
-      "Step-5-Preview model card": "https://huggingface.co/stepfun-ai/Step-5-Preview"
-     },
-     "unreadable": "https://stepfun.com/"
+      "Step-5-Preview model card": "https://huggingface.co/stepfun-ai/Step-5-Preview",
+      "Company page": "https://www.stepfun.com/about",
+      "Step 5 page": "https://www.stepfun.com/step-5"
+     }
     },
     "hardware": {
      "g": 0,
@@ -6776,23 +6773,23 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No renewable claim or emissions inventory found. Not confirmed: stepfun.com could not be read on 24 December 2026.",
+     "checked": "2026-12-25",
+     "note": "No renewable claim or emissions inventory found.",
      "reviewed": {
-      "Step-5-Preview model card": "https://huggingface.co/stepfun-ai/Step-5-Preview"
-     },
-     "unreadable": "https://stepfun.com/"
+      "Step-5-Preview model card": "https://huggingface.co/stepfun-ai/Step-5-Preview",
+      "Company page": "https://www.stepfun.com/about",
+      "Step 5 page": "https://www.stepfun.com/step-5"
+     }
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No water or embodied figures found. Not confirmed: stepfun.com could not be read on 24 December 2026.",
+     "checked": "2026-12-25",
+     "note": "No water or embodied figures found.",
      "reviewed": {
-      "Step-5-Preview model card": "https://huggingface.co/stepfun-ai/Step-5-Preview"
-     },
-     "unreadable": "https://stepfun.com/"
+      "Step-5-Preview model card": "https://huggingface.co/stepfun-ai/Step-5-Preview",
+      "Company page": "https://www.stepfun.com/about",
+      "Step 5 page": "https://www.stepfun.com/step-5"
+     }
     },
     "training": {
      "g": 0,
