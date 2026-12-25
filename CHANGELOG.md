@@ -12,6 +12,7 @@
 - **The router now says how easily server load could reverse its pick.** It gives the extra energy per token the top endpoint's server would need to lose its lead. In the [router audit](reports/Router%20baseline%20audit.md), the median lead disappears at 1.09 times, and no lead survives comparing a quiet server with a busy one. The rule for recommending an endpoint has not changed. The MCP comparison tool returns the same check.
 - The advisor and OpenTelemetry output now give CO2e for busy, moderate and quiet servers, as reports and labels already did.
 - **Two new studies test our assumptions. No estimates change.** [Hourly grid variation](reports/Hourly%20grid%20variation.md) compares our annual grid figures with a year of hourly readings in 16 zones. [Request patterns](reports/Request%20patterns.md) compares the calculator's starting request with real ones from Azure and BurstGPT.
+- Added a [short server test](studies/server_meter/SHORT_TEST.md) for anyone with a metered eight-GPU server: three readings in an afternoon, with our predictions frozen in advance.
 
 ## [0.12.0] - 2026-12-25
 
