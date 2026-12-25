@@ -64,6 +64,7 @@ section h2.lead{font:650 clamp(1.7rem,3.2vw,2.9rem)/1.09 var(--sans);letter-spac
 .chart-scope{color:var(--secondary);font-size:.82rem;margin-bottom:6px}
 .finding>div>p{color:var(--secondary);max-width:52ch;margin:13px 0;line-height:1.45}
 .research-links{font-size:.87rem;font-weight:550}
+.research-links a{display:inline-flex;align-items:center;min-height:24px}
 .breakdown{border:0}
 .breakdown>summary{display:none;grid-template-columns:1fr auto auto;gap:12px;font-weight:550;font-size:.9rem;color:var(--accent);min-height:44px}
 .level{display:grid;grid-template-columns:minmax(180px,40%) minmax(0,1fr);align-items:start;gap:18px;border-top:1px solid var(--rule);padding:4px 0}

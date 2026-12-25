@@ -32,3 +32,4 @@ local/
 .env.*
 !.env.example
 
+/.github/site-check/node_modules/

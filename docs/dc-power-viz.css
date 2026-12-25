@@ -27,7 +27,6 @@
 .dcp-seg button small {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 11.5px;
-  opacity: 0.8;
   margin-left: 3px;
 }
 .dcp-seg button:hover,

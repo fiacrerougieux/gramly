@@ -900,7 +900,7 @@
         .attr("width", width)
         .attr("height", height)
         .style("overflow", "hidden")
-        .attr("role", "img")
+        .attr("role", "group")
         .attr("aria-label", "Zoomable 8-tier data centre power hierarchy icicle chart");
 
       const colW = width / Math.min(5, root.height + 1);
@@ -919,7 +919,6 @@
         .join("g")
         .attr("tabindex", 0)
         .attr("role", "button")
-        .attr("aria-label", (d) => `${d.data.label}: ${(d.value * 100).toFixed(1)}% of building`)
         .style("cursor", "pointer");
 
       const rectSel = cell
