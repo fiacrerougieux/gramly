@@ -76,6 +76,30 @@ def check_accessibility(browser, axe):
     assert not found, "\n" + "\n".join(found)
 
 
+def check_unconfirmed(page, rows, pending, total):
+    """A grade whose page could not be read says so, for whichever company that is."""
+    page.locator(".incomplete").press("Enter")
+    assert rows.count() == pending
+    page.locator("#reset").press("Enter")
+    page.locator('[data-key="pue"]').press("Enter")
+    failed = page.locator(".grade.flagged").count()
+    assert 0 < failed < total
+    page.locator(".incomplete").press("Enter")
+    assert rows.count() == pending
+    name = rows.first.get_attribute("data-name")
+    page.locator("#search").fill(name)
+    assert rows.count() == 1
+    assert any(t.startswith("1 of ") for t in page.locator(".columns h3 span").all_text_contents())
+    rows.first.locator(":scope > summary").press("Enter")
+    assert rows.first.locator(".retained a").count() == rows.first.locator(".criterion .warning").count()
+    review = rows.first.locator(".criterion.selected")
+    assert review.locator(".warning").is_visible()
+    assert review.locator("time").count() == 2
+    assert "Power usage effectiveness" in review.inner_text()
+    assert "Pages reviewed" in review.inner_text() and "Unavailable during recheck" in review.inner_text()
+    assert "could not be read" in review.inner_text()
+
+
 def check(browser):
     errors = []
     page = browser.new_page(has_touch=True, reduced_motion="reduce")
@@ -227,26 +251,8 @@ def check(browser):
     assert rows.count() == total and page.locator("#search").evaluate("el => el === document.activeElement")
 
     pending = page.locator(".company .pending").count()
-    assert pending > 0
-    page.locator(".incomplete").press("Enter")
-    assert rows.count() == pending
-    page.locator("#reset").press("Enter")
-    page.locator('[data-key="pue"]').press("Enter")
-    failed = page.locator(".grade.flagged").count()
-    assert 0 < failed < total
-    page.locator(".incomplete").press("Enter")
-    assert rows.count() == pending
-    page.locator("#search").fill("Novita")
-    assert rows.count() == 1
-    assert page.locator("#hosts h3 span").text_content().startswith("1 of ")
-    rows.first.locator(":scope > summary").press("Enter")
-    assert rows.first.locator(".retained a").count() == rows.first.locator(".criterion .warning").count()
-    review = rows.first.locator(".criterion.selected")
-    assert review.locator(".warning").is_visible()
-    assert review.locator("time").count() == 2
-    assert "Power usage effectiveness" in review.inner_text()
-    assert "Pages reviewed" in review.inner_text() and "Unavailable during recheck" in review.inner_text()
-    assert "could not be read" in review.inner_text()
+    if pending:  # none once every page has been read
+        check_unconfirmed(page, rows, pending, total)
     page.goto(BASE + "#company-crusoe-location")
     review = page.locator("#company-crusoe-location")
     assert review.locator("blockquote").is_visible()
