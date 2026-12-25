@@ -70,23 +70,15 @@ python3 -m build               # reads working tree (build release sdist from a 
 python3 scripts/release_check.py  # clones committed HEAD into a temp dir (ignores uncommitted edits)
 ```
 
-When a change moves model estimates, provider zones, hardware, disclosure or prices, regenerate every affected derived artifact in the same change (run `scorecard.py` and, if refreshing Pareto results, `pareto_study.py --write-report` **before** `sync_web_constants.py`):
+When a change moves model estimates, provider zones, hardware, disclosure, prices or shared styles, rebuild every generated file in the same change, then read the diff:
 
 ```bash
-python3 scripts/no_network.py -- python3 scripts/scorecard.py
-python3 scripts/sync_web_constants.py
-python3 scripts/no_network.py -- python3 scripts/audit_router_baselines.py --offline --write-report
-python3 scripts/no_network.py -- python3 scripts/validate_model.py --write-report
-python3 scripts/no_network.py -- python3 scripts/validate_wall.py --write
-python3 scripts/no_network.py -- python3 scripts/validate_serving.py --write
-python3 scripts/no_network.py -- python3 scripts/validate_candidate.py --write
-python3 scripts/no_network.py -- python3 scripts/build_disclosure_index.py
-python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py
-python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py
-# Optional snapshot refreshes (pareto_study.py rewrites data/pareto_results.json; rerun sync_web_constants.py afterwards):
-# GPT_OFFLINE=1 python3 scripts/no_network.py -- python3 scripts/pareto_study.py --write-report && python3 scripts/sync_web_constants.py
-# GPT_OFFLINE=1 python3 scripts/no_network.py -- python3 scripts/disclosure_study.py --write-report
+python3 scripts/regenerate.py          # rewrites only what is stale, in the right order, with the network blocked
+python3 scripts/regenerate.py --quick  # skips three slow studies while you work; run the full command before the PR
+python3 scripts/regenerate.py --check  # changes nothing, lists what is stale
 ```
+
+Add any new generator to `STEPS` in that script. `disclosure_study.py --write-report` has no check, so rerun it by hand when you want to refresh `reports/Minimum provider disclosure.md`.
 
 ## Architecture map
 
@@ -100,7 +92,7 @@ python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py
 
 ## Hard invariants
 
-1. **Never edit generated artifacts by hand.** Always rerun the generator script for:
+1. **Never edit generated artifacts by hand.** Run `scripts/regenerate.py`, or the generator script for:
    - `GENERATED CONSTANTS` block in `docs/estimator.js` and pre-rendered `GENERATED` static HTML tables (`SC_*`, `PARETO_TBODY`, `RANK_ROWS`) in `docs/calculator.html` (`scripts/sync_web_constants.py`)
    - `data/scorecard.json`, `data/scorecard.csv` (`scripts/scorecard.py`)
    - `data/disclosure_index.json`, `data/disclosure_index_*.csv`, `reports/Disclosure changelog.md`, `docs/disclosure-index.html`, `docs/index.html` from `scripts/rankings.html.in` (`scripts/build_disclosure_index.py`)

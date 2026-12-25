@@ -93,17 +93,14 @@ python3 scripts/source_review.py list --base origin/main
 Run these commands from the repository root in order.
 
 ```bash
-python3 scripts/no_network.py -- python3 scripts/scorecard.py
-python3 scripts/sync_web_constants.py
-python3 scripts/site_assets.py
-python3 scripts/no_network.py -- python3 scripts/build_disclosure_index.py
-python3 scripts/no_network.py -- python3 scripts/build_disclosure_index.py --check
-python3 scripts/no_network.py -- python3 scripts/headline_results.py --check
+python3 scripts/regenerate.py
 ```
+
+It rebuilds only what is stale, in the right order. Add `--check` to list stale files without changing them.
 
 The index checks the scorecard before writing. Its schema records the weights and distinguishes a provider’s explicit weights from a midpoint weighted using a regional pool. To preserve a new review in the history, run the index builder with `--record-snapshot --commit <review-commit> --note "<what changed>"` after the review commit exists. A normal build shows changes since the latest recorded review without appending a snapshot.
 
-After changing routing inputs or rules, regenerate the offline audit before running `scripts/headline_results.py --write`, then rebuild the rankings. The headline builder replays the decisions and checks the published table. Changes to `token_carbon.py` also affect the source hashes in `build_comparison.py`, `validate_hybrid.py`, `validate_load.py` and `sparse_decision.py`. Regenerate the comparison first, then run the other three scripts with `--write` in that order. Run each with `--check` under the network guard and review numerical changes separately from changed hashes.
+A generator that still fails after the rebuild names text to edit by hand, such as a headline figure quoted in a page. Changes to `token_carbon.py` also refresh source hashes in several reports. Review numerical changes separately from changed hashes.
 
 ## AI-assisted contributions
 
@@ -137,6 +134,6 @@ See [Governance](GOVERNANCE.md) for review, disputes and maintainer nominations.
 
 ## Releases
 
-The maintainer cuts releases with `python3 scripts/release.py --write`, which computes the version from the commits since the last tag. Before tagging, run `python3 scripts/release_check.py`: it clones the current commit into a temporary folder and, with the network blocked, runs the web estimator, an offline usage report on the fixtures and the published audit's replay, and checks that each says which data it used and what its evidence basis is. Build release sdists (`python3 -m build`) from a clean checkout because hatchling reads the working tree and will pack untracked non-ignored drafts (for example under `reports/`).
+The maintainer cuts releases with `python3 scripts/release.py --write`. It computes the version from the commits since the last tag, updates the version everywhere, rebuilds the generated files, runs the tests, commits, runs `scripts/release_check.py` on that commit, and only then tags. It stops at the first failure. For a release pull request, add `--no-tag` and tag the merge commit afterwards. `release_check.py` clones the commit into a temporary folder and, with the network blocked, runs the web estimator, an offline usage report on the fixtures and the published audit's replay, and checks that each says which data it used and what its evidence basis is. Build release sdists (`python3 -m build`) from a clean checkout because hatchling reads the working tree and will pack untracked non-ignored drafts (for example under `reports/`).
 
 Contributions are released under the [MIT License](./LICENSE); vendored data keeps its own terms. Participation in this repository is governed by the [Code of Conduct](./CODE_OF_CONDUCT.md).
