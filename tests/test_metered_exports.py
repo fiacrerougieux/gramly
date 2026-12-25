@@ -229,6 +229,7 @@ class ShortTestPredictions(unittest.TestCase):
         for name, run in runs.items():
             load = run["by_load"]["busy" if name.endswith("full") else "moderate"]
             d = run["default"]
+            self.assertIn("mailto:gramly.research@gmail.com", text)  # the form is public, so anonymity needs another way in
             self.assertIn(f"| {d['mid_j']:.1f} ({d['lo_j']:.1f} to {d['hi_j']:.1f}) | {load['lo_j']:.1f} to {load['hi_j']:.1f} |", text)
 
 

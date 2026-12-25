@@ -6,6 +6,7 @@ body:
   - type: markdown
     attributes:
       value: >
+        This form is public and shows your GitHub name. To share a reading privately or anonymously, email gramly.research@gmail.com instead.
         Post public totals only. Leave out prompts, logs, credentials, customer names and private addresses.
         If you have not run the test yet, save a prediction first with
         `python3 scripts/ingest_meter_export.py --predict`. The result then tests our estimate.
@@ -58,8 +59,16 @@ body:
   - type: input
     id: source
     attributes:
-      label: Public source and licence
-      description: Where others can check the reading, and the licence that lets us republish it.
-      placeholder: "https://..., CC-BY-4.0"
+      label: Public source, if there is one
+      description: Where others can check the reading. Leave it empty if this form is the first place it appears.
+      placeholder: "https://..."
+  - type: dropdown
+    id: licence
+    attributes:
+      label: May we republish these totals?
+      options:
+        - "Yes, under CC BY 4.0"
+        - "Yes, under the licence at the source above"
+        - "Not yet, please ask me first"
     validations:
       required: true

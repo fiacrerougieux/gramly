@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- You can now email gramly.research@gmail.com to share a meter reading or ask about the research in private. The meter reading form no longer requires a public source.
 - **Generation speeds now come from OpenRouter's airline benchmark (CC BY 4.0).** The old figures came from a source without an open licence. Speeds fill in calls your logs do not time. For a typical coding call, the middle estimate rises about 3% across the 18 models covered. Gemini 4 Neon, GPT-5.2 and GPT-5.2 Codex have no open figure, so their untimed calls rise by about a third and get a wider range.
 - List prices are refreshed to 25 December 2026. GLM-5.2 input was $0.007 per million tokens and is now $0.62. When the cheapest host's price looks implausible, we use the model maker's own. Withdrawn models keep their last price.
 - Claude Opus 5.6 and Sonnet 5.6 now have prices, and are assumed to be the same size as Opus 5.5 and Sonnet 5.5.

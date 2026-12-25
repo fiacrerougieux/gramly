@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Share a meter reading or ask a question privately
+    url: https://github.com/fiacrerougieux/gramly/blob/main/research/COLLABORATE.md
+    about: Email gramly.research@gmail.com if you would rather not post in public.
   - name: Report a security vulnerability privately
     url: https://github.com/fiacrerougieux/gramly/security/advisories/new
     about: Please report security issues privately through GitHub Security Advisories (see SECURITY.md) instead of opening a public issue.
