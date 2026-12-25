@@ -236,6 +236,14 @@ console.log(JSON.stringify(regimes.flatMap(reg => MODELS.flatMap(m => PROV.map(p
             tmp_path.unlink(missing_ok=True)
 
     @unittest.skipUnless(shutil.which("node"), "node binary not available")
+    def test_load_rule_matches_the_router(self):
+        ratios = [0.0, 1.0, 1.5, 2.2, 2.23, 2.24, 3.0, 200.0]
+        script = "const E=require(process.argv[1]);console.log(JSON.stringify(JSON.parse(process.argv[2]).map(r=>E.loadCouldReverse(1,r))))"
+        web = json.loads(subprocess.run(["node", "-e", script, str(CORE_PATH), json.dumps(ratios)], check=True, capture_output=True, text=True).stdout)
+        checks = [tc.load_check(1.0, r) for r in ratios]
+        self.assertEqual(web, [bool(c and not c["holds_at_moderate_load"]) for c in checks])
+
+    @unittest.skipUnless(shutil.which("node"), "node binary not available")
     def test_python_and_js_calculator_parity(self):
         spec = json.loads(CASES_PATH.read_text())
         cases = spec["cases"]

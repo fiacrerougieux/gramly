@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## Unreleased
+
+- **The router now makes no pick when moderate server load alone could reverse it.** The lead must be larger than 2.23 times, the spread of our readings at moderate load. The calculator's comparison uses the same rule. The audit result stays at no pick for 15 of 17 models, because the other two leads are 2.38 and 2.48 times. Pairs with non-GPU chips are not checked, because we have no load readings for them.
+
 ## [0.13.0] - 2026-12-25
 
 - Contributors can check the sources behind disclosure grades on a local page with `python3 scripts/source_review.py serve`. It shows each grade, its quote and a link to the passage, and saves who checked it. `check` tests whether each quote is still on its page. No grade has been checked by a person this way yet.
