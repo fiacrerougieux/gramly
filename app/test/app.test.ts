@@ -53,7 +53,7 @@ beforeAll(async () => {
       else process.env[key] = previous[i];
     });
   }
-});
+}, 60_000); // Python can take more than Bun's default 5 s to start on a cold CI machine
 
 afterAll(() => {
   emissions.stop();
