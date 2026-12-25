@@ -6437,14 +6437,13 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+     "checked": "2026-12-25",
+     "note": "No PUE disclosure found. Its trust centre overview lists only security, privacy and compliance documents.",
      "reviewed": {
       "Security overview": "https://www.perplexity.ai/hub/security",
-      "Documentation index": "https://docs.perplexity.ai/llms.txt"
-     },
-     "unreadable": "https://trust.perplexity.ai/"
+      "Documentation index": "https://docs.perplexity.ai/llms.txt",
+      "Trust centre overview": "https://trust.perplexity.ai/"
+     }
     },
     "hardware": {
      "g": 1,
@@ -6466,25 +6465,23 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No renewable claim or emissions inventory found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+     "checked": "2026-12-25",
+     "note": "No renewable claim or emissions inventory found. Its trust centre overview lists only security, privacy and compliance documents.",
      "reviewed": {
       "Security overview": "https://www.perplexity.ai/hub/security",
-      "Documentation index": "https://docs.perplexity.ai/llms.txt"
-     },
-     "unreadable": "https://trust.perplexity.ai/"
+      "Documentation index": "https://docs.perplexity.ai/llms.txt",
+      "Trust centre overview": "https://trust.perplexity.ai/"
+     }
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+     "checked": "2026-12-25",
+     "note": "No water or embodied figures found. Its trust centre overview lists only security, privacy and compliance documents.",
      "reviewed": {
       "Security overview": "https://www.perplexity.ai/hub/security",
-      "Documentation index": "https://docs.perplexity.ai/llms.txt"
-     },
-     "unreadable": "https://trust.perplexity.ai/"
+      "Documentation index": "https://docs.perplexity.ai/llms.txt",
+      "Trust centre overview": "https://trust.perplexity.ai/"
+     }
     },
     "training": {
      "g": 0,

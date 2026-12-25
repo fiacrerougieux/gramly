@@ -957,9 +957,10 @@
       ],
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
-      "basis": "Perplexity says Enterprise Pro runs on AWS (April 2025), with no region given. Cerebras serves some Sonar traffic.",
+      "basis": "Perplexity says Enterprise Pro runs on AWS (April 2025), and its trust centre lists AWS as a US subprocessor. No region is given. Cerebras serves some Sonar traffic.",
       "sources": [
         "https://www.perplexity.ai/hub/blog/how-perplexity-enterprise-pro-keeps-your-data-secure",
+        "https://trust.perplexity.ai/",
         "https://aws.amazon.com/solutions/case-studies/perplexity-bedrock-case-study"
       ]
     },

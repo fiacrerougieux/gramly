@@ -7,9 +7,9 @@
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-25). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
-      "data/disclosure.json": "ee78774e2fbb3e08dff4221e5a18ea0bf0315f2a1699d048ad9bf2fb0b4e644d",
-      "data/scorecard.json": "11327dd217beb1aa6ac8930d8f23e0570565c1f52eef653d5162b141d4ee4c53",
-      "data/provider_zones.json": "afc89c9afd1f9628534951bc284c8e83f82f50c38e04081fdeb4af2361f5618c",
+      "data/disclosure.json": "594c9d3ae0b9e3a8b495ffa591fcdf13f8a9fe74a92deddd8d1a4b08cf62e754",
+      "data/scorecard.json": "8dde7f031d1904786b86bdbac69764fe339e1afa0fad3ba7b4fd41aed8f86a39",
+      "data/provider_zones.json": "ea0c51e274369e10b382d980866cfd72db051f842131cff2fd4076a68755e540",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
@@ -3907,14 +3907,13 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-22",
-          "recheck_failed": "2026-12-24",
-          "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+          "checked": "2026-12-25",
+          "note": "No PUE disclosure found. Its trust centre overview lists only security, privacy and compliance documents.",
           "reviewed": {
             "Security overview": "https://www.perplexity.ai/hub/security",
-            "Documentation index": "https://docs.perplexity.ai/llms.txt"
-          },
-          "unreadable": "https://trust.perplexity.ai/"
+            "Documentation index": "https://docs.perplexity.ai/llms.txt",
+            "Trust centre overview": "https://trust.perplexity.ai/"
+          }
         },
         "hardware": {
           "g": 1,
@@ -3936,25 +3935,23 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-22",
-          "recheck_failed": "2026-12-24",
-          "note": "No renewable claim or emissions inventory found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+          "checked": "2026-12-25",
+          "note": "No renewable claim or emissions inventory found. Its trust centre overview lists only security, privacy and compliance documents.",
           "reviewed": {
             "Security overview": "https://www.perplexity.ai/hub/security",
-            "Documentation index": "https://docs.perplexity.ai/llms.txt"
-          },
-          "unreadable": "https://trust.perplexity.ai/"
+            "Documentation index": "https://docs.perplexity.ai/llms.txt",
+            "Trust centre overview": "https://trust.perplexity.ai/"
+          }
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-22",
-          "recheck_failed": "2026-12-24",
-          "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+          "checked": "2026-12-25",
+          "note": "No water or embodied figures found. Its trust centre overview lists only security, privacy and compliance documents.",
           "reviewed": {
             "Security overview": "https://www.perplexity.ai/hub/security",
-            "Documentation index": "https://docs.perplexity.ai/llms.txt"
-          },
-          "unreadable": "https://trust.perplexity.ai/"
+            "Documentation index": "https://docs.perplexity.ai/llms.txt",
+            "Trust centre overview": "https://trust.perplexity.ai/"
+          }
         },
         "training": {
           "g": 0,
