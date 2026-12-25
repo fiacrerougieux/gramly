@@ -14,6 +14,10 @@ whole-server Observed vs Predicted table in `scripts/calibration_leaderboard.py`
 Server-sensor and GPU records are kept as separate evidence and never replace
 whole-server AC wall power.
 
+Freeze the prediction before reading the meter, so the result is a test and not a fit:
+    python3 scripts/ingest_meter_export.py --predict --model qwen/qwen3-235b-a22b --hardware h200 \
+        --precision fp8 --serving-regime interactive --n-requests 20 --prompt-tokens 20000 --output-tokens 10000 > prediction.json
+
 Usage:
     python3 scripts/ingest_meter_export.py --validate
     python3 scripts/ingest_meter_export.py --from-reconcile path/to/reconcile.json \
@@ -24,6 +28,8 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import hashlib
 import json
 import math
 import sys
@@ -52,6 +58,7 @@ REQUIRED_FIELDS = (
     "meter_type",
     "n_gpus",
     "output_tokens",
+    "n_requests",
     "provenance_url",
     "license",
 )
@@ -67,6 +74,49 @@ def _finite_pos(value: Any, name: str) -> float:
     if not math.isfinite(num) or num <= 0:
         raise ValueError(f"{name} must be a positive finite number")
     return num
+
+
+def predict(spec: dict[str, Any]) -> dict[str, Any]:
+    """Server electricity per output token for a planned run, stamped so it can be checked against a later reading."""
+    if spec["model"] not in tc.MODELS:
+        raise ValueError(f"Model {spec['model']!r} is not in token_carbon.MODELS")
+    if spec["hardware"] not in tc.PROVIDER_HARDWARE["hardware"]:
+        raise ValueError(f"Unknown hardware: {spec['hardware']}")
+    if spec["precision"] not in tc.QUANT_TO_BITS:
+        raise ValueError(f"Unknown precision: {spec['precision']}")
+    _finite_pos(spec["output_tokens"], "output_tokens")
+    _finite_pos(spec["n_requests"], "n_requests")
+    if not 0 <= spec["cached_tokens"] <= spec["prompt_tokens"]:
+        raise ValueError("cached_tokens must be between 0 and prompt_tokens")
+    scored = score_record({**spec, "observed_it_j_per_out_tok": None})
+    mid = scored["pred_default_single_node"]["mid_j"]
+    return {
+        **spec,
+        "made_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+        "estimator_version": tc.__version__,
+        "estimator_sha256": hashlib.sha256(Path(tc.__file__).read_bytes()).hexdigest(),
+        "unit": "J per output token, whole-server electricity before PUE",
+        "default": scored["pred_default_single_node"],
+        "declared_regime": scored["pred_declared_regime"],
+        "by_load": {key: {"lo_j": round(mid * lo, 4), "hi_j": round(mid * hi, 4)} for key, _, lo, hi, _ in tc.LOAD_SCENARIOS},
+    }
+
+
+def _check_prediction(pred: Any, rec: dict[str, Any]) -> dict[str, Any]:
+    """A frozen prediction must describe the same run and come before its date."""
+    if not isinstance(pred, dict) or not pred.get("estimator_sha256"):
+        raise ValueError("prediction must be the output of --predict")
+    for key in ("model", "hardware", "precision", "serving_regime"):
+        if str(pred.get(key)).lower() != str(rec[key]).lower():
+            raise ValueError(f"prediction and record disagree on {key}")
+    _finite_pos((pred.get("default") or {}).get("mid_j"), "prediction default mid_j")
+    try:
+        made, ran = dt.datetime.fromisoformat(str(pred["made_at"])).date(), dt.date.fromisoformat(str(rec.get("date")))
+    except (KeyError, ValueError) as exc:
+        raise ValueError("a record with a prediction needs made_at and an ISO date") from exc
+    if made > ran:
+        raise ValueError("the prediction was made after the run, so it is not a test")
+    return pred
 
 
 def validate_record(rec: dict[str, Any]) -> dict[str, Any]:
@@ -94,6 +144,9 @@ def validate_record(rec: dict[str, Any]) -> dict[str, Any]:
     n_gpus = _finite_pos(rec["n_gpus"], "n_gpus")
     if not n_gpus.is_integer():
         raise ValueError("n_gpus must be a whole number")
+    n_requests = _finite_pos(rec["n_requests"], "n_requests")
+    if not n_requests.is_integer():
+        raise ValueError("n_requests must be a whole number")
     if str(rec["precision"]).strip().lower() not in tc.QUANT_TO_BITS:
         raise ValueError(f"Unknown precision: {rec['precision']}")
 
@@ -162,12 +215,13 @@ def validate_record(rec: dict[str, Any]) -> dict[str, Any]:
         "prompt_tokens": int(round(prompt_tok)),
         "cached_tokens": int(round(cached_tok)),
         "output_tokens": int(round(out_tok)),
-        "n_requests": int(rec["n_requests"]) if rec.get("n_requests") is not None else None,
+        "n_requests": int(n_requests),
         "window_s": float(rec["window_s"]) if rec.get("window_s") is not None else None,
         "provenance_url": str(rec["provenance_url"]),
         "license": str(rec["license"]),
         "date": str(rec.get("date") or ""),
         "notes": str(rec.get("notes") or ""),
+        "prediction": _check_prediction(rec["prediction"], rec) if rec.get("prediction") else None,
         "meter_check": meter_check,
         "wall_eligible": wall_eligible,
         "observed_it_j_per_out_tok": round(observed_it_j, 4) if observed_it_j is not None else None,
@@ -189,9 +243,10 @@ def score_record(norm: dict[str, Any]) -> dict[str, Any]:
             raise ValueError(f"Model {model!r} is not in token_carbon.MODELS; provide total_params_b and active_params_b")
 
     hw = norm["hardware"] if norm["hardware"] in tc.PROVIDER_HARDWARE["hardware"] else None
-    out_tok = norm["output_tokens"]
-    prompt_tok = norm["prompt_tokens"]
-    cached_tok = norm["cached_tokens"]
+    # Score an average request. The window's total would look like one request with an enormous context.
+    n = norm["n_requests"]
+    out_tok, prompt_tok, cached_tok = (max(1, round(norm["output_tokens"] / n)), round(norm["prompt_tokens"] / n),
+                                       round(norm["cached_tokens"] / n))
     uncached_in = max(0, prompt_tok - cached_tok)
     ls, _ = tc.model_context_profile(model, total_b, active_b)
     bits = tc.QUANT_TO_BITS[norm["precision"]]
@@ -231,6 +286,7 @@ def score_record(norm: dict[str, Any]) -> dict[str, Any]:
         "pred_declared_regime": pred_regime,
         "ratio_default_vs_observed": ratio_default,
         "in_band_default": in_band_default,
+        "ratio_frozen_vs_observed": round(norm["prediction"]["default"]["mid_j"] / obs, 3) if obs and norm.get("prediction") else None,
     }
 
 
@@ -305,6 +361,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--registry", type=Path, default=REGISTRY_PATH, help="Path to metered_exports.json")
     ap.add_argument("--validate", action="store_true", help="Validate all records in the registry")
     ap.add_argument("--from-reconcile", type=Path, help="Convert a studies/server_meter/reconcile.py JSON output")
+    ap.add_argument("--predict", action="store_true", help="Print a stamped prediction for a planned run")
+    ap.add_argument("--prediction", type=Path, help="Attach a saved --predict result to the converted record")
+    ap.add_argument("--prompt-tokens", type=int, default=0)
+    ap.add_argument("--cached-tokens", type=int, default=0)
+    ap.add_argument("--output-tokens", type=int, default=0)
+    ap.add_argument("--n-requests", type=int, default=0, help="Requests that share the token totals")
     ap.add_argument("--id", dest="record_id")
     ap.add_argument("--operator")
     ap.add_argument("--model")
@@ -319,6 +381,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--date", default="")
     ap.add_argument("--notes", default="")
     args = ap.parse_args(argv)
+
+    if args.predict:
+        try:
+            out = predict({"model": tc.resolve_model_id(args.model or ""), "hardware": (args.hardware or "").lower(),
+                           "precision": args.precision.lower(), "serving_regime": args.serving_regime,
+                           "prompt_tokens": args.prompt_tokens, "cached_tokens": args.cached_tokens,
+                           "output_tokens": args.output_tokens, "n_requests": args.n_requests})
+        except (KeyError, ValueError) as exc:
+            ap.error(str(exc))
+        print(json.dumps(out, indent=2))
+        return 0
 
     if args.from_reconcile:
         summary = json.loads(args.from_reconcile.read_text(encoding="utf-8"))
@@ -338,6 +411,8 @@ def main(argv: list[str] | None = None) -> int:
             date=args.date,
             notes=args.notes,
         )
+        if args.prediction:
+            rec["prediction"] = json.loads(args.prediction.read_text(encoding="utf-8"))
         validate_record(rec)
         print(json.dumps(rec, indent=2))
         return 0

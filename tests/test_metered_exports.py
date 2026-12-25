@@ -1,6 +1,8 @@
 """Offline tests for paired meter export ingestion, standing table updates, and regime caveats."""
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -83,7 +85,7 @@ class MeteredExportsTests(unittest.TestCase):
 
     def test_meter_type_and_gpu_count_are_required(self):
         for bad in ({"meter_type": None}, {"meter_type": "guess"}, {"meter_type": "gpu_sensor"}, {"n_gpus": None}, {"n_gpus": 0},
-                    {"n_gpus": 1.5}, {"precision": "mystery"}, {"metered_scope": "gpu"}):
+                    {"n_gpus": 1.5}, {"n_requests": None}, {"n_requests": 0}, {"n_requests": 1.5}, {"precision": "mystery"}, {"metered_scope": "gpu"}):
             with self.subTest(bad), self.assertRaises(ValueError):
                 ime.validate_record(_sample_record(**bad))
         sensor = ime.validate_record(_sample_record(meter_type="server_sensor"))
@@ -93,6 +95,46 @@ class MeteredExportsTests(unittest.TestCase):
     def test_precision_reaches_the_estimate(self):
         fp8, bf16 = (ime.score_record(ime.validate_record(_sample_record(precision=p)))["pred_default_single_node"]["mid_j"] for p in ("fp8", "bf16"))
         self.assertGreater(bf16, fp8)
+
+    def _predict(self, *extra):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(ime.main(["--predict", "--model", "meta-llama/llama-3.3-70b-instruct", "--hardware", "h100",
+                                       "--prompt-tokens", "20000", "--cached-tokens", "5000", "--output-tokens", "10000", "--n-requests", "20", *extra]), 0)
+        return json.loads(out.getvalue())
+
+    def test_frozen_prediction_matches_the_scorer_and_is_kept_with_the_reading(self):
+        pred = self._predict()
+        rec = _sample_record(date="2099-01-01", prediction=pred)
+        scored = ime.score_record(ime.validate_record(rec))
+        self.assertEqual(pred["default"], scored["pred_default_single_node"])
+        self.assertEqual(pred["declared_regime"], scored["pred_declared_regime"])
+        self.assertEqual(scored["ratio_frozen_vs_observed"], scored["ratio_default_vs_observed"])
+        self.assertLess(pred["by_load"]["busy"]["hi_j"], pred["by_load"]["light"]["lo_j"])
+        # A later change to the estimator must not move the frozen score.
+        pred["default"]["mid_j"] *= 2
+        again = ime.score_record(ime.validate_record(_sample_record(date="2099-01-01", prediction=pred)))
+        self.assertAlmostEqual(again["ratio_frozen_vs_observed"], 2 * scored["ratio_frozen_vs_observed"], places=2)
+        self.assertIsNone(ime.score_record(ime.validate_record(_sample_record()))["ratio_frozen_vs_observed"])
+
+    def test_predictions_made_afterwards_or_for_another_run_are_rejected(self):
+        pred = self._predict()
+        for rec in (_sample_record(date="2020-01-01", prediction=pred), _sample_record(date="", prediction=pred),
+                    _sample_record(date="2099-01-01", hardware="h200", prediction=pred),
+                    _sample_record(date="2099-01-01", prediction={"default": {"mid_j": 1}})):
+            with self.subTest(rec["date"]), self.assertRaises(ValueError):
+                ime.validate_record(rec)
+        for bad in (["--output-tokens", "0"], ["--n-requests", "0"], ["--hardware", "abacus"], ["--precision", "mystery"], ["--cached-tokens", "30000"],
+                    ["--serving-regime", "mystery"], ["--model", "nobody/nothing"]):
+            with self.subTest(bad), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self._predict(*bad)
+
+    def test_a_longer_window_does_not_look_like_a_longer_context(self):
+        def mid(n):
+            rec = _sample_record(n_requests=20 * n, prompt_tokens=20000 * n, cached_tokens=5000 * n, output_tokens=10000 * n,
+                                 metered_energy_wh=5.0 * n)
+            return ime.score_record(ime.validate_record(rec))["pred_default_single_node"]["mid_j"]
+        self.assertEqual(mid(1), mid(1000))
 
     def test_record_from_reconcile_conversion(self):
         summary = {

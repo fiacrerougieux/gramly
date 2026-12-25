@@ -1,0 +1,65 @@
+name: Server meter reading
+description: Share an electricity reading from a server running a language model, so we can test our estimates against it.
+title: "[Meter reading] <model> on <hardware>"
+labels: ["data-correction"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Post public totals only. Leave out prompts, logs, credentials, customer names and private addresses.
+        If you have not run the test yet, save a prediction first with
+        `python3 scripts/ingest_meter_export.py --predict`. The result then tests our estimate.
+  - type: input
+    id: model
+    attributes:
+      label: Model and precision
+      placeholder: "qwen/qwen3-235b-a22b, fp8"
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware
+      description: Chip, and how many GPUs were in the metered server or servers.
+      placeholder: "H200, 8 GPUs"
+    validations:
+      required: true
+  - type: dropdown
+    id: meter
+    attributes:
+      label: What took the reading?
+      options:
+        - "External AC meter (PDU or wattmeter)"
+        - "Server sensor (BMC or power supply)"
+        - "GPU sensor"
+    validations:
+      required: true
+  - type: textarea
+    id: reading
+    attributes:
+      label: Reading for one drained window
+      description: Start with no requests running and stop after the last one finishes. Count idle time in the window.
+      placeholder: |
+        - Energy (Wh):
+        - Window (seconds) and date:
+        - Requests:
+        - Prompt tokens, cached prompt tokens, output tokens:
+        - Requests running at once:
+        - Did anything else use this server or meter? If so, what share was this workload?
+        - PUE, if the meter covers the building:
+    validations:
+      required: true
+  - type: textarea
+    id: prediction
+    attributes:
+      label: Saved prediction
+      description: Paste the output of `--predict` if you ran it before the test.
+      render: json
+  - type: input
+    id: source
+    attributes:
+      label: Public source and licence
+      description: Where others can check the reading, and the licence that lets us republish it.
+      placeholder: "https://..., CC-BY-4.0"
+    validations:
+      required: true
