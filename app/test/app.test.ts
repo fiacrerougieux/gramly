@@ -845,6 +845,24 @@ test("Annual dashboard estimates match Python across providers, models and dated
         ]) cases.push({ model, provider, input_tokens, cache_read_tokens, output_tokens });
       }
     }
+    // Custom sizes on published models scale from the benchmarked size, including dense <-> MoE.
+    for (const provider of ["DeepInfra", "Amazon Nova", "Together", "Groq", "Google"]) {
+      for (const model of published) {
+        for (const [total_b, active_b] of [[8, 8], [70, 70], [120, 5], [1000, 32]]) {
+          for (const [input_tokens, cache_read_tokens, output_tokens] of [[500, 0, 300], [20000, 10000, 1], [150000, 135000, 4000]]) {
+            cases.push({ model, provider, total_b, active_b, input_tokens, cache_read_tokens, output_tokens });
+          }
+        }
+      }
+    }
+    // Full IDs in the price list keep their suffix, and timing survives a call with nothing to predict.
+    for (const model of ["openai/gpt-chat-latest", "openai/gpt-4o-2024-08-06", "anthropic/claude-sonnet-4.6", "openai/gpt-oss-120b"]) {
+      cases.push({ model, provider: "OpenAI", ...tokens });
+      for (const generation_time_ms of [900, 200000]) {
+        cases.push({ model, provider: "OpenAI", generation_time_ms, input_tokens: 20000, cache_read_tokens: 20000, output_tokens: 0 });
+        cases.push({ model, provider: "OpenAI", generation_time_ms, ...tokens });
+      }
+    }
     for (let start = 0; start < cases.length; start += 256) {
       const batch = cases.slice(start, start + 256);
       const [reference, fallback] = await Promise.all([emissions.estimateBatch(batch), js.estimateBatch(batch)]);

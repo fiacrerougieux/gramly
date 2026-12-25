@@ -189,7 +189,13 @@ function estimateQuality(it,quality){
 function sizedModel(id,total,active,known=null,sweep=false){
  if(known){
   const m=known.slice();
-  m[2]=total;m[3]=active;m[10]="user_override";
+  // Benchmarks describe the published size, so keep it as the reference.
+  m[2]=total;m[3]=active;m[10]="user_override";m[12]=[known[2],known[3]];
+  // A dense model given a MoE size takes the MoE context default, unless its own was measured.
+  if(active<.99*total&&m[5]==="dense"){
+   m[5]="gqa_moe";
+   if(m[6]===SIZE_CONTEXT.dense)m[6]=SIZE_CONTEXT.gqa_moe;
+  }
   return m;
  }
  const moe=active<.99*total,arch=moe?"gqa_moe":"dense";
@@ -423,9 +429,12 @@ function estimateIT(m,p,out,u,c,gen,hwSel,reg="single_node",batchOv=null){
  const ks=Object.keys(hw.w),targetFp4=ks.length?ks.every(g=>HW[g]&&HW[g].fp4):null;
  let tier=(hw.nonGpu||((!isMoe)&&m[2]<D_MIN_B))?5:4,useParam=false,lo=0,md=0,hi=0,pm=0,preShare=pMid.server>0?pMid.pre/pMid.server:0,ixHit=null;
  const rss=[];
+ // Scale benchmark rows from the published size to any custom size (tc._transfer_empirical_row).
+ let ref=m;
+ if(m[12]){ref=m.slice();[ref[2],ref[3]]=m[12];if(!isMoe)ref[8]=null}
  const xfer=(r,scale)=>{
-  const uR=r[2]==="1k/1k"?1000:8000,oR=1000,gR=predDur(m[3],oR,uR,0,r[1],m[6]);
-  const eR=physH100(m,oR,uR,0,gR,64,0.50,0.05,r[1]),eA=physH100(m,out,u,c,gen,bMid,0.50,0.05,r[1]);
+  const uR=r[2]==="1k/1k"?1000:8000,oR=1000,gR=predDur(ref[3],oR,uR,0,r[1],m[6]);
+  const eR=physH100(ref,oR,uR,0,gR,64,0.50,0.05,r[1]),eA=physH100(m,out,u,c,gen,bMid,0.50,0.05,r[1]);
   const tr=eR.server>0?eA.server/eR.server:out/oR;
   const[j25,j50,j75,bl]=rowItJ(r);
   const k=(oR/3600)*tr*scale,md_=j50*k;

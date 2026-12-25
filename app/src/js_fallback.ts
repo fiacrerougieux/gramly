@@ -213,6 +213,12 @@ export class JsFallbackEstimator {
     return { ok: true, custom };
   }
 
+  /** Listed IDs can end in a date or "-latest". Removing it would point to another model. */
+  private listedModelId(rawModel: string): string | null {
+    const id = rawModel.trim().toLowerCase().replace(/\[[^\]]*\]$/, "");
+    return id.includes("/") && (Object.hasOwn(this.pricesDb.models, id) || this.modelsBySlug.has(id)) ? id : null;
+  }
+
   private listPrice(slug: string) {
     const prices = this.pricesDb.models;
     if (Object.hasOwn(prices, slug)) return prices[slug];
@@ -279,7 +285,9 @@ export class JsFallbackEstimator {
     const qBits = Number(modelTuple[4]);
     const lStar = Number(modelTuple[6]);
     const predS = this.est.predDur(activeB, out, uncached, cached, qBits, lStar);
-    const genS = genTimeMs && genTimeMs > 0 ? Math.min(genTimeMs / 1000, predS) : predS;
+    const measuredS = genTimeMs && genTimeMs > 0 ? genTimeMs / 1000 : 0;
+    // A fully cached call without output has no predicted duration to cap the measurement.
+    const genS = measuredS && predS > 0 ? Math.min(measuredS, predS) : measuredS || predS;
 
     const it = this.est.estimateIT(modelTuple, prov, out, uncached, cached, genS, "auto", "single_node");
 
@@ -317,7 +325,7 @@ export class JsFallbackEstimator {
       };
     }
 
-    const normalized = normalizeModelSlug(rawModel, rawProv);
+    const normalized = this.listedModelId(rawModel) ?? normalizeModelSlug(rawModel, rawProv);
     const slug = Object.hasOwn(MODEL_ALIASES, normalized) ? MODEL_ALIASES[normalized] : normalized;
     const promptTokens = Math.max(0, Math.trunc(Number(req.input_tokens || 0)));
     const cachedTokens = Math.min(promptTokens, Math.max(0, Math.trunc(Number(req.cache_read_tokens || 0))));
