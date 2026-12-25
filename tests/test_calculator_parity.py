@@ -148,8 +148,8 @@ console.log(JSON.stringify({cloud: CLOUD, rows: PROV.map(p => ({
         power = (HERE / "docs" / "dc-power-data.js").read_text()
         script = "\n".join([CORE_PATH.read_text(), power, label_js, "const regimes=" + json.dumps(regimes) + ";"]) + """
 console.log(JSON.stringify(regimes.flatMap(reg => MODELS.flatMap(m => PROV.map(p => {
-  const {gLo, gMid, gHi, disc, sess, m1, dq, meterBnd, pbShares, costSess} = evalEndpoint(m, p, 'auto', reg);
-  return {model: m[1], tag: p.tag, reg, gLo, gMid, gHi, disc, sess, m1, dq, meterBnd, pbShares, costSess};
+  const {gLo, gMid, gHi, disc, sess, m1, dq, meterBnd, pueCat, pbShares, costSess} = evalEndpoint(m, p, 'auto', reg);
+  return {model: m[1], tag: p.tag, reg, gLo, gMid, gHi, disc, sess, m1, dq, meterBnd, pueCat, pbShares, costSess};
 })))));
 """
         result = json.loads(subprocess.check_output(["node", "-"], input=script, text=True))
@@ -180,13 +180,15 @@ console.log(JSON.stringify(regimes.flatMap(reg => MODELS.flatMap(m => PROV.map(p
                         if key == "sess":
                             self.assertEqual(row["dq"], tc.data_quality(fp.provenance, fp.location_confidence))
                             self.assertEqual(row["meterBnd"], fp.provenance["meter_boundary"])
+                            self.assertEqual(row["pueCat"], tc.pue_meter_boundary(provider)["pue_category"])
                             for part, share in fp.power_breakdown["shares_of_utility"].items():
                                 self.assertAlmostEqual(row["pbShares"][part], share, delta=.000051, msg=part)
                         # estimateIT returns embodied mg. The label adds them to operational grams.
                         for name, per_call in (("meterKwh", fp.energy_wh / 1000), ("emb", fp.embodied_g),
-                                               ("lo", fp.usage_g_low + fp.embodied_g),
+                                               ("embLo", fp.embodied_g_low), ("embHi", fp.embodied_g_high),
+                                               ("lo", fp.usage_g_low + fp.embodied_g_low),
                                                ("mid", fp.usage_g_mid + fp.embodied_g),
-                                               ("hi", fp.usage_g_high + fp.embodied_g)):
+                                               ("hi", fp.usage_g_high + fp.embodied_g_high)):
                             expected = per_call * calls
                             self.assertAlmostEqual(row[key][name], expected, delta=tol * expected,
                                                    msg=f"{key}.{name} for {model} on {tag}")

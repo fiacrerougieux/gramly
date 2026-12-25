@@ -469,6 +469,8 @@ def build_generated_block() -> str:
     disclosure = json.loads((ROOT / "data" / "disclosure.json").read_text(encoding="utf-8"))
     scores = provider_scores(disclosure)
     label_info = {
+        "pue_categories": {p: c for p in tc.PROVIDER_ZONES
+                           if (c := tc.pue_meter_boundary(p)["pue_category"]) != "undisclosed"},
         "spec_version": label.LABEL_SPEC_VERSION,
         "estimator_version": tc.__version__,
         "grid_vintage": tc._ANNUAL_DB["_meta"]["fetched"],

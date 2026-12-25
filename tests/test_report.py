@@ -431,8 +431,17 @@ class Estimation(unittest.TestCase):
         calls = [_call(call_id=f"t:{i}", tokens_prompt=20000 + 5000 * i) for i in range(3)]
         est = {c.call_id: report.estimate_call(c) for c in calls}
         rep = report.build_report(calls, est, [], sources=[], skipped={}, names=None, share=False, notes=[], method="m")
-        for k in ("lo", "mid", "hi", "emb"):
+        for k in ("lo", "mid", "hi", "emb", "emb_lo", "emb_hi"):
             self.assertAlmostEqual(rep["total"][k], sum(e[k] for e in est.values()), delta=1e-5 * rep["total"][k])
+
+    def test_closed_model_embodied_range_includes_its_size_range(self):
+        e = report.estimate_call(_call(model="anthropic/claude-opus-4.6"))
+        self.assertEqual(e["kind"], "estimated")
+        fixed = tc.footprint(report._gen(_call(model="anthropic/claude-opus-4.6"), {})[0], offline=True,
+                             total_b=e["size_pairs"]["mid"][0], active_b=e["size_pairs"]["mid"][1], size_scenario=True)
+        self.assertAlmostEqual(e["emb"], fixed.embodied_g)
+        self.assertLess(e["emb_lo"], fixed.embodied_g_low)
+        self.assertGreater(e["emb_hi"], fixed.embodied_g_high)
 
     def test_token_type_split_adds_up(self):
         calls = [_call(call_id=f"s:{i}", tokens_prompt=40000, tokens_cached=30000 - 10000 * i,

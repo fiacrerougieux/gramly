@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import usageSpec from "../../data/usage_sources.json";
 import type { EmissionRequest, EmissionResult } from "./emissions.ts";
 import { EXTRA_MODELS, MODEL_ALIASES, PRICE_ALIASES, PROVIDER_PROFILES } from "./estimator_profiles.ts";
 
@@ -53,7 +54,7 @@ interface EstimatorModule {
   predDur: (activeB: number, out: number, u: number, c: number, qBits: number, lStar: number) => number;
 }
 
-const LOCAL_PROVIDERS = new Set(["ollama", "lmstudio", "lm-studio", "local", "vllm", "llama.cpp", "llamacpp"]);
+const LOCAL_PROVIDERS = new Set(usageSpec.local_providers);
 const MODEL_SUFFIXES = new Set([":free", ":nitro", ":floor", ":exacto", ":extended", ":thinking", ":online"]);
 
 interface ClosedSizesDb {

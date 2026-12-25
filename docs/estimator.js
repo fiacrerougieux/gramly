@@ -109,7 +109,7 @@ const BTM_XAI={zones:new Set(["US-TEN-TVA"]),f:[0.1,0.6],efDir:[450,500,600],efL
 const BTM_OAI={zones:new Set(["US-TEX-ERCO"]),f:[0.0,0.5],efDir:[450,500,600],efLife:[490,560,700]};
 // [name, tag, conf, pueBand, pueSrc, zones, hwLargeMoe, hwDense, chip, btm, serves, zw, provider, disclosure, quality]
 // serves: {m: model slugs offered pay-per-token, n: {slug: note}, d: as-of date} or null if unchecked
-const LABEL_INFO={"spec_version":"1.0.0","estimator_version":"0.11.1","grid_vintage":"2026-12-07","disclosure_as_of":"2026-12-24"};
+const LABEL_INFO={"pue_categories":{},"spec_version":"1.0.0","estimator_version":"0.11.1","grid_vintage":"2026-12-07","disclosure_as_of":"2026-12-24"};
 const METER_BOUNDARIES={"server_ac":"point_d_pue3","server_rate":"point_d_pue3_modeled","server_forecast":"point_d_pue3_modeled","tier1_empirical_exact":"point_d_pue3_modeled","tier2_empirical_scaled":"point_d_pue3_modeled","tier3_arch_interpolated":"nvml_to_point_d","tier3_moe_routing_physics":"nvml_to_point_d","tier3_moe_routing_large_ep":"nvml_to_point_d","tier4_parametric_hw":"parametric_point_d","tier5_parametric_h100_fallback":"parametric_point_d"};
 const RACK_ARCH={"air_node":"dgx_h100_air","liquid_orv3":"gb200_nvl72_liquid","tpu_pod":"google_tpu_pod"};
 const DISCLOSURE_TIERS=["S","A","B","C","D","F"];
@@ -177,7 +177,7 @@ function meterFootprint(it,pue,grid){
  const [whLo,whHi]=combineLogRss(whMid,[[it.itLo,it.itMid,it.itHi],pue]);
  const usageMid=whMid*grid.md/1000;
  const [usageLo,usageHi]=combineLogRss(usageMid,[[whLo,whMid,whHi],[grid.lo,grid.md,grid.hi]]);
- return {whLo,whMid,whHi,usageLo,usageMid,usageHi,emb:it.emb/1000};
+ return {whLo,whMid,whHi,usageLo,usageMid,usageHi,emb:it.emb/1000,embLo:it.embLo/1000,embHi:it.embHi/1000};
 }
 function estimateQuality(it,quality){
  const embodied=it.hw.nonGpu?quality.embodied:Math.max(...Object.keys(it.hw.w).map(k=>HW[k].embQuality));

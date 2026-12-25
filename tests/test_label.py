@@ -129,6 +129,10 @@ class EndpointLabelTests(unittest.TestCase):
             band = getattr(lbl, key)
             self.assertLessEqual(band["usage_g_low"], band["usage_g_mid"])
             self.assertLessEqual(band["usage_g_mid"], band["usage_g_high"])
+            self.assertLess(band["embodied_g_low"], band["embodied_g"])
+            self.assertLess(band["embodied_g"], band["embodied_g_high"])
+            for end in ("low", "high"):
+                self.assertAlmostEqual(band[f"total_g_{end}"], band[f"usage_g_{end}"] + band[f"embodied_g_{end}"], delta=.0002)
             self.assertLessEqual(band["total_g_low"], band["total_g_mid"])
             self.assertLessEqual(band["total_g_mid"], band["total_g_high"])
             self.assertGreater(band["meter_kwh_mid"], 0.0)
@@ -210,10 +214,10 @@ class EndpointLabelTests(unittest.TestCase):
         comp = label.compare_endpoints(
             "openai/gpt-oss-120b",
             [
-                "Nebius:FI",
                 "Amazon Bedrock:aws:eu-north-1",
                 "DeepInfra",
                 "Amazon Bedrock:aws:us-east-1",
+                "Amazon Bedrock:US-MIDW-MISO",
             ],
             offline=True,
         )
@@ -222,6 +226,10 @@ class EndpointLabelTests(unittest.TestCase):
         self.assertGreaterEqual(comp["decidable_pairs_vs_lowest"], 1)
         statuses = {r["comparison_status"] for r in comp["rows"]}
         self.assertIn("separated_higher", statuses)
+        for row in comp["rows"][1:]:
+            self.assertEqual(row["comparison_status"] == "separated_higher",
+                             row["session_g_low"] > comp["rows"][0]["session_g_high"])
+        self.assertIn("under these assumptions", comp["decision_verdict"])
 
         md = label.render_rfp_markdown(comp)
         self.assertNotIn("\u2014", md)
@@ -339,8 +347,17 @@ class ProcurementExportTests(unittest.TestCase):
             self.assertAlmostEqual(row["estimated_spend_usd"], c.logged_cost_usd, places=3)
             for key, field in (("lo", "low"), ("mid", "mid"), ("hi", "high")):
                 self.assertAlmostEqual(row[f"usage_co2e_kg_{field}"], e[key] / 1000, places=5)
+            for key, field, tail in (("lo", "low", "_low"), ("mid", "mid", ""), ("hi", "high", "_high")):
+                emb = e["emb" + {"lo": "_lo", "mid": "", "hi": "_hi"}[key]]
+                self.assertAlmostEqual(row["embodied_co2e_kg" + tail], emb / 1000, places=5)
+                self.assertAlmostEqual(row[f"total_co2e_kg_{field}"], (e[key] + emb) / 1000, places=5)
         self.assertAlmostEqual(sum(r["usage_co2e_kg_mid"] for r in rows.values()),
                                proc["totals"]["usage_co2e_kg_mid"], places=5)
+        for field in ("total_co2e_kg_low", "total_co2e_kg_high", "embodied_co2e_kg_low", "embodied_co2e_kg_high"):
+            self.assertAlmostEqual(sum(r[field] for r in rows.values()), proc["totals"][field], places=5)
+        self.assertLess(proc["totals"]["embodied_co2e_kg_low"], proc["totals"]["embodied_co2e_kg"])
+        self.assertLess(proc["totals"]["embodied_co2e_kg"], proc["totals"]["embodied_co2e_kg_high"])
+        self.assertIn("total_co2e_kg_high", report.render_procurement_csv(proc).splitlines()[0])
 
 
 if __name__ == "__main__":

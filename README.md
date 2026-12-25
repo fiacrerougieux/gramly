@@ -20,9 +20,9 @@ The [meter chart](https://fiacrerougieux.github.io/gramly/research.html#coverage
 
 ### Server load changes the answer
 
-Energy per token depends heavily on how busy a server is, and providers do not publish that. Gramly shows three reference cases. Each is the range of meter readings divided by our default estimate. We can't say how likely each case is for a provider, and together they are not an uncertainty range.
+Energy per token depends heavily on how busy a server is, and providers do not publish that. Gramly shows three reference cases. Each is the range of meter readings divided by our default estimate, after removing its 11% allowance for idle servers. To apply a ratio to a published figure, divide that figure by 1.11 first. We can't say how likely each case is for a provider, and together they are not an uncertainty range.
 
-| Server load | Measured ÷ default | Where it was measured |
+| Server load | Measured ÷ default without idle | Where it was measured |
 |---|---:|---|
 | Busy benchmark servers | 0.098 to 0.69 | 21 benchmark runs at full load, 6 systems |
 | 20 users on an H100 server | 0.94 to 2.1 | One 8-GPU H100 server with 20 steady users, 8 runs |
@@ -75,7 +75,7 @@ For models without published sizes, the Python API requires explicit `total_b` a
 
 ## Citation
 
-To cite the exact **v0.9.0** archive, use [10.5281/zenodo.25585295](https://doi.org/10.5281/zenodo.25585295). To cite Gramly across all versions, use [10.5281/zenodo.25550643](https://doi.org/10.5281/zenodo.25550643).
+To cite the exact **v0.11.0** archive, use [10.5281/zenodo.25617318](https://doi.org/10.5281/zenodo.25617318). To cite Gramly across all versions, use [10.5281/zenodo.25550643](https://doi.org/10.5281/zenodo.25550643).
 
 If you use Gramly (`grams-per-token`), its datasets or its validation reports in research or engineering work, use GitHub's **Cite this repository** button (backed by [CITATION.cff](https://github.com/fiacrerougieux/gramly/blob/main/CITATION.cff)) or cite the release directly:
 

@@ -195,8 +195,17 @@ export class EmissionsClient {
     }
   }
 
+  /** One call that cannot be estimated must not fail the rest of an import. */
+  private estimateInProcess(fallback: JsFallbackEstimator, req: EmissionRequest): EmissionResult {
+    try {
+      return fallback.estimate(req);
+    } catch (err) {
+      return ZERO_UNAVAILABLE(`JavaScript estimator failed: ${String(err)}`);
+    }
+  }
+
   async estimate(req: EmissionRequest): Promise<EmissionResult> {
-    if (this.fallback && !this.proc) return this.fallback.estimate(req);
+    if (this.fallback && !this.proc) return this.estimateInProcess(this.fallback, req);
     try {
       const res = await this.request(`${this.baseUrl}/estimate`, {
         method: "POST",
@@ -244,7 +253,8 @@ export class EmissionsClient {
 
   async estimateBatch(items: EmissionRequest[]): Promise<EmissionResult[]> {
     if (items.length === 0) return [];
-    if (this.fallback && !this.proc) return this.fallback.estimateBatch(items);
+    const fallback = this.proc ? null : this.fallback;
+    if (fallback) return items.map(item => this.estimateInProcess(fallback, item));
     try {
       const res = await this.request(`${this.baseUrl}/estimate-batch`, {
         method: "POST",

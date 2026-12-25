@@ -16,7 +16,9 @@ Open the full private link printed in your terminal. Keep it private and use the
 
 Open **Import** to scan local sources or select a Cursor CSV or OpenTelemetry JSON / JSONL export. New sources retain usage metadata only. Usage coverage shows session totals separately when individual calls cannot be estimated. Reimport older sessions for daily accounting.
 
-Chat tools are limited to the startup project folder. Set `GRAMLY_WORKSPACE` to choose another project. Starting in your home directory or the filesystem root disables workspace chat.
+Chat is off until you choose a project folder, for example `GRAMLY_WORKSPACE=~/code/my-project npx gramlyai`. Your home directory and the filesystem root are refused. Chat can only change files in that folder, and never Gramly's own files.
+
+API keys you save in the dashboard go to `~/.pi/agent/auth.json`, which the pi coding agent also uses. They stay there after you uninstall Gramly, so remove them in the dashboard first if you no longer need them.
 
 Import saves usage only (token counts, times, models, project names and file paths) unless you tick **Also save the text of my conversations**. You can delete one session, or all saved text, from the Sessions page. Text imported by earlier versions stays until you delete it. Chats and traces run through the dashboard are still saved with their text. Data and settings persist in `~/.grams-per-token` after npm cache cleanup or uninstall. Keep this directory private. Chat requests go to your selected provider. Emissions are estimates.
 

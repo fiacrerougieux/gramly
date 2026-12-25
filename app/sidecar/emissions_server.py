@@ -10,6 +10,7 @@ from __future__ import annotations
 import hmac
 import json
 import os
+import socketserver
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -379,12 +380,20 @@ class EmissionsHandler(BaseHTTPRequestHandler):
         self._send_json(404, {"ok": False, "error": "Not found"})
 
 
+class LocalServer(ThreadingHTTPServer):
+    """HTTPServer looks up the host's name when it binds, which can take longer on macOS than the dashboard waits."""
+
+    def server_bind(self) -> None:
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def main() -> None:
     port = int(os.environ.get("EMISSIONS_PORT", "8787"))
     token = os.environ.pop("EMISSIONS_TOKEN", "")
     if not token:
         raise SystemExit("EMISSIONS_TOKEN is required")
-    server = ThreadingHTTPServer(("127.0.0.1", port), EmissionsHandler)
+    server = LocalServer(("127.0.0.1", port), EmissionsHandler)
     server.token = token.encode()
     print(f"GRAMLY_READY {server.server_port}", flush=True)
     try:

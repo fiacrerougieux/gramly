@@ -86,7 +86,7 @@ AGENT_LABEL.update({key: cfg["label"] for key, cfg in USAGE_SPEC["sources"].item
 MAX_TIMED_S = 1800                    # a reply timed longer than this is treated as untimed (stalled or resumed)
 
 CODEX_PROVIDERS = {"openai": "OpenAI", "azure": "Azure", "openrouter": None}
-LOCAL_CODEX_PROVIDERS = {"ollama", "lmstudio", "oss", "local", "llamacpp", "llama.cpp"}
+LOCAL_CODEX_PROVIDERS = set(USAGE_SPEC["local_providers"])
 AGENT_PROVIDERS = {
     "anthropic": "Anthropic", "openai": "OpenAI", "google": "Google", "vertex": "Google",
     "google-vertex": "Google", "azure": "Azure", "bedrock": "Amazon Bedrock",

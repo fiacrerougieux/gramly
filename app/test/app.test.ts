@@ -10,9 +10,11 @@ import { EXTRA_MODELS } from "../src/estimator_profiles.ts";
 import { importLocalSessions, scanLocalSessions, sessionRackProfile } from "../src/importers/index.ts";
 import { ApprovalManager } from "../src/security/approvals.ts";
 import {
+  APP_CODE,
   cleanToolEnv,
   redactSecrets,
   resolveInsideWorkspace,
+  resolveWritable,
   runShell,
   SandboxedBashRunner,
   SandboxUnavailableError,
@@ -21,6 +23,7 @@ import {
 } from "../src/security/jail.ts";
 import { createApp } from "../src/server.ts";
 import { ingestOtlpJson } from "../src/tracing/otlp.ts";
+import usageSpec from "../../data/usage_sources.json";
 
 test("session rack inference requires a consistent known hardware profile", () => {
   expect(sessionRackProfile(new Set(["mix:tpu_v6e+tpu_v7"]))).toBe("tpu_pod");
@@ -50,7 +53,7 @@ beforeAll(async () => {
       else process.env[key] = previous[i];
     });
   }
-});
+}, 60_000); // Python can take more than Bun's default 5 s to start on a cold CI machine
 
 afterAll(() => {
   emissions.stop();
@@ -361,8 +364,13 @@ describe("Phase B: Security boundaries (jail, env scrubbing, fail-closed sandbox
       ANTHROPIC_API_KEY: "sk-ant-secret1234567890",
       OPENAI_API_KEY: "sk-proj-secret1234567890123456",
       AWS_SECRET_ACCESS_KEY: "supersecret",
+      DATABASE_URL: "postgres://me:secret@db/prod",
+      REDIS_URL: "redis://:secret@cache",
+      GH_PAT: "secret",
+      LC_ALL: "C",
       HOME: "/Users/dev",
     });
+    expect(Object.keys(env).sort()).toEqual(["HOME", "LC_ALL", "PATH", "PI_TELEMETRY"]);
     expect(env.PATH).toBe("/usr/bin");
     expect(env.ANTHROPIC_API_KEY).toBeUndefined();
     expect(env.OPENAI_API_KEY).toBeUndefined();
@@ -373,6 +381,79 @@ describe("Phase B: Security boundaries (jail, env scrubbing, fail-closed sandbox
     expect(scrubbed).not.toContain("sk-ant-");
     expect(scrubbed).not.toContain("AKIAIOSFODNN7EXAMPLE");
   });
+
+  test("chat can read Gramly's own files but not change them", () => {
+    expect(APP_CODE).toBe(fs.realpathSync(path.resolve(import.meta.dir, "../..")));
+    for (const file of ["app/src/server.ts", "token_carbon.py", "json.py"]) {
+      expect(() => resolveWritable(APP_CODE, file)).toThrow("Gramly's own files");
+    }
+    expect(resolveInsideWorkspace(APP_CODE, "token_carbon.py")).toBe(path.join(APP_CODE, "token_carbon.py"));
+    const ws = path.join(tmpDir, "ws");
+    expect(resolveWritable(ws, "ok.txt")).toBe(path.join(fs.realpathSync(ws), "ok.txt"));
+  });
+
+  test("chat stays off until a project folder is chosen", async () => {
+    const previous = process.env.GRAMLY_WORKSPACE;
+    delete process.env.GRAMLY_WORKSPACE;
+    const ctx = createApp({ dbPath: ":memory:", emissions, port: 3189 });
+    const headers = { Host: "127.0.0.1:3189", Authorization: "Bearer " + ctx.token };
+    try {
+      const health = await (await ctx.app.request("/api/health", { headers })).json() as { workspaceDefault: string };
+      expect(health.workspaceDefault).toBe("");
+      for (const workspaceDir of [undefined, "", process.cwd()]) {
+        const res = await ctx.app.request("/api/chat", { method: "POST", headers, body: JSON.stringify({ text: "hi", workspaceDir }) });
+        expect(res.status).toBe(403);
+        expect(await res.text()).toContain("GRAMLY_WORKSPACE");
+      }
+    } finally {
+      if (previous !== undefined) process.env.GRAMLY_WORKSPACE = previous;
+      ctx.agent.disposeAll();
+      ctx.db.close();
+    }
+  });
+
+  test("pi's own settings survive Ollama discovery and a failed key save", async () => {
+    // A separate process, so the home folder it sees is never the real one.
+    const home = fs.mkdtempSync(path.join(tmpDir, "home-"));
+    const dir = path.join(home, ".pi", "agent");
+    fs.mkdirSync(dir, { recursive: true });
+    const models = `{
+  // pi allows comments here
+  "providers": { "ollama": { "baseUrl": "http://127.0.0.1:1/v1", "api": "openai-completions", "apiKey": "mine",
+    "models": [{ "id": "mine:7b", "contextWindow": 999 }] } }
+}`;
+    fs.writeFileSync(path.join(dir, "models.json"), models);
+    fs.writeFileSync(path.join(dir, "auth.json"), "{ not json");
+    const script = `
+      const server = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => Response.json({ models: [{ name: "mine:7b" }, { name: "new:1b" }] }) });
+      process.env.OLLAMA_HOST = "http://127.0.0.1:" + server.port;
+      const fs = await import("node:fs");
+      const { createModelRuntime, listAvailableModels, saveProviderKey } = await import(${JSON.stringify(path.join(import.meta.dir, "../src/agent.ts"))});
+      const listed = await listAvailableModels();
+      const runtime = await createModelRuntime(listed.models);
+      const auth = process.env.HOME + "/.pi/agent/auth.json";
+      let error = "";
+      try { saveProviderKey("openai", "k"); } catch (e) { error = e.message; }
+      const kept = fs.readFileSync(auth, "utf8");
+      fs.writeFileSync(auth, '{"other":{"type":"api_key","key":"x"}}');
+      saveProviderKey("openai", "k");
+      console.log(JSON.stringify({ ids: listed.models.filter(m => m.provider === "ollama").map(m => m.id), error, kept,
+        saved: JSON.parse(fs.readFileSync(auth, "utf8")), mode: fs.statSync(auth).mode & 0o777,
+        mine: runtime.getModel("ollama", "mine:7b")?.contextWindow, fresh: runtime.getModel("ollama", "new:1b")?.baseUrl === process.env.OLLAMA_HOST + "/v1",
+        ready: runtime.hasConfiguredAuth("ollama") }));
+      server.stop(true);
+      process.exit(0);`;
+    const child = Bun.spawn([process.execPath, "-e", script], { env: { ...process.env, HOME: home }, stdout: "pipe", stderr: "pipe" });
+    const [out, err] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text()]);
+    expect(err).toBe("");
+    const got = JSON.parse(out.trim().split("\n").at(-1)!);
+    expect(got.ids).toEqual(["mine:7b", "new:1b"]);
+    expect(got).toMatchObject({ kept: "{ not json", mine: 999, fresh: true, ready: true, mode: 0o600 });
+    expect(got.error).toContain("was not saved");
+    expect(got.saved).toEqual({ other: { type: "api_key", key: "x" }, openai: { type: "api_key", key: "k" } });
+    expect(fs.readFileSync(path.join(dir, "models.json"), "utf8")).toBe(models);
+    expect(fs.readdirSync(dir).filter(f => f.endsWith(".tmp"))).toEqual([]);
+  }, 20_000);
 
   test("SandboxedBashRunner fails closed when sandbox is unavailable", async () => {
     const runner = new SandboxedBashRunner({ forceUnavailable: true });
@@ -1241,4 +1322,31 @@ describe("Imported text is opt-in and can be deleted", () => {
     } finally { ctx.dispose(); }
     expect(onDisk()).toBe(false);
   });
+});
+
+test("both estimators skip the same local providers, and one failure does not stop a batch", async () => {
+  const js = new EmissionsClient({ mode: "js", customSizesPath: path.join(tmpDir, "local-providers.json") });
+  expect(await js.start()).toBe(true);
+  const call = (provider: string): EmissionRequest => ({ model: "openai/gpt-oss-120b", provider, input_tokens: 1000, output_tokens: 100 });
+  const local = usageSpec.local_providers;
+  expect(local).toEqual(expect.arrayContaining(["oss", "vllm", "lm-studio", "ollama"]));
+  for (const client of [js, emissions]) {
+    for (const est of await client.estimateBatch(local.map(call))) {
+      expect(est.ok).toBe(true);
+      expect(est.size_kind).toBe("none");
+      expect(est.co2e_g_mid).toBe(0);
+    }
+  }
+  const fallback = (js as unknown as { fallback: { annualDb: { zones: Record<string, unknown> } } }).fallback;
+  const good = (await js.estimate(call("DeepInfra")));
+  const zones = fallback.annualDb.zones;
+  fallback.annualDb.zones = {};
+  const [bad, skipped] = await js.estimateBatch([call("DeepInfra"), call("ollama")]);
+  expect((await js.estimate(call("DeepInfra"))).ok).toBe(false);
+  fallback.annualDb.zones = zones;
+  expect(good.ok).toBe(true);
+  expect(bad.ok).toBe(false);
+  expect(bad.error).toContain("JavaScript estimator failed");
+  expect(skipped.ok).toBe(true);
+  js.stop();
 });

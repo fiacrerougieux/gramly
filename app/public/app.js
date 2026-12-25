@@ -588,11 +588,15 @@ async function refreshSettings() {
 $("#btn-save-key").addEventListener("click", async () => {
   const provider = $("#key-provider").value;
   const apiKey = $("#key-value").value;
-  await apiFetch("/api/keys", {
+  const saved = await apiFetch("/api/keys", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ provider, apiKey }),
-  });
+  }).then((r) => r.json());
+  if (!saved.ok) {
+    $("#key-status").textContent = `Failed: ${saved.error}`;
+    return;
+  }
   $("#key-value").value = "";
   $("#key-status").textContent = `Saved key for ${provider} to ~/.pi/agent/auth.json`;
   await refreshSettings();

@@ -63,19 +63,36 @@ function checkedPath(workspaceDir: string, requestedPath: string, refinement: bo
   return candidate;
 }
 
-const SENSITIVE_ENV_RE =
-  /(API_KEY|ACCESS_KEY|SECRET|TOKEN|PASSWORD|CREDENTIAL|AUTH|PRIVATE_KEY|COOKIE|OPENAI_|ANTHROPIC_|GEMINI_|OPENROUTER_|AWS_|GOOGLE_APPLICATION_CREDENTIALS)/i;
+// Gramly itself: its source, or the installed package and the packages beside it. Chat may read these
+// but not change them, since the next start would run the result.
+const INSTALL_ROOT = fs.realpathSync(path.resolve(import.meta.dir, "../../.."));
+export const APP_CODE = path.basename(path.dirname(INSTALL_ROOT)) === "node_modules" ? path.dirname(INSTALL_ROOT) : INSTALL_ROOT;
 
-/**
- * Strips provider keys and credentials from child process environments so
- * secrets never enter tool subprocesses.
- */
+export function resolveWritable(workspaceDir: string, requestedPath: string, appCode = APP_CODE): string {
+  const target = resolveInsideWorkspace(workspaceDir, requestedPath);
+  if (target === appCode || target.startsWith(appCode + path.sep)) {
+    throw new WorkspaceJailError(requestedPath, workspaceDir, "Chat cannot change Gramly's own files");
+  }
+  return target;
+}
+
+// The only variables shell commands receive. Anything else could hold a secret under any name.
+const TOOL_ENV = new Set([
+  "PATH", "HOME", "SHELL", "USER", "LOGNAME", "PWD", "TMPDIR", "TMP", "TEMP", "TZ",
+  "LANG", "LANGUAGE", "TERM", "COLORTERM", "NO_COLOR", "FORCE_COLOR", "CI",
+  "NVM_DIR", "NVM_BIN", "VOLTA_HOME", "FNM_DIR", "FNM_MULTISHELL_PATH", "PNPM_HOME", "BUN_INSTALL", "DENO_INSTALL",
+  "CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN", "GOPATH", "GOROOT", "JAVA_HOME", "PYENV_ROOT", "RBENV_ROOT", "ASDF_DIR",
+  "ASDF_DATA_DIR", "MISE_DATA_DIR", "VIRTUAL_ENV", "CONDA_PREFIX", "CONDA_DEFAULT_ENV", "SDKROOT", "DEVELOPER_DIR",
+  "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PROGRAMFILES", "PROGRAMDATA",
+]);
+
+/** Keeps only the variables common tools need, so secrets never enter tool subprocesses. */
 export function cleanToolEnv(baseEnv: NodeJS.ProcessEnv = process.env): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(baseEnv)) {
     if (v === undefined) continue;
-    if (SENSITIVE_ENV_RE.test(k)) continue;
-    out[k] = v;
+    const name = k.toUpperCase();
+    if (TOOL_ENV.has(name) || name.startsWith("LC_")) out[k] = v;
   }
   out.PI_TELEMETRY = "0";
   return out;
@@ -299,7 +316,7 @@ export class SandboxedBashRunner {
           denyRead,
           allowRead,
           allowWrite: [workspaceReal],
-          denyWrite: [...defaultDeniedReadPaths(), ...protectedNames.map(name => path.join(workspaceReal, name))],
+          denyWrite: [APP_CODE, ...defaultDeniedReadPaths(), ...protectedNames.map(name => path.join(workspaceReal, name))],
         },
       };
 

@@ -154,7 +154,7 @@
   "sha256": {
     "data/mlenergy_v3.json": "bb4f8796ccb9a107c7d16a76a9db579cb52433433fbbc6bc633ac64d44dc1666",
     "data/mlperf_power.json": "a4652faad959bfe15c50f4ddfdc2355819a70206d4508f728034db0baa6e2dff",
-    "reports/Hybrid validation.json": "92d5825a9bb6c8c08ea0b9b7515d84d5cee6c1ee6425a9da764aa9a28d76f379",
+    "reports/Hybrid validation.json": "ce1240762cd4df7616a7c6d78052fb64ab0e636d94ee40f256949c623ae1b71a",
     "reports/Throughput references.json": "e4274e209de462a5b34c775e55d726be4b00156dae1698ee4fd78e8c29e46edd",
     "reports/Wall measurements.json": "27725f802f984def3dd5716b571407b374003358a6ebd26dc7766a0fc123448e",
     "scripts/hybrid_candidate.py": "a31e7a5ff554f2f3a42fcac84daa442e04a0d0bc1cf1eda82b2e9b3e427b95fb",
@@ -164,7 +164,7 @@
     "scripts/validate_hybrid.py": "c20264bda36bad0a9fc54557eb41a8f1e9acc258bdf17f5e0ccc0cb01a03d143",
     "scripts/validate_load.py": "b10adae5c8734f002718ab847e0fe9d17d764ce1e0502f3a81197f7d15dc7d9c",
     "scripts/validate_serving.py": "fdd047121a19dbe5e1724e21e28786ddf60723892cd109daf8a6b4ce0fc2c446",
-    "token_carbon.py": "6c8def67b6d19307d97ee08645f262da9b10da7b6913b4d131403750e1ce3293"
+    "token_carbon.py": "92aa7c14f5cad94d0341da7c2bfdd51d88aee83013f4fa28b38750859da7e9df"
   },
   "sweeps": [
     {

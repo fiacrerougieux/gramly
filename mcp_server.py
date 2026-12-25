@@ -252,12 +252,14 @@ def _fp_to_dict(fp: tc.Footprint, *, size_assumed: bool = False, include_trainin
         "usage_g_low": round(fp.usage_g_low, 6),
         "usage_g_mid": round(fp.usage_g_mid, 6),
         "usage_g_high": round(fp.usage_g_high, 6),
+        "embodied_g_low": round(fp.embodied_g_low, 6),
         "embodied_g": round(fp.embodied_g, 6),
+        "embodied_g_high": round(fp.embodied_g_high, 6),
         "load_scenarios": fp.load_scenarios(),
         "load_scenario_note": tc.LOAD_SCENARIO_NOTE,
-        "total_g_low": round(fp.usage_g_low + fp.embodied_g, 6),
+        "total_g_low": round(fp.usage_g_low + fp.embodied_g_low, 6),
         "total_g_mid": round(fp.usage_g_mid + fp.embodied_g, 6),
-        "total_g_high": round(fp.usage_g_high + fp.embodied_g, 6),
+        "total_g_high": round(fp.usage_g_high + fp.embodied_g_high, 6),
         "g_per_out_token_mid": round(fp.g_per_out_token_mid, 8) if fp.g_per_out_token_mid is not None else None,
         "pue": round(fp.pue, 4),
         "zones": zone_codes,
@@ -392,12 +394,12 @@ def _tool_compare_configurations(args: dict[str, Any]) -> dict[str, Any]:
     fp_a, ass_a = _estimate_cfg(cfg_a)
     fp_b, ass_b = _estimate_cfg(cfg_b)
 
-    a_lo = fp_a.usage_g_low + (fp_a.embodied_g if include_embodied else 0.0)
+    a_lo = fp_a.usage_g_low + (fp_a.embodied_g_low if include_embodied else 0.0)
     a_mid = fp_a.usage_g_mid + (fp_a.embodied_g if include_embodied else 0.0)
-    a_hi = fp_a.usage_g_high + (fp_a.embodied_g if include_embodied else 0.0)
-    b_lo = fp_b.usage_g_low + (fp_b.embodied_g if include_embodied else 0.0)
+    a_hi = fp_a.usage_g_high + (fp_a.embodied_g_high if include_embodied else 0.0)
+    b_lo = fp_b.usage_g_low + (fp_b.embodied_g_low if include_embodied else 0.0)
     b_mid = fp_b.usage_g_mid + (fp_b.embodied_g if include_embodied else 0.0)
-    b_hi = fp_b.usage_g_high + (fp_b.embodied_g if include_embodied else 0.0)
+    b_hi = fp_b.usage_g_high + (fp_b.embodied_g_high if include_embodied else 0.0)
 
     ratio = round(a_mid / b_mid, 4) if b_mid > 0 else None
     delta = round(a_mid - b_mid, 6)
