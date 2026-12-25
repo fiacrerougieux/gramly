@@ -116,6 +116,18 @@ This installs the `grams_per_token` package and seven commands. Run `--help` on 
 
 See the [offline example](README.md#one-request) for the Python API.
 
+### What stays stable
+
+| Supported | Change policy |
+|---|---|
+| Names that `grams_per_token` exports, and the same names in its `token_carbon` module | Kept, or marked as deprecated in the changelog for at least one minor version before removal |
+| The commands above and their documented options | Same |
+| JSON output with a `schema_version` or spec version | The version changes when a field is removed or changes meaning. New fields can appear at any time |
+
+Everything else can change without notice, including other modules, names that start with `_`, scripts, text output and the dashboard's own API.
+
+**Estimates can change in any release**, because prices, grid data and methods improve. Record the version and provenance with any figure you publish, and pin the version if you need the same number again.
+
 ### Reproduce an endpoint label
 
 Choose the same model, provider, chip and load on the label page. The command under the label includes the region tag when you select one. From this checkout, run

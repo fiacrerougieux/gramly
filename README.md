@@ -75,7 +75,7 @@ For models without published sizes, the Python API requires explicit `total_b` a
 
 ## Citation
 
-To cite the exact **v0.11.0** archive, use [10.5281/zenodo.25617318](https://doi.org/10.5281/zenodo.25617318). To cite Gramly across all versions, use [10.5281/zenodo.25550643](https://doi.org/10.5281/zenodo.25550643).
+To cite the exact **v0.13.0** archive, use [10.5281/zenodo.25622539](https://doi.org/10.5281/zenodo.25622539). To cite Gramly across all versions, use [10.5281/zenodo.25550643](https://doi.org/10.5281/zenodo.25550643).
 
 If you use Gramly (`grams-per-token`), its datasets or its validation reports in research or engineering work, use GitHub's **Cite this repository** button (backed by [CITATION.cff](https://github.com/fiacrerougieux/gramly/blob/main/CITATION.cff)) or cite the release directly:
 

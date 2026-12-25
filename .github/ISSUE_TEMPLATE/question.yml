@@ -1,0 +1,17 @@
+name: Question
+description: Ask how something works, what a score means or how to read an estimate.
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        This is public. To ask in private, email gramly.research@gmail.com.
+        Please leave out usage logs, API keys and anything confidential.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: A link to the page or a copy of the command helps.
+    validations:
+      required: true

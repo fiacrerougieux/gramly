@@ -5,10 +5,10 @@ build-backend = "hatchling.build"
 [project]
 name = "grams-per-token"
 dynamic = ["version"]
-description = "Carbon per token for LLM calls: energy, grid intensity and uncertainty bands for OpenRouter and coding-agent usage"
+description = "Check what AI companies disclose about energy, and test energy and CO2e estimates for LLM calls against meter readings"
 readme = "README.md"
 license = "MIT"
-license-files = ["LICENSE", "DATA_LICENSES.md"]
+license-files = ["LICENSE", "LICENSES/Apache-2.0.txt", "DATA_LICENSES.md"]
 requires-python = ">=3.11"
 dependencies = []
 keywords = ["llm", "carbon", "co2", "energy", "emissions", "openrouter", "claude-code", "codex", "opencode", "opentelemetry", "mcp"]

@@ -1,6 +1,7 @@
 """Review of 02ceed0, documentation and community: data notices, the offline library example, the
 report's stated basis, contributor files and the fresh-checkout release check."""
 import contextlib
+import fnmatch
 import gzip
 import io
 import json
@@ -70,11 +71,19 @@ class DataNoticesAgree(unittest.TestCase):
 
     def test_every_vendored_data_file_has_a_licence_row(self):
         for p in sorted((ROOT / "data").iterdir()):
-            if p.suffix in (".json", ".gz") and p.name not in ("calculator_parity_cases.json", "report_template.html"):
-                if p.name in ("provider_hardware.json", "training.json", "pareto_results.json"):
-                    continue   # this repository's own curated or derived files
-                with self.subTest(p.name):
-                    self.assertIn(f"`data/{p.name}", LICENSES)
+            if p.name.startswith("."):
+                continue
+            with self.subTest(p.name):
+                name = f"data/{p.name}" + ("/" if p.is_dir() else "")
+                # A row names the file, or a pattern such as data/disclosure_index_*.csv.
+                named = re.findall(r"`(data/[^`]+)`", "\n".join(re.findall(r"^\| (.*?) \|", LICENSES, re.M)))
+                self.assertTrue(any(fnmatch.fnmatch(name, n) or p.is_dir() and n.startswith(name) for n in named), name)
+
+    def test_the_apache_licence_ships_with_the_data_it_covers(self):
+        text = (ROOT / "LICENSES" / "Apache-2.0.txt").read_text(encoding="utf-8")
+        self.assertIn("Version 2.0, January 2004", text)
+        for packager in ("pyproject.toml", "scripts/build_npm.py"):
+            self.assertIn('"LICENSES/Apache-2.0.txt"', (ROOT / packager).read_text(encoding="utf-8"), packager)
 
 
 class OfflineLibraryExample(unittest.TestCase):
