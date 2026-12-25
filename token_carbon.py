@@ -36,7 +36,7 @@ else:  # run from a checkout
     import grid
     from grid import secret
 
-__version__ = "0.12.0"
+__version__ = "0.13.0"
 
 __all__ = [
     "__version__",
