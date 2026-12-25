@@ -28,8 +28,10 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING or __package__:
     from . import grid, provenance, report
+    from .disclosure import TIERS, provider_scores
     from . import token_carbon as tc
 else:
+    from disclosure import TIERS, provider_scores
     import grid
     import provenance
     import report
@@ -71,30 +73,9 @@ MTOK_CALLS = 1_000
 MTOK_PER_CALL_IN = 1_000
 MTOK_PER_CALL_OUT = 1_000
 
-TIERS: tuple[tuple[str, str, float], ...] = (
-    ("S", "Labels every request", 0.75),
-    ("A", "Where, how efficient, what it emits", 0.40),
-    ("B", "Where it runs, plus a renewables claim", 0.30),
-    ("C", "One strong item or one headline figure", 0.20),
-    ("D", "Little beyond the model card", 0.15),
-    ("F", "Close to nothing", 0.00),
-)
-
-CRITERIA_WEIGHTS: dict[str, int] = {
-    "location": 4,
-    "pue": 1,
-    "hardware": 2,
-    "model_size": 4,
-    "per_request_energy": 4,
-    "accounting": 1,
-    "water_embodied": 1,
-    "training": 1,
-}
-
 _DATA_DIR = Path(__file__).resolve().parent / "data"
 _DISCLOSURE_CACHE: dict[str, Any] | None = None
 _PARETO_CACHE: dict[str, Any] | None = None
-_PRICES_CACHE: dict[str, Any] | None = None
 
 
 def _load_json_optional(filename: str) -> dict[str, Any]:
@@ -107,7 +88,7 @@ def _load_json_optional(filename: str) -> dict[str, Any]:
 def _disclosure_db() -> dict[str, Any]:
     global _DISCLOSURE_CACHE
     if _DISCLOSURE_CACHE is None:
-        _DISCLOSURE_CACHE = _load_json_optional("disclosure.json")
+        _DISCLOSURE_CACHE = provider_scores(_load_json_optional("disclosure.json"))
     return _DISCLOSURE_CACHE
 
 
@@ -118,74 +99,22 @@ def _pareto_db() -> dict[str, Any]:
     return _PARETO_CACHE
 
 
-def _prices_db() -> dict[str, Any]:
-    global _PRICES_CACHE
-    if _PRICES_CACHE is None:
-        _PRICES_CACHE = _load_json_optional("list_prices.json")
-    return _PRICES_CACHE
-
-
-def _tier_for_share(share: float, *, estimable: bool = True) -> tuple[str, str]:
-    code, desc = "F", "Close to nothing"
-    for c, d, lo in TIERS:
-        if share >= lo:
-            code, desc = c, d
-            break
-    if not estimable and code in {"S", "A", "B"}:
-        return "C", "Capped: flagship model size & per-request energy undisclosed"
-    return code, desc
-
-
 def _provider_disclosure(provider: str | None) -> dict[str, Any]:
-    """Look up a provider's impact-weighted company disclosure tier from data/disclosure.json."""
-    if not provider:
-        return {"company": None, "tier": None, "tier_label": "Ungraded", "points": None, "max_points": None, "share_pct": None}
-    disc = _disclosure_db()
-    criteria = list(disc.get("_meta", {}).get("rubric", {}).keys())
-    p_low = provider.strip().lower()
-    for name, entry in disc.get("providers", {}).items():
-        zkey = str(entry.get("zones_key", name))
-        if p_low in {name.lower(), zkey.lower()}:
-            grades = entry.get("grades", {})
-            pts = 0
-            max_pts = 0
-            for c in criteria:
-                g = grades.get(c, {}).get("g")
-                w = CRITERIA_WEIGHTS.get(c, 1)
-                if g != "na":
-                    max_pts += 3 * w
-                    if isinstance(g, int):
-                        pts += g * w
-            max_pts = max_pts or 1
-            share = pts / max_pts
-            ms_g = grades.get("model_size", {}).get("g")
-            pr_g = grades.get("per_request_energy", {}).get("g")
-            estimable = (
-                entry.get("role") != "maker"
-                or (isinstance(ms_g, int) and ms_g >= 2)
-                or (isinstance(pr_g, int) and pr_g >= 3)
-            )
-            t_code, t_label = _tier_for_share(share, estimable=estimable)
-            return {
-                "company": name,
-                "tier": t_code,
-                "tier_label": t_label,
-                "points": pts,
-                "max_points": max_pts,
-                "share_pct": round(share * 100.0, 1),
-            }
-    return {"company": None, "tier": None, "tier_label": "Ungraded", "points": None, "max_points": None, "share_pct": None}
+    """Return a copy so editing a label cannot change subsequent labels."""
+    result = _disclosure_db().get((provider or "").strip().lower())
+    if result is None:
+        return {"company": None, "tier": None, "tier_label": "Ungraded",
+                "points": None, "max_points": None, "share_pct": None}
+    return dict(result)
 
 
 def _model_price_usd(model: str, *, uncached_in: int, cached_in: int, out_tokens: int) -> float | None:
-    prices = _prices_db().get("models", {})
-    p = prices.get(model)
+    p = report.list_price(model)
     if not isinstance(p, dict):
         return None
     p_in = float(p.get("input") or 0.0)
     p_out = float(p.get("output") or 0.0)
-    raw_cache = p.get("cache_read")
-    p_cache = float(raw_cache) if raw_cache is not None else p_in * 0.1
+    p_cache = report.cache_read_price(p)
     usd = (uncached_in * p_in + cached_in * p_cache + out_tokens * p_out) / 1_000_000.0
     return round(usd, 5)
 
@@ -216,6 +145,7 @@ def _run_footprint(
     cached_tokens: int,
     output_tokens: int,
     zones: list[str] | None,
+    endpoint_tag: str | None,
     hardware: str | None,
     pue: float | None,
     regime: str,
@@ -234,17 +164,19 @@ def _run_footprint(
     }
     kw: dict[str, Any] = {
         "zones": zones,
+        "endpoint_tag": endpoint_tag,
         "hardware": hardware,
         "pue": pue,
         "serving_regime": regime,
-        "offline": offline,
     }
     if total_b is not None:
         kw["total_b"] = total_b
     if active_b is not None:
         kw["active_b"] = active_b
 
-    with grid.offline_mode(offline):
+    # Match the browser's pinned region map for offline presets. Explicit
+    # region overrides can still use extra regions in a local cache.
+    with grid.offline_mode(offline, pinned=offline and not zones):
         try:
             fp = tc.footprint(gen, **kw)
             return fp, False, None
@@ -287,6 +219,9 @@ def _band_dict(fp: tc.Footprint, *, scale: float = 1.0) -> dict[str, float]:
 
 
 def _effective_grid_band(fp: tc.Footprint) -> dict[str, float]:
+    if band := fp.provenance.get("grid_intensity_g_per_kwh"):
+        return {k: round(float(band[k]), 1) for k in ("min", "mid", "max")}
+    # Older footprints only carry the grid readings, before on-site generation.
     intensities = [float(z["carbonIntensity"]) for z in fp.zones if z.get("carbonIntensity") is not None]
     meter_kwh = float(fp.energy_wh) / 1000.0
     if meter_kwh > 0 and fp.usage_g_mid > 0:
@@ -295,8 +230,8 @@ def _effective_grid_band(fp: tc.Footprint) -> dict[str, float]:
         eff_mid = sum(intensities) / len(intensities)
     else:
         eff_mid = 0.0
-    g_min = min(intensities) if intensities else eff_mid
-    g_max = max(intensities) if intensities else eff_mid
+    g_min = min([*intensities, eff_mid])
+    g_max = max([*intensities, eff_mid])
     return {"min": round(g_min, 1), "mid": round(eff_mid, 1), "max": round(g_max, 1)}
 
 
@@ -330,15 +265,18 @@ def _disclosed_vs_modelled(
 ) -> list[dict[str, str]]:
     prov = fp.provenance or {}
     loc_conf = str(fp.location_confidence or "unknown")
-    loc_status = "disclosed" if ("official" in loc_conf.lower() or "user-specified" in loc_conf.lower() or "pinned" in loc_conf.lower()) else "modelled"
+    loc_status = ("user supplied" if "user-specified" in loc_conf.lower() else
+                  "disclosed" if "official" in loc_conf.lower() or "pinned" in loc_conf.lower() else "modelled")
     zones_str = ", ".join(sorted({z["zone"] for z in fp.zones})) or "unknown"
 
     pue_src = str(prov.get("pue_source", "default_band"))
-    pue_status = "disclosed" if pue_src in {"published", "published_site", "published_region", "user"} else "modelled"
+    pue_status = ("user supplied" if pue_src == "user" else
+                  "disclosed" if pue_src.startswith("published") else "modelled")
     pue_val = f"{fp.pue_band[1]:.2f} ({fp.pue_band[0]:.2f}-{fp.pue_band[2]:.2f})"
 
     hw_src = str(prov.get("hardware_source", ""))
-    hw_status = "disclosed" if hw_src in {"user", "provider_model_override"} else "inferred" if hw_src == "provider_default" else "modelled"
+    hw_status = {"user": "user supplied", "provider_model_override": "disclosed",
+                 "provider_default": "inferred"}.get(hw_src, "modelled")
     hw_val = str(prov.get("hardware_class") or "fleet default")
 
     size_src = str(prov.get("model_size_source", ""))
@@ -410,6 +348,7 @@ def endpoint_label(
     provider: str,
     *,
     zones: list[str] | None = None,
+    endpoint_tag: str | None = None,
     hardware: str | None = None,
     pue: float | None = None,
     regime: str = "single_node",
@@ -422,6 +361,12 @@ def endpoint_label(
     canon_model = tc.resolve_model_id(model)
     if regime not in tc.SERVING_REGIME_BATCH:
         raise ValueError(f"Unknown serving regime {regime!r}; choose from {sorted(tc.SERVING_REGIME_BATCH)}")
+    if endpoint_tag:
+        if zones:
+            raise ValueError("Use either an endpoint tag or explicit zones")
+        tags = tc.PROVIDER_ZONES.get(provider, {}).get("tags", {})
+        if not any(part.lower() in tags for part in endpoint_tag.split("/")[1:]):
+            raise ValueError(f"No region in {endpoint_tag!r} matches the tags for {provider!r}")
 
     # 1. Standard 40-call coding session: 40 calls x (20k prompt @ 90% cached, 300 output)
     sess_calls = int(SESSION_REFERENCE["calls"])
@@ -432,6 +377,7 @@ def endpoint_label(
         cached_tokens=int(SESSION_REFERENCE["per_call_cached"]),
         output_tokens=int(SESSION_REFERENCE["per_call_output"]),
         zones=zones,
+        endpoint_tag=endpoint_tag,
         hardware=hardware,
         pue=pue,
         regime=regime,
@@ -448,6 +394,7 @@ def endpoint_label(
         cached_tokens=0,
         output_tokens=MTOK_PER_CALL_OUT,
         zones=zones,
+        endpoint_tag=endpoint_tag,
         hardware=hardware,
         pue=pue,
         regime=regime,
@@ -464,6 +411,7 @@ def endpoint_label(
         cached_tokens=int(MTOK_PER_CALL_IN * 0.9),
         output_tokens=MTOK_PER_CALL_OUT,
         zones=zones,
+        endpoint_tag=endpoint_tag,
         hardware=hardware,
         pue=pue,
         regime=regime,
@@ -501,6 +449,7 @@ def endpoint_label(
             "model": canon_model,
             "provider": provider,
             "zones": zone_list,
+            **({"endpoint_tag": endpoint_tag} if endpoint_tag else {}),
             "hardware": hw_class,
             "pue": [round(float(x), 3) for x in fp_sess.pue_band],
             "regime": regime,
@@ -956,6 +905,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("model", help="Model ID (e.g. deepseek/deepseek-r1, minimax/minimax-m2.5, openai/gpt-oss-120b)")
     ap.add_argument("--provider", help="Provider name from data/provider_zones.json (e.g. DeepInfra, 'Amazon Bedrock')")
     ap.add_argument("--zone", action="append", default=[], help="Grid zone or cloud region override (repeatable, e.g. aws:eu-north-1, FR)")
+    ap.add_argument("--endpoint-tag", help="Use a provider’s listed region and its location evidence (e.g. azure/global)")
     ap.add_argument("--hardware", help="Accelerator override (e.g. h100, h200, b200, gb200)")
     ap.add_argument("--pue", type=float, help="Facility PUE override (>= 1.0)")
     ap.add_argument("--regime", default="single_node", choices=sorted(tc.SERVING_REGIME_BATCH), help="Serving concurrency regime")
@@ -976,6 +926,8 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--pue must be >= 1.0")
     if not args.rfp and not args.provider:
         ap.error("specify --provider (for one label) or --rfp (to compare endpoints)")
+    if args.endpoint_tag and args.rfp:
+        ap.error("--endpoint-tag applies to one provider only")
 
     try:
         if args.rfp:
@@ -1007,6 +959,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.model,
                 args.provider,
                 zones=args.zone or None,
+                endpoint_tag=args.endpoint_tag,
                 hardware=args.hardware,
                 pue=args.pue,
                 regime=args.regime,

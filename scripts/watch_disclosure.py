@@ -7,7 +7,7 @@ Checks three things and writes a Markdown report:
      so layout, cookie-banner and navigation changes do not raise an alert. State keeps hashes
      of those sentences, never page text.
   2. OpenRouter's public provider list: the self-declared `datacenters` field per provider.
-  3. Staleness: grades whose `checked` date is older than --max-age-days.
+  3. Review gaps: grades older than --max-age-days or awaiting a failed recheck.
 
 It never changes a grade. With --update it rewrites data/disclosure_watch.json so the next run
 compares against today; the GitHub Action opens a pull request with that file and this report.
@@ -112,6 +112,10 @@ def watched_urls(disc: dict) -> dict[str, list[str]]:
     urls: dict[str, list[str]] = {}
     for name, e in disc.get("providers", {}).items():
         found = list(e.get("watch", []))
+        for review in e.get("reviews", []):
+            found.extend(review["sources"].values())
+            if review.get("unreadable"):
+                found.append(review["unreadable"])
         for _, g in all_grades(e):
             if g.get("src"):
                 found.append(g["src"])
@@ -161,19 +165,40 @@ def check_pages(disc: dict, state: dict, fetcher=fetch) -> tuple[dict, list[dict
 def check_openrouter(disc: dict, state: dict, fetcher=fetch) -> tuple[dict, list[dict]]:
     status, _, raw = fetcher(OPENROUTER_PROVIDERS)
     prev = state.get("openrouter", {})
+    def unavailable(reason: str | int) -> tuple[dict, list[dict]]:
+        return prev, [{"kind": "unreachable", "url": OPENROUTER_PROVIDERS, "providers": [], "status": reason}]
+
     if status != 200:
-        return prev, [{"kind": "unreachable", "url": OPENROUTER_PROVIDERS, "providers": [], "status": status}]
+        return unavailable(status)
     try:
-        rows = json.loads(raw).get("data", [])
+        payload = json.loads(raw)
     except ValueError:
-        return prev, [{"kind": "unreachable", "url": OPENROUTER_PROVIDERS, "providers": [], "status": "bad json"}]
-    names = set(disc.get("providers", {}))
-    cur = {r["name"]: sorted(r.get("datacenters") or []) for r in rows if r.get("name") in names}
+        return unavailable("bad json")
+    if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+        return unavailable("missing provider list")
+    names = {alias.casefold(): name for name, entry in disc.get("providers", {}).items()
+             for alias in (name, entry.get("zones_key", name))}
+    # Keep the last usable baseline for providers omitted from a partial response.
+    current = {}
+    for row in payload["data"]:
+        if not isinstance(row, dict) or not isinstance(row.get("name"), str):
+            return unavailable("invalid provider")
+        name = names.get(row["name"].casefold())
+        if not name or "datacenters" not in row:
+            continue
+        sites = row["datacenters"]
+        if sites is None:
+            continue
+        if not isinstance(sites, list) or not all(isinstance(site, str) for site in sites):
+            return unavailable("invalid data centre list")
+        current[name] = sorted(sites)
+    if not current:
+        return unavailable("no matching data centre lists")
     events = []
-    for n, dcs in sorted(cur.items()):
+    for n, dcs in sorted(current.items()):
         if n in prev and prev[n] != dcs:
             events.append({"kind": "openrouter", "providers": [n], "before": prev[n], "after": dcs})
-    return cur, events
+    return {**prev, **current}, events
 
 
 def check_stale(disc: dict, today: dt.date, max_age: int) -> list[dict]:
@@ -181,16 +206,26 @@ def check_stale(disc: dict, today: dt.date, max_age: int) -> list[dict]:
     for name, e in disc.get("providers", {}).items():
         for crit, g in all_grades(e):
             c = g.get("checked")
-            if not c or (today - dt.date.fromisoformat(c)).days > max_age:
+            if g.get("recheck_failed"):
+                out.append({"kind": "incomplete", "providers": [name], "criterion": crit,
+                            "checked": c, "recheck_failed": g["recheck_failed"]})
+            elif not c or (today - dt.date.fromisoformat(c)).days > max_age:
                 out.append({"kind": "stale", "providers": [name], "criterion": crit, "checked": c})
     return out
 
 
 def render(events: list[dict], today: dt.date) -> str:
-    by = {k: [e for e in events if e["kind"] == k] for k in ("changed", "openrouter", "stale", "unreachable", "new")}
+    by = {k: [e for e in events if e["kind"] == k]
+          for k in ("changed", "openrouter", "incomplete", "stale", "unreachable", "new")}
     lines = [f"# Disclosure watch, {today.isoformat()}", ""]
-    if not any(by[k] for k in ("changed", "openrouter", "stale")):
+    if not events:
         lines.append("No disclosure-relevant changes.")
+    if by["incomplete"]:
+        lines += ["## Recheck incomplete", "", "Open the source again before updating the last successful check.", ""]
+        for e in by["incomplete"]:
+            lines.append(f"- **{e['providers'][0]}** `{e['criterion']}` last checked {e['checked']}, "
+                         f"unreadable on {e['recheck_failed']}")
+        lines.append("")
     if by["changed"]:
         lines += ["## Pages whose energy or emissions wording changed", "",
                   "Re-read these and re-grade if needed. Nothing has been re-graded automatically.", ""]
@@ -241,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
         STATE.write_text(json.dumps({"checked": today.isoformat(), "pages": pages, "openrouter": orr},
                                     indent=1, sort_keys=True) + "\n")
     # New baselines count too, so the first run (and any newly cited page) gets committed.
-    actionable = any(e["kind"] in ("changed", "openrouter", "stale", "new") for e in events)
+    actionable = any(e["kind"] in ("changed", "openrouter", "incomplete", "stale", "new") for e in events)
     flag = f"actionable={'true' if actionable else 'false'}"
     print(flag, file=sys.stderr)
     if os.environ.get("GITHUB_OUTPUT"):

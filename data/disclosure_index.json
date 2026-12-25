@@ -1,14 +1,14 @@
 {
   "_meta": {
-    "schema_version": "1.2.0",
+    "schema_version": "1.3.0",
     "index_version": "0.11.0-2026-12-24",
     "as_of": "2026-12-24",
     "repository": "https://github.com/fiacrerougieux/gramly",
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.11.0, snapshot 2026-12-24). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
-      "data/disclosure.json": "8ef019ddaa5c4bf44a7c7d11d4d4af5a047b269700d3ed7ce5ef374334d4494a",
-      "data/scorecard.json": "eae2539737b49af31e23ce9b4cdefae1d665cbb121ceddc120e042ace49e92ec",
+      "data/disclosure.json": "7055c3dc7b430eeb6a5a393f4de9cd428ab4c1d2f359e5a6e7a44f6ada0c8f4a",
+      "data/scorecard.json": "f8cacfaa68fa2ab9b455781a4600940cca6d2d00051a35795dee774d7abe643a",
       "data/provider_zones.json": "9ccb87bae51a1ec7ecf33b264fe651d3fe8445bc3388c79b678de2caac76efe2",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
@@ -24,6 +24,17 @@
       "water_embodied",
       "training"
     ],
+    "weights": {
+      "location": 4,
+      "pue": 1,
+      "hardware": 2,
+      "model_size": 4,
+      "per_request_energy": 4,
+      "accounting": 1,
+      "water_embodied": 1,
+      "training": 1
+    },
+    "has_group_weights": true,
     "rubric": {
       "location": [
         "nothing",
@@ -77,32 +88,32 @@
     "tiers": [
       {
         "code": "S",
-        "label": "Tells you for every request",
+        "label": "75% or more",
         "min_share": 0.75
       },
       {
         "code": "A",
-        "label": "Enough to estimate a request, and the most published",
+        "label": "40% to under 75%",
         "min_share": 0.4
       },
       {
         "code": "B",
-        "label": "Enough to estimate a request, with big gaps",
+        "label": "30% to under 40%",
         "min_share": 0.3
       },
       {
         "code": "C",
-        "label": "Some of it, or hides the size of its main model",
+        "label": "20% to under 30%, or capped",
         "min_share": 0.2
       },
       {
         "code": "D",
-        "label": "Little more than the country and the chips",
+        "label": "15% to under 20%",
         "min_share": 0.15
       },
       {
         "code": "F",
-        "label": "Close to nothing",
+        "label": "Under 15%",
         "min_share": 0.0
       }
     ]
@@ -144,7 +155,7 @@
       "zones_key": "Crusoe",
       "main_model": null,
       "tier": "A",
-      "tier_label": "Enough to estimate a request, and the most published",
+      "tier_label": "40% to under 75%",
       "points": 21,
       "max_points": 39,
       "share_pct": 53.8,
@@ -165,7 +176,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Design figures only: 1.31 for Abilene, and 1.2 to 1.4 across its designs. A design target is not a measured average."
+          "note": "Design figures only: 1.31 for Abilene, and 1.2 to 1.4 across its designs. A design target is not a measured average.",
+          "reviewed": {
+            "2025 Climate Risk Report, p. 11": "https://cdn.prod.website-files.com/6855c1aa175582ee23e0aa19/6a10e919bc459cb90c97b0b6_Crusoe_2025%20Climate%20Risk%20Report.pdf"
+          }
         },
         "hardware": {
           "g": 1,
@@ -183,6 +197,7 @@
         "per_request_energy": {
           "g": 2,
           "src": "https://www.crusoe.ai/resources/blog/how-green-is-crusoes-inference-engine",
+          "source_label": "Inference energy benchmark",
           "quote": "26.9% less energy per output token (1.686 → 1.232 J/tok)",
           "date": "2026-10-09",
           "checked": "2026-12-24",
@@ -239,7 +254,7 @@
       "zones_key": "Amazon Bedrock",
       "main_model": null,
       "tier": "A",
-      "tier_label": "Enough to estimate a request, and the most published",
+      "tier_label": "40% to under 75%",
       "points": 19,
       "max_points": 39,
       "share_pct": 48.7,
@@ -280,7 +295,10 @@
         "per_request_energy": {
           "g": 0,
           "checked": "2026-12-10",
-          "note": "Nothing per request; the Sustainability console gives monthly CO2e only, with Bedrock under \"Other\"."
+          "note": "Nothing per request; the Sustainability console gives monthly CO2e only, with Bedrock under \"Other\".",
+          "reviewed": {
+            "Sustainability console methodology": "https://docs.aws.amazon.com/sustainability/latest/userguide/key-concepts.html"
+          }
         },
         "accounting": {
           "g": 2,
@@ -322,7 +340,7 @@
       "zones_key": "Azure",
       "main_model": null,
       "tier": "A",
-      "tier_label": "Enough to estimate a request, and the most published",
+      "tier_label": "40% to under 75%",
       "points": 18,
       "max_points": 39,
       "share_pct": 46.2,
@@ -364,6 +382,7 @@
         "per_request_energy": {
           "g": 1,
           "src": "https://www.microsoft.com/en-us/research/publication/energy-use-of-ai-inference-efficiency-pathways-and-test-time-compute",
+          "source_label": "Microsoft Research inference study",
           "quote": "we estimate a median energy per query of 0.34 Wh (IQR: 0.18–0.67) for frontier-scale models (>200 billion parameters)",
           "checked": "2026-12-24",
           "note": "Microsoft Research modelled estimate on an H100 node, not Azure-measured serving; has a method but not for Azure's fleet, so 1. 2025, exact date not verified."
@@ -407,7 +426,7 @@
       "zones_key": "Nebius",
       "main_model": null,
       "tier": "B",
-      "tier_label": "Enough to estimate a request, with big gaps",
+      "tier_label": "30% to under 40%",
       "points": 15,
       "max_points": 39,
       "share_pct": 38.5,
@@ -448,7 +467,10 @@
         "per_request_energy": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Only a comparison: its servers use about 20% less electricity per unit of compute than common alternatives. No energy per token or per request."
+          "note": "Only a comparison: its servers use about 20% less electricity per unit of compute than common alternatives. No energy per token or per request.",
+          "reviewed": {
+            "2025 Sustainability Report": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z"
+          }
         },
         "accounting": {
           "g": 2,
@@ -491,7 +513,7 @@
       "zones_key": "Google",
       "main_model": null,
       "tier": "B",
-      "tier_label": "Enough to estimate a request, with big gaps",
+      "tier_label": "30% to under 40%",
       "points": 12,
       "max_points": 39,
       "share_pct": 30.8,
@@ -499,7 +521,7 @@
       "applicable_criteria": 6,
       "own_models_estimable": true,
       "spread_name_only": 34.02,
-      "spread_today": 8.1,
+      "spread_today": 8.04,
       "spread_full": 11.94,
       "grades": {
         "location": {
@@ -574,7 +596,7 @@
       "zones_key": "Cerebras",
       "main_model": null,
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 11,
       "max_points": 39,
       "share_pct": 28.2,
@@ -596,7 +618,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE in its May 2026 prospectus or the quarterly reports since."
+          "note": "No PUE in its May 2026 prospectus or the quarterly reports since.",
+          "reviewed": {
+            "Oklahoma City announcement": "https://www.cerebras.ai/blog/okc"
+          }
         },
         "hardware": {
           "g": 1,
@@ -614,7 +639,10 @@
         "per_request_energy": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Only a comparison: its systems use \"about one-third the power of the fastest GPUs\". No energy per token or per request."
+          "note": "Only a comparison: its systems use \"about one-third the power of the fastest GPUs\". No energy per token or per request.",
+          "reviewed": {
+            "Oklahoma City announcement": "https://www.cerebras.ai/blog/okc"
+          }
         },
         "accounting": {
           "g": 1,
@@ -627,7 +655,10 @@
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Only qualitative closed-loop cooling statement; no water or embodied figures."
+          "note": "Only qualitative closed-loop cooling statement; no water or embodied figures.",
+          "reviewed": {
+            "Oklahoma City announcement": "https://www.cerebras.ai/blog/okc"
+          }
         },
         "training": {
           "g": "na",
@@ -654,7 +685,7 @@
       "zones_key": "Nscale",
       "main_model": null,
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 11,
       "max_points": 39,
       "share_pct": 28.2,
@@ -675,7 +706,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Targets only: about 1.1 for Glomfjord, and 1.1 to 1.15 in its service overview. Its November 2026 listing filing gives no value."
+          "note": "Targets only: about 1.1 for Glomfjord, and 1.1 to 1.15 in its service overview. Its November 2026 listing filing gives no value.",
+          "reviewed": {
+            "Sustainable infrastructure": "https://www.nscale.com/blog/redefining-sustainable-ai-infrastructure"
+          }
         },
         "hardware": {
           "g": 1,
@@ -704,7 +738,10 @@
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Closed-loop liquid cooling noted qualitatively; no water or embodied figures published."
+          "note": "Closed-loop liquid cooling noted qualitatively; no water or embodied figures published.",
+          "reviewed": {
+            "Sustainable infrastructure": "https://www.nscale.com/blog/redefining-sustainable-ai-infrastructure"
+          }
         },
         "training": {
           "g": "na",
@@ -731,7 +768,7 @@
       "zones_key": "Databricks",
       "main_model": null,
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 10,
       "max_points": 39,
       "share_pct": 25.6,
@@ -752,7 +789,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE or ESG report found."
+          "note": "No PUE or ESG report found.",
+          "reviewed": {
+            "Global code of conduct": "https://www.databricks.com/legal/global-code-of-conduct"
+          }
         },
         "hardware": {
           "g": 1,
@@ -774,12 +814,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No emissions inventory or renewable claim found."
+          "note": "No emissions inventory or renewable claim found.",
+          "reviewed": {
+            "Global code of conduct": "https://www.databricks.com/legal/global-code-of-conduct"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures published."
+          "note": "No water or embodied figures published.",
+          "reviewed": {
+            "Global code of conduct": "https://www.databricks.com/legal/global-code-of-conduct"
+          }
         },
         "training": {
           "g": "na",
@@ -806,7 +852,7 @@
       "zones_key": "DigitalOcean",
       "main_model": null,
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 10,
       "max_points": 39,
       "share_pct": 25.6,
@@ -826,7 +872,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE from the company. A 1.15 in its 2023 forum comes from a user."
+          "note": "No PUE from the company. A 1.15 in its 2023 forum comes from a user.",
+          "reviewed": {
+            "Social impact page": "https://www.digitalocean.com/impact"
+          }
         },
         "hardware": {
           "g": 1,
@@ -848,12 +897,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No emissions inventory or renewable claim found."
+          "note": "No emissions inventory or renewable claim found.",
+          "reviewed": {
+            "Social impact page": "https://www.digitalocean.com/impact"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures published."
+          "note": "No water or embodied figures published.",
+          "reviewed": {
+            "Social impact page": "https://www.digitalocean.com/impact"
+          }
         },
         "training": {
           "g": "na",
@@ -880,7 +935,7 @@
       "zones_key": "Fireworks",
       "main_model": null,
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 10,
       "max_points": 39,
       "share_pct": 25.6,
@@ -901,7 +956,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE, emissions, renewable or water disclosure found."
+          "note": "No PUE, emissions, renewable or water disclosure found.",
+          "reviewed": {
+            "Deployment regions": "https://docs.fireworks.ai/deployments/regions"
+          }
         },
         "hardware": {
           "g": 1,
@@ -918,17 +976,26 @@
         "per_request_energy": {
           "g": 0,
           "checked": "2026-12-10",
-          "note": "perf_metrics return timing only; no energy figure or method."
+          "note": "perf_metrics return timing only; no energy figure or method.",
+          "reviewed": {
+            "Chat completions API": "https://docs.fireworks.ai/api-reference/post-chatcompletions"
+          }
         },
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or inventory found."
+          "note": "No renewable claim or inventory found.",
+          "reviewed": {
+            "Deployment regions": "https://docs.fireworks.ai/deployments/regions"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "Deployment regions": "https://docs.fireworks.ai/deployments/regions"
+          }
         },
         "training": {
           "g": "na",
@@ -955,7 +1022,7 @@
       "zones_key": "Groq",
       "main_model": null,
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 10,
       "max_points": 39,
       "share_pct": 25.6,
@@ -976,7 +1043,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE, renewable, water or emissions disclosure found."
+          "note": "No PUE, renewable, water or emissions disclosure found.",
+          "reviewed": {
+            "Company profile": "https://groq.com/about/"
+          }
         },
         "hardware": {
           "g": 1,
@@ -994,17 +1064,26 @@
         "per_request_energy": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Only a comparison: \"up to 10x more efficiently\" than GPUs. No energy per token or per request."
+          "note": "Only a comparison: \"up to 10x more efficiently\" than GPUs. No energy per token or per request.",
+          "reviewed": {
+            "LPU overview": "https://groq.com/lpu/"
+          }
         },
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or inventory found."
+          "note": "No renewable claim or inventory found.",
+          "reviewed": {
+            "Company profile": "https://groq.com/about/"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "Company profile": "https://groq.com/about/"
+          }
         },
         "training": {
           "g": "na",
@@ -1031,7 +1110,7 @@
       "zones_key": "Cloudflare",
       "main_model": null,
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 9,
       "max_points": 39,
       "share_pct": 23.1,
@@ -1052,7 +1131,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE in its 2026 Impact Report or 2025 inventory. A 2023 study it paid for assumes 1.55, a world average."
+          "note": "No PUE in its 2026 Impact Report or 2025 inventory. A 2023 study it paid for assumes 1.55, a world average.",
+          "reviewed": {
+            "2026 Impact Report": "https://cfl.re/impact-report-2026"
+          }
         },
         "hardware": {
           "g": 1,
@@ -1110,7 +1192,7 @@
       "zones_key": "CoreWeave",
       "main_model": null,
       "tier": "D",
-      "tier_label": "Little more than the country and the chips",
+      "tier_label": "15% to under 20%",
       "points": 7,
       "max_points": 39,
       "share_pct": 17.9,
@@ -1132,7 +1214,11 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "10-K says \"We are collecting the necessary PUE data\"; no value published."
+          "note": "10-K says \"We are collecting the necessary PUE data\"; no value published.",
+          "reviewed": {
+            "2025 annual filing": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
+            "Data centre development": "https://www.coreweave.com/ai-data-center-development"
+          }
         },
         "hardware": {
           "g": 1,
@@ -1163,7 +1249,11 @@
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "It has pledged to report water use every year. No figures yet."
+          "note": "It has pledged to report water use every year. No figures yet.",
+          "reviewed": {
+            "2025 annual filing": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
+            "Data centre development": "https://www.coreweave.com/ai-data-center-development"
+          }
         },
         "training": {
           "g": "na",
@@ -1190,7 +1280,7 @@
       "zones_key": "BaseTen",
       "main_model": null,
       "tier": "D",
-      "tier_label": "Little more than the country and the chips",
+      "tier_label": "15% to under 20%",
       "points": 6,
       "max_points": 39,
       "share_pct": 15.4,
@@ -1211,7 +1301,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No standalone PUE disclosure."
+          "note": "No standalone PUE disclosure.",
+          "reviewed": {
+            "Documentation": "https://docs.baseten.co/llms-full.txt"
+          }
         },
         "hardware": {
           "g": 1,
@@ -1233,12 +1326,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or Scope 2 inventory found."
+          "note": "No renewable claim or Scope 2 inventory found.",
+          "reviewed": {
+            "Documentation": "https://docs.baseten.co/llms-full.txt"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "Documentation": "https://docs.baseten.co/llms-full.txt"
+          }
         },
         "training": {
           "g": "na",
@@ -1265,7 +1364,7 @@
       "zones_key": "DeepInfra",
       "main_model": null,
       "tier": "D",
-      "tier_label": "Little more than the country and the chips",
+      "tier_label": "15% to under 20%",
       "points": 6,
       "max_points": 39,
       "share_pct": 15.4,
@@ -1286,7 +1385,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE, emissions, renewable or water disclosure found."
+          "note": "No PUE, emissions, renewable or water disclosure found.",
+          "reviewed": {
+            "DeepCluster": "https://deepinfra.com/deepcluster"
+          }
         },
         "hardware": {
           "g": 1,
@@ -1309,12 +1411,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or inventory found."
+          "note": "No renewable claim or inventory found.",
+          "reviewed": {
+            "DeepCluster": "https://deepinfra.com/deepcluster"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "DeepCluster": "https://deepinfra.com/deepcluster"
+          }
         },
         "training": {
           "g": "na",
@@ -1341,7 +1449,7 @@
       "zones_key": "Modal",
       "main_model": null,
       "tier": "D",
-      "tier_label": "Little more than the country and the chips",
+      "tier_label": "15% to under 20%",
       "points": 6,
       "max_points": 39,
       "share_pct": 15.4,
@@ -1362,7 +1470,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No standalone PUE disclosure."
+          "note": "No standalone PUE disclosure.",
+          "reviewed": {
+            "Documentation": "https://modal.com/llms-full.txt"
+          }
         },
         "hardware": {
           "g": 1,
@@ -1384,12 +1495,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or Scope 2 inventory found."
+          "note": "No renewable claim or Scope 2 inventory found.",
+          "reviewed": {
+            "Documentation": "https://modal.com/llms-full.txt"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "Documentation": "https://modal.com/llms-full.txt"
+          }
         },
         "training": {
           "g": "na",
@@ -1416,7 +1533,7 @@
       "zones_key": "Novita",
       "main_model": null,
       "tier": "D",
-      "tier_label": "Little more than the country and the chips",
+      "tier_label": "15% to under 20%",
       "points": 6,
       "max_points": 39,
       "share_pct": 15.4,
@@ -1437,7 +1554,13 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+          "reviewed": {
+            "Company site": "https://novita.ai/",
+            "Terms of service": "https://novita.ai/legal/terms-of-service"
+          },
+          "unreadable": "https://trust.novita.ai/"
         },
         "hardware": {
           "g": 1,
@@ -1459,12 +1582,24 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No renewable claim or Scope 2 inventory found. Not confirmed: its trust centre could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No renewable claim or Scope 2 inventory found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+          "reviewed": {
+            "Company site": "https://novita.ai/",
+            "Terms of service": "https://novita.ai/legal/terms-of-service"
+          },
+          "unreadable": "https://trust.novita.ai/"
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+          "reviewed": {
+            "Company site": "https://novita.ai/",
+            "Terms of service": "https://novita.ai/legal/terms-of-service"
+          },
+          "unreadable": "https://trust.novita.ai/"
         },
         "training": {
           "g": "na",
@@ -1491,7 +1626,7 @@
       "zones_key": "SambaNova",
       "main_model": null,
       "tier": "D",
-      "tier_label": "Little more than the country and the chips",
+      "tier_label": "15% to under 20%",
       "points": 6,
       "max_points": 39,
       "share_pct": 15.4,
@@ -1512,7 +1647,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No fleet PUE published (only ~10 kW SambaRack IT power spec)."
+          "note": "No fleet PUE published (only ~10 kW SambaRack IT power spec).",
+          "reviewed": {
+            "Inference system announcement": "https://sambanova.ai/press/sambanova-launches-first-turnkey-ai-inference-solution-for-data-centers-deployable-in-90-days"
+          }
         },
         "hardware": {
           "g": 1,
@@ -1534,12 +1672,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or Scope 2 inventory found."
+          "note": "No renewable claim or Scope 2 inventory found.",
+          "reviewed": {
+            "Inference system announcement": "https://sambanova.ai/press/sambanova-launches-first-turnkey-ai-inference-solution-for-data-centers-deployable-in-90-days"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "Inference system announcement": "https://sambanova.ai/press/sambanova-launches-first-turnkey-ai-inference-solution-for-data-centers-deployable-in-90-days"
+          }
         },
         "training": {
           "g": "na",
@@ -1566,7 +1710,7 @@
       "zones_key": "SiliconFlow",
       "main_model": null,
       "tier": "D",
-      "tier_label": "Little more than the country and the chips",
+      "tier_label": "15% to under 20%",
       "points": 6,
       "max_points": 39,
       "share_pct": 15.4,
@@ -1585,7 +1729,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "A PUE of 1.3 is used for one benchmark in its June 2026 filing. It is not described as a measured average."
+          "note": "A PUE of 1.3 is used for one benchmark in its June 2026 filing. It is not described as a measured average.",
+          "reviewed": {
+            "HKEX application proof": "https://www1.hkexnews.hk/app/sehk/2026/108701/documents/sehk26063002928.pdf"
+          }
         },
         "hardware": {
           "g": 1,
@@ -1602,6 +1749,7 @@
         "per_request_energy": {
           "g": 1,
           "src": "https://www1.hkexnews.hk/app/sehk/2026/108701/documents/sehk26063002928.pdf",
+          "source_label": "HKEX application proof, p. 160",
           "quote": "MiniMax-M2.5 registers a per-token energy footprint of 49.2 Wh per million tokens",
           "date": "2026-06-30",
           "checked": "2026-12-24",
@@ -1610,12 +1758,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Scope 2 of 18,059.44 kg CO2e for 2025, on one basis only. Almost all its computing power is leased. No renewable share."
+          "note": "Scope 2 of 18,059.44 kg CO2e for 2025, on one basis only. Almost all its computing power is leased. No renewable share.",
+          "reviewed": {
+            "HKEX application proof": "https://www1.hkexnews.hk/app/sehk/2026/108701/documents/sehk26063002928.pdf"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Its June 2026 filing says \"data regarding water resource usage is currently unavailable\"."
+          "note": "Its June 2026 filing says \"data regarding water resource usage is currently unavailable\".",
+          "reviewed": {
+            "HKEX application proof": "https://www1.hkexnews.hk/app/sehk/2026/108701/documents/sehk26063002928.pdf"
+          }
         },
         "training": {
           "g": "na",
@@ -1652,7 +1806,7 @@
       "zones_key": "Together",
       "main_model": null,
       "tier": "D",
-      "tier_label": "Little more than the country and the chips",
+      "tier_label": "15% to under 20%",
       "points": 6,
       "max_points": 39,
       "share_pct": 15.4,
@@ -1674,7 +1828,11 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE for its sites. The 1.3 in a December 2026 pricing post is an input to a cost model."
+          "note": "No PUE for its sites. The 1.3 in a December 2026 pricing post is an input to a cost model.",
+          "reviewed": {
+            "H100 cost model": "https://www.together.ai/blog/nvidia-h100-price",
+            "OpenChatKit announcement": "https://www.together.ai/blog/openchatkit"
+          }
         },
         "hardware": {
           "g": 1,
@@ -1697,12 +1855,20 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable share or emissions inventory. A 2023 post called one zone, run on flared gas, \"100% carbon negative\"."
+          "note": "No renewable share or emissions inventory. A 2023 post called one zone, run on flared gas, \"100% carbon negative\".",
+          "reviewed": {
+            "H100 cost model": "https://www.together.ai/blog/nvidia-h100-price",
+            "OpenChatKit announcement": "https://www.together.ai/blog/openchatkit"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "H100 cost model": "https://www.together.ai/blog/nvidia-h100-price",
+            "OpenChatKit announcement": "https://www.together.ai/blog/openchatkit"
+          }
         },
         "training": {
           "g": "na",
@@ -1729,7 +1895,7 @@
       "zones_key": "Venice",
       "main_model": null,
       "tier": "F",
-      "tier_label": "Close to nothing",
+      "tier_label": "Under 15%",
       "points": 4,
       "max_points": 39,
       "share_pct": 10.3,
@@ -1749,7 +1915,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE disclosure found."
+          "note": "No PUE disclosure found.",
+          "reviewed": {
+            "Documentation": "https://docs.venice.ai/llms-full.txt"
+          }
         },
         "hardware": {
           "g": 0,
@@ -1769,12 +1938,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or Scope 2 inventory found."
+          "note": "No renewable claim or Scope 2 inventory found.",
+          "reviewed": {
+            "Documentation": "https://docs.venice.ai/llms-full.txt"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "Documentation": "https://docs.venice.ai/llms-full.txt"
+          }
         },
         "training": {
           "g": "na",
@@ -1801,7 +1976,7 @@
       "zones_key": "Chutes",
       "main_model": null,
       "tier": "F",
-      "tier_label": "Close to nothing",
+      "tier_label": "Under 15%",
       "points": 2,
       "max_points": 39,
       "share_pct": 5.1,
@@ -1820,7 +1995,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE published. Models run on independent operators' hardware."
+          "note": "No PUE published. Models run on independent operators' hardware.",
+          "reviewed": {
+            "Documentation": "https://chutes.ai/llms-full.txt"
+          }
         },
         "hardware": {
           "g": 1,
@@ -1842,12 +2020,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or Scope 2 inventory."
+          "note": "No renewable claim or Scope 2 inventory.",
+          "reviewed": {
+            "Documentation": "https://chutes.ai/llms-full.txt"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures."
+          "note": "No water or embodied figures.",
+          "reviewed": {
+            "Documentation": "https://chutes.ai/llms-full.txt"
+          }
         },
         "training": {
           "g": "na",
@@ -1874,7 +2058,7 @@
       "zones_key": "Friendli",
       "main_model": null,
       "tier": "F",
-      "tier_label": "Close to nothing",
+      "tier_label": "Under 15%",
       "points": 2,
       "max_points": 39,
       "share_pct": 5.1,
@@ -1893,7 +2077,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE disclosure found."
+          "note": "No PUE disclosure found.",
+          "reviewed": {
+            "Documentation": "https://friendli.ai/docs/llms-full.txt"
+          }
         },
         "hardware": {
           "g": 1,
@@ -1915,12 +2102,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or Scope 2 inventory found."
+          "note": "No renewable claim or Scope 2 inventory found.",
+          "reviewed": {
+            "Documentation": "https://friendli.ai/docs/llms-full.txt"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "Documentation": "https://friendli.ai/docs/llms-full.txt"
+          }
         },
         "training": {
           "g": "na",
@@ -1947,7 +2140,7 @@
       "zones_key": "Parasail",
       "main_model": null,
       "tier": "F",
-      "tier_label": "Close to nothing",
+      "tier_label": "Under 15%",
       "points": 2,
       "max_points": 39,
       "share_pct": 5.1,
@@ -1966,7 +2159,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE disclosure found."
+          "note": "No PUE disclosure found.",
+          "reviewed": {
+            "Documentation": "https://docs.parasail.io/llms-full.txt"
+          }
         },
         "hardware": {
           "g": 1,
@@ -1988,12 +2184,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or Scope 2 inventory found."
+          "note": "No renewable claim or Scope 2 inventory found.",
+          "reviewed": {
+            "Documentation": "https://docs.parasail.io/llms-full.txt"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "Documentation": "https://docs.parasail.io/llms-full.txt"
+          }
         },
         "training": {
           "g": "na",
@@ -2020,7 +2222,7 @@
       "zones_key": "Tenstorrent",
       "main_model": null,
       "tier": "F",
-      "tier_label": "Close to nothing",
+      "tier_label": "Under 15%",
       "points": 2,
       "max_points": 39,
       "share_pct": 5.1,
@@ -2039,7 +2241,12 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No fleet PUE published. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No fleet PUE published. Not confirmed: tenstorrent.com could not be read on 24 December 2026.",
+          "reviewed": {
+            "Product compliance": "https://docs.tenstorrent.com/aibs/compliance.html"
+          },
+          "unreadable": "https://tenstorrent.com/"
         },
         "hardware": {
           "g": 1,
@@ -2061,12 +2268,22 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No renewable claim or Scope 2 inventory found. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No renewable claim or Scope 2 inventory found. Not confirmed: tenstorrent.com could not be read on 24 December 2026.",
+          "reviewed": {
+            "Product compliance": "https://docs.tenstorrent.com/aibs/compliance.html"
+          },
+          "unreadable": "https://tenstorrent.com/"
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No water or embodied figures found. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No water or embodied figures found. Not confirmed: tenstorrent.com could not be read on 24 December 2026.",
+          "reviewed": {
+            "Product compliance": "https://docs.tenstorrent.com/aibs/compliance.html"
+          },
+          "unreadable": "https://tenstorrent.com/"
         },
         "training": {
           "g": "na",
@@ -2097,7 +2314,7 @@
         "basis": "Model Studio docs list it first, for \"Complex reasoning and coding\"."
       },
       "tier": "A",
-      "tier_label": "Enough to estimate a request, and the most published",
+      "tier_label": "40% to under 75%",
       "points": 26,
       "max_points": 54,
       "share_pct": 48.1,
@@ -2143,7 +2360,11 @@
         "per_request_energy": {
           "g": 0,
           "checked": "2026-12-10",
-          "note": "No per-request or per-token energy for Qwen or Model Studio in the ESG report or green-cloud page."
+          "note": "No per-request or per-token energy for Qwen or Model Studio in the ESG report or green-cloud page.",
+          "reviewed": {
+            "FY2026 ESG report": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
+            "Low-carbon cloud page": "https://www.alibabagroup.com/esg-carbon-neutrality-low-carbon-cloud"
+          }
         },
         "accounting": {
           "g": 2,
@@ -2190,7 +2411,7 @@
         "basis": "Model card: \"our largest and most capable model to date\"."
       },
       "tier": "A",
-      "tier_label": "Enough to estimate a request, and the most published",
+      "tier_label": "40% to under 75%",
       "points": 24,
       "max_points": 54,
       "share_pct": 44.4,
@@ -2211,7 +2432,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE published."
+          "note": "No PUE published.",
+          "reviewed": {
+            "Life cycle study": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai/"
+          }
         },
         "hardware": {
           "g": 1,
@@ -2230,6 +2454,7 @@
         "per_request_energy": {
           "g": 1,
           "src": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai",
+          "source_label": "Le Chat life cycle study",
           "quote": "the marginal impacts of inference, more precisely the use of our AI assistant Le Chat for a 400-token response",
           "date": "2025-07-22",
           "checked": "2026-12-24",
@@ -2238,7 +2463,10 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No emissions inventory or renewable claim found."
+          "note": "No emissions inventory or renewable claim found.",
+          "reviewed": {
+            "Life cycle study": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai/"
+          }
         },
         "water_embodied": {
           "g": 2,
@@ -2287,7 +2515,7 @@
         "basis": "The first model on Baidu's ERNIE site. Baidu calls it its latest foundation model."
       },
       "tier": "A",
-      "tier_label": "Enough to estimate a request, and the most published",
+      "tier_label": "40% to under 75%",
       "points": 22,
       "max_points": 54,
       "share_pct": 40.7,
@@ -2374,7 +2602,7 @@
         "basis": "Model card: \"flagship model developed by the Tencent Hy Team\"."
       },
       "tier": "A",
-      "tier_label": "Enough to estimate a request, and the most published",
+      "tier_label": "40% to under 75%",
       "points": 22,
       "max_points": 54,
       "share_pct": 40.7,
@@ -2460,7 +2688,7 @@
         "basis": "Google AI docs: \"Our strongest reasoning model\"."
       },
       "tier": "C",
-      "tier_label": "Capped: flagship model size & per-request energy undisclosed",
+      "tier_label": "Capped because the maker reports neither model size nor energy through the API",
       "points": 21,
       "max_points": 54,
       "share_pct": 38.9,
@@ -2502,6 +2730,7 @@
         "per_request_energy": {
           "g": 2,
           "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
+          "source_label": "Gemini Apps energy study",
           "quote": "the median Gemini Apps text prompt uses 0.24 watt-hours (Wh) of energy, emits 0.03 grams of carbon dioxide equivalent (gCO2e), and consumes 0.26 milliliters",
           "date": "2025-08",
           "checked": "2026-12-24",
@@ -2571,7 +2800,7 @@
         "basis": "The larger of the two models in the DeepSeek API."
       },
       "tier": "B",
-      "tier_label": "Enough to estimate a request, with big gaps",
+      "tier_label": "30% to under 40%",
       "points": 18,
       "max_points": 54,
       "share_pct": 33.3,
@@ -2593,7 +2822,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No ESG or sustainability report, PUE or emissions inventory found."
+          "note": "No ESG or sustainability report, PUE or emissions inventory found.",
+          "reviewed": {
+            "V4 technical report": "https://arxiv.org/pdf/2606.19348"
+          }
         },
         "hardware": {
           "g": 1,
@@ -2617,12 +2849,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or emissions inventory found."
+          "note": "No renewable claim or emissions inventory found.",
+          "reviewed": {
+            "V4 technical report": "https://arxiv.org/pdf/2606.19348"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "V4 technical report": "https://arxiv.org/pdf/2606.19348"
+          }
         },
         "training": {
           "g": 0,
@@ -2653,7 +2891,7 @@
         "basis": "MiniMax docs call it their flagship."
       },
       "tier": "B",
-      "tier_label": "Enough to estimate a request, with big gaps",
+      "tier_label": "30% to under 40%",
       "points": 18,
       "max_points": 54,
       "share_pct": 33.3,
@@ -2675,7 +2913,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Annual report claims \"high Power Usage Effectiveness (\"PUE\") levels\" with no number."
+          "note": "Annual report claims \"high Power Usage Effectiveness (\"PUE\") levels\" with no number.",
+          "reviewed": {
+            "2025 annual report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0422/2026042202118.pdf"
+          }
         },
         "hardware": {
           "g": 1,
@@ -2699,12 +2940,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Scope 2 of 567.36 t for 2025, basis not stated. Its prospectus limits energy use to offices. No renewable claim."
+          "note": "Scope 2 of 567.36 t for 2025, basis not stated. Its prospectus limits energy use to offices. No renewable claim.",
+          "reviewed": {
+            "2025 annual report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0422/2026042202118.pdf"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Office water only (960.64 t); nothing for compute."
+          "note": "Office water only (960.64 t); nothing for compute.",
+          "reviewed": {
+            "2025 annual report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0422/2026042202118.pdf"
+          }
         },
         "training": {
           "g": 0,
@@ -2735,7 +2982,7 @@
         "basis": "OpenAI docs: \"Our flagship model for your hardest projects\"."
       },
       "tier": "C",
-      "tier_label": "Capped: flagship model size & per-request energy undisclosed",
+      "tier_label": "Capped because the maker reports neither model size nor energy through the API",
       "points": 17,
       "max_points": 54,
       "share_pct": 31.5,
@@ -2756,7 +3003,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "PUE is an input in the December 2026 paper, with no value given. Its mean total and IT energy (2.9 and 2.5 Wh) imply about 1.16, but that is our calculation, so we don't grade it."
+          "note": "PUE is an input in the December 2026 paper, with no value given. Its mean total and IT energy (2.9 and 2.5 Wh) imply about 1.16, but that is our calculation, so we don't grade it.",
+          "reviewed": {
+            "Inference energy and water report": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf"
+          }
         },
         "hardware": {
           "g": 1,
@@ -2774,6 +3024,7 @@
         "per_request_energy": {
           "g": 2,
           "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
+          "source_label": "Inference energy and water report",
           "quote": "In July 2026, median electricity use was 0.33 watt-hours per query, and median onsite water consumption was 0.002 milliliters per query.",
           "date": "2026-12-09",
           "checked": "2026-12-24",
@@ -2852,7 +3103,7 @@
         "basis": "Cohere: \"Our fastest and most powerful language model yet.\""
       },
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 16,
       "max_points": 54,
       "share_pct": 29.6,
@@ -2873,7 +3124,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No standalone PUE disclosure."
+          "note": "No standalone PUE disclosure.",
+          "reviewed": {
+            "AI efficiency paper": "https://cohere.com/research/papers/efficient-ai.pdf"
+          }
         },
         "hardware": {
           "g": 0,
@@ -2894,12 +3148,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No corporate Scope 2 inventory or renewable claim published."
+          "note": "No corporate Scope 2 inventory or renewable claim published.",
+          "reviewed": {
+            "AI efficiency paper": "https://cohere.com/research/papers/efficient-ai.pdf"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied emissions figures published."
+          "note": "No water or embodied emissions figures published.",
+          "reviewed": {
+            "AI efficiency paper": "https://cohere.com/research/papers/efficient-ai.pdf"
+          }
         },
         "training": {
           "g": 0,
@@ -2930,7 +3190,7 @@
         "basis": "The largest Nova text model still in the Bedrock region table."
       },
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 15,
       "max_points": 54,
       "share_pct": 27.8,
@@ -3015,7 +3275,7 @@
         "basis": "The newest and largest model in the Kimi API."
       },
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 14,
       "max_points": 54,
       "share_pct": 25.9,
@@ -3034,7 +3294,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE found. No public prospectus as of 24 December 2026."
+          "note": "No PUE found. No public prospectus as of 24 December 2026.",
+          "reviewed": {
+            "Kimi K3 technical report": "https://github.com/MoonshotAI/Kimi-K3"
+          }
         },
         "hardware": {
           "g": 1,
@@ -3059,12 +3322,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or emissions inventory found."
+          "note": "No renewable claim or emissions inventory found.",
+          "reviewed": {
+            "Kimi K3 technical report": "https://github.com/MoonshotAI/Kimi-K3"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "Kimi K3 technical report": "https://github.com/MoonshotAI/Kimi-K3"
+          }
         },
         "training": {
           "g": 0,
@@ -3095,7 +3364,7 @@
         "basis": "The largest Nemotron model."
       },
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 14,
       "max_points": 54,
       "share_pct": 25.9,
@@ -3114,7 +3383,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "For colocated sites, its FY26 report uses an industry average PUE from an Uptime Institute survey. No PUE for its own fleet."
+          "note": "For colocated sites, its FY26 report uses an industry average PUE from an Uptime Institute survey. No PUE for its own fleet.",
+          "reviewed": {
+            "FY26 Sustainability Report": "https://images.nvidia.com/aem-dam/Solutions/documents/NVIDIA-Sustainability-Report-Fiscal-Year-2026.pdf"
+          }
         },
         "hardware": {
           "g": 0,
@@ -3142,7 +3414,10 @@
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "The FY26 report gives 451,297 cubic metres of water and 954,865 tonnes of CO2e from bought equipment, both for the whole company. Neither says how much is for data centres."
+          "note": "The FY26 report gives 451,297 cubic metres of water and 954,865 tonnes of CO2e from bought equipment, both for the whole company. Neither says how much is for data centres.",
+          "reviewed": {
+            "FY26 Sustainability Report": "https://images.nvidia.com/aem-dam/Solutions/documents/NVIDIA-Sustainability-Report-Fiscal-Year-2026.pdf"
+          }
         },
         "training": {
           "g": 0,
@@ -3173,7 +3448,7 @@
         "basis": "The largest model in the AI21 docs."
       },
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 12,
       "max_points": 54,
       "share_pct": 22.2,
@@ -3192,7 +3467,11 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No standalone PUE disclosure."
+          "note": "No standalone PUE disclosure.",
+          "reviewed": {
+            "Transparency report for Stanford": "https://crfm.stanford.edu/fmti/December-2025/company-reports/AI21_FinalReport_FMTI2025.html",
+            "OECD transparency report": "https://oecd.ai/en/transparency/reports/29"
+          }
         },
         "hardware": {
           "g": 0,
@@ -3213,12 +3492,20 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or emissions inventory found."
+          "note": "No renewable claim or emissions inventory found.",
+          "reviewed": {
+            "Transparency report for Stanford": "https://crfm.stanford.edu/fmti/December-2025/company-reports/AI21_FinalReport_FMTI2025.html",
+            "OECD transparency report": "https://oecd.ai/en/transparency/reports/29"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No water or embodied figures found."
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "Transparency report for Stanford": "https://crfm.stanford.edu/fmti/December-2025/company-reports/AI21_FinalReport_FMTI2025.html",
+            "OECD transparency report": "https://oecd.ai/en/transparency/reports/29"
+          }
         },
         "training": {
           "g": 0,
@@ -3249,7 +3536,7 @@
         "basis": "Seed's site: the larger of the two Seed2.1 models."
       },
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 12,
       "max_points": 54,
       "share_pct": 22.2,
@@ -3304,7 +3591,10 @@
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "One site only: water use (WUE) under 0.15 in 2025 at the Douyin-Chindata data centre. No fleet total."
+          "note": "One site only: water use (WUE) under 0.15 in 2025 at the Douyin-Chindata data centre. No fleet total.",
+          "reviewed": {
+            "Corporate responsibility reports": "https://gongyi.bytedance.com/report"
+          }
         },
         "training": {
           "g": 0,
@@ -3335,7 +3625,7 @@
         "basis": "Z.AI docs: \"Z.ai's latest flagship model\"."
       },
       "tier": "C",
-      "tier_label": "Some of it, or hides the size of its main model",
+      "tier_label": "20% to under 30%, or capped",
       "points": 12,
       "max_points": 54,
       "share_pct": 22.2,
@@ -3357,7 +3647,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "FY2025 ESG report covers office energy only; no PUE."
+          "note": "FY2025 ESG report covers office energy only; no PUE.",
+          "reviewed": {
+            "2025 ESG report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0419/2026041900087.pdf"
+          }
         },
         "hardware": {
           "g": 0,
@@ -3379,12 +3672,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "FY2025 ESG Scope 2 (596.41 t) is office-only and location-based with no renewable claim; \"prefer renewable-powered suppliers\" is a procurement policy, not a claim."
+          "note": "FY2025 ESG Scope 2 (596.41 t) is office-only and location-based with no renewable claim; \"prefer renewable-powered suppliers\" is a procurement policy, not a claim.",
+          "reviewed": {
+            "2025 ESG report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0419/2026041900087.pdf"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "Water reported is office-level only (20,035.5 t); nothing for compute."
+          "note": "Water reported is office-level only (20,035.5 t); nothing for compute.",
+          "reviewed": {
+            "2025 ESG report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0419/2026041900087.pdf"
+          }
         },
         "training": {
           "g": 0,
@@ -3415,7 +3714,7 @@
         "basis": "Meta docs: \"our frontier models\"."
       },
       "tier": "D",
-      "tier_label": "Little more than the country and the chips",
+      "tier_label": "15% to under 20%",
       "points": 10,
       "max_points": 54,
       "share_pct": 18.5,
@@ -3501,7 +3800,7 @@
         "basis": "Claude docs: \"For demanding reasoning and long-horizon agentic work\"."
       },
       "tier": "F",
-      "tier_label": "Close to nothing",
+      "tier_label": "Under 15%",
       "points": 6,
       "max_points": 54,
       "share_pct": 11.1,
@@ -3523,7 +3822,10 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No PUE, sustainability report or emissions inventory found; S-1 has risk-factor language only."
+          "note": "No PUE, sustainability report or emissions inventory found; S-1 has risk-factor language only.",
+          "reviewed": {
+            "2026 Public Benefit Report": "https://assets.claude.com/a9ceec76a54d28d27affffcdab6faf7c142cd587.pdf"
+          }
         },
         "hardware": {
           "g": 1,
@@ -3546,12 +3848,18 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "No renewable claim or emissions inventory; S-1 (Oct 2026) flags on-site gas generation at some planned sites."
+          "note": "No renewable claim or emissions inventory; S-1 (Oct 2026) flags on-site gas generation at some planned sites.",
+          "reviewed": {
+            "2026 Public Benefit Report": "https://assets.claude.com/a9ceec76a54d28d27affffcdab6faf7c142cd587.pdf"
+          }
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-24",
-          "note": "It has pledged to publish yearly site metrics checked by a third party (anthropic.com/policy/infrastructure). No figure yet."
+          "note": "It has pledged to publish yearly site metrics checked by a third party (anthropic.com/policy/infrastructure). No figure yet.",
+          "reviewed": {
+            "2026 Public Benefit Report": "https://assets.claude.com/a9ceec76a54d28d27affffcdab6faf7c142cd587.pdf"
+          }
         },
         "training": {
           "g": 0,
@@ -3582,7 +3890,7 @@
         "basis": "The larger of the general Sonar models."
       },
       "tier": "F",
-      "tier_label": "Close to nothing",
+      "tier_label": "Under 15%",
       "points": 6,
       "max_points": 54,
       "share_pct": 11.1,
@@ -3603,7 +3911,13 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+          "reviewed": {
+            "Security overview": "https://www.perplexity.ai/hub/security",
+            "Documentation index": "https://docs.perplexity.ai/llms.txt"
+          },
+          "unreadable": "https://trust.perplexity.ai/"
         },
         "hardware": {
           "g": 1,
@@ -3626,12 +3940,24 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No renewable claim or emissions inventory found. Not confirmed: its trust centre could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No renewable claim or emissions inventory found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+          "reviewed": {
+            "Security overview": "https://www.perplexity.ai/hub/security",
+            "Documentation index": "https://docs.perplexity.ai/llms.txt"
+          },
+          "unreadable": "https://trust.perplexity.ai/"
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026.",
+          "reviewed": {
+            "Security overview": "https://www.perplexity.ai/hub/security",
+            "Documentation index": "https://docs.perplexity.ai/llms.txt"
+          },
+          "unreadable": "https://trust.perplexity.ai/"
         },
         "training": {
           "g": 0,
@@ -3662,7 +3988,7 @@
         "basis": "xAI docs: \"It is the most capable model we've built.\""
       },
       "tier": "F",
-      "tier_label": "Close to nothing",
+      "tier_label": "Under 15%",
       "points": 6,
       "max_points": 54,
       "share_pct": 11.1,
@@ -3684,7 +4010,12 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-10",
-          "note": "No PUE, sustainability report or emissions inventory found. Not confirmed: x.ai could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No PUE, sustainability report or emissions inventory found. Not confirmed: x.ai could not be read on 24 December 2026.",
+          "reviewed": {
+            "SpaceX Mid-South project": "https://www.spacex.com/Mid-South"
+          },
+          "unreadable": "https://x.ai/"
         },
         "hardware": {
           "g": 1,
@@ -3707,12 +4038,22 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-10",
-          "note": "No renewable claim or inventory; prospectus says operations \"rely significantly on natural gas and gas turbine technology\". Not confirmed: x.ai could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No renewable claim or inventory; prospectus says operations \"rely significantly on natural gas and gas turbine technology\". Not confirmed: x.ai could not be read on 24 December 2026.",
+          "reviewed": {
+            "SpaceX Mid-South project": "https://www.spacex.com/Mid-South"
+          },
+          "unreadable": "https://x.ai/"
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-10",
-          "note": "One site only: SpaceX says Colossus I uses \"about 820,000 gallons a day\". No fleet total. Not confirmed: x.ai could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "One site only: SpaceX says Colossus I uses \"about 820,000 gallons a day\". No fleet total. Not confirmed: x.ai could not be read on 24 December 2026.",
+          "reviewed": {
+            "SpaceX Mid-South project": "https://www.spacex.com/Mid-South"
+          },
+          "unreadable": "https://x.ai/"
         },
         "training": {
           "g": 0,
@@ -3743,7 +4084,7 @@
         "basis": "StepFun docs: \"StepFun's latest flagship model for agentic work\"."
       },
       "tier": "F",
-      "tier_label": "Close to nothing",
+      "tier_label": "Under 15%",
       "points": 4,
       "max_points": 54,
       "share_pct": 7.4,
@@ -3763,7 +4104,12 @@
         "pue": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No PUE disclosure found. Not confirmed: stepfun.com could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No PUE disclosure found. Not confirmed: stepfun.com could not be read on 24 December 2026.",
+          "reviewed": {
+            "Step-5-Preview model card": "https://huggingface.co/stepfun-ai/Step-5-Preview"
+          },
+          "unreadable": "https://stepfun.com/"
         },
         "hardware": {
           "g": 0,
@@ -3783,12 +4129,22 @@
         "accounting": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No renewable claim or emissions inventory found. Not confirmed: stepfun.com could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No renewable claim or emissions inventory found. Not confirmed: stepfun.com could not be read on 24 December 2026.",
+          "reviewed": {
+            "Step-5-Preview model card": "https://huggingface.co/stepfun-ai/Step-5-Preview"
+          },
+          "unreadable": "https://stepfun.com/"
         },
         "water_embodied": {
           "g": 0,
           "checked": "2026-12-22",
-          "note": "No water or embodied figures found. Not confirmed: stepfun.com could not be read on 24 December 2026."
+          "recheck_failed": "2026-12-24",
+          "note": "No water or embodied figures found. Not confirmed: stepfun.com could not be read on 24 December 2026.",
+          "reviewed": {
+            "Step-5-Preview model card": "https://huggingface.co/stepfun-ai/Step-5-Preview"
+          },
+          "unreadable": "https://stepfun.com/"
         },
         "training": {
           "g": 0,
@@ -3895,7 +4251,8 @@
           "quote": "the marginal impacts of inference, more precisely the use of our AI assistant Le Chat for a 400-token response",
           "date": "2025-07-22",
           "checked": "2026-12-24",
-          "note": "CO2e per 400-token Le Chat response, over the whole life cycle. It is for the product, so it is graded on the main model. No energy (Wh) is given and the full study is unpublished, so 1."
+          "note": "CO2e per 400-token Le Chat response, over the whole life cycle. It is for the product, so it is graded on the main model. No energy (Wh) is given and the full study is unpublished, so 1.",
+          "source_label": "Le Chat life cycle study"
         },
         "training": {
           "g": 0,
@@ -4192,7 +4549,8 @@
           "quote": "the median Gemini Apps text prompt uses 0.24 watt-hours (Wh) of energy, emits 0.03 grams of carbon dioxide equivalent (gCO2e), and consumes 0.26 milliliters",
           "date": "2025-08",
           "checked": "2026-12-24",
-          "note": "Method paper (arXiv 2508.15734) with boundary; prompt length not given in tokens, so a strict reading gives 1. May 2025 data, older than 12 months, not updated in the 2026 report."
+          "note": "Method paper (arXiv 2508.15734) with boundary; prompt length not given in tokens, so a strict reading gives 1. May 2025 data, older than 12 months, not updated in the 2026 report.",
+          "source_label": "Gemini Apps energy study"
         },
         "training": {
           "g": 0,
@@ -4400,7 +4758,8 @@
           "quote": "In July 2026, median electricity use was 0.33 watt-hours per query, and median onsite water consumption was 0.002 milliliters per query.",
           "date": "2026-12-09",
           "checked": "2026-12-24",
-          "note": "Full method and boundary (all IT energy at a site allocated to requests, then PUE); a distribution of queries rather than a fixed prompt length. API traffic excluded."
+          "note": "Full method and boundary (all IT energy at a site allocated to requests, then PUE); a distribution of queries rather than a fixed prompt length. API traffic excluded.",
+          "source_label": "Inference energy and water report"
         },
         "training": {
           "g": 0,
@@ -5024,6 +5383,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "AI21 Labs (Jamba)",
       "disclosure_tier": "C"
     },
@@ -5068,6 +5429,8 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Alibaba (Qwen)",
       "disclosure_tier": "A"
     },
@@ -5126,6 +5489,8 @@
       ],
       "has_served_catalog": true,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "AWS (Bedrock)",
       "disclosure_tier": "A"
     },
@@ -5166,6 +5531,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Amazon Nova",
       "disclosure_tier": "C"
     },
@@ -5205,6 +5572,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -5223,14 +5592,15 @@
       "resolved_zones": [
         "US-MIDA-PJM",
         "US-MIDW-MISO",
+        "US-CENT-SWPP",
         "US-TEX-ERCO",
         "US-NY-NYIS",
         "US-TEN-TVA"
       ],
-      "zone_count": 5,
+      "zone_count": 6,
       "grid_intensity_g_per_kwh": {
         "min": 301.2,
-        "mid": 427.9,
+        "mid": 434.8,
         "max": 501.1
       },
       "pue_published": null,
@@ -5254,6 +5624,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": true,
       "disclosure_company": "Anthropic",
       "disclosure_tier": "F"
     },
@@ -5304,6 +5676,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -5354,6 +5728,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -5390,7 +5766,7 @@
       "zone_count": 22,
       "grid_intensity_g_per_kwh": {
         "min": 35.3,
-        "mid": 176.5,
+        "mid": 397.5,
         "max": 706.6
       },
       "pue_published": 1.17,
@@ -5423,6 +5799,8 @@
       ],
       "has_served_catalog": true,
       "has_zone_weights": true,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Azure",
       "disclosure_tier": "A"
     },
@@ -5464,6 +5842,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Baidu (ERNIE)",
       "disclosure_tier": "A"
     },
@@ -5520,6 +5900,8 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Baseten",
       "disclosure_tier": "D"
     },
@@ -5565,6 +5947,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Cerebras",
       "disclosure_tier": "C"
     },
@@ -5631,6 +6015,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Chutes",
       "disclosure_tier": "F"
     },
@@ -5681,6 +6067,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -5721,6 +6109,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -5771,6 +6161,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Cloudflare (Workers AI)",
       "disclosure_tier": "C"
     },
@@ -5821,6 +6213,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Cohere",
       "disclosure_tier": "C"
     },
@@ -5878,6 +6272,8 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "CoreWeave",
       "disclosure_tier": "D"
     },
@@ -5927,6 +6323,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Crusoe",
       "disclosure_tier": "A"
     },
@@ -5977,6 +6375,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Databricks (Mosaic AI)",
       "disclosure_tier": "C"
     },
@@ -6027,6 +6427,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -6079,6 +6481,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "DeepInfra",
       "disclosure_tier": "D"
     },
@@ -6122,6 +6526,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "DeepSeek",
       "disclosure_tier": "B"
     },
@@ -6159,6 +6565,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -6209,6 +6617,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "DigitalOcean (Gradient AI)",
       "disclosure_tier": "C"
     },
@@ -6287,6 +6697,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -6337,6 +6749,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -6401,6 +6815,8 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Fireworks",
       "disclosure_tier": "C"
     },
@@ -6459,6 +6875,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "FriendliAI",
       "disclosure_tier": "F"
     },
@@ -6509,6 +6927,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -6520,14 +6940,14 @@
         "gcp:us-east5"
       ],
       "resolved_zones": [
-        "US-MIDW-MISO",
+        "US-CENT-SWPP",
         "US-MIDA-PJM"
       ],
       "zone_count": 2,
       "grid_intensity_g_per_kwh": {
         "min": 415.0,
-        "mid": 457.5,
-        "max": 500.0
+        "mid": 442.2,
+        "max": 469.4
       },
       "pue_published": 1.09,
       "pue_class": "hyperscaler",
@@ -6561,6 +6981,8 @@
       ],
       "has_served_catalog": true,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Google Cloud (Vertex)",
       "disclosure_tier": "B"
     },
@@ -6627,6 +7049,8 @@
       ],
       "has_served_catalog": true,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Google (Gemini)",
       "disclosure_tier": "C"
     },
@@ -6682,6 +7106,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Groq",
       "disclosure_tier": "C"
     },
@@ -6732,6 +7158,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -6769,6 +7197,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -6821,6 +7251,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -6873,6 +7305,8 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -6931,6 +7365,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -6981,6 +7417,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -7018,6 +7456,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -7057,6 +7497,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -7107,6 +7549,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Meta (Llama)",
       "disclosure_tier": "D"
     },
@@ -7157,6 +7601,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "MiniMax",
       "disclosure_tier": "B"
     },
@@ -7219,6 +7665,8 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Mistral",
       "disclosure_tier": "A"
     },
@@ -7269,6 +7717,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Modal",
       "disclosure_tier": "D"
     },
@@ -7319,6 +7769,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -7369,6 +7821,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -7406,6 +7860,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Moonshot AI",
       "disclosure_tier": "C"
     },
@@ -7458,6 +7914,8 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -7516,6 +7974,8 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Nebius",
       "disclosure_tier": "B"
     },
@@ -7553,6 +8013,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -7590,6 +8052,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -7644,6 +8108,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Novita AI",
       "disclosure_tier": "D"
     },
@@ -7681,6 +8147,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Nscale",
       "disclosure_tier": "C"
     },
@@ -7735,6 +8203,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "NVIDIA (Nemotron / NIM)",
       "disclosure_tier": "C"
     },
@@ -7777,6 +8247,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "OpenAI",
       "disclosure_tier": "C"
     },
@@ -7827,6 +8299,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -7885,6 +8359,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Parasail",
       "disclosure_tier": "F"
     },
@@ -7935,6 +8411,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -7985,6 +8463,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -8037,6 +8517,8 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -8099,6 +8581,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -8138,6 +8622,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Perplexity",
       "disclosure_tier": "F"
     },
@@ -8188,6 +8674,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -8227,6 +8715,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -8264,6 +8754,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "SambaNova",
       "disclosure_tier": "D"
     },
@@ -8303,6 +8795,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "ByteDance (Seed)",
       "disclosure_tier": "C"
     },
@@ -8353,6 +8847,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "SiliconFlow",
       "disclosure_tier": "D"
     },
@@ -8390,6 +8886,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "StepFun",
       "disclosure_tier": "F"
     },
@@ -8431,6 +8929,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -8481,6 +8981,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -8523,6 +9025,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Tencent (Hunyuan)",
       "disclosure_tier": "A"
     },
@@ -8573,6 +9077,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Tenstorrent",
       "disclosure_tier": "F"
     },
@@ -8629,6 +9135,8 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Together",
       "disclosure_tier": "D"
     },
@@ -8679,6 +9187,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
       "disclosure_company": "Venice AI",
       "disclosure_tier": "F"
     },
@@ -8718,6 +9228,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
     },
@@ -8755,6 +9267,8 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "Z.AI",
       "disclosure_tier": "C"
     },
@@ -8796,6 +9310,8 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
       "disclosure_company": "xAI",
       "disclosure_tier": "F"
     }

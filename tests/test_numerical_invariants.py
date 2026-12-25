@@ -19,19 +19,8 @@ from __future__ import annotations
 import math
 import random
 import unittest
-from unittest import mock
 
 import token_carbon as tc
-
-FAKE_DCS = {
-    "aws-eu-west-1": {"zoneKey": "IE"},
-    "aws-us-east-1": {"zoneKey": "US-MIDA-PJM"},
-    "aws-us-west-2": {"zoneKey": "US-NW-PACW"},
-    "gcp-europe-west1": {"zoneKey": "BE"},
-    "gcp-us-central1": {"zoneKey": "US-MIDW-MISO"},
-    "azure-eastus": {"zoneKey": "US-MIDA-PJM"},
-    "azure-swedencentral": {"zoneKey": "SE"},
-}
 
 ALL_MODELS = sorted(tc.MODELS.keys())
 ALL_PROVIDERS = sorted(tc.PROVIDER_ZONES.keys())
@@ -195,9 +184,8 @@ class TestEstimateAndFootprintInvariants(unittest.TestCase):
                 self.assertGreaterEqual(est["prefill_it_wh"], 0.0)
                 self.assertLessEqual(est["prefill_it_wh"], est["it_wh_mid"] + 1e-9)
 
-    @mock.patch("grid.intensity", return_value=None)
-    @mock.patch("grid.data_centers", return_value=FAKE_DCS)
-    def test_footprint_invariants_across_random_requests(self, *_):
+    @tc.grid.offline_mode(pinned=True)
+    def test_footprint_invariants_across_random_requests(self):
         rng = random.Random(20260704)
         for trial in range(75):
             model = rng.choice(ALL_MODELS)
@@ -262,9 +250,8 @@ class TestEstimateAndFootprintInvariants(unittest.TestCase):
                     self.assertGreaterEqual(score, 1, k)
                     self.assertLessEqual(score, 5, k)
 
-    @mock.patch("grid.intensity", return_value=None)
-    @mock.patch("grid.data_centers", return_value=FAKE_DCS)
-    def test_pue_and_grid_intensity_linear_scaling_invariants(self, *_):
+    @tc.grid.offline_mode(pinned=True)
+    def test_pue_and_grid_intensity_linear_scaling_invariants(self):
         rng = random.Random(20260705)
         for trial in range(25):
             model = rng.choice(ALL_MODELS)
@@ -296,9 +283,8 @@ class TestEstimateAndFootprintInvariants(unittest.TestCase):
                 self.assertAlmostEqual(fp_z2.embodied_g, fp_p1.embodied_g, places=12)
                 self.assertAlmostEqual(fp_z2.usage_g_mid / fp_p1.usage_g_mid, i2 / i1, places=9)
 
-    @mock.patch("grid.intensity", return_value=None)
-    @mock.patch("grid.data_centers", return_value=FAKE_DCS)
-    def test_boundary_and_adversarial_inputs_never_produce_nan_or_inverted_bands(self, *_):
+    @tc.grid.offline_mode(pinned=True)
+    def test_boundary_and_adversarial_inputs_never_produce_nan_or_inverted_bands(self):
         edge_cases = [
             # All zeros
             {"model": "meta-llama/llama-3.1-8b-instruct", "provider_name": "DeepInfra",
@@ -333,9 +319,8 @@ class TestEstimateAndFootprintInvariants(unittest.TestCase):
                 self.assertLessEqual(fp.tokens_in_cached, fp.tokens_in)
                 self.assertIsInstance(fp.summary(), str)
 
-    @mock.patch("grid.intensity", return_value=None)
-    @mock.patch("grid.data_centers", return_value=FAKE_DCS)
-    def test_sdk_response_adapters_preserve_ordering_and_monotonicity(self, *_):
+    @tc.grid.offline_mode(pinned=True)
+    def test_sdk_response_adapters_preserve_ordering_and_monotonicity(self):
         # OpenAI, Anthropic, and Gemini response shapes must preserve 0 <= low <= mid <= high
         # and increase monotonically when output tokens grow.
         shapes = [
@@ -420,9 +405,8 @@ class TestUncertaintyGridAndValidationInvariants(unittest.TestCase):
                 self.assertLessEqual(lo2, lo1 + 1e-12)
                 self.assertGreaterEqual(hi2 + 1e-12, hi1)
 
-    @mock.patch("grid.intensity", return_value=None)
-    @mock.patch("grid.data_centers", return_value=FAKE_DCS)
-    def test_non_physical_parameters_rejected_with_value_error(self, *_):
+    @tc.grid.offline_mode(pinned=True)
+    def test_non_physical_parameters_rejected_with_value_error(self):
         base = {
             "model": "meta-llama/llama-3.1-8b-instruct",
             "provider_name": "DeepInfra",

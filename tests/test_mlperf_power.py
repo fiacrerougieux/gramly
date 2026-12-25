@@ -74,10 +74,24 @@ class MlperfPower(unittest.TestCase):
         run = power.measure(DETAIL, SUMMARY, TOTAL_ONLY, self.row(workload="gptj"))
         self.assertEqual(run["output_tokens_s"], 690)
 
+    def test_single_stream_uses_positive_finite_mean_latency(self):
+        row = self.row(workload="gptj", scenario="SingleStream")
+        summary = SUMMARY + "\nMean latency (ns) : 250000000"
+        run = power.measure(DETAIL, summary, TOTAL_ONLY, row)
+        self.assertEqual((run["samples_s"], run["output_tokens_s"]), (4, 276))
+        for bad in [SUMMARY, summary + "\nMean latency (ns) : 1", summary + "oops",
+                    *[summary.replace("250000000", v) for v in ("0", "-2", "NaN", "9" * 400, "1e-320")]]:
+            with self.subTest(summary=bad), self.assertRaises(ValueError):
+                power.measure(DETAIL, bad, TOTAL_ONLY, row)
+
     def test_bad_logs_are_rejected(self):
         for detail, summary in ((DETAIL, SUMMARY.replace("VALID", "INVALID")), (DETAIL + "\n" + DETAIL, SUMMARY),
+                                ("", SUMMARY), (DETAIL, SUMMARY + "\nResult is : INVALID"),
+                                (DETAIL, SUMMARY.replace("200", "9" * 400)),
+                                (DETAIL, SUMMARY.replace("200", "0.00000001")),
+                                (DETAIL, SUMMARY + "\nSamples per second : NaN"),
                                 (DETAIL, SUMMARY.replace("Tokens per second: 200", ""))):
-            with self.assertRaises(ValueError):
+            with self.subTest(detail=detail, summary=summary), self.assertRaises(ValueError):
                 power.measure(detail, summary, TOTAL_ONLY, self.row())
 
     def test_changed_logs_fail_the_check(self):

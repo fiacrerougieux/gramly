@@ -9,7 +9,7 @@ Lead with the provider disclosure rankings. Show what inference hosts and model 
 
 Gramly's strength is testing what those disclosures let us conclude. Keep the [meter comparisons](reports/Wall%20validation.md) and [routing decisions](reports/Router%20baseline%20audit.md) visible, especially when estimates miss the measurements or the evidence is too weak to recommend an endpoint. Prioritise filling evidence gaps and testing predictions against new measurements before adding another view of the same estimate.
 
-Maintain 100% statement coverage across the 12 core Python modules in CI. Test failure paths and assert observable outcomes. Coverage tells us which statements ran. Only comparisons with measurements can tell us how accurate the estimates are.
+Maintain 100% statement coverage across the 13 core Python modules in CI. Test failure paths and assert observable outcomes. Coverage tells us which statements ran. Only comparisons with measurements can tell us how accurate the estimates are.
 
 ## Verification commands
 
@@ -90,7 +90,7 @@ python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py
 
 ## Architecture map
 
-- **Core Python (repo root):** `token_carbon.py`, `grid.py`, `provenance.py`, `router.py`, `advisor.py`, `report.py`, `statusline.py`, `usage_import.py`, `otel.py`, `mcp_server.py`, `label.py`. Python >=3.11 **standard library only**; never add third-party runtime dependencies here.
+- **Core Python (repo root):** `token_carbon.py`, `grid.py`, `provenance.py`, `router.py`, `advisor.py`, `report.py`, `statusline.py`, `usage_import.py`, `usage_sources.py`, `otel.py`, `mcp_server.py`, `label.py`, `disclosure.py`. Python >=3.11 **standard library only**; never add third-party runtime dependencies here.
 - **Browser calculator (`docs/`):** `docs/index.html` (generated rankings), `docs/calculator.html`, `docs/research.html`, `docs/tools.html`, `docs/estimator.js`, `docs/lab/label.html`, `docs/disclosure-index.html`, `docs/lab/calibration.html`, `docs/copilot.html`, and `docs/llms.txt`. Must stay numerically aligned with Python (`tests/test_calculator_parity.py`).
 - **Local dashboard (`app/`):** Bun/TypeScript server (`app/src/`), static UI (`app/public/`), CLI wrapper (`app/cli.mjs`), and Python estimator sidecar (`app/sidecar/emissions_server.py`). Read [`app/AGENTS.md`](./app/AGENTS.md) when editing `app/`.
 - **Data (`data/`):** Curated JSON files (each entry citing a primary source) and script-generated JSON/CSV files. Full map in [`CONTRIBUTING.md`](./CONTRIBUTING.md); licensing and refresh commands in [`DATA_LICENSES.md`](./DATA_LICENSES.md).

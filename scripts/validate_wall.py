@@ -64,7 +64,7 @@ def meter_window(text, start, end, total_only=False):
     for fields in csv.reader(text.splitlines()):
         if not fields:
             continue
-        if fields[0] != "Time" or fields[2] != "Watts":
+        if len(fields) < 4 or fields[0] != "Time" or fields[2] != "Watts":
             raise ValueError("Unexpected SPL format")
         time = timestamp(fields[1])
         if start <= time < end:
@@ -72,14 +72,19 @@ def meter_window(text, start, end, total_only=False):
             if not (math.isfinite(power) and power > 0):
                 raise ValueError("Invalid meter reading")
             # Combined reading is already the sum. Never add channels to it.
-            channels = [
-                float(fields[i + 1])
-                for i in range(4, len(fields))
-                if fields[i] == "Watts"
-            ]
-            if total_only and not channels:
-                pass
-            elif not channels or not math.isclose(sum(channels), power, abs_tol=0.5):
+            channels = []
+            for i in range(4, len(fields)):
+                if fields[i] != "Watts":
+                    continue
+                if i + 1 == len(fields):
+                    raise ValueError("Missing channel reading")
+                channel = float(fields[i + 1])
+                if not math.isfinite(channel) or channel < 0:
+                    raise ValueError("Invalid channel reading")
+                channels.append(channel)
+            if not channels and not total_only:
+                raise ValueError("Missing power channels")
+            if channels and not math.isclose(sum(channels), power, abs_tol=0.5):
                 raise ValueError("Channel sum differs from total")
             samples.append((time, power))
     if (
@@ -96,43 +101,63 @@ def meter_window(text, start, end, total_only=False):
     return len(samples), statistics.mean(p for _, p in samples)
 
 
-def measure(detail, summary, spl, mode):
+def checked_window(detail, summary, spl, *, total_only=False):
+    """Use one validated timing window and run verdict for both MLPerf suites."""
+    verdicts = {v.strip() for v in re.findall(r"^[ \t]*Result is[ \t]*:(.*)$", summary, re.M)}
+    if verdicts != {"VALID"}:
+        raise ValueError("Invalid benchmark run")
     markers = {}
     for line in detail.splitlines():
         if line.startswith(":::MLLOG ") and '"power_' in line:
             item = json.loads(line[9:])
-            key = item["key"]
+            if not isinstance(item, dict):
+                raise ValueError("Invalid power timing marker")
+            key = item.get("key")
             if key in ("power_begin", "power_end"):
                 if key in markers:
                     raise ValueError("Repeated timing marker")
+                if not isinstance(item.get("value"), str):
+                    raise ValueError("Missing power timestamp")
                 markers[key] = item["value"]
-    if not re.search(r"^Result is\s*:\s*VALID\s*$", summary, re.M):
-        raise ValueError("Invalid benchmark run")
-    start, end = [timestamp(markers[k]) for k in ("power_begin", "power_end")]
-    n, watts = meter_window(spl, start, end)
+    if markers.keys() != {"power_begin", "power_end"}:
+        raise ValueError("Missing power timing marker")
+    start, end = timestamp(markers["power_begin"]), timestamp(markers["power_end"])
+    if end <= start:
+        raise ValueError("Empty or reversed power window")
+    n, watts = meter_window(spl, start, end, total_only=total_only)
+    mean_w = round(watts, 5)
+    if mean_w <= 0:
+        raise ValueError("Power rounds to zero")
+    return markers, n, mean_w
 
-    def rate(unit):
-        label = (
-            "Completed " + unit if mode == "Server" else unit.capitalize()
-        ) + " per second"
-        values = set(
-            map(
-                float,
-                re.findall(
-                    r"^" + label + r"[ \t]*:[ \t]*([0-9.]+)[ \t]*$", summary, re.M
-                ),
-            )
-        )
-        if len(values) != 1 or min(values) <= 0 or not math.isfinite(min(values)):
-            raise ValueError("Missing or inconsistent " + label)
-        return values.pop()
 
+def positive_metric(summary, label):
+    """Accept repeated identical values. Never skip a malformed or conflicting duplicate."""
+    matches = re.findall(r"^[ \t]*" + re.escape(label) + r"[ \t]*:(.*)$", summary, re.M)
+    values = {float(value) for value in matches}
+    if len(values) != 1:
+        raise ValueError("Missing or inconsistent " + label)
+    value = values.pop()
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError("Invalid " + label)
+    return value
+
+
+def rate(summary, mode, unit):
+    if mode not in MODES:
+        raise ValueError(f"Unsupported throughput scenario: {mode}")
+    label = "Completed " + unit if mode == "Server" else unit.capitalize()
+    return positive_metric(summary, label + " per second")
+
+
+def measure(detail, summary, spl, mode):
+    markers, n, watts = checked_window(detail, summary, spl)
     return dict(
         **markers,
         samples=n,
-        mean_w=round(watts, 5),
-        tokens_s=rate("tokens"),
-        requests_s=rate("samples"),
+        mean_w=watts,
+        tokens_s=rate(summary, mode, "tokens"),
+        requests_s=rate(summary, mode, "samples"),
     )
 
 

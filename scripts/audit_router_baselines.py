@@ -10,9 +10,8 @@ Usage:
 An offline report comes with a manifest (`reports/Router baseline audit.manifest.json`): the
 workload, the snapshot and estimator input hashes, the code revision, the hashes of the source files
 that ran (so a manifest written from a modified tree still says which bytes produced it) and a digest
-of the result. `--verify` reruns the audit offline from repository files only and checks three
-things separately: the output (digest), the inputs (hashes) and the code (source hashes). It says
-"reproduced" only when the inputs are the recorded ones and the digest matches; a matching digest
+of the result. `--verify` reruns the audit offline from repository files only. It checks the
+result digest, inputs, headline and complete rendered report, and reports source drift. A matching digest
 from changed inputs is "inputs_changed", because the published report no longer records what it was
 made from. Changed source files with a matching digest are reported but do not fail the check.
 """
@@ -56,6 +55,21 @@ def result_digest(audit: dict) -> str:
     return provenance.digest({k: v for k, v in audit.items() if k != "generated"})
 
 
+def _headline(audit: dict) -> dict:
+    summary = audit["summary_high"]
+    if not summary["n_models"]:
+        raise ValueError("The audit needs at least one model with two eligible endpoints.")
+    return {
+        "strategy": "high", "n_models": summary["n_models"], "n_abstain": summary["n_abstain"],
+        "threshold": audit["models"][0]["high"]["abstention"]["threshold"],
+        "n_interval_overlaps_all": summary["n_interval_overlaps_all"],
+    }
+
+
+def _snapshot_note(snapshot: Path, checked: str) -> str:
+    return f"saved snapshot `{snapshot.name}` (fetched {checked}), annual grid averages"
+
+
 def build_manifest(audit: dict, snapshot: Path) -> dict:
     snap_meta = json.loads(snapshot.read_text()).get("_meta", {})
     return {
@@ -69,30 +83,34 @@ def build_manifest(audit: dict, snapshot: Path) -> dict:
         "provenance": provenance.record(),
         "sources": provenance.input_hashes(AUDIT_SOURCES),
         "result_digest": result_digest(audit),
-        "headline": {"strategy": "high", "n_models": audit["summary_high"].get("n_models"),
-                     "n_abstain": audit["summary_high"].get("n_abstain")},
+        "headline": _headline(audit),
     }
 
 
-def verify_manifest(manifest_path: Path = DEFAULT_MANIFEST) -> dict:
-    """Rebuild an offline audit from its manifest and check output, inputs and code separately.
+def verify_manifest(manifest_path: Path = DEFAULT_MANIFEST, report_path: Path = DEFAULT_REPORT) -> dict:
+    """Replay the recorded workload, including the published headline and Markdown.
 
-    status: 'reproduced' (recorded inputs, same digest); 'inputs_changed' (an input's bytes differ,
-    whatever the digest: the published report no longer records what it was made from); 'mismatch'
-    (recorded inputs, different digest: the code changed the numbers). `changed_sources` lists source
-    files whose bytes differ from the recorded run (None when the manifest predates source hashes).
+    Restore the publication date and estimator version for a date-independent comparison.
+    Input drift takes precedence over result drift. A source change alone is advisory.
     """
-    man = json.loads(manifest_path.read_text())
+    man = json.loads(manifest_path.read_text(encoding="utf-8"))
     snapshot = ROOT / man["snapshot"]["path"]
     now = provenance.record()
     changed = provenance.changed_inputs(man["provenance"], now)
-    if provenance.file_sha256(snapshot) != man["snapshot"]["sha256"]:
+    snap = json.loads(snapshot.read_text(encoding="utf-8"))
+    checked = snap["_meta"]["checked"]
+    if provenance.file_sha256(snapshot) != man["snapshot"]["sha256"] or checked != man["snapshot"]["checked"]:
         changed.append(man["snapshot"]["path"])
-    audit = run_audit(json.loads(snapshot.read_text())["models"],
+    audit = run_audit(snap["models"],
                       prompt_tokens=man["workload"]["prompt_tokens"],
                       output_tokens=man["workload"]["output_tokens"], offline_grid=True)
     got = result_digest(audit)
     output_matches = got == man["result_digest"]
+    headline = _headline(audit)
+    headline_matches = headline == man.get("headline")
+    rendered = render_markdown({**audit, "generated": man["generated"]}, _snapshot_note(snapshot, checked),
+                               version=man["provenance"]["estimator_version"])
+    report_matches = report_path.is_file() and report_path.read_text(encoding="utf-8") == rendered
     rec_sources = man.get("sources")
     changed_sources = None
     if rec_sources:
@@ -100,11 +118,16 @@ def verify_manifest(manifest_path: Path = DEFAULT_MANIFEST) -> dict:
         changed_sources = sorted(k for k, v in rec_sources.items() if cur.get(k) != v)
     if changed:
         status = "inputs_changed"
-    elif output_matches:
-        status = "reproduced"
-    else:
+    elif not output_matches:
         status = "mismatch"
+    elif not headline_matches:
+        status = "headline_changed"
+    elif not report_matches:
+        status = "report_changed"
+    else:
+        status = "reproduced"
     return {"status": status, "output_matches": output_matches,
+            "headline": headline, "headline_matches": headline_matches, "report_matches": report_matches,
             "recorded_digest": man["result_digest"], "digest": got,
             "changed_inputs": changed, "changed_sources": changed_sources,
             "recorded_commit": man["provenance"]["code"]["commit"],
@@ -287,23 +310,32 @@ def run_audit(endpoints_by_model: dict[str, list[dict]], *,
     }
 
 
-def render_markdown(audit: dict, source_note: str) -> str:
+def render_markdown(audit: dict, source_note: str, *, version: str = tc.__version__) -> str:
     sh = audit["summary_high"]
     sm = audit["summary_mid"]
     w = audit["workload"]
+    threshold = _headline(audit)["threshold"]
     lines = [
         "# Router baseline audit: full task carbon vs. grid-only, price, and speed",
         "",
-        f"*Generated: {audit['generated']} (`grams-per-token v{tc.__version__}`) by `scripts/audit_router_baselines.py`.*",
+        f"*Generated: {audit['generated']} (`grams-per-token v{version}`) by `scripts/audit_router_baselines.py`.*",
         f"*Source: {source_note}. Representative workload: `{w['prompt_tokens']}` prompt / `{w['output_tokens']}` output tokens (operational CO2e).*",
-        *(["*Replay: `python3 scripts/audit_router_baselines.py --verify` rebuilds these numbers offline, from repository files only, and checks them against `Router baseline audit.manifest.json` (input and source hashes, code revision, result digest).*"]
-          if "saved snapshot" in source_note else []),
+        *(["*Run `python3 scripts/audit_router_baselines.py --verify` to check the inputs, numerical results, headline and this report offline. The replay also lists any changed source files.*"]
+          if audit["offline_grid"] else []),
         "",
-        "## 1. Executive summary",
+        "## 1. When can we choose an endpoint?",
         "",
-        f"Across **{sh['n_models']} live multi-endpoint open-weight models** ({sh['total_endpoints']} active endpoints on OpenRouter), we compare `router.py`'s full attributed task-carbon ranking (`IT energy x PUE x harmonised lifecycle grid intensity`) against five decision baselines: legacy grid-only ranking (`PUE x grid intensity`), static annual-mean placement, carbon-blind default (equal-weight mean across active endpoints), cheapest endpoint (`:floor`), and fastest throughput (`:nitro`, when telemetry is exposed).",
+        f"The router abstained on **{sh['n_abstain']}/{sh['n_models']} models ({sh['abstain_pct']:.1f}%)**. "
+        f"We compared {sh['total_endpoints']} endpoints in total, ranking them within each model by their upper CO2e estimate. "
+        f"The leader needs a paired score of at least {threshold:.2f} against every alternative to clear the decision rule.",
         "",
-        f"> **Disclosure uncertainty & abstention finding:** Under today's provider disclosure, the top-ranked endpoint's paired uncertainty band overlaps at least one alternative (`P < 85%`) on **{sh['n_abstain']}/{sh['n_models']} models ({sh['abstain_pct']:.1f}%)** (`high` strategy; full `[low, high]` intervals overlap every alternative on **{sh['n_interval_overlaps_all']}/{sh['n_models']}** models). All percentage differences below are **location-based attributed Scope 2 differences**, not guaranteed physical abatement.",
+        f"For **{sh['n_interval_overlaps_all']} of {sh['n_models']} models**, the leader’s full range overlaps every alternative. "
+        "The paired score can still distinguish endpoints because it cancels shared model and hardware assumptions "
+        "when both have the same IT energy estimate, while retaining uncertainty about serving load. "
+        "We have no paired meter readings to calibrate these scores or verify a reduction in emissions.",
+        "",
+        "The tables compare rankings even when the router abstains. Carbon differences use the baseline as the denominator. "
+        "A positive difference means the carbon ranking gives a lower estimate. A positive cost delta means it costs more.",
         "",
         "| Strategy | Baseline compared | Applicable models | Disagreement rate | Median attributed mid CO2e diff (when disagree) | Median attributed high CO2e diff (when disagree) | Median cost delta (when disagree) |",
         "|---|---|---:|---:|---:|---:|---:|",
@@ -332,9 +364,9 @@ def render_markdown(audit: dict, source_note: str) -> str:
         "",
         "## 2. Where full task carbon disagrees with grid-only (`PUE x I`)",
         "",
-        "Cases where hardware efficiency (e.g. Blackwell/GB200/FP4 vs. Hopper/BF16) or tighter energy uncertainty overrides a cleaner nominal electricity grid:",
+        "The full estimate multiplies IT energy by facility overhead (PUE) and grid intensity. The grid-only ranking omits IT energy.",
         "",
-        "| Model | Strategy | Full-carbon pick (HW · grid·PUE · mid mg) | Grid-only pick (HW · grid·PUE · mid mg) | Attributed mid diff | Attributed high diff |",
+        "| Model | Strategy | Carbon leader (HW · grid·PUE · mid mg) | Grid-only leader (HW · grid·PUE · mid mg) | Attributed mid diff | Attributed high diff |",
         "|---|---|---|---|---:|---:|",
     ])
     dis_grid_rows = []
@@ -360,14 +392,16 @@ def render_markdown(audit: dict, source_note: str) -> str:
         "",
         "## 3. Full task carbon vs. cheapest (`:floor`) per model (`strategy='high'`)",
         "",
-        "| Model | Endpoints (pinned) | Abstain (tie-set) | Full-carbon pick | Mid / High mg | $/1k reqs | Cheapest (`:floor`) | Mid / High mg | $/1k reqs | Attributed mid diff | Cost delta |",
-        "|---|---:|---|---|---:|---:|---|---:|---:|---:|---:|",
+        "The lowest paired score is rounded to three decimals. The decision uses the unrounded value.",
+        "",
+        "| Model | Endpoints (pinned) | Decision | Lowest paired score | Lowest upper estimate | Mid / High mg | $/1k reqs | Cheapest (`:floor`) | Mid / High mg | $/1k reqs | Attributed mid diff | Cost delta |",
+        "|---|---:|---|---:|---|---:|---:|---|---:|---:|---:|---:|",
     ])
     for r in audit["models"]:
         fc = r["high"]["full_carbon"]
         ch = r["high"]["cheapest"]
-        ab = r["high"].get("abstention", {})
-        ab_s = f"yes ({len(ab.get('tie_tags', []))}/{r['n_endpoints']})" if ab.get("abstain") else "no"
+        ab = r["high"]["abstention"]
+        ab_s = "Abstain" if ab["abstain"] else "Clears threshold"
         fc_mg = f"{fc['carbon_g_mid']*1000:.1f} / {fc['carbon_g_high']*1000:.1f}"
         fc_c = f"${fc['task_cost_usd']*1000:.3f}" if fc["task_cost_usd"] is not None else "-"
         if ch:
@@ -380,19 +414,21 @@ def render_markdown(audit: dict, source_note: str) -> str:
         else:
             ch_tag = ch_mg = ch_c = saved = cd_s = "-"
         lines.append(
-            f"| `{r['model']}` | {r['n_endpoints']} ({r['n_pinned']}) | {ab_s} | `{fc['tag']}` | {fc_mg} | {fc_c} | "
+            f"| `{r['model']}` | {r['n_endpoints']} ({r['n_pinned']}) | {ab_s} | {ab['min_prob_lower']:.3f} | `{fc['tag']}` | {fc_mg} | {fc_c} | "
             f"{ch_tag} | {ch_mg} | {ch_c} | {saved} | {cd_s} |"
         )
 
     lines.extend([
         "",
-        "## 4. Key findings for carbon-aware routing",
+        "## 4. What the comparisons can tell us",
         "",
-        f"1. **Endpoint abstention dominates under today's disclosure ({sh['n_abstain']}/{sh['n_models']} models):** Because OpenRouter providers rarely pin a single region or report metered per-endpoint energy or serving concurrency (which swings J/tok up to 32x in `arXiv:2608.06188`), paired uncertainty bands overlap across endpoints of the same model even after cancelling shared model/hardware error. Choosing a smaller/sparser model is currently a far more reliable lever than single-model endpoint routing, and this real-world abstention rate is the strongest empirical case for provider disclosure.",
-        "2. **Attribution, backfill, and demand signals (not physical abatement):** Ranking on average location-based grid intensity reallocates Scope 2 attribution; it does not guarantee physical system-wide emission reductions. On pre-provisioned third-party API capacity, steering requests to a cleaner endpoint can backfill other tenants onto dirtier capacity (`arXiv:2602.19310`), so API-level provider selection is best framed as a transparent **demand signal** rewarding disclosure rather than physical abatement. Conservative `high` differences are positive by construction (since `high` minimises that bound) and can carry significant price markups.",
-        "3. **Static geography vs. dynamic grid & carbon-blind default:** Comparing against static annual-mean placement separates permanent geography/hardware gains from live hourly grid dynamics (in offline snapshot mode, static annual-mean matches 0% disagreement by construction; run without `--offline` to measure live hourly deltas). Comparing against the equal-weight mean across active endpoints approximates OpenRouter's carbon-blind default load balancing.",
-        "4. **Grid-only vs. full task carbon:** Where a model is served across heterogeneous hardware fleets or quantizations (e.g. FP4 on Blackwell/GB200 vs. BF16/FP8 on Hopper/MI300X), ranking on `PUE x grid intensity` alone misses 2-4x IT energy differences.",
-        "5. **Session cache stickiness & telemetry gaps (`:nitro` / latency):** Switching providers mid-conversation forfeits warm prompt caches (raising turn emissions +126% to +632% in `arXiv:2610.35230`; pass `--current-provider` with `--cached-tokens` to price cold-prefill penalties). OpenRouter's public `/endpoints` response also frequently returns `null` for `throughput_last_30m` and `latency_last_30m`, meaning external customers cannot filter latency/throughput SLOs systematically without active probing or provider telemetry disclosure.",
+        "- **Attribution.** The estimates use average grid intensity. Tracking how much electricity generation actually changed would require different evidence. The conservative strategy minimises the high estimate by construction.",
+        "- **Annual grid.** The offline replay uses annual means for both rankings. Their agreement cannot tell us how much hourly routing would change.",
+        "- **Equal weights.** We give each endpoint the same weight because we do not know the actual traffic split. We count a disagreement when the mean midpoint exceeds the carbon leader’s midpoint by more than 1%.",
+        "- **Price and speed.** Each baseline needs at least one endpoint with the relevant data. Missing throughput or prices limit these comparisons. Switching endpoints can also lose cached prompts, a cost this one-request comparison omits.",
+        "",
+        "To test a decision, run the same workload on the leading endpoint and its closest alternative. "
+        "Record the serving region, hardware, load and energy at the same meter boundary on both.",
         "",
     ])
     return "\n".join(lines)
@@ -409,11 +445,16 @@ def main() -> None:
     ap.add_argument("--out-tokens", type=int, default=router.DEFAULT_OUTPUT_TOKENS)
     ap.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST, help="Manifest path (offline reports)")
     ap.add_argument("--verify", action="store_true",
-                    help="Rebuild the published offline audit from its manifest and compare digests")
+                    help="Check inputs, results, headline and report against the offline replay")
     args = ap.parse_args()
 
     if args.verify:
-        res = verify_manifest(args.manifest)
+        if args.write_report or args.save_snapshot:
+            ap.error("--verify cannot be combined with write options")
+        try:
+            res = verify_manifest(args.manifest, args.report)
+        except (OSError, KeyError, ValueError) as exc:
+            ap.error(f"Cannot replay the audit: {exc}")
         print(json.dumps(res, indent=2))
         if res["status"] == "inputs_changed":
             what = ("The digest still matches, but the published audit records other input bytes"
@@ -424,6 +465,10 @@ def main() -> None:
             print("Same inputs, different numbers: a code change moved the published audit"
                   + (f" ({', '.join(res['changed_sources'])})" if res["changed_sources"] else "")
                   + ". Regenerate the report and manifest.", file=sys.stderr)
+        elif res["status"] == "headline_changed":
+            print("The manifest headline differs from the recomputed routing decisions.", file=sys.stderr)
+        elif res["status"] == "report_changed":
+            print(f"The report {args.report} is missing or differs from the offline replay.", file=sys.stderr)
         elif res["changed_sources"]:
             print(f"Reproduced; source files changed since the recorded run without moving the numbers: "
                   f"{', '.join(res['changed_sources'])}.", file=sys.stderr)
@@ -432,29 +477,30 @@ def main() -> None:
     if args.offline:
         snap = json.loads(args.snapshot.read_text())
         eps_by_model = snap["models"]
-        src_note = f"saved snapshot `{args.snapshot.name}` (fetched {snap['_meta']['checked']}), annual grid averages"
+        src_note = _snapshot_note(args.snapshot, snap["_meta"]["checked"])
     else:
         eps_by_model = fetch_all_model_endpoints(sorted(tc.MODELS))
         src_note = f"live OpenRouter `/api/v1/models/{{id}}/endpoints` ({dt.date.today().isoformat()})"
-        if args.save_snapshot:
-            payload = {
-                "_meta": {
-                    "checked": dt.date.today().isoformat(),
-                    "description": "Public OpenRouter model endpoint catalog snapshot for offline baseline routing audits.",
-                    "source": "https://openrouter.ai/api/v1/models/{model}/endpoints",
-                },
-                "models": eps_by_model,
-            }
-            args.snapshot.write_text(json.dumps(payload, indent=2) + "\n")
-            print(f"Saved snapshot ({len(eps_by_model)} models) to {args.snapshot}")
-
     audit = run_audit(
         eps_by_model,
         prompt_tokens=args.in_tokens,
         output_tokens=args.out_tokens,
         offline_grid=args.offline,
     )
+    if not audit["models"]:
+        ap.error("No models with at least two eligible endpoints. No files written.")
     md = render_markdown(audit, src_note)
+    if args.save_snapshot and not args.offline:
+        payload = {
+            "_meta": {
+                "checked": dt.date.today().isoformat(),
+                "description": "Public OpenRouter model endpoint catalog snapshot for offline baseline routing audits.",
+                "source": "https://openrouter.ai/api/v1/models/{model}/endpoints",
+            },
+            "models": eps_by_model,
+        }
+        args.snapshot.write_text(json.dumps(payload, indent=2) + "\n")
+        print(f"Saved snapshot ({len(eps_by_model)} models) to {args.snapshot}")
     if args.write_report:
         args.report.write_text(md)
         print(f"Wrote {args.report}")

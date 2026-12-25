@@ -15,7 +15,7 @@
   "provenance": {
     "estimator_version": "0.11.0",
     "code": {
-      "commit": "90516abe98025b7f29be91ce83bdc7179608b471",
+      "commit": "21d15a876dcbdca40407b4bcc37531a3c81e735c",
       "dirty": true
     },
     "inputs": {
@@ -31,16 +31,18 @@
     }
   },
   "sources": {
-    "token_carbon.py": "ec3ff77802b6016d35cf0f597d09676cb585f1be961a679afb16e3ae0bef78bd",
+    "token_carbon.py": "ad3206b800ab10c0e7830519bfba7fdad59433052ea2abb1964e56584a90a5e7",
     "grid.py": "0b27bce9c3dcb327930fe7cc10ae98b7728226b5a24947f74ddbdabe116a7d5a",
     "router.py": "63ebab942d5b331e2ac3cc55422f14ea41f9b7941a262fdc4c876c9cc6b28150",
     "provenance.py": "3a562141a3c2ce224cda0897136e7118884467e660640febe71d59a5a0a526b1",
-    "scripts/audit_router_baselines.py": "7712ba802ef07b47939090ba148c9f75c45fe11e8c31e0a6d0e008a0b1aef67b"
+    "scripts/audit_router_baselines.py": "958a9ccba24036b27ef6084b1a0fdc90c0bfc0c8ff7838ddceb524e4d9453a10"
   },
   "result_digest": "0aa2cd573ca02b15863d21361bcafcc01cb6a1a6b77d0dbd3893543e88ff009b",
   "headline": {
     "strategy": "high",
     "n_models": 17,
-    "n_abstain": 15
+    "n_abstain": 15,
+    "threshold": 0.85,
+    "n_interval_overlaps_all": 17
   }
 }

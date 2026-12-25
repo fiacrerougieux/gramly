@@ -10,17 +10,94 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import label  # noqa: E402
+import disclosure  # noqa: E402
 import report  # noqa: E402
 import usage_import as ui  # noqa: E402
 
 
 class EndpointLabelTests(unittest.TestCase):
+    def test_disclosure_tiers_and_cap_at_boundaries(self):
+        for share, tier in [(0, "F"), (.14999, "F"), (.15, "D"), (.2, "C"), (.3, "B"),
+                            (.4, "A"), (.75, "S"), (1, "S")]:
+            with self.subTest(share=share):
+                self.assertEqual(disclosure.tier_for_share(share)[0], tier)
+                capped = disclosure.tier_for_share(share, estimable=False)
+                self.assertEqual(capped[0], "C" if share >= .3 else tier)
+        for invalid in (-1, 1.01, float("nan")):
+            with self.assertRaisesRegex(ValueError, "Invalid disclosure share"):
+                disclosure.tier_for_share(invalid)
+
+    def test_scores_reject_ambiguous_alias_and_isolate_labels(self):
+        maker = {"role": "maker", "zones_key": "shared",
+                 "grades": {key: {"g": 0} for key in disclosure.CRITERIA_WEIGHTS}}
+        with self.assertRaisesRegex(ValueError, "Ambiguous disclosure provider"):
+            disclosure.provider_scores({"providers": {"One": maker, "Shared": maker}})
+        score = label._provider_disclosure("Azure")
+        score["tier"] = "changed"
+        self.assertNotEqual(label._provider_disclosure(" AZURE ")["tier"], "changed")
+
+    def test_disclosure_matches_index_by_company_and_provider(self):
+        index = json.loads((ROOT / "data" / "disclosure_index.json").read_text(encoding="utf-8"))
+        lookup = report._provider_disclosure_lookup()
+        for company in index["companies"]:
+            expected = {k: company[k] for k in ("tier", "points", "max_points", "share_pct")}
+            for key in {company["name"], company["zones_key"]}:
+                with self.subTest(provider=key):
+                    for score in (label._provider_disclosure(key), lookup[key.lower()]):
+                        self.assertEqual(score["company"], company["name"])
+                        self.assertEqual({k: score[k] for k in expected}, expected)
+
+    def test_region_tag_uses_evidence_and_ignores_local_map(self):
+        model = "openai/gpt-oss-120b"
+        args = [model, "--provider", "Google", "--endpoint-tag", "google-vertex/us", "--json"]
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(label.grid, "CACHE", Path(directory)):
+            poisoned = {k: {"zoneKey": "FR"} for k in label.grid.REGION_FALLBACK}
+            (Path(directory) / "data_centers.json").write_text(json.dumps(poisoned))
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(label.main(args), 0)
+        row = json.loads(buf.getvalue())
+        self.assertIn("endpoint tag google-vertex/us", row["location_confidence"])
+        self.assertNotIn("FR", row["zones"])
+        self.assertGreater(row["data_quality"]["location"], 1)
+        self.assertEqual(row["disclosed_vs_modelled"][0]["status"], "disclosed")
+        with self.assertRaisesRegex(ValueError, "No region"):
+            label.endpoint_label(model, "Google", endpoint_tag="google-vertex/unknown")
+        with self.assertRaisesRegex(ValueError, "either"):
+            label.endpoint_label(model, "Google", endpoint_tag="google-vertex/us", zones=["FR"])
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            label.main(args + ["--rfp", "Google,Amazon Bedrock"])
+
+    def test_user_overrides_are_not_provider_disclosures(self):
+        lbl = label.endpoint_label("openai/gpt-oss-120b", "Amazon Bedrock", zones=["FR"], hardware="h100", pue=1.1)
+        self.assertEqual([r["status"] for r in lbl.disclosed_vs_modelled[:3]], ["user supplied"] * 3)
+
+    def test_grid_range_includes_on_site_generation(self):
+        for provider in ("OpenAI", "xAI"):
+            with self.subTest(provider):
+                lbl = label.endpoint_label("openai/gpt-oss-120b", provider)
+                grid = lbl.grid_g_per_kwh
+                self.assertLess(grid["min"], grid["mid"])
+                self.assertLess(grid["mid"], grid["max"])
+                session = lbl.per_coding_session
+                self.assertAlmostEqual(grid["mid"] * session["meter_kwh_mid"], session["usage_g_mid"], delta=.002)
+
+    def test_price_aliases_and_cached_prompt_rates_match_the_usage_report(self):
+        for model, dated in report.PRICE_ALIASES.items():
+            self.assertEqual(report.list_price(model), report.PRICES["models"][dated])
+            self.assertEqual(report.list_price(model, rows={model: {"input": 1}, dated: {"input": 2}}), {"input": 1})
+        for rate, expected in [(None, 2), (0, 0), (0.5, 0.5)]:
+            price = {"input": 2, "output": 5, "cache_read": rate}
+            with self.subTest(rate), mock.patch.dict(report.PRICES["models"], {"test": price}):
+                self.assertEqual(label._model_price_usd("test", uncached_in=0, cached_in=10**6, out_tokens=0), expected)
+
     def test_meter_energy_includes_pue_once(self):
         args = ("minimax/minimax-m2.5", "Amazon Bedrock")
         base = label.endpoint_label(*args, pue=1.0)
@@ -189,10 +266,12 @@ class EndpointLabelTests(unittest.TestCase):
         self.assertIn("--assume-closed-size", err_buf.getvalue())
 
     def test_docs_label_html_is_offline_and_emdash_free(self):
+        from scripts.site_assets import versioned
+
         html_text = (ROOT / "docs" / "lab" / "label.html").read_text(encoding="utf-8")
         self.assertNotIn("\u2014", html_text)
         self.assertNotIn("https://cdn", html_text)
-        self.assertIn('<script src="../estimator.js"></script>', html_text)
+        self.assertIn(f'<script src="../{versioned("estimator.js")}"></script>', html_text)
 
 
 class ProcurementExportTests(unittest.TestCase):
@@ -252,6 +331,7 @@ class ProcurementExportTests(unittest.TestCase):
                                   method="test")
         proc = report.build_procurement_export(rep)
         rows = {r["provider"]: r for r in proc["by_provider"]}
+        self.assertEqual(rows["Nebius"]["disclosure_tier"], label._provider_disclosure("Nebius")["tier"])
         self.assertGreater(est["b"]["mid"], 5 * est["a"]["mid"])
         for c in calls:
             row, e = rows[c.provider], est[c.call_id]

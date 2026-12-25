@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import type { EmissionRequest, EmissionResult } from "./emissions.ts";
+import { EXTRA_MODELS, MODEL_ALIASES, PRICE_ALIASES, PROVIDER_PROFILES } from "./estimator_profiles.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -20,17 +21,24 @@ interface EstimatorITResult {
   emb: number;
 }
 
+type GridProfile = (typeof PROVIDER_PROFILES)[""]["defaultGrid"];
+type MeterResult = {
+  usageLo: number;
+  usageMid: number;
+  usageHi: number;
+  emb: number;
+  whLo: number;
+  whMid: number;
+  whHi: number;
+};
+
 interface EstimatorModule {
   MODELS: Array<unknown[]>;
-  PROV: Array<Record<string, unknown>>;
-  HW: Record<string, Record<string, unknown>>;
-  ZI: Record<string, number>;
-  CLOUD: Record<string, string>;
-  GR: Record<string, string[]>;
-  GR_W: Record<string, Record<string, number>>;
-  PUE_CLS: Record<string, [number, number, number]>;
-  PUE_DEF: [number, number, number];
   MODEL_CAVEATS: Record<string, string>;
+  sizedModel: (id: string, total: number, active: number, known?: unknown[], sweep?: boolean) => unknown[];
+  combineSizeBands: (sizeLo: number, serveLo: number, mid: number, serveHi: number, sizeHi: number) => [number, number];
+  meterFootprint: (it: EstimatorITResult, pue: number[], grid: GridProfile["grid"]) => MeterResult;
+  estimateQuality: (it: EstimatorITResult, quality: GridProfile["quality"]) => GridProfile["quality"];
   estimateIT: (
     m: unknown[],
     p: Record<string, unknown>,
@@ -42,11 +50,7 @@ interface EstimatorModule {
     reg?: string,
     batchOv?: number | null,
   ) => EstimatorITResult;
-  blendZone: (z: string, btm: Record<string, unknown> | null) => [number, number, number];
   predDur: (activeB: number, out: number, u: number, c: number, qBits: number, lStar: number) => number;
-  combineLogRss: (mid: number, factors: Array<[number, number, number]>) => [number, number];
-  mean: (arr: number[]) => number;
-  wMean: (vals: number[], weights: number[]) => number;
 }
 
 const LOCAL_PROVIDERS = new Set(["ollama", "lmstudio", "lm-studio", "local", "vllm", "llama.cpp", "llamacpp"]);
@@ -65,17 +69,6 @@ interface ListPricesDb {
   models: Record<string, { input?: number; output?: number; cache_read?: number | null; cache_write?: number | null }>;
 }
 
-interface ProviderZonesDb {
-  groups: Record<string, string[]>;
-  group_weights?: Record<string, Record<string, number>>;
-  providers: Record<string, Record<string, unknown>>;
-}
-
-interface ProviderHardwareDb {
-  provider_defaults?: Record<string, { large_moe?: unknown; dense_or_small?: unknown }>;
-  global_fallback?: { large_moe?: unknown; dense_or_small?: unknown };
-}
-
 interface AnnualIntensityDb {
   _meta?: { fetched?: string };
   zones: Record<string, { intensity: number; year?: number; source?: string }>;
@@ -83,29 +76,6 @@ interface AnnualIntensityDb {
 
 function readJson<T>(filePath: string): T {
   return JSON.parse(fs.readFileSync(filePath, "utf8")) as T;
-}
-
-function normalizeHwMix(raw: unknown): Record<string, number> {
-  if (!raw) return { h100: 1 };
-  if (typeof raw === "string") return { [raw]: 1 };
-  if (Array.isArray(raw)) {
-    const out: Record<string, number> = {};
-    for (const item of raw) {
-      if (Array.isArray(item) && item.length === 2) {
-        out[String(item[0])] = Number(item[1]);
-      }
-    }
-    return Object.keys(out).length ? out : { h100: 1 };
-  }
-  if (typeof raw === "object") {
-    const out: Record<string, number> = {};
-    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-      const n = Number(v);
-      if (Number.isFinite(n) && n > 0) out[k] = n;
-    }
-    return Object.keys(out).length ? out : { h100: 1 };
-  }
-  return { h100: 1 };
 }
 
 function normalizeModelSlug(rawModel: string, provider: string | null): string {
@@ -156,23 +126,6 @@ function normalizeModelSlug(rawModel: string, provider: string | null): string {
   return maker ? `${maker}/${body}` : body;
 }
 
-function combineBandsQuadrature(
-  sizeLoMid: number,
-  serveLo: number,
-  mid: number,
-  serveHi: number,
-  sizeHiMid: number,
-): [number, number] {
-  if (mid <= 0) return [0, Math.max(serveHi, sizeHiMid, 0)];
-  const loServe = serveLo > 0 && serveLo < mid ? Math.log(mid / serveLo) : 0;
-  const hiServe = serveHi > mid ? Math.log(serveHi / mid) : 0;
-  const loSize = sizeLoMid > 0 && sizeLoMid < mid ? Math.log(mid / sizeLoMid) : 0;
-  const hiSize = sizeHiMid > mid ? Math.log(sizeHiMid / mid) : 0;
-  const lo = serveLo <= 0 || sizeLoMid <= 0 ? 0 : mid * Math.exp(-Math.hypot(loServe, loSize));
-  const hi = mid * Math.exp(Math.hypot(hiServe, hiSize));
-  return [lo, hi];
-}
-
 /**
  * Zero-Python in-process estimator backed directly by parity-tested docs/estimator.js
  * and the repository's curated JSON data tables (no forked physics or constants).
@@ -181,19 +134,17 @@ export class JsFallbackEstimator {
   private est: EstimatorModule;
   private sizesDb: ClosedSizesDb;
   private pricesDb: ListPricesDb;
-  private zonesDb: ProviderZonesDb;
-  private hwDb: ProviderHardwareDb;
   private annualDb: AnnualIntensityDb;
   private modelsBySlug: Map<string, unknown[]>;
-  private providerKeyByLower: Map<string, string>;
+  private providerKeyByLower = new Map(
+    Object.keys(PROVIDER_PROFILES).map(key => [key.toLowerCase(), key as keyof typeof PROVIDER_PROFILES]),
+  );
   private customSizesPath: string;
 
   constructor(options?: { customSizesPath?: string }) {
     this.est = require(path.join(REPO_ROOT, "docs", "estimator.js")) as EstimatorModule;
     this.sizesDb = readJson<ClosedSizesDb>(path.join(DATA_DIR, "closed_model_sizes.json"));
     this.pricesDb = readJson<ListPricesDb>(path.join(DATA_DIR, "list_prices.json"));
-    this.zonesDb = readJson<ProviderZonesDb>(path.join(DATA_DIR, "provider_zones.json"));
-    this.hwDb = readJson<ProviderHardwareDb>(path.join(DATA_DIR, "provider_hardware.json"));
     this.annualDb = readJson<AnnualIntensityDb>(path.join(DATA_DIR, "annual_intensity.json"));
     this.customSizesPath =
       options?.customSizesPath ??
@@ -201,13 +152,9 @@ export class JsFallbackEstimator {
       path.resolve(import.meta.dir, "..", "data", "custom_sizes.json");
 
     this.modelsBySlug = new Map<string, unknown[]>();
-    for (const m of this.est.MODELS) {
+    for (const m of [...this.est.MODELS, ...EXTRA_MODELS]) {
       const slug = String(m[1] || "").toLowerCase();
       if (slug) this.modelsBySlug.set(slug, m);
-    }
-    this.providerKeyByLower = new Map<string, string>();
-    for (const k of Object.keys(this.zonesDb.providers)) {
-      this.providerKeyByLower.set(k.toLowerCase(), k);
     }
   }
 
@@ -233,7 +180,7 @@ export class JsFallbackEstimator {
       ok: true,
       backend: "js-fallback",
       version: this.annualDb._meta?.fetched ? `js-${this.annualDb._meta.fetched}` : "js-fallback",
-      models: this.est.MODELS.length,
+      models: this.modelsBySlug.size,
       live_grid: false,
     };
   }
@@ -266,8 +213,21 @@ export class JsFallbackEstimator {
     return { ok: true, custom };
   }
 
+  /** Listed IDs can end in a date or "-latest". Removing it would point to another model. */
+  private listedModelId(rawModel: string): string | null {
+    const id = rawModel.trim().toLowerCase().replace(/\[[^\]]*\]$/, "");
+    return id.includes("/") && (Object.hasOwn(this.pricesDb.models, id) || this.modelsBySlug.has(id)) ? id : null;
+  }
+
+  private listPrice(slug: string) {
+    const prices = this.pricesDb.models;
+    if (Object.hasOwn(prices, slug)) return prices[slug];
+    const key = Object.hasOwn(PRICE_ALIASES, slug) ? PRICE_ALIASES[slug] : null;
+    return key ? prices[key] : undefined;
+  }
+
   private callCostUsd(slug: string, promptTokens: number, cachedTokens: number, cacheWriteTokens: number, outTokens: number): number | null {
-    const p = this.pricesDb.models?.[slug];
+    const p = this.listPrice(slug);
     if (!p) return null;
     const pIn = Number(p.input ?? 0);
     const pOut = Number(p.output ?? 0);
@@ -277,131 +237,26 @@ export class JsFallbackEstimator {
     return (uncached * pIn + cachedTokens * pRead + cacheWriteTokens * pWrite + outTokens * pOut) / 1_000_000;
   }
 
-  private resolveProvider(providerName: string | null, createdAt: string | null): {
-    name: string;
-    tag: string;
-    conf: string;
-    pue: number;
-    pueBand: [number, number, number];
-    pueSrc: string;
-    puePub: boolean;
-    zones: string[];
-    zw: Record<string, number> | null;
-    hwMoe: Record<string, number>;
-    hwDen: Record<string, number>;
-    chip: string | null;
-    btm: Record<string, unknown> | null;
-    gridWeighting: string;
-  } {
-    const canonicalName = providerName ? this.providerKeyByLower.get(providerName.toLowerCase()) ?? providerName : "Unknown";
-    const entry = this.zonesDb.providers[canonicalName] ?? { zones: ["@GLOBAL"], confidence: "unknown" };
-    const rawZones = Array.isArray(entry.zones) ? (entry.zones as string[]) : ["@GLOBAL"];
-    const dateDay = createdAt ? createdAt.slice(0, 10) : null;
-    const zoneDates = (entry.zone_dates as Record<string, { start_date?: string; end_date?: string }> | undefined) ?? null;
-
-    // Expand groups and cloud region IDs
-    const resolved: string[] = [];
-    const seen = new Set<string>();
-    for (const rz of rawZones) {
-      if (dateDay && zoneDates?.[rz]) {
-        const zd = zoneDates[rz];
-        if (zd.start_date && dateDay < zd.start_date) continue;
-        if (zd.end_date && dateDay > zd.end_date) continue;
-      }
-      const list = rz.startsWith("@") ? (this.zonesDb.groups[rz.slice(1)] ?? this.est.GR[rz.slice(1)] ?? []) : [rz];
-      for (const z of list) {
-        const mapped = z.includes(":") ? (this.est.CLOUD[z] ?? z) : z;
-        if (!seen.has(mapped) && this.est.ZI[mapped] !== undefined) {
-          seen.add(mapped);
-          resolved.push(mapped);
-        }
-      }
-    }
-    const zones = resolved.length ? resolved : ["US-MIDA-PJM"];
-
-    // Operating-capacity midpoint weights for macro groups or explicit zone_weights
-    let zw: Record<string, number> | null = null;
-    let gridWeighting = "equal";
-    if (entry.zone_weights && typeof entry.zone_weights === "object") {
-      zw = {};
-      for (const [k, v] of Object.entries(entry.zone_weights as Record<string, unknown>)) {
-        const mapped = k.includes(":") ? (this.est.CLOUD[k] ?? k) : k;
-        zw[mapped] = Number(v);
-      }
-      gridWeighting = "capacity_prior";
-    } else if (rawZones.length === 1 && rawZones[0].startsWith("@")) {
-      const gname = rawZones[0].slice(1);
-      const gw = this.zonesDb.group_weights?.[gname] ?? this.est.GR_W?.[gname];
-      if (gw) {
-        zw = { ...gw };
-        gridWeighting = "capacity_prior";
-      }
-    }
-
-    // PUE band
-    let pueBand: [number, number, number] = this.est.PUE_DEF;
-    let pueSrc = "default_band";
-    let puePub = false;
-    if (Array.isArray(entry.pue_band) && entry.pue_band.length === 3) {
-      pueBand = [Number(entry.pue_band[0]), Number(entry.pue_band[1]), Number(entry.pue_band[2])];
-      pueSrc = "published";
-      puePub = true;
-    } else if (typeof entry.pue === "number") {
-      const p = entry.pue;
-      pueBand = [Math.max(1.0, p - 0.04), p, p + 0.06];
-      pueSrc = "published";
-      puePub = true;
-    } else if (typeof entry.pue_class === "string" && this.est.PUE_CLS[entry.pue_class]) {
-      pueBand = this.est.PUE_CLS[entry.pue_class];
-      pueSrc = `class:${entry.pue_class}`;
-    }
-
-    // Hardware defaults
-    const pdef = this.hwDb.provider_defaults?.[canonicalName] ?? this.hwDb.global_fallback ?? {};
-    const hwMoe = normalizeHwMix(pdef.large_moe);
-    const hwDen = normalizeHwMix(pdef.dense_or_small);
-
-    // Optional behind-the-meter gas blend
-    let btm: Record<string, unknown> | null = null;
-    if (entry.btm && typeof entry.btm === "object") {
-      const b = entry.btm as Record<string, unknown>;
-      btm = {
-        zones: new Set(Array.isArray(b.zones) ? (b.zones as string[]) : []),
-        f: Array.isArray(b.f_btm) ? b.f_btm : [0, 0],
-        efLife: Array.isArray(b.ef_lifecycle) ? b.ef_lifecycle : [490, 490, 490],
-        efDir: Array.isArray(b.ef_direct) ? b.ef_direct : [370, 370, 370],
-      };
-    }
-
-    const chip = typeof entry.chip === "string" ? entry.chip : null;
-    const tag = `${canonicalName.toLowerCase().replace(/\s+/g, "-")}/default`;
-    return {
-      name: canonicalName,
-      tag,
-      conf: String(entry.confidence ?? "unknown"),
-      pue: pueBand[1],
-      pueBand,
-      pueSrc,
-      puePub,
-      zones,
-      zw,
-      hwMoe,
-      hwDen,
-      chip,
-      btm,
-      gridWeighting,
-    };
+  private resolveProvider(providerName: string | null, createdAt: string | null, slug: string) {
+    const provider = this.providerKeyByLower.get(providerName?.toLowerCase() ?? "") ?? "";
+    const { defaultGrid, dated, gemini, hwMoe, hwDen, chip } = PROVIDER_PROFILES[provider];
+    const day = createdAt?.slice(0, 10);
+    const profile = (day?.length === 10 && dated.find(row => row.since <= day)) || defaultGrid;
+    const hardware = gemini && slug.startsWith("google/gemini-")
+      ? { ...gemini, hwSource: "gemini_tpu_assumption" }
+      : { hwMoe, hwDen };
+    return { ...profile, ...hardware, provider, tag: provider.toLowerCase(), chip };
   }
 
   private resolveClosedTier(slug: string, createdAt: string | null): string {
     if (this.sizesDb.models?.[slug]) return this.sizesDb.models[slug];
     const day = createdAt ? createdAt.slice(0, 10) : null;
     for (const rule of this.sizesDb.families ?? []) {
-      if (rule.before && day && day >= rule.before) continue;
+      if (rule.before && (!day || day >= rule.before)) continue;
       if (new RegExp(rule.pattern, "i").test(slug)) return rule.tier;
     }
-    const pOut = this.pricesDb.models?.[slug]?.output;
-    if (typeof pOut === "number" && pOut > 0) {
+    const pOut = this.listPrice(slug)?.output;
+    if (typeof pOut === "number") {
       const fCut = this.sizesDb.price_rule?.flagship_at_or_above ?? 20.0;
       const mCut = this.sizesDb.price_rule?.mid_at_or_above ?? 5.0;
       if (pOut >= fCut) return "flagship";
@@ -425,68 +280,30 @@ export class JsFallbackEstimator {
     uncached: number,
     cached: number,
     genTimeMs: number | null,
-  ): {
-    usageLo: number;
-    usageMid: number;
-    usageHi: number;
-    emb: number;
-    whLo: number;
-    whMid: number;
-    whHi: number;
-    gridMap: Record<string, [number, string | null]>;
-    hwCls: string;
-    tier: number;
-    energyMethod?: string;
-  } {
+  ) {
     const activeB = Number(modelTuple[3]);
     const qBits = Number(modelTuple[4]);
     const lStar = Number(modelTuple[6]);
     const predS = this.est.predDur(activeB, out, uncached, cached, qBits, lStar);
-    const genS = genTimeMs && genTimeMs > 0 ? Math.min(genTimeMs / 1000, predS) : predS;
+    const measuredS = genTimeMs && genTimeMs > 0 ? genTimeMs / 1000 : 0;
+    // A fully cached call without output has no predicted duration to cap the measurement.
+    const genS = measuredS && predS > 0 ? Math.min(measuredS, predS) : measuredS || predS;
 
     const it = this.est.estimateIT(modelTuple, prov, out, uncached, cached, genS, "auto", "single_node");
 
     const gridMap: Record<string, [number, string | null]> = {};
-    const zLos: number[] = [];
-    const zMids: number[] = [];
-    const zHis: number[] = [];
-    const zWeights: number[] = [];
-
     for (const z of prov.zones) {
-      const base = this.est.ZI[z] ?? 415;
-      const [lo, md, hi] = prov.btm ? this.est.blendZone(z, prov.btm) : [base, base, base];
-      zLos.push(lo);
-      zMids.push(md);
-      zHis.push(hi);
-      zWeights.push(prov.zw?.[z] ?? 0);
+      // The grid map lists the original grid factors. Only the energy calculation
+      // uses the blend with any behind-the-meter generation at the call date.
       const meta = this.annualDb.zones[z];
-      const src = meta ? `fallback-${meta.source ?? "annual"}-${meta.year ?? ""}` : "fallback-annual";
-      gridMap[z] = [Math.round(md * 10) / 10, src];
+      gridMap[z] = [Math.round(meta.intensity * 10) / 10, `fallback-${meta.source}-${meta.year}`];
     }
 
-    const gLo = Math.min(...zLos);
-    const gHi = Math.max(...zHis);
-    const wSum = zWeights.reduce((a, b) => a + b, 0);
-    const gMid = prov.zw && wSum > 0 ? this.est.wMean(zMids, zWeights) : this.est.mean(zMids);
-
-    const uMid = ((it.itMid * prov.pueBand[1]) / 1000) * gMid;
-    const [uLo, uHi] = this.est.combineLogRss(uMid, [
-      [it.itLo, it.itMid, it.itHi],
-      prov.pueBand,
-      [gLo, gMid, gHi],
-    ]);
-
     return {
-      usageLo: uLo,
-      usageMid: uMid,
-      usageHi: uHi,
-      emb: it.emb,
-      whLo: it.itLo,
-      whMid: it.itMid,
-      whHi: it.itHi,
+      ...this.est.meterFootprint(it, prov.pueBand, prov.grid),
+      quality: this.est.estimateQuality(it, prov.quality),
       gridMap,
       hwCls: it.hw.cls,
-      tier: it.tier,
       energyMethod: it.method,
     };
   }
@@ -508,7 +325,8 @@ export class JsFallbackEstimator {
       };
     }
 
-    const slug = normalizeModelSlug(rawModel, rawProv);
+    const normalized = this.listedModelId(rawModel) ?? normalizeModelSlug(rawModel, rawProv);
+    const slug = Object.hasOwn(MODEL_ALIASES, normalized) ? MODEL_ALIASES[normalized] : normalized;
     const promptTokens = Math.max(0, Math.trunc(Number(req.input_tokens || 0)));
     const cachedTokens = Math.min(promptTokens, Math.max(0, Math.trunc(Number(req.cache_read_tokens || 0))));
     const cacheWriteTokens = Math.min(
@@ -553,49 +371,15 @@ export class JsFallbackEstimator {
       };
     }
 
-    // Default provider inference when omitted (mirrors usage_import.py / report.py)
-    let effectiveProv = rawProv;
-    if (!effectiveProv) {
-      if (slug.startsWith("anthropic/")) effectiveProv = "Anthropic";
-      else if (slug.startsWith("openai/")) effectiveProv = "OpenAI";
-      else if (slug.startsWith("google/")) effectiveProv = "Google";
-      else if (slug.startsWith("deepseek/")) effectiveProv = "DeepSeek";
-      else if (slug.startsWith("mistralai/")) effectiveProv = "Mistral";
-      else if (slug.startsWith("x-ai/")) effectiveProv = "xAI";
-    }
-    const prov = this.resolveProvider(effectiveProv, createdAt);
+    // A model maker does not identify the serving provider.
+    const prov = this.resolveProvider(rawProv, createdAt, slug);
     const custom = this.loadCustomSizes();
     const override = custom[slug] ?? custom[rawModel];
     const totalB = req.total_b ?? override?.total_b;
     const activeB = req.active_b ?? override?.active_b;
 
-    const syntheticTuple = (tb: number, ab: number, bits = 16): unknown[] => [
-      slug,
-      slug,
-      tb,
-      ab,
-      bits,
-      ab < 0.99 * tb ? "moe" : "dense",
-      35000,
-      128000,
-      null,
-      null,
-    ];
-
     const notes: string[] = [];
-    let res: {
-      usageLo: number;
-      usageMid: number;
-      usageHi: number;
-      emb: number;
-      whLo: number;
-      whMid: number;
-      whHi: number;
-      gridMap: Record<string, [number, string | null]>;
-      hwCls: string;
-      tier: number;
-      energyMethod?: string;
-    };
+    let res: ReturnType<JsFallbackEstimator["runOnePair"]>;
     let sizeKind = "published";
     let sizeTier: string | null = null;
     let sizeCo2Low = 0;
@@ -609,7 +393,7 @@ export class JsFallbackEstimator {
     if (totalB != null && activeB != null) {
       sizeKind = "custom";
       sizeTier = `custom (${totalB}B/${activeB}B)`;
-      res = this.runOnePair(syntheticTuple(Number(totalB), Number(activeB), 16), prov, outTokens, uncachedTokens, cachedTokens, genMs);
+      res = this.runOnePair(this.est.sizedModel(slug, Number(totalB), Number(activeB), this.modelsBySlug.get(slug)), prov, outTokens, uncachedTokens, cachedTokens, genMs);
       sizeCo2Low = res.usageMid;
       sizeCo2High = res.usageMid;
       notes.push(`Custom model size override (${totalB}B total / ${activeB}B active).`);
@@ -620,17 +404,18 @@ export class JsFallbackEstimator {
       sizeCo2Low = res.usageMid;
       sizeCo2High = res.usageMid;
       notes.push("Published open-weight model parameter counts.");
-      if (this.est.MODEL_CAVEATS?.[slug]) notes.push(this.est.MODEL_CAVEATS[slug]);
+      if (Object.hasOwn(this.est.MODEL_CAVEATS, slug)) notes.push(this.est.MODEL_CAVEATS[slug]);
     } else {
       sizeKind = "estimated";
       sizeTier = this.resolveClosedTier(slug, createdAt);
       const row = this.sizesDb.tiers[sizeTier] ?? this.sizesDb.tiers.unknown;
       const pairs = this.tierPairs(sizeTier, slug);
-      const rLo = this.runOnePair(syntheticTuple(pairs.low[0], pairs.low[1], 16), prov, outTokens, uncachedTokens, cachedTokens, genMs);
-      const rMid = this.runOnePair(syntheticTuple(pairs.mid[0], pairs.mid[1], 16), prov, outTokens, uncachedTokens, cachedTokens, genMs);
-      const rHi = this.runOnePair(syntheticTuple(pairs.high[0], pairs.high[1], 16), prov, outTokens, uncachedTokens, cachedTokens, genMs);
-      const [uLo, uHi] = combineBandsQuadrature(rLo.usageMid, rMid.usageLo, rMid.usageMid, rMid.usageHi, rHi.usageMid);
-      const [whLo, whHi] = combineBandsQuadrature(rLo.whMid, rMid.whLo, rMid.whMid, rMid.whHi, rHi.whMid);
+      const run = ([total, active]: [number, number]) =>
+        this.runOnePair(this.est.sizedModel(slug, total, active, undefined, true), prov,
+          outTokens, uncachedTokens, cachedTokens, genMs);
+      const rLo = run(pairs.low), rMid = run(pairs.mid), rHi = run(pairs.high);
+      const [uLo, uHi] = this.est.combineSizeBands(rLo.usageMid, rMid.usageLo, rMid.usageMid, rMid.usageHi, rHi.usageMid);
+      const [whLo, whHi] = this.est.combineSizeBands(rLo.whMid, rMid.whLo, rMid.whMid, rMid.whHi, rHi.whMid);
       res = { ...rMid, usageLo: uLo, usageHi: uHi, whLo, whHi };
       sizeCo2Low = rLo.usageMid;
       sizeCo2High = rHi.usageMid;
@@ -646,17 +431,6 @@ export class JsFallbackEstimator {
     if (prov.gridWeighting === "capacity_prior") {
       notes.push("Grid midpoint weighted by operating-capacity prior (range spans full min-max candidate envelope).");
     }
-
-    const dqLoc = prov.conf === "official" ? 2 : prov.conf === "unknown" ? 5 : 3;
-    const dq = {
-      energy: res.tier <= 2 ? 2 : 3,
-      grid: Math.max(3, dqLoc),
-      location: dqLoc,
-      PUE: prov.puePub ? 2 : 3,
-      hardware: 3,
-      model_size: sizeKind === "published" ? 1 : sizeKind === "custom" ? 2 : 4,
-      embodied: 3,
-    };
 
     return {
       ok: true,
@@ -682,7 +456,7 @@ export class JsFallbackEstimator {
       zones: prov.zones,
       grid: res.gridMap,
       pue: prov.pueBand.map((x) => Math.round(x * 1000) / 1000),
-      data_quality: dq,
+      data_quality: res.quality,
       hardware: res.hwCls,
       grid_weighting: prov.gridWeighting,
       energy_method: res.energyMethod,

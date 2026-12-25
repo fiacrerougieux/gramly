@@ -110,13 +110,11 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)
   These are estimates from <code>docs/estimator.js</code>. Nobody metered these sessions.
 </footer>
 </main>
-<script src="../estimator.js"></script>
+<script src="../estimator.js?v=74e2978500fa"></script>
 <script src="../dc-power-data.js"></script>
 <script>
 const el = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TIERS = [['S',0.75],['A',0.40],['B',0.30],['C',0.20],['D',0.10],['F',0.0]];
-
 function fmtG(v) {
   if (v >= 1000) return (v / 1000).toFixed(2) + ' kg';
   if (v >= 10) return v.toFixed(1) + ' g';
@@ -124,57 +122,22 @@ function fmtG(v) {
   return (v * 1000).toFixed(1) + ' mg';
 }
 
-function tierForProv(p) {
-  const name = p.name.split(' · ')[0].toLowerCase();
-  const alias = {
-    'amazon bedrock': 'aws (bedrock)',
-    'google vertex': 'google cloud (vertex)',
-    'google ai studio': 'google (gemini)',
-    'azure': 'azure',
-    'nebius': 'nebius',
-    'deepinfra': 'deepinfra',
-    'together': 'together',
-    'fireworks': 'fireworks',
-    'groq': 'groq',
-    'cerebras': 'cerebras',
-    'crusoe': 'crusoe',
-    'coreweave': 'coreweave',
-    'mistral': 'mistral',
-    'deepseek': 'deepseek',
-    'alibaba': 'alibaba (qwen)',
-  };
-  const target = alias[name] || name;
-  const row = (SCORE.rows || []).find(r => r.n.toLowerCase() === target || r.n.toLowerCase().includes(target));
-  if (!row) return { tier: null, pts: null, max: null, pct: null };
-  const share = row.pts / row.max;
-  const found = TIERS.find(([, lo]) => share >= lo);
-  return { tier: found ? found[0] : 'F', pts: row.pts, max: row.max, pct: Math.round(share * 1000) / 10 };
-}
-
 function evalEndpoint(m, p, hwSel, reg) {
-  const btm = p.btm || null;
-  const zs = p.zones.map(z => {
-    const base = ZI[z] ?? 415;
-    const b = btm ? blendZone(z, btm) : [base, base, base];
-    return { z, lo: b[0], md: b[1], hi: b[2] };
-  });
-  const gLo = Math.min(...zs.map(x => x.lo));
-  const gHi = Math.max(...zs.map(x => x.hi));
-  const gMid = p.zw ? wMean(zs.map(x => x.md), zs.map(x => p.zw[x.z] || 0)) : mean(zs.map(x => x.md));
+  const grid = gridBand(p);
+  const { lo: gLo, hi: gHi, md: gMid } = grid;
   const pue = p.pueBand || PUE_DEF;
 
   function runCalls(calls, u, c, o) {
     const gen = predDur(m[3], o, u, c, m[4], m[6]);
     const it = estimateIT(m, p, o, u, c, gen, hwSel, reg);
-    const uMid = (it.itMid * pue[1] / 1000) * gMid;
-    const [uLo, uHi] = combineLogRss(uMid, [[it.itLo, it.itMid, it.itHi], pue, [gLo, gMid, gHi]]);
-    const emb = it.emb;
+    const { usageLo: uLo, usageMid: uMid, usageHi: uHi, emb, whMid } = meterFootprint(it, pue, grid);
     return {
       tier: it.tier,
       source: it.source,
       method: it.method,
       hwCls: it.hw.cls,
       hwSrc: it.hw.src,
+      quality: estimateQuality(it, p.quality),
       uLo: uLo * calls,
       uMid: uMid * calls,
       uHi: uHi * calls,
@@ -182,29 +145,23 @@ function evalEndpoint(m, p, hwSel, reg) {
       lo: (uLo + emb) * calls,
       mid: (uMid + emb) * calls,
       hi: (uHi + emb) * calls,
-      meterKwh: (it.itMid * pue[1] / 1000) * calls,
+      meterKwh: (whMid / 1000) * calls,
     };
   }
 
   const sess = runCalls(40, 2000, 18000, 300);
   const m1 = runCalls(1000, 1000, 0, 1000);
-  const disc = tierForProv(p);
-  const price = MODEL_PRICES[m[1]];
-  const costSess = price ? (80000 * price[0] + 720000 * (price[2] ?? price[0] * 0.1) + 12000 * price[1]) / 1e6 : null;
-  const dqLoc = p.conf === 'official' ? 2 : p.conf === 'unknown' ? 5 : 3;
-  const dqGrid = Math.max(3, dqLoc);
-  const dqPue = p.puePub ? 2 : 3;
-  const dqHw = hwSel !== 'auto' ? 2 : 3;
-  const dqEnergy = sess.tier <= 2 ? 2 : 3;
-  const dq = { energy: dqEnergy, grid: dqGrid, location: dqLoc, PUE: dqPue, hardware: dqHw, model_size: 1 };
+  const disc = p.disclosure || { tier: null, pts: null, max: null, pct: null };
+  const costSess = MODEL_PRICE_BASIS[m[1]] === 'list' ? modelCost(m[1], 80000, 720000, 12000) : null;
+  const dq = sess.quality;
   const dqVals = Object.values(dq);
   const dqMean = Math.round((dqVals.reduce((a, b) => a + b, 0) / dqVals.length) * 10) / 10;
   const dqWorst = Math.max(...dqVals);
   const hwLow = String(sess.hwCls || '').toLowerCase();
   const racks = new Set(hwLow.replace(/^mix:/, '').split('+').map(key => HW[key]?.rackProfile));
   const rackProfile = (racks.size === 1 && [...racks][0]) || 'air_node';
-  const archId = rackProfile === 'tpu_pod' ? 'google_tpu_pod' : rackProfile === 'liquid_orv3' ? 'gb200_nvl72_liquid' : 'dgx_h100_air';
-  const meterBnd = sess.tier <= 2 ? 'point_d_pue3_modeled' : (sess.tier === 3 ? 'nvml_to_point_d' : 'parametric_point_d');
+  const archId = RACK_ARCH[rackProfile];
+  const meterBnd = METER_BOUNDARIES[sess.source];
   const pbShares = computePowerShares(archId, pue[1], reg);
   return { m, p, hwSel, reg, gLo, gMid, gHi, pue, sess, m1, disc, costSess, dq, dqMean, dqWorst, rackProfile, archId, meterBnd, pbShares };
 }
@@ -223,8 +180,8 @@ function computePowerShares(archId, pueVal, regime) {
   const itTot = (map.it_equipment || 0.8) - (distributed ? 0 : fabric);
   const uWh = pueVal;
   const fac = (pueVal - 1) / uWh;
-  const idle = (1 - 1 / 1.11) / uWh;
-  const activeIt = (1 / 1.11) / uWh;
+  const idle = (1 - 1 / IDLE[1]) / uWh;
+  const activeIt = (1 / IDLE[1]) / uWh;
   const sil = activeIt * ((map.active_silicon || 0.377) / itTot);
   const vrm = activeIt * ((map.gpu_vrm_pdn || 0.061) / itTot);
   const fab = distributed ? activeIt * fabric / itTot : 0;
@@ -236,21 +193,21 @@ function buildSvg(r) {
   const tierColors = { S:'#0d5c54', A:'#1c7c71', B:'#3f9188', C:'#c5dad3', D:'#dfc3a0', F:'#d9a598' };
   const tierText = { S:'#ffffff', A:'#ffffff', B:'#ffffff', C:'#183a3a', D:'#4e2e0f', F:'#5e1c0e' };
   const active = r.disc.tier;
-  const boxes = TIERS.map(([code], i) => {
+  const boxes = DISCLOSURE_TIERS.map((code, i) => {
     const x = 24 + i * 82;
     const on = code === active;
     return '<g opacity="' + (on || !active ? '1' : '0.38') + '">' +
       '<rect x="' + x + '" y="148" width="74" height="34" rx="4" fill="' + tierColors[code] + '" stroke="' + (on ? '#183a3a' : '#cfd9d4') + '" stroke-width="' + (on ? '2.5' : '1') + '"/>' +
       '<text x="' + (x + 37) + '" y="170" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="' + tierText[code] + '">' + code + '</text></g>';
   }).join('');
-  const dqKeys = [['energy','Energy'],['grid','Grid'],['location','Loc'],['PUE','PUE'],['hardware','HW'],['model_size','Size']];
+  const dqKeys = [['energy','Energy'],['grid','Grid'],['location','Loc'],['PUE','PUE'],['hardware','HW'],['model_size','Size'],['embodied','Embodied']];
   const dqItems = dqKeys.map(([k, lab], i) => {
-    const x = 24 + i * 82, v = r.dq[k];
+    const x = 24 + i * 71, v = r.dq[k];
     const bg = v <= 2 ? '#d8ede6' : v === 3 ? '#f2ead8' : '#f0dfd8';
     const fg = v <= 2 ? '#0d5c54' : v === 3 ? '#6d4c16' : '#73341c';
-    return '<rect x="' + x + '" y="310" width="74" height="36" rx="4" fill="' + bg + '"/>' +
-      '<text x="' + (x + 37) + '" y="325" text-anchor="middle" font-size="10" font-weight="600" fill="#355956">' + lab + '</text>' +
-      '<text x="' + (x + 37) + '" y="340" text-anchor="middle" font-size="13" font-weight="700" fill="' + fg + '">' + v + '/5</text>';
+    return '<rect x="' + x + '" y="310" width="66" height="36" rx="4" fill="' + bg + '"/>' +
+      '<text x="' + (x + 33) + '" y="325" text-anchor="middle" font-size="10" font-weight="600" fill="#355956">' + lab + '</text>' +
+      '<text x="' + (x + 33) + '" y="340" text-anchor="middle" font-size="13" font-weight="700" fill="' + fg + '">' + v + '/5</text>';
   }).join('');
   const zPrev = r.p.zones.slice(0, 4).join(', ') + (r.p.zones.length > 4 ? ' (+' + (r.p.zones.length - 4) + ')' : '');
   const gridStr = Math.round(r.gMid) + ' g/kWh' + (Math.round(r.gLo) !== Math.round(r.gHi) ? ' (' + Math.round(r.gLo) + '-' + Math.round(r.gHi) + ')' : '');
@@ -284,7 +241,7 @@ function buildSvg(r) {
     '<line x1="24" y1="408" x2="516" y2="408" stroke="#cfd9d4"/>' +
     '<text x="24" y="426" font-family="system-ui,sans-serif" font-size="11" fill="#183a3a">Location-based lifecycle electricity + embodied hardware. Renewable claims not subtracted.</text>' +
     '<text x="24" y="444" font-family="system-ui,sans-serif" font-size="11" fill="#425b59">Not a metered GHG certificate. Ranges are conditional sensitivity bands, not confidence intervals.</text>' +
-    '<text x="24" y="466" font-family="monospace" font-size="10.5" fill="#425b59">Gramly Endpoint Carbon Label Spec v1.0.0 | Prices ' + esc(PRICES_AS_OF) + ' | Offline estimator.js</text>' +
+    '<text x="24" y="466" font-family="monospace" font-size="10.5" fill="#425b59">Gramly v' + esc(LABEL_INFO.estimator_version) + ' | Spec ' + esc(LABEL_INFO.spec_version) + ' | Grid ' + esc(LABEL_INFO.grid_vintage) + ' | Prices ' + esc(PRICES_AS_OF) + '</text>' +
     '<text x="24" y="484" font-family="system-ui,sans-serif" font-size="10.5" fill="#00675e">https://fiacrerougieux.github.io/gramly/lab/label.html</text></svg>';
 }
 
@@ -353,7 +310,7 @@ function renderAll() {
   const served = !p.serves || p.serves.m.includes(m[1]);
   el('serve-note').textContent = p.serves
     ? (served ? 'This provider offers this model (checked ' + p.serves.d + ').' : 'This provider does not list this model. This is what it would emit if it did.')
-    : 'Endpoint served catalogue unchecked; shown as a scenario.';
+    : 'We have not checked whether this provider offers this model. This is a scenario.';
 
   el('svg-host').innerHTML = buildSvg(currentRes);
   const dcLink = el('btn-dc-map');
@@ -362,10 +319,9 @@ function renderAll() {
     const params = new URLSearchParams({arch: currentRes.archId, wh: String(sessWh), g: String(currentRes.sess.uMid)});
     dcLink.href = './datacenter.html?' + params;
   }
-  const provName = p.name.split(' · ')[0];
-  const zoneFlag = p.src && p.src.length === 1 ? ' --zone ' + p.src[0] : '';
+  const zoneFlag = p.tag.includes('/') ? ' --endpoint-tag ' + p.tag : '';
   const hwFlag = hwSel !== 'auto' ? ' --hardware ' + hwSel : '';
-  el('cli-box').textContent = 'grams-label ' + m[1] + ' --provider "' + provName + '"' + zoneFlag + hwFlag + ' --svg -o label.svg';
+  el('cli-box').textContent = 'grams-label ' + m[1] + ' --provider "' + p.provider + '"' + zoneFlag + hwFlag + ' --regime ' + reg + ' --svg -o label.svg';
 
   // Build RFP comparison across all PROV endpoints
   const onlyServed = el('chk-served').checked;
@@ -382,8 +338,10 @@ function renderAll() {
   el('rfp-verdict').textContent = list.length > 1
     ? (sep > 0
       ? 'For ' + sep + ' of the ' + (list.length - 1) + ' other providers, even the low end is above the top of the range for ' + list[0].p.name + '. This assumes all the servers are equally busy.'
-      : 'All ' + list.length + ' ranges overlap, so you can’t pick on carbon alone.')
-    : 'There is only one provider here. Change the filter to compare more.';
+      : 'Every other range overlaps the leading endpoint’s range. Carbon alone cannot separate them.')
+    : (list.length ? 'Only one endpoint matches. Change the filter to compare more.'
+        : 'No checked endpoint lists this model. Clear the filter to see hypothetical scenarios.');
+  for (const id of ['btn-rfp-csv', 'btn-rfp-md']) el(id).disabled = !list.length;
 
   const head = ['Rank','Provider','Tier','DQ','Grid (g/kWh)','PUE','Session CO2e (low / mid / high)','Compared with #1'];
   const body = currentRfp.map(r => {
@@ -410,20 +368,34 @@ el('btn-svg').onclick = () => {
 };
 el('btn-json').onclick = () => {
   if (!currentRes) return;
+  const band = run => ({ low: run.lo, mid: run.mid, high: run.hi, usage_g_mid: run.uMid,
+    embodied_g: run.emb, meter_kwh_mid: run.meterKwh });
   const out = {
-    spec_version: '1.0.0',
+    ...LABEL_INFO,
     is_modelled: true,
     model: currentRes.m[1],
     endpoint: currentRes.p.name,
+    provider: currentRes.p.provider,
+    endpoint_tag: currentRes.p.tag,
+    listed: currentRes.p.serves ? currentRes.p.serves.m.includes(currentRes.m[1]) : null,
+    catalogue_as_of: currentRes.p.serves?.d ?? null,
     zones: currentRes.p.zones,
     grid_mid_g_per_kwh: Math.round(currentRes.gMid * 10) / 10,
+    grid_g_per_kwh: { min: currentRes.gLo, mid: currentRes.gMid, max: currentRes.gHi },
     pue_band: currentRes.pue,
     hardware: currentRes.sess.hwCls,
+    hardware_source: currentRes.sess.hwSrc,
     serving_regime: currentRes.reg,
+    energy_source: currentRes.sess.source,
+    meter_boundary: currentRes.meterBnd,
     disclosure_tier: currentRes.disc.tier,
+    disclosure_points: currentRes.disc.pts,
+    disclosure_max_points: currentRes.disc.max,
+    prices_as_of: PRICES_AS_OF,
+    cost_usd_per_coding_session: currentRes.costSess,
     data_quality: currentRes.dq,
-    session_co2e_g: { low: currentRes.sess.lo, mid: currentRes.sess.mid, high: currentRes.sess.hi },
-    per_1m_uncached_co2e_g: { low: currentRes.m1.lo, mid: currentRes.m1.mid, high: currentRes.m1.hi },
+    session_co2e_g: band(currentRes.sess),
+    per_1m_uncached_co2e_g: band(currentRes.m1),
   };
   downloadFile(currentRes.m[1].replace(/\//g, '_') + '_label.json', JSON.stringify(out, null, 2) + '\n', 'application/json');
 };

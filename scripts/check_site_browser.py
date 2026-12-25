@@ -1,11 +1,18 @@
 """Optional offline site checks. Run with Python and Playwright browsers installed."""
+import contextlib
+import io
 import json
+import math
 from pathlib import Path
+import shlex
 import sys
 from urllib.parse import urlsplit
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 BASE = "http://localhost/gramly/"
+sys.path.insert(0, str(DOCS.parent))
+
+import label  # noqa: E402
 
 
 def serve(route):
@@ -15,6 +22,31 @@ def serve(route):
         if path.is_relative_to(DOCS) and path.is_file():
             return route.fulfill(path=path)
     route.abort()
+
+
+def check_label_download(page):
+    """The printed offline command must reproduce the downloaded scenario."""
+    with page.expect_download() as result:
+        page.locator("#btn-json").click()
+    web = json.loads(result.value.path().read_text())
+    command = shlex.split(page.locator("#cli-box").inner_text())
+    assert command[0] == "grams-label" and command[-3:] == ["--svg", "-o", "label.svg"]
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        assert label.main(command[1:-3] + ["--json"]) == 0
+    cli = json.loads(buf.getvalue())
+    for name in ("spec_version", "estimator_version", "grid_vintage", "model", "provider", "hardware",
+                 "serving_regime", "data_quality"):
+        assert cli[name] == web[name], (name, cli[name], web[name])
+    assert cli["disclosure"]["points"] == web["disclosure_points"]
+    assert cli["disclosure"]["max_points"] == web["disclosure_max_points"]
+    assert cli["disclosure"]["tier"] == web["disclosure_tier"]
+    assert cli["grid_g_per_kwh"]["mid"] == web["grid_mid_g_per_kwh"]
+    for js, py in (("session_co2e_g", "per_coding_session"), ("per_1m_uncached_co2e_g", "per_1m_uncached")):
+        band = web[js]
+        assert math.isclose(band["mid"], band["usage_g_mid"] + band["embodied_g"])
+        for stat in ("low", "mid", "high"):
+            assert math.isclose(band[stat], cli[py]["total_g_" + stat], abs_tol=.00011, rel_tol=.01)
 
 
 def check(browser):
@@ -58,11 +90,18 @@ def check(browser):
     page.set_viewport_size({"width": 360, "height": 740})
     page.goto(BASE)
     rows = page.locator(".company:visible")
-    total = rows.count()
+    total_companies = total = rows.count()
+    assert not page.locator(".breakdown").evaluate("d => d.open")
+    page.locator(".breakdown > summary").press("Enter")
+    assert page.locator("#levels").is_visible()
     for selector in (".company summary img", "#levels img"):
         assert page.locator(selector).count() == total
         assert page.locator(selector).evaluate_all("imgs => imgs.every(img => img.naturalWidth > 0)")
     # Switching theme in place must invert marks on both pale and dark tiles.
+    # WebKit can defer restyling a hidden logo until its group is revealed.
+    reveal = page.locator('#levels [data-level="0"] .more')
+    reveal.press("Enter")
+    assert page.locator('#levels [data-level="0"] img').first.is_visible()
     for scheme, normal, reversed_ in (("dark", "invert(1)", "none"), ("light", "none", "invert(1)")):
         page.emulate_media(color_scheme=scheme)
         for selector, expected in ((".company summary img", normal), ('#levels [data-level="0"] img', normal),
@@ -70,6 +109,7 @@ def check(browser):
             page.wait_for_function("""([selector, expected]) =>
                 getComputedStyle(document.querySelector(selector)).filter === expected""",
                 arg=[selector, expected])
+    reveal.press("Enter")
     for width, height in [(320, 568), (390, 740), (360, 640)]:
         page.set_viewport_size({"width": width, "height": height})
         bottoms = page.locator("#criteria button").evaluate_all("""buttons => buttons.map(button => {
@@ -81,17 +121,18 @@ def check(browser):
     # Filtering by a level narrows both lists; a logo opens that company's row.
     page.locator('#levels [data-level="3"] > button').click()
     assert 0 < rows.count() < total
-    logo = page.locator('#levels [data-level="0"] .logos button').first
+    page.locator('#levels [data-level="0"] .more').press("Enter")
+    logo = page.locator('#levels [data-level="0"] .logos button:not(.more):visible').first
     name = logo.get_attribute("title").split(" · ")[0]
     logo.press("Enter")
     assert rows.count() == total
     row = page.locator(".company[open]")
     assert row.locator("strong").inner_text() == name
     assert row.locator(".evidence .selected").get_attribute("data-criterion") == "location"
-    assert row.locator("summary").evaluate("el => el === document.activeElement")
-    top = row.locator("summary").bounding_box()["y"]
+    assert row.locator(":scope > summary").evaluate("el => el === document.activeElement")
+    top = row.locator(":scope > summary").bounding_box()["y"]
     assert 0 <= top < page.viewport_size["height"], top
-    row.locator("summary").click()
+    row.locator(":scope > summary").click()
     # The filled share of each bar strip equals the published score.
     wrong = page.evaluate("""() => [...document.querySelectorAll('.company')].filter(row => {
         const bars = [...row.querySelectorAll('.strip i')].filter(b => b.dataset.grade !== 'na');
@@ -101,13 +142,26 @@ def check(browser):
         return widths.length !== bars.length || Math.abs(share - parseFloat(row.querySelector('summary b').textContent)) > 0.51;
     }).length""")
     assert wrong == 0, wrong
+    for section, size in (("#hosts", 6), ("#makers", 8)):
+        assert page.locator(section + " .percent .direction").is_visible()
+        key = page.locator(section + " .bar-key")
+        key.locator("summary").press("Enter")
+        assert key.locator("div span:visible").count() == size
+        key.locator("summary").press("Escape")
+        assert not key.locator("div").is_visible()
     overall = page.locator("#rankings").inner_text()
     page.locator('#order [data-order="criterion"]').click()
     for section in ("#hosts", "#makers"):
-        values = page.locator(section + " summary b").all_text_contents()
+        assert page.locator(section + " .measure .direction").is_visible()
+        assert not page.locator(section + " .percent .direction").is_visible()
+        values = page.locator(section + " .company > summary .grade").all_text_contents()
         assert all(v.endswith("/3") for v in values) and values == sorted(values, reverse=True), section
     page.locator('[data-key="training"]').click()
-    assert page.locator("#hosts summary b").first.inner_text().endswith("%")
+    assert page.locator("#hosts .company > summary b").first.inner_text().endswith("%")
+    assert page.locator("#hosts .measure > span").inner_text() == "N/A"
+    assert page.locator("#hosts .percent .direction").is_visible()
+    assert page.locator("#makers .measure .direction").is_visible()
+    assert not page.locator("#hosts .criterion.selected").count()
     page.locator('#order [data-order="score"]').click()
     page.locator('[data-key="location"]').click()
     assert page.locator("#rankings").inner_text() == overall
@@ -115,7 +169,14 @@ def check(browser):
     for button in page.locator("#criteria button").all():
         button.click()
         findings.add(page.locator(".lead").inner_text())
-        count = sum(map(int, page.locator("#levels .level b").all_text_contents()))
+        full, two, one, zero = map(int, page.locator("#levels .level b").all_text_contents())
+        count = full + two + one + zero
+        assert page.locator(".distribution").text_content() == f"{zero} none · {one} at 1/3 · {two} at 2/3 · {full} full"
+        assert page.locator(".scope").text_content() == ("Both rankings" if count == total else "Model makers")
+        assert page.locator("#levels img").count() == count
+        for more in page.locator("#levels .more:visible").all():
+            more.press("Enter")
+            assert more.get_attribute("aria-expanded") == "true"
         assert page.locator("#levels img:visible").count() == count
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         for group in page.locator("#levels .level > button:enabled").all():
@@ -123,12 +184,52 @@ def check(browser):
             assert rows.count() == int(group.locator("b").inner_text())
             group.click()
     assert len(findings) == 8
+    page.locator('[data-key="per_request_energy"]').click()
     page.locator('#search').fill("Nebius")
     assert rows.count() == 1
-    rows.first.locator("summary").click()
+    rows.first.locator(":scope > summary").click()
     assert rows.first.locator("time").first.is_visible()
     page.locator("#reset").click()
     assert rows.count() == total
+    page.locator("#search").fill("Llama 4 Maverick")
+    assert rows.count() == 0 and page.locator("#other-models tbody tr:visible").count() == 1
+    page.locator("#search").fill("no-such-model-xyz")
+    assert "No matches" in page.locator("#matches").inner_text()
+    assert not page.locator("#other-models").is_visible()
+    page.locator("#reset").press("Enter")
+    assert rows.count() == total and page.locator("#search").evaluate("el => el === document.activeElement")
+
+    pending = page.locator(".company .pending").count()
+    assert pending > 0
+    page.locator(".incomplete").press("Enter")
+    assert rows.count() == pending
+    page.locator("#reset").press("Enter")
+    page.locator('[data-key="pue"]').press("Enter")
+    failed = page.locator(".grade.flagged").count()
+    assert 0 < failed < total
+    page.locator(".incomplete").press("Enter")
+    assert rows.count() == pending
+    page.locator("#search").fill("Novita")
+    assert rows.count() == 1
+    assert page.locator("#hosts h3 span").text_content().startswith("1 of ")
+    rows.first.locator(":scope > summary").press("Enter")
+    assert rows.first.locator(".retained a").count() == rows.first.locator(".criterion .warning").count()
+    review = rows.first.locator(".criterion.selected")
+    assert review.locator(".warning").is_visible()
+    assert review.locator("time").count() == 2
+    assert "Power usage effectiveness" in review.inner_text()
+    assert "Pages reviewed" in review.inner_text() and "Unavailable during recheck" in review.inner_text()
+    assert "could not be read" in review.inner_text()
+    page.goto(BASE + "#company-crusoe-location")
+    review = page.locator("#company-crusoe-location")
+    assert review.locator("blockquote").is_visible()
+    assert review.locator("a").first.get_attribute("href").startswith("https://")
+    assert page.locator('[data-key="location"]').get_attribute("aria-pressed") == "true"
+    assert review.locator("summary").evaluate("s => s === document.activeElement")
+    assert page.locator("#company-crusoe").is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.reload()
+    assert review.locator("blockquote").is_visible()
     page.goto(BASE + "#tools")
     page.wait_for_url(BASE + "calculator.html#tools")
     assert page.locator("#tools h1").bounding_box()["y"] < 300
@@ -188,9 +289,19 @@ def check(browser):
     cards.first.locator("summary").click()
     assert cards.first.locator(".stack").is_visible()
     page.goto(BASE + "label.html")
-    with page.expect_download() as result:
-        page.locator("#btn-json").click()
-    assert json.loads(result.value.path().read_text())
+    check_label_download(page)
+    page.locator("#sel-prov").select_option(label="Azure · Global Standard")
+    page.locator("#sel-hw").select_option("h100")
+    page.locator("#sel-reg").select_option("large_ep")
+    check_label_download(page)
+    page.locator("#chk-served").check()
+    missing = page.evaluate("MODELS.findIndex(m => !PROV.some(p => p.serves?.m.includes(m[1])))")
+    if missing >= 0:
+        page.locator("#sel-model").select_option(str(missing))
+        assert "No checked endpoint" in page.locator("#rfp-verdict").inner_text()
+        assert page.locator("#btn-rfp-csv").is_disabled()
+        page.locator("#chk-served").uncheck()
+        assert page.locator("#btn-rfp-csv").is_enabled()
     page.goto(BASE + "calculator.html")
     assert page.locator("#big").inner_text()
     page.goto(BASE + "disclosure-index.html")
@@ -233,6 +344,14 @@ def check(browser):
         assert static.locator("#site-links").is_visible()
         assert not static.locator(".site-bar button").is_visible()
         assert static.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    static.goto(BASE)
+    assert static.locator(".company").count() == total_companies
+    assert not static.locator("#criteria").is_visible()
+    static.locator("#company-crusoe > summary").press("Enter")
+    static.locator("#company-crusoe-location > summary").press("Enter")
+    assert static.locator("#company-crusoe-location blockquote").is_visible()
+    assert static.locator("#company-crusoe-location time").first.is_visible()
+    assert static.evaluate("document.documentElement.scrollWidth <= innerWidth")
     static.close()
 
 

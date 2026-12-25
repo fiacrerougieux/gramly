@@ -265,12 +265,15 @@ export class AppDatabase {
 
   // ---- Imported files & Sessions ----
 
-  getImportedFile(filePath: string): { mtime_ms: number; size: number; session_id: string; started: string | null } | null {
-    return (
-      (this.db
-        .query("SELECT f.mtime_ms, f.size, f.session_id, s.started FROM imported_files f JOIN sessions s ON f.session_id = s.id WHERE f.path = ?")
-        .get(filePath) as { mtime_ms: number; size: number; session_id: string; started: string | null } | null) ?? null
-    );
+  getImportedFile(filePath: string) {
+    return this.db.query(`
+      SELECT f.mtime_ms, f.size, f.session_id, s.started,
+             CASE WHEN json_valid(s.explain_json)
+                  THEN json_extract(s.explain_json, '$.estimate_version') END AS estimate_version
+      FROM imported_files f JOIN sessions s ON f.session_id = s.id WHERE f.path = ?
+    `).get(filePath) as {
+      mtime_ms: number; size: number; session_id: string; started: string | null; estimate_version: string | null;
+    } | null;
   }
 
   hasMessages(sessionId: string): boolean {

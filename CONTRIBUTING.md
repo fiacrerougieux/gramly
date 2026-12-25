@@ -26,12 +26,14 @@ Never attach your own usage logs, exports or reports to an issue. A few lines fr
 | [Controlled server pilot](studies/server_meter/README.md#phase-3-controlled-pilot) | Synthetic design and temporary test exports | Run `python3 scripts/no_network.py -- python3 -m unittest tests.test_server_pilot`. Keep real exports private. |
 | [Facility checks](studies/facilities/README.md) and [server meter example](studies/server_meter/README.md) | Dated source checks and a synthetic two-feed example | Keep external inputs outside Git. Run the linked procedures and update the study date and hashes if refreshing. |
 | `token_carbon.py`, `grid.py`, `provenance.py` | The estimator, grid backends and provenance records | By hand, with tests |
+| `disclosure.py` | Criterion weights, point totals, tier cutoffs and company aliases used by the rankings, history, labels and procurement reports | Edit the shared rule and test both roles, the maker cap and earlier reviews. |
 | `report.py`, `usage_import.py`, `advisor.py`, `router.py`, `statusline.py`, `otel.py`, `mcp_server.py`, `label.py` | The usage report (with `--procurement` Scope 3/ISO 14064-1 screening export), log parsers, reduction advisor, router, Claude Code status line, OpenTelemetry GenAI span enricher, read-only MCP server and Endpoint Carbon Label / RFP generator | By hand, with tests |
 | `scripts/site_assets.py` | After shared style changes, run `python3 scripts/site_assets.py` and rebuild the comparison, disclosure index, gallery, calibration and Copilot pages. The URLs include a digest of each asset so cached copies stay valid until the content changes. |
 | `docs/logos/` | Local company marks. Map each ranked company in `COMPANY_LOGOS` in `scripts/build_disclosure_index.py`, record the source in `DATA_LICENSES.md` and rebuild the index. |
 | `docs/index.html`, `docs/calculator.html`, `docs/research.html`, `docs/tools.html`, `docs/llms.txt`, `docs/lab/` | Disclosure rankings, research, calculator and [usage guide](USAGE.md). The lab holds the power map, comparator, gallery and calibration page. Keep root redirects for saved links. | Edit the calculator, map and comparator by hand. Run `scripts/sync_web_constants.py` for shared constants and power data, `scripts/build_energy_gallery.py` and `scripts/calibration_leaderboard.py` for lab outputs and the research chart data. Edit `scripts/rankings.html.in` and rerun `scripts/build_disclosure_index.py` for the homepage and data explorer. |
-| `docs/estimator.js` | The page's JavaScript copy of the estimator | By hand, except the block between the `GENERATED CONSTANTS` markers, which `python3 scripts/sync_web_constants.py` writes from the Python and JSON sources (CI runs it with `--check`) |
-| `app/` | Gramly local dashboard (`app/src/`, `app/public/`, `app/cli.mjs`, `app/sidecar/emissions_server.py`) | By hand, with `cd app && bunx tsc --noEmit && bun test` (also in CI) and `python3 scripts/build_npm.py` |
+| `docs/estimator.js` | The browser estimator shared by the calculator and label pages | Edit outside the `GENERATED CONSTANTS` markers. Run `python3 scripts/sync_web_constants.py` after every change to regenerate the constants from Python and JSON and update both script URLs. CI runs it with `--check`. |
+| `app/` | Gramly local dashboard (`app/src/`, `app/public/`, `app/cli.mjs`, `app/sidecar/emissions_server.py`) | By hand, except the generated profiles below. Run `cd app && bunx tsc --noEmit && python3 ../scripts/no_network.py -- bun test` and stage with `python3 scripts/build_npm.py` from the repository root. |
+| `app/src/estimator_profiles.ts` | Published models outside the calculator menu, price aliases, provider defaults and dated annual grid assumptions | Run `python3 scripts/sync_web_constants.py` after estimator code or input changes. The generated revision tells the importer when to recalculate unchanged files. Bun tests compare the fallback with the Python sidecar. |
 | Closed-model size scenarios | `data/closed_model_sizes.json` | Test family matching in `tests/test_sdk_adapters.py` and size sweeps in `tests/test_report.py`. Use `size_scenario=True` for each conditional run and combine once with `report.combine_size_runs`. |
 | `data/` (curated & templates) | `provider_zones.json`, `provider_hardware.json`, `opt_in_hardware.json`, `disclosure.json`, `closed_model_sizes.json`, `boundary_gaps.json`, `metered_exports.json`, `mlperf_power_runs.json`, `small_machine_power.json`, `server_sensor_power.json`, `engine_sensor_power.json`, `server_power_checks.json`, `tsinghua_gpu_energy.json`, `training.json`, `annual_intensity.json`, `model_speeds.json`, `dc_power_hierarchy.json`, `calculator_parity_cases.json`, `disclosure_index.schema.json`, `report_template.html` (plus `zone_codes.json` at the repo root) | By hand, each data entry citing its source (`metered_exports.json` validated with `scripts/ingest_meter_export.py --validate`; `mlperf_power_runs.json` recomputed from raw logs with `scripts/validate_mlperf_power.py --logs DIR --download --check`; `boundary_gaps.json` synced to `docs/index.html` via `scripts/sync_web_constants.py`) |
 | `fixtures/comparison/v1.json`, `data/estimator_comparison.json`, `data/estimator_comparison.csv`, `docs/compare.html` | Measured wall errors, synthetic requests, paired estimator results and comparison explorer | Edit the fixture or template under `studies/comparison/` and follow the [native rebuild instructions](studies/comparison/README.md). |
@@ -63,14 +65,35 @@ Two folders git ignores are yours: `local/` for your own exports, API responses 
 ## Making a change
 
 1. Enable the commit hook once per clone: `git config core.hooksPath .githooks`. Commit subjects follow [Conventional Commits](https://www.conventionalcommits.org/) with the area as the scope (see the README's Development section); `python3 scripts/release.py --lint` checks a branch.
-2. Run the suite the way CI does, with every non-loopback connection blocked: `python3 scripts/no_network.py -- python3 -m unittest discover -v`. A test that needs a non-loopback network connection is a bug in the test.
+2. Run `python3 scripts/no_network.py -- python3 -m coverage run -m unittest discover -v` followed by `python3 -m coverage report --fail-under=100`. The wrapper blocks non-loopback Python connections, isolates the cache and runs explicit commands in your current directory. A test that needs a non-loopback connection is a bug in the test.
 3. Lint with `ruff check .`, type-check the packaged library with `python3 scripts/typecheck.py`, check `python3 scripts/sync_web_constants.py --check` and `python3 scripts/no_network.py -- python3 scripts/validate_model.py --check`, and ensure `README.md`, `docs/index.html`, `docs/calculator.html` and `docs/estimator.js` contain no em-dashes (`\u2014`). If you touched `token_carbon.py`, `router.py` or `data/`, run `python3 scripts/no_network.py -- python3 scripts/scorecard.py` followed by `python3 scripts/sync_web_constants.py` and commit the result.
 4. Run `python3 scripts/no_network.py -- python3 scripts/validate_model.py --json` to inspect the `grouped_cv` training fits. Keep publisher groups aligned across ML.ENERGY and InferenceX in both outer and inner folds. Keep Model validation GPU scores independent of host and facility conversions. Use the Wall measurements snapshot for server AC comparisons and refresh the GPU coverage summary in `token_carbon.py` when the measured groups change.
 5. Changes to rack profiles affect GPU-only benchmark conversions and browser constants. If an estimate or any hashed estimator input (`provenance.py`) changes, rerun `python3 scripts/no_network.py -- python3 scripts/audit_router_baselines.py --verify` and `validate_model.py --check`. A changed digest, input hash or report diff is expected after a method or data change: regenerate `scorecard.py`, `sync_web_constants.py`, `audit_router_baselines.py --offline --write-report`, `validate_model.py --write-report`, and (if affected) `validate_wall.py --write`, `validate_serving.py --write` and `validate_candidate.py --write` in the same pull request and say why it moved.
-6. If you changed `app/`, run `(cd app && bunx tsc --noEmit && bun test)` and `python3 scripts/build_npm.py` locally. The tests start an authenticated Python estimator on a temporary loopback port.
+6. If you changed `app/`, run `(cd app && bunx tsc --noEmit && python3 ../scripts/no_network.py -- bun test)` and `python3 scripts/build_npm.py` locally. The tests start an authenticated Python estimator on a temporary loopback port.
 7. Add a line to `CHANGELOG.md` under Unreleased.
 
 Don't add a dependency to the estimator, report or router: they run on the Python standard library. Scripts that need a package pin it and say so.
+
+### Updating a disclosure review
+
+Edit `data/disclosure.json`. Record the last successful check in `checked`. A positive grade needs a source URL and quotation. Use `source_label` for a short description of the source. For a zero, explain the gap in `note`. A company's `reviews` list can link several zero grades in `criteria` to the same labelled `sources` map.
+
+If a page is unavailable, keep the previous grade and check date. Record the attempted date in `recheck_failed` on each affected grade and the unavailable URL in the review’s `unreadable` field. Remove those flags after a successful check. Move a criterion out of its zero-grade review if it earns points.
+
+Run these commands from the repository root in order.
+
+```bash
+python3 scripts/no_network.py -- python3 scripts/scorecard.py
+python3 scripts/sync_web_constants.py
+python3 scripts/site_assets.py
+python3 scripts/no_network.py -- python3 scripts/build_disclosure_index.py
+python3 scripts/no_network.py -- python3 scripts/build_disclosure_index.py --check
+python3 scripts/no_network.py -- python3 scripts/headline_results.py --check
+```
+
+The index checks the scorecard before writing. Its schema records the weights and distinguishes a provider’s explicit weights from a midpoint weighted using a regional pool. To preserve a new review in the history, run the index builder with `--record-snapshot --commit <review-commit> --note "<what changed>"` after the review commit exists. A normal build shows changes since the latest recorded review without appending a snapshot.
+
+After changing routing inputs or rules, regenerate the offline audit before running `scripts/headline_results.py --write`, then rebuild the rankings. The headline builder replays the decisions and checks the published table. Changes to `token_carbon.py` also affect the source hashes in `build_comparison.py`, `validate_hybrid.py`, `validate_load.py` and `sparse_decision.py`. Regenerate the comparison first, then run the other three scripts with `--write` in that order. Run each with `--check` under the network guard and review numerical changes separately from changed hashes.
 
 ## AI-assisted contributions
 

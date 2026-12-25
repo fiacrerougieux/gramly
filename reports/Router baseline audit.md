@@ -2,13 +2,15 @@
 
 *Generated: 2026-12-25 (`grams-per-token v0.11.0`) by `scripts/audit_router_baselines.py`.*
 *Source: saved snapshot `openrouter_endpoints_snapshot.json` (fetched 2026-12-05), annual grid averages. Representative workload: `1500` prompt / `500` output tokens (operational CO2e).*
-*Replay: `python3 scripts/audit_router_baselines.py --verify` rebuilds these numbers offline, from repository files only, and checks them against `Router baseline audit.manifest.json` (input and source hashes, code revision, result digest).*
+*Run `python3 scripts/audit_router_baselines.py --verify` to check the inputs, numerical results, headline and this report offline. The replay also lists any changed source files.*
 
-## 1. Executive summary
+## 1. When can we choose an endpoint?
 
-Across **17 live multi-endpoint open-weight models** (97 active endpoints on OpenRouter), we compare `router.py`'s full attributed task-carbon ranking (`IT energy x PUE x harmonised lifecycle grid intensity`) against five decision baselines: legacy grid-only ranking (`PUE x grid intensity`), static annual-mean placement, carbon-blind default (equal-weight mean across active endpoints), cheapest endpoint (`:floor`), and fastest throughput (`:nitro`, when telemetry is exposed).
+The router abstained on **15/17 models (88.2%)**. We compared 97 endpoints in total, ranking them within each model by their upper CO2e estimate. The leader needs a paired score of at least 0.85 against every alternative to clear the decision rule.
 
-> **Disclosure uncertainty & abstention finding:** Under today's provider disclosure, the top-ranked endpoint's paired uncertainty band overlaps at least one alternative (`P < 85%`) on **15/17 models (88.2%)** (`high` strategy; full `[low, high]` intervals overlap every alternative on **17/17** models). All percentage differences below are **location-based attributed Scope 2 differences**, not guaranteed physical abatement.
+For **17 of 17 models**, the leader’s full range overlaps every alternative. The paired score can still distinguish endpoints because it cancels shared model and hardware assumptions when both have the same IT energy estimate, while retaining uncertainty about serving load. We have no paired meter readings to calibrate these scores or verify a reduction in emissions.
+
+The tables compare rankings even when the router abstains. Carbon differences use the baseline as the denominator. A positive difference means the carbon ranking gives a lower estimate. A positive cost delta means it costs more.
 
 | Strategy | Baseline compared | Applicable models | Disagreement rate | Median attributed mid CO2e diff (when disagree) | Median attributed high CO2e diff (when disagree) | Median cost delta (when disagree) |
 |---|---|---:|---:|---:|---:|---:|
@@ -25,9 +27,9 @@ Across **17 live multi-endpoint open-weight models** (97 active endpoints on Ope
 
 ## 2. Where full task carbon disagrees with grid-only (`PUE x I`)
 
-Cases where hardware efficiency (e.g. Blackwell/GB200/FP4 vs. Hopper/BF16) or tighter energy uncertainty overrides a cleaner nominal electricity grid:
+The full estimate multiplies IT energy by facility overhead (PUE) and grid intensity. The grid-only ranking omits IT energy.
 
-| Model | Strategy | Full-carbon pick (HW · grid·PUE · mid mg) | Grid-only pick (HW · grid·PUE · mid mg) | Attributed mid diff | Attributed high diff |
+| Model | Strategy | Carbon leader (HW · grid·PUE · mid mg) | Grid-only leader (HW · grid·PUE · mid mg) | Attributed mid diff | Attributed high diff |
 |---|---|---|---|---:|---:|
 | deepseek/deepseek-chat | high | `deepinfra/fp4/flex` (mix:b200+h200, 339 g/kWh, 225.3 mg) | `streamlake` (h800, 641 g/kWh, 964.2 mg) | +76.6% | +74.6% |
 | deepseek/deepseek-r1-0528 | high | `deepinfra/fp4/flex` (mix:b200+h200, 339 g/kWh, 225.3 mg) | `siliconflow/fp8` (mix:b200+h200, 493 g/kWh, 398.8 mg) | +43.5% | +38.9% |
@@ -43,30 +45,33 @@ Cases where hardware efficiency (e.g. Blackwell/GB200/FP4 vs. Hopper/BF16) or ti
 
 ## 3. Full task carbon vs. cheapest (`:floor`) per model (`strategy='high'`)
 
-| Model | Endpoints (pinned) | Abstain (tie-set) | Full-carbon pick | Mid / High mg | $/1k reqs | Cheapest (`:floor`) | Mid / High mg | $/1k reqs | Attributed mid diff | Cost delta |
-|---|---:|---|---|---:|---:|---|---:|---:|---:|---:|
-| `deepseek/deepseek-chat` | 3 (1) | yes (2/3) | `deepinfra/fp4/flex` | 225.3 / 1014.5 | $0.740 | `deepinfra/fp4/flex` | 225.3 / 1014.5 | $0.740 | 0.0% (same) | 0.0% |
-| `deepseek/deepseek-r1-0528` | 4 (1) | yes (3/4) | `deepinfra/fp4/flex` | 225.3 / 1014.5 | $1.460 | `deepinfra/fp4/flex` | 225.3 / 1014.5 | $1.460 | 0.0% (same) | 0.0% |
-| `google/gemma-3-12b-it` | 4 (1) | no | `nextbit/int4` | 8.2 / 14.1 | $0.750 | `deepinfra/bf16/flex` | 20.2 / 53.1 | $0.120 | **+59.6%** | +525% |
-| `google/gemma-3-27b-it` | 6 (1) | yes (6/6) | `nextbit/fp8` | 17.6 / 35.1 | $0.295 | `deepinfra/fp8/flex` | 28.5 / 69.9 | $0.160 | **+38.4%** | +84% |
-| `meta-llama/llama-3.1-8b-instruct` | 4 (1) | yes (4/4) | `deepinfra/fp8` | 9.5 / 22.5 | $0.050 | `deepinfra/fp8` | 9.5 / 22.5 | $0.050 | 0.0% (same) | 0.0% |
-| `meta-llama/llama-3.3-70b-instruct` | 7 (1) | yes (6/7) | `deepinfra/turbo` | 66.5 / 167.2 | $0.310 | `deepinfra/turbo` | 66.5 / 167.2 | $0.310 | 0.0% (same) | 0.0% |
-| `meta-llama/llama-4-scout` | 3 (0) | yes (3/3) | `deepinfra/fp8/flex` | 61.5 / 183.8 | $0.240 | `deepinfra/fp8/flex` | 61.5 / 183.8 | $0.240 | 0.0% (same) | 0.0% |
-| `mistralai/mistral-nemo` | 6 (2) | no | `mistral/eu` | 3.2 / 7.0 | $0.300 | `io-net/fp8` | 22.0 / 53.0 | $0.038 | **+85.3%** | +697% |
-| `moonshotai/kimi-k2.5` | 2 (1) | yes (2/2) | `siliconflow/int4` | 290.8 / 830.4 | $2.000 | `siliconflow/int4` | 290.8 / 830.4 | $2.000 | 0.0% (same) | 0.0% |
-| `openai/gpt-oss-120b` | 21 (2) | yes (20/21) | `nebius/fp4` | 23.8 / 105.9 | $0.525 | `near-ai/fp4` | 69.9 / 201.3 | $0.120 | **+66.0%** | +338% |
-| `openai/gpt-oss-20b` | 11 (1) | yes (10/11) | `amazon-bedrock/eu-west-1` | 13.2 / 37.4 | $0.295 | `darkbloom/fp4` | 24.7 / 73.9 | $0.068 | **+46.6%** | +334% |
-| `qwen/qwen-2.5-72b-instruct` | 2 (0) | yes (2/2) | `deepinfra/fp8/flex` | 68.8 / 173.2 | $0.592 | `deepinfra/fp8/flex` | 68.8 / 173.2 | $0.592 | 0.0% (same) | 0.0% |
-| `qwen/qwen3-14b` | 4 (1) | yes (4/4) | `nextbit/int4` | 8.9 / 15.7 | $0.425 | `deepinfra/fp8/flex` | 16.0 / 38.9 | $0.240 | **+44.5%** | +77% |
-| `qwen/qwen3-30b-a3b` | 3 (0) | yes (3/3) | `deepinfra/fp8/flex` | 19.6 / 57.3 | $0.344 | `deepinfra/fp8/flex` | 19.6 / 57.3 | $0.344 | 0.0% (same) | 0.0% |
-| `qwen/qwen3-32b` | 5 (0) | yes (4/5) | `deepinfra/fp8/flex` | 33.6 / 82.8 | $0.208 | `deepinfra/fp8/flex` | 33.6 / 82.8 | $0.208 | 0.0% (same) | 0.0% |
-| `qwen/qwen3.5-397b-a17b` | 7 (2) | yes (7/7) | `deepinfra/fp8/flex` | 95.9 / 420.4 | $1.740 | `deepinfra/fp8/flex` | 95.9 / 420.4 | $1.740 | 0.0% (same) | 0.0% |
-| `z-ai/glm-5` | 5 (3) | yes (5/5) | `siliconflow/fp8` | 460.4 / 1544.0 | $2.700 | `streamlake/fp8` | 1069.0 / 3389.4 | $1.860 | **+56.9%** | +45% |
+The lowest paired score is rounded to three decimals. The decision uses the unrounded value.
 
-## 4. Key findings for carbon-aware routing
+| Model | Endpoints (pinned) | Decision | Lowest paired score | Lowest upper estimate | Mid / High mg | $/1k reqs | Cheapest (`:floor`) | Mid / High mg | $/1k reqs | Attributed mid diff | Cost delta |
+|---|---:|---|---:|---|---:|---:|---|---:|---:|---:|---:|
+| `deepseek/deepseek-chat` | 3 (1) | Abstain | 0.500 | `deepinfra/fp4/flex` | 225.3 / 1014.5 | $0.740 | `deepinfra/fp4/flex` | 225.3 / 1014.5 | $0.740 | 0.0% (same) | 0.0% |
+| `deepseek/deepseek-r1-0528` | 4 (1) | Abstain | 0.500 | `deepinfra/fp4/flex` | 225.3 / 1014.5 | $1.460 | `deepinfra/fp4/flex` | 225.3 / 1014.5 | $1.460 | 0.0% (same) | 0.0% |
+| `google/gemma-3-12b-it` | 4 (1) | Clears threshold | 0.859 | `nextbit/int4` | 8.2 / 14.1 | $0.750 | `deepinfra/bf16/flex` | 20.2 / 53.1 | $0.120 | **+59.6%** | +525% |
+| `google/gemma-3-27b-it` | 6 (1) | Abstain | 0.577 | `nextbit/fp8` | 17.6 / 35.1 | $0.295 | `deepinfra/fp8/flex` | 28.5 / 69.9 | $0.160 | **+38.4%** | +84% |
+| `meta-llama/llama-3.1-8b-instruct` | 4 (1) | Abstain | 0.700 | `deepinfra/fp8` | 9.5 / 22.5 | $0.050 | `deepinfra/fp8` | 9.5 / 22.5 | $0.050 | 0.0% (same) | 0.0% |
+| `meta-llama/llama-3.3-70b-instruct` | 7 (1) | Abstain | 0.641 | `deepinfra/turbo` | 66.5 / 167.2 | $0.310 | `deepinfra/turbo` | 66.5 / 167.2 | $0.310 | 0.0% (same) | 0.0% |
+| `meta-llama/llama-4-scout` | 3 (0) | Abstain | 0.500 | `deepinfra/fp8/flex` | 61.5 / 183.8 | $0.240 | `deepinfra/fp8/flex` | 61.5 / 183.8 | $0.240 | 0.0% (same) | 0.0% |
+| `mistralai/mistral-nemo` | 6 (2) | Clears threshold | 0.955 | `mistral/eu` | 3.2 / 7.0 | $0.300 | `io-net/fp8` | 22.0 / 53.0 | $0.038 | **+85.3%** | +697% |
+| `moonshotai/kimi-k2.5` | 2 (1) | Abstain | 0.582 | `siliconflow/int4` | 290.8 / 830.4 | $2.000 | `siliconflow/int4` | 290.8 / 830.4 | $2.000 | 0.0% (same) | 0.0% |
+| `openai/gpt-oss-120b` | 21 (2) | Abstain | 0.656 | `nebius/fp4` | 23.8 / 105.9 | $0.525 | `near-ai/fp4` | 69.9 / 201.3 | $0.120 | **+66.0%** | +338% |
+| `openai/gpt-oss-20b` | 11 (1) | Abstain | 0.584 | `amazon-bedrock/eu-west-1` | 13.2 / 37.4 | $0.295 | `darkbloom/fp4` | 24.7 / 73.9 | $0.068 | **+46.6%** | +334% |
+| `qwen/qwen-2.5-72b-instruct` | 2 (0) | Abstain | 0.500 | `deepinfra/fp8/flex` | 68.8 / 173.2 | $0.592 | `deepinfra/fp8/flex` | 68.8 / 173.2 | $0.592 | 0.0% (same) | 0.0% |
+| `qwen/qwen3-14b` | 4 (1) | Abstain | 0.763 | `nextbit/int4` | 8.9 / 15.7 | $0.425 | `deepinfra/fp8/flex` | 16.0 / 38.9 | $0.240 | **+44.5%** | +77% |
+| `qwen/qwen3-30b-a3b` | 3 (0) | Abstain | 0.500 | `deepinfra/fp8/flex` | 19.6 / 57.3 | $0.344 | `deepinfra/fp8/flex` | 19.6 / 57.3 | $0.344 | 0.0% (same) | 0.0% |
+| `qwen/qwen3-32b` | 5 (0) | Abstain | 0.500 | `deepinfra/fp8/flex` | 33.6 / 82.8 | $0.208 | `deepinfra/fp8/flex` | 33.6 / 82.8 | $0.208 | 0.0% (same) | 0.0% |
+| `qwen/qwen3.5-397b-a17b` | 7 (2) | Abstain | 0.500 | `deepinfra/fp8/flex` | 95.9 / 420.4 | $1.740 | `deepinfra/fp8/flex` | 95.9 / 420.4 | $1.740 | 0.0% (same) | 0.0% |
+| `z-ai/glm-5` | 5 (3) | Abstain | 0.553 | `siliconflow/fp8` | 460.4 / 1544.0 | $2.700 | `streamlake/fp8` | 1069.0 / 3389.4 | $1.860 | **+56.9%** | +45% |
 
-1. **Endpoint abstention dominates under today's disclosure (15/17 models):** Because OpenRouter providers rarely pin a single region or report metered per-endpoint energy or serving concurrency (which swings J/tok up to 32x in `arXiv:2608.06188`), paired uncertainty bands overlap across endpoints of the same model even after cancelling shared model/hardware error. Choosing a smaller/sparser model is currently a far more reliable lever than single-model endpoint routing, and this real-world abstention rate is the strongest empirical case for provider disclosure.
-2. **Attribution, backfill, and demand signals (not physical abatement):** Ranking on average location-based grid intensity reallocates Scope 2 attribution; it does not guarantee physical system-wide emission reductions. On pre-provisioned third-party API capacity, steering requests to a cleaner endpoint can backfill other tenants onto dirtier capacity (`arXiv:2602.19310`), so API-level provider selection is best framed as a transparent **demand signal** rewarding disclosure rather than physical abatement. Conservative `high` differences are positive by construction (since `high` minimises that bound) and can carry significant price markups.
-3. **Static geography vs. dynamic grid & carbon-blind default:** Comparing against static annual-mean placement separates permanent geography/hardware gains from live hourly grid dynamics (in offline snapshot mode, static annual-mean matches 0% disagreement by construction; run without `--offline` to measure live hourly deltas). Comparing against the equal-weight mean across active endpoints approximates OpenRouter's carbon-blind default load balancing.
-4. **Grid-only vs. full task carbon:** Where a model is served across heterogeneous hardware fleets or quantizations (e.g. FP4 on Blackwell/GB200 vs. BF16/FP8 on Hopper/MI300X), ranking on `PUE x grid intensity` alone misses 2-4x IT energy differences.
-5. **Session cache stickiness & telemetry gaps (`:nitro` / latency):** Switching providers mid-conversation forfeits warm prompt caches (raising turn emissions +126% to +632% in `arXiv:2610.35230`; pass `--current-provider` with `--cached-tokens` to price cold-prefill penalties). OpenRouter's public `/endpoints` response also frequently returns `null` for `throughput_last_30m` and `latency_last_30m`, meaning external customers cannot filter latency/throughput SLOs systematically without active probing or provider telemetry disclosure.
+## 4. What the comparisons can tell us
+
+- **Attribution.** The estimates use average grid intensity. Tracking how much electricity generation actually changed would require different evidence. The conservative strategy minimises the high estimate by construction.
+- **Annual grid.** The offline replay uses annual means for both rankings. Their agreement cannot tell us how much hourly routing would change.
+- **Equal weights.** We give each endpoint the same weight because we do not know the actual traffic split. We count a disagreement when the mean midpoint exceeds the carbon leader’s midpoint by more than 1%.
+- **Price and speed.** Each baseline needs at least one endpoint with the relevant data. Missing throughput or prices limit these comparisons. Switching endpoints can also lose cached prompts, a cost this one-request comparison omits.
+
+To test a decision, run the same workload on the leading endpoint and its closest alternative. Record the serving region, hardware, load and energy at the same meter boundary on both.

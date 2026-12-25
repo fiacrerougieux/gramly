@@ -3,7 +3,7 @@ Crusoe,host,5,6,21,39,2,0,1,na,2,2,1,na,0.00801,0.27254,0.00546,0.147,0.01508,0.
 AWS (Bedrock),host,5,6,19,39,3,2,1,na,0,2,1,na,0.00801,0.27254,0.03738,0.29198,0.04851,0.69879,Matched InferenceX benchmark,Hardware-scaled InferenceX benchmark,Hardware-scaled InferenceX benchmark
 Azure,host,6,6,18,39,2,1,1,na,1,2,1,na,0.00801,0.27254,0.0077,0.25168,0.01694,0.20455,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark
 Nebius,host,5,6,15,39,2,2,1,na,0,2,1,na,0.00801,0.27254,0.00538,0.13365,0.00509,0.0319,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark
-Google Cloud (Vertex),host,5,6,12,39,1,2,1,na,0,3,1,na,0.00801,0.27254,0.02974,0.24093,0.01607,0.19186,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark
+Google Cloud (Vertex),host,5,6,12,39,1,2,1,na,0,3,1,na,0.00801,0.27254,0.02893,0.23258,0.01607,0.19186,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark
 Cerebras,host,3,6,11,39,2,0,1,na,0,1,0,na,0.00801,0.27254,0.0066,0.21811,0.01823,0.22338,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark
 Nscale,host,3,6,11,39,2,0,1,na,0,1,0,na,0.00801,0.27254,0.0049,0.01987,0.00404,0.0166,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark
 Databricks (Mosaic AI),host,2,6,10,39,2,0,1,na,0,0,0,na,0.00801,0.27254,0.01065,0.24948,0.01447,0.16855,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark

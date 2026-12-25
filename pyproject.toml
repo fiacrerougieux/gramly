@@ -46,7 +46,7 @@ path = "token_carbon.py"
 # land at the top of site-packages.
 [tool.hatch.build.targets.wheel]
 only-include = [
-    "token_carbon.py", "grid.py", "provenance.py", "router.py", "advisor.py", "report.py",
+    "token_carbon.py", "grid.py", "provenance.py", "router.py", "advisor.py", "report.py", "disclosure.py",
     "statusline.py", "usage_import.py", "usage_sources.py", "data/usage_sources.json", "otel.py", "mcp_server.py", "label.py", "zone_codes.json",
     "data/annual_intensity.json", "data/boundary_gaps.json", "data/closed_model_sizes.json", "data/dc_power_hierarchy.json", "data/disclosure.json",
     "data/google_cfe.json", "data/inferencex_power.json", "data/list_prices.json",
@@ -84,6 +84,7 @@ source = [
     "router",
     "advisor",
     "report",
+    "disclosure",
     "statusline",
     "usage_import",
     "usage_sources",
@@ -95,7 +96,7 @@ source = [
 [tool.coverage.report]
 show_missing = true
 skip_empty = true
-fail_under = 85
+fail_under = 100
 exclude_also = [
     "if TYPE_CHECKING:",
     "if __name__ == .__main__.:",

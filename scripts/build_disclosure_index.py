@@ -35,7 +35,7 @@ import sys
 from html import escape
 from pathlib import Path
 from typing import Any
-from unittest import mock
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -44,10 +44,10 @@ if str(ROOT) not in sys.path:
 import grid  # noqa: E402
 import token_carbon as tc  # noqa: E402
 from scripts.site_assets import versioned  # noqa: E402
-from scripts.scorecard import CRITERIA_WEIGHTS  # noqa: E402
-from scripts.sync_web_constants import CLOUD_MAP  # noqa: E402
+from scripts import scorecard  # noqa: E402
+from disclosure import CRITERIA_WEIGHTS, TIERS, grade_totals, tier_for_share  # noqa: E402
 
-SCHEMA_VERSION = "1.2.0"
+SCHEMA_VERSION = "1.3.0"
 REPO_URL = "https://github.com/fiacrerougieux/gramly"
 
 INPUT_FILES = [
@@ -67,64 +67,11 @@ OUT_HISTORY = ROOT / "data" / "disclosure_history.json"
 OUT_CHANGELOG = ROOT / "reports" / "Disclosure changelog.md"
 OUT_HTML = ROOT / "docs" / "disclosure-index.html"
 
-TIERS: list[tuple[str, str, float]] = [
-    ("S", "Tells you for every request", 0.75),
-    ("A", "Enough to estimate a request, and the most published", 0.40),
-    ("B", "Enough to estimate a request, with big gaps", 0.30),
-    ("C", "Some of it, or hides the size of its main model", 0.20),
-    ("D", "Little more than the country and the chips", 0.15),
-    ("F", "Close to nothing", 0.00),
-]
-
 CONFIDENCE_ORDER = ("official", "declared", "reported", "inferred", "unknown")
-
-
-def tier_for_share(share: float, *, estimable: bool = True) -> tuple[str, str]:
-    """Map impact-weighted disclosure share [0, 1] to (tier_code, tier_label).
-
-    Makers whose own flagship models cannot be estimated (neither disclosed model_size >= 2
-    nor per-request metered energy >= 3) are capped at Tier C so secondary ESG disclosures
-    cannot mask an order-of-magnitude blind spot.
-    """
-    code, label = "F", "Close to nothing"
-    for c, lbl, lo in TIERS:
-        if share >= lo:
-            code, label = c, lbl
-            break
-    if not estimable and code in {"S", "A", "B"}:
-        return "C", "Capped: flagship model size & per-request energy undisclosed"
-    return code, label
 
 
 def _sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _dcs() -> dict[str, dict[str, str]]:
-    return {k.replace(":", "-"): {"zoneKey": v} for k, v in CLOUD_MAP.items()}
-
-
-def _resolve_raw_zones(
-    zones_raw: list[str],
-    groups: dict[str, list[str]],
-    dcs: dict[str, dict[str, str]],
-) -> list[str]:
-    expanded: list[str] = []
-    for raw in zones_raw:
-        if isinstance(raw, str) and raw.startswith("@"):
-            expanded.extend(groups.get(raw[1:], []))
-        elif isinstance(raw, str):
-            expanded.append(raw)
-    resolved: list[str] = []
-    seen: set[str] = set()
-    for z in expanded:
-        key = z
-        if ":" in z:
-            key = CLOUD_MAP.get(z) or dcs.get(z.replace(":", "-"), {}).get("zoneKey", z)
-        if key not in seen:
-            seen.add(key)
-            resolved.append(key)
-    return resolved
 
 
 def _normalize_hw_mix(val: Any) -> dict[str, float] | None:
@@ -206,9 +153,7 @@ def model_rows(maker: str, entry: dict[str, Any], criteria: list[str]) -> list[d
     versions += [(m, entry["grades"] | m["grades"], False) for m in entry.get("other_models", [])]
     rows = []
     for model, grades, is_main in versions:
-        points = sum(int(grades[c]["g"]) * CRITERIA_WEIGHTS[c] for c in criteria)
-        max_points = sum(3 * CRITERIA_WEIGHTS[c] for c in criteria)
-        estimable = grades["model_size"]["g"] >= 2 or grades["per_request_energy"]["g"] >= 3
+        points, max_points, estimable = grade_totals("maker", {c: grades[c]["g"] for c in criteria})
         rows.append({
             "name": model["name"],
             "maker": maker,
@@ -249,7 +194,9 @@ def rank_ranges(grades: list[list[int]], weights: list[int]) -> list[tuple[int, 
 def build_index() -> dict[str, Any]:
     """Compile the normalized AI Inference Disclosure Index strictly offline."""
     disc = json.loads((ROOT / "data" / "disclosure.json").read_text(encoding="utf-8"))
-    sc = json.loads((ROOT / "data" / "scorecard.json").read_text(encoding="utf-8"))
+    sc = json.loads(scorecard.OUT_JSON.read_text(encoding="utf-8"))
+    if sc != scorecard.build():
+        raise ValueError("Stale scorecard. Run python3 scripts/scorecard.py before building the index.")
     pz = json.loads((ROOT / "data" / "provider_zones.json").read_text(encoding="utf-8"))
     ph = json.loads((ROOT / "data" / "provider_hardware.json").read_text(encoding="utf-8"))
     ai = json.loads((ROOT / "data" / "annual_intensity.json").read_text(encoding="utf-8"))
@@ -337,51 +284,24 @@ def build_index() -> dict[str, Any]:
         })
 
     # Build providers array
-    groups = pz.get("groups", {})
-    group_weights = pz.get("group_weights", {})
-    dcs = _dcs()
     hw_defaults = ph.get("provider_defaults", {})
     providers_list: list[dict[str, Any]] = []
 
-    with grid.offline_mode(True), mock.patch("grid.intensity", return_value=None), mock.patch(
-        "grid.data_centers", return_value=dcs
-    ):
+    with grid.offline_mode(pinned=True):
         for pname in sorted(pz["providers"]):
             entry = pz["providers"][pname]
             zones_raw = list(entry.get("zones", []))
-            resolved = _resolve_raw_zones(zones_raw, groups, dcs)
+            resolved = list(dict.fromkeys(grid.resolve_zone(z) for z in tc._expand(zones_raw)))
 
-            # Compute lifecycle grid intensity [min, mid, max] respecting group_weights / zone_weights
-            intensities: dict[str, float] = {}
-            for z in resolved:
-                if z in annual_zones:
-                    intensities[z] = float(annual_zones[z]["intensity"])
-
-            if intensities:
-                g_min = round(min(intensities.values()), 1)
-                g_max = round(max(intensities.values()), 1)
-                # Weighted midpoint if single macro group or explicit zone_weights
-                weights_map: dict[str, float] | None = None
-                if isinstance(entry.get("zone_weights"), dict):
-                    weights_map = {
-                        (CLOUD_MAP.get(k, k) if ":" in k else k): float(v)
-                        for k, v in entry["zone_weights"].items()
-                    }
-                elif len(zones_raw) == 1 and isinstance(zones_raw[0], str) and zones_raw[0].startswith("@"):
-                    gname = zones_raw[0][1:]
-                    if gname in group_weights:
-                        weights_map = {k: float(v) for k, v in group_weights[gname].items()}
-                if weights_map:
-                    w_sum = sum(weights_map.get(z, 0.0) for z in intensities)
-                    if w_sum > 0:
-                        g_mid = round(
-                            sum(intensities[z] * weights_map.get(z, 0.0) for z in intensities) / w_sum,
-                            1,
-                        )
-                    else:
-                        g_mid = round(sum(intensities.values()) / len(intensities), 1)
-                else:
-                    g_mid = round(sum(intensities.values()) / len(intensities), 1)
+            # These are grid factors, before on-site gas or contract overlays.
+            # A partially covered region list must never be treated as the fleet.
+            missing = [z for z in resolved if z not in annual_zones]
+            if missing:
+                raise ValueError(f"{pname} has no annual grid factor for {', '.join(missing)}")
+            values = [float(annual_zones[z]["intensity"]) for z in resolved]
+            mid, weighted = tc.weighted_zone_mean(resolved, values, tc.zone_weights(resolved, pname))
+            if values:
+                g_min, g_mid, g_max = (round(v, 1) for v in (min(values), mid, max(values)))
             else:
                 g_min = g_mid = g_max = None
 
@@ -424,6 +344,8 @@ def build_index() -> dict[str, Any]:
                 "tags": sorted(entry.get("tags", {}).keys()),
                 "has_served_catalog": bool(entry.get("serves")),
                 "has_zone_weights": bool(entry.get("zone_weights")),
+                "grid_midpoint_weighted": weighted,
+                "has_zone_dates": bool(entry.get("zone_dates")),
                 "disclosure_company": co_match[0] if co_match else None,
                 "disclosure_tier": co_match[1] if co_match else None,
             })
@@ -475,6 +397,8 @@ def build_index() -> dict[str, Any]:
             ),
             "input_hashes": input_hashes,
             "criteria": criteria,
+            "weights": CRITERIA_WEIGHTS,
+            "has_group_weights": bool(pz.get("group_weights")),
             "rubric": disc["_meta"]["rubric"],
             "tiers": [{"code": code, "label": label, "min_share": lo} for code, label, lo in TIERS],
         },
@@ -529,9 +453,21 @@ def _matches_type(val: Any, expected: str) -> bool:
     return True
 
 
-def validate_against_schema(data: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
+def validate_against_schema(data: Any, schema: dict[str, Any], path: str = "$",
+                            *, defs: dict | None = None) -> list[str]:
     """Validate JSON data against our Draft 2020-12 schema subset using stdlib only."""
     errors: list[str] = []
+    if defs is None:
+        defs = schema.get("$defs", {})
+    if "$ref" in schema:
+        # Only the local definitions in this repository are supported.
+        ref = schema["$ref"]
+        name = ref.removeprefix("#/$defs/")
+        if name == ref or name not in defs:
+            raise ValueError(f"Unsupported schema reference {ref!r}")
+        errors.extend(validate_against_schema(data, defs[name], path, defs=defs))
+    if "if" in schema and not validate_against_schema(data, schema["if"], path, defs=defs):
+        errors.extend(validate_against_schema(data, schema["then"], path, defs=defs))
     if "type" in schema:
         types = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
         if not any(_matches_type(data, t) for t in types):
@@ -558,8 +494,15 @@ def validate_against_schema(data: Any, schema: dict[str, Any], path: str = "$") 
             errors.append(f"{path}: array length {len(data)} > maxItems {schema['maxItems']}")
         if "items" in schema and isinstance(schema["items"], dict):
             for idx, item in enumerate(data):
-                errors.extend(validate_against_schema(item, schema["items"], f"{path}[{idx}]"))
+                errors.extend(validate_against_schema(item, schema["items"], f"{path}[{idx}]", defs=defs))
     if isinstance(data, dict):
+        if len(data) < schema.get("minProperties", 0) or len(data) > schema.get("maxProperties", len(data)):
+            errors.append(f"{path}: unexpected number of properties ({len(data)})")
+        for key, needs in schema.get("dependentRequired", {}).items():
+            if key in data:
+                for other in needs:
+                    if other not in data:
+                        errors.append(f"{path}: {key!r} requires {other!r}")
         for req in schema.get("required", []):
             if req not in data:
                 errors.append(f"{path}: missing required key {req!r}")
@@ -567,11 +510,11 @@ def validate_against_schema(data: Any, schema: dict[str, Any], path: str = "$") 
         addl = schema.get("additionalProperties", True)
         for k, v in data.items():
             if k in props:
-                errors.extend(validate_against_schema(v, props[k], f"{path}.{k}"))
+                errors.extend(validate_against_schema(v, props[k], f"{path}.{k}", defs=defs))
             elif addl is False:
                 errors.append(f"{path}: unexpected additional property {k!r}")
             elif isinstance(addl, dict):
-                errors.extend(validate_against_schema(v, addl, f"{path}.{k}"))
+                errors.extend(validate_against_schema(v, addl, f"{path}.{k}", defs=defs))
     return errors
 
 
@@ -656,6 +599,8 @@ def render_providers_csv(index: dict[str, Any]) -> str:
         "procurement_matching",
         "has_zone_weights",
         "has_served_catalog",
+        "grid_midpoint_weighted",
+        "has_zone_dates",
     ]
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(cols)
@@ -682,11 +627,26 @@ def render_providers_csv(index: dict[str, Any]) -> str:
             p["procurement_matching"] or "",
             "yes" if p["has_zone_weights"] else "no",
             "yes" if p["has_served_catalog"] else "no",
+            "yes" if p["grid_midpoint_weighted"] else "no",
+            "yes" if p["has_zone_dates"] else "no",
         ])
     return buf.getvalue()
 
 
 # --- Snapshot & diff engine for longitudinal Disclosure Changelog -----------
+
+HISTORY_METHOD = (
+    "We apply today's weights and tier rules to the grades recorded at each review. "
+    "Each score includes only the criteria reviewed then. A change can reflect a new "
+    "review or a correction to our records."
+)
+
+
+def _score_snapshot(company: dict[str, Any]) -> None:
+    points, maximum, estimable = grade_totals(company["role"], company["grades"])
+    company.update(tier=tier_for_share(points / maximum, estimable=estimable)[0],
+                   points=points, max_points=maximum)
+
 
 def compact_snapshot(
     disc: dict[str, Any],
@@ -700,26 +660,12 @@ def compact_snapshot(
     criteria = list(disc.get("_meta", {}).get("rubric", {}).keys())
     companies: dict[str, dict[str, Any]] = {}
     for name, entry in sorted(disc.get("providers", {}).items()):
-        grades_raw = entry.get("grades", {})
-        grades: dict[str, int | str] = {}
-        pts = 0
-        applicable = 0
-        for c in criteria:
-            g = grades_raw.get(c, {}).get("g", 0)
-            grades[c] = g
-            if g != "na":
-                applicable += 1
-                if isinstance(g, int):
-                    pts += g
-        max_pts = 3 * applicable if applicable else 1
-        tier, _ = tier_for_share(pts / max_pts)
         companies[name] = {
-            "role": entry.get("role", "host"),
-            "tier": tier,
-            "points": pts,
-            "max_points": max_pts,
-            "grades": grades,
+            "role": entry["role"],
+            "main_model": (entry.get("main_model") or {}).get("name"),
+            "grades": {c: entry["grades"][c]["g"] for c in criteria},
         }
+        _score_snapshot(companies[name])
 
     providers: dict[str, dict[str, Any]] = {}
     for pname, entry in sorted(pz.get("providers", {}).items()):
@@ -755,10 +701,11 @@ def snapshot_from_index(index: dict[str, Any], *, commit: str = "working-tree", 
     for c in index["companies"]:
         companies[c["name"]] = {
             "role": c["role"],
+            "main_model": (c.get("main_model") or {}).get("name"),
             "tier": c["tier"],
             "points": c["points"],
             "max_points": c["max_points"],
-            "grades": {crit: c["grades"].get(crit, {}).get("g", 0) for crit in criteria},
+            "grades": {crit: c["grades"][crit]["g"] for crit in criteria},
         }
     providers: dict[str, dict[str, Any]] = {}
     for p in index["providers"]:
@@ -771,14 +718,14 @@ def snapshot_from_index(index: dict[str, Any], *, commit: str = "working-tree", 
             "btm_zones": list(p["btm_zones"]),
             "procurement_matching": p["procurement_matching"],
             "has_zone_weights": p["has_zone_weights"],
-            "has_zone_dates": False,
+            "has_zone_dates": p.get("has_zone_dates"),
         }
     return {
         "date": index["_meta"]["as_of"],
         "commit": commit,
         "note": note,
         "criteria": criteria,
-        "has_group_weights": True,
+        "has_group_weights": index["_meta"].get("has_group_weights"),
         "companies": companies,
         "providers": providers,
     }
@@ -804,9 +751,17 @@ def diff_snapshots(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
             nv = nc.get("grades", {}).get(crit)
             if ov != nv:
                 grade_diffs.append({"criterion": crit, "old": ov, "new": nv})
-        if grade_diffs or oc.get("tier") != nc.get("tier") or oc.get("points") != nc.get("points"):
+        # Older snapshots did not identify the main model. Absence of that
+        # metadata is not evidence that the company switched models.
+        model_changed = bool(oc.get("main_model") and nc.get("main_model")
+                             and oc["main_model"] != nc["main_model"])
+        if grade_diffs or model_changed or any(oc.get(k) != nc.get(k) for k in ("tier", "points", "max_points", "role")):
             company_changes.append({
                 "company": name,
+                "role_old": oc.get("role"),
+                "role_new": nc.get("role"),
+                "model_old": oc.get("main_model"),
+                "model_new": nc.get("main_model"),
                 "tier_old": oc.get("tier"),
                 "tier_new": nc.get("tier"),
                 "points_old": oc.get("points"),
@@ -837,6 +792,8 @@ def diff_snapshots(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
                 changes.append("zones removed: " + ", ".join(removed_z))
         if op.get("pue") != np.get("pue"):
             changes.append(f"PUE: {op.get('pue')} -> {np.get('pue')}")
+        if op.get("pue_class") != np.get("pue_class"):
+            changes.append(f"PUE class: {op.get('pue_class')} -> {np.get('pue_class')}")
         if op.get("has_zone_pue") != np.get("has_zone_pue"):
             changes.append(f"per-zone PUE: {op.get('has_zone_pue')} -> {np.get('has_zone_pue')}")
         if op.get("btm_zones") != np.get("btm_zones"):
@@ -849,12 +806,13 @@ def diff_snapshots(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
             )
         if op.get("has_zone_weights") != np.get("has_zone_weights"):
             changes.append(f"zone weights: {op.get('has_zone_weights')} -> {np.get('has_zone_weights')}")
-        if op.get("has_zone_dates") != np.get("has_zone_dates"):
+        if None not in (op.get("has_zone_dates"), np.get("has_zone_dates")) and op["has_zone_dates"] != np["has_zone_dates"]:
             changes.append(f"site launch dates: {op.get('has_zone_dates')} -> {np.get('has_zone_dates')}")
         if changes:
             provider_changes.append({"provider": pname, "changes": changes})
 
-    group_weights_changed = bool(old.get("has_group_weights")) != bool(new.get("has_group_weights"))
+    weights = old.get("has_group_weights"), new.get("has_group_weights")
+    group_weights_changed = None not in weights and weights[0] != weights[1]
     has_any = any([
         criteria_added,
         criteria_removed,
@@ -877,6 +835,7 @@ def diff_snapshots(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
         "providers_removed": providers_removed,
         "provider_changes": provider_changes,
         "group_weights_changed": group_weights_changed,
+        "has_group_weights": weights[1],
     }
 
 
@@ -893,6 +852,10 @@ def format_diff_markdown(diff: dict[str, Any]) -> list[str]:
         lines.append(f"- Companies removed ({len(diff['companies_removed'])}): {', '.join(diff['companies_removed'])}")
     for ch in diff["company_changes"]:
         parts = []
+        if ch["role_old"] != ch["role_new"]:
+            parts.append(f"role {ch['role_old']} -> {ch['role_new']}")
+        if ch["model_old"] and ch["model_new"] and ch["model_old"] != ch["model_new"]:
+            parts.append(f"main model {ch['model_old']} -> {ch['model_new']}")
         if ch["tier_old"] != ch["tier_new"]:
             parts.append(f"tier {ch['tier_old']} -> {ch['tier_new']}")
         if ch["points_old"] != ch["points_new"] or ch["max_points_old"] != ch["max_points_new"]:
@@ -911,7 +874,8 @@ def format_diff_markdown(diff: dict[str, Any]) -> list[str]:
     for ch in diff["provider_changes"]:
         lines.append(f"- Provider **{ch['provider']}**: " + "; ".join(ch["changes"]))
     if diff["group_weights_changed"]:
-        lines.append("- Macro grid groups (`@US`, `@EU`, `@GLOBAL`): added operating-capacity midpoint priors")
+        action = "added" if diff["has_group_weights"] else "removed"
+        lines.append(f"- Macro grid groups (`@US`, `@EU`, `@GLOBAL`): {action} operating-capacity midpoint priors")
     if not lines:
         lines.append("- No structural grade, tier, or provider infrastructure changes detected.")
     return lines
@@ -999,6 +963,8 @@ def render_changelog(index: dict[str, Any], history: dict[str, Any]) -> str:
     lines.extend([
         "",
         "## Longitudinal changelog",
+        "",
+        HISTORY_METHOD,
         "",
     ])
 
@@ -1133,14 +1099,78 @@ PROVIDER_LOGOS = {
 }
 
 
+def _display_date(value: str) -> str:
+    """Keep month-only publication dates distinct from dated reviews."""
+    year, month, *day = value.split("-")
+    mon = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[int(month) - 1]
+    return f"{int(day[0])} {mon} {year}" if day else f"{mon} {year}"
+
+
+def _review(company_id: str, key: str, item: dict[str, Any], rubric: list[str]) -> str:
+    """The review is static HTML so citations, caveats and scores survive without JavaScript."""
+    grade, weight = item["g"], CRITERIA_WEIGHTS[key]
+    anchor = f"{company_id}-{key}"
+    title = escape(CRITERION_NAMES[key])
+    if key == "pue":
+        title += " (PUE)"
+    failed = item.get("recheck_failed")
+    if failed:
+        title += '<span class="warning">Recheck incomplete</span>'
+    meaning = escape(rubric[grade]) if grade else "No qualifying evidence"
+    if failed:
+        meaning = "Earlier grade retained"
+    checked = item["checked"]
+    date = f'<time datetime="{checked}">{_display_date(checked)}</time>'
+    source = ""
+    if grade:
+        url = item["src"]
+        parsed = urlsplit(url)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            raise ValueError(f"Missing source URL for {anchor}")
+        domain = escape(parsed.hostname.removeprefix("www."))
+        caption = item.get("source_label")
+        source = f'<a href="{escape(url)}">{escape(caption) if caption else domain}</a>'
+        if caption:
+            source += f" · {domain}"
+        if issued := item.get("date"):
+            source += f' · <span class="published">Published <time datetime="{issued}">{_display_date(issued)}</time></span>'
+        source = f'<p class="citation">{source}</p><blockquote>{escape(item["quote"])}</blockquote>'
+    links = ""
+    if item.get("reviewed"):
+        pages = " · ".join(f'<a href="{escape(url)}">{escape(label)}</a>'
+                           for label, url in item["reviewed"].items())
+        links = f'<p class="citation">Pages reviewed · {pages}</p>'
+    if missing := item.get("unreadable"):
+        links += (f'<p class="citation">Unavailable during recheck · <a href="{escape(missing)}">'
+                  f'{escape(urlsplit(missing).hostname or missing)}</a></p>')
+    note = f'<p>{escape(item["note"])}</p>' if item.get("note") else ""
+    status = f'Last checked {date}'
+    if failed:
+        status += f'<br>Recheck failed <time datetime="{failed}">{_display_date(failed)}</time>'
+    opened = " open" if key == "per_request_energy" else ""
+    return (
+        f'<details class="criterion" id="{anchor}" data-criterion="{key}"{opened}>'
+        f'<summary><span>{title}</span><span>{grade}/3</span>'
+        f'<span>×{weight}</span><b>{grade * weight}</b></summary>'
+        f'<div class="review"><b>{meaning[:1].upper() + meaning[1:]}</b>'
+        + ('<p>Power usage effectiveness (PUE) divides total facility energy by IT energy.</p>' if key == "pue" else "")
+        + f'{source}{note}{links}'
+        f'<div class="citation"><span>{status}</span>'
+        f'<a href="#{anchor}" aria-label="Permalink to {escape(CRITERION_NAMES[key])} grade">Grade permalink</a>'
+        '</div></div></details>'
+    )
+
+
 def render_rankings(index: dict[str, Any]) -> str:
     """Rank within roles by unrounded points. Each role has one denominator."""
     rubric = index["_meta"]["rubric"]
     companies = index["companies"]
+    results = json.loads((ROOT / "data/headline_results.json").read_text(encoding="utf-8"))
+    meters, router = results["frozen_18"], results["router"]
     # Each statement counts companies at or above the specified rubric level.
     findings = {
-        "per_request_energy": (3, "the energy each request used, through the API"),
-        "location": (3, "where each request ran, in the API response or logs"),
+        "per_request_energy": (3, "energy use in each API response"),
+        "location": (3, "the location of each request in the API or logs"),
         "hardware": (2, "which chips run each model or endpoint"),
         "model_size": (3, "the size of their main model, total and active"),
         "pue": (2, "data centre efficiency (PUE) by region or site"),
@@ -1154,7 +1184,9 @@ def render_rankings(index: dict[str, Any]) -> str:
         grades = [c["grades"][key]["g"] for c in companies if c["grades"][key]["g"] != "na"]
         count = sum(g >= threshold for g in grades)
         role = "companies" if len(grades) == len(companies) else "makers"
-        verb = "publishes" if count == 1 else "publish"
+        verb = "reports" if count == 1 else "report"
+        if key == "per_request_energy":
+            verb = "documents" if count == 1 else "document"
         finding = f"{count} of {len(grades)} {role} {verb} {description}."
         if key == "per_request_energy":
             initial_finding = finding
@@ -1175,6 +1207,7 @@ def render_rankings(index: dict[str, Any]) -> str:
 
     def row(company: dict[str, Any]) -> str:
         grades = company["grades"]
+        company_id = "company-" + re.sub("[^a-z0-9]+", "-", company["name"].lower()).strip("-")
         bars, evidence = [], []
         for key, name in CRITERION_NAMES.items():
             item = grades[key]
@@ -1183,34 +1216,40 @@ def render_rankings(index: dict[str, Any]) -> str:
             bars.append(f'<i class="g{grade}" data-grade="{grade}" title="{escape(name)} {status}"></i>')
             if grade == "na":
                 continue
-            finding = escape(rubric[key][grade]) if grade else "Nothing found that counts"
-            url = item.get("src", "")
-            if url.startswith(("https://", "http://")):
-                finding = f'<a href="{escape(url)}">{finding}</a>'
-            checked = escape(item.get("checked", ""))
-            evidence.append(f'<li data-criterion="{key}"><b>{escape(name)} {grade}/3</b> {finding}'
-                            + (f' <time>{checked}</time>' if checked else '') + '</li>')
+            evidence.append(_review(company_id, key, item, rubric[key]))
         gaps = [k for k in CRITERION_NAMES if grades[k]["g"] not in ("na", 3)]
         improvement = ""
         if gaps:
             key = max(gaps, key=lambda k: (3 - grades[k]["g"]) * CRITERIA_WEIGHTS[k])
-            improvement = f'<p><b>What would help most</b> {improvements[key]}</p>'
+            improvement = f'<p class="improvement"><b>What would help most</b> {improvements[key]}</p>'
         name = escape(company["name"])
         label, why = name, ""
         if main := company["main_model"]:
-            label = f'<span>{escape(main["name"])}<small>{name}</small></span>'
-            why = f'<p>Released {escape(main["released"])}. Why this model? {escape(main["basis"])}</p>'
+            label = f'<span>{name}<small>{escape(main["name"])}</small></span>'
+            why = f'<p class="basis">Released {_display_date(main["released"])}. {escape(main["basis"])}</p>'
         logo = versioned("logos/" + COMPANY_LOGOS[company["name"]] + ".svg")
         score = company["points"] / company["max_points"]
+        failed = [k for k in CRITERION_NAMES if grades[k].get("recheck_failed")]
+        alert = ""
+        overall = f'<b>{score:.0%}</b>'
+        if failed:
+            links = ", ".join(f'<a href="#{company_id}-{k}">{escape(CRITERION_NAMES[k])}</a>' for k in failed)
+            alert = f'<p class="retained">* We kept earlier grades after incomplete rechecks for {links}.</p>'
+            overall = (f'<b class="pending" title="Includes earlier grades after incomplete rechecks" '
+                       f'aria-label="{score:.0%} overall, recheck incomplete">{score:.0%}</b>')
         low, high = company["rank_low"], company["rank_high"]
         spread = f"{low}" if low == high else f"{low}–{high}"
         return (
-            f'<details class="company" data-name="{name}"><summary><span>{company["rank"]}<small title="Rank range when our weights change">{spread}</small></span><strong>'
+            f'<details class="company" data-name="{name}" id="{company_id}"><summary><span>{company["rank"]}<small title="Rank range when our weights change">{spread}</small></span><strong>'
             f'<img src="./{logo}" width="24" height="24" alt="">{label}</strong>'
             f'<span class="strip" aria-hidden="true">{"".join(bars)}</span>'
-            f'<b>{score:.0%}</b></summary>'
-            f'<div class="evidence">{why}{company["points"]} of {company["max_points"]} points. '
-            f'The dates are when we last checked.<ul>{"".join(evidence)}</ul>{improvement}'
+            f'<span class="grade" aria-label="Request energy {grades["per_request_energy"]["g"]} of 3">'
+            f'{grades["per_request_energy"]["g"]}/3</span>'
+            f'{overall}</summary>'
+            f'<div class="evidence"><div class="sum"><b>{company["points"]} of {company["max_points"]} points</b>'
+            f'<a href="#{company_id}">Company permalink</a></div>{alert}{why}'
+            '<div class="grade-head"><span>Criterion</span><span>Grade</span><span>Weight</span><span>Points</span></div>'
+            f'<div class="checks">{"".join(evidence)}</div>{improvement}'
             f'<a href="{REPO_URL}/issues/new?template=provider-data-correction.yml">Tell us if we got it wrong</a>'
             '</div></details>'
         )
@@ -1225,10 +1264,18 @@ def render_rankings(index: dict[str, Any]) -> str:
         keys = [k for k in CRITERION_NAMES if group[0]["grades"][k]["g"] != "na"]
         widths = " ".join(f"minmax(0,{CRITERIA_WEIGHTS[k]}fr)" for k in keys)
         heads = "".join(f'<span title="{escape(CRITERION_NAMES[k])}" data-head="{k}">'
-                        f'<svg><use href="#{k}"/></svg></span>' for k in keys)
+                        f'<svg aria-hidden="true"><use href="#{k}"/></svg></span>' for k in keys)
+        labels = "".join(f'<span><svg aria-hidden="true"><use href="#{k}"/></svg>'
+                         f'{escape(CRITERION_NAMES[k])} ×{CRITERIA_WEIGHTS[k]}</span>' for k in keys)
+        arrow = '<span class="direction" role="img" aria-label="Sorted highest first">↓</span>'
         return (f'<section style="--bars:{widths}" id="{role}s"><div class="list-head">'
-                f'<h3>{title} <span>{len(group)}</span></h3>'
-                f'<div class="strip" aria-hidden="true">{heads}</div></div>\n'
+                f'<div class="group-title"><h3>{title} <span>{len(group)}</span></h3>'
+                f'<span class="basis">{len(keys)} criteria · {group[0]["max_points"]} points</span></div>'
+                '<span class="rank-label">Rank<small>Range</small></span><span>Company</span>'
+                f'<details class="bar-key"><summary class="strip" aria-label="{title} criteria and weights">'
+                f'{heads}</summary><div>{labels}</div></details>'
+                f'<span class="measure"><span>Energy</span><small>Grade{arrow}</small></span>'
+                f'<span class="percent">Overall{arrow}</span></div>\n'
                 + "\n".join(rows) + '\n</section>')
 
     def other_models() -> str:
@@ -1243,14 +1290,19 @@ def render_rankings(index: dict[str, Any]) -> str:
 
     page = (ROOT / "scripts/rankings.html.in").read_text(encoding="utf-8")
     return (page.replace("@DATE@", escape(index["_meta"]["as_of"]))
+            .replace("@DISPLAY_DATE@", _display_date(index["_meta"]["as_of"]))
+            .replace("@METER@", f'{meters["in_band"]} of {meters["runs"]}')
+            .replace("@ROUTER@", f'{router["below_threshold"]} of {router["models"]}')
+            .replace("@THRESHOLD@", f'{router["threshold"]:.2f}')
             .replace("@THEME@", versioned("theme.css"))
             .replace("@STYLES@", versioned("rankings.css"))
             .replace("@SCRIPT@", versioned("rankings.js"))
             .replace("@FINDING@", escape(initial_finding)).replace("@BUTTONS@", "\n".join(buttons))
             .replace("@HOSTS@", ranking("host", "Inference hosts"))
-            .replace("@MAKERS@", ranking("maker", "Models"))
+            .replace("@MAKERS@", ranking("maker", "Model makers"))
             .replace("@OTHERS@", other_models())
-            .replace("@RUBRIC@", json.dumps(rubric).replace("<", r"\u003c")))
+            .replace("@RUBRIC@", json.dumps(rubric).replace("<", r"\u003c"))
+            .replace("\u2014", "&#8212;"))
 
 
 def render_html(index: dict[str, Any], history: dict[str, Any]) -> str:
@@ -1430,17 +1482,17 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
       <option value="pue">Published PUE</option>
       <option value="btm">On-site fossil gas (BTM)</option>
       <option value="hourly">Hourly CFE disclosed</option>
-      <option value="weights">Capacity-weighted zones</option>
+      <option value="weights">Weighted midpoint</option>
     </select>
     <input id="pr-search" type="search" placeholder="Search provider or zone..." aria-label="Search provider or grid zone">
   </div>
   <div class="wrap" id="pr-table" aria-live="polite"></div>
-  <p class="note">The grid range covers every zone the provider might use, in lifecycle gCO2e/kWh. We list renewable contracts next to it (hourly CFE or annual PPAs/RECs), but they never change our emissions numbers.</p>
+  <p class="note">The range spans the mapped grids in lifecycle gCO2e/kWh, before any on-site gas use. A weighted midpoint uses provider weights if they cover every zone, then capacity shares for a matching group. Otherwise each zone counts equally. Renewable contracts are shown separately.</p>
 </section>
 
 <section aria-labelledby="sec-changelog">
   <h2 id="sec-changelog">What has changed</h2>
-  <p class="note">We check the sources every month (<code>disclosure-watch.yml</code>). A grade only changes if there is a source we can link to.</p>
+  <p class="note">{escape(HISTORY_METHOD)}</p>
   <ul class="timeline" id="changelog"></ul>
 </section>
 
@@ -1506,7 +1558,11 @@ function renderCompanies() {{
       const g = c.grades[k] || {{}};
       if (!g.src && !g.note) return '';
       const link = g.src ? ' <a href="' + esc(g.src) + '" target="_blank" rel="noopener">source</a>' : '';
-      return '<li><b>' + esc(k) + ' (' + esc(g.g) + '):</b> ' + esc(g.note || g.quote || '') + link + '</li>';
+      const reviewed = Object.entries(g.reviewed || {{}}).map(([label, url]) =>
+        '<a href="' + esc(url) + '">' + esc(label) + '</a>').join(' · ');
+      const status = g.recheck_failed ? 'Recheck incomplete ' + esc(g.recheck_failed) + '. Earlier grade retained. ' : '';
+      return '<li><b>' + esc(k) + ' (' + esc(g.g) + '):</b> ' + status + esc(g.note || g.quote || '') + link +
+        (reviewed ? ' Pages reviewed · ' + reviewed : '') + ' · Checked ' + esc(g.checked) + '</li>';
     }}).filter(Boolean).join('');
     const rfpLi = bt.rfp_question ? '<li><b>RFP boundary check:</b> ' + esc(bt.rfp_question) + ' (<a href="./lab/datacenter.html">See ISO 30134-2 meter boundaries</a>)</li>' : '';
     const details = (evItems || rfpLi) ? '<details class="ev"><summary>Evidence &amp; RFP check</summary><ul>' + rfpLi + evItems + '</ul></details>' : '';
@@ -1547,7 +1603,7 @@ function renderProviders() {{
     if (flag === 'pue' && p.pue_published === null) return false;
     if (flag === 'btm' && !p.has_btm_gas) return false;
     if (flag === 'hourly' && p.procurement_matching !== 'hourly') return false;
-    if (flag === 'weights' && !p.has_zone_weights) return false;
+    if (flag === 'weights' && !p.grid_midpoint_weighted) return false;
     if (q) {{
       const hay = (p.name + ' ' + p.resolved_zones.join(' ') + ' ' + (p.disclosure_company || '')).toLowerCase();
       if (!hay.includes(q)) return false;
@@ -1564,7 +1620,7 @@ function renderProviders() {{
     if (p.has_btm_gas) flags.push('BTM-gas');
     if (p.procurement_matching === 'hourly') flags.push('hourly-CFE');
     else if (p.procurement_matching === 'annual') flags.push('annual-REC/PPA');
-    if (p.has_zone_weights) flags.push('weighted');
+    if (p.grid_midpoint_weighted) flags.push('weighted');
     const zPreview = p.resolved_zones.slice(0, 4).join(', ') + (p.resolved_zones.length > 4 ? ' (+' + (p.resolved_zones.length - 4) + ')' : '');
     const tierBadge = p.disclosure_tier ? '<span class="badge t-' + esc(p.disclosure_tier) + '">' + esc(p.disclosure_tier) + '</span>' : '<span class="note">ungraded</span>';
     return '<tr>' +
@@ -1621,6 +1677,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--commit", default="working-tree", help="Optional commit label for --record-snapshot.")
     ap.add_argument("--seed-git-history", action="store_true", help="Rebuild data/disclosure_history.json from git history.")
     args = ap.parse_args(argv)
+    if args.check and (args.seed_git_history or args.record_snapshot or args.diff):
+        ap.error("--check cannot be combined with --seed-git-history, --record-snapshot or --diff")
 
     if args.diff:
         old_doc = json.loads(Path(args.diff[0]).read_text(encoding="utf-8"))
@@ -1629,27 +1687,11 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(format_diff_markdown(diff)))
         return 0
 
-    if args.seed_git_history:
-        history = seed_history_from_git()
-        OUT_HISTORY.write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"Seeded {len(history['snapshots'])} historical snapshots into {OUT_HISTORY.relative_to(ROOT)}")
-    else:
-        history = _load_history()
-
-    if args.record_snapshot:
-        disc = json.loads((ROOT / "data" / "disclosure.json").read_text(encoding="utf-8"))
-        pz = json.loads((ROOT / "data" / "provider_zones.json").read_text(encoding="utf-8"))
-        as_of = _latest_as_of(disc.get("_meta", {}).get("as_of", ""), pz.get("_meta", {}).get("checked", ""))
-        snap = compact_snapshot(disc, pz, date=as_of, commit=args.commit, note=args.note)
-        snaps = history.setdefault("snapshots", [])
-        if not snaps or diff_snapshots(snaps[-1], snap)["has_changes"]:
-            snaps.append(snap)
-            OUT_HISTORY.write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            print(f"Recorded new snapshot ({as_of}) in {OUT_HISTORY.relative_to(ROOT)}")
-        else:
-            print("No disclosure changes since latest snapshot; history unchanged.")
-
-    index = build_index()
+    try:
+        index = build_index()
+    except ValueError as exc:
+        print(f"Cannot build disclosure index: {exc}", file=sys.stderr)
+        return 1
     schema = json.loads(OUT_SCHEMA.read_text(encoding="utf-8"))
     schema_errors = validate_against_schema(index, schema)
     if schema_errors:
@@ -1657,12 +1699,34 @@ def main(argv: list[str] | None = None) -> int:
             print(f"SCHEMA ERROR: {err}", file=sys.stderr)
         return 1
 
+    history = seed_history_from_git() if args.seed_git_history else _load_history()
+    # Older compact files summed grades without weighting them. Preserve the
+    # recorded facts and dates, and derive comparable scores from those facts.
+    history["_meta"].update(schema_version=SCHEMA_VERSION, weights=CRITERIA_WEIGHTS, scoring=HISTORY_METHOD)
+    snaps = history["snapshots"]
+    for old in snaps:
+        for company in old["companies"].values():
+            _score_snapshot(company)
+    snap = snapshot_from_index(index, commit=args.commit, note=args.note)
+    if not snaps or diff_snapshots(snaps[-1], snap)["has_changes"]:
+        if args.record_snapshot:
+            snaps.append(snap)
+            print(f"Recording snapshot for {snap['date']} ({args.commit}).")
+        else:
+            # Show changes since the last explicit snapshot without inventing
+            # a new historical record on every build.
+            snaps = [*snaps, {**snap, "commit": "current index", "note": ""}]
+    elif args.record_snapshot:
+        print("No disclosure changes since latest snapshot.")
+    timeline = {**history, "snapshots": snaps}
+
     rendered = {
         OUT_JSON: json.dumps(index, indent=2, ensure_ascii=False) + "\n",
         OUT_COMPANIES_CSV: render_companies_csv(index),
         OUT_PROVIDERS_CSV: render_providers_csv(index),
-        OUT_CHANGELOG: render_changelog(index, history),
-        OUT_HTML: render_html(index, history),
+        OUT_HISTORY: json.dumps(history, indent=2, ensure_ascii=False) + "\n",
+        OUT_CHANGELOG: render_changelog(index, timeline),
+        OUT_HTML: render_html(index, timeline),
         ROOT / "docs/index.html": render_rankings(index),
     }
 

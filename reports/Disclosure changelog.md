@@ -1,6 +1,6 @@
 # AI Inference Disclosure Changelog
 
-*Index version:* `0.11.0-2026-12-24` (schema `1.2.0`, data as of `2026-12-24`).
+*Index version:* `0.11.0-2026-12-24` (schema `1.3.0`, data as of `2026-12-24`).
 
 This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **45 graded companies**, **78 mapped endpoints**, and **51 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
 
@@ -22,25 +22,49 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 
 | Tier | Threshold | Meaning | Companies |
 | :--- | :--- | :--- | ---: |
-| **S** | >= 75% | Tells you for every request | 0 |
-| **A** | >= 40% | Enough to estimate a request, and the most published | 7 |
-| **B** | >= 30% | Enough to estimate a request, with big gaps | 4 |
-| **C** | >= 20% | Some of it, or hides the size of its main model | 16 |
-| **D** | >= 15% | Little more than the country and the chips | 9 |
-| **F** | < 15% | Close to nothing | 9 |
+| **S** | >= 75% | 75% or more | 0 |
+| **A** | >= 40% | 40% to under 75% | 7 |
+| **B** | >= 30% | 30% to under 40% | 4 |
+| **C** | >= 20% | 20% to under 30%, or capped | 16 |
+| **D** | >= 15% | 15% to under 20% | 9 |
+| **F** | < 15% | Under 15% | 9 |
 
 ## Longitudinal changelog
+
+We apply today's weights and tier rules to the grades recorded at each review. Each score includes only the criteria reviewed then. A change can reflect a new review or a correction to our records.
+
+### 2026-12-24 (`3d742b5`)
+
+*Updated grades after checking company sources and requiring a reported figure for request energy*
+
+- Company **AI21 Labs (Jamba)**: score 16/54 -> 12/54, location (1 -> 0)
+- Company **Alibaba (Qwen)**: tier C -> A, score 14/54 -> 26/54, model_size (0 -> 3)
+- Company **Azure**: score 16/39 -> 18/39, hardware (0 -> 1)
+- Company **Baidu (ERNIE)**: tier B -> A, score 20/54 -> 22/54, hardware (0 -> 1)
+- Company **ByteDance (Seed)**: tier F -> C, score 8/54 -> 12/54, accounting (0 -> 1); hardware (0 -> 1); pue (0 -> 1)
+- Company **Cerebras**: tier B -> C, score 15/39 -> 11/39, per_request_energy (1 -> 0)
+- Company **Cohere**: tier B -> C, score 18/54 -> 16/54, hardware (1 -> 0)
+- Company **Crusoe**: tier B -> A, score 14/39 -> 21/39, per_request_energy (0 -> 2); pue (1 -> 0)
+- Company **Groq**: tier B -> C, score 14/39 -> 10/39, per_request_energy (1 -> 0)
+- Company **MiniMax**: tier C -> B, score 16/54 -> 18/54, hardware (0 -> 1)
+- Company **Mistral**: tier B -> A, score 18/54 -> 24/54, hardware (0 -> 1); per_request_energy (0 -> 1)
+- Company **Moonshot AI**: score 12/54 -> 14/54, hardware (0 -> 1)
+- Company **NVIDIA (Nemotron / NIM)**: score 16/54 -> 14/54, hardware (1 -> 0)
+- Company **Nebius**: tier A -> B, score 19/39 -> 15/39, per_request_energy (1 -> 0)
+- Company **Nscale**: tier B -> C, score 12/39 -> 11/39, pue (1 -> 0)
+- Company **Perplexity**: score 4/54 -> 6/54, hardware (0 -> 1)
+- Company **SiliconFlow**: tier F -> D, score 2/39 -> 6/39, per_request_energy (0 -> 1)
+- Company **StepFun**: score 6/54 -> 4/54, hardware (1 -> 0)
+- Company **Tencent (Hunyuan)**: tier B -> A, score 19/54 -> 22/54, hardware (0 -> 1); water_embodied (0 -> 1)
+- Company **Venice AI**: tier D -> F, score 6/39 -> 4/39, hardware (1 -> 0)
 
 ### 2026-12-24 (`model-rankings`)
 
 *Makers ranked by their main model; sources checked again*
 
 - Companies added (24): AI21 Labs (Jamba), Amazon Nova, Baidu (ERNIE), Baseten, ByteDance (Seed), Chutes, Cloudflare (Workers AI), Cohere, Databricks (Mosaic AI), DigitalOcean (Gradient AI), FriendliAI, Meta (Llama), Modal, NVIDIA (Nemotron / NIM), Novita AI, Nscale, Parasail, Perplexity, SambaNova, SiliconFlow, StepFun, Tencent (Hunyuan), Tenstorrent, Venice AI
-- Company **DeepInfra**: tier D -> F
-- Company **Mistral**: score 7/24 -> 6/24, per_request_energy (1 -> 0)
-- Company **Moonshot AI**: tier D -> F
-- Company **Together**: tier D -> F
-- Company **Z.AI**: tier D -> F, score 4/24 -> 3/24, model_size (3 -> 2)
+- Company **Mistral**: tier A -> B, score 22/54 -> 18/54, per_request_energy (1 -> 0)
+- Company **Z.AI**: score 16/54 -> 12/54, model_size (3 -> 2)
 - Providers added (5): Databricks, DigitalOcean, Meta, Modal, Nscale
 
 ### 2026-12-18 (`062e3bb`)
@@ -62,26 +86,26 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 
 - Rubric criteria added: training
 - Company **AWS (Bedrock)**: training (none -> na)
-- Company **Alibaba (Qwen)**: tier B -> C, score 7/21 -> 7/24, training (none -> 0)
-- Company **Anthropic**: score 2/21 -> 2/24, training (none -> 0)
+- Company **Alibaba (Qwen)**: score 14/51 -> 14/54, training (none -> 0)
+- Company **Anthropic**: score 6/51 -> 6/54, training (none -> 0)
 - Company **Azure**: training (none -> na)
 - Company **Cerebras**: training (none -> na)
 - Company **CoreWeave**: training (none -> na)
 - Company **Crusoe**: training (none -> na)
 - Company **DeepInfra**: training (none -> na)
-- Company **DeepSeek**: score 5/21 -> 5/24, training (none -> 0)
+- Company **DeepSeek**: score 18/51 -> 18/54, training (none -> 0)
 - Company **Fireworks**: training (none -> na)
-- Company **Google (Gemini)**: score 11/21 -> 11/24, training (none -> 0)
+- Company **Google (Gemini)**: score 21/51 -> 21/54, training (none -> 0)
 - Company **Google Cloud (Vertex)**: training (none -> na)
 - Company **Groq**: training (none -> na)
-- Company **MiniMax**: score 4/21 -> 4/24, training (none -> 0)
-- Company **Mistral**: tier B -> C, score 7/21 -> 7/24, training (none -> 0)
-- Company **Moonshot AI**: score 3/21 -> 3/24, training (none -> 0)
+- Company **MiniMax**: tier B -> C, score 16/51 -> 16/54, training (none -> 0)
+- Company **Mistral**: score 22/51 -> 22/54, training (none -> 0)
+- Company **Moonshot AI**: score 12/51 -> 12/54, training (none -> 0)
 - Company **Nebius**: training (none -> na)
-- Company **OpenAI**: tier B -> C, score 7/21 -> 7/24, training (none -> 0)
+- Company **OpenAI**: score 17/51 -> 17/54, training (none -> 0)
 - Company **Together**: training (none -> na)
-- Company **Z.AI**: score 4/21 -> 4/24, training (none -> 0)
-- Company **xAI**: score 2/21 -> 2/24, training (none -> 0)
+- Company **Z.AI**: tier B -> C, score 16/51 -> 16/54, training (none -> 0)
+- Company **xAI**: score 6/51 -> 6/54, training (none -> 0)
 
 ### 2026-12-10 (`b45976f`)
 

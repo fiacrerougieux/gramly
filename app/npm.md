@@ -8,7 +8,9 @@ On macOS or Linux, install Node.js 22+ and run
 npx gramlyai
 ```
 
-Python 3.11+ is optional for the dashboard: when `python3` is available Gramly uses the full Python estimator sidecar (supporting live grid API keys); when Python is absent (or with `npx gramlyai --js`) it falls back automatically to the built-in offline JS estimator (`docs/estimator.js`). Python 3.11+ is still required for the companion CLI subcommands (`statusline`, `mcp`, `label`).
+The dashboard uses the Python estimator when Python 3.11+ is available. Without Python, or with `npx gramlyai --js`, it uses JavaScript and annual grid averages. Live grid keys and the companion CLI commands (`statusline`, `mcp`, `label`) require Python 3.11+.
+
+**After upgrading**, reimport sessions previously estimated with JavaScript to apply the corrections to embodied grams, meter energy and grid weighting. The importer checks for changes to the estimator and your custom model sizes even if the log is unchanged.
 
 Open the full private link printed in your terminal. Keep it private and use the new link after each restart. Press Ctrl+C to stop. Bun is included as an npm dependency.
 

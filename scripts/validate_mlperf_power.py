@@ -17,7 +17,6 @@ import hashlib
 import json
 import math
 from pathlib import Path
-import re
 import statistics as stats
 import sys
 
@@ -45,34 +44,17 @@ def load() -> list[dict]:
 
 def measure(detail: str, summary: str, spl: str, row: dict) -> dict:
     """Recompute mean AC watts and output rate for one run from its raw logs."""
-    marks = {}
-    for line in detail.splitlines():
-        if line.startswith(":::MLLOG ") and '"power_' in line:
-            item = json.loads(line[9:])
-            if item["key"] in ("power_begin", "power_end"):
-                if item["key"] in marks:
-                    raise ValueError("Repeated timing marker")
-                marks[item["key"]] = item["value"]
-    if not re.search(r"^Result is\s*:\s*VALID\s*$", summary, re.M):
-        raise ValueError("Invalid benchmark run")
-    n, watts = wall.meter_window(spl, wall.timestamp(marks["power_begin"]), wall.timestamp(marks["power_end"]),
-                                 total_only=row["meter_check"] == "total_only")
-
-    def rate(unit):
-        label = f"Completed {unit}" if row["scenario"] == "Server" else unit.capitalize()
-        found = {float(v) for v in re.findall(rf"^{label} per second\s*:\s*([0-9.]+)\s*$", summary, re.M)}
-        if len(found) != 1 or min(found) <= 0:
-            raise ValueError(f"Missing or inconsistent {unit} per second")
-        return found.pop()
-
+    marks, n, watts = wall.checked_window(detail, summary, spl, total_only=row["meter_check"] == "total_only")
     if row["scenario"] == "SingleStream":
-        # One query at a time: QPS w/o loadgen overhead is rounded to 2 decimals, so invert mean latency in ns.
-        samples = 1e9 / float(re.search(r"^Mean latency \(ns\)\s*:\s*([0-9.]+)", summary, re.M)[1])
+        # LoadGen rounds QPS to two decimals, so use the measured mean latency.
+        samples = 1e9 / wall.positive_metric(summary, "Mean latency (ns)")
     else:
-        samples = rate("samples")
-    tokens = samples * GPTJ_TOKENS if row["workload"] == "gptj" else rate("tokens")
-    return {**marks, "meter_samples": n, "mean_w": round(watts, 5), "samples_s": round(samples, 5),
-            "output_tokens_s": round(tokens, 4)}
+        samples = wall.rate(summary, row["scenario"], "samples")
+    tokens = samples * GPTJ_TOKENS if row["workload"] == "gptj" else wall.rate(summary, row["scenario"], "tokens")
+    result = {"mean_w": watts, "samples_s": round(samples, 5), "output_tokens_s": round(tokens, 4)}
+    if not all(math.isfinite(v) and v > 0 for v in result.values()):
+        raise ValueError("Invalid rounded power or throughput")
+    return {**marks, "meter_samples": n, **result}
 
 
 def recompute(folder: Path, download: bool, rows: list[dict]) -> list[dict]:

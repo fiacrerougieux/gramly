@@ -5,7 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { safeResources } from "../src/agent.ts";
 import { AppDatabase } from "../src/db.ts";
-import { EmissionsClient } from "../src/emissions.ts";
+import { EmissionsClient, type EmissionRequest, type EmissionResult } from "../src/emissions.ts";
+import { EXTRA_MODELS } from "../src/estimator_profiles.ts";
 import { importLocalSessions, scanLocalSessions, sessionRackProfile } from "../src/importers/index.ts";
 import { ApprovalManager } from "../src/security/approvals.ts";
 import {
@@ -34,9 +35,21 @@ let emissions: EmissionsClient;
 
 beforeAll(async () => {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "token-trace-test-"));
-  emissions = new EmissionsClient({ port: 0 });
-  const ok = await emissions.start();
-  expect(ok).toBe(true);
+  // Compare against Python even when a developer normally uses the JS backend.
+  // The test sidecar must not load personal overrides or call live grid APIs.
+  emissions = new EmissionsClient({ port: 0, mode: "python" });
+  const keys = ["CUSTOM_SIZES_PATH", "EIA_API_KEY", "ENTSOE_API_KEY", "OPENELECTRICITY_API_KEY", "ELECTRICITYMAPS_API_KEY"];
+  const previous = keys.map(key => process.env[key]);
+  try {
+    for (const key of keys) delete process.env[key];
+    process.env.CUSTOM_SIZES_PATH = path.join(tmpDir, "python-sizes.json");
+    expect(await emissions.start()).toBe(true);
+  } finally {
+    keys.forEach((key, i) => {
+      if (previous[i] === undefined) delete process.env[key];
+      else process.env[key] = previous[i];
+    });
+  }
 });
 
 afterAll(() => {
@@ -781,6 +794,87 @@ test("OTLP ingest normalises OTel GenAI v1.30+ provider, cache and reasoning att
   }
 });
 
+function checkEstimate(req: EmissionRequest, js: EmissionResult, py: EmissionResult) {
+  const context = JSON.stringify(req);
+  expect(py.ok, context).toBe(true);
+  expect(js.ok, context).toBe(true);
+  for (const field of ["model_slug", "size_kind", "size_tier", "energy_method", "location_confidence",
+    "hardware", "grid_weighting", "pue", "grid", "data_quality"] as const) {
+    expect(js[field], context + " " + field).toEqual(py[field]);
+  }
+  expect([...(js.zones ?? [])].sort(), context).toEqual([...(py.zones ?? [])].sort());
+  if (py.cost_usd == null) expect(js.cost_usd, context).toBeNull();
+  else expect(js.cost_usd, context).toBeCloseTo(py.cost_usd, 9);
+  for (const field of ["energy_wh_low", "energy_wh", "energy_wh_high", "embodied_g",
+    "co2e_g_low", "co2e_g_mid", "co2e_g_high"] as const) {
+    const expected = py[field]!;
+    expect(Math.abs(js[field]! - expected), context + " " + field).toBeLessThanOrEqual(1e-10 + 0.01 * expected);
+  }
+}
+
+test("Annual dashboard estimates match Python across providers, models and dated sites", async () => {
+  const js = new EmissionsClient({ mode: "js", customSizesPath: path.join(tmpDir, "parity-sizes.json") });
+  expect(await js.start()).toBe(true);
+  try {
+    const { MODELS } = require("../../docs/estimator.js");
+    const { providers } = JSON.parse(fs.readFileSync(path.join(import.meta.dir, "../../data/provider_zones.json"), "utf8"));
+    const published = [...MODELS, ...EXTRA_MODELS].map(row => String(row[1]));
+    const models = [...published, "anthropic/claude-sonnet-4.6", "openai/gpt-5.2", "google/gemini-2.5-pro",
+      "anthropic/claude-sonnet-5", "openai/gpt-5.4", "unknown/acme", "deepseek/acme"];
+    const cases: EmissionRequest[] = [];
+    const tokens = { input_tokens: 4000, output_tokens: 500, cache_read_tokens: 2000 };
+    for (const provider of [...Object.keys(providers), null, "unlisted-provider"]) {
+      for (const model of models) cases.push({ model, provider, ...tokens });
+      for (const [total_b, active_b] of [[2, 2], [350, 27], [24, 24], [100, 10]]) {
+        cases.push({ model: "acme/custom", total_b, active_b, provider, ...tokens });
+      }
+    }
+    for (const provider of ["Anthropic", "OpenAI", "xAI", "Mara"]) {
+      for (const day of ["2000-01-01", "2023-09-25", "2024-09-01", "2025-06-01", "2026-06-30",
+        "2026-07-01", "2026-10-31", "2026-11-01", "2026-12-02"]) {
+        for (const model of ["openai/gpt-oss-120b", "anthropic/claude-sonnet-4.6", "openai/gpt-5.2"]) {
+          cases.push({ model, provider, created_at: day + "T12:00:00Z",
+            input_tokens: 20000, cache_read_tokens: 18000, output_tokens: 300 });
+        }
+      }
+    }
+    for (const provider of ["DeepInfra", "Azure", "Together", "Google", "Groq", "Mistral"]) {
+      for (const model of models) {
+        for (const [input_tokens, cache_read_tokens, output_tokens] of [
+          [100, 0, 800], [4096, 2048, 1], [64000, 58000, 1200], [20000, 18000, 300], [1000, 0, 1000], [500, 400, 0],
+        ]) cases.push({ model, provider, input_tokens, cache_read_tokens, output_tokens });
+      }
+    }
+    // Custom sizes on published models scale from the benchmarked size, including dense <-> MoE.
+    for (const provider of ["DeepInfra", "Amazon Nova", "Together", "Groq", "Google"]) {
+      for (const model of published) {
+        for (const [total_b, active_b] of [[8, 8], [70, 70], [120, 5], [1000, 32]]) {
+          for (const [input_tokens, cache_read_tokens, output_tokens] of [[500, 0, 300], [20000, 10000, 1], [150000, 135000, 4000]]) {
+            cases.push({ model, provider, total_b, active_b, input_tokens, cache_read_tokens, output_tokens });
+          }
+        }
+      }
+    }
+    // Full IDs in the price list keep their suffix, and timing survives a call with nothing to predict.
+    for (const model of ["openai/gpt-chat-latest", "openai/gpt-4o-2024-08-06", "anthropic/claude-sonnet-4.6", "openai/gpt-oss-120b"]) {
+      cases.push({ model, provider: "OpenAI", ...tokens });
+      for (const generation_time_ms of [900, 200000]) {
+        cases.push({ model, provider: "OpenAI", generation_time_ms, input_tokens: 20000, cache_read_tokens: 20000, output_tokens: 0 });
+        cases.push({ model, provider: "OpenAI", generation_time_ms, ...tokens });
+      }
+    }
+    for (let start = 0; start < cases.length; start += 256) {
+      const batch = cases.slice(start, start + 256);
+      const [reference, fallback] = await Promise.all([emissions.estimateBatch(batch), js.estimateBatch(batch)]);
+      expect(reference.length).toBe(batch.length);
+      expect(fallback.length).toBe(batch.length);
+      batch.forEach((req, i) => checkEstimate(req, fallback[i], reference[i]));
+    }
+  } finally {
+    js.stop();
+  }
+}, 60000);
+
 test("Zero-Python JS fallback matches Python sidecar parity across open, closed, custom, zero, and local calls", async () => {
   const customPath = path.join(tmpDir, "js-fallback-custom-sizes.json");
   const jsClient = new EmissionsClient({ mode: "js", customSizesPath: customPath });
@@ -801,19 +895,10 @@ test("Zero-Python JS fallback matches Python sidecar parity across open, closed,
     for (const req of cases) {
       const pyRes = await emissions.estimate(req);
       const jsRes = await jsClient.estimate(req);
-      expect(jsRes.ok).toBe(true);
-      expect(jsRes.size_kind).toBe(pyRes.size_kind);
-      expect(jsRes.size_tier).toBe(pyRes.size_tier);
+      checkEstimate(req, jsRes, pyRes);
       expect(jsRes.co2e_g_low).toBeLessThanOrEqual(jsRes.co2e_g_mid);
       expect(jsRes.co2e_g_mid).toBeLessThanOrEqual(jsRes.co2e_g_high);
       expect(jsRes.energy_wh).toBeGreaterThan(0);
-      if (pyRes.cost_usd !== null && pyRes.cost_usd !== undefined) {
-        expect(jsRes.cost_usd).toBeCloseTo(pyRes.cost_usd, 6);
-      }
-      // Midpoint within 25% of Python sidecar across open & closed models (exact open-weight parity is much tighter)
-      const ratio = jsRes.co2e_g_mid / pyRes.co2e_g_mid;
-      expect(ratio).toBeGreaterThan(0.75);
-      expect(ratio).toBeLessThan(1.35);
     }
 
     // Zero-token and local provider edge cases
@@ -1086,6 +1171,31 @@ describe("Imported text is opt-in and can be deleted", () => {
       expect(session!.title).toBe(`${secret} question 1`);
       expect(session!.input_tokens).toBe(1000);
     } finally { db.close(); }
+  });
+
+  test("reimport refreshes stale estimates only after successful estimation, keeping saved text", async () => {
+    const { dbPath, opts } = setup("estimate-version");
+    const db = new AppDatabase(dbPath);
+    const js = new EmissionsClient({ mode: "js", customSizesPath: path.join(tmpDir, "version-sizes.json") });
+    try {
+      expect(await js.start()).toBe(true);
+      expect((await importLocalSessions(db, js, { ...opts, saveText: true })).imported).toBe(2);
+      const id = "claude-code:a";
+      const first = db.getSession(id);
+      expect(first.session!.embodied_g).toBeGreaterThan(0);
+      db.db.query("UPDATE sessions SET explain_json = '{}', embodied_g = 1234 WHERE id = ?").run(id);
+      expect((await importLocalSessions(db, new EmissionsClient(), opts)).errors).toBe(2);
+      expect(db.getSession(id).session!.embodied_g).toBe(1234);
+      expect((await importLocalSessions(db, js, opts)).imported).toBe(1);
+      const refreshed = db.getSession(id);
+      expect(refreshed.session!.embodied_g).toBe(first.session!.embodied_g);
+      expect(refreshed.messages).toEqual(first.messages);
+      expect((await importLocalSessions(db, js, opts)).skippedUnchanged).toBe(2);
+      expect((await importLocalSessions(db, emissions, opts)).imported).toBe(2);
+    } finally {
+      js.stop();
+      db.close();
+    }
   });
 
   test("deleting also clears words left in freed pages by earlier versions", async () => {
