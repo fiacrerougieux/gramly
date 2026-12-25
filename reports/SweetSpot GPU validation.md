@@ -14,7 +14,7 @@ Average ratio is estimate divided by reading, so above 1 means too high. The def
 
 ## Smaller models
 
-The default gives more energy to a 1.2B model than to an 8B one. With 256 tokens in and out it says 0.19 against 0.10 J per token. The readings are 0.011 and 0.052. Models under 7B use an older formula that is not joined to the one for larger models.
+The frozen default gave more energy to a 1.2B model than to an 8B one. With 256 tokens in and out it said 0.19 against 0.10 J per token. The readings are 0.011 and 0.052. Models under 7B used an older formula that was not joined to the one for larger models.
 
 Rank agreement across the 13 models is **0.07** (Spearman, median over the settings). 1 means the same order and -1 means reversed.
 
@@ -33,6 +33,19 @@ Rank agreement across the 13 models is **0.07** (Spearman, median over the setti
 | Llama-3.1-8B-Instruct | 8.0B | 1.54× | 1.54× | 34 of 49 |
 | granite-8b-code-base-4k | 8.1B | 1.41× | 1.39× | 41 of 49 |
 | gemma-2-9b-it | 9.2B | 1.25× | 1.02× | 48 of 49 |
+
+## After the change for small models
+
+These readings led us to use the formula for larger models below 7B too. **This is not a test**, because the readings were known by then. No number was fitted to them.
+
+| Models under 7B | Typical error | Average ratio | Inside range | Rank agreement, all models |
+|---|---:|---:|---:|---:|
+| Frozen prediction | 3.57× | 3.25× | 61 of 392 | 0.07 |
+| Current estimate | 1.65× | 0.83× | 257 of 392 | 0.70 |
+
+**Whole-server readings agree.** On 12 busy MLPerf runs of GPT-J (6B) across 5 systems, the average ratio went from 2.91 to 0.99 times and readings inside the range from 0 to 11, counting the four beams the server generates. Counting only credited tokens, it went from 0.91 to 0.46 times ([MLPerf report](MLPerf%20power%20validation.md)).
+
+**One benchmark disagrees.** The [Tsinghua benchmark](Tsinghua%20GPU%20validation.md) ran a 3B model across eight GPUs. The new estimate is 0.26 to 0.29 times those two readings, and the old one was 0.79 to 1.34 times. A small model spread over many GPUs wastes energy, and the estimate assumes one GPU.
 
 ## Longer prompts and replies
 

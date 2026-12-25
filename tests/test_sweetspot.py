@@ -44,6 +44,10 @@ class SweetSpot(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 sw.read_dataset(path)
 
+    def test_energy_rises_with_size(self):
+        mids = [sw.predict("x/y", size, 256, 256)[1] for size in (0.5, 1.2, 3, 6.9, 7, 8, 70)]
+        self.assertEqual(mids, sorted(mids))
+
     def test_scores(self):
         self.assertAlmostEqual(sw.typical([2, 0.5]), 2)
         self.assertAlmostEqual(sw.average([2, 0.5]), 1)

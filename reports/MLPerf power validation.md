@@ -8,8 +8,8 @@ Every scored run is a busy eight-GPU NVIDIA server running TensorRT-LLM. On a [l
 |---|---:|---:|---:|---|---:|---|
 | **Chat models** | 21 | 6 | 3.90× | 1.45 to 10.17 | 1/21 | 3.77× (2.4 to 6.0) |
 | Of which the frozen 18-run suite | 18 | 5 | 3.90× | 1.45 to 10.17 | 1/18 | 3.90× (2.1 to 7.2) |
-| GPT-J, tokens as credited | 12 | 5 | 0.91× | 0.41 to 1.39 | 8/12 | 0.95× (0.6 to 1.4) |
-| GPT-J, counting four beams | 12 | 5 | 2.91× | 1.32 to 4.46 | 0/12 | 3.05× (2.1 to 4.5) |
+| GPT-J, tokens as credited | 12 | 5 | 0.46× | 0.21 to 0.71 | 5/12 | 0.48× (0.3 to 0.7) |
+| GPT-J, counting four beams | 12 | 5 | 0.99× | 0.45 to 1.51 | 11/12 | 1.03× (0.7 to 1.5) |
 
 Ratios divide the default midpoint (batch 64) by measured AC joules per output token. Means are geometric. The interval is a t interval on system means, because runs on one server are not independent.
 
@@ -76,18 +76,18 @@ MLPerf GPT-J generates [four beams](https://raw.githubusercontent.com/mlcommons/
 
 | Round | System | Mode | AC W | J/credited token | Ratio | Ratio with beams |
 |---|---|---|---:|---:|---:|---:|
-| v3.1 | NVIDIA DGX-H100 | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v3.1/f7b504d40dfb65180fe59438d4b4d6f9f8598647/closed/NVIDIA/results/DGX-H100_H100-SXM-80GBx8_TRT_MaxQ/gptj-99.9/Offline/performance/run_1) | 3,805 | 0.8550 | 0.55× | 1.75× |
-| v3.1 | NVIDIA DGX-H100 | [Server](https://raw.githubusercontent.com/mlcommons/inference_results_v3.1/f7b504d40dfb65180fe59438d4b4d6f9f8598647/closed/NVIDIA/results/DGX-H100_H100-SXM-80GBx8_TRT_MaxQ/gptj-99.9/Server/performance/run_1) | 3,831 | 1.1361 | 0.41× | 1.32× |
-| v3.1 | Gigabyte G482-Z54 H100-PCIe | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v3.1/f7b504d40dfb65180fe59438d4b4d6f9f8598647/closed/NVIDIA/results/H100-PCIe-80GBx8_TRT_MaxQ/gptj-99.9/Offline/performance/run_1) | 2,195 | 0.6291 | 0.75× | 2.38× |
-| v3.1 | Gigabyte G482-Z54 H100-PCIe | [Server](https://raw.githubusercontent.com/mlcommons/inference_results_v3.1/f7b504d40dfb65180fe59438d4b4d6f9f8598647/closed/NVIDIA/results/H100-PCIe-80GBx8_TRT_MaxQ/gptj-99.9/Server/performance/run_1) | 2,187 | 0.8007 | 0.59× | 1.87× |
-| v4.0 | Dell PowerEdge XE9680 | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/Dell/results/XE9680_H100_SXM_80GBx8_TRT_MaxQ/gptj-99.9/Offline/performance/run_1) | 4,612 | 0.3842 | 1.22× | 3.90× |
-| v4.0 | Dell PowerEdge XE9680 | [Server](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/Dell/results/XE9680_H100_SXM_80GBx8_TRT_MaxQ/gptj-99.9/Server/performance/run_1) | 4,596 | 0.4454 | 1.05× | 3.37× |
-| v4.0 | NVIDIA DGX-H100 | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/NVIDIA/results/DGX-H100_H100-SXM-80GBx8_TRT_MaxQ/gptj-99.9/Offline/performance/run_1) | 4,791 | 0.3881 | 1.21× | 3.87× |
-| v4.0 | NVIDIA DGX-H100 | [Server](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/NVIDIA/results/DGX-H100_H100-SXM-80GBx8_TRT_MaxQ/gptj-99.9/Server/performance/run_1) | 4,834 | 0.4686 | 1.00× | 3.20× |
-| v4.1 | NVIDIA H200-SXM x8 | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v4.1/198fc46799b3328b36ee4bcbdebfa2db5a8e6183/closed/NVIDIA/results/H200-SXM-141GBx8_TRT_MaxQ/gptj-99.9/Offline/performance/run_1) | 4,775 | 0.3646 | 1.09× | 3.50× |
-| v4.1 | NVIDIA H200-SXM x8 | [Server](https://raw.githubusercontent.com/mlcommons/inference_results_v4.1/198fc46799b3328b36ee4bcbdebfa2db5a8e6183/closed/NVIDIA/results/H200-SXM-141GBx8_TRT_MaxQ/gptj-99.9/Server/performance/run_1) | 4,723 | 0.4036 | 0.99× | 3.16× |
-| v5.0 | Fujitsu PRIMERGY CDI (H100 NVL) | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v5.0/0bc17ab3f4b33f730d7869e04cc29cb70835e513/closed/Fujitsu/results/H100-NVL-94GBx8_TRT/gptj-99.9/Offline/performance/run_1) | 4,972 | 0.3367 | 1.39× | 4.46× |
-| v5.0 | Fujitsu PRIMERGY CDI (H100 NVL) | [Server](https://raw.githubusercontent.com/mlcommons/inference_results_v5.0/0bc17ab3f4b33f730d7869e04cc29cb70835e513/closed/Fujitsu/results/H100-NVL-94GBx8_TRT/gptj-99.9/Server/performance/run_1) | 5,010 | 0.3375 | 1.39× | 4.45× |
+| v3.1 | NVIDIA DGX-H100 | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v3.1/f7b504d40dfb65180fe59438d4b4d6f9f8598647/closed/NVIDIA/results/DGX-H100_H100-SXM-80GBx8_TRT_MaxQ/gptj-99.9/Offline/performance/run_1) | 3,805 | 0.8550 | 0.28× | 0.60× |
+| v3.1 | NVIDIA DGX-H100 | [Server](https://raw.githubusercontent.com/mlcommons/inference_results_v3.1/f7b504d40dfb65180fe59438d4b4d6f9f8598647/closed/NVIDIA/results/DGX-H100_H100-SXM-80GBx8_TRT_MaxQ/gptj-99.9/Server/performance/run_1) | 3,831 | 1.1361 | 0.21× | 0.45× |
+| v3.1 | Gigabyte G482-Z54 H100-PCIe | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v3.1/f7b504d40dfb65180fe59438d4b4d6f9f8598647/closed/NVIDIA/results/H100-PCIe-80GBx8_TRT_MaxQ/gptj-99.9/Offline/performance/run_1) | 2,195 | 0.6291 | 0.38× | 0.81× |
+| v3.1 | Gigabyte G482-Z54 H100-PCIe | [Server](https://raw.githubusercontent.com/mlcommons/inference_results_v3.1/f7b504d40dfb65180fe59438d4b4d6f9f8598647/closed/NVIDIA/results/H100-PCIe-80GBx8_TRT_MaxQ/gptj-99.9/Server/performance/run_1) | 2,187 | 0.8007 | 0.30× | 0.64× |
+| v4.0 | Dell PowerEdge XE9680 | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/Dell/results/XE9680_H100_SXM_80GBx8_TRT_MaxQ/gptj-99.9/Offline/performance/run_1) | 4,612 | 0.3842 | 0.62× | 1.33× |
+| v4.0 | Dell PowerEdge XE9680 | [Server](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/Dell/results/XE9680_H100_SXM_80GBx8_TRT_MaxQ/gptj-99.9/Server/performance/run_1) | 4,596 | 0.4454 | 0.53× | 1.14× |
+| v4.0 | NVIDIA DGX-H100 | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/NVIDIA/results/DGX-H100_H100-SXM-80GBx8_TRT_MaxQ/gptj-99.9/Offline/performance/run_1) | 4,791 | 0.3881 | 0.61× | 1.31× |
+| v4.0 | NVIDIA DGX-H100 | [Server](https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/NVIDIA/results/DGX-H100_H100-SXM-80GBx8_TRT_MaxQ/gptj-99.9/Server/performance/run_1) | 4,834 | 0.4686 | 0.51× | 1.09× |
+| v4.1 | NVIDIA H200-SXM x8 | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v4.1/198fc46799b3328b36ee4bcbdebfa2db5a8e6183/closed/NVIDIA/results/H200-SXM-141GBx8_TRT_MaxQ/gptj-99.9/Offline/performance/run_1) | 4,775 | 0.3646 | 0.56× | 1.19× |
+| v4.1 | NVIDIA H200-SXM x8 | [Server](https://raw.githubusercontent.com/mlcommons/inference_results_v4.1/198fc46799b3328b36ee4bcbdebfa2db5a8e6183/closed/NVIDIA/results/H200-SXM-141GBx8_TRT_MaxQ/gptj-99.9/Server/performance/run_1) | 4,723 | 0.4036 | 0.50× | 1.07× |
+| v5.0 | Fujitsu PRIMERGY CDI (H100 NVL) | [Offline](https://raw.githubusercontent.com/mlcommons/inference_results_v5.0/0bc17ab3f4b33f730d7869e04cc29cb70835e513/closed/Fujitsu/results/H100-NVL-94GBx8_TRT/gptj-99.9/Offline/performance/run_1) | 4,972 | 0.3367 | 0.71× | 1.51× |
+| v5.0 | Fujitsu PRIMERGY CDI (H100 NVL) | [Server](https://raw.githubusercontent.com/mlcommons/inference_results_v5.0/0bc17ab3f4b33f730d7869e04cc29cb70835e513/closed/Fujitsu/results/H100-NVL-94GBx8_TRT/gptj-99.9/Server/performance/run_1) | 5,010 | 0.3375 | 0.71× | 1.51× |
 
 Two desktop runs have no GPU profile and are not scored:
 

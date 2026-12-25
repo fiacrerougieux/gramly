@@ -1532,8 +1532,8 @@ Water, embodied: 0 of 3">Tenstorrent<small>host · 5%</small></a></div></div><!-
      <tr><td>Tier 1</td><td>Measured single-GPU InferenceX median on target GPU</td><td>DeepSeek-R1/V3, Kimi-K2.5, Qwen3.5, GLM-5, gpt-oss-120b, MiniMax-M2.5</td></tr>
      <tr><td>Tier 2</td><td>Nearest measured GPU median scaled by GPU ratio</td><td>Measured models running on another GPU family (e.g. H800, GB200)</td></tr>
      <tr><td>Tier 3</td><td>Routing-aware MoE physics (HF config, jointly calibrated)</td><td>Unmeasured MoEs (Llama 4 Maverick, Qwen3-235B)</td></tr>
-     <tr><td>Tier 4</td><td>ML.ENERGY-fitted two-term decode + excess FLOP prefill × GPU mult</td><td>Dense models ≥7B (Llama 3.1/3.3, Qwen3, Gemma 3, Mistral)</td></tr>
-     <tr><td>Tier 5</td><td>EcoLogits (&lt;7B) / evidenced non-GPU H100 proxy bands</td><td>Non-GPU accelerators (Groq, Cerebras, SambaNova, Tenstorrent) and &lt;7B models</td></tr>
+     <tr><td>Tier 4</td><td>ML.ENERGY-fitted two-term decode + excess FLOP prefill × GPU mult</td><td>Dense models (Llama 3.1/3.3, Qwen3, Gemma 3, Mistral). Below 7B it is checked on one H100 only</td></tr>
+     <tr><td>Tier 5</td><td>Evidenced non-GPU H100 proxy bands</td><td>Non-GPU accelerators (Groq, Cerebras, SambaNova, Tenstorrent)</td></tr>
     </tbody>
    </table>
   </div>
@@ -1673,7 +1673,7 @@ Water, embodied: 0 of 3">Tenstorrent<small>host · 5%</small></a></div></div><!-
  <div><p>MIT licence. <a href="https://github.com/fiacrerougieux/gramly">source</a>, <a href="https://github.com/fiacrerougieux/gramly/blob/main/CHANGELOG.md">changelog</a></p></div>
 </div></footer>
 
-<script src="estimator.js?v=b1d49d1b9f3d"></script>
+<script src="estimator.js?v=144a7698039f"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
