@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Generation speeds now come from OpenRouter's airline benchmark (CC BY 4.0).** The old figures came from a source without an open licence. Speeds fill in calls your logs do not time. For a typical coding call, the middle estimate rises about 3% across the 18 models covered. Gemini 4 Neon, GPT-5.2 and GPT-5.2 Codex have no open figure, so their untimed calls rise by about a third and get a wider range.
+- List prices are refreshed to 25 December 2026. GLM-5.2 input was $0.007 per million tokens and is now $0.62. When the cheapest host's price looks implausible, we use the model maker's own. Withdrawn models keep their last price.
+- Claude Opus 5.6 and Sonnet 5.6 now have prices, and are assumed to be the same size as Opus 5.5 and Sonnet 5.5.
 - The dashboard's approval prompt now shows the whole shell command, file or edit before you allow it, and makes hidden characters visible. It used to cut commands at 140 characters and show only the path of a file change.
 - The calculator page now says correctly that the dashboard saves usage only unless you choose to save text.
 - The monthly disclosure watch now opens an issue and saves its page record to a branch, with a link to open the pull request. Its old pull request step needed a permission the repository does not grant. It also reads files up to 64 MB, where it used to compare only the first 8 MB.
