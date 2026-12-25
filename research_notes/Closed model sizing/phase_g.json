@@ -454,7 +454,7 @@
     }
   },
   "inputs": {
-    "data/closed_model_sizes.json": "9b18ae84da6d4b1e4133a46ce056239da5f927f690e3403a373592a05fb6963d",
+    "data/closed_model_sizes.json": "4a0e5e77913fcc1f29fc60d1538d197c532eb5ea3e030ac81017748e952c1b7f",
     "data/mlenergy_v3.json": "bb4f8796ccb9a107c7d16a76a9db579cb52433433fbbc6bc633ac64d44dc1666"
   },
   "scenarios": 360,

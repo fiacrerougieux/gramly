@@ -301,8 +301,11 @@ class Timing(unittest.TestCase):
         self.assertEqual(next(c for c in filled if c.call_id == "t:u").generation_time_ms, 3000.0)
         self.assertEqual(how, {"timed": 5, "model speed": 1})
         # A model with no timed calls falls back to the public table.
-        pub = report.speed_table([_call(call_id="g", model="google/gemini-4-neon", tokens_out=500)])
-        self.assertEqual(pub["google/gemini-4-neon"]["tps"], 101)
+        want = report.SPEEDS["models"]["anthropic/claude-opus-5.5"]
+        pub = report.speed_table([_call(call_id="g", model="anthropic/claude-opus-5.5", tokens_out=500)])
+        self.assertEqual(pub["anthropic/claude-opus-5.5"]["tps"], want["tps"])
+        # A model the benchmark does not cover gets no speed, so the estimator widens its range.
+        self.assertEqual(report.speed_table([_call(call_id="n", model="google/gemini-4-neon", tokens_out=500)]), {})
 
 
 class OpenRouterImport(unittest.TestCase):

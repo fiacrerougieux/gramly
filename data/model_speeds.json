@@ -1,32 +1,87 @@
 {
  "_meta": {
-  "version": "2026-12-12",
-  "status": "public measurements, mostly secondary",
-  "unit": "output tokens per second, as measured end to end by Artificial Analysis or reported from it",
+  "version": "2026-12-25",
+  "status": "public measurements",
+  "unit": "output tokens per second of generation time",
+  "attribution": "Source: OpenRouter (openrouter.ai), licensed under CC BY 4.0: reuse and republish with attribution to OpenRouter.",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://openrouter.ai/api/v1/datasets/exports/benchmark-leaderboard/2026-12-25.json",
+  "changes": "Gramly selected models and the maker's own API, then divided average output tokens per task by average generation time per task. OpenRouter does not endorse this use.",
   "use": "Only for a model none of whose calls in your own logs are timed. A model with timed calls uses the median speed of those calls instead. Duration = output tokens / speed.",
-  "caveat": "Public speeds are measured on the provider's API at one point in time and vary with load and settings. Several figures come from secondary write-ups of Artificial Analysis pages that could not be opened directly."
+  "caveat": "One benchmark, and speeds vary with load and settings. The export does not state the reasoning effort, or whether the wait for the first token counts."
  },
  "models": {
-  "anthropic/claude-opus-5.5": {"tps": 96, "source": "Artificial Analysis model page (max effort), via research notes 2026-12-11"},
-  "anthropic/claude-opus-5": {"tps": 76, "source": "Artificial Analysis, via research notes 'Closed model sizes by family' 2026-12-12; 74-77 tok/s on the current page (was 54 from an older snapshot)"},
-  "openai/gpt-5.6-sol": {"tps": 64, "source": "Artificial Analysis, 54-73 tok/s, via research notes 2026-12-11"},
-  "openai/gpt-6-sol": {"tps": 110, "source": "Artificial Analysis, 97-121 tok/s across efforts, via research notes 2026-12-11"},
-  "openai/gpt-6-astra": {"tps": 45, "source": "Artificial Analysis, 43-48 tok/s across efforts, via research notes 2026-12-11"},
-  "google/gemini-4-neon": {"tps": 101, "source": "Artificial Analysis at 'high' effort as reported by datastudios.org and ustechautomations.com (110 at xhigh); AA page not opened directly"},
-  "google/gemini-3.1-pro-preview": {"tps": 108, "source": "Artificial Analysis, via research notes 2026-12-11"},
-  "openai/gpt-5.5": {"tps": 70, "source": "Artificial Analysis search snippets 2026-12-11, AA pages not opened directly; OpenAI API 66-73 tok/s (medium), model page ~72 (high)"},
-  "openai/gpt-5.4": {"tps": 130, "source": "Artificial Analysis search snippets 2026-12-11, AA pages not opened directly; OpenAI API 125-137 tok/s (xhigh); non-reasoning 90-94"},
-  "openai/gpt-5.4-mini": {"tps": 170, "source": "Artificial Analysis search snippets 2026-12-11, AA pages not opened directly; OpenAI API 164-182 tok/s (medium), model pages 169-175"},
-  "openai/gpt-5.6-terra": {"tps": 120, "source": "Artificial Analysis search snippets 2026-12-11, AA pages not opened directly; variants 107-125 tok/s, OpenAI API 127 (max)"},
-  "google/gemini-3-flash-preview": {"tps": 185, "source": "Artificial Analysis search snippets 2026-12-11, AA pages not opened directly; reasoning variant 185 tok/s, 218 at launch (Dec 2025)"},
-  "anthropic/claude-fable-5.2": {"tps": 108, "source": "Artificial Analysis, via research notes 'Closed model sizes by family' 2026-12-12; 106-109 tok/s"},
-  "anthropic/claude-fable-5.1": {"tps": 83, "source": "Artificial Analysis, via research notes 'Closed model sizes by family' 2026-12-12"},
-  "anthropic/claude-fable-5": {"tps": 83, "source": "Artificial Analysis, via research notes 'Closed model sizes by family' 2026-12-12"},
-  "anthropic/claude-sonnet-5.5": {"tps": 140, "source": "Artificial Analysis, via research notes 'Closed model sizes by family' 2026-12-12; 136-146 tok/s"},
-  "anthropic/claude-haiku-5.5": {"tps": 225, "source": "Artificial Analysis, via research notes 'Closed model sizes by family' 2026-12-12; 213-256 tok/s"},
-  "openai/gpt-6-luna": {"tps": 151, "source": "Artificial Analysis, via research notes 'Closed model sizes by family' 2026-12-12"},
-  "openai/gpt-5.6-luna": {"tps": 175, "source": "Artificial Analysis, via research notes 'Closed model sizes by family' 2026-12-12; approximate"},
-  "openai/gpt-5.2": {"tps": 75, "source": "Artificial Analysis, via research notes 'Closed model sizes by family' 2026-12-12; approximate"},
-  "openai/gpt-5.2-codex": {"tps": 75, "source": "Artificial Analysis, via research notes 'Closed model sizes by family' 2026-12-12; GPT-5.2's figure, approximate"}
+  "anthropic/claude-fable-5": {
+   "tps": 50.1,
+   "source": "OpenRouter airline benchmark on Anthropic, 300 tasks, last run 2026-10-31 (CC BY 4.0)"
+  },
+  "anthropic/claude-fable-5.1": {
+   "tps": 40.8,
+   "source": "OpenRouter airline benchmark on Anthropic, 100 tasks, last run 2026-10-01 (CC BY 4.0)"
+  },
+  "anthropic/claude-fable-5.2": {
+   "tps": 59.1,
+   "source": "OpenRouter airline benchmark on Anthropic, 50 tasks, last run 2026-11-10 (CC BY 4.0)"
+  },
+  "anthropic/claude-haiku-5.5": {
+   "tps": 124.9,
+   "source": "OpenRouter airline benchmark on Anthropic, 250 tasks, last run 2026-10-31 (CC BY 4.0)"
+  },
+  "anthropic/claude-opus-5": {
+   "tps": 68.6,
+   "source": "OpenRouter airline benchmark on Anthropic, 300 tasks, last run 2026-10-31 (CC BY 4.0)"
+  },
+  "anthropic/claude-opus-5.5": {
+   "tps": 72.9,
+   "source": "OpenRouter airline benchmark on Anthropic, 300 tasks, last run 2026-10-31 (CC BY 4.0)"
+  },
+  "anthropic/claude-sonnet-5.5": {
+   "tps": 86.2,
+   "source": "OpenRouter airline benchmark on Anthropic, 350 tasks, last run 2026-11-17 (CC BY 4.0)"
+  },
+  "google/gemini-3-flash-preview": {
+   "tps": 161.3,
+   "source": "OpenRouter airline benchmark on Google AI Studio, 50 tasks, last run 2026-10-01 (CC BY 4.0)"
+  },
+  "google/gemini-3.1-pro-preview": {
+   "tps": 89.5,
+   "source": "OpenRouter airline benchmark on Google AI Studio, 50 tasks, last run 2026-10-01 (CC BY 4.0)"
+  },
+  "openai/gpt-5.4": {
+   "tps": 56.0,
+   "source": "OpenRouter airline benchmark on OpenAI, 100 tasks, last run 2026-10-02 (CC BY 4.0)"
+  },
+  "openai/gpt-5.4-mini": {
+   "tps": 141.7,
+   "source": "OpenRouter airline benchmark on OpenAI, 100 tasks, last run 2026-10-02 (CC BY 4.0)"
+  },
+  "openai/gpt-5.5": {
+   "tps": 60.8,
+   "source": "OpenRouter airline benchmark on OpenAI, 100 tasks, last run 2026-10-02 (CC BY 4.0)"
+  },
+  "openai/gpt-5.6-luna": {
+   "tps": 48.4,
+   "source": "OpenRouter airline benchmark on OpenAI, 100 tasks, last run 2026-10-02 (CC BY 4.0)"
+  },
+  "openai/gpt-5.6-sol": {
+   "tps": 49.0,
+   "source": "OpenRouter airline benchmark on OpenAI, 100 tasks, last run 2026-10-02 (CC BY 4.0)"
+  },
+  "openai/gpt-5.6-terra": {
+   "tps": 50.2,
+   "source": "OpenRouter airline benchmark on OpenAI, 100 tasks, last run 2026-10-02 (CC BY 4.0)"
+  },
+  "openai/gpt-6-astra": {
+   "tps": 29.2,
+   "source": "OpenRouter airline benchmark on OpenAI, 100 tasks, last run 2026-10-02 (CC BY 4.0)"
+  },
+  "openai/gpt-6-luna": {
+   "tps": 72.2,
+   "source": "OpenRouter airline benchmark on OpenAI, 100 tasks, last run 2026-10-02 (CC BY 4.0)"
+  },
+  "openai/gpt-6-sol": {
+   "tps": 53.0,
+   "source": "OpenRouter airline benchmark on OpenAI, 100 tasks, last run 2026-10-02 (CC BY 4.0)"
+  }
  }
 }
