@@ -10,7 +10,7 @@ Checks three things and writes a Markdown report:
   3. Review gaps: grades older than --max-age-days or awaiting a failed recheck.
 
 It never changes a grade. With --update it rewrites data/disclosure_watch.json so the next run
-compares against today; the GitHub Action opens a pull request with that file and this report.
+compares against today; the GitHub Action saves that file to a branch and opens an issue with this report.
 
 Usage:
     python3 scripts/watch_disclosure.py                          # report to stdout, no state change
@@ -19,6 +19,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import datetime as dt
 import hashlib
 import html.parser
@@ -35,6 +36,8 @@ DISCLOSURE = ROOT / "data" / "disclosure.json"
 STATE = ROOT / "data" / "disclosure_watch.json"
 OPENROUTER_PROVIDERS = "https://openrouter.ai/api/v1/providers"
 UA = "grams-per-token-disclosure-watch/1.0"
+MAX_BYTES = 64_000_000  # some cited sustainability reports pass 12 MB
+WORKERS = 8
 
 TERMS = re.compile(
     r"\b(energy|electricity|kwh|mwh|wh|watt|joule|emission|emissions|carbon|co2|co₂|ghg|scope [123]|"
@@ -92,7 +95,10 @@ def fetch(url: str, timeout: int = 30) -> tuple[int, str, bytes]:
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,application/pdf,*/*"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.headers.get("Content-Type", ""), r.read(8_000_000)
+            raw = r.read(MAX_BYTES + 1)
+            if len(raw) > MAX_BYTES:  # a hash of part of a file would hide later changes
+                return 413, "", b""
+            return r.status, r.headers.get("Content-Type", ""), raw
     except urllib.error.HTTPError as e:
         return e.code, "", b""
     except (urllib.error.URLError, TimeoutError, OSError):
@@ -129,20 +135,29 @@ def watched_urls(disc: dict) -> dict[str, list[str]]:
     return urls
 
 
+def read_page(url: str, fetcher=fetch) -> tuple[int, list[str] | None, str]:
+    """Status, watched sentences (None for a PDF or textless page) and whole-file hash; drops the page itself."""
+    status, ctype, raw = fetcher(url)
+    if status != 200 or not raw:
+        return status, None, ""
+    text = page_text(raw, ctype)
+    return status, key_sentences(text) if text else None, _h(raw)
+
+
 def check_pages(disc: dict, state: dict, fetcher=fetch) -> tuple[dict, list[dict]]:
     pages = state.get("pages", {})
     new_pages, events = {}, []
-    for url, who in sorted(watched_urls(disc).items()):
-        status, ctype, raw = fetcher(url)
+    watched = sorted(watched_urls(disc).items())
+    with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+        read = list(pool.map(lambda item: read_page(item[0], fetcher), watched))
+    for (url, who), (status, sents, digest) in zip(watched, read):
         prev = pages.get(url)
-        if status != 200 or not raw:
+        if not digest:
             events.append({"kind": "unreachable", "url": url, "providers": who, "status": status})
             if prev:
                 new_pages[url] = prev  # keep the last good state
             continue
-        text = page_text(raw, ctype)
-        if text:
-            sents = key_sentences(text)
+        if sents is not None:
             cur = {"mode": "sentences", "hashes": sorted({_h(s) for s in sents})}
             if prev and prev.get("mode") == "sentences":
                 old = set(prev.get("hashes", []))
@@ -152,7 +167,7 @@ def check_pages(disc: dict, state: dict, fetcher=fetch) -> tuple[dict, list[dict
                     events.append({"kind": "changed", "url": url, "providers": who,
                                    "added": added[:12], "n_added": len(added), "n_removed": removed})
         else:
-            cur = {"mode": "file", "hash": _h(raw)}
+            cur = {"mode": "file", "hash": digest}
             if prev and prev.get("hash") != cur["hash"]:
                 events.append({"kind": "changed", "url": url, "providers": who,
                                "added": [], "n_added": 0, "n_removed": 0, "file": True})
