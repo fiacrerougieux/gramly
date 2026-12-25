@@ -6,6 +6,7 @@
 - **"Delete saved text" in the dashboard now also deletes the prompts, replies and attributes kept in traces.** They used to stay. If you used the button before, use it again. Chat transcripts that pi saves in its own folder are separate files and stay.
 - Traces from different programs can reuse the same span ID without replacing each other's spans.
 - Dated model IDs with a maker, such as `openai/gpt-5-2025-08-07`, now get the price and size of the undated model in Python too. The JavaScript fallback already did this.
+- Tested the default against 637 GPU readings of 13 small models on an H100, with predictions frozen first. It is typically off by 1.6 times for models of 7B parameters and over, and by 3.6 times below that, where it is too high and ranks sizes poorly. It also understates how much long prompts add. No estimates changed. See `reports/SweetSpot GPU validation.md`.
 
 ## [0.12.0] - 2026-12-25
 
