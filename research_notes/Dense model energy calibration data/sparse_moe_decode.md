@@ -148,7 +148,7 @@ An equivalent bytes-based form, if the estimator is refactored toward the Token-
 - Keep EcoLogits' total-param GPU-count logic. It captures static and idle power for the extra GPUs, which is separate from the coverage effect, so avoid double-counting it when fitting s.
 - Alternative one-parameter fallback, if a single scalar is preferred: P_eff = P_act·(P_tot/P_act)^x with x ≈ 0.4–0.56 (from ML.ENERGY's 3.56× point: x = 1 − 0.56 = 0.44 in this parameterization, since P_eff/P_act = (P_tot/P_act)^0.44 ≈ 2.7 for Qwen3-30B). It is less physical: it ignores B and E/k.
 
-Script used for derived numbers (stdlib Python; saved at /private/tmp/claude-501/s/632737704066/scratchpad/moe.py): computes B_eff by inverting the uniform formula on arXiv 2510.08055 Table 1, fits B_eff = a·B^g in log space (a = 1.44, g = 0.621), then computes P_exp, P_dense and R(B) for each model.
+Script used for derived numbers (stdlib Python; not included here): computes B_eff by inverting the uniform formula on arXiv 2510.08055 Table 1, fits B_eff = a·B^g in log space (a = 1.44, g = 0.621), then computes P_exp, P_dense and R(B) for each model.
 
 ### Gaps
 - s and B_eff are fitted on at most two external data points (one coverage curve, one energy ratio). They must be re-fitted on the measured InferenceX MoE rows; DeepSeek-R1, Kimi-K2.5 and gpt-oss-120b give a spread of E/k values. A held-out check on one MoE row is recommended.

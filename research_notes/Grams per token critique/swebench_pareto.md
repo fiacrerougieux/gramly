@@ -1,6 +1,6 @@
 # Critique: "Performance vs CO2e Pareto" study (SWE-bench Verified, mini-SWE-agent bash-only)
 
-Scope: `reports/Performance vs CO2e Pareto.md` (hereafter REPORT), `scripts/pareto_study.py` (SCRIPT), `data/swebench_pareto_sample.json` (DATA), `reports/pareto_swe_bench.svg` (SVG). Repo HEAD commit 04609fb. "Repo says" = what the repo claims or does; "Evidence says" = external sources plus my own re-analysis of DATA (bootstrap and McNemar script in the session scratchpad, re-using `pareto_study._turn_it_wh` so energy numbers match the REPORT exactly).
+Scope: `reports/Performance vs CO2e Pareto.md` (hereafter REPORT), `scripts/pareto_study.py` (SCRIPT), `data/swebench_pareto_sample.json` (DATA), `reports/pareto_swe_bench.svg` (SVG). Repo HEAD commit 04609fb. "Repo says" = what the repo claims or does; "Evidence says" = external sources plus my own re-analysis of DATA (bootstrap and McNemar script, not included here, re-using `pareto_study._turn_it_wh` so energy numbers match the REPORT exactly).
 
 ## Q0. Where the data comes from and how the study is built (repo facts)
 

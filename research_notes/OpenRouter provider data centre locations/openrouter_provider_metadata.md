@@ -1,6 +1,6 @@
 # OpenRouter provider metadata: names, slugs and location fields
 
-Snapshot taken 2026-12-04 by fetching the public, unauthenticated endpoints directly (no API key sent). Raw responses are in the scratchpad at /private/tmp/claude-501/s/258434846574/scratchpad/or/ (providers.json, models.json, eps/, eps_eu/, eps_us/, openapi.json, llms-full.txt).
+Snapshot taken 2026-12-04 by fetching the public, unauthenticated endpoints directly (no API key sent). Raw responses are not included here (providers.json, models.json, eps/, eps_eu/, eps_us/, openapi.json, llms-full.txt).
 
 ## What does GET https://openrouter.ai/api/v1/providers return?
 
