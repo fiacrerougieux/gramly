@@ -10,11 +10,17 @@ Predictions and scoring rules were committed before the readings were opened. --
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime as dt
 import hashlib
+import io
 import json
+import math
 from pathlib import Path
+import re
+import statistics as stats
 import sys
+import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -89,9 +95,120 @@ def freeze(today: str) -> dict:
     }
 
 
+def read_dataset(path: Path) -> dict:
+    """One row per scored setting: input and output length, then GPU J per output token and mean GPU watts."""
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != ZIP_SHA256:
+        raise SystemExit("This is not the file the predictions were frozen for.")
+    models = {}
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        for name in MODELS:
+            best: dict[tuple[int, int], dict] = {}
+            for r in csv.DictReader(io.StringIO(z.read(f"dataset/{name}/{name}.csv").decode("utf-8-sig"))):
+                key = int(r["Input Length"]), int(r["Output Length"])
+                if int(r["Number of requests"]) == REQUESTS and int(r["Max Batch Size"]) > int(best.get(key, {}).get("Max Batch Size", 0)):
+                    best[key] = r
+            models[name] = [[i, o, float(f"{float(r['Energy (KJ)']) * 1000 / REQUESTS / o:.5g}"),
+                             round(float(r["Energy (KJ)"]) * 1e6 / float(r["Total Latency"]))]
+                            for (i, o), r in sorted(best.items())]
+    return {"_meta": {
+        "description": "GPU energy for 13 models on one H100 with TensorRT-LLM: 1,000 requests, up to 1,024 at once.",
+        "source": "https://doi.org/10.5281/zenodo.18714476", "paper": "https://arxiv.org/abs/2602.05695", "license": "CC-BY-4.0",
+        "changes": "Selected the 1,000-request runs, divided energy by output tokens and energy by total latency.",
+        "file_sha256": ZIP_SHA256, "columns": ["input_tokens", "output_tokens", "gpu_j_per_output_token", "mean_gpu_w"]}, "models": models}
+
+
+def typical(ratios: list[float]) -> float:
+    return math.exp(stats.mean(abs(math.log(r)) for r in ratios))
+
+
+def average(ratios: list[float]) -> float:
+    return math.exp(stats.mean(math.log(r) for r in ratios))
+
+
+def score(frozen: dict, readings: dict) -> list[dict]:
+    seen = {(m, i, o): (j, w) for m, rows in readings["models"].items() for i, o, j, w in rows}
+    out = []
+    for r in frozen["sweetspot"]["rows"]:
+        j, w = seen[r["model"], r["input"], r["output"]]
+        low, mid, high = r["default"]
+        out.append({**r, "size": MODELS[r["model"]][1], "read": j, "watts": w, "mid": mid, "ratio": mid / j,
+                    "ratio_1000": r["at_1000"] / j, "inside": low <= j <= high})
+    return out
+
+
+def rank_agreement(rows: list[dict]) -> float:
+    """Median Spearman correlation across the models, one for each input and output length."""
+    def ranks(values):
+        order = sorted(values)
+        return [order.index(v) + (order.count(v) - 1) / 2 for v in values]
+    return stats.median(stats.correlation(ranks([r["mid"] for r in pick]), ranks([r["read"] for r in pick]))
+                        for i in LENGTHS for o in LENGTHS
+                        for pick in [[r for r in rows if (r["input"], r["output"]) == (i, o)]])
+
+
+def scaling(rows: list[dict], key: str, vary: str) -> float:
+    """Median across models of energy at 4,096 tokens over energy at 64."""
+    fixed = {"input": ("output", 256), "output": ("input", 256)}[vary]
+    at = {(r["model"], r[vary]): r[key] for r in rows if r[fixed[0]] == fixed[1]}
+    return stats.median(at[m, 4096] / at[m, 64] for m in MODELS)
+
+
+def report(frozen: dict, readings: dict) -> str:
+    rows = score(frozen, readings)
+    small, large = [r for r in rows if r["size"] < 7], [r for r in rows if r["size"] >= 7]
+    ratios = [r["ratio"] for r in rows]
+
+    def line(label, pick):
+        x = [r["ratio"] for r in pick]
+        return (f"| {label} | {len(pick)} | {typical(x):.2f}× | {average(x):.2f}× | {sum(r['inside'] for r in pick)} of {len(pick)} | "
+                f"{typical([r['ratio_1000'] for r in pick]):.2f}× | {average([r['ratio_1000'] for r in pick]):.2f}× |")
+
+    def at(m, key):
+        return next(r[key] for r in rows if (r["model"], r["input"], r["output"]) == (m, 256, 256))
+    head = ("| Models | Settings | Typical error | Average ratio | Inside range | Typical error at 1,000 | Average ratio at 1,000 |",
+            "|---|---:|---:|---:|---:|---:|---:|")
+    order = sorted(MODELS, key=lambda m: MODELS[m][1])
+    return "\n".join([
+        "# Gramly's GPU energy against SweetSpot", "",
+        f"On {len(rows)} settings of {len(MODELS)} small models, the default is typically off by **{typical(ratios):.1f} times** and averages "
+        f"{average(ratios):.1f} times the measured GPU energy. {sum(r['inside'] for r in rows)} of {len(rows)} readings fall inside its range.", "",
+        f"**The predictions were frozen first.** They were committed on {frozen['_meta']['frozen']} with the scoring rules, before the readings were opened. "
+        "This covers GPU energy on one H100 kept busy, so it does not count towards the [whole-server results](MLPerf%20power%20validation.md).", "",
+        *head, line("All", rows), line("Under 7B parameters", small), line("7B and over", large), "",
+        "Average ratio is estimate divided by reading, so above 1 means too high. The default assumes 64 requests at once. "
+        "The last two columns repeat the estimate for 1,000 at once, closer to this test, which allowed up to 1,024.", "",
+        "## Smaller models", "",
+        f"The default gives {'more' if at(order[0], 'mid') > at('Llama-3.1-8B-Instruct', 'mid') else 'less'} energy to a 1.2B model than to an 8B one. "
+        f"With 256 tokens in and out it says {at(order[0], 'mid'):.2f} against {at('Llama-3.1-8B-Instruct', 'mid'):.2f} J per token. "
+        f"The readings are {at(order[0], 'read'):.3f} and {at('Llama-3.1-8B-Instruct', 'read'):.3f}. Models under 7B use an older formula that is not joined to the one for larger models.", "",
+        f"Rank agreement across the {len(MODELS)} models is **{rank_agreement(rows):.2f}** (Spearman, median over the settings). 1 means the same order and -1 means reversed.", "",
+        "| Model | Parameters | Typical error | Average ratio | Inside range |", "|---|---:|---:|---:|---:|",
+        *(f"| {m} | {MODELS[m][1]:.1f}B | {typical(x):.2f}× | {average(x):.2f}× | {n} of 49 |" for m in order
+          for x, n in [([r["ratio"] for r in rows if r["model"] == m], sum(r["inside"] for r in rows if r["model"] == m))]), "",
+        "## Longer prompts and replies", "",
+        "| Change | Measured energy per output token | Estimate |", "|---|---:|---:|",
+        *(f"| {label} | {scaling(rows, 'read', v):.2f}× | {scaling(rows, 'mid', v):.2f}× |" for label, v in
+          (("Prompt from 64 to 4,096 tokens, 256 out", "input"), ("Reply from 64 to 4,096 tokens, 256 in", "output"))), "",
+        "## Rules fixed in advance", "", *(f"- {r}" for r in frozen["sweetspot"]["rules"]), "",
+        "## Limits", "",
+        "- One H100 and one serving engine (TensorRT-LLM 0.18). How many requests really ran at once is not reported.",
+        f"- The GPU drew a median {stats.median(r['watts'] for r in rows):.0f} W, so these are busy-server readings. They say nothing about quiet servers.",
+        "- The settings are not independent: 49 come from each model.",
+        "- These readings have now been seen. A fix made because of them needs other data to prove it.",
+        f"- A second prediction, for the [ELF dataset]({frozen['elf']['source']}), is frozen and its readings remain unopened.", "",
+        f"Source: Cavagna et al., [SweetSpot dataset]({frozen['sweetspot']['source']}), CC BY 4.0 ([paper](https://arxiv.org/abs/2602.05695)). "
+        "Data: [reduced readings](../data/sweetspot_h100.json) and [frozen predictions](../data/frozen_predictions.json).",
+    ]) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--freeze", action="store_true")
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--freeze", action="store_true")
+    mode.add_argument("--import", dest="dataset", type=Path, metavar="ZIP")
+    mode.add_argument("--write", action="store_true")
+    mode.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
     if a.freeze:
         if FROZEN.exists():
@@ -100,6 +217,17 @@ def main(argv: list[str] | None = None) -> int:
         data = freeze(dt.date.today().isoformat())
         text = json.dumps(data, indent=1, ensure_ascii=False)
         FROZEN.write_text(text.replace(",\n     ", ", ").replace("[\n     ", "[").replace("\n    ]", "]") + "\n", encoding="utf-8")
+        return 0
+    if a.dataset:
+        text = json.dumps(read_dataset(a.dataset), indent=1, ensure_ascii=False)
+        READINGS.write_text(re.sub(r"\[\s+(\d+),\s+(\d+),\s+([\d.e-]+),\s+(\d+)\s+\]", r"[\1, \2, \3, \4]", text) + "\n", encoding="utf-8")
+        return 0
+    text = report(json.loads(FROZEN.read_text(encoding="utf-8")), json.loads(READINGS.read_text(encoding="utf-8")))
+    if a.write:
+        REPORT.write_text(text, encoding="utf-8")
+    elif REPORT.read_text(encoding="utf-8") != text:
+        print("SweetSpot report is stale", file=sys.stderr)
+        return 1
     return 0
 
 
