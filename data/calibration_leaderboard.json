@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "schema_version": "1.1.0",
+    "schema_version": "1.2.0",
     "gramly_version": "0.13.0",
     "total_measured_runs": 470,
     "default_serving_regime": "single_node",
@@ -12,7 +12,11 @@
       "data/mlperf_power.json": "a4652faad959bfe15c50f4ddfdc2355819a70206d4508f728034db0baa6e2dff",
       "data/mlenergy_v3.json": "bb4f8796ccb9a107c7d16a76a9db579cb52433433fbbc6bc633ac64d44dc1666",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
-      "data/metered_exports.json": "910e20a22c184aaa6b328ed31939eb8c249a823c8cb4cd07500914d6442a8e3c"
+      "data/metered_exports.json": "910e20a22c184aaa6b328ed31939eb8c249a823c8cb4cd07500914d6442a8e3c",
+      "data/mlperf_power_runs.json": "140bd6b2bc720a2650a4038040aaa9d1fc75bf56ad57c40e114715dc4b5aafe5",
+      "data/tsinghua_gpu_energy.json": "134e396f5a263c9572ff599b16620b53cdf23b9f4759a33ef1acf553e8be23be",
+      "data/sweetspot_h100.json": "b55f5e55f7b35f80926806ea38f6a6b7c65fdc7da2359c8689374e715ae2e07a",
+      "data/frozen_predictions.json": "f17a34c0a4f1062acb3d4997e3f8d9d6471cfd46298248b5d203ca1a709101d1"
     }
   },
   "suites": {
@@ -1989,5 +1993,50 @@
         }
       ]
     }
+  },
+  "external_tests": {
+    "note": "These readings set none of the numbers in the default estimate, so they show how it does on servers it was not fitted to. They are not all equally independent. The MLPerf runs helped us check the server power formula and design the load cases. We had seen the Tsinghua figures before scoring them. The SweetSpot predictions were frozen before we opened the readings. Afterwards we changed the formula for models under 7B because of them, so that row scores the old estimate. Every run counts equally here.",
+    "tests": [
+      {
+        "name": "MLPerf chat runs",
+        "boundary": "Whole server, AC",
+        "status": "Informed design",
+        "report": "MLPerf power validation.md",
+        "n_runs": 21,
+        "typical_error_x": 3.9048,
+        "average_ratio": 3.9048,
+        "in_band": 1
+      },
+      {
+        "name": "Tsinghua benchmark",
+        "boundary": "GPU only",
+        "status": "Seen",
+        "report": "Tsinghua GPU validation.md",
+        "n_runs": 24,
+        "typical_error_x": 1.9079,
+        "average_ratio": 1.4289,
+        "in_band": 15
+      },
+      {
+        "name": "SweetSpot, 7B and over",
+        "boundary": "GPU only",
+        "status": "Blind",
+        "report": "SweetSpot GPU validation.md",
+        "n_runs": 245,
+        "typical_error_x": 1.6044,
+        "average_ratio": 1.2165,
+        "in_band": 155
+      },
+      {
+        "name": "SweetSpot, under 7B",
+        "boundary": "GPU only",
+        "status": "Blind, then used",
+        "report": "SweetSpot GPU validation.md",
+        "n_runs": 392,
+        "typical_error_x": 3.5748,
+        "average_ratio": 3.2482,
+        "in_band": 61
+      }
+    ]
   }
 }
