@@ -28,6 +28,8 @@ Tell us the total number of GPUs in use, the engine and its settings, and any po
 
 Share the totals through the [meter reading form](https://github.com/fiacrerougieux/gramly/issues/new?template=meter-reading.yml). We don't need prompts, replies or logs. Results are published, including any that show we are wrong. You can be credited or stay anonymous.
 
+The form is public and shows your GitHub name. To stay anonymous or ask a question first, email [gramly.research@gmail.com](mailto:gramly.research@gmail.com). Please don't send prompts, logs or customer names. We publish nothing from your email until you agree to the exact totals and wording.
+
 ## Predictions
 
 Made on 2026-12-25 with v0.12.0, before any run. The exact values are in [three_state_predictions.json](three_state_predictions.json). Joules of server electricity per output token, input included:
