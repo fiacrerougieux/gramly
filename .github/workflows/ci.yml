@@ -111,6 +111,11 @@ jobs:
           python-version: "3.12"
       - name: Check commit messages
         run: python3 scripts/release.py --lint
+      - name: List new sources to review
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/source_review.py list --base "$BASE_SHA" >> "$GITHUB_STEP_SUMMARY"
 
   test:
     runs-on: ubuntu-latest
