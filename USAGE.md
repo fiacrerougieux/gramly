@@ -176,7 +176,7 @@ python3 advisor.py local/openrouter_activity.csv --task coding --min-quality 0.7
 
 ### Carbon-aware router (experimental)
 
-The router ranks OpenRouter providers by estimated operational CO₂e (`IT energy x PUE x lifecycle grid intensity`). The leader needs a paired score of at least 0.85 against each alternative. In the [router baseline audit](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md) the router abstained for 15 of 17 models. The score has no measured success rate.
+The router ranks OpenRouter providers by estimated operational CO₂e (`IT energy x PUE x lifecycle grid intensity`). The leader needs a paired score of at least 0.85 against each alternative, and a lead that moderate server load alone could not reverse (more than 2.23 times). In the [router baseline audit](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md) the router abstained for 15 of 17 models. The score has no measured success rate.
 
 ```bash
 python3 router.py openai/gpt-oss-120b

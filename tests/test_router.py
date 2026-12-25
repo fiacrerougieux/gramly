@@ -165,6 +165,23 @@ class RouterTests(unittest.TestCase):
         self.assertFalse(tie_clear["abstain"])
         self.assertEqual(tie_clear["tie_tags"], ["azure/swedencentral"])
 
+    def test_no_pick_when_moderate_load_could_reverse_it(self):
+        def endpoint(tag, mg, **kw):
+            return router.EndpointScore(tag, tag, "fp8", carbon_g_low=mg * 0.99, carbon_g_mid=mg, carbon_g_high=mg * 1.01, it_wh_mid=mg,
+                                        serving_regime="single_node", **{"hardware_class": "h200", **kw})
+
+        best = endpoint("best", 1.0)
+        tie = router.confidence_tie_set([best, endpoint("near", 2.0), endpoint("far", 3.0)])
+        self.assertGreaterEqual(tie["min_prob_lower"], 0.85)   # the score alone would recommend it
+        self.assertTrue(tie["abstain"])
+        self.assertEqual((tie["tie_tags"], tie["load_ties"]), (["best", "near"], ["near"]))
+        table = router.format_table([best, endpoint("near", 2.0)])
+        self.assertIn("Moderate server load could reverse 1 more.", table)
+        self.assertNotIn("Recommended OpenRouter provider filter", table)
+        self.assertFalse(router.confidence_tie_set([best, endpoint("far", 3.0)])["abstain"])
+        # We have no load readings for non-GPU chips, so the score decides alone.
+        self.assertFalse(router.confidence_tie_set([best, endpoint("chip", 2.0, hardware_class="non_gpu")])["abstain"])
+
     def test_load_check_says_when_load_could_reverse_a_pick(self):
         self.assertIsNone(tc.load_check(0.0, 1.0))
         close, clear, huge = tc.load_check(1.0, 1.5), tc.load_check(1.0, 3.0), tc.load_check(1.0, 200.0)

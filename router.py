@@ -10,7 +10,8 @@ baselines.
 Accounting & abstention note: rankings use location-based average grid intensity
 (Scope 2 attribution, not guaranteed physical/consequential abatement). When the
 top-ranked endpoint's paired uncertainty band overlaps alternatives (score P < 0.85),
-the router flags an abstention tie-set rather than claiming a confident winner.
+the router flags an abstention tie-set rather than claiming a confident winner. It also abstains
+when moderate server load alone could reverse the pick (see token_carbon.load_check).
 
 P here is a model-based decision score: it treats each estimate's low-high band as a 90%
 log-normal interval with independent factors. The bands are not calibrated probabilities
@@ -804,13 +805,19 @@ def paired_prob_lower(a: EndpointScore, b: EndpointScore) -> float:
     return 0.5 * (1.0 + math.erf(diff / (sigma * math.sqrt(2.0))))
 
 
+def _load_known(a: EndpointScore, b: EndpointScore) -> bool:
+    """Our load readings cover GPU servers with no fixed serving regime."""
+    return all(s.carbon_g_mid is not None and s.hardware_class != "non_gpu" and s.serving_regime == "single_node" for s in (a, b))
+
+
 def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) -> dict:
     """Assess whether scores[0] is clearly lower-carbon than all alternatives under the model.
 
     P values are model-based decision scores, not calibrated probabilities (see the module note).
 
     Returns a dict with:
-      - abstain: True when at least one alternative has P(best < alt) < threshold
+      - abstain: True when at least one alternative has P(best < alt) < threshold, or when moderate server load
+        alone could reverse scores[0] and an alternative
       - threshold: decision-score cutoff (default 0.85)
       - best_tag: scores[0].tag
       - min_prob_lower: lowest P(best < alt) across alternatives (1.0 if single endpoint)
@@ -821,21 +828,24 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
         min_prob_lower is then None)
       - interval_overlaps_all: True if scores[0]'s full [low, high] band overlaps every alternative
       - load_check: how much load alone would have to differ to reverse scores[0] and its closest alternative
-        (see token_carbon.load_check). Reported only: it does not change `abstain`. None without carbon
+        (see token_carbon.load_check). None without carbon
         estimates, with non-GPU hardware, or when scores[0] does not have the lowest midpoint.
+      - load_ties: alternatives that clear the score but that moderate load could reverse. Also in tie_tags. Pairs
+        with non-GPU hardware or a fixed serving regime are not checked, because we have no load readings for them.
     """
     if not scores:
         return {"abstain": False, "threshold": threshold, "best_tag": None,
                 "min_prob_lower": None, "tie_tags": [], "defeated_by": [],
-                "single_candidate": False, "interval_overlaps_all": False, "load_check": None}
+                "single_candidate": False, "interval_overlaps_all": False, "load_check": None, "load_ties": []}
     best = scores[0]
     if len(scores) == 1:
         return {"abstain": False, "threshold": threshold, "best_tag": best.tag,
                 "min_prob_lower": None, "tie_tags": [best.tag], "defeated_by": [],
-                "single_candidate": True, "interval_overlaps_all": False, "load_check": None}
+                "single_candidate": True, "interval_overlaps_all": False, "load_check": None, "load_ties": []}
     use_carbon = all(s.carbon_g_mid is not None for s in scores)
     tie_tags = [best.tag]
     defeated_by: list[str] = []
+    load_ties: list[str] = []
     min_p = 1.0
     overlaps_all = True
     for alt in scores[1:]:
@@ -846,6 +856,9 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
             defeated_by.append(alt.tag)
         elif p < threshold:
             tie_tags.append(alt.tag)
+        elif _load_known(best, alt) and (c := tc.load_check(best.carbon_g_mid or 0.0, alt.carbon_g_mid or 0.0)) and not c["holds_at_moderate_load"]:
+            tie_tags.append(alt.tag)
+            load_ties.append(alt.tag)
         if (use_carbon and best.carbon_g_high is not None and best.carbon_g_low is not None
                 and alt.carbon_g_high is not None and alt.carbon_g_low is not None):
             ov = (best.carbon_g_high >= alt.carbon_g_low) and (alt.carbon_g_high >= best.carbon_g_low)
@@ -855,7 +868,7 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
         if not ov:
             overlaps_all = False
     load = None
-    if use_carbon and not any(s.hardware_class == "non_gpu" or s.serving_regime != "single_node" for s in scores):
+    if all(_load_known(best, alt) for alt in scores[1:]):
         closest = min(float(s.carbon_g_mid or 0.0) for s in scores[1:])
         if closest >= float(best.carbon_g_mid or 0.0):
             load = tc.load_check(float(best.carbon_g_mid or 0.0), closest)
@@ -869,6 +882,7 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
         "single_candidate": False,
         "interval_overlaps_all": overlaps_all,
         "load_check": load,
+        "load_ties": load_ties,
     }
 
 
@@ -1114,11 +1128,13 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
             f"is lower at model score P>={tie['threshold']:.2f}. Re-rank by carbon for a carbon recommendation."
         )
     elif tie["abstain"]:
+        by_score = len(tie["tie_tags"]) - len(tie["load_ties"])
+        by_load = f" Moderate server load could reverse {len(tie['load_ties'])} more." if tie["load_ties"] else ""
         shown = ", ".join(tie["tie_tags"][:4]) + (f", +{len(tie['tie_tags']) - 4} more" if len(tie["tie_tags"]) > 4 else "")
         lines.append(
             f"Abstention: no confident carbon winner under current provider disclosure "
-            f"({len(tie['tie_tags'])}/{len(scores)} endpoints overlap at model score P>={tie['threshold']:.2f}; "
-            f"min P={tie['min_prob_lower']:.2f}; tie-set: {shown}). P is a model-based score, not a calibrated probability."
+            f"({by_score}/{len(scores)} endpoints overlap at model score P>={tie['threshold']:.2f}; "
+            f"min P={tie['min_prob_lower']:.2f}; tie-set: {shown}).{by_load} P is a model-based score, not a calibrated probability."
         )
         tie_pref = {"order": tie["tie_tags"], "allow_fallbacks": True}
         lines.append(f"Tie-set OpenRouter provider filter (note: allow_fallbacks=True may route outside tie-set on error): {json.dumps(tie_pref)}")

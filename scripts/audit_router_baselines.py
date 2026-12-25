@@ -332,7 +332,8 @@ def render_markdown(audit: dict, source_note: str, *, version: str = tc.__versio
         "",
         f"The router abstained on **{sh['n_abstain']}/{sh['n_models']} models ({sh['abstain_pct']:.1f}%)**. "
         f"We compared {sh['total_endpoints']} endpoints in total, ranking them within each model by their upper CO2e estimate. "
-        f"The leader needs a paired score of at least {threshold:.2f} against every alternative to clear the decision rule.",
+        f"The leader needs a paired score of at least {threshold:.2f} against every alternative, and a lead that moderate server load alone "
+        "could not reverse. We have no load readings for non-GPU chips, so those pairs use the score only.",
         "",
         f"For **{sh['n_interval_overlaps_all']} of {sh['n_models']} models**, the leader’s full range overlaps every alternative. "
         "The paired score can still distinguish endpoints because it cancels shared model and hardware assumptions "

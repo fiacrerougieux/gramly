@@ -352,6 +352,11 @@ function loadScenarios(use,reg="single_node",nonGpu=false){
  if(reg!=="single_node"||nonGpu)return[];
  return LOAD_SCENARIOS.map(([key,label,lo,hi,where])=>({key,label,where,lo:use/IDLE[1]*lo,hi:use/IDLE[1]*hi}));
 }
+function loadCouldReverse(lowG,highG){
+ // The router's rule: a lead no larger than the spread of our moderate load readings is not a pick.
+ const c=LOAD_SCENARIOS.find(s=>s[0]==="moderate");
+ return lowG>0&&highG>0&&highG/lowG<=c[3]/c[2];
+}
 function combineLogRss(mid,factors){
  // Keeps zero endpoints: a zero low makes the combined low 0; a zero-mid factor keeps a positive high.
  let sL=0,sH=0,zLo=false,absHi=1,zMid=false;
@@ -547,5 +552,5 @@ function estimateServer(key,aggregateTps=null,acW=null){
 }
 
 if(typeof module!=="undefined"&&module.exports){
- module.exports={powerWarning,loadScenarios,estimateServer,SERVER_PROFILES,ENERGY_METHODS,MODELS,PROV,HW,ZI,CLOUD,GR,GR_W,PUE_CLS,PUE_DEF,MODEL_PRICES,MODEL_PRICE_BASIS,MODEL_CAVEATS,PRICES_AS_OF,estimateIT,blendZone,gridBand,meterFootprint,estimateQuality,sizedModel,combineSizeBands,cfeIntensity,contractView,tokenSplit,predDur,combineLogRss,mean,wMean,med};
+ module.exports={powerWarning,loadCouldReverse,loadScenarios,estimateServer,SERVER_PROFILES,ENERGY_METHODS,MODELS,PROV,HW,ZI,CLOUD,GR,GR_W,PUE_CLS,PUE_DEF,MODEL_PRICES,MODEL_PRICE_BASIS,MODEL_CAVEATS,PRICES_AS_OF,estimateIT,blendZone,gridBand,meterFootprint,estimateQuality,sizedModel,combineSizeBands,cfeIntensity,contractView,tokenSplit,predDur,combineLogRss,mean,wMean,med};
 }

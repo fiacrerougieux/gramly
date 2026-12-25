@@ -6,7 +6,7 @@
 
 ## 1. When can we choose an endpoint?
 
-The router abstained on **15/17 models (88.2%)**. We compared 97 endpoints in total, ranking them within each model by their upper CO2e estimate. The leader needs a paired score of at least 0.85 against every alternative to clear the decision rule.
+The router abstained on **15/17 models (88.2%)**. We compared 97 endpoints in total, ranking them within each model by their upper CO2e estimate. The leader needs a paired score of at least 0.85 against every alternative, and a lead that moderate server load alone could not reverse. We have no load readings for non-GPU chips, so those pairs use the score only.
 
 For **17 of 17 models**, the leader’s full range overlaps every alternative. The paired score can still distinguish endpoints because it cancels shared model and hardware assumptions when both have the same IT energy estimate, while retaining uncertainty about serving load. We have no paired meter readings to calibrate these scores or verify a reduction in emissions.
 

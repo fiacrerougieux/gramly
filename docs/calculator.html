@@ -1673,7 +1673,7 @@ Water, embodied: 0 of 3">Tenstorrent<small>host · 5%</small></a></div></div><!-
  <div><p>MIT licence. <a href="https://github.com/fiacrerougieux/gramly">source</a>, <a href="https://github.com/fiacrerougieux/gramly/blob/main/CHANGELOG.md">changelog</a></p></div>
 </div></footer>
 
-<script src="estimator.js?v=7f73b9672476"></script>
+<script src="estimator.js?v=e5af62043723"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1967,7 +1967,8 @@ function renderCompare(){
  const coldB=CS.stickA&&S.cac>0&&(CS.pa!==CS.pb||CS.ma!==CS.mb);
  const a=evalOption(CS.ma,CS.pa,CS.ha,true),b=evalOption(CS.mb,CS.pb,CS.hb,!coldB);
  const pAltB=pairedProbLower(a,b);
- const winA=pAltB>=0.85,winB=(1-pAltB)>=0.85;
+ const loadTie=S.reg==="single_node"&&!a.e.hw.nonGpu&&!b.e.hw.nonGpu&&loadCouldReverse(Math.min(a.totMid,b.totMid),Math.max(a.totMid,b.totMid));
+ const scoreA=pAltB>=0.85,scoreB=(1-pAltB)>=0.85,winA=scoreA&&!loadTie,winB=scoreB&&!loadTie;
  $("cmpCardA").classList.toggle("win",winA);
  $("cmpCardB").classList.toggle("win",winB);
  const fillCard=(sfx,r,isWin)=>{
@@ -1996,7 +1997,7 @@ function renderCompare(){
  }else{
   const costDelta=b.cost>0?((a.cost-b.cost)/b.cost*100):0;
   v.className="cmp-verdict tie";
-  v.innerHTML=`<div class="cv-head">Too close to say</div><div class="small mute">The score P(A &lt; B) is ${(pAltB*100).toFixed(0)}% and the ranges overlap. Pick on quality, price or speed. The score comes from our model and has not been checked against real outcomes.</div><div class="small mute">Middle estimates: A ${sig(a.totMid,2)} mg, B ${sig(b.totMid,2)} mg · A costs ${costDelta>0?"+":""}${Math.round(costDelta)}% compared with B${stickNote}</div>`;
+  v.innerHTML=`<div class="cv-head">Too close to say</div><div class="small mute">${scoreA||scoreB?`Option ${scoreA?"A":"B"} has the lower estimate, but it could lose that lead if its server is quieter than the other one.`:`The score P(A &lt; B) is ${(pAltB*100).toFixed(0)}% and the ranges overlap.`} Pick on quality, price or speed. The score comes from our model and has not been checked against real outcomes.</div><div class="small mute">Middle estimates: A ${sig(a.totMid,2)} mg, B ${sig(b.totMid,2)} mg · A costs ${costDelta>0?"+":""}${Math.round(costDelta)}% compared with B${stickNote}</div>`;
  }
 }
 for(const[id,key]of[["cmpMa","ma"],["cmpPa","pa"],["cmpMb","mb"],["cmpPb","pb"]]){
