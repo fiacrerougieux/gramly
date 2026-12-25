@@ -26,7 +26,7 @@ Use 1,000 input tokens and 250 output tokens for every request. Turn prefix cach
 
 Tell us the total number of GPUs in use, the engine and its settings, and any power limit. If the model runs as several copies, say how many.
 
-Share the totals through the [meter reading form](https://github.com/fiacrerougieux/gramly/issues/new?template=meter-reading.yml). We don't need prompts, replies or logs. Results are published, including any that show we are wrong.
+Share the totals through the [meter reading form](https://github.com/fiacrerougieux/gramly/issues/new?template=meter-reading.yml). We don't need prompts, replies or logs. Results are published, including any that show we are wrong. You can be credited or stay anonymous.
 
 ## Predictions
 
@@ -48,15 +48,3 @@ The default is the same for both loads, because it does not know the load. We ma
 - If steady uses more than twice the energy per token of full, a single default without a load is not good enough for this server.
 
 One server can show that we are wrong. It cannot show that we are right elsewhere.
-
-## Message to send
-
-> Hello,
->
-> I maintain Gramly, an open source tool that estimates the electricity and carbon behind AI requests. Hardly any public readings show how a language model server's electricity changes with load, so I can't check my estimates properly.
->
-> Do you have an eight-GPU H100 or H200 server with a power meter that I could use, or that you could run a test on, for about three hours? The test takes three readings: idle, 20 steady users, and full load. I only need energy totals and token counts. No prompts or customer data.
->
-> My predictions are already public, and I will publish the result even if they are wrong. You can be credited or stay anonymous.
->
-> The steps are here: https://github.com/fiacrerougieux/gramly/blob/main/studies/server_meter/SHORT_TEST.md
