@@ -91,9 +91,10 @@ class TestDisclosureWatch(unittest.TestCase):
         self.assertIn("persist-credentials: false", watch)
 
     def test_write_job_holds_no_secret_and_runs_no_repo_code(self):
-        pr = self.jobs["pull-request"]
+        pr = self.jobs["record"]
         self.assertIn("contents: write", pr)
-        self.assertIn("pull-requests: write", pr)
+        self.assertIn("issues: write", pr)
+        self.assertNotIn("pull-requests: write", self.text)  # the repository setting blocks it
         self.assertNotIn("secrets.", pr)
         self.assertNotIn("python", pr)
         self.assertNotIn("pip ", pr)
@@ -116,8 +117,11 @@ class TestDisclosureWatch(unittest.TestCase):
         self.assertEqual(len(install), 1)
         self.assertNotIn("ANTHROPIC_API_KEY:", install[0])
 
+    def test_page_text_cannot_notify_people(self):
+        self.assertIn("sed 's/@/@", self.jobs["record"])
+
     def test_bot_commit_and_pr_title_pass_the_commit_lint(self):
-        for key in ("commit-message", "title"):
+        for key in ("TITLE",):
             m = re.search(rf'(?m)^\s+{key}:\s*"([^"]+)"', self.text)
             self.assertIsNotNone(m, key)
             with self.subTest(field=key, value=m[1]):

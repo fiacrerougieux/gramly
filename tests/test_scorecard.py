@@ -1,8 +1,10 @@
 """Offline tests for the disclosure scorecard and its monthly watch. Run: python3 -m unittest test_scorecard -v"""
 import datetime as dt
+import io
 import json
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from scripts import scorecard as sc
 from scripts import watch_disclosure as wd
@@ -189,6 +191,27 @@ class WatchTests(unittest.TestCase):
                          "https://acme.test/sus": "<nav>Energy menu</nav><p>Our fleet PUE was 1.20 in 2025.</p>"})
         _, ev = wd.check_pages(self.DISC, {"pages": state}, self.fetcher(v2))
         self.assertEqual([e for e in ev if e["kind"] == "changed"], [])
+
+    def test_oversized_file_is_reported_and_never_part_hashed(self):
+        class Reply(io.BytesIO):
+            status, headers = 200, {"Content-Type": "application/pdf"}
+
+        with mock.patch.object(wd, "MAX_BYTES", 10):
+            for size, want in ((10, 200), (11, 413)):
+                with mock.patch.object(wd.urllib.request, "urlopen", return_value=Reply(b"x" * size)):
+                    status, _, raw = wd.fetch("https://acme.test/big.pdf")
+                self.assertEqual((status, len(raw)), (want, size if want == 200 else 0))
+        old = {"https://acme.test/sus": {"mode": "file", "hash": "abc"}}
+        new, ev = wd.check_pages(self.DISC, {"pages": old}, lambda _: (413, "", b""))
+        self.assertEqual(new, old)
+        self.assertEqual({e["status"] for e in ev}, {413})
+
+    def test_changed_pdf_is_compared_by_whole_file(self):
+        def pdf(tail):
+            return lambda _: (200, "application/pdf", b"%PDF-" + b"0" * 9_000_000 + tail)
+        state, _ = wd.check_pages(self.DISC, {}, pdf(b"old"))
+        _, ev = wd.check_pages(self.DISC, {"pages": state}, pdf(b"new"))
+        self.assertEqual({e["kind"] for e in ev}, {"changed"})
 
     def test_unreachable_keeps_last_state(self):
         v1 = {"https://acme.test/sus": "<p>Our fleet PUE was 1.20 in 2025.</p>",

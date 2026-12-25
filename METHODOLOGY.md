@@ -120,7 +120,7 @@ We rank by points within each group, with ties sharing a rank. To see how much o
 
 Labels and procurement exports use tiers based on the unrounded share of possible points. S starts at 75%, A at 40%, B at 30%, C at 20%, D at 15% and F covers lower scores. A maker needs a model size grade of at least 2 or a request energy grade of 3 to rise above C. This cap leaves the point score and rank unchanged. The tiers describe disclosure. They do not measure emissions.
 
-The [monthly watch](./.github/workflows/disclosure-watch.yml) checks [source pages and provider declarations](./scripts/watch_disclosure.py) for changes, stale reviews and failed rechecks. It can open a pull request for review. Only a human review changes a grade.
+The [monthly watch](./.github/workflows/disclosure-watch.yml) checks [source pages and provider declarations](./scripts/watch_disclosure.py) for changes, stale reviews and failed rechecks. It opens an issue for review and saves its page record to a branch. Only a human review changes a grade.
 
 ## Data and reports
 
