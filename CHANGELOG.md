@@ -8,6 +8,7 @@
 - Shell commands in chat receive only a fixed list of environment variables. Names such as `DATABASE_URL` used to get through.
 - Labels, the MCP server and the procurement export now give a range for embodied emissions. Their low and high totals used to add the same middle value to both ends. The export schema is now 1.2.0. Some label comparisons that used to show a clear gap now overlap.
 - Python and the JavaScript fallback now treat the same providers as local, including `oss`, `vllm` and `lm-studio`. One call the fallback can't estimate no longer stops the rest of an import.
+- The dashboard starts its Python estimator without a host name lookup. On some Macs the lookup took over 8 seconds, so the dashboard silently used its JavaScript fallback.
 - The README says the load ratios apply after removing the 11% idle allowance, and links the v0.11.0 archive.
 
 ## [0.11.1] - 2026-12-25
