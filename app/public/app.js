@@ -307,9 +307,9 @@ function showApprovalBar(approval) {
   const bar = $("#approval-bar");
   bar.classList.remove("hidden");
   bar.innerHTML = `
-    <div>
+    <div class="approval-body">
       <strong>Approval required (${esc(approval.toolName)})</strong>
-      <div class="small muted">${esc(approval.summary)}</div>
+      <pre tabindex="0" aria-label="What will run">${esc(approval.summary)}</pre>
     </div>
     <div class="row gap">
       <button class="btn primary small" id="btn-approve-allow">Allow</button>
