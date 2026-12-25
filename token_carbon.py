@@ -141,7 +141,10 @@ OPENROUTER_MODEL_SUFFIXES: frozenset[str] = frozenset({
     ":free", ":nitro", ":floor", ":exacto", ":extended", ":thinking", ":online",
 })
 DENSE_FIT_RESIDUAL_BAND = (0.75, 1.00, 1.35)
-DENSE_MIN_PARAMS_B = 7.0            # below 7B, fixed GPU static power dominates -> EcoLogits fallback
+# The dense formula was fitted on 8B to 70B models. Below 7B we used an EcoLogits fit that gave a 1.2B model twice
+# the energy of an 8B one. SweetSpot readings (1.2B to 6.7B, reports/SweetSpot GPU validation.md) show energy keeps
+# falling with size on a busy GPU, so the dense formula now applies at every size.
+DENSE_MIN_PARAMS_B = 0.0
 MLENERGY_REF_CONTEXT = 500.0        # mid-decode chat context (~300 prompt + 0.5*400 output = 500; 700 total seq)
 MLENERGY_FOLDED_IN_PER_OUT = 0.75   # ~300 prompt / ~400 output chunked prefill already folded into ML.ENERGY decode
 QUANT_TO_BYTES: dict[int, float] = {4: 0.53, 6: 0.75, 8: 1.0, 16: 2.0, 32: 4.0}
@@ -2531,6 +2534,21 @@ def load_scenarios(usage_g: float, energy_wh: float, idle_overhead: float = IDLE
              "energy_wh_low": energy_wh / idle_overhead * lo, "energy_wh_high": energy_wh / idle_overhead * hi,
              "usage_g_low": usage_g / idle_overhead * lo, "usage_g_high": usage_g / idle_overhead * hi}
             for key, label, lo, hi, where in LOAD_SCENARIOS]
+
+
+def load_check(lower_g: float, higher_g: float) -> dict | None:
+    """Would the lower of two estimates still be lower if its server were quieter than the other one?
+
+    `flip_ratio` is how many times more energy per token the lower one would need, from load alone, to lose its lead.
+    """
+    if not (lower_g > 0 and higher_g > 0):
+        return None
+    ratio = higher_g / lower_g
+    cases = {key: (lo, hi) for key, _, lo, hi, _ in LOAD_SCENARIOS}
+    moderate = cases["moderate"][1] / cases["moderate"][0]
+    widest = cases["light"][1] / cases["busy"][0]
+    return {"flip_ratio": round(ratio, 2), "moderate_spread": round(moderate, 2), "widest_spread": round(widest),
+            "holds_at_moderate_load": ratio > moderate, "holds_quiet_against_busy": ratio > widest}
 
 
 @dataclass

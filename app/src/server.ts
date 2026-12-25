@@ -177,7 +177,7 @@ export function createApp(options?: AppServerOptions) {
   });
 
   app.get("/api/saved-text", (c) => c.json(db.savedText()));
-  app.delete("/api/saved-text", (c) => c.json({ ok: true, sessions: db.deleteAllText() }));
+  app.delete("/api/saved-text", (c) => c.json({ ok: true, ...db.deleteAllText() }));
 
   app.get("/api/search", (c) => {
     const q = c.req.query("q") || "";

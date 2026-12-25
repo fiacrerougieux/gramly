@@ -220,5 +220,17 @@ class MeteredExportsTests(unittest.TestCase):
         self.assertIn("1/21 in separate AC wall tests", summary)
 
 
+class ShortTestPredictions(unittest.TestCase):
+    def test_document_quotes_the_frozen_predictions(self):
+        folder = Path(__file__).resolve().parents[1] / "studies/server_meter"
+        runs = json.loads((folder / "three_state_predictions.json").read_text(encoding="utf-8"))["runs"]
+        text = (folder / "SHORT_TEST.md").read_text(encoding="utf-8")
+        self.assertEqual(len(runs), 4)
+        for name, run in runs.items():
+            load = run["by_load"]["busy" if name.endswith("full") else "moderate"]
+            d = run["default"]
+            self.assertIn(f"| {d['mid_j']:.1f} ({d['lo_j']:.1f} to {d['hi_j']:.1f}) | {load['lo_j']:.1f} to {load['hi_j']:.1f} |", text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -949,7 +949,8 @@ test("Annual dashboard estimates match Python across providers, models and dated
       }
     }
     // Full IDs in the price list keep their suffix, and timing survives a call with nothing to predict.
-    for (const model of ["openai/gpt-chat-latest", "openai/gpt-4o-2024-08-06", "anthropic/claude-sonnet-4.6", "openai/gpt-oss-120b"]) {
+    for (const model of ["openai/gpt-chat-latest", "openai/gpt-4o-2024-08-06", "anthropic/claude-sonnet-4.6", "openai/gpt-oss-120b",
+      "openai/gpt-5-2025-08-07", "anthropic/claude-sonnet-4-5-20250929", "acme/unlisted-2025-01-01"]) {
       cases.push({ model, provider: "OpenAI", ...tokens });
       for (const generation_time_ms of [900, 200000]) {
         cases.push({ model, provider: "OpenAI", generation_time_ms, input_tokens: 20000, cache_read_tokens: 20000, output_tokens: 0 });
@@ -1313,7 +1314,11 @@ describe("Imported text is opt-in and can be deleted", () => {
     try {
       await importLocalSessions(ctx.db, emissions, { ...opts, saveText: true });
       expect(onDisk()).toBe(true);
-      expect(await (await req("/api/saved-text")).json()).toEqual({ sessions: 2 });
+      const span = (traceId: string) => ({ traceId, spanId: "same-id", name: "llm.call", startTimeUnixNano: "1", endTimeUnixNano: "2",
+        attributes: ["input.value", "output.value", "acme.custom"].map(key => ({ key, value: { stringValue: `${secret} in ${traceId}` } })) });
+      expect((await req("/v1/traces", { method: "POST", body: JSON.stringify({ resourceSpans: [{ scopeSpans: [{ spans: [span("t1"), span("t2")] }] }] }) })).status).toBe(200);
+      expect(["t1", "t2"].map(t => ctx.db.getTraceSpans(t).map(s => s.input))).toEqual([[`${secret} in t1`], [`${secret} in t2`]]);
+      expect(await (await req("/api/saved-text")).json()).toEqual({ sessions: 2, traces: 2 });
       expect((await req("/api/saved-text", { method: "DELETE" }, "wrong")).status).toBe(401);
       expect((await req("/api/saved-text", { method: "DELETE", headers: { Origin: "http://evil.example" } })).status).toBe(403);
       expect((await req("/api/import", { method: "POST", body: JSON.stringify({ agents: [], saveText: "yes" }) })).status).toBe(400);
@@ -1325,7 +1330,9 @@ describe("Imported text is opt-in and can be deleted", () => {
       expect(ctx.db.matchingSessions("zebrafish")).toEqual(["claude-code:a"]);
       expect(ctx.db.usageDays()).toHaveLength(1);
 
-      expect(await (await req("/api/saved-text", { method: "DELETE" })).json()).toEqual({ ok: true, sessions: 1 });
+      expect(await (await req("/api/saved-text", { method: "DELETE" })).json()).toEqual({ ok: true, sessions: 1, traces: 2 });
+      expect(await (await req("/api/saved-text")).json()).toEqual({ sessions: 0, traces: 0 });
+      expect(ctx.db.getTraceSpans("t1")).toHaveLength(1);
       const { session, messages } = ctx.db.getSession("claude-code:a");
       expect(messages).toEqual([]);
       expect(session!.title).toBe("private session");
@@ -1334,6 +1341,25 @@ describe("Imported text is opt-in and can be deleted", () => {
     } finally { ctx.dispose(); }
     expect(onDisk()).toBe(false);
   });
+});
+
+test("traces saved by earlier versions keep their spans, and a repeated span ID no longer replaces one", () => {
+  const dbPath = path.join(tmpDir, "spans-v2.sqlite");
+  new AppDatabase(dbPath).close();
+  const raw = new Database(dbPath);
+  const { sql } = raw.query("SELECT sql FROM sqlite_master WHERE name = 'spans'").get() as { sql: string };
+  raw.exec("DROP TABLE spans;" + sql.replace("span_id TEXT NOT NULL", "span_id TEXT PRIMARY KEY").replace(/,\s*PRIMARY KEY\(trace_id, span_id\)/, ""));
+  raw.exec("INSERT INTO spans (trace_id, span_id, name, start_ns, end_ns, input) VALUES ('old', 's', 'kept', 1, 2, 'text'); PRAGMA user_version = 2;");
+  raw.close();
+  for (let open = 0; open < 2; open++) {
+    const db = new AppDatabase(dbPath);
+    const [span] = db.getTraceSpans("old");
+    expect([span.name, span.input]).toEqual(["kept", "text"]);
+    db.insertSpan({ ...span, trace_id: "new", name: "other" });
+    expect(db.getTraceSpans("old")).toHaveLength(1);
+    expect(db.getTraceSpans("new")).toHaveLength(1);
+    db.close();
+  }
 });
 
 test("both estimators skip the same local providers, and one failure does not stop a batch", async () => {

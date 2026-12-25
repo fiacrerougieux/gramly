@@ -1,0 +1,4495 @@
+{
+ "_meta": {
+  "description": "Gramly predictions written before the matching readings were opened.",
+  "frozen": "2026-12-25",
+  "gramly_version": "0.12.0",
+  "token_carbon_sha256": "e749100ec7cfc158a4cae4bef0fe25a842432092083ad8135a4c9b1740c0415a",
+  "license": "MIT"
+ },
+ "sweetspot": {
+  "source": "https://doi.org/10.5281/zenodo.18714476",
+  "file_sha256": "bf0db0d401bb4eeb0ae62754eb93cf3368c709314599492fffed0af8484e81c9",
+  "rules": [
+   "The reading is GPU joules per output token: Energy (KJ) x 1000 / (requests x output length), prompts included.",
+   "Score the 49 input and output lengths run with 1,000 requests for each model. Leave out the extra batch size and request count runs of Llama 3.2 1B. If a setting was run more than once with 1,000 requests, use the largest batch size.",
+   "The headline method is the default: 64 requests at once, 16-bit weights, H100. The dataset allowed up to 1,024 at once, so the same estimate at 1,000 is scored beside it and never replaces it.",
+   "Typical error is exp(mean |ln(estimate / reading)|). Average ratio is exp(mean ln(estimate / reading)). Every setting counts equally, and every model has the same number.",
+   "Also report: readings inside the default range, results by model, results under 7B parameters against the rest, and rank agreement across models at each setting.",
+   "Input scaling is energy at 4,096 input tokens divided by energy at 64, with 256 output tokens. Output scaling is energy per output token at 4,096 output tokens divided by 64, with 256 input tokens. Compare the median across models with the estimate.",
+   "No estimator number changes because of this score alone."
+  ],
+  "rows": [
+   {
+    "model": "falcon-rw-7b",
+    "input": 64,
+    "output": 64,
+    "default": [0.047409, 0.088573, 0.25262],
+    "at_1000": 0.045698
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 64,
+    "output": 128,
+    "default": [0.043727, 0.083845, 0.2448],
+    "at_1000": 0.040145
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 64,
+    "output": 256,
+    "default": [0.044248, 0.085484, 0.24668],
+    "at_1000": 0.040135
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 64,
+    "output": 512,
+    "default": [0.047067, 0.088779, 0.25047],
+    "at_1000": 0.042571
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 64,
+    "output": 1024,
+    "default": [0.052657, 0.095375, 0.25808],
+    "at_1000": 0.049167
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 64,
+    "output": 2048,
+    "default": [0.063638, 0.10857, 0.2734],
+    "at_1000": 0.062363
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 64,
+    "output": 4096,
+    "default": [0.084958, 0.13496, 0.30434],
+    "at_1000": 0.088757
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 128,
+    "output": 64,
+    "default": [0.062488, 0.11248, 0.28978],
+    "at_1000": 0.067952
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 128,
+    "output": 128,
+    "default": [0.048035, 0.091088, 0.25554],
+    "at_1000": 0.045739
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 128,
+    "output": 256,
+    "default": [0.045682, 0.087164, 0.24863],
+    "at_1000": 0.040957
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 128,
+    "output": 512,
+    "default": [0.048482, 0.090443, 0.2524],
+    "at_1000": 0.044236
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 128,
+    "output": 1024,
+    "default": [0.054048, 0.097032, 0.26],
+    "at_1000": 0.050824
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 128,
+    "output": 2048,
+    "default": [0.064996, 0.11022, 0.27532],
+    "at_1000": 0.064017
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 128,
+    "output": 4096,
+    "default": [0.086268, 0.13662, 0.30629],
+    "at_1000": 0.090409
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 256,
+    "output": 64,
+    "default": [0.09476, 0.16053, 0.36497],
+    "at_1000": 0.11432
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 256,
+    "output": 128,
+    "default": [0.065827, 0.11676, 0.29484],
+    "at_1000": 0.070555
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 256,
+    "output": 256,
+    "default": [0.052296, 0.096118, 0.26138],
+    "at_1000": 0.04991
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 256,
+    "output": 512,
+    "default": [0.051318, 0.093803, 0.2563],
+    "at_1000": 0.047596
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 256,
+    "output": 1024,
+    "default": [0.05683, 0.10036, 0.26387],
+    "at_1000": 0.054154
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 256,
+    "output": 2048,
+    "default": [0.067708, 0.11354, 0.2792],
+    "at_1000": 0.067331
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 256,
+    "output": 4096,
+    "default": [0.088884, 0.13992, 0.3102],
+    "at_1000": 0.093716
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 512,
+    "output": 64,
+    "default": [0.15971, 0.25759, 0.51819],
+    "at_1000": 0.21139
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 512,
+    "output": 128,
+    "default": [0.10125, 0.1686, 0.37478],
+    "at_1000": 0.12239
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 512,
+    "output": 256,
+    "default": [0.072893, 0.12533, 0.30497],
+    "at_1000": 0.079127
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 512,
+    "output": 512,
+    "default": [0.060704, 0.10618, 0.27311],
+    "at_1000": 0.05997
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 512,
+    "output": 1024,
+    "default": [0.062385, 0.10708, 0.27173],
+    "at_1000": 0.060874
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 512,
+    "output": 2048,
+    "default": [0.073111, 0.1202, 0.28701],
+    "at_1000": 0.073991
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 512,
+    "output": 4096,
+    "default": [0.0941, 0.14655, 0.31807],
+    "at_1000": 0.10034
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 1024,
+    "output": 64,
+    "default": [0.29132, 0.45562, 0.83348],
+    "at_1000": 0.40941
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 1024,
+    "output": 128,
+    "default": [0.17259, 0.27421, 0.53927],
+    "at_1000": 0.228
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 1024,
+    "output": 256,
+    "default": [0.11411, 0.18474, 0.39447],
+    "at_1000": 0.13853
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 1024,
+    "output": 512,
+    "default": [0.086795, 0.14248, 0.32537],
+    "at_1000": 0.096271
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.077128, 0.1263, 0.29674],
+    "at_1000": 0.08009
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.083858, 0.13364, 0.30291],
+    "at_1000": 0.087431
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.10448, 0.15987, 0.33398],
+    "at_1000": 0.11366
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 2048,
+    "output": 64,
+    "default": [0.56397, 0.86721, 1.493],
+    "at_1000": 0.821
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 2048,
+    "output": 128,
+    "default": [0.31943, 0.4932, 0.88385],
+    "at_1000": 0.44699
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 2048,
+    "output": 256,
+    "default": [0.1981, 0.30743, 0.58168],
+    "at_1000": 0.26122
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 2048,
+    "output": 512,
+    "default": [0.13936, 0.21702, 0.43419],
+    "at_1000": 0.17081
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.11387, 0.17677, 0.36662],
+    "at_1000": 0.13056
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.10884, 0.16654, 0.34471],
+    "at_1000": 0.12033
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.12508, 0.18675, 0.36649],
+    "at_1000": 0.14054
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 4096,
+    "output": 64,
+    "default": [1.1495, 1.7525, 2.9172],
+    "at_1000": 1.7063
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 4096,
+    "output": 128,
+    "default": [0.63265, 0.96226, 1.6278],
+    "at_1000": 0.91605
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 4096,
+    "output": 256,
+    "default": [0.37518, 0.56836, 0.98519],
+    "at_1000": 0.52215
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 4096,
+    "output": 512,
+    "default": [0.24831, 0.37388, 0.66738],
+    "at_1000": 0.32767
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.18861, 0.28159, 0.51484],
+    "at_1000": 0.23538
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.1662, 0.24534, 0.45079],
+    "at_1000": 0.19914
+   },
+   {
+    "model": "falcon-rw-7b",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.16974, 0.24702, 0.44314],
+    "at_1000": 0.20081
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 64,
+    "output": 64,
+    "default": [0.19401, 0.19546, 0.62438],
+    "at_1000": 0.13446
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 64,
+    "output": 128,
+    "default": [0.19198, 0.19271, 0.6202],
+    "at_1000": 0.13171
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 64,
+    "output": 256,
+    "default": [0.19157, 0.19194, 0.61872],
+    "at_1000": 0.13095
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 64,
+    "output": 512,
+    "default": [0.19258, 0.19276, 0.61919],
+    "at_1000": 0.13178
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 64,
+    "output": 1024,
+    "default": [0.19551, 0.1956, 0.62185],
+    "at_1000": 0.13461
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 64,
+    "output": 2048,
+    "default": [0.20181, 0.20186, 0.62802],
+    "at_1000": 0.14087
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 64,
+    "output": 4096,
+    "default": [0.21465, 0.21467, 0.64079],
+    "at_1000": 0.15369
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 128,
+    "output": 64,
+    "default": [0.19969, 0.2026, 0.63438],
+    "at_1000": 0.14158
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 128,
+    "output": 128,
+    "default": [0.19523, 0.19668, 0.62561],
+    "at_1000": 0.13568
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 128,
+    "output": 256,
+    "default": [0.1936, 0.19433, 0.62183],
+    "at_1000": 0.13333
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 128,
+    "output": 512,
+    "default": [0.194, 0.19436, 0.62115],
+    "at_1000": 0.13337
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 128,
+    "output": 1024,
+    "default": [0.19662, 0.1968, 0.62323],
+    "at_1000": 0.13581
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 128,
+    "output": 2048,
+    "default": [0.20277, 0.20286, 0.62911],
+    "at_1000": 0.14188
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 128,
+    "output": 4096,
+    "default": [0.21553, 0.21558, 0.64174],
+    "at_1000": 0.1546
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 256,
+    "output": 64,
+    "default": [0.21111, 0.21695, 0.65448],
+    "at_1000": 0.15588
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 256,
+    "output": 128,
+    "default": [0.20174, 0.20466, 0.63647],
+    "at_1000": 0.14364
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 256,
+    "output": 256,
+    "default": [0.19767, 0.19912, 0.62806],
+    "at_1000": 0.13812
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 256,
+    "output": 512,
+    "default": [0.19684, 0.19757, 0.62507],
+    "at_1000": 0.13657
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 256,
+    "output": 1024,
+    "default": [0.19884, 0.19921, 0.626],
+    "at_1000": 0.13822
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 256,
+    "output": 2048,
+    "default": [0.20469, 0.20487, 0.6313],
+    "at_1000": 0.14389
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 256,
+    "output": 4096,
+    "default": [0.2173, 0.21739, 0.64364],
+    "at_1000": 0.15641
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 512,
+    "output": 64,
+    "default": [0.23417, 0.24592, 0.69509],
+    "at_1000": 0.18477
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 512,
+    "output": 128,
+    "default": [0.21489, 0.22076, 0.65838],
+    "at_1000": 0.1597
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 512,
+    "output": 256,
+    "default": [0.20585, 0.20879, 0.64064],
+    "at_1000": 0.14777
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 512,
+    "output": 512,
+    "default": [0.20254, 0.20401, 0.63297],
+    "at_1000": 0.14301
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 512,
+    "output": 1024,
+    "default": [0.20331, 0.20405, 0.63156],
+    "at_1000": 0.14306
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 512,
+    "output": 2048,
+    "default": [0.20854, 0.20891, 0.6357],
+    "at_1000": 0.14792
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 512,
+    "output": 4096,
+    "default": [0.22084, 0.22102, 0.64746],
+    "at_1000": 0.16004
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 1024,
+    "output": 64,
+    "default": [0.28113, 0.30498, 0.77791],
+    "at_1000": 0.24366
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 1024,
+    "output": 128,
+    "default": [0.2416, 0.25352, 0.70302],
+    "at_1000": 0.19237
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 1024,
+    "output": 256,
+    "default": [0.22244, 0.2284, 0.66618],
+    "at_1000": 0.16733
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 1024,
+    "output": 512,
+    "default": [0.21407, 0.21705, 0.64898],
+    "at_1000": 0.15602
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.2123, 0.21379, 0.64279],
+    "at_1000": 0.15279
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.21626, 0.21701, 0.64455],
+    "at_1000": 0.15602
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.22793, 0.2283, 0.65511],
+    "at_1000": 0.16732
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 2048,
+    "output": 64,
+    "default": [0.37846, 0.42752, 0.94996],
+    "at_1000": 0.36584
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 2048,
+    "output": 128,
+    "default": [0.29672, 0.32125, 0.79551],
+    "at_1000": 0.25992
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 2048,
+    "output": 256,
+    "default": [0.25645, 0.26872, 0.71888],
+    "at_1000": 0.20756
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 2048,
+    "output": 512,
+    "default": [0.23753, 0.24367, 0.68178],
+    "at_1000": 0.1826
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.23049, 0.23356, 0.66565],
+    "at_1000": 0.17253
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.23182, 0.23335, 0.66243],
+    "at_1000": 0.17235
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.24217, 0.24293, 0.67051],
+    "at_1000": 0.18194
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 4096,
+    "output": 64,
+    "default": [0.58675, 0.69029, 1.3197],
+    "at_1000": 0.62783
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 4096,
+    "output": 128,
+    "default": [0.41378, 0.46555, 0.99331],
+    "at_1000": 0.40383
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 4096,
+    "output": 256,
+    "default": [0.3279, 0.35379, 0.8307],
+    "at_1000": 0.29243
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 4096,
+    "output": 512,
+    "default": [0.28617, 0.29911, 0.75061],
+    "at_1000": 0.23795
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.26773, 0.2742, 0.71298],
+    "at_1000": 0.21313
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.26335, 0.26659, 0.69901],
+    "at_1000": 0.20556
+   },
+   {
+    "model": "gemma-2-2b-it",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.27085, 0.27247, 0.70172],
+    "at_1000": 0.21146
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 64,
+    "output": 64,
+    "default": [0.055921, 0.10092, 0.28115],
+    "at_1000": 0.054272
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 64,
+    "output": 128,
+    "default": [0.051502, 0.094322, 0.27315],
+    "at_1000": 0.047677
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 64,
+    "output": 256,
+    "default": [0.051494, 0.09431, 0.27798],
+    "at_1000": 0.047665
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 64,
+    "output": 512,
+    "default": [0.051747, 0.09732, 0.28813],
+    "at_1000": 0.047659
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 64,
+    "output": 1024,
+    "default": [0.065412, 0.11669, 0.31047],
+    "at_1000": 0.061818
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 64,
+    "output": 2048,
+    "default": [0.097045, 0.15545, 0.35574],
+    "at_1000": 0.10057
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 64,
+    "output": 4096,
+    "default": [0.15709, 0.23294, 0.44844],
+    "at_1000": 0.17806
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 128,
+    "output": 64,
+    "default": [0.073538, 0.12735, 0.32787],
+    "at_1000": 0.0807
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 128,
+    "output": 128,
+    "default": [0.055953, 0.10097, 0.28849],
+    "at_1000": 0.05432
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 128,
+    "output": 256,
+    "default": [0.051518, 0.094346, 0.2829],
+    "at_1000": 0.047701
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 128,
+    "output": 512,
+    "default": [0.053113, 0.10218, 0.29373],
+    "at_1000": 0.047677
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 128,
+    "output": 1024,
+    "default": [0.069461, 0.12155, 0.3161],
+    "at_1000": 0.066671
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 128,
+    "output": 2048,
+    "default": [0.1009, 0.1603, 0.36145],
+    "at_1000": 0.10542
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 128,
+    "output": 4096,
+    "default": [0.16072, 0.23773, 0.45426],
+    "at_1000": 0.18285
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 256,
+    "output": 64,
+    "default": [0.10879, 0.18108, 0.4222],
+    "at_1000": 0.13385
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 256,
+    "output": 128,
+    "default": [0.074008, 0.13055, 0.34072],
+    "at_1000": 0.080892
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 256,
+    "output": 256,
+    "default": [0.057665, 0.10892, 0.30438],
+    "at_1000": 0.054416
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 256,
+    "output": 512,
+    "default": [0.061403, 0.11194, 0.30501],
+    "at_1000": 0.057066
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 256,
+    "output": 1024,
+    "default": [0.077486, 0.13127, 0.32743],
+    "at_1000": 0.076396
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 256,
+    "output": 2048,
+    "default": [0.10858, 0.17, 0.37294],
+    "at_1000": 0.11513
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 256,
+    "output": 4096,
+    "default": [0.16787, 0.2472, 0.4658],
+    "at_1000": 0.19232
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 512,
+    "output": 64,
+    "default": [0.19126, 0.30791, 0.61779],
+    "at_1000": 0.25303
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 512,
+    "output": 128,
+    "default": [0.12304, 0.20365, 0.44914],
+    "at_1000": 0.14878
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 512,
+    "output": 256,
+    "default": [0.091761, 0.15516, 0.36958],
+    "at_1000": 0.10028
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 512,
+    "output": 512,
+    "default": [0.082056, 0.13818, 0.33842],
+    "at_1000": 0.083304
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 512,
+    "output": 1024,
+    "default": [0.093295, 0.15079, 0.35034],
+    "at_1000": 0.095918
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 512,
+    "output": 2048,
+    "default": [0.12377, 0.18945, 0.39611],
+    "at_1000": 0.13458
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 512,
+    "output": 4096,
+    "default": [0.18176, 0.26571, 0.48846],
+    "at_1000": 0.21083
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 1024,
+    "output": 64,
+    "default": [0.36563, 0.56616, 1.0207],
+    "at_1000": 0.51129
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 1024,
+    "output": 128,
+    "default": [0.22591, 0.35216, 0.67258],
+    "at_1000": 0.29728
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 1024,
+    "output": 256,
+    "default": [0.15888, 0.24879, 0.50362],
+    "at_1000": 0.19391
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 1024,
+    "output": 512,
+    "default": [0.13108, 0.20437, 0.42812],
+    "at_1000": 0.1495
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.12851, 0.1967, 0.40776],
+    "at_1000": 0.14182
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.15369, 0.2285, 0.44321],
+    "at_1000": 0.17362
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.20803, 0.30097, 0.53203],
+    "at_1000": 0.24609
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 2048,
+    "output": 64,
+    "default": [0.72498, 1.1011, 1.8625],
+    "at_1000": 1.0463
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 2048,
+    "output": 128,
+    "default": [0.43564, 0.6584, 1.14],
+    "at_1000": 0.60352
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 2048,
+    "output": 256,
+    "default": [0.29369, 0.44067, 0.78366],
+    "at_1000": 0.38579
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 2048,
+    "output": 512,
+    "default": [0.22818, 0.33907, 0.61473],
+    "at_1000": 0.28419
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.20628, 0.3028, 0.54821],
+    "at_1000": 0.24792
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.21686, 0.31373, 0.55093],
+    "at_1000": 0.25886
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.25486, 0.36453, 0.61179],
+    "at_1000": 0.30965
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 4096,
+    "output": 64,
+    "default": [1.4902, 2.2437, 3.6707],
+    "at_1000": 2.1888
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 4096,
+    "output": 128,
+    "default": [0.87593, 1.3054, 2.139],
+    "at_1000": 1.2505
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 4096,
+    "output": 256,
+    "default": [0.56961, 0.83803, 1.3756],
+    "at_1000": 0.78315
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 4096,
+    "output": 512,
+    "default": [0.41856, 0.60799, 0.99844],
+    "at_1000": 0.55312
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.34796, 0.50024, 0.81913],
+    "at_1000": 0.44536
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.32303, 0.4609, 0.74803],
+    "at_1000": 0.40602
+   },
+   {
+    "model": "gemma-2-9b-it",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.3316, 0.47029, 0.74985],
+    "at_1000": 0.41542
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 64,
+    "output": 64,
+    "default": [0.19818, 0.20011, 0.63735],
+    "at_1000": 0.13679
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 64,
+    "output": 128,
+    "default": [0.19541, 0.19638, 0.63171],
+    "at_1000": 0.13306
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 64,
+    "output": 256,
+    "default": [0.19472, 0.19521, 0.62959],
+    "at_1000": 0.1319
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 64,
+    "output": 512,
+    "default": [0.19578, 0.19602, 0.62993],
+    "at_1000": 0.13272
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 64,
+    "output": 1024,
+    "default": [0.1991, 0.19922, 0.63289],
+    "at_1000": 0.13592
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 64,
+    "output": 2048,
+    "default": [0.20635, 0.20641, 0.63996],
+    "at_1000": 0.14311
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 64,
+    "output": 4096,
+    "default": [0.22116, 0.22119, 0.65468],
+    "at_1000": 0.15789
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 128,
+    "output": 64,
+    "default": [0.20561, 0.20949, 0.65053],
+    "at_1000": 0.14613
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 128,
+    "output": 128,
+    "default": [0.19959, 0.20153, 0.63877],
+    "at_1000": 0.1382
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 128,
+    "output": 256,
+    "default": [0.19728, 0.19825, 0.63358],
+    "at_1000": 0.13494
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 128,
+    "output": 512,
+    "default": [0.19752, 0.19801, 0.63239],
+    "at_1000": 0.1347
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 128,
+    "output": 1024,
+    "default": [0.20044, 0.20068, 0.63459],
+    "at_1000": 0.13738
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 128,
+    "output": 2048,
+    "default": [0.20749, 0.20761, 0.64128],
+    "at_1000": 0.14431
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 128,
+    "output": 4096,
+    "default": [0.22219, 0.22225, 0.65581],
+    "at_1000": 0.15895
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 256,
+    "output": 64,
+    "default": [0.22054, 0.22832, 0.67703],
+    "at_1000": 0.16491
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 256,
+    "output": 128,
+    "default": [0.20799, 0.21188, 0.65295],
+    "at_1000": 0.14852
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 256,
+    "output": 256,
+    "default": [0.20241, 0.20435, 0.64161],
+    "at_1000": 0.14103
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 256,
+    "output": 512,
+    "default": [0.20102, 0.20199, 0.63733],
+    "at_1000": 0.13868
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 256,
+    "output": 1024,
+    "default": [0.20312, 0.2036, 0.63799],
+    "at_1000": 0.1403
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 256,
+    "output": 2048,
+    "default": [0.20976, 0.21, 0.64391],
+    "at_1000": 0.1467
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 256,
+    "output": 4096,
+    "default": [0.22426, 0.22438, 0.65805],
+    "at_1000": 0.16108
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 512,
+    "output": 64,
+    "default": [0.25069, 0.26635, 0.73056],
+    "at_1000": 0.20283
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 512,
+    "output": 128,
+    "default": [0.22492, 0.23276, 0.68158],
+    "at_1000": 0.16935
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 512,
+    "output": 256,
+    "default": [0.21274, 0.21666, 0.65778],
+    "at_1000": 0.1533
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 512,
+    "output": 512,
+    "default": [0.20805, 0.21001, 0.64729],
+    "at_1000": 0.14668
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 512,
+    "output": 1024,
+    "default": [0.2085, 0.20948, 0.64483],
+    "at_1000": 0.14616
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 512,
+    "output": 2048,
+    "default": [0.21431, 0.2148, 0.6492],
+    "at_1000": 0.1515
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 512,
+    "output": 4096,
+    "default": [0.2284, 0.22864, 0.66256],
+    "at_1000": 0.16534
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 1024,
+    "output": 64,
+    "default": [0.31211, 0.34389, 0.83975],
+    "at_1000": 0.28014
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 1024,
+    "output": 128,
+    "default": [0.25936, 0.27525, 0.7399],
+    "at_1000": 0.21173
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 1024,
+    "output": 256,
+    "default": [0.23369, 0.24163, 0.69067],
+    "at_1000": 0.17822
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 1024,
+    "output": 512,
+    "default": [0.22225, 0.22622, 0.66746],
+    "at_1000": 0.16287
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.21932, 0.22131, 0.65865],
+    "at_1000": 0.15798
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.22345, 0.22445, 0.65983],
+    "at_1000": 0.16113
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.2367, 0.23719, 0.6716],
+    "at_1000": 0.17389
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 2048,
+    "output": 64,
+    "default": [0.4395, 0.50487, 1.0667],
+    "at_1000": 0.44064
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 2048,
+    "output": 128,
+    "default": [0.33051, 0.3632, 0.86083],
+    "at_1000": 0.29943
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 2048,
+    "output": 256,
+    "default": [0.27672, 0.29306, 0.75859],
+    "at_1000": 0.22953
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 2048,
+    "output": 512,
+    "default": [0.25122, 0.25939, 0.70887],
+    "at_1000": 0.19597
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.24126, 0.24535, 0.68681],
+    "at_1000": 0.18199
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.24188, 0.24392, 0.68136],
+    "at_1000": 0.18059
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.25336, 0.25439, 0.68983],
+    "at_1000": 0.19107
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 4096,
+    "output": 64,
+    "default": [0.71242, 0.8504, 1.5548],
+    "at_1000": 0.78512
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 4096,
+    "output": 128,
+    "default": [0.48188, 0.55087, 1.1198],
+    "at_1000": 0.48658
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 4096,
+    "output": 256,
+    "default": [0.36731, 0.4018, 0.90299],
+    "at_1000": 0.33801
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 4096,
+    "output": 512,
+    "default": [0.31142, 0.32867, 0.79598],
+    "at_1000": 0.26512
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.28627, 0.2949, 0.74527],
+    "at_1000": 0.23147
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.27929, 0.2836, 0.7255],
+    "at_1000": 0.22024
+   },
+   {
+    "model": "granite-3b-code-base-2k",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.28698, 0.28914, 0.7268],
+    "at_1000": 0.22581
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 64,
+    "output": 64,
+    "default": [0.049087, 0.091865, 0.2617],
+    "at_1000": 0.047301
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 64,
+    "output": 128,
+    "default": [0.045274, 0.086956, 0.25358],
+    "at_1000": 0.041553
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 64,
+    "output": 256,
+    "default": [0.045921, 0.088624, 0.2555],
+    "at_1000": 0.041543
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 64,
+    "output": 512,
+    "default": [0.048789, 0.091975, 0.25935],
+    "at_1000": 0.044146
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 64,
+    "output": 1024,
+    "default": [0.054475, 0.098686, 0.2671],
+    "at_1000": 0.050857
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 64,
+    "output": 2048,
+    "default": [0.06565, 0.11211, 0.28267],
+    "at_1000": 0.064283
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 64,
+    "output": 4096,
+    "default": [0.087354, 0.13896, 0.31415],
+    "at_1000": 0.091136
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 128,
+    "output": 64,
+    "default": [0.064695, 0.11658, 0.30013],
+    "at_1000": 0.070335
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 128,
+    "output": 128,
+    "default": [0.04984, 0.094424, 0.26466],
+    "at_1000": 0.047343
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 128,
+    "output": 256,
+    "default": [0.04738, 0.090333, 0.25748],
+    "at_1000": 0.042505
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 128,
+    "output": 512,
+    "default": [0.050228, 0.093669, 0.26131],
+    "at_1000": 0.045841
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 128,
+    "output": 1024,
+    "default": [0.055891, 0.10037, 0.26905],
+    "at_1000": 0.052544
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 128,
+    "output": 2048,
+    "default": [0.067032, 0.11379, 0.28464],
+    "at_1000": 0.065965
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 128,
+    "output": 4096,
+    "default": [0.088688, 0.14064, 0.31613],
+    "at_1000": 0.092816
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 256,
+    "output": 64,
+    "default": [0.098164, 0.16625, 0.37789],
+    "at_1000": 0.11842
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 256,
+    "output": 128,
+    "default": [0.068205, 0.12094, 0.30528],
+    "at_1000": 0.073112
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 256,
+    "output": 256,
+    "default": [0.054176, 0.099543, 0.27061],
+    "at_1000": 0.051714
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 256,
+    "output": 512,
+    "default": [0.053114, 0.097089, 0.26529],
+    "at_1000": 0.04926
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 256,
+    "output": 1024,
+    "default": [0.058721, 0.10376, 0.27299],
+    "at_1000": 0.055932
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 256,
+    "output": 2048,
+    "default": [0.069792, 0.11717, 0.28858],
+    "at_1000": 0.069338
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 256,
+    "output": 4096,
+    "default": [0.091352, 0.14401, 0.32011],
+    "at_1000": 0.096181
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 512,
+    "output": 64,
+    "default": [0.16529, 0.26661, 0.53634],
+    "at_1000": 0.21878
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 512,
+    "output": 128,
+    "default": [0.10478, 0.17448, 0.38788],
+    "at_1000": 0.12665
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 512,
+    "output": 256,
+    "default": [0.075398, 0.12967, 0.3156],
+    "at_1000": 0.081839
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 512,
+    "output": 512,
+    "default": [0.062732, 0.10978, 0.28254],
+    "at_1000": 0.061952
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 512,
+    "output": 1024,
+    "default": [0.064376, 0.1106, 0.28099],
+    "at_1000": 0.062771
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 512,
+    "output": 2048,
+    "default": [0.075294, 0.12394, 0.29653],
+    "at_1000": 0.076114
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 512,
+    "output": 4096,
+    "default": [0.096664, 0.15075, 0.32812],
+    "at_1000": 0.10293
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 1024,
+    "output": 64,
+    "default": [0.30134, 0.47135, 0.86241],
+    "at_1000": 0.42352
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 1024,
+    "output": 128,
+    "default": [0.17843, 0.28356, 0.55787],
+    "at_1000": 0.23573
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 1024,
+    "output": 256,
+    "default": [0.11787, 0.19092, 0.40795],
+    "at_1000": 0.14309
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 1024,
+    "output": 512,
+    "default": [0.089552, 0.14712, 0.33636],
+    "at_1000": 0.099293
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.079452, 0.13026, 0.3066],
+    "at_1000": 0.082427
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.086238, 0.13762, 0.31271],
+    "at_1000": 0.089792
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.10723, 0.16431, 0.3443],
+    "at_1000": 0.11648
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 2048,
+    "output": 64,
+    "default": [0.5832, 0.89691, 1.5445],
+    "at_1000": 0.84908
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 2048,
+    "output": 128,
+    "default": [0.33006, 0.50976, 0.91395],
+    "at_1000": 0.46194
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 2048,
+    "output": 256,
+    "default": [0.20445, 0.31745, 0.60116],
+    "at_1000": 0.26962
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 2048,
+    "output": 512,
+    "default": [0.1436, 0.22381, 0.44843],
+    "at_1000": 0.17598
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.11713, 0.18203, 0.37835],
+    "at_1000": 0.1342
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.11174, 0.17121, 0.3554],
+    "at_1000": 0.12338
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.12821, 0.19166, 0.37736],
+    "at_1000": 0.14383
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 4096,
+    "output": 64,
+    "default": [1.1885, 1.8124, 3.0174],
+    "at_1000": 1.7645
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 4096,
+    "output": 128,
+    "default": [0.65355, 0.99435, 1.6828],
+    "at_1000": 0.94652
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 4096,
+    "output": 256,
+    "default": [0.38703, 0.5866, 1.0176],
+    "at_1000": 0.53877
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 4096,
+    "output": 512,
+    "default": [0.25567, 0.38524, 0.68862],
+    "at_1000": 0.33741
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.1938, 0.2896, 0.5306],
+    "at_1000": 0.24177
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.17044, 0.25184, 0.46402],
+    "at_1000": 0.20402
+   },
+   {
+    "model": "granite-8b-code-base-4k",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.17377, 0.25311, 0.45551],
+    "at_1000": 0.20528
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 64,
+    "output": 64,
+    "default": [0.048832, 0.090474, 0.2596],
+    "at_1000": 0.047137
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 64,
+    "output": 128,
+    "default": [0.045052, 0.085675, 0.25163],
+    "at_1000": 0.041415
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 64,
+    "output": 256,
+    "default": [0.045184, 0.087515, 0.25374],
+    "at_1000": 0.041409
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 64,
+    "output": 512,
+    "default": [0.048222, 0.091203, 0.25799],
+    "at_1000": 0.043523
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 64,
+    "output": 1024,
+    "default": [0.054477, 0.098583, 0.2665],
+    "at_1000": 0.050903
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 64,
+    "output": 2048,
+    "default": [0.066747, 0.11335, 0.28364],
+    "at_1000": 0.065666
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 64,
+    "output": 4096,
+    "default": [0.090526, 0.14287, 0.3183],
+    "at_1000": 0.095194
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 128,
+    "output": 64,
+    "default": [0.064356, 0.11523, 0.29802],
+    "at_1000": 0.070046
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 128,
+    "output": 128,
+    "default": [0.049073, 0.093266, 0.26283],
+    "at_1000": 0.047161
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 128,
+    "output": 256,
+    "default": [0.046659, 0.089378, 0.25589],
+    "at_1000": 0.041698
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 128,
+    "output": 512,
+    "default": [0.0498, 0.093057, 0.26013],
+    "at_1000": 0.045377
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 128,
+    "output": 1024,
+    "default": [0.056031, 0.10043, 0.26865],
+    "at_1000": 0.052753
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 128,
+    "output": 2048,
+    "default": [0.068263, 0.11519, 0.2858],
+    "at_1000": 0.067514
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 128,
+    "output": 4096,
+    "default": [0.091985, 0.14472, 0.32049],
+    "at_1000": 0.09704
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 256,
+    "output": 64,
+    "default": [0.097202, 0.16488, 0.37559],
+    "at_1000": 0.1172
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 256,
+    "output": 128,
+    "default": [0.067493, 0.11994, 0.30354],
+    "at_1000": 0.072258
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 256,
+    "output": 256,
+    "default": [0.053695, 0.09885, 0.26929],
+    "at_1000": 0.05117
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 256,
+    "output": 512,
+    "default": [0.052952, 0.096784, 0.26444],
+    "at_1000": 0.049104
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 256,
+    "output": 1024,
+    "default": [0.059129, 0.10414, 0.27295],
+    "at_1000": 0.056462
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 256,
+    "output": 2048,
+    "default": [0.071284, 0.11889, 0.29012],
+    "at_1000": 0.071214
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 256,
+    "output": 4096,
+    "default": [0.094898, 0.14842, 0.32487],
+    "at_1000": 0.10074
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 512,
+    "output": 64,
+    "default": [0.16413, 0.26476, 0.53298],
+    "at_1000": 0.21708
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 512,
+    "output": 128,
+    "default": [0.10424, 0.17357, 0.38601],
+    "at_1000": 0.12589
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 512,
+    "output": 256,
+    "default": [0.075286, 0.12936, 0.31461],
+    "at_1000": 0.081677
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 512,
+    "output": 512,
+    "default": [0.063042, 0.11002, 0.28228],
+    "at_1000": 0.062339
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 512,
+    "output": 1024,
+    "default": [0.065293, 0.1116, 0.28164],
+    "at_1000": 0.063916
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 512,
+    "output": 2048,
+    "default": [0.077291, 0.12631, 0.29882],
+    "at_1000": 0.078632
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 512,
+    "output": 4096,
+    "default": [0.1007, 0.15582, 0.33366],
+    "at_1000": 0.10814
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 1024,
+    "output": 64,
+    "default": [0.2986, 0.46683, 0.85417],
+    "at_1000": 0.41915
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 1024,
+    "output": 128,
+    "default": [0.17764, 0.28198, 0.55437],
+    "at_1000": 0.2343
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 1024,
+    "output": 256,
+    "default": [0.11817, 0.19095, 0.40695],
+    "at_1000": 0.14327
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 1024,
+    "output": 512,
+    "default": [0.090596, 0.1482, 0.33688],
+    "at_1000": 0.10052
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.081268, 0.13236, 0.30847],
+    "at_1000": 0.084677
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.089189, 0.14122, 0.31643],
+    "at_1000": 0.09354
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.11222, 0.17065, 0.3514],
+    "at_1000": 0.12297
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 2048,
+    "output": 64,
+    "default": [0.57278, 0.88015, 1.5153],
+    "at_1000": 0.83247
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 2048,
+    "output": 128,
+    "default": [0.32646, 0.50341, 0.90167],
+    "at_1000": 0.45573
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 2048,
+    "output": 256,
+    "default": [0.20437, 0.31642, 0.59741],
+    "at_1000": 0.26874
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 2048,
+    "output": 512,
+    "default": [0.14548, 0.2257, 0.44921],
+    "at_1000": 0.17802
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.12036, 0.18587, 0.38199],
+    "at_1000": 0.13819
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.11639, 0.17703, 0.36167],
+    "at_1000": 0.12935
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.13499, 0.20047, 0.38745],
+    "at_1000": 0.15279
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 4096,
+    "output": 64,
+    "default": [1.1447, 1.7436, 2.9015],
+    "at_1000": 1.6959
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 4096,
+    "output": 128,
+    "default": [0.63529, 0.96467, 1.6306],
+    "at_1000": 0.91699
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 4096,
+    "output": 256,
+    "default": [0.38162, 0.57658, 0.99731],
+    "at_1000": 0.5289
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 4096,
+    "output": 512,
+    "default": [0.25686, 0.3853, 0.68451],
+    "at_1000": 0.33762
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.19863, 0.2952, 0.53516],
+    "at_1000": 0.24752
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.17779, 0.26123, 0.47417],
+    "at_1000": 0.21355
+   },
+   {
+    "model": "Llama-3.1-8B-Instruct",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.1838, 0.26638, 0.47105],
+    "at_1000": 0.2187
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 64,
+    "output": 64,
+    "default": [0.18764, 0.18833, 0.60407],
+    "at_1000": 0.13101
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 64,
+    "output": 128,
+    "default": [0.18688, 0.18722, 0.6023],
+    "at_1000": 0.12991
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 64,
+    "output": 256,
+    "default": [0.18709, 0.18726, 0.60199],
+    "at_1000": 0.12995
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 64,
+    "output": 512,
+    "default": [0.18836, 0.18844, 0.60301],
+    "at_1000": 0.13113
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 64,
+    "output": 1024,
+    "default": [0.19133, 0.19137, 0.60586],
+    "at_1000": 0.13406
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 64,
+    "output": 2048,
+    "default": [0.19749, 0.19751, 0.61195],
+    "at_1000": 0.1402
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 64,
+    "output": 4096,
+    "default": [0.20992, 0.20993, 0.62435],
+    "at_1000": 0.15262
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 128,
+    "output": 64,
+    "default": [0.19073, 0.1921, 0.6092],
+    "at_1000": 0.13477
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 128,
+    "output": 128,
+    "default": [0.18881, 0.1895, 0.60525],
+    "at_1000": 0.13218
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 128,
+    "output": 256,
+    "default": [0.18844, 0.18879, 0.60386],
+    "at_1000": 0.13147
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 128,
+    "output": 512,
+    "default": [0.18942, 0.1896, 0.60433],
+    "at_1000": 0.13229
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 128,
+    "output": 1024,
+    "default": [0.19225, 0.19234, 0.60691],
+    "at_1000": 0.13503
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 128,
+    "output": 2048,
+    "default": [0.19834, 0.19838, 0.61287],
+    "at_1000": 0.14108
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 128,
+    "output": 4096,
+    "default": [0.21073, 0.21076, 0.6252],
+    "at_1000": 0.15345
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 256,
+    "output": 64,
+    "default": [0.19692, 0.19968, 0.6195],
+    "at_1000": 0.14233
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 256,
+    "output": 128,
+    "default": [0.19269, 0.19407, 0.61118],
+    "at_1000": 0.13674
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 256,
+    "output": 256,
+    "default": [0.19116, 0.19185, 0.6076],
+    "at_1000": 0.13453
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 256,
+    "output": 512,
+    "default": [0.19156, 0.19191, 0.60698],
+    "at_1000": 0.13459
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 256,
+    "output": 1024,
+    "default": [0.1941, 0.19427, 0.60901],
+    "at_1000": 0.13696
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 256,
+    "output": 2048,
+    "default": [0.20004, 0.20013, 0.6147],
+    "at_1000": 0.14282
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 256,
+    "output": 4096,
+    "default": [0.21236, 0.21241, 0.62689],
+    "at_1000": 0.1551
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 512,
+    "output": 64,
+    "default": [0.20941, 0.21497, 0.64029],
+    "at_1000": 0.15758
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 512,
+    "output": 128,
+    "default": [0.20049, 0.20327, 0.62313],
+    "at_1000": 0.14593
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 512,
+    "output": 256,
+    "default": [0.19662, 0.19801, 0.61514],
+    "at_1000": 0.14068
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 512,
+    "output": 512,
+    "default": [0.19585, 0.19654, 0.61231],
+    "at_1000": 0.13923
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 512,
+    "output": 1024,
+    "default": [0.1978, 0.19815, 0.61323],
+    "at_1000": 0.14084
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 512,
+    "output": 2048,
+    "default": [0.20345, 0.20363, 0.61837],
+    "at_1000": 0.14632
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 512,
+    "output": 4096,
+    "default": [0.21563, 0.21571, 0.63028],
+    "at_1000": 0.15841
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 1024,
+    "output": 64,
+    "default": [0.2348, 0.24608, 0.68263],
+    "at_1000": 0.18861
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 1024,
+    "output": 128,
+    "default": [0.2163, 0.22194, 0.64742],
+    "at_1000": 0.16455
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 1024,
+    "output": 256,
+    "default": [0.20764, 0.21046, 0.6304],
+    "at_1000": 0.15311
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 1024,
+    "output": 512,
+    "default": [0.20448, 0.20589, 0.62305],
+    "at_1000": 0.14856
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.20523, 0.20594, 0.62172],
+    "at_1000": 0.14862
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.21028, 0.21064, 0.62573],
+    "at_1000": 0.15332
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.22216, 0.22234, 0.63708],
+    "at_1000": 0.16503
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 2048,
+    "output": 64,
+    "default": [0.28718, 0.31037, 0.77034],
+    "at_1000": 0.25274
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 2048,
+    "output": 128,
+    "default": [0.24872, 0.26032, 0.6975],
+    "at_1000": 0.20285
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 2048,
+    "output": 256,
+    "default": [0.23008, 0.23588, 0.66167],
+    "at_1000": 0.17849
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 2048,
+    "output": 512,
+    "default": [0.22193, 0.22483, 0.64492],
+    "at_1000": 0.16748
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.22019, 0.22164, 0.63889],
+    "at_1000": 0.16431
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.224, 0.22472, 0.64054],
+    "at_1000": 0.1674
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.23525, 0.23561, 0.65072],
+    "at_1000": 0.1783
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 4096,
+    "output": 64,
+    "default": [0.39838, 0.44734, 0.9579],
+    "at_1000": 0.38933
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 4096,
+    "output": 128,
+    "default": [0.31679, 0.34127, 0.80375],
+    "at_1000": 0.28361
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 4096,
+    "output": 256,
+    "default": [0.27658, 0.28882, 0.72726],
+    "at_1000": 0.23134
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 4096,
+    "output": 512,
+    "default": [0.25764, 0.26376, 0.69018],
+    "at_1000": 0.20637
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.25051, 0.25357, 0.67398],
+    "at_1000": 0.19622
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.25162, 0.25315, 0.67056],
+    "at_1000": 0.19582
+   },
+   {
+    "model": "Llama-3.2-1B-Instruct",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.26153, 0.26229, 0.67819],
+    "at_1000": 0.20497
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 64,
+    "output": 64,
+    "default": [0.19689, 0.19867, 0.63332],
+    "at_1000": 0.13607
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 64,
+    "output": 128,
+    "default": [0.19435, 0.19524, 0.62814],
+    "at_1000": 0.13265
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 64,
+    "output": 256,
+    "default": [0.19375, 0.1942, 0.62622],
+    "at_1000": 0.13161
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 64,
+    "output": 512,
+    "default": [0.19479, 0.19502, 0.6266],
+    "at_1000": 0.13243
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 64,
+    "output": 1024,
+    "default": [0.198, 0.19811, 0.62948],
+    "at_1000": 0.13553
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 64,
+    "output": 2048,
+    "default": [0.20497, 0.20503, 0.63628],
+    "at_1000": 0.14245
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 64,
+    "output": 4096,
+    "default": [0.2192, 0.21923, 0.65043],
+    "at_1000": 0.15665
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 128,
+    "output": 64,
+    "default": [0.20378, 0.20735, 0.64552],
+    "at_1000": 0.14472
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 128,
+    "output": 128,
+    "default": [0.19824, 0.20003, 0.63468],
+    "at_1000": 0.13742
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 128,
+    "output": 256,
+    "default": [0.19614, 0.19704, 0.62994],
+    "at_1000": 0.13445
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 128,
+    "output": 512,
+    "default": [0.19644, 0.19688, 0.62891],
+    "at_1000": 0.1343
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 128,
+    "output": 1024,
+    "default": [0.19927, 0.19949, 0.63108],
+    "at_1000": 0.13691
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 128,
+    "output": 2048,
+    "default": [0.20605, 0.20617, 0.63753],
+    "at_1000": 0.14359
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 128,
+    "output": 4096,
+    "default": [0.22019, 0.22024, 0.6515],
+    "at_1000": 0.15766
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 256,
+    "output": 64,
+    "default": [0.21762, 0.22479, 0.67003],
+    "at_1000": 0.16211
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 256,
+    "output": 128,
+    "default": [0.20606, 0.20964, 0.64784],
+    "at_1000": 0.14701
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 256,
+    "output": 256,
+    "default": [0.20095, 0.20274, 0.63741],
+    "at_1000": 0.14014
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 256,
+    "output": 512,
+    "default": [0.19973, 0.20063, 0.63354],
+    "at_1000": 0.13804
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 256,
+    "output": 1024,
+    "default": [0.20181, 0.20226, 0.63429],
+    "at_1000": 0.13968
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 256,
+    "output": 2048,
+    "default": [0.20822, 0.20845, 0.64003],
+    "at_1000": 0.14586
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 256,
+    "output": 4096,
+    "default": [0.22217, 0.22228, 0.65364],
+    "at_1000": 0.1597
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 512,
+    "output": 64,
+    "default": [0.24557, 0.26002, 0.71955],
+    "at_1000": 0.19724
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 512,
+    "output": 128,
+    "default": [0.22182, 0.22905, 0.67439],
+    "at_1000": 0.16637
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 512,
+    "output": 256,
+    "default": [0.21062, 0.21423, 0.65247],
+    "at_1000": 0.1516
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 512,
+    "output": 512,
+    "default": [0.20636, 0.20817, 0.64286],
+    "at_1000": 0.14556
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 512,
+    "output": 1024,
+    "default": [0.20692, 0.20782, 0.64074],
+    "at_1000": 0.14523
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 512,
+    "output": 2048,
+    "default": [0.21256, 0.21301, 0.64505],
+    "at_1000": 0.15043
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 512,
+    "output": 4096,
+    "default": [0.22613, 0.22635, 0.65794],
+    "at_1000": 0.16377
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 1024,
+    "output": 64,
+    "default": [0.30252, 0.33184, 0.82057],
+    "at_1000": 0.26884
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 1024,
+    "output": 128,
+    "default": [0.25387, 0.26853, 0.72847],
+    "at_1000": 0.20575
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 1024,
+    "output": 256,
+    "default": [0.23023, 0.23756, 0.6831],
+    "at_1000": 0.17487
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 1024,
+    "output": 512,
+    "default": [0.21974, 0.22341, 0.66175],
+    "at_1000": 0.16078
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.21719, 0.21902, 0.65376],
+    "at_1000": 0.15641
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.22128, 0.22219, 0.65514],
+    "at_1000": 0.1596
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.23406, 0.23452, 0.66657],
+    "at_1000": 0.17194
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 2048,
+    "output": 64,
+    "default": [0.42059, 0.4809, 1.0305],
+    "at_1000": 0.41746
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 2048,
+    "output": 128,
+    "default": [0.32007, 0.35023, 0.8406],
+    "at_1000": 0.28722
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 2048,
+    "output": 256,
+    "default": [0.27048, 0.28556, 0.74632],
+    "at_1000": 0.22277
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 2048,
+    "output": 512,
+    "default": [0.24703, 0.25457, 0.70052],
+    "at_1000": 0.19188
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.23799, 0.24176, 0.68031],
+    "at_1000": 0.17913
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.23884, 0.24072, 0.67557],
+    "at_1000": 0.17812
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.25, 0.25095, 0.68394],
+    "at_1000": 0.18835
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 4096,
+    "output": 64,
+    "default": [0.6735, 0.80077, 1.4819],
+    "at_1000": 0.73637
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 4096,
+    "output": 128,
+    "default": [0.46084, 0.52448, 1.0806],
+    "at_1000": 0.46099
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 4096,
+    "output": 256,
+    "default": [0.35519, 0.38701, 0.88065],
+    "at_1000": 0.32397
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 4096,
+    "output": 512,
+    "default": [0.3037, 0.31961, 0.78201],
+    "at_1000": 0.25681
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.28065, 0.2886, 0.73537],
+    "at_1000": 0.22591
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.27449, 0.27846, 0.71742],
+    "at_1000": 0.21583
+   },
+   {
+    "model": "Llama-3.2-3B-Instruct",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.28215, 0.28413, 0.71919],
+    "at_1000": 0.22153
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 64,
+    "output": 64,
+    "default": [0.18801, 0.18874, 0.60525],
+    "at_1000": 0.13121
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 64,
+    "output": 128,
+    "default": [0.18717, 0.18754, 0.60333],
+    "at_1000": 0.13001
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 64,
+    "output": 256,
+    "default": [0.18734, 0.18752, 0.60296],
+    "at_1000": 0.13
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 64,
+    "output": 512,
+    "default": [0.18859, 0.18869, 0.60394],
+    "at_1000": 0.13116
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 64,
+    "output": 1024,
+    "default": [0.19156, 0.1916, 0.60677],
+    "at_1000": 0.13408
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 64,
+    "output": 2048,
+    "default": [0.19771, 0.19774, 0.61286],
+    "at_1000": 0.14022
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 64,
+    "output": 4096,
+    "default": [0.21014, 0.21015, 0.62525],
+    "at_1000": 0.15263
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 128,
+    "output": 64,
+    "default": [0.19124, 0.19271, 0.61066],
+    "at_1000": 0.13516
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 128,
+    "output": 128,
+    "default": [0.18918, 0.18991, 0.60643],
+    "at_1000": 0.13238
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 128,
+    "output": 256,
+    "default": [0.18873, 0.1891, 0.6049],
+    "at_1000": 0.13157
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 128,
+    "output": 512,
+    "default": [0.18968, 0.18986, 0.6053],
+    "at_1000": 0.13234
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 128,
+    "output": 1024,
+    "default": [0.19249, 0.19258, 0.60784],
+    "at_1000": 0.13506
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 128,
+    "output": 2048,
+    "default": [0.19857, 0.19861, 0.61378],
+    "at_1000": 0.14109
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 128,
+    "output": 4096,
+    "default": [0.21096, 0.21098, 0.6261],
+    "at_1000": 0.15346
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 256,
+    "output": 64,
+    "default": [0.19774, 0.20068, 0.62152],
+    "at_1000": 0.14311
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 256,
+    "output": 128,
+    "default": [0.19321, 0.19468, 0.61264],
+    "at_1000": 0.13714
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 256,
+    "output": 256,
+    "default": [0.19153, 0.19226, 0.60878],
+    "at_1000": 0.13473
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 256,
+    "output": 512,
+    "default": [0.19186, 0.19222, 0.60802],
+    "at_1000": 0.1347
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 256,
+    "output": 1024,
+    "default": [0.19436, 0.19454, 0.60998],
+    "at_1000": 0.13702
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 256,
+    "output": 2048,
+    "default": [0.20028, 0.20037, 0.61563],
+    "at_1000": 0.14285
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 256,
+    "output": 4096,
+    "default": [0.21259, 0.21264, 0.62781],
+    "at_1000": 0.15512
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 512,
+    "output": 64,
+    "default": [0.21084, 0.21675, 0.64346],
+    "at_1000": 0.15915
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 512,
+    "output": 128,
+    "default": [0.20131, 0.20427, 0.62516],
+    "at_1000": 0.14671
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 512,
+    "output": 256,
+    "default": [0.19714, 0.19862, 0.6166],
+    "at_1000": 0.14108
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 512,
+    "output": 512,
+    "default": [0.19622, 0.19696, 0.61349],
+    "at_1000": 0.13943
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 512,
+    "output": 1024,
+    "default": [0.1981, 0.19847, 0.61427],
+    "at_1000": 0.14094
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 512,
+    "output": 2048,
+    "default": [0.20371, 0.20389, 0.61933],
+    "at_1000": 0.14637
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 512,
+    "output": 4096,
+    "default": [0.21586, 0.21596, 0.63122],
+    "at_1000": 0.15844
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 1024,
+    "output": 64,
+    "default": [0.23746, 0.24947, 0.68813],
+    "at_1000": 0.19178
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 1024,
+    "output": 128,
+    "default": [0.21774, 0.22375, 0.65062],
+    "at_1000": 0.16614
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 1024,
+    "output": 256,
+    "default": [0.20847, 0.21147, 0.63244],
+    "at_1000": 0.15391
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 1024,
+    "output": 512,
+    "default": [0.205, 0.2065, 0.62453],
+    "at_1000": 0.14896
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.2056, 0.20635, 0.6229],
+    "at_1000": 0.14882
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.21058, 0.21095, 0.62677],
+    "at_1000": 0.15343
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.22242, 0.2226, 0.63805],
+    "at_1000": 0.16508
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 2048,
+    "output": 64,
+    "default": [0.29242, 0.31712, 0.78071],
+    "at_1000": 0.25925
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 2048,
+    "output": 128,
+    "default": [0.25146, 0.26381, 0.70314],
+    "at_1000": 0.20611
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 2048,
+    "output": 256,
+    "default": [0.23156, 0.23773, 0.66494],
+    "at_1000": 0.18012
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 2048,
+    "output": 512,
+    "default": [0.22278, 0.22587, 0.64701],
+    "at_1000": 0.1683
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.22072, 0.22227, 0.64038],
+    "at_1000": 0.16473
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.22437, 0.22514, 0.64174],
+    "at_1000": 0.16761
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.23554, 0.23593, 0.65177],
+    "at_1000": 0.1784
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 4096,
+    "output": 64,
+    "default": [0.40921, 0.46134, 0.97881],
+    "at_1000": 0.40307
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 4096,
+    "output": 128,
+    "default": [0.32231, 0.34838, 0.81465],
+    "at_1000": 0.29049
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 4096,
+    "output": 256,
+    "default": [0.27945, 0.29248, 0.73316],
+    "at_1000": 0.23478
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 4096,
+    "output": 512,
+    "default": [0.25919, 0.26571, 0.69358],
+    "at_1000": 0.20809
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.2514, 0.25465, 0.67613],
+    "at_1000": 0.19709
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.25217, 0.2538, 0.67208],
+    "at_1000": 0.19626
+   },
+   {
+    "model": "opt-1.3b",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.26191, 0.26272, 0.6794],
+    "at_1000": 0.20519
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 64,
+    "output": 64,
+    "default": [0.19419, 0.19566, 0.62495],
+    "at_1000": 0.13456
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 64,
+    "output": 128,
+    "default": [0.19213, 0.19287, 0.62071],
+    "at_1000": 0.13177
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 64,
+    "output": 256,
+    "default": [0.19171, 0.19208, 0.6192],
+    "at_1000": 0.13099
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 64,
+    "output": 512,
+    "default": [0.19272, 0.19291, 0.61966],
+    "at_1000": 0.13182
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 64,
+    "output": 1024,
+    "default": [0.19567, 0.19576, 0.62233],
+    "at_1000": 0.13467
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 64,
+    "output": 2048,
+    "default": [0.20202, 0.20206, 0.62855],
+    "at_1000": 0.14098
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 64,
+    "output": 4096,
+    "default": [0.21495, 0.21497, 0.64141],
+    "at_1000": 0.15389
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 128,
+    "output": 64,
+    "default": [0.19995, 0.2029, 0.63509],
+    "at_1000": 0.14178
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 128,
+    "output": 128,
+    "default": [0.19542, 0.19689, 0.62618],
+    "at_1000": 0.13579
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 128,
+    "output": 256,
+    "default": [0.19376, 0.1945, 0.62234],
+    "at_1000": 0.13341
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 128,
+    "output": 512,
+    "default": [0.19415, 0.19452, 0.62164],
+    "at_1000": 0.13343
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 128,
+    "output": 1024,
+    "default": [0.19679, 0.19697, 0.62373],
+    "at_1000": 0.13589
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 128,
+    "output": 2048,
+    "default": [0.20298, 0.20308, 0.62965],
+    "at_1000": 0.14199
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 128,
+    "output": 4096,
+    "default": [0.21584, 0.21588, 0.64237],
+    "at_1000": 0.1548
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 256,
+    "output": 64,
+    "default": [0.21153, 0.21745, 0.65547],
+    "at_1000": 0.15628
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 256,
+    "output": 128,
+    "default": [0.20202, 0.20498, 0.63719],
+    "at_1000": 0.14385
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 256,
+    "output": 256,
+    "default": [0.19788, 0.19936, 0.62866],
+    "at_1000": 0.13825
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 256,
+    "output": 512,
+    "default": [0.19702, 0.19776, 0.62561],
+    "at_1000": 0.13667
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 256,
+    "output": 1024,
+    "default": [0.19904, 0.19941, 0.62653],
+    "at_1000": 0.13832
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 256,
+    "output": 2048,
+    "default": [0.20492, 0.20511, 0.63186],
+    "at_1000": 0.14402
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 256,
+    "output": 4096,
+    "default": [0.21762, 0.21771, 0.64429],
+    "at_1000": 0.15663
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 512,
+    "output": 64,
+    "default": [0.23489, 0.24682, 0.69664],
+    "at_1000": 0.18557
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 512,
+    "output": 128,
+    "default": [0.21533, 0.22129, 0.6594],
+    "at_1000": 0.16012
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 512,
+    "output": 256,
+    "default": [0.20616, 0.20914, 0.64139],
+    "at_1000": 0.14801
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 512,
+    "output": 512,
+    "default": [0.20279, 0.20428, 0.6336],
+    "at_1000": 0.14318
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 512,
+    "output": 1024,
+    "default": [0.20355, 0.20429, 0.63215],
+    "at_1000": 0.1432
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 512,
+    "output": 2048,
+    "default": [0.2088, 0.20917, 0.6363],
+    "at_1000": 0.14809
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 512,
+    "output": 4096,
+    "default": [0.22119, 0.22137, 0.64813],
+    "at_1000": 0.16029
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 1024,
+    "output": 64,
+    "default": [0.28249, 0.30669, 0.78062],
+    "at_1000": 0.24526
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 1024,
+    "output": 128,
+    "default": [0.24238, 0.25448, 0.70464],
+    "at_1000": 0.19322
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 1024,
+    "output": 256,
+    "default": [0.22293, 0.22898, 0.66726],
+    "at_1000": 0.16781
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 1024,
+    "output": 512,
+    "default": [0.21443, 0.21746, 0.64979],
+    "at_1000": 0.15633
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.21262, 0.21413, 0.6435],
+    "at_1000": 0.15303
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.21659, 0.21735, 0.64523],
+    "at_1000": 0.15625
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.22833, 0.22871, 0.65585],
+    "at_1000": 0.16762
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 2048,
+    "output": 64,
+    "default": [0.38114, 0.43092, 0.95508],
+    "at_1000": 0.36912
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 2048,
+    "output": 128,
+    "default": [0.29821, 0.3231, 0.79837],
+    "at_1000": 0.26166
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 2048,
+    "output": 256,
+    "default": [0.25735, 0.2698, 0.72063],
+    "at_1000": 0.20854
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 2048,
+    "output": 512,
+    "default": [0.23815, 0.24437, 0.68298],
+    "at_1000": 0.1832
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.23098, 0.23409, 0.6666],
+    "at_1000": 0.17296
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.23228, 0.23383, 0.66328],
+    "at_1000": 0.17273
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.24268, 0.24346, 0.67138],
+    "at_1000": 0.18236
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 4096,
+    "output": 64,
+    "default": [0.59227, 0.69732, 1.3301],
+    "at_1000": 0.63473
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 4096,
+    "output": 128,
+    "default": [0.41678, 0.46931, 0.99887],
+    "at_1000": 0.40747
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 4096,
+    "output": 256,
+    "default": [0.32965, 0.35591, 0.83389],
+    "at_1000": 0.29445
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 4096,
+    "output": 512,
+    "default": [0.2873, 0.30043, 0.75262],
+    "at_1000": 0.23916
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.26857, 0.27513, 0.71442],
+    "at_1000": 0.21396
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.26408, 0.26736, 0.7002],
+    "at_1000": 0.20623
+   },
+   {
+    "model": "opt-2.7b",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.27159, 0.27323, 0.70285],
+    "at_1000": 0.21213
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 64,
+    "output": 64,
+    "default": [0.21329, 0.21698, 0.68457],
+    "at_1000": 0.14516
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 64,
+    "output": 128,
+    "default": [0.20774, 0.20959, 0.67355],
+    "at_1000": 0.1378
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 64,
+    "output": 256,
+    "default": [0.20594, 0.20686, 0.66901],
+    "at_1000": 0.13508
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 64,
+    "output": 512,
+    "default": [0.20697, 0.20743, 0.66867],
+    "at_1000": 0.13566
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 64,
+    "output": 1024,
+    "default": [0.21135, 0.21158, 0.67236],
+    "at_1000": 0.13981
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 64,
+    "output": 2048,
+    "default": [0.22127, 0.22138, 0.68194],
+    "at_1000": 0.14961
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 64,
+    "output": 4096,
+    "default": [0.24168, 0.24174, 0.70219],
+    "at_1000": 0.16998
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 128,
+    "output": 64,
+    "default": [0.227, 0.2344, 0.70928],
+    "at_1000": 0.16253
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 128,
+    "output": 128,
+    "default": [0.21524, 0.21894, 0.68655],
+    "at_1000": 0.14713
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 128,
+    "output": 256,
+    "default": [0.21033, 0.21218, 0.67615],
+    "at_1000": 0.14039
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 128,
+    "output": 512,
+    "default": [0.20981, 0.21073, 0.67288],
+    "at_1000": 0.13895
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 128,
+    "output": 1024,
+    "default": [0.21341, 0.21387, 0.67511],
+    "at_1000": 0.1421
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 128,
+    "output": 2048,
+    "default": [0.22294, 0.22317, 0.68396],
+    "at_1000": 0.1514
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 128,
+    "output": 4096,
+    "default": [0.24317, 0.24328, 0.70384],
+    "at_1000": 0.17152
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 256,
+    "output": 64,
+    "default": [0.25455, 0.26942, 0.75894],
+    "at_1000": 0.19744
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 256,
+    "output": 128,
+    "default": [0.23031, 0.23774, 0.71267],
+    "at_1000": 0.16587
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 256,
+    "output": 256,
+    "default": [0.21915, 0.22287, 0.6905],
+    "at_1000": 0.15105
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 256,
+    "output": 512,
+    "default": [0.21551, 0.21736, 0.68134],
+    "at_1000": 0.14557
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 256,
+    "output": 1024,
+    "default": [0.21755, 0.21848, 0.68063],
+    "at_1000": 0.1467
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 256,
+    "output": 2048,
+    "default": [0.2263, 0.22676, 0.68801],
+    "at_1000": 0.15499
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 256,
+    "output": 4096,
+    "default": [0.24613, 0.24637, 0.70715],
+    "at_1000": 0.1746
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 512,
+    "output": 64,
+    "default": [0.3102, 0.34015, 0.8593],
+    "at_1000": 0.26796
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 512,
+    "output": 128,
+    "default": [0.26071, 0.27568, 0.76542],
+    "at_1000": 0.2037
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 512,
+    "output": 256,
+    "default": [0.23693, 0.24442, 0.71945],
+    "at_1000": 0.17254
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 512,
+    "output": 512,
+    "default": [0.22697, 0.23071, 0.6984],
+    "at_1000": 0.1589
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 512,
+    "output": 1024,
+    "default": [0.22586, 0.22773, 0.69174],
+    "at_1000": 0.15594
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 512,
+    "output": 2048,
+    "default": [0.23303, 0.23397, 0.69613],
+    "at_1000": 0.16219
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 512,
+    "output": 4096,
+    "default": [0.25208, 0.25254, 0.71379],
+    "at_1000": 0.18077
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 1024,
+    "output": 64,
+    "default": [0.42368, 0.48443, 1.0641],
+    "at_1000": 0.4118
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 1024,
+    "output": 128,
+    "default": [0.3226, 0.35298, 0.87297],
+    "at_1000": 0.28078
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 1024,
+    "output": 256,
+    "default": [0.27303, 0.28822, 0.77838],
+    "at_1000": 0.21623
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 1024,
+    "output": 512,
+    "default": [0.25017, 0.25777, 0.73302],
+    "at_1000": 0.18589
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.24261, 0.24641, 0.7142],
+    "at_1000": 0.17459
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.24656, 0.24846, 0.71252],
+    "at_1000": 0.17667
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.26399, 0.26494, 0.72714],
+    "at_1000": 0.19316
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 2048,
+    "output": 64,
+    "default": [0.6593, 0.78427, 1.49],
+    "at_1000": 0.71071
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 2048,
+    "output": 128,
+    "default": [0.45072, 0.5132, 1.0963],
+    "at_1000": 0.44054
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 2048,
+    "output": 256,
+    "default": [0.34739, 0.37863, 0.90033],
+    "at_1000": 0.30642
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 2048,
+    "output": 512,
+    "default": [0.29766, 0.31328, 0.80429],
+    "at_1000": 0.24129
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.27666, 0.28447, 0.76014],
+    "at_1000": 0.2126
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.27389, 0.2778, 0.7458],
+    "at_1000": 0.20598
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.28797, 0.28992, 0.75408],
+    "at_1000": 0.21813
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 4096,
+    "output": 64,
+    "default": [1.1652, 1.429, 2.4073],
+    "at_1000": 1.3535
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 4096,
+    "output": 128,
+    "default": [0.7243, 0.85617, 1.5755],
+    "at_1000": 0.78252
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 4096,
+    "output": 256,
+    "default": [0.5048, 0.57073, 1.1606],
+    "at_1000": 0.49802
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 4096,
+    "output": 512,
+    "default": [0.39698, 0.42995, 0.95503],
+    "at_1000": 0.35771
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.34693, 0.36342, 0.85612],
+    "at_1000": 0.29141
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.32964, 0.33788, 0.8144],
+    "at_1000": 0.266
+   },
+   {
+    "model": "opt-6.7b",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.33645, 0.34057, 0.809],
+    "at_1000": 0.26875
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 64,
+    "output": 64,
+    "default": [0.18905, 0.18991, 0.6086],
+    "at_1000": 0.13177
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 64,
+    "output": 128,
+    "default": [0.18801, 0.18844, 0.60629],
+    "at_1000": 0.1303
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 64,
+    "output": 256,
+    "default": [0.18807, 0.18828, 0.60571],
+    "at_1000": 0.13015
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 64,
+    "output": 512,
+    "default": [0.18927, 0.18938, 0.60659],
+    "at_1000": 0.13125
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 64,
+    "output": 1024,
+    "default": [0.19221, 0.19226, 0.60937],
+    "at_1000": 0.13413
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 64,
+    "output": 2048,
+    "default": [0.19835, 0.19838, 0.61544],
+    "at_1000": 0.14025
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 64,
+    "output": 4096,
+    "default": [0.21077, 0.21078, 0.62782],
+    "at_1000": 0.15265
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 128,
+    "output": 64,
+    "default": [0.19271, 0.19443, 0.61481],
+    "at_1000": 0.13628
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 128,
+    "output": 128,
+    "default": [0.19023, 0.19109, 0.60978],
+    "at_1000": 0.13295
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 128,
+    "output": 256,
+    "default": [0.18957, 0.19, 0.60785],
+    "at_1000": 0.13186
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 128,
+    "output": 512,
+    "default": [0.19041, 0.19062, 0.60805],
+    "at_1000": 0.13249
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 128,
+    "output": 1024,
+    "default": [0.19317, 0.19327, 0.61049],
+    "at_1000": 0.13514
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 128,
+    "output": 2048,
+    "default": [0.19922, 0.19927, 0.61639],
+    "at_1000": 0.14114
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 128,
+    "output": 4096,
+    "default": [0.21159, 0.21162, 0.62868],
+    "at_1000": 0.15349
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 256,
+    "output": 64,
+    "default": [0.20006, 0.20351, 0.62729],
+    "at_1000": 0.14533
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 256,
+    "output": 128,
+    "default": [0.19468, 0.19641, 0.6168],
+    "at_1000": 0.13825
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 256,
+    "output": 256,
+    "default": [0.19258, 0.19344, 0.61214],
+    "at_1000": 0.1353
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 256,
+    "output": 512,
+    "default": [0.19269, 0.19312, 0.61098],
+    "at_1000": 0.13499
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 256,
+    "output": 1024,
+    "default": [0.19509, 0.1953, 0.61273],
+    "at_1000": 0.13717
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 256,
+    "output": 2048,
+    "default": [0.20096, 0.20106, 0.61828],
+    "at_1000": 0.14294
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 256,
+    "output": 4096,
+    "default": [0.21324, 0.2133, 0.63041],
+    "at_1000": 0.15517
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 512,
+    "output": 64,
+    "default": [0.21489, 0.22184, 0.65248],
+    "at_1000": 0.16361
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 512,
+    "output": 128,
+    "default": [0.20365, 0.20713, 0.63095],
+    "at_1000": 0.14895
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 512,
+    "output": 256,
+    "default": [0.19862, 0.20036, 0.62077],
+    "at_1000": 0.1422
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 512,
+    "output": 512,
+    "default": [0.19727, 0.19814, 0.61685],
+    "at_1000": 0.14
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 512,
+    "output": 1024,
+    "default": [0.19893, 0.19937, 0.61723],
+    "at_1000": 0.14123
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 512,
+    "output": 2048,
+    "default": [0.20444, 0.20466, 0.62209],
+    "at_1000": 0.14652
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 512,
+    "output": 4096,
+    "default": [0.21654, 0.21665, 0.63387],
+    "at_1000": 0.15852
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 1024,
+    "output": 64,
+    "default": [0.24505, 0.25914, 0.70382],
+    "at_1000": 0.20081
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 1024,
+    "output": 128,
+    "default": [0.22185, 0.22889, 0.65974],
+    "at_1000": 0.17066
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 1024,
+    "output": 256,
+    "default": [0.21083, 0.21436, 0.63828],
+    "at_1000": 0.15618
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 1024,
+    "output": 512,
+    "default": [0.20649, 0.20825, 0.62872],
+    "at_1000": 0.1501
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.20666, 0.20754, 0.62628],
+    "at_1000": 0.1494
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.21142, 0.21186, 0.62973],
+    "at_1000": 0.15373
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.22315, 0.22337, 0.64081],
+    "at_1000": 0.16524
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 2048,
+    "output": 64,
+    "default": [0.30737, 0.33635, 0.81028],
+    "at_1000": 0.27781
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 2048,
+    "output": 128,
+    "default": [0.25924, 0.27373, 0.7192],
+    "at_1000": 0.2154
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 2048,
+    "output": 256,
+    "default": [0.23576, 0.24301, 0.67425],
+    "at_1000": 0.18478
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 2048,
+    "output": 512,
+    "default": [0.22519, 0.22881, 0.65294],
+    "at_1000": 0.17063
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.22224, 0.22405, 0.64462],
+    "at_1000": 0.1659
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.22544, 0.22635, 0.64513],
+    "at_1000": 0.16821
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.23639, 0.23684, 0.65474],
+    "at_1000": 0.17871
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 4096,
+    "output": 64,
+    "default": [0.44007, 0.50124, 1.0384],
+    "at_1000": 0.44223
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 4096,
+    "output": 128,
+    "default": [0.33806, 0.36864, 0.84571],
+    "at_1000": 0.31007
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 4096,
+    "output": 256,
+    "default": [0.28764, 0.30293, 0.74997],
+    "at_1000": 0.24458
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 4096,
+    "output": 512,
+    "default": [0.26359, 0.27124, 0.70326],
+    "at_1000": 0.213
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.25391, 0.25773, 0.68225],
+    "at_1000": 0.19955
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.25374, 0.25565, 0.67641],
+    "at_1000": 0.1975
+   },
+   {
+    "model": "Qwen2-1.5B",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.263, 0.26396, 0.68285],
+    "at_1000": 0.20582
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 64,
+    "output": 64,
+    "default": [0.046389, 0.086573, 0.24711],
+    "at_1000": 0.044723
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 64,
+    "output": 128,
+    "default": [0.042787, 0.081954, 0.23946],
+    "at_1000": 0.039289
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 64,
+    "output": 256,
+    "default": [0.043232, 0.083577, 0.24132],
+    "at_1000": 0.039279
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 64,
+    "output": 512,
+    "default": [0.046022, 0.086836, 0.24507],
+    "at_1000": 0.041614
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 64,
+    "output": 1024,
+    "default": [0.051551, 0.093361, 0.2526],
+    "at_1000": 0.048139
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 64,
+    "output": 2048,
+    "default": [0.062413, 0.10642, 0.26775],
+    "at_1000": 0.061194
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 64,
+    "output": 4096,
+    "default": [0.083495, 0.13253, 0.29837],
+    "at_1000": 0.087305
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 128,
+    "output": 64,
+    "default": [0.061146, 0.10998, 0.28349],
+    "at_1000": 0.066502
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 128,
+    "output": 128,
+    "default": [0.046939, 0.089061, 0.24999],
+    "at_1000": 0.044763
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 128,
+    "output": 256,
+    "default": [0.044651, 0.085238, 0.24325],
+    "at_1000": 0.040016
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 128,
+    "output": 512,
+    "default": [0.047421, 0.088482, 0.24698],
+    "at_1000": 0.04326
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 128,
+    "output": 1024,
+    "default": [0.052928, 0.095, 0.2545],
+    "at_1000": 0.049779
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 128,
+    "output": 2048,
+    "default": [0.063756, 0.10805, 0.26966],
+    "at_1000": 0.062829
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 128,
+    "output": 4096,
+    "default": [0.084791, 0.13416, 0.3003],
+    "at_1000": 0.088939
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 256,
+    "output": 64,
+    "default": [0.092691, 0.15704, 0.35712],
+    "at_1000": 0.11182
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 256,
+    "output": 128,
+    "default": [0.064382, 0.11422, 0.28849],
+    "at_1000": 0.069
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 256,
+    "output": 256,
+    "default": [0.051154, 0.094036, 0.25577],
+    "at_1000": 0.048814
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 256,
+    "output": 512,
+    "default": [0.050226, 0.091806, 0.25084],
+    "at_1000": 0.046584
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 256,
+    "output": 1024,
+    "default": [0.055679, 0.098294, 0.25833],
+    "at_1000": 0.053072
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 256,
+    "output": 2048,
+    "default": [0.066437, 0.11133, 0.27349],
+    "at_1000": 0.066108
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 256,
+    "output": 4096,
+    "default": [0.087378, 0.13743, 0.30417],
+    "at_1000": 0.09221
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 512,
+    "output": 64,
+    "default": [0.15631, 0.25211, 0.50715],
+    "at_1000": 0.20689
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 512,
+    "output": 128,
+    "default": [0.099112, 0.16502, 0.36681],
+    "at_1000": 0.1198
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 512,
+    "output": 256,
+    "default": [0.07137, 0.1227, 0.29851],
+    "at_1000": 0.077477
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 512,
+    "output": 512,
+    "default": [0.05947, 0.10399, 0.26736],
+    "at_1000": 0.058764
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 512,
+    "output": 1024,
+    "default": [0.061172, 0.10494, 0.2661],
+    "at_1000": 0.059719
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 512,
+    "output": 2048,
+    "default": [0.071781, 0.11792, 0.28122],
+    "at_1000": 0.072696
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 512,
+    "output": 4096,
+    "default": [0.092535, 0.14399, 0.31196],
+    "at_1000": 0.098768
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 1024,
+    "output": 64,
+    "default": [0.28522, 0.44605, 0.81589],
+    "at_1000": 0.40083
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 1024,
+    "output": 128,
+    "default": [0.16904, 0.26852, 0.52796],
+    "at_1000": 0.2233
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 1024,
+    "output": 256,
+    "default": [0.11182, 0.18098, 0.38626],
+    "at_1000": 0.13575
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 1024,
+    "output": 512,
+    "default": [0.085116, 0.13965, 0.31868],
+    "at_1000": 0.094431
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 1024,
+    "output": 1024,
+    "default": [0.075711, 0.12389, 0.29074],
+    "at_1000": 0.078665
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 1024,
+    "output": 2048,
+    "default": [0.082406, 0.13121, 0.29695],
+    "at_1000": 0.085989
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 1024,
+    "output": 4096,
+    "default": [0.10279, 0.15716, 0.3277],
+    "at_1000": 0.11194
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 2048,
+    "output": 64,
+    "default": [0.55228, 0.84914, 1.4617],
+    "at_1000": 0.80392
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 2048,
+    "output": 128,
+    "default": [0.31296, 0.48312, 0.86554],
+    "at_1000": 0.4379
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 2048,
+    "output": 256,
+    "default": [0.19423, 0.30133, 0.56983],
+    "at_1000": 0.25611
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 2048,
+    "output": 512,
+    "default": [0.13678, 0.21289, 0.42552],
+    "at_1000": 0.16766
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 2048,
+    "output": 1024,
+    "default": [0.11189, 0.17356, 0.35947],
+    "at_1000": 0.12834
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 2048,
+    "output": 2048,
+    "default": [0.10706, 0.16369, 0.3382],
+    "at_1000": 0.11847
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 2048,
+    "output": 4096,
+    "default": [0.12316, 0.18375, 0.35986],
+    "at_1000": 0.13853
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 4096,
+    "output": 64,
+    "default": [1.1257, 1.7162, 2.8562],
+    "at_1000": 1.6709
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 4096,
+    "output": 128,
+    "default": [0.61993, 0.94274, 1.5944],
+    "at_1000": 0.89751
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 4096,
+    "output": 256,
+    "default": [0.36796, 0.55725, 0.96545],
+    "at_1000": 0.51203
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 4096,
+    "output": 512,
+    "default": [0.24382, 0.36696, 0.65445],
+    "at_1000": 0.32174
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 4096,
+    "output": 1024,
+    "default": [0.18544, 0.27671, 0.50524],
+    "at_1000": 0.23149
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 4096,
+    "output": 2048,
+    "default": [0.16361, 0.24137, 0.44273],
+    "at_1000": 0.19615
+   },
+   {
+    "model": "Qwen2-7B",
+    "input": 4096,
+    "output": 4096,
+    "default": [0.16727, 0.24329, 0.4356],
+    "at_1000": 0.19807
+   }
+  ]
+ },
+ "elf": {
+  "source": "https://doi.org/10.5281/zenodo.22058568",
+  "file_sha256": "a56d497900e86127d34388306dd7c55f04616716b59385c4f0a56fff4108099b",
+  "status": "sealed",
+  "why": "Final test. Do not open the readings until a change to the estimator is ready to be judged.",
+  "rules": [
+   "Its only language model job is a synthetic 1.2B decode step, so it can test the ratio between two GPUs and not energy per token.",
+   "The reading is energy_J_per_step on the L4 divided by the A100: workload llm_decode, batch 32, control_primary rows at each card's highest power cap.",
+   "The estimate passes if it is within 1.5 times of that ratio."
+  ],
+  "l4_to_a100_gpu_energy": 0.7533
+ }
+}

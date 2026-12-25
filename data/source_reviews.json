@@ -1,0 +1,7 @@
+{
+ "_meta": {
+  "description": "Decisions by people who read the source behind a disclosure grade. Written by scripts/source_review.py serve. AI tools must not add entries.",
+  "license": "MIT"
+ },
+ "decisions": []
+}

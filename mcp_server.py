@@ -411,6 +411,8 @@ def _tool_compare_configurations(args: dict[str, Any]) -> dict[str, Any]:
         "delta_g_mid": delta,
         "ratio_a_over_b_mid": ratio,
         "p_a_less_than_b": p_a_lt_b,
+        "load_check": tc.load_check(min(a_mid, b_mid), max(a_mid, b_mid)) if fp_a.load_scenarios() and fp_b.load_scenarios() else None,
+        "load_check_note": "flip_ratio: how many times more energy per token the lower option would need, because its server is quieter, to lose its lead.",
         "note": "p_a_less_than_b is a model-based sensitivity score assuming independent bands, not a calibrated probability.",
     }
 

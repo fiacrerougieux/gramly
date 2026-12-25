@@ -191,11 +191,11 @@ Geometric mean `pred / Token-Energy Law ref`: **`0.84×`** across `B = 8..32`, `
 
 ### 7c. SIMPLE Table 7 (`arXiv:2611.03330`) reasoning-length KV scaling & 68k agentic cache
 
-Model-to-model comparison: SIMPLE Table 7 reports the paper's own *estimated* decode energy, not measurements. Our column runs the production `energy()` path (GPU decode energy per output token, `B = 256`, BF16, 105-token prompt). Qwen3-1.7B falls below the `7B` two-term dense threshold and uses the EcoLogits fallback, whose large per-token static term dilutes KV growth; this is a known under-prediction of reasoning-length scaling for small models.
+Model-to-model comparison: SIMPLE Table 7 reports the paper's own *estimated* decode energy, not measurements. Our column runs the production `energy()` path (GPU decode energy per output token, `B = 256`, BF16, 105-token prompt). Both models use the two-term dense formula.
 
 | Model | Output budget | SIMPLE estimate (mJ/tok) | SIMPLE growth | `grams-per-token` (mJ/tok) | Our growth | Our branch |
 |---|---|---|---|---|---|---|
-| Qwen3-1.7B (SIMPLE T7) | 2048 -> 11896 | 43.6 -> 190.4 | 4.37× | 174.7 -> 298.9 | 1.71× | EcoLogits fallback (<7B) |
+| Qwen3-1.7B (SIMPLE T7) | 2048 -> 11896 | 43.6 -> 190.4 | 4.37× | 28.2 -> 152.4 | 5.41× | two-term dense |
 | R1-Distill-Llama-8B (SIMPLE T7) | 2048 -> 8145 | 64.0 -> 167.3 | 2.61× | 76.1 -> 164.0 | 2.16× | two-term dense |
 
 - **68k agentic prefix caching (`Llama-3.1-8B`, 93% hit rate):** measured `-62.6%` request energy (KV `86.0%` of remaining) vs. predicted `-75.3%` (decode `54.3%` of remaining).

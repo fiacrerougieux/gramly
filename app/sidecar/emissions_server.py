@@ -57,7 +57,7 @@ def _normalize_model(raw_model: str, provider: str | None) -> str:
     if not m:
         return "unknown"
     if "/" in m:
-        return ui.model_slug(m, m.split("/", 1)[0])
+        return report.listed_model(ui.model_slug(m, m.split("/", 1)[0]))
     low = m.lower()
     maker = ""
     if "claude" in low:

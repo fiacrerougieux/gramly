@@ -70,6 +70,17 @@ class ModelNames(unittest.TestCase):
         for model in ("anthropic/claude-opus-5.5", "openai/gpt-6.2-astra"):
             self.assertNotIn(model, tc.MODELS, "closed models must never be added to MODELS")
 
+    def test_dated_ids_use_the_undated_price_unless_listed(self):
+        for dated, plain in (("openai/gpt-5-2025-08-07", "openai/gpt-5"),
+                             ("anthropic/claude-sonnet-4-5-20250929", "anthropic/claude-sonnet-4.5")):
+            self.assertIsNotNone(report.list_price(plain))
+            self.assertEqual(report.list_price(dated), report.list_price(plain))
+            self.assertEqual(report.size_tier(dated), report.size_tier(plain))
+        listed = "openai/gpt-4o-2024-05-13"   # has its own price
+        self.assertEqual(report.listed_model(listed), listed)
+        self.assertIsNone(report.list_price("acme/unlisted-2025-01-01"))
+        self.assertEqual(report.listed_model("no-maker-2025-01-01"), "no-maker-2025-01-01")
+
     def test_family_rules_override_price(self):
         # Haiku 4.5 is priced at exactly the mid threshold; Gemini Flash is priced like a small model.
         self.assertEqual(report.list_price("anthropic/claude-haiku-4.5")["output"], 5.0)

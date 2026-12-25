@@ -1,0 +1,144 @@
+"""How far does hourly grid carbon intensity move from the annual average we use offline?
+
+    python3 scripts/hourly_grid.py --check        # report matches data/hourly_grid.json
+    python3 scripts/hourly_grid.py --write        # rebuild the report
+    python3 scripts/hourly_grid.py --import DIR   # rebuild the data from downloads (needs both files below)
+
+DIR holds EIA930_BALANCE_2025_Jul_Dec.csv and EIA930_BALANCE_2026_Jan_Jun.csv from
+https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/, and gb.json, a map of half-hour start to
+measured gCO2/kWh from https://api.carbonintensity.org.uk/intensity/{from}/{to}.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+import csv
+import json
+import math
+from pathlib import Path
+import statistics as stats
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import grid  # noqa: E402
+
+DATA = ROOT / "data/hourly_grid.json"
+REPORT = ROOT / "reports/Hourly grid variation.md"
+ANNUAL = json.loads((ROOT / "data/annual_intensity.json").read_text())["zones"]
+EIA_FILES = ("EIA930_BALANCE_2025_Jul_Dec.csv", "EIA930_BALANCE_2026_Jan_Jun.csv")
+WORDS = (("excluding pumped", "hydro"), ("pumped", "storage"), ("solar", "solar"), ("wind", "wind"), ("coal", "coal"),
+         ("natural gas", "gas"), ("nuclear", "nuclear"), ("petroleum", "oil"), ("storage", "storage"), ("geothermal", "geothermal"))
+
+
+def fuel(column: str) -> str:
+    """Our fuel name for an EIA-930 generation column. Solar and wind with batteries count as solar and wind."""
+    name = column.lower()
+    return next((f for word, f in WORDS if word in name), "unknown")
+
+
+def off_by(values: list[float], reference: float) -> float:
+    """Typical factor between readings and a reference, in either direction."""
+    return math.exp(stats.median(abs(math.log(v / reference)) for v in values))
+
+
+def summarise(hours: list[tuple[int, float, float]], annual: float) -> dict:
+    """hours: (hour of day, gCO2e/kWh, weight)."""
+    values = [v for _, v, _ in hours]
+    mean = sum(v * w for _, v, w in hours) / sum(w for _, _, w in hours)
+    cuts = stats.quantiles(values, n=20)
+    by_hour = defaultdict(list)
+    for h, v, _ in hours:
+        by_hour[h].append(v)
+    return {"readings": len(values), "annual_factor": annual, "year_mean": round(mean, 1),
+            "p5": round(cuts[0], 1), "p95": round(cuts[-1], 1), "typical_off_year": round(off_by(values, mean), 3),
+            "typical_off_annual": round(off_by(values, annual), 3),
+            "by_hour": [round(stats.mean(by_hour[h]), 1) for h in range(24)]}
+
+
+def import_data(folder: Path) -> dict:
+    zones = {ba: z for z, ba in grid._CODES["eia"].items() if z in ANNUAL and z.startswith("US-")}
+    hours = defaultdict(list)
+    for name in EIA_FILES:
+        with (folder / name).open(encoding="utf-8-sig", newline="") as f:
+            rows = csv.reader(f)
+            head = next(rows)
+            cols = [(i, fuel(c)) for i, c in enumerate(head) if "Net Generation (MW) from" in c and "(Adjusted)" in c]
+            for row in rows:
+                zone = zones.get(row[0])
+                if not zone:
+                    continue
+                mix: Counter = Counter()
+                for i, kind in cols:
+                    if value := row[i].replace(",", ""):
+                        mix[kind] += max(0.0, float(value))
+                intensity = grid._mix_to_intensity(mix, "lifecycle")
+                if intensity:
+                    hours[zone].append(((int(row[2]) - 1) % 24, intensity, sum(mix.values())))
+    hours["GB"] = [(int(t[11:13]), float(v), 1.0) for t, v in json.loads((folder / "gb.json").read_text()).items() if v]
+    return {"_meta": {"description": "One year of hourly grid carbon intensity against the annual factor used offline.",
+                      "period": "2025-07-01 to 2026-06-30", "fetched": "2026-12-25",
+                      "sources": {"US": "https://www.eia.gov/electricity/gridmonitor/ (EIA-930, adjusted generation by fuel)",
+                                  "GB": "https://api.carbonintensity.org.uk/ (NESO Carbon Intensity API, CC BY 4.0)"}},
+            "zones": {z: summarise(hours[z], ANNUAL[z]["intensity"]) for z in sorted(hours)}}
+
+
+def report(data: dict) -> str:
+    z = data["zones"]
+    us = {k: v for k, v in z.items() if k != "GB"}
+    spread = {k: v["p95"] / v["p5"] for k, v in z.items()}
+    swing = {k: max(v["by_hour"]) / min(v["by_hour"]) for k, v in z.items()}
+    ordered = sorted(z, key=lambda k: -z[k]["typical_off_year"])
+    widest = max(spread, key=spread.__getitem__)
+    level = {k: v["annual_factor"] / v["year_mean"] for k, v in us.items()}
+    far = sorted((k for k in level if not 1 / 1.25 <= level[k] <= 1.25), key=lambda k: -level[k])
+    shared = Counter(v["annual_factor"] for v in us.values())
+    value, count = shared.most_common(1)[0]
+    lines = [
+        "# How much does the grid change by the hour?", "",
+        "*Generated by `scripts/hourly_grid.py --write` from [`data/hourly_grid.json`](../data/hourly_grid.json).*", "",
+        f"Without a live grid key, we use one annual figure per zone. We compared it with a year of hourly readings, {data['_meta']['period']}, "
+        f"for {len(us)} US zones and Great Britain. That is {len(z)} of our {len(ANNUAL)} zones.", "",
+        f"- **The hour matters a lot in some places and little in others.** A typical hour is {min(v['typical_off_year'] for v in z.values()):.2f} to "
+        f"{max(v['typical_off_year'] for v in z.values()):.2f} times off that year's own average, depending on the zone. "
+        f"In {widest} the dirtiest hours are {spread[widest]:.1f} times the cleanest (95th against 5th percentile).",
+        f"- **Our annual figures also differ from the past year.** {len(far)} of {len(us)} US figures are more than 1.25 times away from the hourly average: "
+        + ", ".join(f"{k} ({level[k]:.2f}×)" for k in far) + ". Above 1 means ours is higher.",
+        f"- **{count} US zones share one annual figure**, {value:.0f} gCO2e/kWh, because EPA publishes a single number for the Northwest. "
+        f"Their hourly averages run from {min(v['year_mean'] for v in us.values() if v['annual_factor'] == value):.0f} to "
+        f"{max(v['year_mean'] for v in us.values() if v['annual_factor'] == value):.0f}.", "",
+        "**No estimates change here.** Server load still matters more: it moves energy per token by up to 153 times in our readings.", "",
+        "| Zone | Our annual figure | Average over the year | 5th to 95th percentile | Typical hour against that average | Typical hour against our figure | Dirtiest over cleanest time of day |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+        *(f"| {k} | {z[k]['annual_factor']:.0f} | {z[k]['year_mean']:.0f} | {z[k]['p5']:.0f} to {z[k]['p95']:.0f} | {z[k]['typical_off_year']:.2f}× | "
+          f"{z[k]['typical_off_annual']:.2f}× | {swing[k]:.2f}× |" for k in ordered), "",
+        "## What this can't tell you", "",
+        "- US readings cover power generated in each zone, not power imported from its neighbours. In a zone that imports a lot, such as California, that can be quite different from the power people use. "
+        "Our annual figures cover EPA regions, which do not match these zones exactly, and use 2023 data. So a gap is not proof that our figure is wrong.",
+        "- Britain's readings include imports but leave out fuel supply and construction emissions. Our figure includes them, so compare its hours with each other and not with our figure.",
+        "- US fuels use the same emission factors as our live readings. Hours are local in the US and UTC in Britain.",
+        "- We couldn't get hourly data for the other zones. The European source we tried was unavailable on 25 December 2026.", ""]
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--import", dest="folder", type=Path)
+    mode.add_argument("--write", action="store_true")
+    mode.add_argument("--check", action="store_true")
+    args = ap.parse_args(argv)
+    if args.folder:
+        DATA.write_text(json.dumps(import_data(args.folder), indent=1) + "\n", encoding="utf-8")
+    text = report(json.loads(DATA.read_text(encoding="utf-8")))
+    if args.check:
+        if REPORT.read_text(encoding="utf-8") != text:
+            print("Hourly grid report is stale", file=sys.stderr)
+            return 1
+        return 0
+    REPORT.write_text(text, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

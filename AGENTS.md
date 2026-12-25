@@ -119,7 +119,8 @@ python3 scripts/no_network.py -- python3 scripts/build_energy_gallery.py
 6. **Epistemic honesty.** Never invent citations, numbers or benchmark results. Keep mechanically verified outputs clearly distinguished from research notes or assumptions, and update `reports/README.md` if you add a tracked report.
 7. **Commits and attribution.** Follow Conventional Commits (`type(scope): summary`, e.g. `fix(router): ...`, `data(provider-zones): ...`, `feat(grid): ...`, `docs(policy): ...`). For substantive AI-assisted commits, use an `Assisted-by: <tool/model>` trailer rather than `Co-Authored-By:`.
 8. **Security in `app/`.** Treat `app/` as a localhost-only server that handles local files, imported conversations, API keys and workspace tools. Preserve per-run authentication, Host and Origin checks, server-selected workspace, disabled extension discovery, path and shell restrictions, approval prompts and the separate sidecar credential. Cover changes with regression tests.
-9. **Research deliverables in `research_notes/`.** Always copy completed research reports and companion evidence inventories (JSON/CSV) into `research_notes/<Topic>/` so they live inside the repository rather than only in an external agent artifact directory.
+9. **Only people review sources.** Never tick "I reviewed", "I checked the sources" or a source in a pull request, and never add to `data/source_reviews.json`. Prepare the review instead: run `python3 scripts/source_review.py check --base origin/main` and paste the output of `list` into the description.
+10. **Research deliverables in `research_notes/`.** Always copy completed research reports and companion evidence inventories (JSON/CSV) into `research_notes/<Topic>/` so they live inside the repository rather than only in an external agent artifact directory.
 
 ## Definition of done
 

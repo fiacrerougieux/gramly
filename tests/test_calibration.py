@@ -559,12 +559,12 @@ class CalibrationTests(unittest.TestCase):
             self.assertLessEqual(r["ratio"], 1.35, f"GH200 cell too high: {r}")
 
         # 3. SIMPLE Table 7 (arXiv:2611.03330): model-to-model check on the PRODUCTION energy() path.
-        # SIMPLE's values are estimates (4.37x / 2.61x growth). Qwen3-1.7B uses the <7B EcoLogits fallback
-        # (~1.71x), so we only require growth in the right direction there and >=1.8x on the 8B dense path.
+        # SIMPLE's values are estimates (4.37x / 2.61x growth), so we only ask for growth within 25% on the
+        # 1.7B model and >=1.8x on the 8B one.
         t7 = ext["simple_law"]["table7"]
         self.assertGreater(t7[0]["pred_growth"], 1.3)
-        self.assertLess(t7[0]["pred_growth"], t7[0]["ref_growth"])  # documented under-prediction
-        self.assertIn("EcoLogits", t7[0]["branch"])
+        self.assertLess(abs(t7[0]["pred_growth"] / t7[0]["ref_growth"] - 1), 0.25)
+        self.assertEqual(t7[0]["branch"], "two-term dense")
         self.assertGreaterEqual(t7[1]["pred_growth"], 1.8)
         self.assertEqual(t7[1]["branch"], "two-term dense")
         sc = ext["simple_law"]["agentic_cache"]

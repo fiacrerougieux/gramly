@@ -286,12 +286,17 @@ def run_audit(endpoints_by_model: dict[str, list[dict]], *,
 
         abstain_n = sum(1 for r in rows if r[strat_key].get("abstention", {}).get("abstain"))
         overlap_all_n = sum(1 for r in rows if r[strat_key].get("abstention", {}).get("interval_overlaps_all"))
+        checks = [c for r in rows if (c := r[strat_key].get("abstention", {}).get("load_check"))]
         return {
             "n_models": n,
             "total_endpoints": sum(r["n_endpoints"] for r in rows),
             "n_abstain": abstain_n,
             "abstain_pct": round(abstain_n / n * 100.0, 1),
             "n_interval_overlaps_all": overlap_all_n,
+            "n_load_checked": len(checks),
+            "n_holds_moderate_load": sum(c["holds_at_moderate_load"] for c in checks),
+            "n_holds_any_load": sum(c["holds_quiet_against_busy"] for c in checks),
+            "median_flip_ratio": round(statistics.median(c["flip_ratio"] for c in checks), 2) if checks else None,
             "grid_only": _agg("grid_only"),
             "static_annual": _agg("static_annual"),
             "carbon_blind_mean": _agg("carbon_blind_mean"),
@@ -333,6 +338,11 @@ def render_markdown(audit: dict, source_note: str, *, version: str = tc.__versio
         "The paired score can still distinguish endpoints because it cancels shared model and hardware assumptions "
         "when both have the same IT energy estimate, while retaining uncertainty about serving load. "
         "We have no paired meter readings to calibrate these scores or verify a reduction in emissions.",
+        "",
+        f"**Server load can reverse these rankings.** We could check {sm['n_load_checked']} models, using the lowest middle estimate as the leader. "
+        f"In the median case it loses its lead if load makes its server use {sm['median_flip_ratio']} times the energy per token of the closest alternative. "
+        f"{sm['n_holds_moderate_load']} of {sm['n_load_checked']} leads are larger than the spread in our readings at moderate load, "
+        f"and {sm['n_holds_any_load']} are larger than the spread between busy and quiet servers. Providers do not publish their load.",
         "",
         "The tables compare rankings even when the router abstains. Carbon differences use the baseline as the denominator. "
         "A positive difference means the carbon ranking gives a lower estimate. A positive cost delta means it costs more.",

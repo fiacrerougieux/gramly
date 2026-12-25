@@ -157,6 +157,7 @@ class SpanEnrichmentAndProcessors(unittest.TestCase):
         self.assertIn(attrs["gen_ai.carbon.energy.method"], tc.ENERGY_METHODS.values())
         self.assertEqual(attrs["gen_ai.carbon.estimator.version"], tc.__version__)
         self.assertIs(attrs["gen_ai.carbon.estimator.is_modelled"], True)
+        self.assertGreater(attrs["gen_ai.carbon.co2e.load.light_g_low"], attrs["gen_ai.carbon.co2e.load.busy_g_high"])
         self.assertIs(attrs["gen_ai.carbon.model.size_assumed"], False)
         for v in attrs.values():
             self.assertIsInstance(v, (str, int, float, bool))

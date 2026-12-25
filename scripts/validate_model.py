@@ -684,7 +684,7 @@ def run_external_2026_validation(hw_db: dict) -> dict:
             e = tc.energy(p_b, p_b, o, 10.0, quant_bits=16, uncached_in_tokens=105, batch=256,
                           kv_bytes_per_tok=kv_b)
             mj.append(e.decode_wh * 3600.0 / o * 1000.0)
-        branch = "EcoLogits fallback (<7B)" if p_b < tc.DENSE_MIN_PARAMS_B else "two-term dense"
+        branch = "two-term dense"
         simple_rows.append({
             "model": lbl, "budget": f"{o_lo} -> {o_hi}",
             "ref_mj": f"{m_lo_mj:.1f} -> {m_hi_mj:.1f}",
@@ -1095,8 +1095,7 @@ def format_markdown(res: dict) -> str:
             "",
             "Model-to-model comparison: SIMPLE Table 7 reports the paper's own *estimated* decode energy, not measurements. "
             "Our column runs the production `energy()` path (GPU decode energy per output token, `B = 256`, BF16, 105-token prompt). "
-            "Qwen3-1.7B falls below the `7B` two-term dense threshold and uses the EcoLogits fallback, whose large per-token "
-            "static term dilutes KV growth; this is a known under-prediction of reasoning-length scaling for small models.",
+            "Both models use the two-term dense formula.",
             "",
             "| Model | Output budget | SIMPLE estimate (mJ/tok) | SIMPLE growth | `grams-per-token` (mJ/tok) | Our growth | Our branch |",
             "|---|---|---|---|---|---|---|",

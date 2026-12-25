@@ -29,5 +29,8 @@ AI assistance: <!-- Enter none or name the tool and its role on this line. -->
 - [ ] If `app/` changed: `cd app && bun test` passes and `python3 scripts/build_npm.py` succeeds locally
 - [ ] A new dataset has rows in `DATA_LICENSES.md` and `CONTRIBUTING.md`; any new tracked report is indexed in `reports/README.md`
 - [ ] `CHANGELOG.md` has a line under Unreleased
-- [ ] I reviewed and can explain all code changes and verified every cited primary source
+- [ ] I reviewed and can explain all code changes
+- [ ] I checked the sources listed below, or the list is empty
 - [ ] No personal usage logs, exports or reports are included
+
+<!-- Paste the output of `python3 scripts/source_review.py list --base origin/main` here. AI tools can prepare the list. Only a person ticks the two "I" boxes or a source. -->
