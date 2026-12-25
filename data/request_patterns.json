@@ -1,0 +1,77 @@
+{
+ "_meta": {
+  "description": "Token counts and hourly demand in public request traces. No energy readings.",
+  "fetched": "2026-12-25",
+  "licence": "CC BY 4.0",
+  "sources": {
+   "azure_code": "https://github.com/Azure/AzurePublicDataset/releases/download/dataset-llm-2024/AzureLLMInferenceTrace_code_1week.csv",
+   "azure_chat": "https://github.com/Azure/AzurePublicDataset/releases/download/dataset-llm-2024/AzureLLMInferenceTrace_conv_1week.csv",
+   "burstgpt": "https://raw.githubusercontent.com/HPMLL/BurstGPT/main/data/BurstGPT_1.csv"
+  }
+ },
+ "traces": {
+  "azure_code": {
+   "requests": 16803695,
+   "without_output": 0,
+   "hours": 166,
+   "input_p10_p50_p90": [
+    320,
+    1930,
+    6251
+   ],
+   "output_p10_p50_p90": [
+    1,
+    8,
+    43
+   ],
+   "input_mean": 2511,
+   "output_mean": 23,
+   "hourly_requests": {
+    "mean": 100119,
+    "peak": 301105
+   }
+  },
+  "azure_chat": {
+   "requests": 27303999,
+   "without_output": 0,
+   "hours": 166,
+   "input_p10_p50_p90": [
+    302,
+    928,
+    3830
+   ],
+   "output_p10_p50_p90": [
+    3,
+    41,
+    342
+   ],
+   "input_mean": 1632,
+   "output_mean": 106,
+   "hourly_requests": {
+    "mean": 163392,
+    "peak": 269237
+   }
+  },
+  "burstgpt": {
+   "requests": 1404294,
+   "without_output": 25443,
+   "hours": 1462,
+   "input_p10_p50_p90": [
+    76,
+    262,
+    1824
+   ],
+   "output_p10_p50_p90": [
+    3,
+    36,
+    276
+   ],
+   "input_mean": 622,
+   "output_mean": 126,
+   "hourly_requests": {
+    "mean": 960,
+    "peak": 33305
+   }
+  }
+ }
+}
