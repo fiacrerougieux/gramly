@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a [short server test](studies/server_meter/SHORT_TEST.md) for anyone with a metered eight-GPU server: three readings in an afternoon, with our predictions frozen in advance.
+
 ## [0.12.0] - 2026-12-25
 
 - **The status line now shows two server loads instead of one middle figure.** For example, `CO2e 0.4-2.7 g on busy servers, 11-59 g on quiet ones`. Providers do not publish the load, and it moves the result more than anything else. `--no-range` still prints one figure, now marked as the default scenario.

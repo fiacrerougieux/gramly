@@ -1,0 +1,160 @@
+{
+ "_meta": {
+  "description": "Predictions frozen before any run of the short server test. Never regenerate.",
+  "estimator_release": "v0.12.0"
+ },
+ "runs": {
+  "h100_steady": {
+   "model": "meta-llama/llama-3.3-70b-instruct",
+   "hardware": "h100",
+   "precision": "fp8",
+   "serving_regime": "interactive",
+   "prompt_tokens": 1000000,
+   "cached_tokens": 0,
+   "output_tokens": 250000,
+   "n_requests": 1000,
+   "made_at": "2026-12-25T05:56:17+00:00",
+   "estimator_version": "0.12.0",
+   "estimator_sha256": "e749100ec7cfc158a4cae4bef0fe25a842432092083ad8135a4c9b1740c0415a",
+   "unit": "J per output token, whole-server electricity before PUE",
+   "default": {
+    "lo_j": 1.0243,
+    "mid_j": 1.5838,
+    "hi_j": 3.1374
+   },
+   "declared_regime": {
+    "lo_j": 1.7013,
+    "mid_j": 4.069,
+    "hi_j": 13.4449
+   },
+   "by_load": {
+    "busy": {
+     "lo_j": 0.1552,
+     "hi_j": 1.0928
+    },
+    "moderate": {
+     "lo_j": 1.4888,
+     "hi_j": 3.326
+    },
+    "light": {
+     "lo_j": 4.4346,
+     "hi_j": 23.757
+    }
+   }
+  },
+  "h100_full": {
+   "model": "meta-llama/llama-3.3-70b-instruct",
+   "hardware": "h100",
+   "precision": "fp8",
+   "serving_regime": "single_node",
+   "prompt_tokens": 5000000,
+   "cached_tokens": 0,
+   "output_tokens": 1250000,
+   "n_requests": 5000,
+   "made_at": "2026-12-25T05:56:17+00:00",
+   "estimator_version": "0.12.0",
+   "estimator_sha256": "e749100ec7cfc158a4cae4bef0fe25a842432092083ad8135a4c9b1740c0415a",
+   "unit": "J per output token, whole-server electricity before PUE",
+   "default": {
+    "lo_j": 1.0243,
+    "mid_j": 1.5838,
+    "hi_j": 3.1374
+   },
+   "declared_regime": {
+    "lo_j": 1.0243,
+    "mid_j": 1.5838,
+    "hi_j": 3.1374
+   },
+   "by_load": {
+    "busy": {
+     "lo_j": 0.1552,
+     "hi_j": 1.0928
+    },
+    "moderate": {
+     "lo_j": 1.4888,
+     "hi_j": 3.326
+    },
+    "light": {
+     "lo_j": 4.4346,
+     "hi_j": 23.757
+    }
+   }
+  },
+  "h200_steady": {
+   "model": "meta-llama/llama-3.3-70b-instruct",
+   "hardware": "h200",
+   "precision": "fp8",
+   "serving_regime": "interactive",
+   "prompt_tokens": 1000000,
+   "cached_tokens": 0,
+   "output_tokens": 250000,
+   "n_requests": 1000,
+   "made_at": "2026-12-25T05:56:17+00:00",
+   "estimator_version": "0.12.0",
+   "estimator_sha256": "e749100ec7cfc158a4cae4bef0fe25a842432092083ad8135a4c9b1740c0415a",
+   "unit": "J per output token, whole-server electricity before PUE",
+   "default": {
+    "lo_j": 0.867,
+    "mid_j": 1.3462,
+    "hi_j": 2.6909
+   },
+   "declared_regime": {
+    "lo_j": 1.443,
+    "mid_j": 3.4586,
+    "hi_j": 11.4873
+   },
+   "by_load": {
+    "busy": {
+     "lo_j": 0.1319,
+     "hi_j": 0.9289
+    },
+    "moderate": {
+     "lo_j": 1.2654,
+     "hi_j": 2.827
+    },
+    "light": {
+     "lo_j": 3.7694,
+     "hi_j": 20.193
+    }
+   }
+  },
+  "h200_full": {
+   "model": "meta-llama/llama-3.3-70b-instruct",
+   "hardware": "h200",
+   "precision": "fp8",
+   "serving_regime": "single_node",
+   "prompt_tokens": 5000000,
+   "cached_tokens": 0,
+   "output_tokens": 1250000,
+   "n_requests": 5000,
+   "made_at": "2026-12-25T05:56:17+00:00",
+   "estimator_version": "0.12.0",
+   "estimator_sha256": "e749100ec7cfc158a4cae4bef0fe25a842432092083ad8135a4c9b1740c0415a",
+   "unit": "J per output token, whole-server electricity before PUE",
+   "default": {
+    "lo_j": 0.867,
+    "mid_j": 1.3462,
+    "hi_j": 2.6909
+   },
+   "declared_regime": {
+    "lo_j": 0.867,
+    "mid_j": 1.3462,
+    "hi_j": 2.6909
+   },
+   "by_load": {
+    "busy": {
+     "lo_j": 0.1319,
+     "hi_j": 0.9289
+    },
+    "moderate": {
+     "lo_j": 1.2654,
+     "hi_j": 2.827
+    },
+    "light": {
+     "lo_j": 3.7694,
+     "hi_j": 20.193
+    }
+   }
+  }
+ }
+}
