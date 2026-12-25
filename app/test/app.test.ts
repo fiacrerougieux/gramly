@@ -8,6 +8,7 @@ import { AppDatabase } from "../src/db.ts";
 import { EmissionsClient, type EmissionRequest, type EmissionResult } from "../src/emissions.ts";
 import { EXTRA_MODELS } from "../src/estimator_profiles.ts";
 import { importLocalSessions, scanLocalSessions, sessionRackProfile } from "../src/importers/index.ts";
+import { approvalText, createSecurityExtension } from "../src/extensions/security.ts";
 import { ApprovalManager } from "../src/security/approvals.ts";
 import {
   APP_CODE,
@@ -529,6 +530,32 @@ describe("Phase B: Security boundaries (jail, env scrubbing, fail-closed sandbox
     expect((await runShell("exit 3", tmpDir, quiet)).exitCode).toBe(3);
     expect(Date.now() - start).toBeLessThan(6000);
   }, 15_000);
+
+  test("approval prompt shows the whole command or edit, including hidden characters", async () => {
+    const command = `echo start\n${"echo filler; ".repeat(60)}\necho LAST-LINE`;
+    const approvals = new ApprovalManager();
+    let handler: (event: unknown) => Promise<unknown> = async () => undefined;
+    createSecurityExtension({
+      chatId: "c1",
+      workspaceDir: tmpDir,
+      approvals,
+      bashRunner: { ensureInitialized: async () => ({ available: true }) } as unknown as SandboxedBashRunner,
+      onApprovalRequired: (p) => {
+        expect(p.summary).toContain(command);
+        expect(p.summary).toContain("(3 lines)");
+        approvals.decide(p.id, false, "read it");
+      },
+    })({ on: (_: string, h: typeof handler) => { handler = h; } } as never);
+    expect(await handler({ toolName: "bash", input: { command } })).toEqual({ block: true, reason: "read it" });
+
+    const edit = approvalText("edit", { path: "a.ts", edits: [{ oldText: "one", newText: "x".repeat(500) }, { oldText: "two", newText: "END" }] });
+    for (const part of ["a.ts", "2 changes", "one", "x".repeat(500), "two", "END"]) expect(edit).toContain(part);
+    expect(approvalText("write", { path: "b.ts", content: "y".repeat(500) })).toContain("y".repeat(500));
+    expect(approvalText("edit", { path: "c.ts", odd: "shape" })).toContain('"odd": "shape"');
+    expect(approvalText("bash", { command: "ls \u202Etxt\r\u200B" })).toContain("ls \\u{202e}txt\\u{d}\\u{200b}");
+    const page = fs.readFileSync(path.join(import.meta.dir, "../public/app.js"), "utf8");
+    expect(page).toContain("${esc(approval.summary)}</pre>");
+  });
 
   test("ApprovalManager resolves Allow/Deny and cancels on AbortSignal without deadlocking", async () => {
     const approvals = new ApprovalManager();

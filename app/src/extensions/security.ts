@@ -29,6 +29,29 @@ export interface SecurityExtensionOptions {
 
 const FILE_TOOLS = new Set(["read", "write", "edit", "ls", "find", "grep"]);
 
+/** Control, zero-width and text-direction characters, which can hide or reorder what the reader sees. */
+const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g;
+
+/** Everything the user is about to allow. Never shortened: people can only approve what they can read. */
+export function approvalText(toolName: string, input: Record<string, unknown>): string {
+  const lines = (s: string) => `${s.split("\n").length} line${s.includes("\n") ? "s" : ""}`;
+  let text: string;
+  if (toolName === "bash" && typeof input.command === "string") {
+    text = `Run bash (${lines(input.command)}):\n${input.command}`;
+  } else if (toolName === "write" && typeof input.content === "string") {
+    text = `Write ${String(input.path ?? "")} (${lines(input.content)}):\n${input.content}`;
+  } else if (toolName === "edit" && Array.isArray(input.edits)) {
+    const edits = input.edits as { oldText?: unknown; newText?: unknown }[];
+    text = [
+      `Edit ${String(input.path ?? "")} (${edits.length} change${edits.length === 1 ? "" : "s"}):`,
+      ...edits.map((e, i) => `Change ${i + 1}, replace:\n${String(e?.oldText ?? "")}\nwith:\n${String(e?.newText ?? "")}`),
+    ].join("\n");
+  } else {
+    text = `${toolName}:\n${JSON.stringify(input, null, 2)}`;
+  }
+  return text.replace(HIDDEN, (c) => `\\u{${c.charCodeAt(0).toString(16)}}`);
+}
+
 /**
  * Layer 1 + 2 + 4 pi extension:
  * - Enforces workspace jail on all file tools (symlink-safe)
@@ -67,10 +90,7 @@ export function createSecurityExtension(options: SecurityExtensionOptions) {
 
       // Layer 4: Approval prompt for bash, write, edit
       if (toolName === "bash" || toolName === "write" || toolName === "edit") {
-        const summary =
-          toolName === "bash"
-            ? `Run bash: ${String(input.command ?? "").slice(0, 140)}`
-            : `${toolName} file: ${String(input.path ?? "")}`;
+        const summary = approvalText(toolName, input);
         const decision = await options.approvals.request(
           {
             chatId: options.chatId,

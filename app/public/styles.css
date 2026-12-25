@@ -209,6 +209,8 @@ input, select, textarea {
   gap: 12px;
   flex-wrap: wrap;
 }
+.approval-body { flex: 1 1 100%; min-width: 0; }
+.approval-body pre { margin: 8px 0 0; max-height: 40vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px var(--mono); }
 
 .span-tree { display: flex; flex-direction: column; gap: 6px; }
 .span-row {
