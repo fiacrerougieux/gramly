@@ -1138,7 +1138,11 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
         )
         tie_pref = {"order": tie["tie_tags"], "allow_fallbacks": True}
         lines.append(f"Tie-set OpenRouter provider filter (note: allow_fallbacks=True may route outside tie-set on error): {json.dumps(tie_pref)}")
-        lines.append(f"Conservative upper-bound pick only (allow_fallbacks=False preserves strict attribution): {json.dumps(best.provider_preference())}")
+        highs = [s.carbon_g_high for s in scores if s.carbon_g_high is not None]
+        # Only the lowest upper bound earns this label. Sorting by price or speed can list another endpoint first.
+        label = ("Conservative upper-bound pick only" if highs and best.carbon_g_high == min(highs)
+                 else "First-listed endpoint under this sort, not a carbon pick")
+        lines.append(f"{label} (allow_fallbacks=False preserves strict attribution): {json.dumps(best.provider_preference())}")
     else:
         lines.append(f"Recommended OpenRouter provider filter (model score P>={tie['threshold']:.2f} lower attributed CO2e, "
                      f"not a calibrated probability; allow_fallbacks=False): {json.dumps(best.provider_preference())}")

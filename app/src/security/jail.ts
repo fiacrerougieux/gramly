@@ -103,7 +103,17 @@ const SECRET_PATTERNS: RegExp[] = [
   /sk-[A-Za-z0-9_-]{20,}/g,
   /AIza[0-9A-Za-z_-]{25,}/g,
   /gh[pousr]_[A-Za-z0-9]{20,}/g,
-  /AKIA[0-9A-Z]{16}/g,
+  /github_pat_[A-Za-z0-9_]{20,}/g,
+  /glpat-[A-Za-z0-9_-]{20,}/g,
+  /(?:AKIA|ASIA)[0-9A-Z]{16}/g,
+  /xox[a-z]-[A-Za-z0-9-]{10,}/g,
+  /xapp-[A-Za-z0-9-]{10,}/g,
+  /gsk_[A-Za-z0-9]{20,}/g,
+  /hf_[A-Za-z0-9]{20,}/g,
+  /xai-[A-Za-z0-9_-]{20,}/g,
+  /npm_[A-Za-z0-9]{30,}/g,
+  // JSON Web Tokens: a base64url header and payload that both start with {"
+  /eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g,
 ];
 
 export function redactSecrets(text: string): string {

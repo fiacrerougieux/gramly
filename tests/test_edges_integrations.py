@@ -47,7 +47,9 @@ class Spans(unittest.TestCase):
         processor = otel.CarbonSpanProcessor()
         for span in (done, bad):
             processor._on_ending(span)
-        self.assertEqual(processor._enriched_ids, {id(done)})
+        # Both are remembered until on_end, so neither is counted twice.
+        self.assertEqual(processor._enriched_ids, {id(done), id(bad)})
+        self.assertEqual(processor.summary()["skipped_models"], {"missing/model": 1})
         sink = Mock()
         otel.CarbonSpanExporter(sink).export([done, bad])
         sink.export.assert_called_once_with([done, bad])

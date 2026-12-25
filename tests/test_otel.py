@@ -185,6 +185,16 @@ class SpanEnrichmentAndProcessors(unittest.TestCase):
         self.assertTrue(proc.force_flush())
         proc.shutdown()
 
+    def test_processor_counts_spans_it_cannot_estimate(self):
+        """A closed model used to leave the totals at zero with no sign that a call was missed."""
+        proc = otel.CarbonSpanProcessor()
+        span = _FakeMutableSpan(self.CLOSED_ATTRS)
+        proc.on_ending(span)
+        proc.on_end(span)
+        summary = proc.summary()
+        self.assertEqual((summary["spans_enriched"], summary["spans_skipped"]), (0, 1))
+        self.assertEqual(list(summary["skipped_models"].values()), [1])
+
     def test_carbon_span_exporter_wraps_immutable_readable_spans(self):
         downstream = _RecordingExporter()
         wrapper = otel.CarbonSpanExporter(downstream, allow_closed_size_assumptions=True)

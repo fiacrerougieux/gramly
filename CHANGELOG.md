@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **OpenTelemetry totals now say what they left out.** `summary()` reports `spans_skipped` and `skipped_models`. Closed models are skipped by default, so a total of zero could look like no emissions.
+- When you rank endpoints by price or speed, the first one is no longer called the "conservative upper-bound pick" unless it has the lowest upper bound.
+- Security: the report cache is readable only by you, redaction covers more key formats (GitHub fine-grained, GitLab, Slack, Groq, Hugging Face, xAI, npm and JWT), trace uploads stop at 32 MiB, and a crafted model name can no longer stall a report. `SECURITY.md` explains three advisories in dashboard packages.
 - Contributors can rebuild every generated file with one command, `python3 scripts/regenerate.py`. The release script now runs it and the tests before it tags, and updates the dashboard's version too.
 - You can now email gramly.research@gmail.com to share a meter reading or ask about the research in private. The meter reading form no longer requires a public source.
 - **Generation speeds now come from OpenRouter's airline benchmark (CC BY 4.0).** The old figures came from a source without an open licence. Speeds fill in calls your logs do not time. For a typical coding call, the middle estimate rises about 3% across the 18 models covered. Gemini 4 Neon, GPT-5.2 and GPT-5.2 Codex have no open figure, so their untimed calls rise by about a third and get a wider range.

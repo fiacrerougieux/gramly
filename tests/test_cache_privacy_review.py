@@ -6,9 +6,12 @@ rewritten so the old rows are not left in the file's free pages.
 """
 
 import json
+import os
 import re
 import sqlite3
+import stat
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -109,6 +112,32 @@ class StoredCallIdentity(unittest.TestCase):
             self.assertEqual(set(first), {c.call_id for c in calls})
             self.assertTrue(all(STORED_ID.match(c) for c in first))
             store.close()
+
+
+class OnlyThisUserCanReadIt(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "Windows uses folder permissions, not file modes")
+    def test_new_and_existing_caches_are_private(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, exists in (("new.sqlite", False), ("old.sqlite", True)):
+                db = Path(d) / name
+                if exists:
+                    sqlite3.connect(str(db)).close()
+                    db.touch()
+                    db.chmod(0o644)
+                store = ui.UsageStore(db)
+                store.set_meta("k", "v")
+                modes = {p.name: stat.S_IMODE(p.stat().st_mode) for p in Path(d).glob(name + "*")}
+                store.close()
+                self.assertEqual(set(modes.values()), {0o600}, modes)
+
+
+class LongModelNames(unittest.TestCase):
+    def test_many_open_brackets_take_no_time(self):
+        """A crafted name used to take seconds, growing with the square of its length."""
+        start = time.perf_counter()
+        ui.model_slug("[" * 200_000, "anthropic")
+        self.assertLess(time.perf_counter() - start, 1)
+        self.assertEqual(ui.model_slug("claude-opus-4-6[1m]", "anthropic"), "anthropic/claude-opus-4.6")
 
 
 class OldCacheMigration(unittest.TestCase):

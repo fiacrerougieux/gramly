@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { streamSSE } from "hono/streaming";
 import fs from "node:fs";
 import os from "node:os";
@@ -18,6 +19,8 @@ import {
 import { ApprovalManager } from "./security/approvals.ts";
 import { SandboxedBashRunner } from "./security/jail.ts";
 import { ingestOtlpJson } from "./tracing/otlp.ts";
+
+const MAX_UPLOAD_BYTES = 32 * 1024 * 1024;
 
 export interface AppServerOptions {
   port?: number;
@@ -140,7 +143,7 @@ export function createApp(options?: AppServerOptions) {
   app.post("/api/import-export/:source", async c=>{
     const agent=c.req.param("source");
     if(agent!=="cursor" && agent!=="otel") return c.json({ok:false},400);
-    const max=32*1024*1024;
+    const max=MAX_UPLOAD_BYTES;
     const length=Number(c.req.header("content-length"));
     if(!Number.isSafeInteger(length)||length<1||length>max) return c.json({ok:false},413);
     const text=await c.req.text();
@@ -304,7 +307,7 @@ export function createApp(options?: AppServerOptions) {
   });
 
   // ---- OTLP/HTTP JSON Trace Intake & Traces API ----
-  app.post("/v1/traces", async (c) => {
+  app.post("/v1/traces", bodyLimit({ maxSize: MAX_UPLOAD_BYTES, onError: c => c.json({ ok: false, error: "Trace body is over 32 MiB" }, 413) }), async (c) => {
     try {
       const payload = (await c.req.json()) as Record<string, unknown>;
       const res = await ingestOtlpJson(payload, db, emissions);
