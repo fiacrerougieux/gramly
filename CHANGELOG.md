@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Two new studies test our assumptions. No estimates change.** [Hourly grid variation](reports/Hourly%20grid%20variation.md) compares our annual grid figures with a year of hourly readings in 16 zones. [Request patterns](reports/Request%20patterns.md) compares the calculator's starting request with real ones from Azure and BurstGPT.
+
 ## [0.12.0] - 2026-12-25
 
 - **The status line now shows two server loads instead of one middle figure.** For example, `CO2e 0.4-2.7 g on busy servers, 11-59 g on quiet ones`. Providers do not publish the load, and it moves the result more than anything else. `--no-range` still prints one figure, now marked as the default scenario.
