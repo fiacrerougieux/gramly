@@ -235,7 +235,7 @@ Machine-readable citation metadata lives in [`CITATION.cff`](./CITATION.cff) (CF
 
 Plain-text citation:
 
-> Rougieux, F. (2026). *Gramly (grams-per-token)* (Version 0.11.1) [Computer software]. https://github.com/fiacrerougieux/gramly
+> Rougieux, F. (2026). *Gramly (grams-per-token)* (Version 0.12.0) [Computer software]. https://github.com/fiacrerougieux/gramly
 
 BibTeX:
 
@@ -243,7 +243,7 @@ BibTeX:
 @software{rougieux_gramly_2026,
   author  = {Rougieux, Fiacre},
   title   = {Gramly (grams-per-token)},
-  version = {0.11.1},
+  version = {0.12.0},
   year    = {2026},
   license = {MIT},
   url     = {https://github.com/fiacrerougieux/gramly}

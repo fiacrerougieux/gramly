@@ -1,6 +1,6 @@
 # Model validation report
 
-*Generated: 2026-12-25 (`grams-per-token v0.11.1`) by `scripts/validate_model.py`.*
+*Generated: 2026-12-25 (`grams-per-token v0.12.0`) by `scripts/validate_model.py`.*
 
 Offline calibration and validation across vendored ML.ENERGY v3, SemiAnalysis InferenceX and MLCommons MaxQ wall measurements.
 

@@ -13,9 +13,9 @@
     "sha256": "6e5eea3c6c380b5be7c20ab18cd9a94fd1ac8036ddafa6cdb9b013e37e4ebae2"
   },
   "provenance": {
-    "estimator_version": "0.11.1",
+    "estimator_version": "0.12.0",
     "code": {
-      "commit": "d007c2fc6b70ac0d109434306a7f834959773d63",
+      "commit": "346d169c96e3fe2adf882af386718dc0ab2518c3",
       "dirty": true
     },
     "inputs": {
@@ -31,7 +31,7 @@
     }
   },
   "sources": {
-    "token_carbon.py": "b25d21195b6ff6a628e93d8e192b658eff68771dba308540a4486da7be354674",
+    "token_carbon.py": "e749100ec7cfc158a4cae4bef0fe25a842432092083ad8135a4c9b1740c0415a",
     "grid.py": "0b27bce9c3dcb327930fe7cc10ae98b7728226b5a24947f74ddbdabe116a7d5a",
     "router.py": "63ebab942d5b331e2ac3cc55422f14ea41f9b7941a262fdc4c876c9cc6b28150",
     "provenance.py": "3a562141a3c2ce224cda0897136e7118884467e660640febe71d59a5a0a526b1",
