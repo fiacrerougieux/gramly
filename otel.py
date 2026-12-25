@@ -449,6 +449,7 @@ class CarbonSpanProcessor:
         self.footprint_kwargs = dict(footprint_kwargs or {})
         self._enriched_ids: set[int] = set()
         self._spans_enriched = 0
+        self._skipped: dict[str, int] = {}
         self._usage_g_low = 0.0
         self._usage_g_mid = 0.0
         self._usage_g_high = 0.0
@@ -475,6 +476,9 @@ class CarbonSpanProcessor:
                 footprint_kwargs=self.footprint_kwargs,
             )
         except ValueError:
+            self._enriched_ids.add(sid)  # on_end follows on_ending for the same span: count it once
+            model = str(gen["model"])
+            self._skipped[model] = self._skipped.get(model, 0) + 1
             return None
 
         cattrs = carbon_attributes(fp, prefix=self.prefix, size_assumed=assumed)
@@ -510,9 +514,15 @@ class CarbonSpanProcessor:
         self._enriched_ids.discard(id(span))
 
     def summary(self) -> dict[str, Any]:
-        """Return cumulative modelled CO2e and energy totals observed by this processor."""
+        """Return cumulative modelled CO2e and energy totals observed by this processor.
+
+        The totals leave out ``spans_skipped``: LLM spans with no estimate, usually because the maker does not
+        publish the model's size. A zero total with skipped spans means unknown, not zero emissions.
+        """
         return {
             "spans_enriched": self._spans_enriched,
+            "spans_skipped": sum(self._skipped.values()),
+            "skipped_models": dict(self._skipped),
             "usage_g_low": round(self._usage_g_low, 6),
             "usage_g_mid": round(self._usage_g_mid, 6),
             "usage_g_high": round(self._usage_g_high, 6),

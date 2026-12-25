@@ -142,7 +142,10 @@ from grams_per_token.otel import CarbonSpanExporter, CarbonSpanProcessor, enrich
 
 # Or use CarbonSpanProcessor directly (OTel SDK >= 1.29 on_ending + local summary):
 processor = CarbonSpanProcessor()  # offline=True, closed-model assumptions opt-in
+processor.summary()                # totals, plus spans_skipped and skipped_models
 ```
+
+Closed models such as Claude and GPT are skipped by default, because their makers do not publish a size. Check `spans_skipped` before reading a low total as low emissions. To include them with an assumed size, pass `allow_closed_size_assumptions=True`.
 
 Both OTel GenAI (`gen_ai.provider.name` / `gen_ai.system`, `gen_ai.usage.*`) and OpenInference (`llm.model_name`, `llm.token_count.*`) span attributes are normalised automatically (and also accepted by the Gramly dashboard's `/v1/traces` OTLP receiver).
 

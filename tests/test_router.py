@@ -178,6 +178,11 @@ class RouterTests(unittest.TestCase):
         table = router.format_table([best, endpoint("near", 2.0)])
         self.assertIn("Moderate server load could reverse 1 more.", table)
         self.assertNotIn("Recommended OpenRouter provider filter", table)
+        self.assertIn("Conservative upper-bound pick only", table)
+        # Sorted by price, the cheapest comes first. It must not be presented as the carbon pick.
+        by_price = router.format_table([endpoint("cheap", 1.005), endpoint("best", 1.0)])
+        self.assertIn("First-listed endpoint under this sort, not a carbon pick", by_price)
+        self.assertNotIn("upper-bound pick", by_price)
         self.assertFalse(router.confidence_tie_set([best, endpoint("far", 3.0)])["abstain"])
         # We have no load readings for non-GPU chips, so the score decides alone.
         self.assertFalse(router.confidence_tie_set([best, endpoint("chip", 2.0, hardware_class="non_gpu")])["abstain"])

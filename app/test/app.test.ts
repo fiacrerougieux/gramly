@@ -393,6 +393,16 @@ describe("Phase B: Security boundaries (jail, env scrubbing, fail-closed sandbox
     const scrubbed = redactSecrets("leaked sk-ant-abcdefghijklmnop and AKIAIOSFODNN7EXAMPLE");
     expect(scrubbed).not.toContain("sk-ant-");
     expect(scrubbed).not.toContain("AKIAIOSFODNN7EXAMPLE");
+
+    // Made-up values, joined here so secret scanners do not flag the file.
+    const filler = "Ab3dEf6hIj9kLm2nOp5qRs8tUv1wXy4z";
+    for (const prefix of ["github_pat" + "_", "glpat" + "-", "xoxb" + "-", "xapp" + "-", "gsk" + "_", "hf" + "_", "xai" + "-", "npm" + "_"]) {
+      expect(redactSecrets(`key ${prefix}${filler} end`)).toBe("key [REDACTED_SECRET] end");
+    }
+    const token = [btoa('{"alg":"HS256"}'), btoa('{"sub":"user-1"}'), filler].join(".").replaceAll("=", "");
+    expect(redactSecrets(`Bearer ${token}`)).toBe("Bearer [REDACTED_SECRET]");
+    const plain = "npm_config_cache and hf_hub plus gsk_ are names, not keys";
+    expect(redactSecrets(plain)).toBe(plain);
   });
 
   test("chat can read Gramly's own files but not change them", () => {
@@ -617,6 +627,9 @@ describe("Phase C & D: OTLP trace intake, CSRF protection, and Refine loop with 
         body: "{}",
       });
       expect(csrfRes.status).toBe(403);
+
+      const oversized = await request("/v1/traces", { method: "POST", body: " ".repeat(32 * 1024 * 1024 + 1) });
+      expect(oversized.status).toBe(413);
 
       // Ingest Trace 1 (with LLM call + blocked security span)
       const nowNs = Date.now() * 1_000_000;

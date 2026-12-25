@@ -24,6 +24,7 @@ Message text is never read into a record. Standard library only.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -168,7 +169,7 @@ def model_slug(raw: str, maker: str) -> str:
     gpt-5.4 -> openai/gpt-5.4. Names that already carry a maker prefix are kept.
     """
     s = (raw or "").strip().lower()
-    s = re.sub(r"\[[^\]]*\]$", "", s)          # claude-opus-4-6[1m]
+    s = re.sub(r"\[[^\[\]]*\]$", "", s)        # claude-opus-4-6[1m]; no "[" inside, or long names take seconds
     if not s:
         return ""
     if "/" in s:
@@ -1069,9 +1070,18 @@ class UsageStore:
         self.path = Path(path) if path else None
         if self.path:
             self.path.parent.mkdir(parents=True, exist_ok=True)
+            self._make_private(self.path)
         self.db = sqlite3.connect(str(self.path) if self.path else ":memory:")
         self.db.execute("PRAGMA journal_mode=WAL") if self.path else None
         self._init()
+
+    @staticmethod
+    def _make_private(path: Path) -> None:
+        """Only this user may read the cache. SQLite gives its side files the same mode as the database."""
+        os.close(os.open(path, os.O_CREAT | os.O_RDWR, 0o600))
+        for p in (path, *(path.with_name(path.name + s) for s in ("-wal", "-shm"))):
+            with contextlib.suppress(OSError):  # not there, or shared by a user who does not own it
+                p.chmod(0o600)
 
     def _init(self) -> None:
         cur = self.db.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")

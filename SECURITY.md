@@ -11,13 +11,23 @@ This repository contains four components with different trust boundaries:
    - **Network access** includes the selected chat provider, provider tests, Ollama discovery, optional `PHOENIX_OTLP_URL` trace export and grid APIs when configured. Ollama models are registered in memory. The dashboard does not write to `~/.pi/agent/models.json`. Approved sandboxed shell commands can access the domains in `DEFAULT_ALLOWED_DOMAINS`. Only approve commands you understand.
    - **Shell commands** receive only a fixed list of environment variables that common tools need, such as `PATH` and `HOME`. They can write only to the workspace. They cannot read the rest of your home folder, other users' folders or mounted drives, except for common language tools such as `~/.bun` and `~/.nvm`. They can still read system folders and the system temp folder, and everything in the workspace apart from protected names such as `.env` and `.git` at its top level. What a command prints goes to the chat model you selected. A timeout, a cancel or more than 10 MB of output stops the command and everything it started.
    - **Workspace tools** need `GRAMLY_WORKSPACE`. Chat is off without it. They cannot change Gramly's own files, even when the workspace contains them. Automatic project extensions and MCP are disabled. Chat requests approval for shell commands and edits. The dashboard asks for confirmation before applying or rolling back a reviewed note in `.pi/`. These controls cannot protect against concurrent changes by another local process. Use a trusted project directory.
-4. **GitHub Actions workflows (`.github/workflows/`):** All actions are pinned to full commit SHAs; `refresh-volumes.yml` runs read-only, and `disclosure-watch.yml` separates read-only secret access from pull-request creation.
+4. **GitHub Actions workflows (`.github/workflows/`):** All actions are pinned to full commit SHAs; `refresh-volumes.yml` runs read-only, and `disclosure-watch.yml` separates read-only secret access from the job that saves its record and opens an issue.
 
 Areas of particular security interest include:
 - Workspace jail, symlink handling, `workspaceDir` validation, unapproved `.pi/` writes (`/api/refinements/:id/apply`), command sandboxing / egress domains and workspace extension loading in `app/`.
 - Localhost CSRF, DNS rebinding, `Origin`/`Host` validation, `/v1/traces` ingestion and sidecar access control in `app/`.
 - Prompt/log injection or unsafe HTML rendering in `report.py` and `app/public/`.
 - Supply-chain or secret-exposure risks in `.github/workflows/` and `scripts/`.
+
+## Known dependency advisories
+
+`bun audit` in `app/` reports three advisories, checked on 25 December 2026. Gramly does not reach the affected code in any of them. We update when the packages that pin these versions do.
+
+| Package | Advisory | Why it is not reached |
+|---|---|---|
+| zod 3.25 (high) | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) | The flaw is in version 4 array schemas. The sandbox package imports the older `zod/v3`, and nothing imports the OpenAI package's zod helper. |
+| semver 7.8.5 (moderate) | [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) | Needs a very long version range from an outsider. The pi agent reads ranges only from your own list of pi packages. |
+| minimatch 11.0.9 (low) | [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w) | Needs an attacker to supply the options object. The pi agent sets those options in its own code. |
 
 ## Supported versions
 
