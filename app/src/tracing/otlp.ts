@@ -123,7 +123,7 @@ export async function ingestOtlpJson(
 
         if (kind === "llm" && model && (inputTokens > 0 || outputTokens > 0)) {
           const est = await emissions.estimate({
-            id: spanId,
+            id: `${traceId}:${spanId}`,
             agent: service,
             model,
             provider,

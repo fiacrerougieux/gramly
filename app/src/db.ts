@@ -90,6 +90,40 @@ export interface RefinementRow {
   after_trace_id: string | null;
 }
 
+// A span ID is unique only within its trace.
+const SPAN_COLUMNS = `
+        trace_id TEXT NOT NULL,
+        span_id TEXT NOT NULL,
+        parent_id TEXT,
+        service TEXT NOT NULL DEFAULT 'pi',
+        name TEXT NOT NULL,
+        kind TEXT NOT NULL DEFAULT 'other',
+        start_ns INTEGER NOT NULL,
+        end_ns INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'ok',
+        model TEXT,
+        provider TEXT,
+        input_tokens INTEGER NOT NULL DEFAULT 0,
+        output_tokens INTEGER NOT NULL DEFAULT 0,
+        cache_read_tokens INTEGER NOT NULL DEFAULT 0,
+        cache_write_tokens INTEGER NOT NULL DEFAULT 0,
+        reasoning_tokens INTEGER NOT NULL DEFAULT 0,
+        cost_usd REAL NOT NULL DEFAULT 0,
+        co2e_g_low REAL NOT NULL DEFAULT 0,
+        co2e_g_mid REAL NOT NULL DEFAULT 0,
+        co2e_g_high REAL NOT NULL DEFAULT 0,
+        embodied_g REAL NOT NULL DEFAULT 0,
+        energy_wh REAL NOT NULL DEFAULT 0,
+        size_kind TEXT,
+        location_confidence TEXT,
+        notes TEXT,
+        input TEXT,
+        output TEXT,
+        attrs TEXT,
+        chat_id TEXT,
+        PRIMARY KEY(trace_id, span_id)
+`;
+
 export class AppDatabase {
   readonly db: Database;
 
@@ -112,7 +146,7 @@ export class AppDatabase {
 
   private migrate(): void {
     const { user_version } = this.db.query("PRAGMA user_version").get() as { user_version: number };
-    if (user_version > 2) throw new Error("This database requires a newer version of Gramly");
+    if (user_version > 3) throw new Error("This database requires a newer version of Gramly");
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS import_stats (
         id INTEGER PRIMARY KEY, skipped INTEGER, duplicates INTEGER, errors INTEGER
@@ -204,38 +238,7 @@ export class AppDatabase {
         INSERT INTO messages_fts(rowid, text) VALUES (new.id, new.text);
       END;
 
-      CREATE TABLE IF NOT EXISTS spans (
-        trace_id TEXT NOT NULL,
-        span_id TEXT PRIMARY KEY,
-        parent_id TEXT,
-        service TEXT NOT NULL DEFAULT 'pi',
-        name TEXT NOT NULL,
-        kind TEXT NOT NULL DEFAULT 'other',
-        start_ns INTEGER NOT NULL,
-        end_ns INTEGER NOT NULL,
-        status TEXT NOT NULL DEFAULT 'ok',
-        model TEXT,
-        provider TEXT,
-        input_tokens INTEGER NOT NULL DEFAULT 0,
-        output_tokens INTEGER NOT NULL DEFAULT 0,
-        cache_read_tokens INTEGER NOT NULL DEFAULT 0,
-        cache_write_tokens INTEGER NOT NULL DEFAULT 0,
-        reasoning_tokens INTEGER NOT NULL DEFAULT 0,
-        cost_usd REAL NOT NULL DEFAULT 0,
-        co2e_g_low REAL NOT NULL DEFAULT 0,
-        co2e_g_mid REAL NOT NULL DEFAULT 0,
-        co2e_g_high REAL NOT NULL DEFAULT 0,
-        embodied_g REAL NOT NULL DEFAULT 0,
-        energy_wh REAL NOT NULL DEFAULT 0,
-        size_kind TEXT,
-        location_confidence TEXT,
-        notes TEXT,
-        input TEXT,
-        output TEXT,
-        attrs TEXT,
-        chat_id TEXT
-      );
-      CREATE INDEX IF NOT EXISTS spans_trace_idx ON spans(trace_id);
+      CREATE TABLE IF NOT EXISTS spans (${SPAN_COLUMNS});
       CREATE INDEX IF NOT EXISTS spans_start_idx ON spans(start_ns DESC);
 
       CREATE TABLE IF NOT EXISTS refinements (
@@ -261,6 +264,17 @@ export class AppDatabase {
       // Invalidate only file fingerprints. Keep the archive until a successful re-import.
       this.db.exec("BEGIN IMMEDIATE; DELETE FROM imported_files; PRAGMA user_version = 2; COMMIT;");
     }
+    if (user_version < 3) {
+      // Earlier versions keyed spans by span ID alone, so a repeated ID replaced another trace's span.
+      this.db.exec(`BEGIN IMMEDIATE;
+        DROP INDEX IF EXISTS spans_trace_idx; DROP INDEX IF EXISTS spans_start_idx;
+        ALTER TABLE spans RENAME TO spans_v2;
+        CREATE TABLE spans (${SPAN_COLUMNS});
+        INSERT INTO spans SELECT * FROM spans_v2;
+        DROP TABLE spans_v2;
+        CREATE INDEX spans_start_idx ON spans(start_ns DESC);
+        PRAGMA user_version = 3; COMMIT;`);
+    }
   }
 
   // ---- Imported files & Sessions ----
@@ -281,9 +295,11 @@ export class AppDatabase {
   }
 
   /** Sessions with message text, or with a title that may come from it (usage-only sources have no file_path). */
-  savedText(): { sessions: number } {
-    return this.db.query(`SELECT count(*) AS sessions FROM sessions WHERE id IN (SELECT session_id FROM messages)
-      OR (file_path IS NOT NULL AND title <> project || ' session')`).get() as { sessions: number };
+  savedText(): { sessions: number; traces: number } {
+    return this.db.query(`SELECT (SELECT count(*) FROM sessions WHERE id IN (SELECT session_id FROM messages)
+      OR (file_path IS NOT NULL AND title <> project || ' session')) AS sessions,
+      (SELECT count(DISTINCT trace_id) FROM spans WHERE coalesce(input, output, attrs) IS NOT NULL) AS traces`)
+      .get() as { sessions: number; traces: number };
   }
 
   /** Remove a session with its text, usage and file record. The original transcript is not touched. */
@@ -298,15 +314,19 @@ export class AppDatabase {
     return removed;
   }
 
-  /** Remove all imported message text and the titles taken from it. Usage totals stay. */
-  deleteAllText(): number {
-    const { sessions } = this.savedText();
+  /** Remove message text, the titles taken from it, and the prompts, replies and attributes kept in traces.
+   * Usage totals stay. */
+  deleteAllText(): { sessions: number; traces: number } {
+    const deleted = this.savedText();
     this.db.transaction(() => {
       this.db.query("UPDATE sessions SET title = project || ' session' WHERE file_path IS NOT NULL").run();
       this.db.query("DELETE FROM messages").run();
+      this.db.query("UPDATE spans SET input = NULL, output = NULL, attrs = NULL").run();
+      // This is the only rationale that quotes a span's output.
+      this.db.query("UPDATE refinements SET rationale = 'A blocked action (details deleted).' WHERE rationale LIKE 'Span % was blocked: %'").run();
     })();
     this.purge();
-    return sessions;
+    return deleted;
   }
 
   // Deleted words can survive in the search index, the write-ahead log and pages freed by earlier

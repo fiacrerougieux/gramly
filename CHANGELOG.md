@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **"Delete saved text" in the dashboard now also deletes the prompts, replies and attributes kept in traces.** They used to stay. If you used the button before, use it again. Chat transcripts that pi saves in its own folder are separate files and stay.
+- Traces from different programs can reuse the same span ID without replacing each other's spans.
+- Dated model IDs with a maker, such as `openai/gpt-5-2025-08-07`, now get the price and size of the undated model in Python too. The JavaScript fallback already did this.
+
 ## [0.12.0] - 2026-12-25
 
 - **The status line now shows two server loads instead of one middle figure.** For example, `CO2e 0.4-2.7 g on busy servers, 11-59 g on quiet ones`. Providers do not publish the load, and it moves the result more than anything else. `--no-range` still prints one figure, now marked as the default scenario.
