@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Contributors can check the sources behind disclosure grades on a local page with `python3 scripts/source_review.py serve`. It shows each grade, its quote and a link to the passage, and saves who checked it. `check` tests whether each quote is still on its page. No grade has been checked by a person this way yet.
+- **"Delete saved text" in the dashboard now also deletes the prompts, replies and attributes kept in traces.** They used to stay. If you used the button before, use it again. Chat transcripts that pi saves in its own folder are separate files and stay.
+- Traces from different programs can reuse the same span ID without replacing each other's spans.
+- Dated model IDs with a maker, such as `openai/gpt-5-2025-08-07`, now get the price and size of the undated model in Python too. The JavaScript fallback already did this.
 
 ## [0.12.0] - 2026-12-25
 

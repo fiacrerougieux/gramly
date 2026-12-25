@@ -146,10 +146,19 @@ PRICE_ALIASES = {
 }
 
 
+def listed_model(model: str) -> str:
+    """openai/gpt-5-2025-08-07 -> openai/gpt-5, unless the dated ID has its own price or published size."""
+    maker, _, body = model.partition("/")
+    if not body or "/" in body or model in PRICES["models"] or is_published(model):
+        return model
+    return ui.model_slug(body, maker)
+
+
 def list_price(model: str, *, rows: dict | None = None) -> dict | None:
     rows = PRICES["models"] if rows is None else rows
     canonical = tc.resolve_model_id(model)
-    return rows.get(model) or rows.get(canonical) or rows.get(PRICE_ALIASES.get(canonical, canonical))
+    return (rows.get(model) or rows.get(canonical) or rows.get(PRICE_ALIASES.get(canonical, canonical))
+            or rows.get(listed_model(model)))
 
 
 def cache_read_price(price: dict) -> float:
@@ -167,9 +176,10 @@ def size_tier(model: str, at: str | None = None) -> str:
     A pattern with "before" (an ISO date) applies only to calls made before that date (at: the call's ISO time);
     with no call time it is skipped.
     """
-    explicit = SIZES["models"].get(model)
+    explicit = SIZES["models"].get(model) or SIZES["models"].get(listed_model(model))
     if explicit:
         return explicit
+    model = listed_model(model)
     for fam in SIZES.get("families", []):
         if "before" in fam and not (at and at[:10] < fam["before"]):
             continue

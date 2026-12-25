@@ -256,17 +256,17 @@ async function openSession(id) {
 }
 
 async function loadSavedText() {
-  const { sessions } = await apiFetch("/api/saved-text").then((r) => r.json());
-  $("#saved-text").classList.toggle("hidden", !sessions);
-  $("#saved-text-count").textContent = `Message text saved for ${fmtNum(sessions)} session(s).`;
+  const { sessions, traces } = await apiFetch("/api/saved-text").then((r) => r.json());
+  $("#saved-text").classList.toggle("hidden", !sessions && !traces);
+  $("#saved-text-count").textContent = `Text saved for ${fmtNum(sessions)} session(s) and ${fmtNum(traces)} trace(s).`;
 }
 $("#btn-delete-text").addEventListener("click", async () => {
-  if (!confirm("Delete all saved message text, and the titles taken from it? Your usage totals stay.")) return;
+  if (!confirm("Delete all saved message text, the titles taken from it, and the prompts and replies in traces? Your usage totals stay. Chat transcripts saved by pi are separate files and stay too.")) return;
   try {
     const response = await apiFetch("/api/saved-text", { method: "DELETE" });
     if (!response.ok) throw Error();
-    const { sessions } = await response.json();
-    $("#notice").textContent = `Deleted the text of ${fmtNum(sessions)} session(s).`;
+    const { sessions, traces } = await response.json();
+    $("#notice").textContent = `Deleted the text of ${fmtNum(sessions)} session(s) and ${fmtNum(traces)} trace(s).`;
     await Promise.all([ui.reload(), loadSavedText()]);
   } catch { $("#notice").textContent = "Could not delete the text. Try again."; }
 });
