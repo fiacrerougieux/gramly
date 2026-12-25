@@ -71,12 +71,25 @@ class Writing(unittest.TestCase):
 
     def test_version_line_is_rewritten(self):
         with tempfile.TemporaryDirectory() as d:
-            f = Path(d) / "v.py"
+            f, package = Path(d) / "v.py", Path(d) / "package.json"
             f.write_text('x = 1\n__version__ = "0.3.0"\n')
-            with mock.patch.object(release, "VERSION_FILE", f):
+            package.write_text('{\n  "name": "x",\n  "version": "0.3.0",\n  "type": "module"\n}\n')
+            with mock.patch.multiple(release, VERSION_FILE=f, PACKAGE_FILE=package):
                 self.assertEqual(release.current_version(), (0, 3, 0))
                 release.write_version("0.4.0")
                 self.assertEqual(release.current_version(), (0, 4, 0))
+                self.assertIn('\n  "version": "0.4.0",\n', package.read_text())
+                package.write_text("{}")
+                with self.assertRaises(SystemExit):
+                    release.write_version("0.5.0")
+
+    def test_two_unreleased_headings_stop_the_release(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "CHANGELOG.md"
+            f.write_text("# Changelog\n\n## Unreleased\n\n## Unreleased\n\n- Lost note.\n")
+            with mock.patch.object(release, "CHANGELOG", f), self.assertRaises(SystemExit) as e:
+                release.write_changelog("0.4.0", "2026-12-13", "")
+            self.assertIn("found 2", str(e.exception))
 
     def test_citation_file_is_rewritten(self):
         with tempfile.TemporaryDirectory() as d:
@@ -103,6 +116,43 @@ class Writing(unittest.TestCase):
                 f.write_text("no citation")
                 with self.assertRaises(SystemExit):
                     release.write_doi("10.5281/zenodo.22")
+
+
+class ReleaseOrder(unittest.TestCase):
+    """--write commits and tags only after the rebuild and the tests pass."""
+
+    def release(self, *args, fails=None):
+        calls = []
+
+        def git(*a):
+            calls.append(a[0])
+            return ""
+
+        def verify(*commands):
+            calls.extend(c[0] for c in commands)
+            return fails not in [c[0] for c in commands]
+
+        with mock.patch.multiple(release, git=git, verify=verify, last_tag=lambda: "v0.3.0",
+                                 commits_since=lambda tag: [_c("fix: a")], current_version=lambda: (0, 3, 0),
+                                 write_changelog=mock.DEFAULT, write_version=mock.DEFAULT, write_citation=mock.DEFAULT):
+            return release.main(["--write", *args]), calls[1:]
+
+    def test_order(self):
+        steps = ["scripts/regenerate.py", "scripts/no_network.py", "add", "commit", "scripts/release_check.py", "tag"]
+        self.assertEqual(self.release(), (0, steps))
+        self.assertEqual(self.release("--no-tag"), (0, steps[:-1]))
+
+    def test_a_failure_stops_before_the_commit_or_the_tag(self):
+        self.assertEqual(self.release(fails="scripts/no_network.py"),
+                         (1, ["scripts/regenerate.py", "scripts/no_network.py"]))
+        rc, calls = self.release(fails="scripts/release_check.py")
+        self.assertEqual((rc, "tag" in calls), (1, False))
+
+    def test_verify_hides_provider_keys_and_stops_at_the_first_failure(self):
+        show = ("-c", "import os,sys; sys.exit('X_API_KEY' in os.environ)")
+        with mock.patch.dict("os.environ", {"X_API_KEY": "k"}):
+            self.assertTrue(release.verify(show))
+            self.assertFalse(release.verify(("-c", "raise SystemExit(1)"), ("no such file",)))
 
 
 if __name__ == "__main__":

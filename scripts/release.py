@@ -19,15 +19,18 @@ Usage:
     python3 scripts/release.py              # show the commits, the bump and the next version
     python3 scripts/release.py --lint       # fail if a commit since the last tag breaks the convention
     python3 scripts/release.py --lint-message FILE   # check one message (commit-msg hook)
-    python3 scripts/release.py --write      # update CHANGELOG.md, __version__ and CITATION.cff, commit, tag v<next>
+    python3 scripts/release.py --write      # update the version, rebuild generated files, test, commit, tag v<next>
+    python3 scripts/release.py --write --no-tag      # the same for a release pull request; tag after it merges
     python3 scripts/release.py --write --bump minor  # override the computed bump
 
---write never pushes: run `git push --follow-tags` afterwards.
+--write takes a few minutes. If a rebuild or a test fails, it stops before committing and leaves the files
+for you to read. It never pushes: run `git push --follow-tags` afterwards.
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import os
 import re
 import subprocess
 import sys
@@ -37,10 +40,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CHANGELOG = ROOT / "CHANGELOG.md"
 VERSION_FILE = ROOT / "token_carbon.py"
+PACKAGE_FILE = ROOT / "app" / "package.json"
 CITATION_FILE = ROOT / "CITATION.cff"
 README_FILE = ROOT / "README.md"
 METHODOLOGY_FILE = ROOT / "METHODOLOGY.md"
 VERSION_RE = re.compile(r'^__version__ = "(\d+)\.(\d+)\.(\d+)"$', re.M)
+PACKAGE_VERSION_RE = re.compile(r'^(  "version": ")[^"]+(",?)$', re.M)
 CITATION_VERSION_RE = re.compile(r'^version:\s*"[^"]+"$', re.M)
 CITATION_DATE_RE = re.compile(r'^date-released:\s*"[^"]+"$', re.M)
 BIBTEX_VERSION_RE = re.compile(r'^(\s*version\s*=\s*\{)\d+\.\d+\.\d+(\},?)$', re.M)
@@ -162,9 +167,10 @@ def release_notes(commits: list[Commit]) -> str:
 
 def write_changelog(version: str, date: str, notes: str) -> None:
     text = CHANGELOG.read_text()
-    m = re.search(r"^## Unreleased[ \t]*\n", text, re.M)
-    if not m:
-        sys.exit("CHANGELOG.md has no '## Unreleased' heading")
+    found = list(re.finditer(r"^## Unreleased[ \t]*\n", text, re.M))
+    if len(found) != 1:
+        sys.exit(f"CHANGELOG.md needs exactly one '## Unreleased' heading, found {len(found)}")
+    m = found[0]
     nxt = re.search(r"^## ", text[m.end():], re.M)
     end = m.end() + nxt.start() if nxt else len(text)
     hand = text[m.end():end].strip()
@@ -176,6 +182,10 @@ def write_changelog(version: str, date: str, notes: str) -> None:
 def write_version(version: str) -> None:
     text = VERSION_FILE.read_text()
     VERSION_FILE.write_text(VERSION_RE.sub(f'__version__ = "{version}"', text, count=1))
+    package, n = PACKAGE_VERSION_RE.subn(rf"\g<1>{version}\g<2>", PACKAGE_FILE.read_text(encoding="utf-8"), count=1)
+    if n != 1:
+        sys.exit(f"{PACKAGE_FILE.name} has no version line")
+    PACKAGE_FILE.write_text(package, encoding="utf-8")
 
 
 def write_citation(version: str, date: str) -> list[Path]:
@@ -200,6 +210,17 @@ def write_citation(version: str, date: str) -> list[Path]:
     return updated
 
 
+def verify(*commands: tuple[str, ...]) -> bool:
+    """Run each command from the repository root, without provider keys, stopping at the first failure."""
+    env = {k: v for k, v in os.environ.items() if not k.endswith("_API_KEY")}
+    for c in commands:
+        print("running " + " ".join(c), flush=True)
+        if subprocess.run([sys.executable, *c], cwd=ROOT, env=env).returncode:
+            print(f"failed: {' '.join(c)}", file=sys.stderr)
+            return False
+    return True
+
+
 def write_doi(doi: str) -> None:
     """Point the README at the current version's archive. Zenodo mints the DOI after the release is published."""
     if not re.fullmatch(r"10\.5281/zenodo\.\d+", doi):
@@ -217,7 +238,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lint", action="store_true", help="Check every commit since the last tag")
     ap.add_argument("--lint-message", metavar="FILE", help="Check one commit message file (commit-msg hook)")
     ap.add_argument("--doi", help="After release: put this version's Zenodo DOI in README.md")
-    ap.add_argument("--write", action="store_true", help="Update files, commit and tag (never pushes)")
+    ap.add_argument("--write", action="store_true", help="Update files, rebuild, test, commit and tag (never pushes)")
+    ap.add_argument("--no-tag", action="store_true", help="With --write: commit without tagging, for a release PR")
     ap.add_argument("--bump", choices=["major", "minor", "patch"], help="Override the computed bump")
     ap.add_argument("--date", default=None, help="Release date, YYYY-MM-DD (default: today, UTC)")
     ap.add_argument("--trailer", action="append", default=[], metavar="KEY: VALUE",
@@ -261,7 +283,7 @@ def main(argv: list[str] | None = None) -> int:
     new = ".".join(map(str, next_version(cur, level)))
     print(f"bump: {level}{' (override)' if a.bump else ''} -> {new}")
     if not a.write:
-        print("dry run; pass --write to update CHANGELOG.md, __version__ and CITATION.cff, commit and tag")
+        print("dry run; pass --write to update the version, rebuild, test, commit and tag")
         return 0
 
     if git("status", "--porcelain", "--untracked-files=no").strip():
@@ -269,10 +291,20 @@ def main(argv: list[str] | None = None) -> int:
     date = a.date or dt.datetime.now(dt.timezone.utc).date().isoformat()
     write_changelog(new, date, release_notes(commits))
     write_version(new)
-    citation_paths = write_citation(new, date)
-    paths = [str(CHANGELOG), str(VERSION_FILE)] + [str(p) for p in citation_paths]
-    git("add", *paths)
+    write_citation(new, date)
+    if not verify(("scripts/regenerate.py",), ("scripts/no_network.py",)):
+        print("nothing committed. Fix the cause, or discard the changes with: git checkout -- .", file=sys.stderr)
+        return 1
+    git("add", "-u")
     git("commit", "-q", "-m", f"chore(release): v{new}", *[x for t in a.trailer for x in ("--trailer", t)])
+    # This one clones the commit, so it can only run now.
+    if not verify(("scripts/release_check.py",)):
+        print("committed but not tagged. Fix the cause before tagging.", file=sys.stderr)
+        return 1
+    tag_command = f"git tag -a v{new} -m v{new}"
+    if a.no_tag:
+        print(f"committed v{new}. After the pull request merges, tag the merge commit: {tag_command}")
+        return 0
     git("tag", "-a", f"v{new}", "-m", f"v{new}")
     print(f"committed and tagged v{new}; push with: git push --follow-tags")
     print("once Zenodo archives the release, run: python3 scripts/release.py --doi 10.5281/zenodo.<id>")
