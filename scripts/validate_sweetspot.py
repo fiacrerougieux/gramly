@@ -158,6 +158,9 @@ def report(frozen: dict, readings: dict) -> str:
     rows = score(frozen, readings)
     small, large = [r for r in rows if r["size"] < 7], [r for r in rows if r["size"] >= 7]
     ratios = [r["ratio"] for r in rows]
+    now = {**frozen, "sweetspot": {**frozen["sweetspot"], "rows": [
+        {**r, "default": predict(*MODELS[r["model"]], r["input"], r["output"])} for r in frozen["sweetspot"]["rows"]]}}
+    current = score(now, readings)
 
     def line(label, pick):
         x = [r["ratio"] for r in pick]
@@ -179,13 +182,25 @@ def report(frozen: dict, readings: dict) -> str:
         "Average ratio is estimate divided by reading, so above 1 means too high. The default assumes 64 requests at once. "
         "The last two columns repeat the estimate for 1,000 at once, closer to this test, which allowed up to 1,024.", "",
         "## Smaller models", "",
-        f"The default gives {'more' if at(order[0], 'mid') > at('Llama-3.1-8B-Instruct', 'mid') else 'less'} energy to a 1.2B model than to an 8B one. "
-        f"With 256 tokens in and out it says {at(order[0], 'mid'):.2f} against {at('Llama-3.1-8B-Instruct', 'mid'):.2f} J per token. "
-        f"The readings are {at(order[0], 'read'):.3f} and {at('Llama-3.1-8B-Instruct', 'read'):.3f}. Models under 7B use an older formula that is not joined to the one for larger models.", "",
+        f"The frozen default gave {'more' if at(order[0], 'mid') > at('Llama-3.1-8B-Instruct', 'mid') else 'less'} energy to a 1.2B model than to an 8B one. "
+        f"With 256 tokens in and out it said {at(order[0], 'mid'):.2f} against {at('Llama-3.1-8B-Instruct', 'mid'):.2f} J per token. "
+        f"The readings are {at(order[0], 'read'):.3f} and {at('Llama-3.1-8B-Instruct', 'read'):.3f}. Models under 7B used an older formula that was not joined to the one for larger models.", "",
         f"Rank agreement across the {len(MODELS)} models is **{rank_agreement(rows):.2f}** (Spearman, median over the settings). 1 means the same order and -1 means reversed.", "",
         "| Model | Parameters | Typical error | Average ratio | Inside range |", "|---|---:|---:|---:|---:|",
         *(f"| {m} | {MODELS[m][1]:.1f}B | {typical(x):.2f}× | {average(x):.2f}× | {n} of 49 |" for m in order
           for x, n in [([r["ratio"] for r in rows if r["model"] == m], sum(r["inside"] for r in rows if r["model"] == m))]), "",
+        "## After the change for small models", "",
+        "These readings led us to use the formula for larger models below 7B too. **This is not a test**, because the readings were known by then. "
+        "No number was fitted to them.", "",
+        "| Models under 7B | Typical error | Average ratio | Inside range | Rank agreement, all models |", "|---|---:|---:|---:|---:|",
+        *(f"| {label} | {typical([r['ratio'] for r in pick if r['size'] < 7]):.2f}× | {average([r['ratio'] for r in pick if r['size'] < 7]):.2f}× | "
+          f"{sum(r['inside'] for r in pick if r['size'] < 7)} of {len(small)} | {rank_agreement(pick):.2f} |"
+          for label, pick in (("Frozen prediction", rows), ("Current estimate", current))), "",
+        "**Whole-server readings agree.** On 12 busy MLPerf runs of GPT-J (6B) across 5 systems, the average ratio went from 2.91 to 0.99 times "
+        "and readings inside the range from 0 to 11, counting the four beams the server generates. Counting only credited tokens, it went from 0.91 to 0.46 times "
+        "([MLPerf report](MLPerf%20power%20validation.md)).", "",
+        "**One benchmark disagrees.** The [Tsinghua benchmark](Tsinghua%20GPU%20validation.md) ran a 3B model across eight GPUs. The new estimate is 0.26 to 0.29 times those two readings, "
+        "and the old one was 0.79 to 1.34 times. A small model spread over many GPUs wastes energy, and the estimate assumes one GPU.", "",
         "## Longer prompts and replies", "",
         "| Change | Measured energy per output token | Estimate |", "|---|---:|---:|",
         *(f"| {label} | {scaling(rows, 'read', v):.2f}× | {scaling(rows, 'mid', v):.2f}× |" for label, v in

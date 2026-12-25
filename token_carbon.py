@@ -141,7 +141,10 @@ OPENROUTER_MODEL_SUFFIXES: frozenset[str] = frozenset({
     ":free", ":nitro", ":floor", ":exacto", ":extended", ":thinking", ":online",
 })
 DENSE_FIT_RESIDUAL_BAND = (0.75, 1.00, 1.35)
-DENSE_MIN_PARAMS_B = 7.0            # below 7B, fixed GPU static power dominates -> EcoLogits fallback
+# The dense formula was fitted on 8B to 70B models. Below 7B we used an EcoLogits fit that gave a 1.2B model twice
+# the energy of an 8B one. SweetSpot readings (1.2B to 6.7B, reports/SweetSpot GPU validation.md) show energy keeps
+# falling with size on a busy GPU, so the dense formula now applies at every size.
+DENSE_MIN_PARAMS_B = 0.0
 MLENERGY_REF_CONTEXT = 500.0        # mid-decode chat context (~300 prompt + 0.5*400 output = 500; 700 total seq)
 MLENERGY_FOLDED_IN_PER_OUT = 0.75   # ~300 prompt / ~400 output chunked prefill already folded into ML.ENERGY decode
 QUANT_TO_BYTES: dict[int, float] = {4: 0.53, 6: 0.75, 8: 1.0, 16: 2.0, 32: 4.0}
