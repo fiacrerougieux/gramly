@@ -17,7 +17,7 @@ files = [
     *wheel["only-include"], "docs/estimator.js",
     "docs/vendor/d3.v7.min.js", "docs/vendor/d3-sankey.min.js",
     "docs/dc-power-data.js", "docs/dc-power-viz.js", "docs/dc-power-viz.css",
-    "LICENSE", "DATA_LICENSES.md", "app/cli.mjs",
+    "LICENSE", "LICENSES/Apache-2.0.txt", "DATA_LICENSES.md", "app/cli.mjs",
     "app/sidecar/emissions_server.py",
     *(f.relative_to(root).as_posix() for f in (app / "src").rglob("*.ts")),
     *(f.relative_to(root).as_posix() for f in (app / "public").glob("*") if f.suffix in {".html", ".css", ".js", ".svg"}),

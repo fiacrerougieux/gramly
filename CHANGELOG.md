@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Contributing now starts with a short "Your first change" guide, and you can ask a question with its own issue form.
+- `USAGE.md` says which Python names, commands and JSON formats stay stable. `CONTRIBUTING.md` says what to do about a bad release, and a daily check compares the public site with `main`.
+- Every file in `data/` has a licence row, and both packages now include the Apache-2.0 text.
+- The citation file has a DOI. The package and citation descriptions now lead with disclosure and testing, and the label page no longer asks which provider emits less.
 - **OpenTelemetry totals now say what they left out.** `summary()` reports `spans_skipped` and `skipped_models`. Closed models are skipped by default, so a total of zero could look like no emissions.
 - When you rank endpoints by price or speed, the first one is no longer called the "conservative upper-bound pick" unless it has the lowest upper bound.
 - Security: the report cache is readable only by you, redaction covers more key formats (GitHub fine-grained, GitLab, Slack, Groq, Hugging Face, xAI, npm and JWT), trace uploads stop at 32 MiB, and a crafted model name can no longer stall a report. `SECURITY.md` explains three advisories in dashboard packages.
