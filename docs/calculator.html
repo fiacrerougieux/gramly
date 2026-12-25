@@ -1673,7 +1673,7 @@ Water, embodied: 0 of 3">Tenstorrent<small>host · 5%</small></a></div></div><!-
  <div><p>MIT licence. <a href="https://github.com/fiacrerougieux/gramly">source</a>, <a href="https://github.com/fiacrerougieux/gramly/blob/main/CHANGELOG.md">changelog</a></p></div>
 </div></footer>
 
-<script src="estimator.js?v=373d2fc4375e"></script>
+<script src="estimator.js?v=88bd37a9f5e5"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1850,6 +1850,7 @@ function render(){
   $("split").textContent=`By token type (mid): prompt ${sig(t.unc)} mg${S.cac?` · cached prompt ${sig(t.cac)} mg`:""} · generated ${sig(t.gen)} mg. Per million tokens: input ${t.inMt==null?"–":sig(t.inMt/1000)+" g"}, output ${sig(t.outMt/1000)} g. Reasoning tokens count as generated.`;}
  const notes=[];
  if(MODEL_CAVEATS[m[1]])notes.push(MODEL_CAVEATS[m[1]]);
+ {const w=powerWarning(m,e);if(w)notes.push(w);}
  if(p.chip)notes.push(`${p.name} uses ${p.chip}; no audited batched J/tok curve exists (evidenced ${e.mb[0].toFixed(2)}–${e.mb[2].toFixed(2)}× H100 proxy, mid ${e.mb[1].toFixed(2)}×)`);
  if(r.zs.some(z=>z.blended))notes.push(`${p.name}: on-site gas blend applied to affected zones (${Math.round(p.btm.f[0]*100)}–${Math.round(p.btm.f[1]*100)}% BTM)`);
  if(m[3]>200&&e.tier>=4)notes.push("active >200B: extrapolated EcoLogits fit");

@@ -155,7 +155,7 @@ class RuntimeIO(unittest.TestCase):
             sl.format_statusline(
                 dict(calls=1, mid_g=2, tokens_prompt=5), verbose=True, show_range=False
             ),
-            "CO2e ~2.00 g | 5 tok | 1 call",
+            "CO2e ~2.00 g (default scenario) | 5 tok | 1 call",
         )
 
     def test_statusline_cache_and_fallback(self):

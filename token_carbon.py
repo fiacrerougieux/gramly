@@ -15,6 +15,7 @@ a sourced annual-average table (data/annual_intensity.json) is used.
 from __future__ import annotations
 
 import datetime as _dt
+import functools
 import json
 import math
 import re
@@ -1816,6 +1817,28 @@ def _embodied_profile_detailed(
     }
 
 
+@functools.lru_cache(maxsize=512)
+def implied_gpu_power(total_b: float, active_b: float, quant_bits: int, batch: int,
+                      l_star: float, l_kv: float, kv_bytes_per_tok: float | None,
+                      routing: tuple | None) -> tuple[float, float]:
+    """(watts implied by modelled energy and step time, GPU power limit) for 500 in / 500 out on H100s.
+
+    Above the limit, the modelled energy and speed cannot both be right. Neither is a measurement.
+    """
+    step_s = 6.78e-4 * active_b + 3.12e-4 * batch + 1.94e-2
+    e = energy(total_b, active_b, 500, 500 * step_s, quant_bits=quant_bits, uncached_in_tokens=500, batch=batch,
+               l_star=l_star, l_kv=l_kv, routing=routing, kv_bytes_per_tok=kv_bytes_per_tok)
+    if routing is not None:
+        # EcoLogits' dense latency ignores routed-expert reads, so hold the step to what HBM3 can deliver.
+        experts, chosen, _, _ = routing
+        b_exp = QUANT_TO_BYTES.get(quant_bits, quant_bits / 8.0)
+        b_den = 2.0 if quant_bits <= 4 else b_exp
+        gb_step = moe_weight_gb(total_b, active_b, experts, chosen, b_exp, b_den, batch=batch, mode="skewed")
+        step_s = max(step_s, gb_step * KAPPA_MOE_GPU / (e.gpus * 3350.0))
+    watts = batch * (e.decode_wh * 3600.0 / 500.0) / step_s
+    return watts, e.gpus * float(PROVIDER_HARDWARE["hardware"]["h100"]["tdp_w"])
+
+
 def hardware_embodied_profile(total_b: float, quant_bits: int,
                               weights: dict[str, float] | None = None) -> tuple[float, float]:
     """Return weighted (gpu_count, embodied_kg) sized for target hardware HBM and PCF/LCA footprints."""
@@ -2403,6 +2426,11 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
     it_lo = min(it_lo, it_mid)
     it_hi = max(it_hi, it_mid)
 
+    power_share = None
+    if use_parametric_eval and use_routing_moe and routing is not None and serving_regime != "large_ep":
+        watts, limit = implied_gpu_power(total_b, active_b, q_bits, b_mid, l_star, l_kv, kv_bytes, tuple(routing))
+        power_share = round(watts / limit, 3)
+
     te_time_j, te_law_j = token_energy_time_sensitivity(
         streamed_tps, weights, hw_gpus, b_mid, total_b, active_b, q_bits, kv_bytes,
         t_cached + t_in_uncached + 0.5 * t_out,
@@ -2447,6 +2475,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         "context_decode_mult": round(e_mid_h100.context_decode_mult, 3),
         "serving_regime": serving_regime,
         "batch": b_mid,
+        "implied_gpu_power_share": power_share,
     }
 
 
@@ -3258,6 +3287,10 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
             f"{provider} runs {chip_lbl}; no audited MLPerf Power / InferenceX batched curve exists "
             f"(evidenced {mb[0]:.2f}-{mb[2]:.2f}x H100 proxy, mid {mb[1]:.2f}x{floor_s}; see reports/Non-GPU accelerators.md)"
         )
+    power_share = est.get("implied_gpu_power_share")
+    if power_share and power_share > 1:
+        notes.append(f"Check this estimate: its modelled energy and speed imply {power_share:.0%} of the GPUs' power limit "
+                     f"at batch {est['batch']}, which a server cannot sustain. The energy is probably too high.")
     if active_b > 200 and est["energy_tier"] >= 4:
         notes.append("active params >200B: outside EcoLogits fit range")
     if t_cached:
@@ -3340,6 +3373,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         "energy_tier": est["energy_tier"],
         "energy_source": est["energy_source"],
         "energy_method": est["energy_method"],
+        "implied_gpu_power_share": power_share,
         "meter_boundary": pb["meter_boundary"]["it_boundary"],
         "server": est.get("server"),
         "energy_basis": est["energy_basis"],

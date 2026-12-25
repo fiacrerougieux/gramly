@@ -303,6 +303,18 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
   const LOAD_SCENARIOS = [["Busy benchmark servers", 0.098, 0.69], ["20 users on an H100 server", 0.94, 2.1], ["Quiet H100 server", 2.8, 15]];
   const IDLE_ALLOWANCE = 1.11;
 
+  // Closed models rest on guessed sizes, so keep them apart from the published ones.
+  function sizeBasis(rows, mid) {
+    const guessed = Math.min(mid, rows.reduce((t, r) => t + ((r.size_assumptions || []).length
+      ? r.size_assumptions.reduce((n, a) => n + (a.co2e_g_mid_tier || 0), 0)
+      : r.size_kind === "estimated" ? r.carbon : 0), 0));
+    if (!guessed) return "";
+    const published = mid - guessed;
+    return `<p id="size-basis">${published > mid * 1e-6
+      ? `<strong>${fmt("carbon", published)}</strong> from models with published sizes, <strong>${fmt("carbon", guessed)}</strong> from closed models whose sizes we guessed.`
+      : "All of it comes from closed models whose sizes we guessed."}</p>`;
+  }
+
   function context(rows, mid, low, high, comparison, span, shownMid = mid) {
     const dated = rows.filter(r=>r.started);
     const active = new Set(dated.map(r=>+day(new Date(r.started)))).size;
@@ -325,7 +337,8 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       <p>Electricity emissions depend on how busy the servers were, which providers do not publish:</p>
       <ul>${LOAD_SCENARIOS.map(([label,lo,hi])=>`<li><strong>${label}:</strong> ${fmt("carbon",shownMid/IDLE_ALLOWANCE*lo)} to ${fmt("carbon",shownMid/IDLE_ALLOWANCE*hi)} CO₂e</li>`).join("")}</ul>
       <p class="small">Illustrative: ranges of meter readings on a few NVIDIA servers, applied to your estimate. Nearly idle servers use far more per token.</p>
-      <h3>Default model: ${fmt("carbon",shownMid)} CO₂e</h3>
+      <h3>Default scenario: ${fmt("carbon",shownMid)} CO₂e</h3>
+      ${sizeBasis(rows, mid)}
       ${tierNote}
       <div>Roughly the emissions from driving <strong>${drivingDistance(shownMid)}</strong> in an average US petrol vehicle.</div>
       <p>Full quadrature range of ${fmt("carbon",low)} to ${fmt("carbon",high)} CO₂e · about ${drivingDistance(low)} to ${drivingDistance(high)}</p>
@@ -421,7 +434,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       <p>${tokens ? fmt(key,shownMid*1e6/tokens)+" CO₂e per million tokens" : "No token counts"} · ${rows.filter(r=>r.size_kind==="estimated").length} sessions with estimated model sizes</p>
       <button class="btn" id="method">How estimates work</button></article>${powerMapCard}` :
       `<div class="stats-grid">${Object.entries(metrics).map(([k,label]) => `<button class="stat-card" data-metric="${k}" aria-pressed="${k===key}">
-      <span>${label}</span><strong>${fmt(k, k==="carbon" ? shownMid : sum(rows,k))}</strong><small>${k==="carbon" ? estimateRange : k==="tokens" ? rows.length+" sessions" : fmt(k,sum(rows,k)/rows.length)+" per session"}</small></button>`).join("")}</div>`;
+      <span>${k==="carbon" ? label+", default scenario" : label}</span><strong>${fmt(k, k==="carbon" ? shownMid : sum(rows,k))}</strong><small>${k==="carbon" ? estimateRange : k==="tokens" ? rows.length+" sessions" : fmt(k,sum(rows,k)/rows.length)+" per session"}</small></button>`).join("")}</div>`;
     const detail = page==="projects" || page==="models";
     const story = (page==="overview" && key==="carbon") || footprint
       ? context(days,mid,low,high,trend(filtered.filter(r=>!r.legacy),new Date(range?.start),mid,tokens),range && label, shownMid) : "";

@@ -148,8 +148,8 @@ console.log(JSON.stringify({cloud: CLOUD, rows: PROV.map(p => ({
         power = (HERE / "docs" / "dc-power-data.js").read_text()
         script = "\n".join([CORE_PATH.read_text(), power, label_js, "const regimes=" + json.dumps(regimes) + ";"]) + """
 console.log(JSON.stringify(regimes.flatMap(reg => MODELS.flatMap(m => PROV.map(p => {
-  const {gLo, gMid, gHi, disc, sess, m1, dq, meterBnd, pueCat, pbShares, costSess} = evalEndpoint(m, p, 'auto', reg);
-  return {model: m[1], tag: p.tag, reg, gLo, gMid, gHi, disc, sess, m1, dq, meterBnd, pueCat, pbShares, costSess};
+  const {gLo, gMid, gHi, disc, sess, m1, dq, meterBnd, pueCat, pbShares, costSess, loads} = evalEndpoint(m, p, 'auto', reg);
+  return {model: m[1], tag: p.tag, reg, gLo, gMid, gHi, disc, sess, m1, dq, meterBnd, pueCat, pbShares, costSess, loads};
 })))));
 """
         result = json.loads(subprocess.check_output(["node", "-"], input=script, text=True))
@@ -180,6 +180,11 @@ console.log(JSON.stringify(regimes.flatMap(reg => MODELS.flatMap(m => PROV.map(p
                         if key == "sess":
                             self.assertEqual(row["dq"], tc.data_quality(fp.provenance, fp.location_confidence))
                             self.assertEqual(row["meterBnd"], fp.provenance["meter_boundary"])
+                            cases = fp.load_scenarios()
+                            self.assertEqual([c["key"] for c in row["loads"]], [c["key"] for c in cases])
+                            for web, case in zip(row["loads"], cases):
+                                self.assertAlmostEqual(web["lo"], case["usage_g_low"] * calls, delta=tol * web["lo"])
+                                self.assertAlmostEqual(web["hi"], case["usage_g_high"] * calls, delta=tol * web["hi"])
                             self.assertEqual(row["pueCat"], tc.pue_meter_boundary(provider)["pue_category"])
                             for part, share in fp.power_breakdown["shares_of_utility"].items():
                                 self.assertAlmostEqual(row["pbShares"][part], share, delta=.000051, msg=part)
@@ -194,6 +199,30 @@ console.log(JSON.stringify(regimes.flatMap(reg => MODELS.flatMap(m => PROV.map(p
                                                    msg=f"{key}.{name} for {model} on {tag}")
 
     @unittest.skipUnless(shutil.which("node"), "node binary not available")
+    def test_browser_warns_about_impossible_power_where_python_does(self):
+        script = """
+        const E = require(process.argv[1]);
+        const out = {};
+        for (const m of E.MODELS) for (const name of ["single_node", "interactive", "single_stream"])
+          out[m[1] + "|" + name] = Object.fromEntries([1, 8, 64].map(b => [b, Boolean(E.powerWarning(m, {source: "tier3_moe_routing_physics", bMid: b}))]));
+        console.log(JSON.stringify(out));
+        """
+        web = json.loads(subprocess.run(["node", "-e", script, str(CORE_PATH)],
+                                        capture_output=True, text=True, check=True).stdout)
+        warned = set()
+        for key, by_batch in web.items():
+            model, regime = key.split("|")
+            if model not in tc.MODELS:
+                continue
+            fp = tc.footprint({"model": model, "native_tokens_prompt": 500, "native_tokens_completion": 500},
+                              zones=["DE"], offline=True, serving_regime=regime)
+            expected = (fp.provenance["implied_gpu_power_share"] or 0) > 1
+            self.assertEqual(by_batch[str(fp.provenance["batch"])], expected, key)
+            if expected:
+                warned.add(key)
+        self.assertIn("google/gemma-4-26b-a4b-it|single_node", warned)
+        self.assertNotIn("openai/gpt-oss-120b|single_node", warned)
+
     def test_js_syntax_valid(self):
         # The page's inline script runs after estimator.js, so check them as one program.
         js = CORE_PATH.read_text() + "\n" + "\n".join(re.findall(r"<script>(.*?)</script>", HTML_PATH.read_text(), re.S))

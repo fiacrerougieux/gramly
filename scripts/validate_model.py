@@ -631,24 +631,7 @@ def run_external_2026_validation(hw_db: dict) -> dict:
         is_moe = act_b < 0.99 * tot_b
         rt = tc.MOE_ROUTING.get(m) if is_moe else None
         for b in (1, 8, 64):
-            dt_eco = 6.78e-4 * act_b + 3.12e-4 * b + 1.94e-2
-            e = tc.energy(tot_b, act_b, 500, 500 * dt_eco, quant_bits=qb, uncached_in_tokens=500,
-                          batch=b, l_star=ls, l_kv=lk, routing=rt, kv_bytes_per_tok=kv_b)
-            # Physical step-time floor: routed MoE kernel/all-to-all overhead scales with KAPPA_MOE_GPU
-            if rt is not None:
-                e_cnt, k_cnt, b_exp_d, b_den_d = rt
-                b_exp = tc.QUANT_TO_BYTES.get(qb, qb / 8.0)
-                b_den = 2.0 if qb <= 4 else b_exp
-                gb_step = tc.moe_weight_gb(tot_b, act_b, e_cnt, k_cnt, b_exp, b_den, batch=b, mode="skewed")
-                # Effective HBM3 throughput ~3350 GB/s/GPU divided by MoE routing/all-to-all overhead
-                dt_moe = (gb_step * tc.KAPPA_MOE_GPU) / (e.gpus * 3350.0)
-                dt_user = max(dt_eco, dt_moe)
-            else:
-                dt_user = dt_eco
-            tps_user = 1.0 / dt_user
-            dec_gpu_j = (e.decode_wh * 3600.0) / 500.0
-            attr_gpu_w = b * dec_gpu_j * tps_user
-            node_gpu_tdp_w = e.gpus * float(hw_db["h100"]["tdp_w"])
+            attr_gpu_w, node_gpu_tdp_w = tc.implied_gpu_power(tot_b, act_b, qb, b, ls, lk, kv_b, tuple(rt) if rt else None)
             frac = attr_gpu_w / max(node_gpu_tdp_w, 1.0)
             max_all_tdp_frac = max(max_all_tdp_frac, frac)
             if not is_moe:

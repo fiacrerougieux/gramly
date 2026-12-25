@@ -41,7 +41,7 @@ Open the **full private link** printed by Gramly, including the part after `#`. 
 
 ## Claude Code status line
 
-Add a live offline CO₂e range to Claude Code's terminal status bar in `~/.claude/settings.json` (run `grams-statusline --print-config` to print this snippet):
+Add live offline CO₂e figures to Claude Code's terminal status bar in `~/.claude/settings.json` (run `grams-statusline --print-config` to print this snippet):
 
 ```json
 {
@@ -52,7 +52,7 @@ Add a live offline CO₂e range to Claude Code's terminal status bar in `~/.clau
 }
 ```
 
-Use `"command": "npx -y gramlyai statusline"` if you installed the npm package instead of the Python package. Supported flags include `--verbose` (tokens and cache share), `--with-cost`, `--provider "Amazon Bedrock"` or `--provider Google`, and `--json`. It reads only the active local transcript and caches numeric aggregates keyed by hashed path (no prompts or raw paths stored).
+Use `"command": "npx -y gramlyai statusline"` if you installed the npm package instead of the Python package. Supported flags include `--verbose` (tokens and cache share), `--with-cost`, `--provider "Amazon Bedrock"` or `--provider Google`, and `--json`. It shows electricity CO₂e if the servers were busy and if they were quiet, because providers do not publish the load. Use `--no-range` for the default scenario only. It reads only the active local transcript and caches numeric aggregates keyed by hashed path (no prompts or raw paths stored).
 
 ## Offline usage report
 

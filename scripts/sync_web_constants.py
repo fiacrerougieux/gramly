@@ -73,6 +73,18 @@ UNLISTED_PRICES_PER_M: dict[str, tuple[float, float]] = {
 }
 
 
+def power_shares() -> dict[str, dict[int, float]]:
+    """Implied share of the GPU power limit by batch size, where it is above 1."""
+    out: dict[str, dict[int, float]] = {}
+    for model in tc.MOE_ROUTING:
+        for regime in ("single_node", "interactive", "single_stream") if model in tc.MODELS else ():
+            gen = {"model": model, "native_tokens_prompt": 500, "native_tokens_completion": 500}
+            used = tc.footprint(gen, zones=["DE"], offline=True, serving_regime=regime).provenance
+            if (used["implied_gpu_power_share"] or 0) > 1:
+                out.setdefault(model, {})[used["batch"]] = used["implied_gpu_power_share"]
+    return out
+
+
 def web_prices(path: Path = LIST_PRICES_PATH) -> tuple[dict[str, list[float]], dict[str, str], str]:
     """(prices per page model, basis 'list' or 'indicative' per model, the list's as-of date)."""
     lp = json.loads(path.read_text())
@@ -401,6 +413,7 @@ def build_generated_block() -> str:
     lines.append(f"const MODEL_CACHE_READ={_js(cached)};")
     lines.append(f"const MODEL_PRICE_BASIS={_js(basis)};")
     lines.append(f"const MODEL_CAVEATS={_js(tc.MODEL_CAVEATS)};")
+    lines.append(f"const POWER_SHARE={_js(power_shares())};  // models and batch sizes that imply more power than the GPUs allow")
     lines.append(f"const PRICES_AS_OF={_js(as_of)};")
 
     # 5. Single-GPU InferenceX rows [gpu, precBits, scenario, basis, p25, p50, p75, nPoints]

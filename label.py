@@ -51,7 +51,7 @@ __all__ = [
     "main",
 ]
 
-LABEL_SPEC_VERSION = "1.0.0"
+LABEL_SPEC_VERSION = "1.1.0"
 
 # Matches docs/index.html scenario & reports/Copilot workloads.md 40-call baseline:
 # 40 calls x (20,000 prompt tokens @ 90% cached, 300 output tokens) = 800k in, 12k out.
@@ -340,6 +340,7 @@ class EndpointLabel:
     rack_profile: str = "air_node"
     meter_boundary: dict[str, Any] = field(default_factory=dict)
     power_breakdown: dict[str, Any] | None = None
+    load_scenarios: list[dict[str, Any]] = field(default_factory=list)   # session electricity, no embodied
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -519,6 +520,8 @@ def endpoint_label(
         pareto_swebench=_pareto_solved_g(canon_model),
         disclosed_vs_modelled=_disclosed_vs_modelled(fp_sess, provider, grid_band, param_label, size_assumed),
         provenance_hash=prov_hash,
+        load_scenarios=[{**c, **{k: round(v * sess_calls, 6) for k, v in c.items() if isinstance(v, float)}}
+                        for c in fp_sess.load_scenarios()],
         estimator_version=est_ver,
         grid_vintage=grid_vintage,
         energy_method=str(fp_sess.provenance.get("energy_method") or "Modelled estimate"),
@@ -631,6 +634,14 @@ def compare_endpoints(
     }
 
 
+def _load_line(lbl: EndpointLabel) -> str:
+    """Session electricity by server load, or why there are no cases."""
+    if not lbl.load_scenarios:
+        return "Not available for this load setting or chip"
+    names = {"busy": "Busy", "moderate": "20 users", "light": "Quiet"}
+    return " | ".join(f"{names[c['key']]} {_fmt_g(c['usage_g_low'])}-{_fmt_g(c['usage_g_high'])}" for c in lbl.load_scenarios)
+
+
 def _fmt_g(val: float) -> str:
     if val >= 1000.0:
         return f"{val / 1000.0:.2f} kg"
@@ -649,7 +660,7 @@ def render_label_svg(lbl: EndpointLabel) -> str:
     sess = lbl.per_coding_session
     m1 = lbl.per_1m_uncached
     active_tier = lbl.disclosure.get("tier")
-    zones_preview = ", ".join(lbl.zones[:4]) + (f" (+{len(lbl.zones) - 4})" if len(lbl.zones) > 4 else "")
+    zones_preview = ", ".join(lbl.zones[:3]) + (f" (+{len(lbl.zones) - 3})" if len(lbl.zones) > 3 else "")
     grid_str = f"{lbl.grid_g_per_kwh['mid']:.0f} g/kWh"
     if lbl.grid_g_per_kwh["min"] != lbl.grid_g_per_kwh["max"]:
         grid_str += f" ({lbl.grid_g_per_kwh['min']:.0f}-{lbl.grid_g_per_kwh['max']:.0f})"
@@ -714,10 +725,10 @@ def render_label_svg(lbl: EndpointLabel) -> str:
         if pb_shares else f"Method: {lbl.energy_method}"
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 500" width="540" height="500" role="img" aria-labelledby="lbl-title lbl-desc">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 550" width="540" height="550" role="img" aria-labelledby="lbl-title lbl-desc">
   <title id="lbl-title">AI Endpoint Carbon Label: {e(lbl.model)} on {e(lbl.provider)}</title>
   <desc id="lbl-desc">{e(lbl.statement)} Estimated {_fmt_g(sess['total_g_mid'])} CO2e ({_fmt_g(sess['total_g_low'])} to {_fmt_g(sess['total_g_high'])}) per 40-call coding session.</desc>
-  <rect x="1" y="1" width="538" height="498" rx="10" fill="#f7f6f1" stroke="#204e49" stroke-width="2"/>
+  <rect x="1" y="1" width="538" height="548" rx="10" fill="#f7f6f1" stroke="#204e49" stroke-width="2"/>
   <rect x="2" y="2" width="536" height="54" rx="8" fill="#183a3a"/>
   <text x="24" y="27" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#a8d5ce">AI ENDPOINT CARBON LABEL</text>
   <text x="24" y="45" font-family="Georgia,serif" font-size="17" fill="#ffffff">{e(lbl.model)}</text>
@@ -732,13 +743,17 @@ def render_label_svg(lbl: EndpointLabel) -> str:
   {"".join(tier_boxes)}
   <text x="24" y="198" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#425b59">{e(tier_caption)}</text>
 
+  <rect x="24" y="210" width="492" height="42" rx="6" fill="#ffffff" stroke="#00766c" stroke-width="1.5"/>
+  <text x="36" y="227" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="700" fill="#355956">SESSION ELECTRICITY CO2e BY SERVER LOAD (LOAD NOT PUBLISHED)</text>
+  <text x="36" y="244" font-family="system-ui,-apple-system,sans-serif" font-size="12.5" font-weight="700" fill="#00665d">{e(_load_line(lbl))}</text>
+  <g transform="translate(0,50)">
   <rect x="24" y="210" width="240" height="82" rx="6" fill="#ffffff" stroke="#cfd9d4"/>
-  <text x="36" y="229" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#355956">PER 40-CALL CODING SESSION</text>
+  <text x="36" y="229" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#355956">40-CALL SESSION, DEFAULT SCENARIO</text>
   <text x="36" y="259" font-family="Georgia,serif" font-size="26" font-weight="700" fill="#00665d">{e(_fmt_g(sess['total_g_mid']))} CO2e</text>
   <text x="36" y="279" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#425b59">Range: {e(_fmt_g(sess['total_g_low']))} to {e(_fmt_g(sess['total_g_high']))} | Est. {e(cost_txt)}</text>
 
   <rect x="276" y="210" width="240" height="82" rx="6" fill="#ffffff" stroke="#cfd9d4"/>
-  <text x="288" y="229" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#355956">PER 1M OUT + 1M FRESH IN</text>
+  <text x="288" y="229" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#355956">1M OUT + 1M FRESH IN, DEFAULT</text>
   <text x="288" y="259" font-family="Georgia,serif" font-size="26" font-weight="700" fill="#183a3a">{e(_fmt_g(m1['total_g_mid']))} CO2e</text>
   <text x="288" y="279" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#425b59">Range: {e(_fmt_g(m1['total_g_low']))} to {e(_fmt_g(m1['total_g_high']))}</text>
 
@@ -754,6 +769,7 @@ def render_label_svg(lbl: EndpointLabel) -> str:
   <text x="24" y="444" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#425b59">Not a metered GHG certificate. Ranges are conditional sensitivity bands, not confidence intervals.</text>
   <text x="24" y="466" font-family="monospace" font-size="10.5" fill="#425b59">Gramly v{e(lbl.estimator_version)} | Spec v{e(lbl.spec_version)} | Grid {e(lbl.grid_vintage)} | Hash {e(lbl.provenance_hash)}</text>
   <text x="24" y="484" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" fill="#00675e">https://fiacrerougieux.github.io/gramly/label.html</text>
+  </g>
 </svg>
 """
 
@@ -773,7 +789,9 @@ def render_label_markdown(lbl: EndpointLabel) -> str:
         "",
         f"> **{lbl.statement}**" + (" **Closed-model parameter tier assumed.**" if lbl.size_assumed else ""),
         "",
-        "| Metric | Low | Mid | High | Notes |",
+        f"**Session electricity by server load** (providers do not publish the load): {_load_line(lbl)}",
+        "",
+        "| Default scenario | Low | Mid | High | Notes |",
         "| :--- | ---: | ---: | ---: | :--- |",
         f"| **40-call coding session** (800k in @ 90% cached, 12k out) | {_fmt_g(sess['total_g_low'])} | **{_fmt_g(sess['total_g_mid'])}** | {_fmt_g(sess['total_g_high'])} | {sess['meter_kwh_mid'] * 1000:.2f} Wh meter"
         + (f"; est. ${lbl.cost_usd_per_coding_session:.3f}" if lbl.cost_usd_per_coding_session is not None else "")
@@ -819,7 +837,8 @@ def render_label_text(lbl: EndpointLabel, *, quiet: bool = False) -> str:
         f"  Infra:      hardware={lbl.hardware} ({lbl.rack_profile}), PUE={lbl.pue_band[1]:.2f} ({lbl.pue_band[0]:.2f}-{lbl.pue_band[2]:.2f}), regime={lbl.serving_regime}",
         f"  Boundary:   {lbl.energy_method} | ISO 30134-2 {lbl.meter_boundary.get('it_boundary', 'unknown')} -> Point A (PUE cat {lbl.meter_boundary.get('pue_category', 'undisclosed')})",
         f"  Disclosure: tier {tier} | data quality mean {lbl.data_quality_mean:.1f}/5 (worst {lbl.data_quality_worst}/5)",
-        f"  Session:    {_fmt_g(sess['total_g_mid'])} CO2e ({_fmt_g(sess['total_g_low'])} to {_fmt_g(sess['total_g_high'])}) per 40-call coding session",
+        f"  By load:    {_load_line(lbl)} (electricity, per 40-call coding session)",
+        f"  Default:    {_fmt_g(sess['total_g_mid'])} CO2e ({_fmt_g(sess['total_g_low'])} to {_fmt_g(sess['total_g_high'])}) per 40-call coding session",
         f"  Per 1M tok: {_fmt_g(lbl.per_1m_uncached['total_g_mid'])} CO2e (1M out + 1M fresh in) | {_fmt_g(lbl.per_1m_cached_90pct['total_g_mid'])} (90% cached)",
         f"  Provenance: Gramly v{lbl.estimator_version} | grid {lbl.grid_vintage} | hash {lbl.provenance_hash}",
     ]
