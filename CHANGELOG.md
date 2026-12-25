@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.11.1] - 2026-12-25
+
 - **Regenerate earlier browser labels.** The label page added embodied milligrams to operational grams and passed the grid weights in the wrong order. It also used single-node settings for large clusters. Downloads now give the two components separately, the meter energy, source dates and the serving assumptions. Use `grams-label --endpoint-tag` to reproduce a regional preset.
 - **Reimport sessions estimated with the dashboard’s JavaScript fallback.** It reported embodied milligrams as grams, omitted facility overhead from Wh and mixed up grid intensities and weights. The dashboard now uses the same meter conversion as the browser calculator. Reimport checks the estimator version even for unchanged logs. Existing sessions remain available until a successful import. Sessions whose original logs have been deleted cannot be reimported and keep their earlier figures.
 - The JavaScript fallback now scales custom sizes from the published size of a benchmarked model. It previously applied the custom size to the benchmark too, which could move the estimate by more than 30 times. It also keeps listed model IDs such as `openai/gpt-chat-latest` intact, so they retain their price and size class.
@@ -10,6 +12,11 @@
 - Rankings now link directly to each dated grade and show points, weights, rank ranges and incomplete reviews. The index adds pages checked for 98 zero grades. Five companies retain 15 earlier grades after incomplete rechecks. The monthly watch keeps these checks open and preserves its baseline when provider data is incomplete.
 - The routing audit separates rankings from the paired decision rule. Offline replay checks the published headline and every report row. The meter importers reject contradictory verdicts, incomplete windows and invalid readings before calculating energy.
 - Explicit commands passed to `scripts/no_network.py` now run in the caller’s directory. This keeps dashboard tests in `app/` even when there are other checkouts under the repository root. Local coverage reports now use the same 100% threshold as CI.
+
+### Fixes
+
+- **estimator:** align emissions and disclosure scores across tools (388c288)
+- **estimator:** scale custom sizes from the benchmarked model (802a8d6)
 
 ## [0.11.0] - 2026-12-25
 

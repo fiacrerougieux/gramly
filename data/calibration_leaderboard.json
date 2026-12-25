@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": "1.1.0",
-    "gramly_version": "0.11.0",
+    "gramly_version": "0.11.1",
     "total_measured_runs": 470,
     "default_serving_regime": "single_node",
     "default_serving_regime_label": "single-node B=16-256 (default B=64)",
