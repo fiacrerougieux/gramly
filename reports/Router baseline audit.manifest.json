@@ -15,7 +15,7 @@
   "provenance": {
     "estimator_version": "0.12.0",
     "code": {
-      "commit": "482521dabc2c9f06be369705042446b4710d6d02",
+      "commit": "5183c753a6274948968ced498cb54279c406c4cb",
       "dirty": true
     },
     "inputs": {
@@ -31,13 +31,13 @@
     }
   },
   "sources": {
-    "token_carbon.py": "8240867d6f36c0dba761549c4fec7f8bece2ea37bfed1a763da0ccc101409dc6",
+    "token_carbon.py": "7848c21094bd6a2b1c95b47dea4e56249887a6fc0c46f8951941e6e2e3a129c8",
     "grid.py": "0b27bce9c3dcb327930fe7cc10ae98b7728226b5a24947f74ddbdabe116a7d5a",
-    "router.py": "63ebab942d5b331e2ac3cc55422f14ea41f9b7941a262fdc4c876c9cc6b28150",
+    "router.py": "27a6b010a2e4a7f9ba5bcc9f830ec65bb3add5acf1805a3dc90243023d0843ec",
     "provenance.py": "3a562141a3c2ce224cda0897136e7118884467e660640febe71d59a5a0a526b1",
-    "scripts/audit_router_baselines.py": "958a9ccba24036b27ef6084b1a0fdc90c0bfc0c8ff7838ddceb524e4d9453a10"
+    "scripts/audit_router_baselines.py": "df4c49732551d8d44f5291c9dc057644e0438b9f7fc1c9409961e3bbf2c0351e"
   },
-  "result_digest": "0aa2cd573ca02b15863d21361bcafcc01cb6a1a6b77d0dbd3893543e88ff009b",
+  "result_digest": "44e4c75b22f92ab9662e40b8dedc3811e1c65811a5a3fbf2665aeab1d0edbd55",
   "headline": {
     "strategy": "high",
     "n_models": 17,

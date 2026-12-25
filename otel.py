@@ -282,6 +282,9 @@ def carbon_attributes(
     }
     if fp.g_per_out_token_mid is not None:
         out[f"{pfx}.co2e.g_per_output_token_mid"] = round(fp.g_per_out_token_mid, 8)
+    for case in fp.load_scenarios():
+        out[f"{pfx}.co2e.load.{case['key']}_g_low"] = round(case["usage_g_low"], 6)
+        out[f"{pfx}.co2e.load.{case['key']}_g_high"] = round(case["usage_g_high"], 6)
     if fp.grid_factor:
         mid_ef = fp.grid_factor.get("g_per_kwh_mid")
         if isinstance(mid_ef, (int, float)) and math.isfinite(mid_ef):

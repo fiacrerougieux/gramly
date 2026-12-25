@@ -820,16 +820,19 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
       - single_candidate: True when only one endpoint survived (no comparison was made;
         min_prob_lower is then None)
       - interval_overlaps_all: True if scores[0]'s full [low, high] band overlaps every alternative
+      - load_check: how much load alone would have to differ to reverse scores[0] and its closest alternative
+        (see token_carbon.load_check). Reported only: it does not change `abstain`. None without carbon
+        estimates, with non-GPU hardware, or when scores[0] does not have the lowest midpoint.
     """
     if not scores:
         return {"abstain": False, "threshold": threshold, "best_tag": None,
                 "min_prob_lower": None, "tie_tags": [], "defeated_by": [],
-                "single_candidate": False, "interval_overlaps_all": False}
+                "single_candidate": False, "interval_overlaps_all": False, "load_check": None}
     best = scores[0]
     if len(scores) == 1:
         return {"abstain": False, "threshold": threshold, "best_tag": best.tag,
                 "min_prob_lower": None, "tie_tags": [best.tag], "defeated_by": [],
-                "single_candidate": True, "interval_overlaps_all": False}
+                "single_candidate": True, "interval_overlaps_all": False, "load_check": None}
     use_carbon = all(s.carbon_g_mid is not None for s in scores)
     tie_tags = [best.tag]
     defeated_by: list[str] = []
@@ -851,6 +854,11 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
                   and (alt.intensity_high * alt.pue_high) >= (best.intensity_low * best.pue_low))
         if not ov:
             overlaps_all = False
+    load = None
+    if use_carbon and not any(s.hardware_class == "non_gpu" or s.serving_regime != "single_node" for s in scores):
+        closest = min(float(s.carbon_g_mid or 0.0) for s in scores[1:])
+        if closest >= float(best.carbon_g_mid or 0.0):
+            load = tc.load_check(float(best.carbon_g_mid or 0.0), closest)
     return {
         "abstain": len(tie_tags) > 1 or bool(defeated_by),
         "threshold": threshold,
@@ -860,6 +868,7 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
         "defeated_by": defeated_by,
         "single_candidate": False,
         "interval_overlaps_all": overlaps_all,
+        "load_check": load,
     }
 
 
@@ -1117,6 +1126,10 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
     else:
         lines.append(f"Recommended OpenRouter provider filter (model score P>={tie['threshold']:.2f} lower attributed CO2e, "
                      f"not a calibrated probability; allow_fallbacks=False): {json.dumps(best.provider_preference())}")
+    if check := tie["load_check"]:
+        lines.append(f"Load check: {best.tag} loses its lead if its server uses more than {check['flip_ratio']:.2f}x the energy per token "
+                     f"of the closest alternative because it is quieter. Our readings vary {check['moderate_spread']:.1f}x at moderate load "
+                     f"and {check['widest_spread']}x from busy to quiet servers.")
     return "\n".join(lines)
 
 

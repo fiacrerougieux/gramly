@@ -138,6 +138,7 @@ class McpProtocolAndToolsTests(unittest.TestCase):
         cmp_data = by_id[6]["structuredContent"]
         self.assertLess(cmp_data["ratio_a_over_b_mid"], 1.0)
         self.assertGreater(cmp_data["p_a_less_than_b"], 0.8)
+        self.assertGreater(cmp_data["load_check"]["flip_ratio"], 1.0)
 
         # lookup_model_and_provider
         self.assertFalse(by_id[7]["isError"])

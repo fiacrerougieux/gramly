@@ -82,6 +82,9 @@ class AdvisorTests(unittest.TestCase):
         )
         self.assertEqual(rep.n_scored, 12)
         self.assertGreater(rep.total_g_mid, 0.0)
+        busy, _, light = rep.load_scenarios
+        self.assertLess(busy["usage_g_high"], light["usage_g_low"])
+        self.assertIn("By server load", advisor.format_report(rep))
         self.assertGreaterEqual(rep.total_g_lognormal_mean, rep.total_g_mid)
         self.assertGreater(rep.combined_physical_saved_g, 0.0)
         self.assertLess(rep.combined_physical_saved_pct, 100.0)

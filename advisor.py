@@ -295,6 +295,7 @@ class AdvisorReport:
     attributional_grid_saved_pct: float
     cost_coverage_calls: int = 0          # scored calls whose cost is known (total_cost_usd covers only these)
     n_cache_unreported: int = 0           # scored calls with no cached-token count (scored as uncached)
+    load_scenarios: list[dict[str, Any]] = field(default_factory=list)   # observed electricity CO2e by server load
     cache_unreported_g_mid: float = 0.0   # how much lower the total is if those follow-up turns reused their prefix
     levers: list[LeverFinding] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
@@ -1495,6 +1496,8 @@ def analyze_logs(
         cost_coverage_calls=len(costs),
         n_cache_unreported=n_cache_unk,
         cache_unreported_g_mid=unk_cache_g_mid,
+        load_scenarios=(tc.load_scenarios(sum(s.energy_wh_mid * s.intensity_mid / 1000.0 for s in scored), tot_wh)
+                        if serving_regime == "single_node" and not any(s.hardware_class == "non_gpu" for s in scored) else []),
         combined_physical_saved_g=comb_saved_g,
         combined_physical_saved_pct=round(comb_saved_pct, 1),
         combined_physical_saved_wh=comb_saved_wh,
@@ -1520,6 +1523,8 @@ def format_report(rep: AdvisorReport) -> str:
         f"  Token profile      : {rep.total_tokens_in:,} in ({cache_pct:.1f}% cached) | {rep.total_tokens_out:,} out ({reas_pct:.1f}% reasoning)",
         f"  Physical potential : -{rep.combined_physical_saved_g:.3f} gCO2e (-{rep.combined_physical_saved_pct:.1f}%, -{rep.combined_physical_saved_wh:.2f} Wh) [stacking-safe physical waterfall]",
         f"  Grid/provider shift: -{rep.attributional_grid_saved_g:.3f} gCO2e (-{rep.attributional_grid_saved_pct:.1f}%) [attributional Scope 2 only; subject to backfill]",
+        *(["  By server load     : " + "; ".join(f"{c['label']} {c['usage_g_low']:.3f}-{c['usage_g_high']:.3f} g" for c in rep.load_scenarios),
+           "                       Savings in percent assume the servers stay equally busy."] if rep.load_scenarios else []),
         "",
         f"{'RANK':5s} {'KIND':14s} {'LEVER':42s} {'CALLS':6s} {'SAVED g':10s} {'SAVED %':8s}",
         "-" * 90,
