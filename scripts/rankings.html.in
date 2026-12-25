@@ -96,7 +96,7 @@
 <p>In the <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md">routing audit</a>, the leading provider missed our @THRESHOLD@ decision threshold for @ROUTER@ models. The other choices still need checking against measurements.</p>
 <a href="./research.html">See what we found and run it yourself</a></section>
 </div>
-<footer>Gramly · <a href="https://github.com/fiacrerougieux/gramly">GitHub</a> · <a href="https://github.com/fiacrerougieux/gramly#citation">Cite the data</a></footer>
+<footer>Gramly · <a href="https://github.com/fiacrerougieux/gramly">GitHub</a> · <a href="https://github.com/fiacrerougieux/gramly#citation">Cite the data</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/GOVERNANCE.md#independence-and-ai-use">Independence and warranty</a></footer>
 </main>
 <script type="application/json" id="rubric">@RUBRIC@</script>
 <script src="./@SCRIPT@"></script>

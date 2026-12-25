@@ -2,8 +2,7 @@
 
 ## Unreleased
 
-## Unreleased
-
+- Added a statement on funding, conflicts and AI use, and a no-warranty notice covering grades and estimates as well as software. Both are in `GOVERNANCE.md` and linked from the README and the rankings page.
 - **The router now makes no pick when moderate server load alone could reverse it.** The lead must be larger than 2.23 times, the spread of our readings at moderate load. The calculator's comparison uses the same rule. The audit result stays at no pick for 15 of 17 models, because the other two leads are 2.38 and 2.48 times. Pairs with non-GPU chips are not checked, because we have no load readings for them.
 
 ## [0.13.0] - 2026-12-25
