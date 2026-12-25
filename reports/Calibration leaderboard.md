@@ -1,6 +1,6 @@
 # Open LLM Energy Calibration Leaderboard
 
-*Gramly version:* `0.10.0` · *Default serving regime:* `single-node B=16-256 (default B=64)` · *Total measured runs:* **470** (18 MLPerf AC wall runs + 0 operator paired meter exports + 202 dense GPU runs + 250 MoE GPU runs).
+*Gramly version:* `0.11.0` · *Default serving regime:* `single-node B=16-256 (default B=64)` · *Total measured runs:* **470** (18 MLPerf AC wall runs + 0 operator paired meter exports + 202 dense GPU runs + 250 MoE GPU runs).
 
 This leaderboard evaluates Gramly and published peer methodologies head-to-head on pinned, open-licensed measurements, strictly offline. Every method is scored on the exact physical boundary of each suite (whole-server AC/IT J/output token for Suite 1; GPU-only J/output token for Suites 2 and 3) with in-sample calibration vs. out-of-sample transfer labelled explicitly.
 
