@@ -1,14 +1,14 @@
 {
   "_meta": {
     "schema_version": "1.3.0",
-    "index_version": "0.13.0-2026-12-25",
-    "as_of": "2026-12-25",
+    "index_version": "0.13.0-2026-12-26",
+    "as_of": "2026-12-26",
     "repository": "https://github.com/fiacrerougieux/gramly",
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
-    "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-25). https://github.com/fiacrerougieux/gramly",
+    "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-26). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
-      "data/disclosure.json": "bada4b03b52da263733376a4297983e348832d113f83b0504a8b9f7e1d28450c",
-      "data/scorecard.json": "7771430b8e69ce509855e156afa5dd417043e12f985b3d3217df9bad20d4ef8d",
+      "data/disclosure.json": "43f592e65cea043b7317c69448ee7ff1c476fcc0301d6d325ba92fb83e7df120",
+      "data/scorecard.json": "abc6f50ff12ece4b9545e620aab410d8bfcb7ed3d9e207a52a771212873d6dec",
       "data/provider_zones.json": "ea0c51e274369e10b382d980866cfd72db051f842131cff2fd4076a68755e540",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
@@ -4000,13 +4000,13 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-10",
-          "recheck_failed": "2026-12-24",
-          "note": "No PUE, sustainability report or emissions inventory found. Not confirmed: x.ai could not be read on 24 December 2026.",
+          "checked": "2026-12-26",
+          "note": "No PUE, sustainability report or emissions inventory found.",
           "reviewed": {
-            "SpaceX Mid-South project": "https://www.spacex.com/Mid-South"
-          },
-          "unreadable": "https://x.ai/"
+            "SpaceX Mid-South project": "https://www.spacex.com/Mid-South",
+            "Homepage": "https://x.ai/",
+            "Colossus page": "https://x.ai/colossus"
+          }
         },
         "hardware": {
           "g": 1,
@@ -4014,7 +4014,7 @@
           "quote": "At COLOSSUS, we brought online the first cluster of approximately 100,000 H100 processors, approximately 130 megawatts of compute power, in just 122 days…",
           "date": "2026-06-11",
           "checked": "2026-12-24",
-          "note": "Fleet-level only. x.ai/colossus returns 403, so the SpaceX prospectus is used; it also gives \"approximately 110,000 GB200 processors\" at Colossus II."
+          "note": "Fleet-level only. x.ai/colossus says 200K H100 GPUs. The SpaceX prospectus also gives \"approximately 110,000 GB200 processors\" at Colossus II."
         },
         "model_size": {
           "g": 0,
@@ -4028,23 +4028,23 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-10",
-          "recheck_failed": "2026-12-24",
-          "note": "No renewable claim or inventory; prospectus says operations \"rely significantly on natural gas and gas turbine technology\". Not confirmed: x.ai could not be read on 24 December 2026.",
+          "checked": "2026-12-26",
+          "note": "No renewable claim or inventory; prospectus says operations \"rely significantly on natural gas and gas turbine technology\".",
           "reviewed": {
-            "SpaceX Mid-South project": "https://www.spacex.com/Mid-South"
-          },
-          "unreadable": "https://x.ai/"
+            "SpaceX Mid-South project": "https://www.spacex.com/Mid-South",
+            "Homepage": "https://x.ai/",
+            "Colossus page": "https://x.ai/colossus"
+          }
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-10",
-          "recheck_failed": "2026-12-24",
-          "note": "One site only: SpaceX says Colossus I uses \"about 820,000 gallons a day\". No fleet total. Not confirmed: x.ai could not be read on 24 December 2026.",
+          "checked": "2026-12-26",
+          "note": "One site only: SpaceX says Colossus I uses \"about 820,000 gallons a day\". No fleet total.",
           "reviewed": {
-            "SpaceX Mid-South project": "https://www.spacex.com/Mid-South"
-          },
-          "unreadable": "https://x.ai/"
+            "SpaceX Mid-South project": "https://www.spacex.com/Mid-South",
+            "Homepage": "https://x.ai/",
+            "Colossus page": "https://x.ai/colossus"
+          }
         },
         "training": {
           "g": 0,

@@ -110,7 +110,7 @@ const BTM_XAI={zones:new Set(["US-TEN-TVA"]),f:[0.1,0.6],efDir:[450,500,600],efL
 const BTM_OAI={zones:new Set(["US-TEX-ERCO"]),f:[0.0,0.5],efDir:[450,500,600],efLife:[490,560,700]};
 // [name, tag, conf, pueBand, pueSrc, zones, hwLargeMoe, hwDense, chip, btm, serves, zw, provider, disclosure, quality]
 // serves: {m: model slugs offered pay-per-token, n: {slug: note}, d: as-of date} or null if unchecked
-const LABEL_INFO={"pue_categories":{},"spec_version":"1.1.0","estimator_version":"0.13.0","grid_vintage":"2026-12-07","disclosure_as_of":"2026-12-25"};
+const LABEL_INFO={"pue_categories":{},"spec_version":"1.1.0","estimator_version":"0.13.0","grid_vintage":"2026-12-07","disclosure_as_of":"2026-12-26"};
 const METER_BOUNDARIES={"server_ac":"point_d_pue3","server_rate":"point_d_pue3_modeled","server_forecast":"point_d_pue3_modeled","tier1_empirical_exact":"point_d_pue3_modeled","tier2_empirical_scaled":"point_d_pue3_modeled","tier3_arch_interpolated":"nvml_to_point_d","tier3_moe_routing_physics":"nvml_to_point_d","tier3_moe_routing_large_ep":"nvml_to_point_d","tier4_parametric_hw":"parametric_point_d","tier5_parametric_h100_fallback":"parametric_point_d"};
 const RACK_ARCH={"air_node":"dgx_h100_air","liquid_orv3":"gb200_nvl72_liquid","tpu_pod":"google_tpu_pod"};
 const DISCLOSURE_TIERS=["S","A","B","C","D","F"];
