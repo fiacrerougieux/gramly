@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "model_speeds.json"
-URL = "https://openrouter.ai/api/v1/datasets/exports/benchmark-leaderboard/{}.json"
+URL = "https://openrouter.ai/api/v1/datasets/exports/benchmark-leaderboard/2026-12-25.json"
 BENCHMARK = "tau_bench_verified_airline"
 MAKER_HOSTS = {"anthropic": "Anthropic", "openai": "OpenAI", "google": "Google AI Studio"}
 MODELS = (
@@ -28,6 +28,10 @@ MODELS = (
     "openai/gpt-5.4", "openai/gpt-5.4-mini", "openai/gpt-5.5", "openai/gpt-5.6-luna", "openai/gpt-5.6-sol",
     "openai/gpt-5.6-terra", "openai/gpt-6-astra", "openai/gpt-6-luna", "openai/gpt-6-sol",
 )
+
+
+def dated_url(date: str) -> str:
+    return f"{URL.rsplit('/', 1)[0]}/{date}.json"
 
 
 def build(export: dict) -> dict:
@@ -50,7 +54,7 @@ def build(export: dict) -> dict:
         "unit": "output tokens per second of generation time",
         "attribution": export["attribution"],
         "license": export["license"]["url"],
-        "source_url": URL.format(export["snapshot_date"]),
+        "source_url": dated_url(export["snapshot_date"]),
         "changes": "Gramly selected models and the maker's own API, then divided average output tokens per task by "
                    "average generation time per task. OpenRouter does not endorse this use.",
         "use": "Only for a model none of whose calls in your own logs are timed. A model with timed calls uses the "
@@ -65,7 +69,7 @@ def main(argv: list[str]) -> int:
         print(__doc__, file=sys.stderr)
         return 2
     if re.fullmatch(r"\d{4}-\d\d-\d\d", argv[0]):
-        req = urllib.request.Request(URL.format(argv[0]), headers={"User-Agent": "grams-per-token"})
+        req = urllib.request.Request(dated_url(argv[0]), headers={"User-Agent": "grams-per-token"})
         with urllib.request.urlopen(req, timeout=60) as r:
             export = json.loads(r.read())
     else:
