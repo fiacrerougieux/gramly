@@ -1,7 +1,7 @@
 {
  "_meta": {
   "version": "1.0",
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-25",
   "reference_request": {
    "model": "openai/gpt-oss-120b",
    "tokens_prompt": 500,
@@ -3710,13 +3710,12 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No fleet PUE published. Not confirmed: tenstorrent.com could not be read on 24 December 2026.",
+     "checked": "2026-12-25",
+     "note": "No fleet PUE published.",
      "reviewed": {
-      "Product compliance": "https://docs.tenstorrent.com/aibs/compliance.html"
-     },
-     "unreadable": "https://tenstorrent.com/"
+      "Product compliance": "https://docs.tenstorrent.com/aibs/compliance.html",
+      "Homepage": "https://tenstorrent.com/"
+     }
     },
     "hardware": {
      "g": 1,
@@ -3737,23 +3736,21 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No renewable claim or Scope 2 inventory found. Not confirmed: tenstorrent.com could not be read on 24 December 2026.",
+     "checked": "2026-12-25",
+     "note": "No renewable claim or Scope 2 inventory found.",
      "reviewed": {
-      "Product compliance": "https://docs.tenstorrent.com/aibs/compliance.html"
-     },
-     "unreadable": "https://tenstorrent.com/"
+      "Product compliance": "https://docs.tenstorrent.com/aibs/compliance.html",
+      "Homepage": "https://tenstorrent.com/"
+     }
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No water or embodied figures found. Not confirmed: tenstorrent.com could not be read on 24 December 2026.",
+     "checked": "2026-12-25",
+     "note": "No water or embodied figures found.",
      "reviewed": {
-      "Product compliance": "https://docs.tenstorrent.com/aibs/compliance.html"
-     },
-     "unreadable": "https://tenstorrent.com/"
+      "Product compliance": "https://docs.tenstorrent.com/aibs/compliance.html",
+      "Homepage": "https://tenstorrent.com/"
+     }
     },
     "training": {
      "g": "na",
@@ -4206,16 +4203,16 @@
     "accounting": {
      "g": 2,
      "src": "https://esg.baidu.com/Uploads/Baidu_2025_ESG_Report.pdf",
-     "quote": "Scope 2 GHG emissions (location-based)16 tCO2e 903,195.5",
+     "quote": "Scope 2 GHG emissions (location-based)16 tCO2e 903,195.5 777,438.8 781,831.8",
      "checked": "2026-12-24",
-     "note": "For 2025. The market-based figure is 851,017.7 tCO2e."
+     "note": "For 2023, 2024 and 2025. Market-based is 693,053.2 tCO2e for 2025. Leased data centres are in Scope 3."
     },
     "water_embodied": {
      "g": 1,
      "src": "https://esg.baidu.com/Uploads/Baidu_2025_ESG_Report.pdf",
-     "quote": "Total water consumption21 Tons 1,372,821.7",
+     "quote": "Total water consumption21 Tons 1,372,821.7 1,465,128.9 1,547,476.4",
      "checked": "2026-12-24",
-     "note": "For 2025, plus a WUE of 1.65 for self-built data centres. Nothing per request."
+     "note": "For 2023, 2024 and 2025, plus a 2025 WUE of 1.65 for self-built data centres. Nothing per request."
     },
     "training": {
      "g": 0,

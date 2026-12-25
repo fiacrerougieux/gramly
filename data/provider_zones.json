@@ -957,8 +957,9 @@
       ],
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
-      "basis": "AWS historically (2024); Cerebras for some Sonar traffic. Dated.",
+      "basis": "Perplexity says Enterprise Pro runs on AWS (April 2025), with no region given. Cerebras serves some Sonar traffic.",
       "sources": [
+        "https://www.perplexity.ai/hub/blog/how-perplexity-enterprise-pro-keeps-your-data-secure",
         "https://aws.amazon.com/solutions/case-studies/perplexity-bedrock-case-study"
       ]
     },
@@ -1531,9 +1532,9 @@
       ],
       "pue_class": "chinese_hyperscale",
       "confidence": "inferred",
-      "basis": "HQ plus DNS (Hong Kong edge, CN backend). Uses chinese_hyperscale PUE class (1.18-1.26); previously cited 1.20 PUE could not be verified in FY2025 20-F.",
+      "basis": "HQ plus DNS (Hong Kong edge, CN backend). Uses chinese_hyperscale PUE class (1.18-1.26). Its 2025 ESG report gives an average of 1.20 for self-built data centres; leased sites are not covered.",
       "sources": [
-        "https://esg.baidu.com/"
+        "https://esg.baidu.com/Uploads/Baidu_2025_ESG_Report.pdf"
       ]
     },
     "StreamLake": {
