@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.13.0] - 2026-12-25
+
 - Contributors can check the sources behind disclosure grades on a local page with `python3 scripts/source_review.py serve`. It shows each grade, its quote and a link to the passage, and saves who checked it. `check` tests whether each quote is still on its page. No grade has been checked by a person this way yet.
 - **"Delete saved text" in the dashboard now also deletes the prompts, replies and attributes kept in traces.** They used to stay. If you used the button before, use it again. Chat transcripts that pi saves in its own folder are separate files and stay.
 - Traces from different programs can reuse the same span ID without replacing each other's spans.
@@ -12,6 +14,20 @@
 - The advisor and OpenTelemetry output now give CO2e for busy, moderate and quiet servers, as reports and labels already did.
 - **Two new studies test our assumptions. No estimates change.** [Hourly grid variation](reports/Hourly%20grid%20variation.md) compares our annual grid figures with a year of hourly readings in 16 zones. [Request patterns](reports/Request%20patterns.md) compares the calculator's starting request with real ones from Azure and BurstGPT.
 - Added a [short server test](studies/server_meter/SHORT_TEST.md) for anyone with a metered eight-GPU server: three readings in an afternoon, with our predictions frozen in advance.
+
+### Features
+
+- **disclosure:** let people check sources and record decisions (4116306)
+- **router:** report how much server load could reverse a pick (a9cb89a)
+
+### Fixes
+
+- **dashboard:** delete text kept in traces and separate reused span IDs (78e8150)
+- **estimator:** use the dense formula for models under 7B (54c2758)
+
+### Data
+
+- **grid:** compare annual grid figures and default requests with real records (1d3b7eb)
 
 ## [0.12.0] - 2026-12-25
 

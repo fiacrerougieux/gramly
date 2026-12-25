@@ -1,6 +1,6 @@
 {
   "manifest": {
-    "gramly": "0.12.0",
+    "gramly": "0.13.0",
     "ecologits": "0.12.0",
     "green_ai": "d59bf68d66d6d4d2da7a7872e72fd8b945fdd7df",
     "sha256": {
@@ -12,7 +12,7 @@
       "reports/Wall measurements.json": "27725f802f984def3dd5716b571407b374003358a6ebd26dc7766a0fc123448e",
       "data/mlperf_power.json": "a4652faad959bfe15c50f4ddfdc2355819a70206d4508f728034db0baa6e2dff",
       "scripts/build_comparison.py": "99b2d1136130dc1ef89ce5f4dfc828410ef5b664faf4d324c73eee25329336c1",
-      "token_carbon.py": "aa4b0e7e43d3a9d5fd185f82bdb3ffd2a049b86ca87f10b8e863d62fae72a9ef",
+      "token_carbon.py": "5bb9872abbfb15931ceebbb547ce6823c930d04ca6a43c974bce82d6c0f818db",
       "report.py#estimate_call": "5f6961fff7769923096bed57fb7dee3e3d3535f7513edd33865e4094a958beed",
       "report.py#estimate_response": "0cb034dcbdb43e3ba8c47c5e0294f619c7a08f21792e45cf2da053a4aeeff4b0"
     }
