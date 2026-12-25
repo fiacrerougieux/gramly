@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Chat in the dashboard now needs a project folder.** Start Gramly with `GRAMLY_WORKSPACE` set to its path. Chat used to work in whichever folder you started from. It also can't change Gramly's own files any more.
+- **The dashboard no longer writes to pi's `models.json`.** With Ollama running, it replaced your Ollama settings there. If the file had comments, which pi allows, it replaced the whole file. An Ollama entry added by an earlier version stays until you remove it.
+- Saving an API key stops with an error if pi's `auth.json` can't be read. It used to overwrite the file.
+- Shell commands in chat receive only a fixed list of environment variables. Names such as `DATABASE_URL` used to get through.
+- Labels, the MCP server and the procurement export now give a range for embodied emissions. Their low and high totals used to add the same middle value to both ends. The export schema is now 1.2.0. Some label comparisons that used to show a clear gap now overlap.
+- Python and the JavaScript fallback now treat the same providers as local, including `oss`, `vllm` and `lm-studio`. One call the fallback can't estimate no longer stops the rest of an import.
+- The README says the load ratios apply after removing the 11% idle allowance, and links the v0.11.0 archive.
+
 ## [0.11.1] - 2026-12-25
 
 - **Regenerate earlier browser labels.** The label page added embodied milligrams to operational grams and passed the grid weights in the wrong order. It also used single-node settings for large clusters. Downloads now give the two components separately, the meter energy, source dates and the serving assumptions. Use `grams-label --endpoint-tag` to reproduce a regional preset.

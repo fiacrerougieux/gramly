@@ -2,9 +2,10 @@ import { Database } from "bun:sqlite";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import spec from "../../../data/usage_sources.json";
 import type { DiscoveredFile, ParsedCallUsage, ParsedMessage, ParsedSession } from "./types.ts";
 
-const LOCAL_PROVIDERS = new Set(["ollama", "lmstudio", "oss", "local", "llamacpp", "llama.cpp"]);
+const LOCAL_PROVIDERS = new Set(spec.local_providers);
 const PROVIDER_MAP: Record<string, string | null> = {
   anthropic: "Anthropic",
   openai: "OpenAI",

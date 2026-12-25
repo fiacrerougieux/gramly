@@ -198,7 +198,7 @@ def _run_footprint(
 
 
 def _band_dict(fp: tc.Footprint, *, scale: float = 1.0) -> dict[str, float]:
-    emb = round(float(fp.embodied_g) * scale, 4)
+    emb_lo, emb, emb_hi = (round(float(g) * scale, 4) for g in (fp.embodied_g_low, fp.embodied_g, fp.embodied_g_high))
     meter_wh = float(fp.energy_wh) * scale
     it_wh = meter_wh / float(fp.pue)
     meter_kwh = meter_wh / 1000.0
@@ -209,10 +209,12 @@ def _band_dict(fp: tc.Footprint, *, scale: float = 1.0) -> dict[str, float]:
         "usage_g_low": round(u_lo, 4),
         "usage_g_mid": round(u_mid, 4),
         "usage_g_high": round(u_hi, 4),
+        "embodied_g_low": emb_lo,
         "embodied_g": emb,
-        "total_g_low": round(u_lo + emb, 4),
+        "embodied_g_high": emb_hi,
+        "total_g_low": round(u_lo + emb_lo, 4),
         "total_g_mid": round(u_mid + emb, 4),
-        "total_g_high": round(u_hi + emb, 4),
+        "total_g_high": round(u_hi + emb_hi, 4),
         "meter_kwh_mid": round(meter_kwh, 6),
         "it_wh_mid": round(it_wh, 4),
     }
@@ -618,7 +620,7 @@ def compare_endpoints(
         "decidable_pairs_vs_lowest": separated_count,
         "total_comparisons": max(0, len(labels) - 1),
         "decision_verdict": (
-            f"{separated_count} of {len(labels) - 1} alternatives separate cleanly above {best.provider}'s upper bound."
+            f"{separated_count} of {len(labels) - 1} alternatives sit above {best.provider}'s upper bound under these assumptions."
             if len(labels) > 1 and decidable
             else "All compared endpoint bands overlap under current disclosure; carbon alone cannot break ties."
             if len(labels) > 1

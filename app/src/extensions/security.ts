@@ -12,6 +12,7 @@ import path from "node:path";
 import type { ApprovalManager, PendingApproval } from "../security/approvals.ts";
 import {
   resolveInsideWorkspace,
+  resolveWritable,
   SandboxedBashRunner,
   SandboxUnavailableError,
   WorkspaceJailError,
@@ -45,7 +46,8 @@ export function createSecurityExtension(options: SecurityExtensionOptions) {
       if (FILE_TOOLS.has(toolName)) {
         const rawPath = String(input.path ?? input.file_path ?? ".");
         try {
-          resolveInsideWorkspace(options.workspaceDir, rawPath);
+          const check = toolName === "write" || toolName === "edit" ? resolveWritable : resolveInsideWorkspace;
+          check(options.workspaceDir, rawPath);
         } catch (err) {
           const reason = err instanceof WorkspaceJailError ? err.message : String(err);
           options.onSecurityBlocked?.(toolName, reason, input);
@@ -105,7 +107,7 @@ export function createJailedCodingTools(
   };
   const safePath = (tool: string, p: string): string => {
     try {
-      return resolveInsideWorkspace(workspaceDir, p);
+      return tool === "write" || tool === "edit" ? resolveWritable(workspaceDir, p) : resolveInsideWorkspace(workspaceDir, p);
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
       onSecurityBlocked?.(tool, reason, { path: p });

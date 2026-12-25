@@ -1,4 +1,5 @@
 {
+  "local_providers": ["ollama","lmstudio","lm-studio","oss","local","llamacpp","llama.cpp","vllm"],
   "sources": {
     "copilot": {"label":"GitHub Copilot CLI","env":"COPILOT_HOME","roots":["~/.copilot"],"patterns":["session-state/*/events.jsonl"]},
     "openclaw": {"label":"OpenClaw","env":"OPENCLAW_STATE_DIR","roots":["~/.openclaw","~/.clawdbot","~/.moltbot","~/.moldbot"],"patterns":["agents/*/sessions/*.jsonl","agents/*/sessions/*.jsonl.reset.*","agents/*/sessions/*.jsonl.deleted.*"]},

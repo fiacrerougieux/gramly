@@ -2541,6 +2541,8 @@ class Footprint:
     data_quality: dict = field(default_factory=dict)    # 1 (measured for this case) .. 5 (rough default) per input
     training: dict | None = None          # amortised training, separate line (never in usage_g_* / embodied_g)
     power_breakdown: dict | None = None   # L0-L7 physical power hierarchy breakdown (conserving Wh & operational gCO2e)
+    embodied_g_low: float = 0.0           # longer service life, lower infrastructure share, busier server
+    embodied_g_high: float = 0.0          # shorter service life, higher infrastructure share, quieter server
 
     def load_scenarios(self) -> list[dict]:
         """Busy, moderate and light cases, or nothing where the caller fixed the load or the chip is not a GPU."""
@@ -3429,6 +3431,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         data_quality=data_quality(provenance, conf),
         training=training_view(model, t_in + t_out),
         power_breakdown=pb,
+        embodied_g_low=est["embodied_g_low"],
+        embodied_g_high=est["embodied_g_high"],
     )
 
 

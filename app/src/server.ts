@@ -34,9 +34,11 @@ export function createApp(options?: AppServerOptions) {
 
   const token = crypto.randomUUID();
   const traceToken = crypto.randomUUID();
-  const workspaceDir = fs.realpathSync(options?.workspaceDir ?? process.env.GRAMLY_WORKSPACE ?? process.cwd());
+  // Chat can edit files and run commands, so it needs a folder chosen on purpose.
+  const chosenWorkspace = options?.workspaceDir ?? process.env.GRAMLY_WORKSPACE;
+  const workspaceDir = chosenWorkspace ? fs.realpathSync(chosenWorkspace) : "";
   const workspaceAllowed = (requested?: string) =>
-    workspaceDir !== path.parse(workspaceDir).root && workspaceDir !== fs.realpathSync(os.homedir()) &&
+    workspaceDir !== "" && workspaceDir !== path.parse(workspaceDir).root && workspaceDir !== fs.realpathSync(os.homedir()) &&
     (requested === undefined || requested === workspaceDir) &&
     fs.realpathSync(workspaceDir) === workspaceDir;
   const db = new AppDatabase(dbPath);
@@ -210,7 +212,11 @@ export function createApp(options?: AppServerOptions) {
     const body = (await c.req.json()) as { provider?: string; apiKey?: string };
     const provider = (body.provider || "").trim().toLowerCase();
     if (!provider) return c.json({ ok: false, error: "provider is required" }, 400);
-    saveProviderKey(provider, body.apiKey ?? "");
+    try {
+      saveProviderKey(provider, body.apiKey ?? "");
+    } catch (err) {
+      return c.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, 409);
+    }
     return c.json({ ok: true, providers: listProviderStatuses() });
   });
 
@@ -237,7 +243,7 @@ export function createApp(options?: AppServerOptions) {
     };
     const chatId = body.chatId || crypto.randomUUID();
     const text = (body.text || "").trim();
-    if (!workspaceAllowed(body.workspaceDir)) return c.json({ error: "Choose a project directory with GRAMLY_WORKSPACE at startup." }, 403);
+    if (!workspaceAllowed(body.workspaceDir)) return c.json({ error: "Chat needs a project folder. Restart Gramly with GRAMLY_WORKSPACE set to its path. Your home folder cannot be used." }, 403);
     if (!text) return c.json({ ok: false, error: "text is required" }, 400);
 
     // Handle `/refine` slash command directly in chat

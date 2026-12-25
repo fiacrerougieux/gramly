@@ -110,7 +110,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)
   These are estimates from <code>docs/estimator.js</code>. Nobody metered these sessions.
 </footer>
 </main>
-<script src="../estimator.js?v=91b80a2f8ba0"></script>
+<script src="../estimator.js?v=373d2fc4375e"></script>
 <script src="../dc-power-data.js"></script>
 <script>
 const el = id => document.getElementById(id);
@@ -130,7 +130,7 @@ function evalEndpoint(m, p, hwSel, reg) {
   function runCalls(calls, u, c, o) {
     const gen = predDur(m[3], o, u, c, m[4], m[6]);
     const it = estimateIT(m, p, o, u, c, gen, hwSel, reg);
-    const { usageLo: uLo, usageMid: uMid, usageHi: uHi, emb, whMid } = meterFootprint(it, pue, grid);
+    const { usageLo: uLo, usageMid: uMid, usageHi: uHi, emb, embLo, embHi, whMid } = meterFootprint(it, pue, grid);
     return {
       tier: it.tier,
       source: it.source,
@@ -142,9 +142,11 @@ function evalEndpoint(m, p, hwSel, reg) {
       uMid: uMid * calls,
       uHi: uHi * calls,
       emb: emb * calls,
-      lo: (uLo + emb) * calls,
+      embLo: embLo * calls,
+      embHi: embHi * calls,
+      lo: (uLo + embLo) * calls,
       mid: (uMid + emb) * calls,
-      hi: (uHi + emb) * calls,
+      hi: (uHi + embHi) * calls,
       meterKwh: (whMid / 1000) * calls,
     };
   }
@@ -162,8 +164,10 @@ function evalEndpoint(m, p, hwSel, reg) {
   const rackProfile = (racks.size === 1 && [...racks][0]) || 'air_node';
   const archId = RACK_ARCH[rackProfile];
   const meterBnd = METER_BOUNDARIES[sess.source];
+  // Providers missing here have not published an ISO 30134-2 category.
+  const pueCat = LABEL_INFO.pue_categories[p.provider] || 'undisclosed';
   const pbShares = computePowerShares(archId, pue[1], reg);
-  return { m, p, hwSel, reg, gLo, gMid, gHi, pue, sess, m1, disc, costSess, dq, dqMean, dqWorst, rackProfile, archId, meterBnd, pbShares };
+  return { m, p, hwSel, reg, gLo, gMid, gHi, pue, sess, m1, disc, costSess, dq, dqMean, dqWorst, rackProfile, archId, meterBnd, pueCat, pbShares };
 }
 
 function computePowerShares(archId, pueVal, regime) {
@@ -236,7 +240,7 @@ function buildSvg(r) {
     '<text x="288" y="279" font-family="system-ui,sans-serif" font-size="11.5" fill="#425b59">Range: ' + esc(fmtG(r.m1.lo)) + ' to ' + esc(fmtG(r.m1.hi)) + '</text>' +
     '<text x="24" y="304" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#355956">DATA QUALITY (1=MEASURED, 5=DEFAULT) | MEAN ' + r.dqMean.toFixed(1) + ' | WORST ' + r.dqWorst + '/5</text>' + dqItems +
     '<rect x="24" y="356" width="492" height="40" rx="5" fill="#eef3f0" stroke="#cfd9d4"/>' +
-    '<text x="34" y="372" font-family="monospace" font-size="10.5" font-weight="700" fill="#183a3a">ISO 30134-2 BOUNDARY: ' + esc(r.meterBnd) + ' -&gt; Point A | PUE cat: undisclosed</text>' +
+    '<text x="34" y="372" font-family="monospace" font-size="10.5" font-weight="700" fill="#183a3a">ISO 30134-2 BOUNDARY: ' + esc(r.meterBnd) + ' -&gt; Point A | PUE cat: ' + esc(r.pueCat) + '</text>' +
     '<text x="34" y="388" font-family="system-ui,sans-serif" font-size="10.5" fill="#355956">' + esc(pbLine) + '</text>' +
     '<line x1="24" y1="408" x2="516" y2="408" stroke="#cfd9d4"/>' +
     '<text x="24" y="426" font-family="system-ui,sans-serif" font-size="11" fill="#183a3a">Location-based lifecycle electricity + embodied hardware. Renewable claims not subtracted.</text>' +
@@ -369,7 +373,7 @@ el('btn-svg').onclick = () => {
 el('btn-json').onclick = () => {
   if (!currentRes) return;
   const band = run => ({ low: run.lo, mid: run.mid, high: run.hi, usage_g_mid: run.uMid,
-    embodied_g: run.emb, meter_kwh_mid: run.meterKwh });
+    embodied_g_low: run.embLo, embodied_g: run.emb, embodied_g_high: run.embHi, meter_kwh_mid: run.meterKwh });
   const out = {
     ...LABEL_INFO,
     is_modelled: true,

@@ -42,6 +42,7 @@ const HELP_TEXT = [
   "  -V, --version  Show the version and exit",
   "",
   "Environment:",
+  "  GRAMLY_WORKSPACE      Project folder for chat (chat is off without it)",
   "  PORT, EMISSIONS_PORT  Override dashboard or sidecar localhost ports",
   "  GRAMLY_ESTIMATOR      Force 'auto' (default), 'python', or 'js' estimator backend",
   "  PYTHON_BIN            Override the Python 3.11+ executable path",

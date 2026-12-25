@@ -70,17 +70,28 @@ export function readAuthJson(): Record<string, unknown> {
 export function saveProviderKey(provider: string, apiKey: string): void {
   const authPath = getPiAuthPath();
   fs.mkdirSync(path.dirname(authPath), { recursive: true });
-  const current = readAuthJson();
+  // pi shares this file, so never replace contents we cannot read.
+  let current: Record<string, unknown> = {};
+  if (fs.existsSync(authPath)) {
+    try {
+      current = JSON.parse(fs.readFileSync(authPath, "utf-8"));
+    } catch {
+      throw new Error(`Could not read ${authPath}, so the key was not saved. Fix or move that file, then try again.`);
+    }
+  }
   if (!apiKey.trim()) {
     delete current[provider];
   } else {
     current[provider] = { type: "api_key", key: apiKey.trim() };
   }
-  fs.writeFileSync(authPath, JSON.stringify(current, null, 2), { encoding: "utf-8", mode: 0o600 });
+  // Write beside the real file (it may be a link) and swap it in, so a crash cannot leave half a file.
+  const target = fs.existsSync(authPath) ? fs.realpathSync(authPath) : authPath;
+  const temp = `${target}.${process.pid}.tmp`;
   try {
-    fs.chmodSync(authPath, 0o600);
-  } catch {
-    // Windows chmod is a no-op
+    fs.writeFileSync(temp, JSON.stringify(current, null, 2), { encoding: "utf-8", mode: 0o600, flag: "wx" });
+    fs.renameSync(temp, target);
+  } finally {
+    fs.rmSync(temp, { force: true });
   }
 }
 
@@ -113,36 +124,33 @@ export async function discoverOllamaModels(): Promise<ModelOption[]> {
   }
 }
 
-function ensureOllamaInPiModelsJson(ollamaModels: ModelOption[]): void {
-  if (ollamaModels.length === 0) return;
-  const modelsPath = getPiModelsPath();
-  fs.mkdirSync(path.dirname(modelsPath), { recursive: true });
-  let cfg: Record<string, unknown> = {};
-  if (fs.existsSync(modelsPath)) {
-    try {
-      cfg = JSON.parse(fs.readFileSync(modelsPath, "utf-8")) as Record<string, unknown>;
-    } catch {
-      cfg = {};
-    }
-  }
-  const providers = (cfg.providers && typeof cfg.providers === "object" ? cfg.providers : {}) as Record<string, unknown>;
+/** Model access for one session. Ollama is registered in memory, so pi's own models.json is never written. */
+export async function createModelRuntime(ollamaModels: ModelOption[], refreshOnCreate = false): Promise<ModelRuntime> {
+  const runtime = await ModelRuntime.create({ authPath: getPiAuthPath(), modelsPath: getPiModelsPath(), refreshOnCreate });
+  registerOllama(runtime, ollamaModels);
+  return runtime;
+}
+
+function registerOllama(runtime: ModelRuntime, ollamaModels: ModelOption[]): void {
+  // Models the user set up in pi keep their own settings.
+  const known = runtime.getModels("ollama");
+  const missing = ollamaModels.filter(m => !known.some(k => k.id === m.id));
+  if (missing.length === 0) return;
   const host = process.env.OLLAMA_HOST || "http://127.0.0.1:11434";
-  providers.ollama = {
+  runtime.registerProvider("ollama", {
     baseUrl: `${host}/v1`,
     api: "openai-completions",
     apiKey: "ollama",
-    models: ollamaModels.map((m) => ({
+    models: [...known, ...missing.map((m) => ({
       id: m.id,
       name: m.id,
       reasoning: false,
-      input: ["text"],
+      input: ["text" as const],
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
       contextWindow: 32768,
       maxTokens: 4096,
-    })),
-  };
-  cfg.providers = providers;
-  fs.writeFileSync(modelsPath, JSON.stringify(cfg, null, 2), "utf-8");
+    }))],
+  });
 }
 
 export async function listAvailableModels(): Promise<{
@@ -151,12 +159,11 @@ export async function listAvailableModels(): Promise<{
   providers: ProviderStatus[];
 }> {
   const ollama = await discoverOllamaModels();
-  ensureOllamaInPiModelsJson(ollama);
   const providers = listProviderStatuses();
 
   const models: ModelOption[] = [...ollama];
   try {
-    const runtime = await ModelRuntime.create({ refreshOnCreate: false });
+    const runtime = await createModelRuntime(ollama);
     const available = await runtime.getAvailable();
     for (const m of available) {
       if (m.provider === "ollama") continue;
@@ -290,6 +297,7 @@ export class AgentManager {
 
     const { session } = await createAgentSession({
       cwd: resolvedDir,
+      modelRuntime: await createModelRuntime(await discoverOllamaModels(), true),
       sessionManager: SessionManager.create(resolvedDir),
       ...resources,
       tools: jailedTools.map(tool => tool.name),
@@ -391,7 +399,12 @@ export class AgentManager {
     try {
       // Mid-conversation model switching
       if (params.provider && params.modelId) {
-        const model = chat.session.modelRuntime.getModel(params.provider, params.modelId);
+        const runtime = chat.session.modelRuntime;
+        // A model pulled after this chat started.
+        if (params.provider === "ollama" && !runtime.getModel("ollama", params.modelId)) {
+          registerOllama(runtime, await discoverOllamaModels());
+        }
+        const model = runtime.getModel(params.provider, params.modelId);
         if (model) {
           await chat.session.setModel(model);
         }
@@ -408,7 +421,7 @@ export class AgentManager {
 
   async testProvider(provider: string, modelId?: string): Promise<{ ok: boolean; reply?: string; error?: string }> {
     try {
-      const runtime = await ModelRuntime.create({ refreshOnCreate: false });
+      const runtime = await createModelRuntime(provider === "ollama" ? await discoverOllamaModels() : []);
       const available = await runtime.getAvailable(provider);
       const chosen = (modelId ? available.find((m) => m.id === modelId) : available[0]) ?? available[0];
       if (!chosen) {
@@ -417,6 +430,7 @@ export class AgentManager {
       const { session } = await createAgentSession({
         cwd: os.tmpdir(),
         model: chosen,
+        modelRuntime: runtime,
         sessionManager: SessionManager.inMemory(),
         ...await safeResources(os.tmpdir()),
         tools: [],

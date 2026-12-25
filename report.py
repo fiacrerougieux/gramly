@@ -330,12 +330,14 @@ def combine_size_runs(runs: dict[str, tc.Footprint]) -> tc.Footprint:
     low, m, high = runs["low"], runs["mid"], runs["high"]
     lo, hi = combine_bands(low.usage_g_mid, m.usage_g_low, m.usage_g_mid, m.usage_g_high, high.usage_g_mid)
     wh_lo, wh_hi = combine_bands(low.energy_wh, m.energy_wh_low, m.energy_wh, m.energy_wh_high, high.energy_wh)
+    emb_lo, emb_hi = combine_bands(low.embodied_g, m.embodied_g_low, m.embodied_g, m.embodied_g_high, high.embodied_g)
     per_lo, per_hi = m.g_per_out_token_low, m.g_per_out_token_high
     if (low.g_per_out_token_mid is not None and high.g_per_out_token_mid is not None
             and m.g_per_out_token_mid is not None and per_lo is not None and per_hi is not None):
         per_lo, per_hi = combine_bands(low.g_per_out_token_mid, per_lo, m.g_per_out_token_mid,
                                        per_hi, high.g_per_out_token_mid)
     return replace(m, usage_g_low=lo, usage_g_high=hi, energy_wh_low=wh_lo, energy_wh_high=wh_hi,
+                   embodied_g_low=emb_lo, embodied_g_high=emb_hi,
                    g_per_out_token_low=per_lo, g_per_out_token_high=per_hi)
 
 
@@ -367,7 +369,7 @@ def estimate_call(c: ui.Call, variant: dict | None = None, *, offline: bool = Tr
            "size_lo": runs["low"].usage_g_mid, "size_hi": runs["high"].usage_g_mid,
            "size_wh_lo": runs["low"].energy_wh, "size_wh_hi": runs["high"].energy_wh,
            "energy_method": m.provenance["energy_method"], "energy_source": m.provenance["energy_source"],
-           "emb": m.embodied_g, "kind": kind, "tier": tier,
+           "emb": m.embodied_g, "emb_lo": m.embodied_g_low, "emb_hi": m.embodied_g_high, "kind": kind, "tier": tier,
            # footprint()'s split shares usage + embodied grams; keep only the usage part
            "split": [m.token_split_g.get(k, 0.0) * _usage_frac(m) for k in SPLIT_KEYS]}
     if kind == "estimated" and tier in SIZES["tiers"] and pairs is not None:
@@ -590,14 +592,15 @@ def _week(d: date) -> date:
 
 
 def _blank() -> dict:
-    return {"calls": 0, "lo": 0.0, "mid": 0.0, "hi": 0.0, "env_lo": 0.0, "env_hi": 0.0, "emb": 0.0, "wh_lo": 0.0, "wh_mid": 0.0, "wh_hi": 0.0,
+    return {"calls": 0, "lo": 0.0, "mid": 0.0, "hi": 0.0, "env_lo": 0.0, "env_hi": 0.0, "emb": 0.0, "emb_lo": 0.0, "emb_hi": 0.0,
+            "wh_lo": 0.0, "wh_mid": 0.0, "wh_hi": 0.0,
             "usd": 0.0, "usd_calls": 0, "prompt": 0, "cached": 0, "write": 0, "out": 0, "reasoning": 0,
             "g_split": [0.0] * len(SPLIT_TYPES), "usd_split": [0.0] * len(SPLIT_TYPES)}
 
 
 def _add(acc: dict, c: ui.Call, e: dict, usd: float | None, usd_split: list[float] | None = None) -> None:
     acc["calls"] += 1
-    for k in ("lo", "mid", "hi", "emb", "wh_lo", "wh_mid", "wh_hi"):
+    for k in ("lo", "mid", "hi", "emb", "emb_lo", "emb_hi", "wh_lo", "wh_mid", "wh_hi"):
         acc[k] += e[k]
     acc["env_lo"] += e.get("env_lo", e["lo"])
     acc["env_hi"] += e.get("env_hi", e["hi"])
@@ -724,7 +727,7 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
         row = {"model": m, **acc, "kind": mm["kind"], "tier": tiers[0] if tiers else None,
                "other_tiers": {t: mm["tiers"][t] for t in tiers[1:]},
                "providers": dict(mm["providers"]),
-               "provider_totals": {p: {k: v[k] for k in ("calls", "usd", "lo", "mid", "hi", "emb")}
+               "provider_totals": {p: {k: v[k] for k in ("calls", "usd", "lo", "mid", "hi", "emb", "emb_lo", "emb_hi")}
                                    for p, v in mm["by_provider"].items()},
                "zones": {z: v for z, v in sorted(mm["zones"].items())},
                "location": sorted(x for x in mm["loc"] if x),
@@ -866,7 +869,9 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
             "usage_co2e_kg_low": round(float(m.get("lo") or 0.0) / 1000.0, 6),
             "usage_co2e_kg_mid": round(float(m.get("mid") or 0.0) / 1000.0, 6),
             "usage_co2e_kg_high": round(float(m.get("hi") or 0.0) / 1000.0, 6),
+            "embodied_co2e_kg_low": round(float(m["emb_lo"]) / 1000.0, 6),
             "embodied_co2e_kg": round(float(m.get("emb") or 0.0) / 1000.0, 6),
+            "embodied_co2e_kg_high": round(float(m["emb_hi"]) / 1000.0, 6),
             "data_quality": m.get("data_quality") or {},
             "providers": dict(m["providers"]),
         })
@@ -888,7 +893,9 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
                 "usage_co2e_kg_low": 0.0,
                 "usage_co2e_kg_mid": 0.0,
                 "usage_co2e_kg_high": 0.0,
+                "embodied_co2e_kg_low": 0.0,
                 "embodied_co2e_kg": 0.0,
+                "embodied_co2e_kg_high": 0.0,
                 "models": set(),
             })
             acc["calls"] += pt["calls"]
@@ -896,7 +903,9 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
             acc["usage_co2e_kg_low"] += pt["lo"] / 1000.0
             acc["usage_co2e_kg_mid"] += pt["mid"] / 1000.0
             acc["usage_co2e_kg_high"] += pt["hi"] / 1000.0
+            acc["embodied_co2e_kg_low"] += pt["emb_lo"] / 1000.0
             acc["embodied_co2e_kg"] += pt["emb"] / 1000.0
+            acc["embodied_co2e_kg_high"] += pt["emb_hi"] / 1000.0
             acc["models"].add(m["model"])
 
     by_provider = []
@@ -915,8 +924,12 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
             "usage_co2e_kg_low": round(acc["usage_co2e_kg_low"], 6),
             "usage_co2e_kg_mid": u_mid,
             "usage_co2e_kg_high": round(acc["usage_co2e_kg_high"], 6),
+            "embodied_co2e_kg_low": round(acc["embodied_co2e_kg_low"], 6),
             "embodied_co2e_kg": emb,
+            "embodied_co2e_kg_high": round(acc["embodied_co2e_kg_high"], 6),
+            "total_co2e_kg_low": round(acc["usage_co2e_kg_low"] + acc["embodied_co2e_kg_low"], 6),
             "total_co2e_kg_mid": round(u_mid + emb, 6),
+            "total_co2e_kg_high": round(acc["usage_co2e_kg_high"] + acc["embodied_co2e_kg_high"], 6),
             "models": sorted(acc["models"]),
         })
 
@@ -925,6 +938,8 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
     write_toks = int(t["write"])
     cache_pct = round(100.0 * cached_toks / prompt_toks, 1) if prompt_toks > 0 else 0.0
     emb_kg = round(float(t.get("emb") or 0.0) / 1000.0, 6)
+    emb_lo_kg = round(float(t["emb_lo"]) / 1000.0, 6)
+    emb_hi_kg = round(float(t["emb_hi"]) / 1000.0, 6)
     u_lo_kg = round(float(t.get("lo") or 0.0) / 1000.0, 6)
     u_mid_kg = round(float(t.get("mid") or 0.0) / 1000.0, 6)
     u_hi_kg = round(float(t.get("hi") or 0.0) / 1000.0, 6)
@@ -941,7 +956,7 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
         })
 
     return {
-        "schema_version": "1.1.0",
+        "schema_version": "1.2.0",
         "is_modelled": True,
         "certification_status": (
             "Modelled scenario only; NOT a formal GHG Protocol / ISO 14064-1 assured inventory. "
@@ -971,10 +986,12 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
             "usage_co2e_kg_low": u_lo_kg,
             "usage_co2e_kg_mid": u_mid_kg,
             "usage_co2e_kg_high": u_hi_kg,
+            "embodied_co2e_kg_low": emb_lo_kg,
             "embodied_co2e_kg": emb_kg,
-            "total_co2e_kg_low": round(u_lo_kg + emb_kg, 6),
+            "embodied_co2e_kg_high": emb_hi_kg,
+            "total_co2e_kg_low": round(u_lo_kg + emb_lo_kg, 6),
             "total_co2e_kg_mid": round(u_mid_kg + emb_kg, 6),
-            "total_co2e_kg_high": round(u_hi_kg + emb_kg, 6),
+            "total_co2e_kg_high": round(u_hi_kg + emb_hi_kg, 6),
             "closed_model_estimated_share": rep.get("estimated_share", 0.0),
         },
         "load_scenarios": rep.get("load_scenarios", []),
@@ -1004,8 +1021,12 @@ def render_procurement_csv(proc: dict) -> str:
         "usage_co2e_kg_low",
         "usage_co2e_kg_mid",
         "usage_co2e_kg_high",
+        "embodied_co2e_kg_low",
         "embodied_co2e_kg",
+        "embodied_co2e_kg_high",
+        "total_co2e_kg_low",
         "total_co2e_kg_mid",
+        "total_co2e_kg_high",
         "pue_published",
         "procurement_matching",
         "models",

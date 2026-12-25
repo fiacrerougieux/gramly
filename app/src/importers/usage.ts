@@ -406,7 +406,7 @@ export function parseUsage(file: DiscoveredFile, diag: Diagnostics, upload?: str
         stamp = row.startTimeUnixNano ? Number(row.startTimeUnixNano) / 1e6 : row.start_time;
       } else continue;
       const c = counters(fmt, u);
-      if (["ollama", "lmstudio", "oss", "local", "llamacpp", "llama.cpp"].includes(String(prov).toLowerCase())) {
+      if (spec.local_providers.includes(String(prov).toLowerCase())) {
         diag.skipped++;
         continue;
       }
