@@ -9,16 +9,105 @@ import re
 import sys
 import tempfile
 import unittest
+from html import escape, unescape
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import build_disclosure_index as bdi  # noqa: E402
+from scripts import scorecard  # noqa: E402
+import token_carbon as tc  # noqa: E402
 
 
 class DisclosureIndexTests(unittest.TestCase):
+    def test_provider_grid_ranges_match_pinned_zones_and_full_coverage_weights(self):
+        index = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
+        with tc.grid.offline_mode(pinned=True):
+            for row in index["providers"]:
+                name = row["name"]
+                with self.subTest(provider=name):
+                    # Index values describe the grid alone, before any on-site gas blend.
+                    zones = list(dict.fromkeys(tc.grid.resolve_zone(z) for z in tc.candidate_zones(name)[0]))
+                    self.assertEqual(row["resolved_zones"], zones)
+                    values = [tc.grid_intensity(z)["carbonIntensity"] for z in zones]
+                    mid, weighted = tc.weighted_zone_mean(zones, values, tc.zone_weights(zones, name))
+                    self.assertEqual(row["grid_intensity_g_per_kwh"],
+                                     {"min": min(values), "mid": round(mid, 1), "max": max(values)})
+                    self.assertEqual(row["grid_midpoint_weighted"], weighted)
+        providers = {p["name"]: p for p in index["providers"]}
+        # Azure's two published European weights cannot describe its global offering.
+        self.assertEqual(providers["Azure"]["grid_intensity_g_per_kwh"],
+                         providers["Fireworks"]["grid_intensity_g_per_kwh"])
+
+    def test_identical_inputs_give_identical_history_and_index_snapshots(self):
+        index = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
+        raw = bdi.compact_snapshot(json.loads(scorecard.DISCLOSURE.read_text(encoding="utf-8")),
+                                   json.loads((ROOT / "data/provider_zones.json").read_text(encoding="utf-8")),
+                                   date=index["_meta"]["as_of"], commit="working-tree", note="")
+        built = bdi.snapshot_from_index(index)
+        diff = bdi.diff_snapshots(raw, built)
+        self.assertEqual([c["company"] for c in diff["company_changes"]], [])
+        self.assertEqual(diff["provider_changes"], [])
+        self.assertFalse(diff["has_changes"])
+        self.assertEqual(raw, built)
+        self.assertEqual(raw["companies"]["Google (Gemini)"]["tier"], "C")  # estimability cap
+        self.assertTrue(raw["providers"]["Anthropic"]["has_zone_dates"])
+
+    def test_history_uses_recorded_criteria_and_current_weights(self):
+        history = bdi._load_history()
+        for snap in history["snapshots"]:
+            for name, c in snap["companies"].items():
+                with self.subTest(snapshot=snap["commit"], company=name):
+                    grades = {k: v for k, v in c["grades"].items() if v != "na"}
+                    self.assertEqual(c["points"], sum(scorecard.CRITERIA_WEIGHTS[k] * v for k, v in grades.items()))
+                    self.assertEqual(c["max_points"], sum(3 * scorecard.CRITERIA_WEIGHTS[k] for k in grades))
+        first = history["snapshots"][0]["companies"]
+        self.assertNotIn("training", first["OpenAI"]["grades"])
+        self.assertEqual(first["OpenAI"]["max_points"], 51)
+        self.assertEqual(first["Azure"]["max_points"], 39)
+
+    def test_diff_distinguishes_new_fields_from_real_changes(self):
+        index = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
+        before = bdi.snapshot_from_index(index)
+        legacy = copy.deepcopy(index)
+        del legacy["_meta"]["has_group_weights"]
+        for p in legacy["providers"]:
+            del p["has_zone_dates"]
+        self.assertFalse(bdi.diff_snapshots(bdi.snapshot_from_index(legacy), before)["has_changes"])
+
+        after = copy.deepcopy(before)
+        after["companies"]["OpenAI"]["main_model"] = "Replacement"
+        after["companies"]["Azure"]["max_points"] += 1
+        after["providers"]["Anthropic"]["has_zone_dates"] = False
+        after["providers"]["Azure"]["pue_class"] = "other"
+        after["has_group_weights"] = False
+        diff = bdi.diff_snapshots(before, after)
+        self.assertEqual([c["company"] for c in diff["company_changes"]], ["Azure", "OpenAI"])
+        self.assertEqual([p["provider"] for p in diff["provider_changes"]], ["Anthropic", "Azure"])
+        md = "\n".join(bdi.format_diff_markdown(diff))
+        for text in ("-> Replacement", "/40", "site launch dates: True -> False", "PUE class:", "removed operating-capacity"):
+            self.assertIn(text, md)
+
+    def test_stale_scorecard_stops_build_before_a_history_write(self):
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "scorecard.json"
+            bad.write_text("{}")
+            out = Path(td) / "history.json"
+            with mock.patch.object(scorecard, "OUT_JSON", bad), mock.patch.object(bdi, "OUT_HISTORY", out), \
+                    mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+                self.assertEqual(bdi.main(["--record-snapshot"]), 1)
+                self.assertIn("Stale scorecard", err.getvalue())
+                self.assertFalse(out.exists())
+
+    def test_check_never_records_or_reseeds_history(self):
+        for flag in ("--record-snapshot", "--seed-git-history"):
+            with self.subTest(flag), mock.patch("sys.stderr"), self.assertRaises(SystemExit) as raised:
+                bdi.main(["--check", flag])
+            self.assertEqual(raised.exception.code, 2)
+
     def test_check_cli_passes_offline(self):
         self.assertEqual(bdi.main(["--check"]), 0)
 
@@ -31,8 +120,19 @@ class DisclosureIndexTests(unittest.TestCase):
         bad["companies"][0]["tier"] = "Z"
         bad["providers"][0]["confidence"] = "guessed"
         bad["_meta"]["input_hashes"]["data/disclosure.json"] = "not-a-sha256"
+        grades = bad["companies"][0]["grades"]
+        grades["location"] = {"g": 3, "checked": "2026-12-24"}
+        grades["pue"] = {"g": 0, "checked": "2026-12-24", "reviewed": {"site": "file:///tmp/a"}}
+        grades["accounting"] = {"g": 0, "checked": "2026-12-24", "recheck_failed": "2026-12-25"}
+        grades["extra"] = {"g": 0, "checked": "2026-12-24", "reviewed": {}}
+        bad["models"][0]["grades"]["training"] = {"g": True, "checked": "yesterday"}
         errs = bdi.validate_against_schema(bad, schema)
-        self.assertGreaterEqual(len(errs), 3)
+        for field in ("tier", "confidence", "data/disclosure.json", "location", "quote", "src",
+                      "pue.reviewed.site", "unreadable", "number of properties", "extra.reviewed",
+                      "training.g", "training.checked"):
+            self.assertTrue(any(field in e for e in errs), field)
+        with self.assertRaisesRegex(ValueError, "Unsupported schema reference"):
+            bdi.validate_against_schema({}, {"$ref": "https://example.org/schema"})
 
     def test_counts_hashes_and_csv_exports_align(self):
         index = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
@@ -182,12 +282,60 @@ class DisclosureIndexTests(unittest.TestCase):
                 self.assertIn(f'</small></span><strong><img src="./{url}"', row)
                 label = company["name"]
                 if role == "maker":
-                    label = f'<span>{company["main_model"]["name"]}<small>{label}</small></span>'
+                    label = f'<span>{label}<small>{company["main_model"]["name"]}</small></span>'
                 self.assertIn(f'alt="">{label}</strong>', row)
-                self.assertIn(f'<b>{company["points"] / company["max_points"]:.0%}</b>', row)
+                self.assertIn(f'>{company["points"] / company["max_points"]:.0%}</b>', row)
+                failed = sum("recheck_failed" in item for item in company["grades"].values())
+                self.assertEqual('class="pending"' in row, bool(failed))
+                self.assertEqual('class="retained"' in row, bool(failed))
                 self.assertIn("Tell us if we got it wrong", row)
                 grades = [str(company["grades"][k]["g"]) for k in bdi.CRITERION_NAMES]
                 self.assertEqual(re.findall(r'data-grade="([^"]+)"', row), grades)
+                earned = 0
+                for key, item in company["grades"].items():
+                    if item["g"] == "na":
+                        self.assertNotIn(f'data-criterion="{key}"', row)
+                        continue
+                    review = row.split(f'data-criterion="{key}"')[1].split('</details>')[0]
+                    weight = index["_meta"]["weights"][key]
+                    points = item["g"] * weight
+                    earned += points
+                    self.assertIn(f'<span>×{weight}</span><b>{points}</b>', review)
+                    self.assertIn(f'datetime="{item["checked"]}"', review)
+                    self.assertEqual("Recheck incomplete" in review, "recheck_failed" in item)
+                    if "recheck_failed" in item:
+                        self.assertIn(f'datetime="{item["recheck_failed"]}"', review)
+                    if item.get("note"):
+                        self.assertIn(item["note"], unescape(review))
+                    if item["g"]:
+                        self.assertIn(f'href="{escape(item["src"])}"', review)
+                        if "source_label" in item:
+                            self.assertIn(escape(item["source_label"]), review)
+                        self.assertIn(f'<blockquote>{item["quote"]}</blockquote>', unescape(review))
+                        if item.get("date"):
+                            self.assertIn(f'datetime="{item["date"]}"', review)
+                    else:
+                        self.assertNotIn("<blockquote>", review)
+                        for label, url in item.get("reviewed", {}).items():
+                            self.assertIn(f'href="{escape(url)}">{escape(label)}</a>', review)
+                        if "unreadable" in item:
+                            self.assertIn("Unavailable during recheck", review)
+                            self.assertIn(f'href="{escape(item["unreadable"])}"', review)
+                self.assertEqual(earned, company["points"])
+        targets = re.findall(r' id="(company-[^"]+)"', page)
+        self.assertEqual(len(targets), len(set(targets)))
+        self.assertEqual(set(targets), set(re.findall(r'href="#(company-[^"]+)"', page)))
+
+    def test_review_escapes_source_text_and_rejects_unsafe_links(self):
+        item = {"g": 1, "checked": "2026-01-01", "quote": "<b>Q&A</b>", "note": "<script>unsafe</script>",
+                "src": "https://www.acme.test/page?a=1&b=2", "date": "2025-11"}
+        review = bdi._review("sample", "location", item, ["nothing", "country"])
+        self.assertIn('&lt;b&gt;Q&amp;A&lt;/b&gt;', review)
+        self.assertIn('href="https://www.acme.test/page?a=1&amp;b=2">acme.test</a>', review)
+        self.assertNotIn("<script>", review)
+        self.assertIn('datetime="2025-11">Nov 2025</time>', review)
+        with self.assertRaisesRegex(ValueError, "source URL"):
+            bdi._review("sample", "location", dict(item, src="javascript:invalid"), ["nothing", "country"])
 
     def test_model_rows_share_company_grades_and_keep_their_own(self):
         index = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
@@ -202,7 +350,7 @@ class DisclosureIndexTests(unittest.TestCase):
         # Size 3 (weight 4) and training 1 are the only differences from Meta's main model.
         self.assertEqual(llama["points"] - mains["Meta (Llama)"]["points"], 13)
         page = bdi.render_rankings(index)
-        others = page.split('<details class="others">')[1].split("</details>")[0]
+        others = page.split('id="other-models">')[1].split("</details>")[0]
         for m in index["models"]:
             self.assertEqual(f'<th scope="row">{m["name"]}</th>' in others, not m["main"], m["name"])
 
@@ -241,7 +389,7 @@ class DisclosureIndexTests(unittest.TestCase):
         index_html = (ROOT / "docs" / "calculator.html").read_text(encoding="utf-8")
         self.assertIn(f">{pr_n} mapped<", index_html)
         for code, label, _ in bdi.TIERS:
-            self.assertIn(f'["{code}","{label}"', index_html)
+            self.assertIn(f'<b>{code}</b><span>{label}</span>', index_html)
 
         changelog = (ROOT / "reports" / "Disclosure changelog.md").read_text(encoding="utf-8")
         self.assertIn("| **D** | >= 15% |", changelog)

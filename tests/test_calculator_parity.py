@@ -24,21 +24,6 @@ HTML_PATH = HERE / "docs" / "calculator.html"
 CORE_PATH = HERE / "docs" / "estimator.js"
 CASES_PATH = HERE / "data" / "calculator_parity_cases.json"
 
-FAKE_DCS = {
-    "aws-eu-west-1": {"zoneKey": "IE"},
-    "aws-eu-north-1": {"zoneKey": "SE-SE3"},
-    "aws-us-east-1": {"zoneKey": "US-MIDA-PJM"},
-    "aws-us-east-2": {"zoneKey": "US-MIDA-PJM"},
-    "aws-us-west-2": {"zoneKey": "US-NW-PACW"},
-    "gcp-europe-west1": {"zoneKey": "BE"},
-    "gcp-europe-west4": {"zoneKey": "NL"},
-    "gcp-us-central1": {"zoneKey": "US-MIDW-MISO"},
-    "gcp-us-east5": {"zoneKey": "US-MIDA-PJM"},
-    "azure-swedencentral": {"zoneKey": "SE-SE3"},
-    "azure-eastus": {"zoneKey": "US-MIDA-PJM"},
-    "azure-eastus2": {"zoneKey": "US-MIDA-PJM"},
-}
-
 
 def _extract_js() -> str:
     html = HTML_PATH.read_text()
@@ -71,6 +56,141 @@ class CalculatorParityTests(unittest.TestCase):
             "docs/estimator.js constants are out of sync with Python/JSON; run: python3 scripts/sync_web_constants.py",
         )
 
+    def test_estimator_script_versions_follow_source_changes(self):
+        from scripts import site_assets, sync_web_constants as swc
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs = root / "docs"
+            (docs / "lab").mkdir(parents=True)
+            calculator, label = docs / "calculator.html", docs / "lab/label.html"
+            calculator.write_text('<script src="estimator.js"></script>')
+            label.write_text('<script src="../estimator.js?v=abc"></script>')
+            estimator = docs / "estimator.js"
+            estimator.write_text("version1")
+            with mock.patch.object(site_assets, "DOCS", docs), mock.patch.multiple(
+                swc, ROOT=root, INDEX_HTML_PATH=calculator
+            ):
+                self.assertFalse(swc.sync_estimator_urls(check_only=True))
+                self.assertIn("?v=abc", label.read_text())
+                swc.sync_estimator_urls()
+                self.assertTrue(swc.sync_estimator_urls(check_only=True))
+                estimator.write_text("version2")
+                self.assertFalse(swc.sync_estimator_urls(check_only=True))
+                swc.sync_estimator_urls()
+                url = site_assets.versioned("estimator.js")
+                self.assertIn(f'src="{url}"', calculator.read_text())
+                self.assertIn(f'src="../{url}"', label.read_text())
+                label.write_text(label.read_text() * 2)
+                with self.assertRaisesRegex(RuntimeError, "one estimator"):
+                    swc.sync_estimator_urls(check_only=True)
+
+    def test_dashboard_grids_follow_the_python_resolver_at_each_transition(self):
+        from scripts.sync_web_constants import dashboard_profile
+
+        with tc.grid.offline_mode(pinned=True):
+            for provider in (None, *tc.PROVIDER_ZONES):
+                profile = dashboard_profile(provider)
+                dates = [row["since"] for row in profile["dated"]]
+                self.assertEqual(dates, sorted(set(dates), reverse=True))
+                for row in (profile["defaultGrid"], *profile["dated"]):
+                    day = row.get("since")
+                    with self.subTest(provider=provider, day=day):
+                        fp = tc.footprint({"model": "openai/gpt-oss-120b", "provider_name": provider,
+                                           "created_at": day and day + "T12:00:00Z",
+                                           "tokens_prompt": 500, "tokens_completion": 500})
+                        self.assertEqual(row["zones"], sorted(z["zone"] for z in fp.zones))
+                        self.assertEqual(row["conf"], fp.location_confidence)
+                        self.assertEqual(row["pueBand"], fp.pue_band)
+                        self.assertEqual(row["gridWeighting"], fp.provenance["grid_weighting"])
+                        self.assertAlmostEqual(row["grid"]["md"], 1000 * fp.usage_g_mid / fp.energy_wh)
+
+    def test_roundoff_cannot_change_dashboard_cache_version(self):
+        from scripts.sync_web_constants import dashboard_grid
+
+        grid = dashboard_grid("Azure", None)
+        self.assertEqual(grid["gridWeighting"], "capacity_prior")
+        with mock.patch.object(tc, "weighted_zone_mean", return_value=(grid["grid"]["md"] + 1e-12, True)):
+            self.assertEqual(dashboard_grid("Azure", None), grid)
+
+    @unittest.skipUnless(shutil.which("node"), "node binary not available")
+    def test_every_web_preset_uses_the_pinned_grid_and_weights(self):
+        from scripts.sync_web_constants import WEB_PROVIDERS
+        script = CORE_PATH.read_text() + """
+console.log(JSON.stringify({cloud: CLOUD, rows: PROV.map(p => ({
+  tag: p.tag, zones: p.zones, mid: wMean(p.zones, p.zones.map(z => blendZone(z, p.btm)[1]), p.zw)
+}))}));
+"""
+        result = json.loads(subprocess.check_output(["node", "-"], input=script, text=True))
+        with tc.grid.offline_mode(pinned=True):
+            for key in tc.grid.REGION_FALLBACK:
+                region = key.replace("-", ":", 1)
+                with self.subTest(region=region):
+                    self.assertEqual(result["cloud"].get(region), tc.grid.resolve_zone(region))
+            for row, (_, provider, tag) in zip(result["rows"], WEB_PROVIDERS, strict=True):
+                with self.subTest(tag=tag):
+                    fp = tc.footprint({"model": "openai/gpt-oss-120b", "provider_name": provider,
+                                       "tokens_prompt": 500, "tokens_completion": 500}, endpoint_tag=tag)
+                    self.assertEqual(row["tag"], tag)
+                    self.assertEqual(row["zones"], [z["zone"] for z in fp.zones])
+                    self.assertAlmostEqual(row["mid"], 1000 * fp.usage_g_mid / fp.energy_wh)
+
+    @unittest.skipUnless(shutil.which("node"), "node binary not available")
+    def test_endpoint_labels_match_python_workloads_and_disclosure(self):
+        import label
+        from scripts.sync_web_constants import WEB_MODELS, WEB_PROVIDERS
+
+        page = (HERE / "docs" / "lab" / "label.html").read_text(encoding="utf-8")
+        label_js = page.split("<script>", 1)[1].split("MODELS.forEach(", 1)[0]
+        select = page.split('id="sel-reg">', 1)[1].split('</select>', 1)[0]
+        regimes = re.findall(r'<option value="([^"]+)"', select)
+        self.assertIn("large_ep", regimes)
+        power = (HERE / "docs" / "dc-power-data.js").read_text()
+        script = "\n".join([CORE_PATH.read_text(), power, label_js, "const regimes=" + json.dumps(regimes) + ";"]) + """
+console.log(JSON.stringify(regimes.flatMap(reg => MODELS.flatMap(m => PROV.map(p => {
+  const {gLo, gMid, gHi, disc, sess, m1, dq, meterBnd, pbShares, costSess} = evalEndpoint(m, p, 'auto', reg);
+  return {model: m[1], tag: p.tag, reg, gLo, gMid, gHi, disc, sess, m1, dq, meterBnd, pbShares, costSess};
+})))));
+"""
+        result = json.loads(subprocess.check_output(["node", "-"], input=script, text=True))
+        index = json.loads((HERE / "data" / "disclosure_index.json").read_text(encoding="utf-8"))
+        scores = {c["zones_key"]: c for c in index["companies"]}
+        presets = [(reg, model, provider, tag) for reg in regimes for _, model in WEB_MODELS
+                   for _, provider, tag in WEB_PROVIDERS]
+        tol = json.loads(CASES_PATH.read_text())["_meta"]["tolerance_rel"]
+        with tc.grid.offline_mode(pinned=True):
+            for row, (regime, model, provider, tag) in zip(result, presets, strict=True):
+                with self.subTest(tag=tag, model=model, regime=regime):
+                    self.assertEqual((row["reg"], row["model"], row["tag"]), (regime, model, tag))
+                    price = label._model_price_usd(model, uncached_in=80000, cached_in=720000, out_tokens=12000)
+                    self.assertEqual(round(row["costSess"], 5) if row["costSess"] is not None else None, price)
+                    score = scores[provider]
+                    self.assertEqual(row["disc"], {"tier": score["tier"], "pts": score["points"],
+                                                   "max": score["max_points"], "pct": score["share_pct"]})
+                    for key, calls, prompt, cached, out in (("sess", 40, 20000, 18000, 300),
+                                                           ("m1", 1000, 1000, 0, 1000)):
+                        fp = tc.footprint({"model": model, "provider_name": provider,
+                                           "native_tokens_prompt": prompt, "native_tokens_cached": cached,
+                                           "native_tokens_completion": out}, endpoint_tag=tag, serving_regime=regime)
+                        self.assertAlmostEqual(row["gMid"], 1000 * fp.usage_g_mid / fp.energy_wh)
+                        grid_band = fp.provenance["grid_intensity_g_per_kwh"]
+                        self.assertAlmostEqual(row["gLo"], grid_band["min"])
+                        self.assertAlmostEqual(row["gHi"], grid_band["max"])
+                        self.assertEqual(row[key]["source"], fp.provenance["energy_source"])
+                        if key == "sess":
+                            self.assertEqual(row["dq"], tc.data_quality(fp.provenance, fp.location_confidence))
+                            self.assertEqual(row["meterBnd"], fp.provenance["meter_boundary"])
+                            for part, share in fp.power_breakdown["shares_of_utility"].items():
+                                self.assertAlmostEqual(row["pbShares"][part], share, delta=.000051, msg=part)
+                        # estimateIT returns embodied mg. The label adds them to operational grams.
+                        for name, per_call in (("meterKwh", fp.energy_wh / 1000), ("emb", fp.embodied_g),
+                                               ("lo", fp.usage_g_low + fp.embodied_g),
+                                               ("mid", fp.usage_g_mid + fp.embodied_g),
+                                               ("hi", fp.usage_g_high + fp.embodied_g)):
+                            expected = per_call * calls
+                            self.assertAlmostEqual(row[key][name], expected, delta=tol * expected,
+                                                   msg=f"{key}.{name} for {model} on {tag}")
+
     @unittest.skipUnless(shutil.which("node"), "node binary not available")
     def test_js_syntax_valid(self):
         # The page's inline script runs after estimator.js, so check them as one program.
@@ -102,20 +222,14 @@ const out = CASES.map(c => {
   if (!m || !p) throw new Error("Missing model/provider in JS: " + c.name);
   const gen = c.out_tokens / c.tps;
   const e = estimateIT(m, p, c.out_tokens, c.uncached_in, c.cached_in, gen, c.hardware, c.regime || "single_node");
-  const meter = p.pueBand[1] * e.itMid;
-  const [meterLo, meterHi] = combineLogRss(meter, [[e.itLo, e.itMid, e.itHi], p.pueBand]);
-  const zs = p.zones.map(z => { const [lo, md, hi] = blendZone(z, p.btm); return {lo, md, hi}; });
-  const loI = Math.min(...zs.map(x => x.lo));
-  const hiI = Math.max(...zs.map(x => x.hi));
-  const mdI = wMean(p.zones, zs.map(x => x.md), p.zw);
-  const useMid = mdI * meter / 1000;
-  const [useLo, useHi] = combineLogRss(useMid, [[meterLo, meter, meterHi], [loI, mdI, hiI]]);
+  const {whMid:meter, whLo:meterLo, whHi:meterHi, usageLo:useLo, usageMid:useMid, usageHi:useHi, emb} =
+    meterFootprint(e, p.pueBand, gridBand(p));
   return {
     name: c.name, tier: e.tier,
     e_lo: meterLo, e_mid: meter, e_hi: meterHi,
     g_lo: useLo, g_mid: useMid, g_hi: useHi,
-    emb_mid: e.emb / 1000,
-    split: (() => { const t = tokenSplit(e, useMid + e.emb / 1000, c.uncached_in + c.cached_in, c.out_tokens);
+    emb_mid: emb,
+    split: (() => { const t = tokenSplit(e, useMid + emb, c.uncached_in + c.cached_in, c.out_tokens);
       return [t.unc, t.cac, t.gen]; })(),
     cv: (() => { const cv = contractView(p, {meter, meterLo, meterHi});
       return cv ? {m: cv.m, h: cv.h ? [cv.h.gLo / 1000, cv.h.gMid / 1000, cv.h.gHi / 1000] : null} : null; })(),
@@ -127,7 +241,7 @@ console.log(JSON.stringify(out));
         res = subprocess.run(["node", "-"], input=harness, capture_output=True, text=True, check=True)
         js_rows = {r["name"]: r for r in json.loads(res.stdout)}
 
-        with mock.patch("grid.intensity", return_value=None), mock.patch("grid.data_centers", return_value=FAKE_DCS):
+        with tc.grid.offline_mode(pinned=True):
             for c in cases:
                 with self.subTest(case=c["name"]):
                     gen = {

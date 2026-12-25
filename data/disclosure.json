@@ -56,7 +56,9 @@
   "rules": [
    "When unsure between two grades, the lower.",
    "Makers are ranked by their main model: the one the maker's own site or docs put forward as its flagship. When a new one ships, the old one moves to other_models.",
-   "Hosts do not grade model_size (\"na\").",
+   "Hosts do not grade model_size or training (\"na\").",
+   "checked is the last completed review. A later unreadable page is recorded as recheck_failed until a reviewer can check it again. It does not change the grade.",
+   "reviews lists selected pages from the documented search for zero grades. A link here does not earn points. An unreadable page is listed separately.",
    "training is graded for each model, location-based. A market-based zero, \"100% offset\" or a company-wide inventory does not count. Lifetime tokens or a per-token factor is noted, not a grade step. Hosts do not grade training (\"na\").",
    "A figure that names a model is graded on that model. A figure for a whole product (Gemini Apps, ChatGPT) is graded on the main model.",
    "Every model of a maker shares its company grades: location, pue, hardware, accounting and water_embodied.",
@@ -105,7 +107,8 @@
      "quote": "the median Gemini Apps text prompt uses 0.24 watt-hours (Wh) of energy, emits 0.03 grams of carbon dioxide equivalent (gCO2e), and consumes 0.26 milliliters",
      "date": "2025-08",
      "checked": "2026-12-24",
-     "note": "Method paper (arXiv 2508.15734) with boundary; prompt length not given in tokens, so a strict reading gives 1. May 2025 data, older than 12 months, not updated in the 2026 report."
+     "note": "Method paper (arXiv 2508.15734) with boundary; prompt length not given in tokens, so a strict reading gives 1. May 2025 data, older than 12 months, not updated in the 2026 report.",
+     "source_label": "Gemini Apps energy study"
     },
     "accounting": {
      "g": 3,
@@ -213,7 +216,8 @@
      "quote": "In July 2026, median electricity use was 0.33 watt-hours per query, and median onsite water consumption was 0.002 milliliters per query.",
      "date": "2026-12-09",
      "checked": "2026-12-24",
-     "note": "Full method and boundary (all IT energy at a site allocated to requests, then PUE); a distribution of queries rather than a fixed prompt length. API traffic excluded."
+     "note": "Full method and boundary (all IT energy at a site allocated to requests, then PUE); a distribution of queries rather than a fixed prompt length. API traffic excluded.",
+     "source_label": "Inference energy and water report"
     },
     "accounting": {
      "g": 1,
@@ -323,6 +327,16 @@
       }
      }
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue"
+     ],
+     "sources": {
+      "Inference energy and water report": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf"
+     }
+    }
    ]
   },
   "Anthropic": {
@@ -397,7 +411,19 @@
     "released": "2026-11",
     "basis": "Claude docs: \"For demanding reasoning and long-horizon agentic work\"."
    },
-   "other_models": []
+   "other_models": [],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "2026 Public Benefit Report": "https://assets.claude.com/a9ceec76a54d28d27affffcdab6faf7c142cd587.pdf"
+     }
+    }
+   ]
   },
   "xAI": {
    "role": "maker",
@@ -416,6 +442,7 @@
     "pue": {
      "g": 0,
      "checked": "2026-12-10",
+     "recheck_failed": "2026-12-24",
      "note": "No PUE, sustainability report or emissions inventory found. Not confirmed: x.ai could not be read on 24 December 2026."
     },
     "hardware": {
@@ -439,11 +466,13 @@
     "accounting": {
      "g": 0,
      "checked": "2026-12-10",
+     "recheck_failed": "2026-12-24",
      "note": "No renewable claim or inventory; prospectus says operations \"rely significantly on natural gas and gas turbine technology\". Not confirmed: x.ai could not be read on 24 December 2026."
     },
     "water_embodied": {
      "g": 0,
      "checked": "2026-12-10",
+     "recheck_failed": "2026-12-24",
      "note": "One site only: SpaceX says Colossus I uses \"about 820,000 gallons a day\". No fleet total. Not confirmed: x.ai could not be read on 24 December 2026."
     },
     "training": {
@@ -493,6 +522,19 @@
       }
      }
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "SpaceX Mid-South project": "https://www.spacex.com/Mid-South"
+     },
+     "unreadable": "https://x.ai/"
+    }
    ]
   },
   "Mistral": {
@@ -533,7 +575,8 @@
      "quote": "the marginal impacts of inference, more precisely the use of our AI assistant Le Chat for a 400-token response",
      "date": "2025-07-22",
      "checked": "2026-12-24",
-     "note": "CO2e per 400-token Le Chat response, over the whole life cycle. It is for the product, so it is graded on the main model. No energy (Wh) is given and the full study is unpublished, so 1."
+     "note": "CO2e per 400-token Le Chat response, over the whole life cycle. It is for the product, so it is graded on the main model. No energy (Wh) is given and the full study is unpublished, so 1.",
+     "source_label": "Le Chat life cycle study"
     },
     "accounting": {
      "g": 0,
@@ -626,6 +669,17 @@
        "checked": "2026-12-24",
        "note": "The life-cycle study gives 20.4 ktCO2e for training plus 18 months of use, with no split."
       }
+     }
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting"
+     ],
+     "sources": {
+      "Life cycle study": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai/"
      }
     }
    ]
@@ -752,6 +806,18 @@
       }
      }
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "V4 technical report": "https://arxiv.org/pdf/2606.19348"
+     }
+    }
    ]
   },
   "Moonshot AI": {
@@ -844,6 +910,18 @@
        "checked": "2026-12-24",
        "note": "No training compute, energy or CO2e found for Kimi K3."
       }
+     }
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Kimi K3 technical report": "https://github.com/MoonshotAI/Kimi-K3"
      }
     }
    ]
@@ -950,6 +1028,18 @@
       }
      }
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "2025 ESG report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0419/2026041900087.pdf"
+     }
+    }
    ]
   },
   "MiniMax": {
@@ -1054,6 +1144,18 @@
        "checked": "2026-12-24",
        "note": "No training compute, energy or CO2e found for MiniMax-M3."
       }
+     }
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "2025 annual report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0422/2026042202118.pdf"
      }
     }
    ]
@@ -1163,6 +1265,17 @@
       }
      }
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "per_request_energy"
+     ],
+     "sources": {
+      "FY2026 ESG report": "https://pdf.dfcfw.com/pdf/H2_AN202606181823669640_1.pdf",
+      "Low-carbon cloud page": "https://www.alibabagroup.com/esg-carbon-neutrality-low-carbon-cloud"
+     }
+    }
    ]
   },
   "AWS (Bedrock)": {
@@ -1236,6 +1349,16 @@
      "to": 9,
      "note": "First graded."
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "per_request_energy"
+     ],
+     "sources": {
+      "Sustainability console methodology": "https://docs.aws.amazon.com/sustainability/latest/userguide/key-concepts.html"
+     }
+    }
    ]
   },
   "Azure": {
@@ -1274,7 +1397,8 @@
      "src": "https://www.microsoft.com/en-us/research/publication/energy-use-of-ai-inference-efficiency-pathways-and-test-time-compute",
      "quote": "we estimate a median energy per query of 0.34 Wh (IQR: 0.18–0.67) for frontier-scale models (>200 billion parameters)",
      "checked": "2026-12-24",
-     "note": "Microsoft Research modelled estimate on an H100 node, not Azure-measured serving; has a method but not for Azure's fleet, so 1. 2025, exact date not verified."
+     "note": "Microsoft Research modelled estimate on an H100 node, not Azure-measured serving; has a method but not for Azure's fleet, so 1. 2025, exact date not verified.",
+     "source_label": "Microsoft Research inference study"
     },
     "accounting": {
      "g": 2,
@@ -1467,6 +1591,16 @@
      "to": 0,
      "note": "A comparison without a figure no longer counts."
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "per_request_energy"
+     ],
+     "sources": {
+      "2025 Sustainability Report": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z"
+     }
+    }
    ]
   },
   "Crusoe": {
@@ -1503,7 +1637,8 @@
      "quote": "26.9% less energy per output token (1.686 → 1.232 J/tok)",
      "date": "2026-10-09",
      "checked": "2026-12-24",
-     "note": "GPU board power only, for GLM-5.2 on eight B200s, with 1,024 tokens in, 256 out and 256 requests at once. A benchmark on their production setup, not live traffic. Host, cooling and power losses are left out."
+     "note": "GPU board power only, for GLM-5.2 on eight B200s, with 1,024 tokens in, 256 out and 256 requests at once. A benchmark on their production setup, not live traffic. Host, cooling and power losses are left out.",
+     "source_label": "Inference energy benchmark"
     },
     "accounting": {
      "g": 2,
@@ -1557,6 +1692,16 @@
      "from": 0,
      "to": 2,
      "note": "Crusoe published joules per output token with the boundary and prompt length in October 2026. We had missed it."
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue"
+     ],
+     "sources": {
+      "2025 Climate Risk Report, p. 11": "https://cdn.prod.website-files.com/6855c1aa175582ee23e0aa19/6a10e919bc459cb90c97b0b6_Crusoe_2025%20Climate%20Risk%20Report.pdf"
+     }
     }
    ]
   },
@@ -1625,6 +1770,18 @@
      "to": 3,
      "note": "First graded."
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "water_embodied"
+     ],
+     "sources": {
+      "2025 annual filing": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
+      "Data centre development": "https://www.coreweave.com/ai-data-center-development"
+     }
+    }
    ]
   },
   "Together": {
@@ -1689,6 +1846,19 @@
      "to": 2,
      "note": "First graded."
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "H100 cost model": "https://www.together.ai/blog/nvidia-h100-price",
+      "OpenChatKit announcement": "https://www.together.ai/blog/openchatkit"
+     }
+    }
    ]
   },
   "Fireworks": {
@@ -1750,6 +1920,26 @@
      "from": null,
      "to": 3,
      "note": "First graded."
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Deployment regions": "https://docs.fireworks.ai/deployments/regions"
+     }
+    },
+    {
+     "criteria": [
+      "per_request_energy"
+     ],
+     "sources": {
+      "Chat completions API": "https://docs.fireworks.ai/api-reference/post-chatcompletions"
+     }
     }
    ]
   },
@@ -1813,6 +2003,18 @@
      "from": null,
      "to": 2,
      "note": "First graded."
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "DeepCluster": "https://deepinfra.com/deepcluster"
+     }
     }
    ]
   },
@@ -1884,6 +2086,26 @@
      "from": 1,
      "to": 0,
      "note": "A comparison without a figure no longer counts."
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Company profile": "https://groq.com/about/"
+     }
+    },
+    {
+     "criteria": [
+      "per_request_energy"
+     ],
+     "sources": {
+      "LPU overview": "https://groq.com/lpu/"
+     }
     }
    ]
   },
@@ -1958,6 +2180,25 @@
      "from": 1,
      "to": 0,
      "note": "A comparison without a figure no longer counts."
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "water_embodied"
+     ],
+     "sources": {
+      "Oklahoma City announcement": "https://www.cerebras.ai/blog/okc"
+     }
+    },
+    {
+     "criteria": [
+      "per_request_energy"
+     ],
+     "sources": {
+      "Oklahoma City announcement": "https://www.cerebras.ai/blog/okc"
+     }
     }
    ]
   },
@@ -2456,6 +2697,17 @@
       }
      }
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "water_embodied"
+     ],
+     "sources": {
+      "FY26 Sustainability Report": "https://images.nvidia.com/aem-dam/Solutions/documents/NVIDIA-Sustainability-Report-Fiscal-Year-2026.pdf"
+     }
+    }
    ]
   },
   "ByteDance (Seed)": {
@@ -2577,6 +2829,16 @@
       }
      }
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "water_embodied"
+     ],
+     "sources": {
+      "Corporate responsibility reports": "https://gongyi.bytedance.com/report"
+     }
+    }
    ]
   },
   "Cohere": {
@@ -2672,6 +2934,18 @@
       }
      }
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "AI efficiency paper": "https://cohere.com/research/papers/efficient-ai.pdf"
+     }
+    }
    ]
   },
   "StepFun": {
@@ -2690,6 +2964,7 @@
     "pue": {
      "g": 0,
      "checked": "2026-12-22",
+     "recheck_failed": "2026-12-24",
      "note": "No PUE disclosure found. Not confirmed: stepfun.com could not be read on 24 December 2026."
     },
     "hardware": {
@@ -2710,11 +2985,13 @@
     "accounting": {
      "g": 0,
      "checked": "2026-12-22",
+     "recheck_failed": "2026-12-24",
      "note": "No renewable claim or emissions inventory found. Not confirmed: stepfun.com could not be read on 24 December 2026."
     },
     "water_embodied": {
      "g": 0,
      "checked": "2026-12-22",
+     "recheck_failed": "2026-12-24",
      "note": "No water or embodied figures found. Not confirmed: stepfun.com could not be read on 24 December 2026."
     },
     "training": {
@@ -2793,6 +3070,19 @@
       }
      }
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Step-5-Preview model card": "https://huggingface.co/stepfun-ai/Step-5-Preview"
+     },
+     "unreadable": "https://stepfun.com/"
+    }
    ]
   },
   "AI21 Labs (Jamba)": {
@@ -2862,7 +3152,20 @@
     "released": "2025-07",
     "basis": "The largest model in the AI21 docs."
    },
-   "other_models": []
+   "other_models": [],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Transparency report for Stanford": "https://crfm.stanford.edu/fmti/December-2025/company-reports/AI21_FinalReport_FMTI2025.html",
+      "OECD transparency report": "https://oecd.ai/en/transparency/reports/29"
+     }
+    }
+   ]
   },
   "Amazon Nova": {
    "role": "maker",
@@ -2957,6 +3260,7 @@
     "pue": {
      "g": 0,
      "checked": "2026-12-22",
+     "recheck_failed": "2026-12-24",
      "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026."
     },
     "hardware": {
@@ -2980,11 +3284,13 @@
     "accounting": {
      "g": 0,
      "checked": "2026-12-22",
+     "recheck_failed": "2026-12-24",
      "note": "No renewable claim or emissions inventory found. Not confirmed: its trust centre could not be read on 24 December 2026."
     },
     "water_embodied": {
      "g": 0,
      "checked": "2026-12-22",
+     "recheck_failed": "2026-12-24",
      "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026."
     },
     "training": {
@@ -3011,7 +3317,21 @@
     "released": "2025-03",
     "basis": "The larger of the general Sonar models."
    },
-   "other_models": []
+   "other_models": [],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Security overview": "https://www.perplexity.ai/hub/security",
+      "Documentation index": "https://docs.perplexity.ai/llms.txt"
+     },
+     "unreadable": "https://trust.perplexity.ai/"
+    }
+   ]
   },
   "Nscale": {
    "role": "host",
@@ -3074,6 +3394,17 @@
      "from": null,
      "to": 5,
      "note": "First graded."
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "water_embodied"
+     ],
+     "sources": {
+      "Sustainable infrastructure": "https://www.nscale.com/blog/redefining-sustainable-ai-infrastructure"
+     }
     }
    ]
   },
@@ -3138,6 +3469,18 @@
      "to": 3,
      "note": "First graded."
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Global code of conduct": "https://www.databricks.com/legal/global-code-of-conduct"
+     }
+    }
    ]
   },
   "DigitalOcean (Gradient AI)": {
@@ -3199,6 +3542,18 @@
      "from": null,
      "to": 3,
      "note": "First graded."
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Social impact page": "https://www.digitalocean.com/impact"
+     }
     }
    ]
   },
@@ -3271,6 +3626,16 @@
      "to": 5,
      "note": "First graded."
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue"
+     ],
+     "sources": {
+      "2026 Impact Report": "https://cfl.re/impact-report-2026"
+     }
+    }
    ]
   },
   "SambaNova": {
@@ -3336,6 +3701,18 @@
      "to": 2,
      "note": "First graded."
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Inference system announcement": "https://sambanova.ai/press/sambanova-launches-first-turnkey-ai-inference-solution-for-data-centers-deployable-in-90-days"
+     }
+    }
    ]
   },
   "Tenstorrent": {
@@ -3352,6 +3729,7 @@
     "pue": {
      "g": 0,
      "checked": "2026-12-22",
+     "recheck_failed": "2026-12-24",
      "note": "No fleet PUE published. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
     },
     "hardware": {
@@ -3374,11 +3752,13 @@
     "accounting": {
      "g": 0,
      "checked": "2026-12-22",
+     "recheck_failed": "2026-12-24",
      "note": "No renewable claim or Scope 2 inventory found. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
     },
     "water_embodied": {
      "g": 0,
      "checked": "2026-12-22",
+     "recheck_failed": "2026-12-24",
      "note": "No water or embodied figures found. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
     },
     "training": {
@@ -3405,6 +3785,19 @@
      "from": 1,
      "to": 0,
      "note": "OpenRouter lists a US data centre, but we found no page from the company that says so."
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Product compliance": "https://docs.tenstorrent.com/aibs/compliance.html"
+     },
+     "unreadable": "https://tenstorrent.com/"
     }
    ]
   },
@@ -3472,6 +3865,18 @@
      "to": 2,
      "note": "First graded."
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Documentation": "https://docs.baseten.co/llms-full.txt"
+     }
+    }
    ]
   },
   "Novita AI": {
@@ -3491,6 +3896,7 @@
     "pue": {
      "g": 0,
      "checked": "2026-12-22",
+     "recheck_failed": "2026-12-24",
      "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026."
     },
     "hardware": {
@@ -3513,11 +3919,13 @@
     "accounting": {
      "g": 0,
      "checked": "2026-12-22",
+     "recheck_failed": "2026-12-24",
      "note": "No renewable claim or Scope 2 inventory found. Not confirmed: its trust centre could not be read on 24 December 2026."
     },
     "water_embodied": {
      "g": 0,
      "checked": "2026-12-22",
+     "recheck_failed": "2026-12-24",
      "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026."
     },
     "training": {
@@ -3537,6 +3945,20 @@
      "from": null,
      "to": 2,
      "note": "First graded."
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Company site": "https://novita.ai/",
+      "Terms of service": "https://novita.ai/legal/terms-of-service"
+     },
+     "unreadable": "https://trust.novita.ai/"
     }
    ]
   },
@@ -3575,7 +3997,8 @@
      "quote": "MiniMax-M2.5 registers a per-token energy footprint of 49.2 Wh per million tokens",
      "date": "2026-06-30",
      "checked": "2026-12-24",
-     "note": "From its Hong Kong listing filing (p. 160), for the whole data centre at a PUE of 1.3. No prompt length or batch size, so 1."
+     "note": "From its Hong Kong listing filing (p. 160), for the whole data centre at a PUE of 1.3. No prompt length or batch size, so 1.",
+     "source_label": "HKEX application proof, p. 160"
     },
     "accounting": {
      "g": 0,
@@ -3629,6 +4052,18 @@
      "from": 0,
      "to": 1,
      "note": "Its Hong Kong filing gives a figure we had missed."
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "HKEX application proof": "https://www1.hkexnews.hk/app/sehk/2026/108701/documents/sehk26063002928.pdf"
+     }
     }
    ]
   },
@@ -3695,6 +4130,18 @@
      "to": 2,
      "note": "First graded."
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Documentation": "https://modal.com/llms-full.txt"
+     }
+    }
    ]
   },
   "Venice AI": {
@@ -3758,6 +4205,18 @@
      "to": 2,
      "note": "First graded."
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Documentation": "https://docs.venice.ai/llms-full.txt"
+     }
+    }
    ]
   },
   "Parasail": {
@@ -3817,6 +4276,18 @@
      "from": null,
      "to": 1,
      "note": "First graded."
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Documentation": "https://docs.parasail.io/llms-full.txt"
+     }
     }
    ]
   },
@@ -3879,6 +4350,18 @@
      "to": 1,
      "note": "First graded."
     }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Documentation": "https://friendli.ai/docs/llms-full.txt"
+     }
+    }
    ]
   },
   "Chutes": {
@@ -3938,6 +4421,18 @@
      "from": null,
      "to": 1,
      "note": "First graded."
+    }
+   ],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Documentation": "https://chutes.ai/llms-full.txt"
+     }
     }
    ]
   }

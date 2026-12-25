@@ -41,10 +41,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING or __package__:  # installed as the grams_per_token package
-    from . import provenance
+    from . import disclosure, provenance
     from . import token_carbon as tc
     from . import usage_import as ui, usage_sources
 else:  # run from a checkout
+    import disclosure
     import provenance
     import token_carbon as tc
     import usage_import as ui, usage_sources
@@ -90,7 +91,7 @@ BOUNDARY_GAPS_FILE = DATA / "boundary_gaps.json"
 TEMPLATE_FILE = DATA / "report_template.html"
 REPORT_VERSION = "0.1.0"
 # Bump when the per-call estimate payload or its rules change; cached estimates under another key are ignored.
-ESTIMATE_RULES = "7"
+ESTIMATE_RULES = "8"
 
 SIZES = json.loads(SIZES_FILE.read_text(encoding="utf-8"))
 PRICES = json.loads(PRICES_FILE.read_text(encoding="utf-8"))
@@ -138,8 +139,22 @@ def online_suffix(now: float | None = None) -> str:
 
 
 # --- model classes -------------------------------------------------------------
-def list_price(model: str) -> dict | None:
-    return PRICES["models"].get(model) or PRICES["models"].get(tc.resolve_model_id(model))
+# These undated model IDs appear under dated IDs in the public price snapshot.
+PRICE_ALIASES = {
+    "deepseek/deepseek-r1": "deepseek/deepseek-r1-0528",
+    "qwen/qwen3-235b-a22b": "qwen/qwen3-235b-a22b-2507",
+}
+
+
+def list_price(model: str, *, rows: dict | None = None) -> dict | None:
+    rows = PRICES["models"] if rows is None else rows
+    canonical = tc.resolve_model_id(model)
+    return rows.get(model) or rows.get(canonical) or rows.get(PRICE_ALIASES.get(canonical, canonical))
+
+
+def cache_read_price(price: dict) -> float:
+    """USD per million cached tokens. The price file specifies the full input rate if missing."""
+    return float(price["cache_read"] if price.get("cache_read") is not None else price["input"])
 
 
 def is_published(model: str) -> bool:
@@ -213,7 +228,7 @@ def cost_split(c: ui.Call) -> list[float] | None:
     if not p:
         return None
     uncached = max(0, c.tokens_prompt - c.tokens_cached - c.tokens_cache_write)
-    cr = p["cache_read"] if p.get("cache_read") is not None else p["input"]
+    cr = cache_read_price(p)
     cw = p["cache_write"] if p.get("cache_write") is not None else p["input"]
     return [uncached * p["input"] / 1e6, c.tokens_cache_write * cw / 1e6, c.tokens_cached * cr / 1e6,
             c.tokens_out * p["output"] / 1e6]
@@ -822,28 +837,7 @@ def _provider_disclosure_lookup() -> dict[str, dict[str, object]]:
     disc_path = DATA / "disclosure.json"
     if not disc_path.exists():
         return {}
-    disc = json.loads(disc_path.read_text(encoding="utf-8"))
-    criteria = list(disc.get("_meta", {}).get("rubric", {}).keys())
-    tiers = (("S", 0.75), ("A", 0.40), ("B", 0.30), ("C", 0.20), ("D", 0.10), ("F", 0.0))
-    out: dict[str, dict[str, object]] = {}
-    for name, entry in disc.get("providers", {}).items():
-        grades = entry.get("grades", {})
-        pts = 0
-        applicable = 0
-        for c in criteria:
-            g = grades.get(c, {}).get("g")
-            if g != "na":
-                applicable += 1
-                if isinstance(g, int):
-                    pts += g
-        max_pts = 3 * applicable if applicable else 1
-        share = pts / max_pts
-        tier = next((code for code, lo in tiers if share >= lo), "F")
-        info = {"company": name, "tier": tier, "points": pts, "max_points": max_pts, "share_pct": round(share * 100.0, 1)}
-        out[name.lower()] = info
-        zkey = str(entry.get("zones_key", name))
-        out[zkey.lower()] = info
-    return out
+    return disclosure.provider_scores(json.loads(disc_path.read_text(encoding="utf-8")))
 
 
 def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:

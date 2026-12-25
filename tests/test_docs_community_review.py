@@ -71,8 +71,7 @@ class DataNoticesAgree(unittest.TestCase):
     def test_every_vendored_data_file_has_a_licence_row(self):
         for p in sorted((ROOT / "data").iterdir()):
             if p.suffix in (".json", ".gz") and p.name not in ("calculator_parity_cases.json", "report_template.html"):
-                if p.name in ("model_speeds.json", "disclosure.json", "provider_hardware.json", "training.json",
-                              "pareto_results.json", "scorecard.json", "openrouter_endpoints_snapshot.json"):
+                if p.name in ("model_speeds.json", "provider_hardware.json", "training.json", "pareto_results.json"):
                     continue   # this repository's own curated or derived files
                 with self.subTest(p.name):
                     self.assertIn(f"`data/{p.name}", LICENSES)

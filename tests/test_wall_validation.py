@@ -36,15 +36,39 @@ class TestWall(unittest.TestCase):
             logs([0, 1, 1, 2]),
             logs([]),
             logs(range(3)).replace("Watts,100", "Watts,150"),
+            "Time,0",
+            logs(range(3)).replace("Ch2,Watts,50", "Ch2,Watts"),
+            logs(range(3)).replace("Watts,50,Ch2,Watts,50", "Watts,-5,Ch2,Watts,105"),
         ):
-            with self.assertRaises(ValueError):
+            with self.subTest(data=data), self.assertRaises(ValueError):
                 wall.measure(DETAIL, SUMMARY, data, "Server")
+
+    def test_unusable_precision_and_unknown_scenario(self):
+        tiny = "\n".join(
+            f"Time,07-24-2024 00:00:0{i}.000,Watts,1e-7,Ch1,Watts,5e-8,Ch2,Watts,5e-8"
+            for i in range(3)
+        )
+        with self.assertRaisesRegex(ValueError, "rounds to zero"):
+            wall.measure(DETAIL, SUMMARY, tiny, "Server")
+        offline = "Result is : VALID\nTokens per second : 200\nSamples per second : 10"
+        with self.assertRaisesRegex(ValueError, "scenario"):
+            wall.measure(DETAIL, offline, logs(range(3)), "Sever")
+
+    def test_incomplete_or_reversed_timing_markers(self):
+        for detail in ("", *DETAIL.splitlines(), DETAIL.replace(STOP, START), DETAIL.replace(START, STOP),
+                       ':::MLLOG {"key":"power_begin"}', DETAIL + "\n" + DETAIL):
+            with self.subTest(detail=detail), self.assertRaises(ValueError):
+                wall.measure(detail, SUMMARY, logs(range(3)), "Server")
 
     def test_malformed_runs(self):
         for summary in (
             SUMMARY.replace("VALID", "INVALID"),
             SUMMARY.replace("200", "0"),
             SUMMARY + "\nCompleted tokens per second : 205",
+            SUMMARY + "\nResult is : INVALID",
+            SUMMARY + "\nCompleted tokens per second : nan",
+            SUMMARY + "\nCompleted samples per second : -1",
+            SUMMARY + "\nCompleted samples per second : ",
         ):
             with self.assertRaises(ValueError):
                 wall.measure(DETAIL, summary, logs(range(3)), "Server")

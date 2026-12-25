@@ -10,7 +10,9 @@ On macOS or Linux, install [Node.js 22 or later](https://nodejs.org/) and run:
 npx gramlyai
 ```
 
-Python 3.11+ is optional for the local dashboard: when `python3` is available, Gramly uses the Python estimator sidecar (including live grid API keys); when Python is absent (or with `npx gramlyai --js`), it falls back automatically to the built-in offline JS estimator (`docs/estimator.js`). Approve installation of [gramlyai](https://www.npmjs.com/package/gramlyai) if prompted and open the local URL printed in the terminal (port `3187` by default). Press Ctrl+C to stop, and run the same command to reopen Gramly.
+The dashboard uses the Python estimator when Python 3.11+ is available. Without Python, or with `npx gramlyai --js`, it uses the built-in JavaScript estimator and annual grid averages. Only Python can use live grid API keys. Approve installation of [gramlyai](https://www.npmjs.com/package/gramlyai) if prompted and open the private URL printed in the terminal (port `3187` by default). Press Ctrl+C to stop, and run the same command to reopen Gramly.
+
+**Updating earlier estimates.** If you used the JavaScript dashboard before the corrections to units, facility overhead and grid weighting, import those sessions again. Choose **All time** to include your whole archive. Gramly checks the estimator version and your custom model sizes even when the log file is unchanged. Previously saved sessions remain available if reimport fails.
 
 <details>
 <summary>Run from source with Bun</summary>
@@ -28,7 +30,7 @@ Open the **full private link** printed by Gramly, including the part after `#`. 
 
 </details>
 
-**Privacy:** The dashboard needs no API key. It saves imported message text locally for search (`~/.grams-per-token/token-trace.sqlite` for npm installs; `app/data/token-trace.sqlite` from source). Keep these files private. If you use optional chat with a hosted model, chat requests go to that provider.
+**Privacy.** The dashboard needs no API key. Imports keep usage metadata by default. Choose **Also save the text of my conversations** to keep searchable message text for supported sources. A usage-only reimport leaves previously saved text in place. Keep the local database private (`~/.grams-per-token/token-trace.sqlite` for npm installs or `app/data/token-trace.sqlite` from source). If you use optional chat with a hosted model, chat requests go to that provider.
 
 1. Open **Import** and click **Scan for local sessions**.
 2. Choose your sources and a date range (7, 30, 90 days, **All time**, or **Custom dates**).
@@ -110,9 +112,21 @@ uv tool install grams-per-token
 # or: pip install grams-per-token
 ```
 
-This installs the `grams_per_token` package and six CLI commands (`grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router` and `grams-mcp`), all supporting `--help`, `--version`, `--json` and `--quiet` (plus `NO_COLOR`). From a local checkout, `pip install .` or `uv tool install .` installs the same package; the browser calculator runs a tested JavaScript copy ([`docs/estimator.js`](https://github.com/fiacrerougieux/gramly/blob/main/docs/estimator.js)).
+This installs the `grams_per_token` package and seven commands. Run `--help` on `grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router`, `grams-label` or `grams-mcp` for options. From a local checkout, use `pip install .` or `uv tool install .`. The calculator and [endpoint labels](https://fiacrerougieux.github.io/gramly/lab/label.html) run a tested JavaScript copy of the estimator.
 
 See the [offline example](README.md#one-request) for the Python API.
+
+### Reproduce an endpoint label
+
+Choose the same model, provider, chip and load on the label page. The command under the label includes the region tag when you select one. From this checkout, run
+
+```bash
+python3 label.py openai/gpt-oss-120b --provider Azure --endpoint-tag azure/global --regime single_node --json
+```
+
+An endpoint tag uses the provider’s documented candidate regions and preserves the uncertainty about which one served the request. Use `--zone` instead when you know the actual zone. You can repeat it to model several possible zones. The offline presets use the region map shipped with Gramly.
+
+The 40-call session uses 20,000 prompt tokens per call, of which 18,000 are cached, and 300 output tokens. The other comparison uses 1,000 calls with 1,000 fresh input and 1,000 output tokens each. Both totals add operational and embodied emissions in grams. Energy at the facility meter is in kWh. Check the catalogue date and whether the endpoint lists the model before comparing scenarios.
 
 ## OpenTelemetry GenAI and MCP server
 
@@ -162,7 +176,7 @@ python3 advisor.py local/openrouter_activity.csv --task coding --min-quality 0.7
 
 ### Carbon-aware router (experimental)
 
-Ranks OpenRouter providers for a model by attributed operational CO₂e (`IT energy x PUE x lifecycle grid intensity`), abstaining when disclosure bands overlap (15 of 17 models in the [router baseline audit](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md)):
+The router ranks OpenRouter providers by estimated operational CO₂e (`IT energy x PUE x lifecycle grid intensity`). The leader needs a paired score of at least 0.85 against each alternative. In the [router baseline audit](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md) the router abstained for 15 of 17 models. The score has no measured success rate.
 
 ```bash
 python3 router.py openai/gpt-oss-120b

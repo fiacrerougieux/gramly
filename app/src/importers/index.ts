@@ -1,6 +1,7 @@
 import hardwareDb from "../../../data/provider_hardware.json";
 import optInHardware from "../../../data/opt_in_hardware.json";
 import spec from "../../../data/usage_sources.json";
+import { ESTIMATOR_REVISION } from "../estimator_profiles.ts";
 import { discoverUsage, hash, native, parseUsage, usageRoots, type NativeAgent } from "./usage.ts";
 import type { AppDatabase, SessionRow } from "../db.ts";
 import type { EmissionRequest, EmissionResult, EmissionsClient } from "../emissions.ts";
@@ -203,6 +204,10 @@ export async function importLocalSessions(
     duplicates: 0,
   };
 
+  // Keep earlier imports until a successful refresh. An unversioned estimate
+  // or unavailable size settings cannot prove that cached numbers are current.
+  const sizes = files.length ? await emissions.getSizes().catch(() => null) : null;
+  const estimateVersion = sizes?.ok ? hash([ESTIMATOR_REVISION, emissions.backend, sizes.custom]) : null;
   const importedSessions = new Set<string>();
   for (const file of files) {
     if (options?.maxFiles && result.scanned >= options.maxFiles) break;
@@ -215,7 +220,8 @@ export async function importLocalSessions(
     const prev = db.getImportedFile(fingerprint);
     const saveText = options?.saveText === true && !metadataOnly;
     // A file already imported as usage only is read again once the user asks for its text.
-    const unchanged = prev && prev.mtime_ms === file.mtimeMs && prev.size === file.size &&
+    const unchanged = prev && estimateVersion !== null && prev.estimate_version === estimateVersion &&
+      prev.mtime_ms === file.mtimeMs && prev.size === file.size &&
       (!saveText || db.hasMessages(prev.session_id));
     if (unchanged && !isMultiSessionDb && !range && !options?.upload && file.agent !== "codex") {
       result.skippedUnchanged += 1;
@@ -441,6 +447,7 @@ export async function importLocalSessions(
         energy_wh: energyWh,
         size_kind: sizeKind,
         explain_json: JSON.stringify({
+          estimate_version: estimateVersion,
           models: [...models],
           size_kind: sizeKind,
           size_tiers: [...tiers],

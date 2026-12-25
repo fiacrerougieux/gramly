@@ -142,7 +142,6 @@ class Labels(unittest.TestCase):
     def test_optional_fields(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(label._load_json_optional(Path(d) / "missing"), {})
-        self.assertEqual(label._tier_for_share(1, estimable=False)[0], "C")
         for name in ("", "unknown-synthetic"):
             self.assertIsNone(label._provider_disclosure(name)["tier"])
         self.assertIsNone(
@@ -163,9 +162,11 @@ class Labels(unittest.TestCase):
         self.assertIn("mg", label._fmt_g(0.0001))
         for vals, mid in [([], 0), ([10, 30], 20)]:
             fp = SimpleNamespace(
-                energy_wh=0, zones=[dict(carbonIntensity=v) for v in vals]
+                energy_wh=0, zones=[dict(carbonIntensity=v) for v in vals], provenance={}
             )
             self.assertEqual(label._effective_grid_band(fp)["mid"], mid)
+        fp = SimpleNamespace(energy_wh=1000, usage_g_mid=40, zones=[dict(carbonIntensity=20)], provenance={})
+        self.assertEqual(label._effective_grid_band(fp), {"min": 20, "mid": 40, "max": 40})
 
     def test_inputs(self):
         with self.assertRaises(ValueError):

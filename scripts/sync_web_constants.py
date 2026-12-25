@@ -1,28 +1,34 @@
 #!/usr/bin/env python3
-"""Generate and verify the JS calculator constants in docs/estimator.js from Python/JSON sources.
+"""Generate and verify browser and dashboard estimator inputs from Python and JSON.
 
 Eliminates manual constant drift between token_carbon.py / data/*.json and the web page.
 Standard library only.
 
 Usage:
-    python3 scripts/sync_web_constants.py          # update docs/estimator.js in place
-    python3 scripts/sync_web_constants.py --check  # exit non-zero if docs/estimator.js is out of sync
+    python3 scripts/sync_web_constants.py          # regenerate assets and script URLs
+    python3 scripts/sync_web_constants.py --check  # exit non-zero for any stale output
 """
 from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import html as _html
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from disclosure import TIERS, provider_scores, tier_for_share  # noqa: E402
+import label  # noqa: E402
+import report  # noqa: E402
 import router  # noqa: E402
 import token_carbon as tc  # noqa: E402
+from scripts.site_assets import versioned  # noqa: E402
 
 HTML_PATH = ROOT / "docs" / "estimator.js"
 INDEX_HTML_PATH = ROOT / "docs" / "calculator.html"
@@ -59,10 +65,7 @@ WEB_MODELS: list[tuple[str, str]] = [
 # report reads), so the page and the report cannot quote different prices for one model.
 LIST_PRICES_PATH = ROOT / "data" / "list_prices.json"
 # Page models listed there only under a dated id.
-PRICE_ALIASES: dict[str, str] = {
-    "deepseek/deepseek-r1": "deepseek/deepseek-r1-0528",
-    "qwen/qwen3-235b-a22b": "qwen/qwen3-235b-a22b-2507",
-}
+PRICE_ALIASES = report.PRICE_ALIASES
 # Page models OpenRouter no longer lists: indicative USD per 1M tokens (prompt, completion), and the
 # page labels them "indicative" rather than "list".
 UNLISTED_PRICES_PER_M: dict[str, tuple[float, float]] = {
@@ -76,14 +79,14 @@ def web_prices(path: Path = LIST_PRICES_PATH) -> tuple[dict[str, list[float]], d
     prices: dict[str, list[float]] = {}
     basis: dict[str, str] = {}
     for _, mid in WEB_MODELS:
-        row = lp["models"].get(PRICE_ALIASES.get(mid, mid))
+        row = report.list_price(mid, rows=lp["models"])
         if row and row.get("input") is not None and row.get("output") is not None:
             prices[mid], basis[mid] = [row["input"], row["output"]], "list"
         elif mid in UNLISTED_PRICES_PER_M:
             prices[mid], basis[mid] = list(UNLISTED_PRICES_PER_M[mid]), "indicative"
         else:
-            raise SystemExit(f"No list price for {mid} in {path.name}: add a PRICE_ALIASES or "
-                             "UNLISTED_PRICES_PER_M entry in scripts/sync_web_constants.py")
+            raise SystemExit(f"No list price for {mid} in {path.name}: check report.PRICE_ALIASES or "
+                             "UNLISTED_PRICES_PER_M in scripts/sync_web_constants.py")
     return prices, basis, lp["_meta"]["as_of"]
 
 
@@ -126,21 +129,9 @@ def _serves_obj(pe: dict, tag: str) -> dict | None:
     return None
 
 
-# Static cloud-region -> Electricity Maps zone map matching grid.py / tests/test_calculator_parity.py
-CLOUD_MAP: dict[str, str] = {
-    "aws:us-east-1": "US-MIDA-PJM",
-    "aws:us-east-2": "US-MIDA-PJM",
-    "aws:us-west-2": "US-NW-PACW",
-    "aws:eu-west-1": "IE",
-    "aws:eu-north-1": "SE-SE3",
-    "gcp:us-central1": "US-MIDW-MISO",
-    "gcp:us-east5": "US-MIDA-PJM",
-    "gcp:europe-west1": "BE",
-    "gcp:europe-west4": "NL",
-    "azure:swedencentral": "SE-SE3",
-    "azure:eastus": "US-MIDA-PJM",
-    "azure:eastus2": "US-MIDA-PJM",
-}
+# Browser region names use a colon after the cloud name. Keep the pinned
+# mapping in one place, independent of the machine's downloaded region map.
+CLOUD_MAP = {key.replace("-", ":", 1): zone for key, zone in tc.grid.REGION_FALLBACK.items()}
 
 HW_SHORT_LABELS: dict[str, str] = {
     "h100": "NVIDIA H100",
@@ -197,6 +188,103 @@ def _weights_dict(spec) -> dict[str, float]:
     return {k.lower(): round(float(v) / tot, 4) for k, v in spec.items()}
 
 
+def model_tuple(lbl: str, mid: str) -> list:
+    """The JS estimator's positional model record, including local attention layers."""
+    tot_b, act_b = tc.MODELS[mid]
+    nat_bits = tc.QUANT_TO_BITS.get(tc.MODEL_NATIVE_QUANT.get(mid), tc.QUANT_BITS)
+    arch = tc.model_arch(mid, tot_b, act_b)
+    l_star, _ = tc.model_context_profile(mid, tot_b, act_b)
+    kv_bytes = int(round(tc.model_kv_bytes_per_tok(mid, tot_b, act_b)))
+    rt = list(tc.MOE_ROUTING[mid]) if mid in tc.MOE_ROUTING else None
+    kv_loc_b, kv_win = tc.model_kv_local(mid)
+    kv_loc = [int(round(kv_loc_b)), int(kv_win)] if kv_loc_b > 0 and kv_win > 0 else None
+    return [lbl, mid, tot_b, act_b, nat_bits, arch, int(l_star), kv_bytes, rt, kv_loc]
+
+
+def dashboard_grid(provider: str | None, day: str | None) -> dict:
+    """Annual grid inputs for a dashboard call without an endpoint tag."""
+    candidates, confidence = tc.candidate_zones(provider, at_iso=day)
+    pue, source = tc.provider_pue_band(provider, zones=candidates)
+    zones = list(dict.fromkeys(CLOUD_MAP.get(z, z) for z in candidates))
+    spec = tc.provider_btm_spec(provider)
+    bands = [tc.blend_zone_intensity({"zone": z, "carbonIntensity": tc.ANNUAL_INTENSITY[z]["intensity"],
+                                      "basis": tc.ANNUAL_INTENSITY[z]["basis"]}, spec, day) for z in zones]
+    mid, weighted = tc.weighted_zone_mean(zones, [b[1] for b in bands], tc.zone_weights(zones, provider))
+    conf = f"provider table: {confidence}" if confidence else "unknown – range over default candidates"
+    ng = tc.PROVIDER_HARDWARE["non_gpu_profiles"].get(provider, {})
+    quality = tc.data_quality({
+        "model_size_source": "published", "pue_source": source,
+        "hardware_source": tc.resolve_hardware(provider, "", 1, 1)["hardware_source"],
+        "embodied_basis": ng.get("embodied_status", "unreported_proxy"),
+    }, conf)
+    # Python 3.12 changed floating-point summation. Drop sub-nanogram
+    # differences so generated profiles and cache revisions stay portable.
+    return {"zones": sorted(zones), "conf": conf, "pueBand": pue, "quality": quality,
+            "grid": {"lo": min(b[0] for b in bands), "md": round(mid, 9), "hi": max(b[2] for b in bands)},
+            "gridWeighting": "capacity_prior" if weighted else "equal"}
+
+
+def dashboard_profile(provider: str | None) -> dict:
+    """Evaluate the Python resolver only at changes of site availability or onsite power."""
+    entry = tc.PROVIDER_ZONES.get(provider, {})
+    periods = list(entry.get("zone_dates", {}).values())
+    for plant in entry.get("btm", {}).get("onsite_gen", []):
+        periods.extend(plant.get("phases", []))
+    starts = {period["start_date"] for period in periods if period.get("start_date")}
+    for period in periods:
+        if end := period.get("end_date"):
+            starts.add((datetime.date.fromisoformat(end) + datetime.timedelta(days=1)).isoformat())
+    dated = []
+    if starts:
+        for day in sorted(starts | {"0001-01-01"}, reverse=True):
+            dated.append({"since": day, **dashboard_grid(provider, day)})
+
+    def hardware(model: str) -> dict:
+        return {"hwMoe": tc.resolve_hardware(provider, model, 100, 10)["weights"],
+                "hwDen": tc.resolve_hardware(provider, model, 1, 1)["weights"]}
+
+    fleet = hardware("")
+    gemini = hardware("google/gemini-")
+    return {**fleet, "gemini": gemini if gemini != fleet else None,
+            "chip": tc.NON_GPU_PROVIDERS.get(provider), "defaultGrid": dashboard_grid(provider, None),
+            "dated": dated}
+
+
+def sync_dashboard_profiles(check_only: bool) -> bool:
+    """The npm fallback has no Python process at runtime. Keep its priors in Python."""
+    path = ROOT / "app/src/estimator_profiles.ts"
+    if not (ROOT / "app").is_dir():  # Python sdists exclude the dashboard.
+        return True
+    web_ids = {mid for _, mid in WEB_MODELS}
+    lines = [
+        "// Generated by scripts/sync_web_constants.py from the Python estimator and curated tables.",
+        "// Do not edit by hand. Newest dated grid first. Undated calls use defaultGrid.",
+        f"export const PRICE_ALIASES: Record<string, string> = {_js(report.PRICE_ALIASES)};",
+        f"export const MODEL_ALIASES: Record<string, string> = {_js(tc._MODEL_ALIASES)};",
+        "export const EXTRA_MODELS = [",
+        *(f"  {_js(model_tuple(mid, mid))}," for mid in tc.MODELS if mid not in web_ids),
+        "];",
+        "export const PROVIDER_PROFILES = {",
+        *(f"  {_js(name or '')}: {_js(dashboard_profile(name))}," for name in (None, *tc.PROVIDER_ZONES)),
+        "};",
+    ]
+    generated = "\n".join(lines) + "\n"
+    # The importer can reuse an unchanged file only if its estimator inputs
+    # still match. Normalise line endings as we do for browser asset URLs.
+    revision = hashlib.sha256(generated.encode())
+    for name in ("docs/estimator.js", "token_carbon.py", "grid.py", "report.py",
+                 "app/sidecar/emissions_server.py", "app/src/js_fallback.ts",
+                 "data/closed_model_sizes.json", "data/list_prices.json"):
+        revision.update((ROOT / name).read_text(encoding="utf-8").encode())
+    generated += f'export const ESTIMATOR_REVISION = "{revision.hexdigest()[:16]}";\n'
+    if path.exists() and path.read_text(encoding="utf-8") == generated:
+        return True
+    if check_only:
+        return False
+    path.write_text(generated, encoding="utf-8")
+    return True
+
+
 def build_generated_block() -> str:
     lines: list[str] = [BEGIN_MARKER]
 
@@ -221,13 +309,8 @@ def build_generated_block() -> str:
     )
     lines.append(f"const SERVER_PROFILES={_js(tc.SERVER_PROFILES)};")
     lines.append(f"const ENERGY_METHODS={_js(tc.ENERGY_METHODS)},SERVER_SPREAD={_js(tc.SERVER_SPREAD)};")
-    regimes_js = {
-        k: [b_mid, [b_hi, b_lo]]
-        for k, (b_mid, (b_hi, b_lo)) in tc.SERVING_REGIME_BATCH.items()
-        if k != "large_ep"
-    }
     lines.append(
-        f"const REGIMES={_js(regimes_js)},"
+        f"const REGIMES={_js(tc.SERVING_REGIME_BATCH)},"
         f"AGENTIC_HOST={_js(list(tc.AGENTIC_SINGLE_STREAM_HOST_BAND))},"
         f"UNSHARED_LOAD={_js(list(router.UNSHARED_LOAD_BAND_DEFAULT))};"
     )
@@ -247,6 +330,9 @@ def build_generated_block() -> str:
     pue_cls = {k: list(v) for k, v in tc.PUE_CLASS_BANDS.items()}
     lines.append(f"const PUE_CLS={_js(pue_cls)};")
     lines.append(f"const PUE_DEF={_js(list(tc.DEFAULT_PUE_BAND))};")
+    contexts = {arch: tc.ARCH_DEFAULT_CONTEXT[arch][0] for arch in tc.FALLBACK_KV}
+    lines.append(f"const SIZE_CONTEXT={_js(contexts)},SIZE_KV={_js(tc.FALLBACK_KV)},"
+                 f"SIZE_BAND={_js(tc.UNLISTED_SIZE_BAND)};")
 
     # 2. Annual zone intensities & cloud mapping
     zi = {z: e["intensity"] for z, e in tc.ANNUAL_INTENSITY.items()}
@@ -270,6 +356,8 @@ def build_generated_block() -> str:
         entry = {
             "lbl": HW_SHORT_LABELS.get(k, sp["label"]),
             "memGb": sp["mem_gb"],
+            "tdp": sp["tdp_w"],
+            "embQuality": tc.data_quality({"embodied_basis": sp.get("embodied_basis", "primary_pcf")}, "")["embodied"],
             "itRatio": tc.hw_it_to_gpu_ratio(k),
             "rackProfile": sp["rack_profile"],
             "gpuEmbKg": sp["gpu_embodied_kg"],
@@ -300,16 +388,7 @@ def build_generated_block() -> str:
     lines.append("// [name, id, totalB, activeB, nativeBits, arch, Lstar, kvBytesPerTok, routing, kvLocal=[bytesPerTok,window]|null]")
     m_lines = ["const MODELS=["]
     for idx, (lbl, mid) in enumerate(WEB_MODELS):
-        tot_b, act_b = tc.MODELS[mid]
-        nat_q = tc.MODEL_NATIVE_QUANT.get(mid)
-        nat_bits = tc.QUANT_TO_BITS.get(nat_q, tc.QUANT_BITS) if nat_q else tc.QUANT_BITS
-        arch = tc.model_arch(mid, tot_b, act_b)
-        l_star, _ = tc.model_context_profile(mid, tot_b, act_b)
-        kv_bytes = int(round(tc.model_kv_bytes_per_tok(mid, tot_b, act_b)))
-        rt = list(tc.MOE_ROUTING[mid]) if mid in tc.MOE_ROUTING else None
-        kv_loc_b, kv_win = tc.model_kv_local(mid)
-        kv_loc = [int(round(kv_loc_b)), int(kv_win)] if kv_loc_b > 0 and kv_win > 0 else None
-        row = [lbl, mid, tot_b, act_b, nat_bits, arch, int(l_star), kv_bytes, rt, kv_loc]
+        row = model_tuple(lbl, mid)
         comma = "," if idx < len(WEB_MODELS) - 1 else ""
         m_lines.append(f" {_js(row)}{comma}")
     m_lines.append("];")
@@ -318,16 +397,17 @@ def build_generated_block() -> str:
     lines.append(f"// USD per 1M tokens [prompt, completion]: OpenRouter list prices as of {as_of}"
                  " (data/list_prices.json), or indicative where MODEL_PRICE_BASIS says so")
     lines.append(f"const MODEL_PRICES={_js(prices)};")
+    cached = {mid: report.cache_read_price(row) for mid in prices if (row := report.list_price(mid))}
+    lines.append(f"const MODEL_CACHE_READ={_js(cached)};")
     lines.append(f"const MODEL_PRICE_BASIS={_js(basis)};")
-    caveats = {mid: tc.MODEL_CAVEATS[mid] for _, mid in WEB_MODELS if mid in tc.MODEL_CAVEATS}
-    lines.append(f"const MODEL_CAVEATS={_js(caveats)};")
+    lines.append(f"const MODEL_CAVEATS={_js(tc.MODEL_CAVEATS)};")
     lines.append(f"const PRICES_AS_OF={_js(as_of)};")
 
     # 5. Single-GPU InferenceX rows [gpu, precBits, scenario, basis, p25, p50, p75, nPoints]
     lines.append("// Single-GPU InferenceX rows [gpu, precBits, scenario, basis, p25, p50, p75, nPoints]")
     ix_out: dict[str, list] = {}
-    for _, mid in WEB_MODELS:
-        if mid not in tc.INFERENCEX_POWER:
+    for mid in tc.INFERENCEX_POWER:
+        if mid not in tc.MODELS:
             continue
         rows = []
         for r in tc.INFERENCEX_POWER[mid].get("rows", []):
@@ -347,6 +427,7 @@ def build_generated_block() -> str:
             ])
         ix_out[mid] = rows
     lines.append(f"const IX_ROWS={_js(ix_out)};")
+    lines.append(f"const IX_ALIASES={_js(tc.INFERENCEX_ALIASES)};")
     lines.append(
         'const IX_SHOW=['
         '["openai/gpt-oss-120b","b200",4],["openai/gpt-oss-120b","h200",4],'
@@ -383,8 +464,31 @@ def build_generated_block() -> str:
 
     pdefs = tc.PROVIDER_HARDWARE.get("provider_defaults", {})
     gf = tc.PROVIDER_HARDWARE.get("global_fallback", {})
-    lines.append("// [name, tag, conf, pueBand, pueSrc, zones, hwLargeMoe, hwDense, chip, btm, serves, zw]")
+    lines.append("// [name, tag, conf, pueBand, pueSrc, zones, hwLargeMoe, hwDense, chip, btm, serves, zw, provider, disclosure, quality]")
     lines.append("// serves: {m: model slugs offered pay-per-token, n: {slug: note}, d: as-of date} or null if unchecked")
+    disclosure = json.loads((ROOT / "data" / "disclosure.json").read_text(encoding="utf-8"))
+    scores = provider_scores(disclosure)
+    label_info = {
+        "spec_version": label.LABEL_SPEC_VERSION,
+        "estimator_version": tc.__version__,
+        "grid_vintage": tc._ANNUAL_DB["_meta"]["fetched"],
+        "disclosure_as_of": disclosure["_meta"]["as_of"],
+    }
+    lines.append(f"const LABEL_INFO={_js(label_info)};")
+    lines.append("const METER_BOUNDARIES=" + _js({k: v["it_boundary"] for k, v in tc.METER_BOUNDARIES.items()}) + ";")
+    lines.append("const RACK_ARCH=" + _js({k: v["archetype_id"] for k, v in tc.RACK_PROFILES.items()}) + ";")
+    lines.append("const DISCLOSURE_TIERS=" + _js([code for code, _, _ in TIERS]) + ";")
+    overrides = {src: tc.data_quality({"hardware_source": src}, "")["hardware"]
+                 for src in ("provider_model_override", "user", "gemini_tpu_assumption")}
+    size_quality = {src: tc.data_quality({"model_size_source": src}, "")["model_size"]
+                    for src in ("published", "user_override", "user_estimated")}
+    lines.append(f"const DQ_SIZE={_js(size_quality)};")
+    lines.append(f"const DQ_ENERGY={_js(tc._DQ_TIER)},DQ_HW_OVERRIDE={_js(overrides)};")
+    model_hw: dict[str, dict] = {}
+    for override in tc.PROVIDER_HARDWARE.get("provider_model_overrides", []):
+        for model in override["models"]:
+            model_hw.setdefault(override["provider"], {})[model] = _weights_dict(override["hardware"])
+    lines.append(f"const MODEL_HW={_js(model_hw)};")
     p_lines = ["const PROV=["]
     for idx, (disp, pname, tag) in enumerate(WEB_PROVIDERS):
         pe = tc.PROVIDER_ZONES[pname]
@@ -411,21 +515,36 @@ def build_generated_block() -> str:
         elif raw_zones == tc._DB["groups"]["GLOBAL"]:
             z_src = ["@GLOBAL"]
         resolved_z = list(dict.fromkeys(CLOUD_MAP.get(z, z) for z in raw_zones))
-        zw_obj = None
-        if not (len(z_src) == 1 and z_src[0].startswith("@")):
-            zw_obj = tc.zone_weights(resolved_z, pname)
+        weights = tc.zone_weights(resolved_z, pname)
+        # Reference the shared group only when it is the estimator's chosen
+        # prior. A complete provider-specific weighting takes precedence.
+        group = z_src[0][1:] if len(z_src) == 1 and z_src[0].startswith("@") else None
+        if weights and group and weights == gr_w.get(group):
+            zw_js = f"GR_W[{_js(group)}]"
+        else:
+            zw_js = _js({z: weights[z] for z in resolved_z} if weights else None)
         sv = _serves_obj(pe, tag)
+        score = scores.get(pname.lower())
+        disc = ({"tier": score["tier"], "pts": score["points"], "max": score["max_points"],
+                 "pct": score["share_pct"]} if score else None)
+        # Offline presets use published model sizes. Actual energy tier, GPU mix,
+        # and user/model hardware overrides are only known at calculation time.
+        quality = tc.data_quality({
+            "model_size_source": "published", "pue_source": pue_src,
+            "hardware_source": tc.resolve_hardware(pname, "", 1, 1)["hardware_source"],
+            "embodied_basis": ng_profs.get(pname, {}).get("embodied_status", "unreported_proxy"),
+        }, conf_full)
         row_prefix = (
             f"[{_js(disp)},{_js(tag)},{_js(conf_base)},{_js(list(pue_band))},{_js(pue_src)},"
-            f"{_js(z_src)},{_js(hw_moe)},{_js(hw_den)},{_js(chip)},{btm_ref},{_js(sv)},{_js(zw_obj)}]"
+            f"{_js(z_src)},{_js(hw_moe)},{_js(hw_den)},{_js(chip)},{btm_ref},{_js(sv)},{zw_js},"
+            f"{_js(pname)},{_js(disc)},{_js(quality)}]"
         )
         comma = "," if idx < len(WEB_PROVIDERS) - 1 else ""
         p_lines.append(f" {row_prefix}{comma}")
-    p_lines.append("].map(([name,tag,conf,pueBand,pueSrc,z,hwMoe,hwDen,chip,btm,serves,zwIn],idx)=>{")
+    p_lines.append("].map(([name,tag,conf,pueBand,pueSrc,z,hwMoe,hwDen,chip,btm,serves,zw,provider,disclosure,quality],idx)=>{")
     p_lines.append(" const raw=P(z);const zones=[...new Set(raw.map(x=>CLOUD[x]||x))];")
-    p_lines.append(' const zw=zwIn||(z.length===1&&z[0][0]==="@"?GR_W[z[0].slice(1)]||null:null);')
     p_lines.append(' const puePub=pueSrc.startsWith("published");')
-    p_lines.append(" return{idx,name,tag,conf,pue:pueBand[1],pueBand,pueSrc,puePub,zones,zw,hwMoe,hwDen,chip,btm,serves,src:raw};")
+    p_lines.append(" return{idx,name,provider,disclosure,quality,tag,conf,pue:pueBand[1],pueBand,pueSrc,puePub,zones,zw,hwMoe,hwDen,chip,btm,serves,src:raw};")
     p_lines.append("});")
     lines.extend(p_lines)
 
@@ -442,22 +561,7 @@ def build_generated_block() -> str:
     lines.append(f"const PROC={_js(proc_js)};")
     lines.append(f"const CFE={_js(cfe_js)},CFE_YEAR={_js(tc.GOOGLE_CFE_YEAR)},EF_GAS={tc.EF_GAS_LIFECYCLE};")
 
-    # 6c. Disclosure scorecard (built by scripts/scorecard.py; trimmed for the page)
-    sc_path = ROOT / "data" / "scorecard.json"
-    if sc_path.exists():
-        sc = json.loads(sc_path.read_text())
-        keep_g = ("g", "src", "quote", "date", "note")
-        rows = [{"n": r["name"], "r": r["role"], "pub": r["published"], "app": r["applicable"],
-                 "pts": r["points"], "max": r["max_points"], "est": r["own_models_estimable"],
-                 "g": {c: {k: v for k, v in r["grades"][c].items() if k in keep_g} for c in sc["_meta"]["criteria"]},
-                 "methods": {k: v["energy_method"] for k, v in r["bars"].items()},
-                 "b": {k: [v["lo"], v["mid"], v["hi"]] for k, v in r["bars"].items()},
-                 "fig": r["published_figures"]} for r in sc["rows"]]
-        lines.append("const SCORE=" + _js({"asOf": sc["_meta"]["as_of"], "crit": sc["_meta"]["criteria"],
-                                         "rub": sc["_meta"]["rubric"], "ref": sc["_meta"]["reference_request"],
-                                         "rows": rows}) + ";")
-
-    # 6d. Amortised training (data/training.json via token_carbon.training_view): g per token, separate line
+    # 6c. Amortised training (data/training.json via token_carbon.training_view): g per token, separate line
     train_js = {}
     for slug in sorted(tc.TRAINING["models"]):
         v = tc.training_view(slug, 1)
@@ -578,6 +682,8 @@ def build_static_html_blocks() -> dict[str, str]:
                 tip_parts.append(f'“{g["quote"]}”')
             if g.get("date"):
                 tip_parts.append(f"({_fmt_dmy(g['date'])})")
+            if g.get("checked"):
+                tip_parts.append(f"Checked {_fmt_dmy(g['checked'])}.")
             if g.get("note"):
                 tip_parts.append(g["note"])
             tip = " ".join(tip_parts)
@@ -642,31 +748,14 @@ def build_static_html_blocks() -> dict[str, str]:
                 + f'<tfoot><tr><td colspan="{len(cols) + 2}"></td><td>{axis_html}</td></tr></tfoot>'
             )
 
-        tiers = [
-            ("S", "Labels every request", 0.75, 88),
-            ("A", "Estimable inference, broadest disclosure", 0.40, 70),
-            ("B", "Estimable core, major gaps remain", 0.30, 52),
-            ("C", "Partial disclosure, or flagship size hidden", 0.20, 36),
-            ("D", "Country and fleet chips only", 0.15, 24),
-            ("F", "Close to nothing", 0.0, 14),
-        ]
-
         def share(r: dict) -> float:
             return r["points"] / r["max_points"]
 
         def tier_code(r: dict) -> str:
-            sh = share(r)
-            code = "F"
-            for tc_code, _, lo, _ in tiers:
-                if sh >= lo:
-                    code = tc_code
-                    break
-            if not r.get("own_models_estimable", True) and code in {"S", "A", "B"}:
-                return "C"
-            return code
+            return tier_for_share(share(r), estimable=r["own_models_estimable"])[0]
 
         tier_html = []
-        for i, (t_code, t_lab, lo, shade) in enumerate(tiers):
+        for (t_code, t_lab, _), shade in zip(TIERS, (88, 70, 52, 36, 24, 14), strict=True):
             rs = sorted(
                 [(idx, r) for idx, r in enumerate(rows) if tier_code(r) == t_code],
                 key=lambda ir: (-share(ir[1]), ir[1]["name"]),
@@ -680,7 +769,7 @@ def build_static_html_blocks() -> dict[str, str]:
                         if r["grades"][c]["g"] != "na"
                     )
                     if not r.get("own_models_estimable", True) and share(r) >= 0.30:
-                        tip_lines += "\nCan't get above Tier C: it hides the size of its main model and the energy per request."
+                        tip_lines += "\nTier C cap applies. Neither model size nor per-request energy through the API is disclosed."
                     role_lbl = "maker" if r["role"] == "maker" else "host"
                     cap_tag = " (capped)" if (not r.get("own_models_estimable", True) and share(r) >= 0.30) else ""
                     cell_parts.append(
@@ -689,7 +778,7 @@ def build_static_html_blocks() -> dict[str, str]:
                     )
                 cells = "".join(cell_parts)
             else:
-                cells = '<span class="none">Nobody yet. No company says where each request ran, how efficient that site is and how much energy the request used.</span>'
+                cells = '<span class="none">No companies in this tier.</span>'
             dk = " dk" if shade >= 50 else ""
             tier_html.append(
                 f'<div class="tr{dk}" style="--t:{shade}%"><div class="lab"><b>{t_code}</b><span>{_esc(t_lab)}</span></div>'
@@ -702,11 +791,14 @@ def build_static_html_blocks() -> dict[str, str]:
         meth = [r["name"].split(" (")[0] for r in makers if isinstance(r["grades"]["per_request_energy"]["g"], int) and r["grades"]["per_request_energy"]["g"] >= 2]
         api_n = sum(1 for r in rows if r["grades"]["per_request_energy"]["g"] == 3)
         where_n = sum(1 for r in rows if isinstance(r["grades"]["location"]["g"], int) and r["grades"]["location"]["g"] >= 2)
+        location_api = sum(r["grades"]["location"]["g"] == 3 for r in rows)
         trn_n = sum(1 for r in makers if isinstance(r["grades"]["training"]["g"], int) and r["grades"]["training"]["g"] >= 1)
         meth_suffix = f": {' and '.join(meth)}" if meth else ""
         blocks["SC_LEDE"] = _esc(
             f"{c_word} disclosures, graded 0 to 3 from what each company has published itself, as of {_fmt_dmy(as_of)}. "
-            f"{where_n} of {len(rows)} companies say which region ran a request. {len(meth)} of {len(makers)} model makers publish the "
+            f"{where_n} of {len(rows)} companies disclose a region or grid zone. "
+            f"{location_api} {'reports' if location_api == 1 else 'report'} the location of each request in the API or logs. "
+            f"{len(meth)} of {len(makers)} model makers publish the "
             f"energy per request and how they worked it out{meth_suffix}. {api_n or 'None'} {'gives' if api_n == 1 else 'give'} it through the API. "
             f"{trn_n or 'None'} of {len(makers)} {'publishes' if trn_n == 1 else 'publish'} the training emissions of their current main model."
         )
@@ -715,7 +807,6 @@ def build_static_html_blocks() -> dict[str, str]:
             f"The tier is the share of points each company got, as of {_fmt_dmy(as_of)}. "
             "Model size, energy per request and location count 4x because they change the CO2e the most. "
             "Hardware counts 2x. PUE, Scope 2 accounting, water and manufacturing, and training count 1x. "
-            "You need 75% for S, 40% for A, 30% for B, 20% for C and 15% for D. Under 15% is F. "
             "If a maker publishes neither the size of its main model nor energy through the API, it can't get above Tier C. "
             "Hover a name for its grades, or click it for the detail."
         )
@@ -805,23 +896,6 @@ def build_static_html_blocks() -> dict[str, str]:
         blocks["PARETO_TBODY"] = "".join(tr_list)
 
     # 3. Endpoint attribution ranking rows (mirrors #rank in docs/calculator.html)
-    zi = {z: e["intensity"] for z, e in tc.ANNUAL_INTENSITY.items()}
-
-    def blend_zone(z: str, btm: dict | None) -> tuple[float, float, float]:
-        g = float(zi[z])
-        if not btm or z not in btm["zones"]:
-            return (g, g, g)
-        f_lo, f_hi = btm["f_btm"]
-        f_mid = 0.5 * (f_lo + f_hi)
-        ef_lo, ef_mid, ef_hi = btm["ef_lifecycle"]
-        vals = [
-            f_lo * ef_lo + (1.0 - f_lo) * g,
-            f_lo * ef_hi + (1.0 - f_lo) * g,
-            f_hi * ef_lo + (1.0 - f_hi) * g,
-            f_hi * ef_hi + (1.0 - f_hi) * g,
-        ]
-        return (min(vals), f_mid * ef_mid + (1.0 - f_mid) * g, max(vals))
-
     rk = []
     for idx, (disp, pname, tag) in enumerate(WEB_PROVIDERS):
         tag_arg = tag if "/" in tag else None
@@ -830,19 +904,11 @@ def build_static_html_blocks() -> dict[str, str]:
         pue_band, _ = tc.provider_pue_band(pname, zones=raw_zones)
         resolved = list(dict.fromkeys(CLOUD_MAP.get(z, z) for z in raw_zones))
         btm = tc.provider_btm_spec(pname) if pname in ("xAI", "OpenAI") else None
-        bs = [blend_zone(z, btm) for z in resolved]
+        with tc.grid.offline_mode(pinned=True):
+            bs = [tc.blend_zone_intensity(tc.grid_intensity(z), btm) for z in resolved]
         lo_i = min(b[0] for b in bs)
         hi_i = max(b[2] for b in bs)
-        zw = tc.zone_weights(resolved, pname)
-        if zw:
-            w_sum = sum(zw.get(z, 0.0) for z in resolved)
-            md_i = (
-                sum(zw.get(z, 0.0) * b[1] for z, b in zip(resolved, bs)) / w_sum
-                if w_sum > 0
-                else sum(b[1] for b in bs) / len(bs)
-            )
-        else:
-            md_i = sum(b[1] for b in bs) / len(bs)
+        md_i, _ = tc.weighted_zone_mean(resolved, [b[1] for b in bs], tc.zone_weights(resolved, pname))
         eff = round(hi_i * pue_band[2])
         rk.append((eff, md_i * pue_band[1], idx, tag, conf_base, pue_band, bool(btm), lo_i, md_i, hi_i))
     rk.sort(key=lambda x: (x[0], x[1]))
@@ -954,6 +1020,26 @@ def sync_dc_power_js(check_only: bool = False) -> bool:
     return True
 
 
+def sync_estimator_urls(check_only: bool = False) -> bool:
+    """Keep each page's inline code paired with the estimator it expects."""
+    asset = versioned("estimator.js")
+    ok = True
+    for path, prefix in ((INDEX_HTML_PATH, ""), (ROOT / "docs/lab/label.html", "../")):
+        page = path.read_text(encoding="utf-8")
+        updated, count = re.subn(
+            r'<script src="' + re.escape(prefix) + r'estimator\.js(?:\?v=[a-f0-9]+)?">',
+            f'<script src="{prefix}{asset}">', page,
+        )
+        if count != 1:
+            raise RuntimeError(f"Expected one estimator script in {path}")
+        if updated != page:
+            if check_only:
+                ok = False
+            else:
+                path.write_text(updated, encoding="utf-8")
+    return ok
+
+
 def sync_html(check_only: bool = False) -> bool:
     js_ok = True
     html = HTML_PATH.read_text(encoding="utf-8")
@@ -971,21 +1057,23 @@ def sync_html(check_only: bool = False) -> bool:
             HTML_PATH.write_text(updated, encoding="utf-8")
     static_ok = sync_static_html(check_only=check_only)
     dc_ok = sync_dc_power_js(check_only=check_only)
-    return js_ok and static_ok and dc_ok
+    urls_ok = sync_estimator_urls(check_only=check_only)
+    dashboard_ok = sync_dashboard_profiles(check_only=check_only)
+    return js_ok and static_ok and dc_ok and urls_ok and dashboard_ok
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Sync docs/estimator.js constants and docs/calculator.html static tables from Python/JSON sources.")
-    ap.add_argument("--check", action="store_true", help="Exit 1 if docs/estimator.js or docs/calculator.html is out of sync.")
+    ap = argparse.ArgumentParser(description="Sync browser estimator data, calculator tables and dashboard profiles.")
+    ap.add_argument("--check", action="store_true", help="Exit 1 if any generated value or script URL is stale.")
     args = ap.parse_args()
     ok = sync_html(check_only=args.check)
     if args.check:
         if ok:
-            print("OK: docs/estimator.js constants and docs/calculator.html static tables are in sync with Python/JSON sources.")
+            print("OK: estimator data, calculator tables, script URLs and dashboard profiles are current.")
             return 0
-        print("FAIL: docs/estimator.js or docs/calculator.html is out of sync. Run: python3 scripts/sync_web_constants.py", file=sys.stderr)
+        print("FAIL: estimator data, tables, script URLs or dashboard profiles are stale. Run: python3 scripts/sync_web_constants.py", file=sys.stderr)
         return 1
-    print(f"Updated {HTML_PATH} and {INDEX_HTML_PATH} from Python/JSON sources.")
+    print("Updated estimator data, calculator tables, script URLs and dashboard profiles.")
     return 0
 
 

@@ -35,38 +35,22 @@ import json
 import sys
 from pathlib import Path
 from unittest import mock
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import token_carbon as tc  # noqa: E402
-from scripts.sync_web_constants import CLOUD_MAP  # noqa: E402
+from disclosure import CRITERIA_WEIGHTS, grade_totals  # noqa: E402
 
 DISCLOSURE = ROOT / "data" / "disclosure.json"
 OUT_JSON = ROOT / "data" / "scorecard.json"
 OUT_CSV = ROOT / "data" / "scorecard.csv"
 
-CRITERIA = ["location", "pue", "hardware", "model_size", "per_request_energy", "accounting", "water_embodied", "training"]
-# Impact weights reflecting each criterion's leverage on per-request CO2e uncertainty:
-# model_size / per_request_energy (10-30x) and location (5-15x) carry 4x; hardware (2-4x) carries 2x;
-# PUE (1.1-1.3x), accounting, water/embodied and training carry 1x.
-CRITERIA_WEIGHTS = {
-    "location": 4,
-    "pue": 1,
-    "hardware": 2,
-    "model_size": 4,
-    "per_request_energy": 4,
-    "accounting": 1,
-    "water_embodied": 1,
-    "training": 1,
-}
+CRITERIA = list(CRITERIA_WEIGHTS)
 REF = {"model": "openai/gpt-oss-120b", "tokens_prompt": 500, "tokens_completion": 500}
 SC = "__scorecard__"
-
-
-def _dcs() -> dict:
-    return {k.replace(":", "-"): {"zoneKey": v} for k, v in CLOUD_MAP.items()}
 
 
 def _grade(e: dict, crit: str) -> int:
@@ -90,7 +74,7 @@ def _run(entry: dict | None, hw_defaults: dict | None, *, zones=None, pue=None, 
     gen = {"model": REF["model"], "provider_name": SC if entry is not None else "Unknown provider",
            "tokens_prompt": REF["tokens_prompt"], "tokens_completion": REF["tokens_completion"]}
     with mock.patch.object(tc, "PROVIDER_ZONES", pz), mock.patch.object(tc, "PROVIDER_HARDWARE", hwd), \
-            mock.patch("grid.intensity", return_value=None), mock.patch("grid.data_centers", return_value=_dcs()):
+            tc.grid.offline_mode(pinned=True):
         fp = tc.footprint(gen, zones=zones, pue=pue, hardware=hardware)
     emb = fp.embodied_g
     return {"energy_method": fp.provenance["energy_method"],
@@ -124,7 +108,7 @@ def bars(label: str, e: dict) -> dict:
 
     # Full: one zone (the median-intensity candidate of the provider's real list), one PUE, one chip.
     cands = _real_zones(name)
-    with mock.patch("grid.intensity", return_value=None), mock.patch("grid.data_centers", return_value=_dcs()):
+    with tc.grid.offline_mode(pinned=True):
         scored = [(tc.grid_intensity(z)["carbonIntensity"], z) for z in cands]
     scored = sorted((i, z) for i, z in scored if i is not None)
     one_zone = scored[(len(scored) - 1) // 2][1] if scored else "US-MIDA-PJM"
@@ -144,6 +128,34 @@ def bars(label: str, e: dict) -> dict:
     return {"name_only": name_only, "today": today, "full": full}
 
 
+def _attach_review(name: str, grades: dict, review: dict) -> None:
+    """Keep pages checked for zero grades separate from evidence that earns points."""
+    pages, keys = review.get("sources"), review.get("criteria")
+    if not isinstance(pages, dict) or not pages or not all(label.strip() for label in pages):
+        raise ValueError(f"Expected labelled review sources for {name}")
+    if not isinstance(keys, list) or not keys or len(set(keys)) != len(keys):
+        raise ValueError(f"Expected distinct review criteria for {name}")
+    urls = list(pages.values())
+    if "unreadable" in review:
+        if review["unreadable"] in urls:
+            raise ValueError(f"A reviewed page cannot also be unreadable for {name}")
+        urls.append(review["unreadable"])
+    for url in urls:
+        parsed = urlsplit(url) if isinstance(url, str) else None
+        if not parsed or parsed.scheme not in ("https", "http") or not parsed.hostname:
+            raise ValueError(f"Invalid review URL for {name}")
+    for key in keys:
+        item = grades.get(key, {})
+        if item.get("g") != 0 or "reviewed" in item or item.get("src") or item.get("quote"):
+            raise ValueError(f"Expected one review for a zero grade: {name} {key}")
+        if "unreadable" in review and not item.get("recheck_failed"):
+            raise ValueError(f"Missing failed recheck date for {name} {key}")
+    for key in keys:
+        grades[key]["reviewed"] = pages
+        if "unreadable" in review:
+            grades[key]["unreadable"] = review["unreadable"]
+
+
 def build() -> dict:
     disc = json.loads(DISCLOSURE.read_text())
     rows = []
@@ -151,21 +163,21 @@ def build() -> dict:
         grades = {}
         for c in CRITERIA:
             g = e.get("grades", {}).get(c, {})
-            grades[c] = {k: g.get(k) for k in ("g", "src", "quote", "date", "checked", "note") if g.get(k) is not None}
-        applicable = [c for c in CRITERIA if grades[c].get("g") != "na"]
-        published = [c for c in applicable if isinstance(grades[c].get("g"), int) and grades[c]["g"] >= 1]
+            fields = ("g", "src", "source_label", "quote", "date", "checked", "recheck_failed", "note")
+            grades[c] = {k: g[k] for k in fields if g.get(k) is not None}
+        for review in e.get("reviews", []):
+            _attach_review(name, grades, review)
+        points, possible, estimable = grade_totals(e["role"], {c: g.get("g") for c, g in grades.items()})
+        applicable = [c for c in CRITERIA if grades[c]["g"] != "na"]
+        published = [c for c in applicable if grades[c]["g"] >= 1]
         b = bars(name, e)
         spread = lambda x: round(x["hi"] / x["lo"], 2) if x["lo"] > 0 else None  # noqa: E731
         rows.append({
             "name": name, "role": e["role"], "main_model": e.get("main_model", {}).get("name"), "grades": grades,
             "published": len(published), "applicable": len(applicable),
-            "points": sum(grades[c]["g"] * CRITERIA_WEIGHTS[c] for c in published),
-            "max_points": sum(3 * CRITERIA_WEIGHTS[c] for c in applicable),
-            "own_models_estimable": (
-                e["role"] != "maker"
-                or (isinstance(grades["model_size"].get("g"), int) and grades["model_size"]["g"] >= 2)
-                or (isinstance(grades["per_request_energy"].get("g"), int) and grades["per_request_energy"]["g"] >= 3)
-            ),
+            "points": points,
+            "max_points": possible,
+            "own_models_estimable": estimable,
             "published_figures": e.get("published_figures", []),
             "bars": b, "spread": {k: spread(v) for k, v in b.items()},
         })

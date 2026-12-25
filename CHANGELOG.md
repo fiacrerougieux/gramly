@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Regenerate earlier browser labels.** The label page added embodied milligrams to operational grams and passed the grid weights in the wrong order. It also used single-node settings for large clusters. Downloads now give the two components separately, the meter energy, source dates and the serving assumptions. Use `grams-label --endpoint-tag` to reproduce a regional preset.
+- **Reimport sessions estimated with the dashboard’s JavaScript fallback.** It reported embodied milligrams as grams, omitted facility overhead from Wh and mixed up grid intensities and weights. The dashboard now uses the same meter conversion as the browser calculator. Reimport checks the estimator version even for unchanged logs. Existing sessions remain available until a successful import.
+- The calculator, labels and usage reports use the listed cache-read price. When it is missing, they use the full input rate specified in the price file. The browser previously assumed a 90% discount. Google Vertex region mappings, provider-specific chips and hardware lifetimes now follow the Python estimator.
+- **Refresh procurement exports that use disclosure tiers.** Rankings, labels and procurement now use one weighted rubric. The history applies it to each review’s original criteria. No company received a new grade in this update.
+- Rankings now link directly to each dated grade and show points, weights, rank ranges and incomplete reviews. The index adds pages checked for 98 zero grades. Five companies retain 15 earlier grades after incomplete rechecks. The monthly watch keeps these checks open and preserves its baseline when provider data is incomplete.
+- The routing audit separates rankings from the paired decision rule. Offline replay checks the published headline and every report row. The meter importers reject contradictory verdicts, incomplete windows and invalid readings before calculating energy.
+- Explicit commands passed to `scripts/no_network.py` now run in the caller’s directory. This keeps dashboard tests in `app/` even when there are other checkouts under the repository root. Local coverage reports now use the same 100% threshold as CI.
+
 ## [0.11.0] - 2026-12-25
 
 - Energy per request now needs an actual figure from the company. Saying "10x more efficient" is not enough, so Nebius, Cerebras and Groq lose their point. Crusoe goes to 2 because it published joules per token with the boundary and prompt length. Mistral gets 1 for its CO2e per Le Chat response, and SiliconFlow gets 1 for a figure in its Hong Kong listing filing.

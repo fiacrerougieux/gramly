@@ -9,8 +9,14 @@ Gramly is an open research project. We review what AI companies publish about in
 ## What we found
 
 - **Disclosure.** In our [24 December 2026 review](https://github.com/fiacrerougieux/gramly/blob/main/data/disclosure.json) of 25 inference hosts and 20 model makers, none earned full credit for reporting energy per request through an API. We rank the two groups separately. A higher score means better public documentation. It tells you nothing about which company emits less.
-- **Decisions.** For [15 of 17 models](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md), the leading endpoint scored below our 0.85 decision threshold against at least one alternative. The score comes from simulated scenarios and has not been calibrated against measured provider outcomes.
+- **Decisions.** For [15 of 17 models](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md), the leading endpoint scored below our 0.85 decision threshold against at least one alternative. Two leaders cleared the threshold in pairwise comparisons. The full ranges still overlap for all 17, and we have no paired meter readings to verify either choice.
 - **Measurement.** On [21 busy whole-server runs across six systems](https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md), defaults averaged 3.8 times the measured energy, weighting each system equally (95% interval 2.4 to 6.0), with 1/21 measurements inside the reported energy band. On [one lightly loaded research server](https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md) they were about 30 times too low over a month (439 of 645 hours had no requests, and it drew 2.5 kW even when idle; about 11 times too low in active hours). Additional checks cover [24 Tsinghua GPU runs](https://github.com/fiacrerougieux/gramly/blob/main/reports/Tsinghua%20GPU%20validation.md) (1.75× typical error), [load scaling on small machines](https://github.com/fiacrerougieux/gramly/blob/main/reports/Load%20scaling%20validation.md) (failed its 1.5× pass mark), and a [20-user H100 server and liquid-cooled B200 rack](https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md). Avoid using these estimates for formal emissions reporting.
+
+### How to check a rank
+
+Choose a criterion in the [rankings](https://fiacrerougieux.github.io/gramly/) and open a company. Each row shows how the grade and weight contribute to the total. For example, [Crusoe’s location grade](https://fiacrerougieux.github.io/gramly/#company-crusoe-location) links to the source and the date we checked it. An asterisk marks a company whose latest review was incomplete. We keep the earlier grade and show what we could check.
+
+The [meter chart](https://fiacrerougieux.github.io/gramly/research.html#coverage) preserves an earlier comparison. Only 1 of 18 meter readings fell inside the estimated range. Those runs are part of the 21 above.
 
 ### Server load changes the answer
 

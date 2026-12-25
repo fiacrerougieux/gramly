@@ -1,7 +1,18 @@
 {
   "_meta": {
     "description": "Verified longitudinal snapshots of data/disclosure.json and data/provider_zones.json for automated disclosure diffs.",
-    "schema_version": "1.0.0"
+    "schema_version": "1.3.0",
+    "weights": {
+      "location": 4,
+      "pue": 1,
+      "hardware": 2,
+      "model_size": 4,
+      "per_request_energy": 4,
+      "accounting": 1,
+      "water_embodied": 1,
+      "training": 1
+    },
+    "scoring": "We apply today's weights and tier rules to the grades recorded at each review. Each score includes only the criteria reviewed then. A change can reflect a new review or a correction to our records."
   },
   "snapshots": [
     {
@@ -22,8 +33,8 @@
         "AWS (Bedrock)": {
           "role": "host",
           "tier": "A",
-          "points": 9,
-          "max_points": 18,
+          "points": 19,
+          "max_points": 39,
           "grades": {
             "location": 3,
             "pue": 2,
@@ -36,9 +47,9 @@
         },
         "Alibaba (Qwen)": {
           "role": "maker",
-          "tier": "B",
-          "points": 7,
-          "max_points": 21,
+          "tier": "C",
+          "points": 14,
+          "max_points": 51,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -52,8 +63,8 @@
         "Anthropic": {
           "role": "maker",
           "tier": "F",
-          "points": 2,
-          "max_points": 21,
+          "points": 6,
+          "max_points": 51,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -66,9 +77,9 @@
         },
         "Azure": {
           "role": "host",
-          "tier": "B",
-          "points": 7,
-          "max_points": 18,
+          "tier": "A",
+          "points": 16,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -81,9 +92,9 @@
         },
         "Cerebras": {
           "role": "host",
-          "tier": "C",
-          "points": 5,
-          "max_points": 18,
+          "tier": "B",
+          "points": 15,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -97,8 +108,8 @@
         "CoreWeave": {
           "role": "host",
           "tier": "D",
-          "points": 3,
-          "max_points": 18,
+          "points": 7,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -112,8 +123,8 @@
         "Crusoe": {
           "role": "host",
           "tier": "B",
-          "points": 7,
-          "max_points": 18,
+          "points": 14,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -127,8 +138,8 @@
         "DeepInfra": {
           "role": "host",
           "tier": "D",
-          "points": 2,
-          "max_points": 18,
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -141,9 +152,9 @@
         },
         "DeepSeek": {
           "role": "maker",
-          "tier": "C",
-          "points": 5,
-          "max_points": 21,
+          "tier": "B",
+          "points": 18,
+          "max_points": 51,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -156,9 +167,9 @@
         },
         "Fireworks": {
           "role": "host",
-          "tier": "D",
-          "points": 3,
-          "max_points": 18,
+          "tier": "C",
+          "points": 10,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -171,9 +182,9 @@
         },
         "Google (Gemini)": {
           "role": "maker",
-          "tier": "A",
-          "points": 11,
-          "max_points": 21,
+          "tier": "C",
+          "points": 21,
+          "max_points": 51,
           "grades": {
             "location": 1,
             "pue": 2,
@@ -186,9 +197,9 @@
         },
         "Google Cloud (Vertex)": {
           "role": "host",
-          "tier": "A",
-          "points": 8,
-          "max_points": 18,
+          "tier": "B",
+          "points": 12,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 2,
@@ -201,9 +212,9 @@
         },
         "Groq": {
           "role": "host",
-          "tier": "C",
-          "points": 4,
-          "max_points": 18,
+          "tier": "B",
+          "points": 14,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -216,9 +227,9 @@
         },
         "MiniMax": {
           "role": "maker",
-          "tier": "D",
-          "points": 4,
-          "max_points": 21,
+          "tier": "B",
+          "points": 16,
+          "max_points": 51,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -231,9 +242,9 @@
         },
         "Mistral": {
           "role": "maker",
-          "tier": "B",
-          "points": 7,
-          "max_points": 21,
+          "tier": "A",
+          "points": 22,
+          "max_points": 51,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -246,9 +257,9 @@
         },
         "Moonshot AI": {
           "role": "maker",
-          "tier": "D",
-          "points": 3,
-          "max_points": 21,
+          "tier": "C",
+          "points": 12,
+          "max_points": 51,
           "grades": {
             "location": 0,
             "pue": 0,
@@ -262,8 +273,8 @@
         "Nebius": {
           "role": "host",
           "tier": "A",
-          "points": 9,
-          "max_points": 18,
+          "points": 19,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 2,
@@ -276,9 +287,9 @@
         },
         "OpenAI": {
           "role": "maker",
-          "tier": "B",
-          "points": 7,
-          "max_points": 21,
+          "tier": "C",
+          "points": 17,
+          "max_points": 51,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -292,8 +303,8 @@
         "Together": {
           "role": "host",
           "tier": "D",
-          "points": 2,
-          "max_points": 18,
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -306,9 +317,9 @@
         },
         "Z.AI": {
           "role": "maker",
-          "tier": "D",
-          "points": 4,
-          "max_points": 21,
+          "tier": "B",
+          "points": 16,
+          "max_points": 51,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -322,8 +333,8 @@
         "xAI": {
           "role": "maker",
           "tier": "F",
-          "points": 2,
-          "max_points": 21,
+          "points": 6,
+          "max_points": 51,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -1384,8 +1395,8 @@
         "AWS (Bedrock)": {
           "role": "host",
           "tier": "A",
-          "points": 9,
-          "max_points": 18,
+          "points": 19,
+          "max_points": 39,
           "grades": {
             "location": 3,
             "pue": 2,
@@ -1400,8 +1411,8 @@
         "Alibaba (Qwen)": {
           "role": "maker",
           "tier": "C",
-          "points": 7,
-          "max_points": 24,
+          "points": 14,
+          "max_points": 54,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -1416,8 +1427,8 @@
         "Anthropic": {
           "role": "maker",
           "tier": "F",
-          "points": 2,
-          "max_points": 24,
+          "points": 6,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -1431,9 +1442,9 @@
         },
         "Azure": {
           "role": "host",
-          "tier": "B",
-          "points": 7,
-          "max_points": 18,
+          "tier": "A",
+          "points": 16,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -1447,9 +1458,9 @@
         },
         "Cerebras": {
           "role": "host",
-          "tier": "C",
-          "points": 5,
-          "max_points": 18,
+          "tier": "B",
+          "points": 15,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -1464,8 +1475,8 @@
         "CoreWeave": {
           "role": "host",
           "tier": "D",
-          "points": 3,
-          "max_points": 18,
+          "points": 7,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -1480,8 +1491,8 @@
         "Crusoe": {
           "role": "host",
           "tier": "B",
-          "points": 7,
-          "max_points": 18,
+          "points": 14,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -1496,8 +1507,8 @@
         "DeepInfra": {
           "role": "host",
           "tier": "D",
-          "points": 2,
-          "max_points": 18,
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -1511,9 +1522,9 @@
         },
         "DeepSeek": {
           "role": "maker",
-          "tier": "C",
-          "points": 5,
-          "max_points": 24,
+          "tier": "B",
+          "points": 18,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -1527,9 +1538,9 @@
         },
         "Fireworks": {
           "role": "host",
-          "tier": "D",
-          "points": 3,
-          "max_points": 18,
+          "tier": "C",
+          "points": 10,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -1543,9 +1554,9 @@
         },
         "Google (Gemini)": {
           "role": "maker",
-          "tier": "A",
-          "points": 11,
-          "max_points": 24,
+          "tier": "C",
+          "points": 21,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 2,
@@ -1559,9 +1570,9 @@
         },
         "Google Cloud (Vertex)": {
           "role": "host",
-          "tier": "A",
-          "points": 8,
-          "max_points": 18,
+          "tier": "B",
+          "points": 12,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 2,
@@ -1575,9 +1586,9 @@
         },
         "Groq": {
           "role": "host",
-          "tier": "C",
-          "points": 4,
-          "max_points": 18,
+          "tier": "B",
+          "points": 14,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -1591,9 +1602,9 @@
         },
         "MiniMax": {
           "role": "maker",
-          "tier": "D",
-          "points": 4,
-          "max_points": 24,
+          "tier": "C",
+          "points": 16,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -1607,9 +1618,9 @@
         },
         "Mistral": {
           "role": "maker",
-          "tier": "C",
-          "points": 7,
-          "max_points": 24,
+          "tier": "A",
+          "points": 22,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -1623,9 +1634,9 @@
         },
         "Moonshot AI": {
           "role": "maker",
-          "tier": "D",
-          "points": 3,
-          "max_points": 24,
+          "tier": "C",
+          "points": 12,
+          "max_points": 54,
           "grades": {
             "location": 0,
             "pue": 0,
@@ -1640,8 +1651,8 @@
         "Nebius": {
           "role": "host",
           "tier": "A",
-          "points": 9,
-          "max_points": 18,
+          "points": 19,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 2,
@@ -1656,8 +1667,8 @@
         "OpenAI": {
           "role": "maker",
           "tier": "C",
-          "points": 7,
-          "max_points": 24,
+          "points": 17,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -1672,8 +1683,8 @@
         "Together": {
           "role": "host",
           "tier": "D",
-          "points": 2,
-          "max_points": 18,
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -1687,9 +1698,9 @@
         },
         "Z.AI": {
           "role": "maker",
-          "tier": "D",
-          "points": 4,
-          "max_points": 24,
+          "tier": "C",
+          "points": 16,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -1704,8 +1715,8 @@
         "xAI": {
           "role": "maker",
           "tier": "F",
-          "points": 2,
-          "max_points": 24,
+          "points": 6,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -2767,8 +2778,8 @@
         "AWS (Bedrock)": {
           "role": "host",
           "tier": "A",
-          "points": 9,
-          "max_points": 18,
+          "points": 19,
+          "max_points": 39,
           "grades": {
             "location": 3,
             "pue": 2,
@@ -2783,8 +2794,8 @@
         "Alibaba (Qwen)": {
           "role": "maker",
           "tier": "C",
-          "points": 7,
-          "max_points": 24,
+          "points": 14,
+          "max_points": 54,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -2799,8 +2810,8 @@
         "Anthropic": {
           "role": "maker",
           "tier": "F",
-          "points": 2,
-          "max_points": 24,
+          "points": 6,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -2814,9 +2825,9 @@
         },
         "Azure": {
           "role": "host",
-          "tier": "B",
-          "points": 7,
-          "max_points": 18,
+          "tier": "A",
+          "points": 16,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -2830,9 +2841,9 @@
         },
         "Cerebras": {
           "role": "host",
-          "tier": "C",
-          "points": 5,
-          "max_points": 18,
+          "tier": "B",
+          "points": 15,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -2847,8 +2858,8 @@
         "CoreWeave": {
           "role": "host",
           "tier": "D",
-          "points": 3,
-          "max_points": 18,
+          "points": 7,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -2863,8 +2874,8 @@
         "Crusoe": {
           "role": "host",
           "tier": "B",
-          "points": 7,
-          "max_points": 18,
+          "points": 14,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -2879,8 +2890,8 @@
         "DeepInfra": {
           "role": "host",
           "tier": "D",
-          "points": 2,
-          "max_points": 18,
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -2894,9 +2905,9 @@
         },
         "DeepSeek": {
           "role": "maker",
-          "tier": "C",
-          "points": 5,
-          "max_points": 24,
+          "tier": "B",
+          "points": 18,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -2910,9 +2921,9 @@
         },
         "Fireworks": {
           "role": "host",
-          "tier": "D",
-          "points": 3,
-          "max_points": 18,
+          "tier": "C",
+          "points": 10,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -2926,9 +2937,9 @@
         },
         "Google (Gemini)": {
           "role": "maker",
-          "tier": "A",
-          "points": 11,
-          "max_points": 24,
+          "tier": "C",
+          "points": 21,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 2,
@@ -2942,9 +2953,9 @@
         },
         "Google Cloud (Vertex)": {
           "role": "host",
-          "tier": "A",
-          "points": 8,
-          "max_points": 18,
+          "tier": "B",
+          "points": 12,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 2,
@@ -2958,9 +2969,9 @@
         },
         "Groq": {
           "role": "host",
-          "tier": "C",
-          "points": 4,
-          "max_points": 18,
+          "tier": "B",
+          "points": 14,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -2974,9 +2985,9 @@
         },
         "MiniMax": {
           "role": "maker",
-          "tier": "D",
-          "points": 4,
-          "max_points": 24,
+          "tier": "C",
+          "points": 16,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -2990,9 +3001,9 @@
         },
         "Mistral": {
           "role": "maker",
-          "tier": "C",
-          "points": 7,
-          "max_points": 24,
+          "tier": "A",
+          "points": 22,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -3006,9 +3017,9 @@
         },
         "Moonshot AI": {
           "role": "maker",
-          "tier": "D",
-          "points": 3,
-          "max_points": 24,
+          "tier": "C",
+          "points": 12,
+          "max_points": 54,
           "grades": {
             "location": 0,
             "pue": 0,
@@ -3023,8 +3034,8 @@
         "Nebius": {
           "role": "host",
           "tier": "A",
-          "points": 9,
-          "max_points": 18,
+          "points": 19,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 2,
@@ -3039,8 +3050,8 @@
         "OpenAI": {
           "role": "maker",
           "tier": "C",
-          "points": 7,
-          "max_points": 24,
+          "points": 17,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -3055,8 +3066,8 @@
         "Together": {
           "role": "host",
           "tier": "D",
-          "points": 2,
-          "max_points": 18,
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -3070,9 +3081,9 @@
         },
         "Z.AI": {
           "role": "maker",
-          "tier": "D",
-          "points": 4,
-          "max_points": 24,
+          "tier": "C",
+          "points": 16,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -3087,8 +3098,8 @@
         "xAI": {
           "role": "maker",
           "tier": "F",
-          "points": 2,
-          "max_points": 24,
+          "points": 6,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -4154,8 +4165,8 @@
         "AWS (Bedrock)": {
           "role": "host",
           "tier": "A",
-          "points": 9,
-          "max_points": 18,
+          "points": 19,
+          "max_points": 39,
           "grades": {
             "location": 3,
             "pue": 2,
@@ -4170,8 +4181,8 @@
         "Alibaba (Qwen)": {
           "role": "maker",
           "tier": "C",
-          "points": 7,
-          "max_points": 24,
+          "points": 14,
+          "max_points": 54,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -4186,8 +4197,8 @@
         "Anthropic": {
           "role": "maker",
           "tier": "F",
-          "points": 2,
-          "max_points": 24,
+          "points": 6,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -4201,9 +4212,9 @@
         },
         "Azure": {
           "role": "host",
-          "tier": "B",
-          "points": 7,
-          "max_points": 18,
+          "tier": "A",
+          "points": 16,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -4217,9 +4228,9 @@
         },
         "Cerebras": {
           "role": "host",
-          "tier": "C",
-          "points": 5,
-          "max_points": 18,
+          "tier": "B",
+          "points": 15,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -4234,8 +4245,8 @@
         "CoreWeave": {
           "role": "host",
           "tier": "D",
-          "points": 3,
-          "max_points": 18,
+          "points": 7,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -4250,8 +4261,8 @@
         "Crusoe": {
           "role": "host",
           "tier": "B",
-          "points": 7,
-          "max_points": 18,
+          "points": 14,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -4266,8 +4277,8 @@
         "DeepInfra": {
           "role": "host",
           "tier": "D",
-          "points": 2,
-          "max_points": 18,
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -4281,9 +4292,9 @@
         },
         "DeepSeek": {
           "role": "maker",
-          "tier": "C",
-          "points": 5,
-          "max_points": 24,
+          "tier": "B",
+          "points": 18,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -4297,9 +4308,9 @@
         },
         "Fireworks": {
           "role": "host",
-          "tier": "D",
-          "points": 3,
-          "max_points": 18,
+          "tier": "C",
+          "points": 10,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -4313,9 +4324,9 @@
         },
         "Google (Gemini)": {
           "role": "maker",
-          "tier": "A",
-          "points": 11,
-          "max_points": 24,
+          "tier": "C",
+          "points": 21,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 2,
@@ -4329,9 +4340,9 @@
         },
         "Google Cloud (Vertex)": {
           "role": "host",
-          "tier": "A",
-          "points": 8,
-          "max_points": 18,
+          "tier": "B",
+          "points": 12,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 2,
@@ -4345,9 +4356,9 @@
         },
         "Groq": {
           "role": "host",
-          "tier": "C",
-          "points": 4,
-          "max_points": 18,
+          "tier": "B",
+          "points": 14,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -4361,9 +4372,9 @@
         },
         "MiniMax": {
           "role": "maker",
-          "tier": "D",
-          "points": 4,
-          "max_points": 24,
+          "tier": "C",
+          "points": 16,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -4377,9 +4388,9 @@
         },
         "Mistral": {
           "role": "maker",
-          "tier": "C",
-          "points": 7,
-          "max_points": 24,
+          "tier": "A",
+          "points": 22,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -4393,9 +4404,9 @@
         },
         "Moonshot AI": {
           "role": "maker",
-          "tier": "D",
-          "points": 3,
-          "max_points": 24,
+          "tier": "C",
+          "points": 12,
+          "max_points": 54,
           "grades": {
             "location": 0,
             "pue": 0,
@@ -4410,8 +4421,8 @@
         "Nebius": {
           "role": "host",
           "tier": "A",
-          "points": 9,
-          "max_points": 18,
+          "points": 19,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 2,
@@ -4426,8 +4437,8 @@
         "OpenAI": {
           "role": "maker",
           "tier": "C",
-          "points": 7,
-          "max_points": 24,
+          "points": 17,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -4442,8 +4453,8 @@
         "Together": {
           "role": "host",
           "tier": "D",
-          "points": 2,
-          "max_points": 18,
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -4457,9 +4468,9 @@
         },
         "Z.AI": {
           "role": "maker",
-          "tier": "D",
-          "points": 4,
-          "max_points": 24,
+          "tier": "C",
+          "points": 16,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -4474,8 +4485,8 @@
         "xAI": {
           "role": "maker",
           "tier": "F",
-          "points": 2,
-          "max_points": 24,
+          "points": 6,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -5540,9 +5551,9 @@
       "companies": {
         "AI21 Labs (Jamba)": {
           "role": "maker",
-          "tier": "D",
-          "points": 4,
-          "max_points": 24,
+          "tier": "C",
+          "points": 16,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -5557,8 +5568,8 @@
         "AWS (Bedrock)": {
           "role": "host",
           "tier": "A",
-          "points": 9,
-          "max_points": 18,
+          "points": 19,
+          "max_points": 39,
           "grades": {
             "location": 3,
             "pue": 2,
@@ -5573,8 +5584,8 @@
         "Alibaba (Qwen)": {
           "role": "maker",
           "tier": "C",
-          "points": 7,
-          "max_points": 24,
+          "points": 14,
+          "max_points": 54,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -5588,9 +5599,9 @@
         },
         "Amazon Nova": {
           "role": "maker",
-          "tier": "B",
-          "points": 8,
-          "max_points": 24,
+          "tier": "C",
+          "points": 15,
+          "max_points": 54,
           "grades": {
             "location": 2,
             "pue": 2,
@@ -5605,8 +5616,8 @@
         "Anthropic": {
           "role": "maker",
           "tier": "F",
-          "points": 2,
-          "max_points": 24,
+          "points": 6,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -5620,9 +5631,9 @@
         },
         "Azure": {
           "role": "host",
-          "tier": "B",
-          "points": 7,
-          "max_points": 18,
+          "tier": "A",
+          "points": 16,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -5637,8 +5648,8 @@
         "Baidu (ERNIE)": {
           "role": "maker",
           "tier": "B",
-          "points": 8,
-          "max_points": 24,
+          "points": 20,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 1,
@@ -5652,9 +5663,9 @@
         },
         "Baseten": {
           "role": "host",
-          "tier": "F",
-          "points": 2,
-          "max_points": 18,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -5669,8 +5680,8 @@
         "ByteDance (Seed)": {
           "role": "maker",
           "tier": "F",
-          "points": 2,
-          "max_points": 24,
+          "points": 8,
+          "max_points": 54,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -5684,9 +5695,9 @@
         },
         "Cerebras": {
           "role": "host",
-          "tier": "C",
-          "points": 5,
-          "max_points": 18,
+          "tier": "B",
+          "points": 15,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -5701,8 +5712,8 @@
         "Chutes": {
           "role": "host",
           "tier": "F",
-          "points": 1,
-          "max_points": 18,
+          "points": 2,
+          "max_points": 39,
           "grades": {
             "location": 0,
             "pue": 0,
@@ -5717,8 +5728,8 @@
         "Cloudflare (Workers AI)": {
           "role": "host",
           "tier": "C",
-          "points": 5,
-          "max_points": 18,
+          "points": 9,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -5732,9 +5743,9 @@
         },
         "Cohere": {
           "role": "maker",
-          "tier": "C",
-          "points": 5,
-          "max_points": 24,
+          "tier": "B",
+          "points": 18,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -5749,8 +5760,8 @@
         "CoreWeave": {
           "role": "host",
           "tier": "D",
-          "points": 3,
-          "max_points": 18,
+          "points": 7,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -5765,8 +5776,8 @@
         "Crusoe": {
           "role": "host",
           "tier": "B",
-          "points": 7,
-          "max_points": 18,
+          "points": 14,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -5780,9 +5791,9 @@
         },
         "Databricks (Mosaic AI)": {
           "role": "host",
-          "tier": "D",
-          "points": 3,
-          "max_points": 18,
+          "tier": "C",
+          "points": 10,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -5796,9 +5807,9 @@
         },
         "DeepInfra": {
           "role": "host",
-          "tier": "F",
-          "points": 2,
-          "max_points": 18,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -5812,9 +5823,9 @@
         },
         "DeepSeek": {
           "role": "maker",
-          "tier": "C",
-          "points": 5,
-          "max_points": 24,
+          "tier": "B",
+          "points": 18,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -5828,9 +5839,9 @@
         },
         "DigitalOcean (Gradient AI)": {
           "role": "host",
-          "tier": "D",
-          "points": 3,
-          "max_points": 18,
+          "tier": "C",
+          "points": 10,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -5844,9 +5855,9 @@
         },
         "Fireworks": {
           "role": "host",
-          "tier": "D",
-          "points": 3,
-          "max_points": 18,
+          "tier": "C",
+          "points": 10,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -5861,8 +5872,8 @@
         "FriendliAI": {
           "role": "host",
           "tier": "F",
-          "points": 1,
-          "max_points": 18,
+          "points": 2,
+          "max_points": 39,
           "grades": {
             "location": 0,
             "pue": 0,
@@ -5876,9 +5887,9 @@
         },
         "Google (Gemini)": {
           "role": "maker",
-          "tier": "A",
-          "points": 11,
-          "max_points": 24,
+          "tier": "C",
+          "points": 21,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 2,
@@ -5892,9 +5903,9 @@
         },
         "Google Cloud (Vertex)": {
           "role": "host",
-          "tier": "A",
-          "points": 8,
-          "max_points": 18,
+          "tier": "B",
+          "points": 12,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 2,
@@ -5908,9 +5919,9 @@
         },
         "Groq": {
           "role": "host",
-          "tier": "C",
-          "points": 4,
-          "max_points": 18,
+          "tier": "B",
+          "points": 14,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 0,
@@ -5924,9 +5935,9 @@
         },
         "Meta (Llama)": {
           "role": "maker",
-          "tier": "C",
-          "points": 6,
-          "max_points": 24,
+          "tier": "D",
+          "points": 10,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 1,
@@ -5940,9 +5951,9 @@
         },
         "MiniMax": {
           "role": "maker",
-          "tier": "D",
-          "points": 4,
-          "max_points": 24,
+          "tier": "C",
+          "points": 16,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -5956,9 +5967,9 @@
         },
         "Mistral": {
           "role": "maker",
-          "tier": "C",
-          "points": 6,
-          "max_points": 24,
+          "tier": "B",
+          "points": 18,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -5972,9 +5983,9 @@
         },
         "Modal": {
           "role": "host",
-          "tier": "F",
-          "points": 2,
-          "max_points": 18,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -5988,9 +5999,9 @@
         },
         "Moonshot AI": {
           "role": "maker",
-          "tier": "F",
-          "points": 3,
-          "max_points": 24,
+          "tier": "C",
+          "points": 12,
+          "max_points": 54,
           "grades": {
             "location": 0,
             "pue": 0,
@@ -6005,8 +6016,8 @@
         "NVIDIA (Nemotron / NIM)": {
           "role": "maker",
           "tier": "C",
-          "points": 6,
-          "max_points": 24,
+          "points": 16,
+          "max_points": 54,
           "grades": {
             "location": 0,
             "pue": 0,
@@ -6021,8 +6032,8 @@
         "Nebius": {
           "role": "host",
           "tier": "A",
-          "points": 9,
-          "max_points": 18,
+          "points": 19,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 2,
@@ -6036,9 +6047,9 @@
         },
         "Novita AI": {
           "role": "host",
-          "tier": "F",
-          "points": 2,
-          "max_points": 18,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -6052,9 +6063,9 @@
         },
         "Nscale": {
           "role": "host",
-          "tier": "C",
-          "points": 5,
-          "max_points": 18,
+          "tier": "B",
+          "points": 12,
+          "max_points": 39,
           "grades": {
             "location": 2,
             "pue": 1,
@@ -6069,8 +6080,8 @@
         "OpenAI": {
           "role": "maker",
           "tier": "C",
-          "points": 7,
-          "max_points": 24,
+          "points": 17,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -6085,8 +6096,8 @@
         "Parasail": {
           "role": "host",
           "tier": "F",
-          "points": 1,
-          "max_points": 18,
+          "points": 2,
+          "max_points": 39,
           "grades": {
             "location": 0,
             "pue": 0,
@@ -6101,8 +6112,8 @@
         "Perplexity": {
           "role": "maker",
           "tier": "F",
-          "points": 1,
-          "max_points": 24,
+          "points": 4,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -6116,9 +6127,9 @@
         },
         "SambaNova": {
           "role": "host",
-          "tier": "F",
-          "points": 2,
-          "max_points": 18,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -6133,8 +6144,8 @@
         "SiliconFlow": {
           "role": "host",
           "tier": "F",
-          "points": 1,
-          "max_points": 18,
+          "points": 2,
+          "max_points": 39,
           "grades": {
             "location": 0,
             "pue": 0,
@@ -6149,8 +6160,8 @@
         "StepFun": {
           "role": "maker",
           "tier": "F",
-          "points": 2,
-          "max_points": 24,
+          "points": 6,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -6164,9 +6175,9 @@
         },
         "Tencent (Hunyuan)": {
           "role": "maker",
-          "tier": "C",
-          "points": 7,
-          "max_points": 24,
+          "tier": "B",
+          "points": 19,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 1,
@@ -6181,8 +6192,8 @@
         "Tenstorrent": {
           "role": "host",
           "tier": "F",
-          "points": 1,
-          "max_points": 18,
+          "points": 2,
+          "max_points": 39,
           "grades": {
             "location": 0,
             "pue": 0,
@@ -6196,9 +6207,9 @@
         },
         "Together": {
           "role": "host",
-          "tier": "F",
-          "points": 2,
-          "max_points": 18,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -6212,9 +6223,9 @@
         },
         "Venice AI": {
           "role": "host",
-          "tier": "F",
-          "points": 2,
-          "max_points": 18,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -6228,9 +6239,9 @@
         },
         "Z.AI": {
           "role": "maker",
-          "tier": "F",
-          "points": 3,
-          "max_points": 24,
+          "tier": "C",
+          "points": 12,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
@@ -6245,12 +6256,1893 @@
         "xAI": {
           "role": "maker",
           "tier": "F",
-          "points": 2,
-          "max_points": 24,
+          "points": 6,
+          "max_points": 54,
           "grades": {
             "location": 1,
             "pue": 0,
             "hardware": 1,
+            "model_size": 0,
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": 0
+          }
+        }
+      },
+      "providers": {
+        "AI21": {
+          "confidence": "inferred",
+          "zones": [
+            "aws:us-east-1"
+          ],
+          "pue": null,
+          "pue_class": "hyperscaler",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Alibaba": {
+          "confidence": "official",
+          "zones": [
+            "SG"
+          ],
+          "pue": null,
+          "pue_class": "chinese_hyperscale",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Amazon Bedrock": {
+          "confidence": "official",
+          "zones": [
+            "aws:us-east-1",
+            "aws:us-east-2",
+            "aws:us-west-2"
+          ],
+          "pue": 1.14,
+          "pue_class": "hyperscaler",
+          "has_zone_pue": true,
+          "btm_zones": [],
+          "procurement_matching": "annual",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Amazon Nova": {
+          "confidence": "official",
+          "zones": [
+            "aws:us-east-1",
+            "aws:us-east-2",
+            "aws:us-west-2"
+          ],
+          "pue": 1.14,
+          "pue_class": "hyperscaler",
+          "has_zone_pue": true,
+          "btm_zones": [],
+          "procurement_matching": "annual",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Ant Digital": {
+          "confidence": "declared",
+          "zones": [
+            "SG",
+            "MY-WM"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Anthropic": {
+          "confidence": "inferred",
+          "zones": [
+            "aws:us-east-1",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "gcp:us-central1",
+            "US-TEX-ERCO",
+            "US-NY-NYIS",
+            "US-TEN-TVA"
+          ],
+          "pue": null,
+          "pue_class": "hyperscaler",
+          "has_zone_pue": false,
+          "btm_zones": [
+            "US-TEN-TVA"
+          ],
+          "procurement_matching": "none",
+          "has_zone_weights": false,
+          "has_zone_dates": true
+        },
+        "Arcee AI": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "AssemblyAI": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Azure": {
+          "confidence": "official",
+          "zones": [
+            "@GLOBAL"
+          ],
+          "pue": 1.17,
+          "pue_class": "hyperscaler",
+          "has_zone_pue": true,
+          "btm_zones": [],
+          "procurement_matching": "annual",
+          "has_zone_weights": true,
+          "has_zone_dates": false
+        },
+        "Baidu": {
+          "confidence": "inferred",
+          "zones": [
+            "CN"
+          ],
+          "pue": null,
+          "pue_class": "chinese_hyperscale",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "BaseTen": {
+          "confidence": "unknown",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Cerebras": {
+          "confidence": "official",
+          "zones": [
+            "US-CAL-CISO",
+            "US-TEX-ERCO",
+            "US-CENT-SWPP",
+            "US-MIDW-MISO",
+            "CA-QC"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Chutes": {
+          "confidence": "unknown",
+          "zones": [
+            "@GLOBAL"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Clarifai": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Claude Platform on AWS": {
+          "confidence": "inferred",
+          "zones": [
+            "aws:us-east-1",
+            "aws:us-east-2",
+            "aws:us-west-2"
+          ],
+          "pue": 1.14,
+          "pue_class": "hyperscaler",
+          "has_zone_pue": true,
+          "btm_zones": [],
+          "procurement_matching": "annual",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Cloudflare": {
+          "confidence": "inferred",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Cohere": {
+          "confidence": "inferred",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "CoreWeave": {
+          "confidence": "official",
+          "zones": [
+            "US-NY-NYIS",
+            "US-MIDA-PJM",
+            "US-SE-SOCO",
+            "US-MIDW-MISO",
+            "US-TEX-ERCO",
+            "US-CENT-SWPP",
+            "US-NW-NEVP",
+            "US-NW-BPAT"
+          ],
+          "pue": null,
+          "pue_class": "ai_factory",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": "unknown",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Crusoe": {
+          "confidence": "official",
+          "zones": [
+            "US-TEX-ERCO",
+            "US-MIDA-PJM",
+            "US-NW-NEVP",
+            "IS",
+            "NO"
+          ],
+          "pue": null,
+          "pue_class": "ai_factory",
+          "has_zone_pue": true,
+          "btm_zones": [],
+          "procurement_matching": "annual",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Databricks": {
+          "confidence": "inferred",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "hyperscaler",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Decart": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "DeepInfra": {
+          "confidence": "reported",
+          "zones": [
+            "US-CAL-CISO",
+            "US-NW-BPAT",
+            "US-NW-PACW",
+            "US-NW-PACE",
+            "US-SE-SOCO",
+            "CA-ON"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "DeepSeek": {
+          "confidence": "official",
+          "zones": [
+            "CN"
+          ],
+          "pue": null,
+          "pue_class": "chinese_hyperscale",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "DekaLLM": {
+          "confidence": "declared",
+          "zones": [
+            "ID"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "DigitalOcean": {
+          "confidence": "inferred",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Doubleword": {
+          "confidence": "declared",
+          "zones": [
+            "@GLOBAL",
+            "AU-NSW",
+            "JP",
+            "IN",
+            "IL",
+            "FI",
+            "ES",
+            "IS",
+            "CA-ON",
+            "NL",
+            "BE",
+            "IT",
+            "PL",
+            "KR"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Featherless": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Fireworks": {
+          "confidence": "reported",
+          "zones": [
+            "@GLOBAL"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Friendli": {
+          "confidence": "unknown",
+          "zones": [
+            "@GLOBAL"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "GMICloud": {
+          "confidence": "inferred",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Google": {
+          "confidence": "official",
+          "zones": [
+            "gcp:us-central1",
+            "gcp:us-east5"
+          ],
+          "pue": 1.09,
+          "pue_class": "hyperscaler",
+          "has_zone_pue": true,
+          "btm_zones": [],
+          "procurement_matching": "hourly",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Google AI Studio": {
+          "confidence": "unknown",
+          "zones": [
+            "@GLOBAL"
+          ],
+          "pue": 1.09,
+          "pue_class": "hyperscaler",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": "hourly",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Groq": {
+          "confidence": "official",
+          "zones": [
+            "US-NW-AVA",
+            "US-MIDW-MISO",
+            "US-TEX-ERCO",
+            "CA-BC",
+            "CA-QC",
+            "CA-AB",
+            "FI",
+            "GB",
+            "AU-NSW",
+            "SA"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Inception": {
+          "confidence": "inferred",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Inceptron": {
+          "confidence": "declared",
+          "zones": [
+            "FI"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Inferact vLLM": {
+          "confidence": "declared",
+          "zones": [
+            "@US",
+            "FI"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "InferenceNet": {
+          "confidence": "inferred",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Io Net": {
+          "confidence": "unknown",
+          "zones": [
+            "@GLOBAL"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Ionstream": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "KT": {
+          "confidence": "declared",
+          "zones": [
+            "KR"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Mara": {
+          "confidence": "reported",
+          "zones": [
+            "US-TEX-ERCO"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [
+            "US-TEX-ERCO"
+          ],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Meta": {
+          "confidence": "inferred",
+          "zones": [
+            "@US"
+          ],
+          "pue": 1.08,
+          "pue_class": "hyperscaler",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": "annual",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Minimax": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "chinese_hyperscale",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Mistral": {
+          "confidence": "reported",
+          "zones": [
+            "@GLOBAL"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": "none",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Modal": {
+          "confidence": "inferred",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "ModelRun": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Modular": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Moonshot AI": {
+          "confidence": "declared",
+          "zones": [
+            "SG"
+          ],
+          "pue": null,
+          "pue_class": "chinese_hyperscale",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Morph": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Nebius": {
+          "confidence": "official",
+          "zones": [
+            "FI",
+            "FR",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "IS",
+            "GB"
+          ],
+          "pue": 1.25,
+          "pue_class": "ai_factory",
+          "has_zone_pue": true,
+          "btm_zones": [],
+          "procurement_matching": "annual",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Nex AGI": {
+          "confidence": "declared",
+          "zones": [
+            "SG"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "NextBit": {
+          "confidence": "declared",
+          "zones": [
+            "ES"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Novita": {
+          "confidence": "inferred",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Nscale": {
+          "confidence": "official",
+          "zones": [
+            "NO"
+          ],
+          "pue": 1.15,
+          "pue_class": "ai_factory",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": "annual",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Nvidia": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "OpenAI": {
+          "confidence": "inferred",
+          "zones": [
+            "azure:eastus",
+            "azure:eastus2",
+            "US-TEX-ERCO"
+          ],
+          "pue": null,
+          "pue_class": "hyperscaler",
+          "has_zone_pue": true,
+          "btm_zones": [
+            "US-TEX-ERCO"
+          ],
+          "procurement_matching": "none",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Parallel": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Parasail": {
+          "confidence": "unknown",
+          "zones": [
+            "@GLOBAL"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Pareto Inference": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "ParetoAlpha": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Particle AI": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Pearl Research": {
+          "confidence": "declared",
+          "zones": [
+            "@US",
+            "DE",
+            "CZ",
+            "ES",
+            "SE-SE3",
+            "AU-NSW",
+            "IL"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Perplexity": {
+          "confidence": "inferred",
+          "zones": [
+            "aws:us-east-1",
+            "US-CAL-CISO"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Phala": {
+          "confidence": "inferred",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "River": {
+          "confidence": "declared",
+          "zones": [
+            "FI",
+            "IS"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "SambaNova": {
+          "confidence": "inferred",
+          "zones": [
+            "US-CAL-CISO"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Seed": {
+          "confidence": "official",
+          "zones": [
+            "MY-WM",
+            "IE"
+          ],
+          "pue": null,
+          "pue_class": "chinese_hyperscale",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "SiliconFlow": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "chinese_hyperscale",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "StepFun": {
+          "confidence": "declared",
+          "zones": [
+            "US-MIDA-PJM"
+          ],
+          "pue": null,
+          "pue_class": "chinese_hyperscale",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "StreamLake": {
+          "confidence": "inferred",
+          "zones": [
+            "CN"
+          ],
+          "pue": null,
+          "pue_class": "chinese_hyperscale",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Switchpoint": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": null,
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Tencent": {
+          "confidence": "official",
+          "zones": [
+            "SG"
+          ],
+          "pue": null,
+          "pue_class": "chinese_hyperscale",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Tenstorrent": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Together": {
+          "confidence": "inferred",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Venice": {
+          "confidence": "declared",
+          "zones": [
+            "@US"
+          ],
+          "pue": null,
+          "pue_class": "neocloud_colo",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Xiaomi": {
+          "confidence": "declared",
+          "zones": [
+            "SG",
+            "NL"
+          ],
+          "pue": null,
+          "pue_class": "chinese_hyperscale",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "Z.AI": {
+          "confidence": "official",
+          "zones": [
+            "SG"
+          ],
+          "pue": null,
+          "pue_class": "chinese_hyperscale",
+          "has_zone_pue": false,
+          "btm_zones": [],
+          "procurement_matching": null,
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        },
+        "xAI": {
+          "confidence": "reported",
+          "zones": [
+            "US-TEN-TVA"
+          ],
+          "pue": null,
+          "pue_class": "ai_factory",
+          "has_zone_pue": false,
+          "btm_zones": [
+            "US-TEN-TVA"
+          ],
+          "procurement_matching": "none",
+          "has_zone_weights": false,
+          "has_zone_dates": false
+        }
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "commit": "3d742b5",
+      "note": "Updated grades after checking company sources and requiring a reported figure for request energy",
+      "criteria": [
+        "location",
+        "pue",
+        "hardware",
+        "model_size",
+        "per_request_energy",
+        "accounting",
+        "water_embodied",
+        "training"
+      ],
+      "has_group_weights": true,
+      "companies": {
+        "Crusoe": {
+          "role": "host",
+          "main_model": null,
+          "tier": "A",
+          "points": 21,
+          "max_points": 39,
+          "grades": {
+            "location": 2,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 2,
+            "accounting": 2,
+            "water_embodied": 1,
+            "training": "na"
+          }
+        },
+        "AWS (Bedrock)": {
+          "role": "host",
+          "main_model": null,
+          "tier": "A",
+          "points": 19,
+          "max_points": 39,
+          "grades": {
+            "location": 3,
+            "pue": 2,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 2,
+            "water_embodied": 1,
+            "training": "na"
+          }
+        },
+        "Azure": {
+          "role": "host",
+          "main_model": null,
+          "tier": "A",
+          "points": 18,
+          "max_points": 39,
+          "grades": {
+            "location": 2,
+            "pue": 1,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 1,
+            "accounting": 2,
+            "water_embodied": 1,
+            "training": "na"
+          }
+        },
+        "Nebius": {
+          "role": "host",
+          "main_model": null,
+          "tier": "B",
+          "points": 15,
+          "max_points": 39,
+          "grades": {
+            "location": 2,
+            "pue": 2,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 2,
+            "water_embodied": 1,
+            "training": "na"
+          }
+        },
+        "Google Cloud (Vertex)": {
+          "role": "host",
+          "main_model": null,
+          "tier": "B",
+          "points": 12,
+          "max_points": 39,
+          "grades": {
+            "location": 1,
+            "pue": 2,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 3,
+            "water_embodied": 1,
+            "training": "na"
+          }
+        },
+        "Cerebras": {
+          "role": "host",
+          "main_model": null,
+          "tier": "C",
+          "points": 11,
+          "max_points": 39,
+          "grades": {
+            "location": 2,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 1,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Nscale": {
+          "role": "host",
+          "main_model": null,
+          "tier": "C",
+          "points": 11,
+          "max_points": 39,
+          "grades": {
+            "location": 2,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 1,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Databricks (Mosaic AI)": {
+          "role": "host",
+          "main_model": null,
+          "tier": "C",
+          "points": 10,
+          "max_points": 39,
+          "grades": {
+            "location": 2,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "DigitalOcean (Gradient AI)": {
+          "role": "host",
+          "main_model": null,
+          "tier": "C",
+          "points": 10,
+          "max_points": 39,
+          "grades": {
+            "location": 2,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Fireworks": {
+          "role": "host",
+          "main_model": null,
+          "tier": "C",
+          "points": 10,
+          "max_points": 39,
+          "grades": {
+            "location": 2,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Groq": {
+          "role": "host",
+          "main_model": null,
+          "tier": "C",
+          "points": 10,
+          "max_points": 39,
+          "grades": {
+            "location": 2,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Cloudflare (Workers AI)": {
+          "role": "host",
+          "main_model": null,
+          "tier": "C",
+          "points": 9,
+          "max_points": 39,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 2,
+            "water_embodied": 1,
+            "training": "na"
+          }
+        },
+        "CoreWeave": {
+          "role": "host",
+          "main_model": null,
+          "tier": "D",
+          "points": 7,
+          "max_points": 39,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 1,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Baseten": {
+          "role": "host",
+          "main_model": null,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "DeepInfra": {
+          "role": "host",
+          "main_model": null,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Modal": {
+          "role": "host",
+          "main_model": null,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Novita AI": {
+          "role": "host",
+          "main_model": null,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "SambaNova": {
+          "role": "host",
+          "main_model": null,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "SiliconFlow": {
+          "role": "host",
+          "main_model": null,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
+          "grades": {
+            "location": 0,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 1,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Together": {
+          "role": "host",
+          "main_model": null,
+          "tier": "D",
+          "points": 6,
+          "max_points": 39,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Venice AI": {
+          "role": "host",
+          "main_model": null,
+          "tier": "F",
+          "points": 4,
+          "max_points": 39,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 0,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Chutes": {
+          "role": "host",
+          "main_model": null,
+          "tier": "F",
+          "points": 2,
+          "max_points": 39,
+          "grades": {
+            "location": 0,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "FriendliAI": {
+          "role": "host",
+          "main_model": null,
+          "tier": "F",
+          "points": 2,
+          "max_points": 39,
+          "grades": {
+            "location": 0,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Parasail": {
+          "role": "host",
+          "main_model": null,
+          "tier": "F",
+          "points": 2,
+          "max_points": 39,
+          "grades": {
+            "location": 0,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Tenstorrent": {
+          "role": "host",
+          "main_model": null,
+          "tier": "F",
+          "points": 2,
+          "max_points": 39,
+          "grades": {
+            "location": 0,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": "na",
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": "na"
+          }
+        },
+        "Alibaba (Qwen)": {
+          "role": "maker",
+          "main_model": "Qwen4-Max",
+          "tier": "A",
+          "points": 26,
+          "max_points": 54,
+          "grades": {
+            "location": 2,
+            "pue": 1,
+            "hardware": 1,
+            "model_size": 3,
+            "per_request_energy": 0,
+            "accounting": 2,
+            "water_embodied": 1,
+            "training": 0
+          }
+        },
+        "Mistral": {
+          "role": "maker",
+          "main_model": "Mistral Large 4",
+          "tier": "A",
+          "points": 24,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": 3,
+            "per_request_energy": 1,
+            "accounting": 0,
+            "water_embodied": 2,
+            "training": 0
+          }
+        },
+        "Baidu (ERNIE)": {
+          "role": "maker",
+          "main_model": "ERNIE 5.5 Flash Preview",
+          "tier": "A",
+          "points": 22,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 1,
+            "hardware": 1,
+            "model_size": 3,
+            "per_request_energy": 0,
+            "accounting": 2,
+            "water_embodied": 1,
+            "training": 0
+          }
+        },
+        "Tencent (Hunyuan)": {
+          "role": "maker",
+          "main_model": "Hy4",
+          "tier": "A",
+          "points": 22,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 1,
+            "hardware": 1,
+            "model_size": 3,
+            "per_request_energy": 0,
+            "accounting": 2,
+            "water_embodied": 1,
+            "training": 0
+          }
+        },
+        "Google (Gemini)": {
+          "role": "maker",
+          "main_model": "Gemini 4 Carbon",
+          "tier": "C",
+          "points": 21,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 2,
+            "hardware": 1,
+            "model_size": 0,
+            "per_request_energy": 2,
+            "accounting": 3,
+            "water_embodied": 2,
+            "training": 0
+          }
+        },
+        "DeepSeek": {
+          "role": "maker",
+          "main_model": "DeepSeek-V4-Pro",
+          "tier": "B",
+          "points": 18,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": 3,
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": 0
+          }
+        },
+        "MiniMax": {
+          "role": "maker",
+          "main_model": "MiniMax-M4",
+          "tier": "B",
+          "points": 18,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": 3,
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": 0
+          }
+        },
+        "OpenAI": {
+          "role": "maker",
+          "main_model": "GPT-6.3 Astra",
+          "tier": "C",
+          "points": 17,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": 0,
+            "per_request_energy": 2,
+            "accounting": 1,
+            "water_embodied": 2,
+            "training": 0
+          }
+        },
+        "Cohere": {
+          "role": "maker",
+          "main_model": "Command A+",
+          "tier": "C",
+          "points": 16,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 0,
+            "model_size": 3,
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": 0
+          }
+        },
+        "Amazon Nova": {
+          "role": "maker",
+          "main_model": "Nova Pro",
+          "tier": "C",
+          "points": 15,
+          "max_points": 54,
+          "grades": {
+            "location": 2,
+            "pue": 2,
+            "hardware": 1,
+            "model_size": 0,
+            "per_request_energy": 0,
+            "accounting": 2,
+            "water_embodied": 1,
+            "training": 0
+          }
+        },
+        "Moonshot AI": {
+          "role": "maker",
+          "main_model": "Kimi K3.1 Pro",
+          "tier": "C",
+          "points": 14,
+          "max_points": 54,
+          "grades": {
+            "location": 0,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": 3,
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": 0
+          }
+        },
+        "NVIDIA (Nemotron / NIM)": {
+          "role": "maker",
+          "main_model": "Nemotron 3 Ultra",
+          "tier": "C",
+          "points": 14,
+          "max_points": 54,
+          "grades": {
+            "location": 0,
+            "pue": 0,
+            "hardware": 0,
+            "model_size": 3,
+            "per_request_energy": 0,
+            "accounting": 2,
+            "water_embodied": 0,
+            "training": 0
+          }
+        },
+        "AI21 Labs (Jamba)": {
+          "role": "maker",
+          "main_model": "Jamba Large 1.7",
+          "tier": "C",
+          "points": 12,
+          "max_points": 54,
+          "grades": {
+            "location": 0,
+            "pue": 0,
+            "hardware": 0,
+            "model_size": 3,
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": 0
+          }
+        },
+        "ByteDance (Seed)": {
+          "role": "maker",
+          "main_model": "Seed2.1 Pro",
+          "tier": "C",
+          "points": 12,
+          "max_points": 54,
+          "grades": {
+            "location": 2,
+            "pue": 1,
+            "hardware": 1,
+            "model_size": 0,
+            "per_request_energy": 0,
+            "accounting": 1,
+            "water_embodied": 0,
+            "training": 0
+          }
+        },
+        "Z.AI": {
+          "role": "maker",
+          "main_model": "GLM-5.4",
+          "tier": "C",
+          "points": 12,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 0,
+            "model_size": 2,
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": 0
+          }
+        },
+        "Meta (Llama)": {
+          "role": "maker",
+          "main_model": "Muse Wonder",
+          "tier": "D",
+          "points": 10,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 1,
+            "hardware": 1,
+            "model_size": 0,
+            "per_request_energy": 0,
+            "accounting": 2,
+            "water_embodied": 1,
+            "training": 0
+          }
+        },
+        "Anthropic": {
+          "role": "maker",
+          "main_model": "Claude Fable 5.2",
+          "tier": "F",
+          "points": 6,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": 0,
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": 0
+          }
+        },
+        "Perplexity": {
+          "role": "maker",
+          "main_model": "Sonar Pro",
+          "tier": "F",
+          "points": 6,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": 0,
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": 0
+          }
+        },
+        "xAI": {
+          "role": "maker",
+          "main_model": "Grok 4.7",
+          "tier": "F",
+          "points": 6,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 1,
+            "model_size": 0,
+            "per_request_energy": 0,
+            "accounting": 0,
+            "water_embodied": 0,
+            "training": 0
+          }
+        },
+        "StepFun": {
+          "role": "maker",
+          "main_model": "Step 5",
+          "tier": "F",
+          "points": 4,
+          "max_points": 54,
+          "grades": {
+            "location": 1,
+            "pue": 0,
+            "hardware": 0,
             "model_size": 0,
             "per_request_energy": 0,
             "accounting": 0,

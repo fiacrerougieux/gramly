@@ -66,6 +66,55 @@ class VerifierChecksOutputInputsAndCodeSeparately(unittest.TestCase):
         self.assertEqual(res["status"], "reproduced")
         self.assertEqual(res["changed_sources"], ["grid.py"])
 
+    def test_headline_must_follow_the_recomputed_decisions(self):
+        man = copy.deepcopy(self.man)
+        man["headline"]["n_abstain"] = 0
+        result = audit.verify_manifest(self._write(man))
+        self.assertTrue(result["output_matches"])
+        self.assertFalse(result["headline_matches"])
+        self.assertEqual(result["status"], "headline_changed")
+
+    def test_empty_fetch_preserves_existing_snapshot_and_report(self):
+        path = Path(self.tmp.name) / "existing.json"
+        report = Path(self.tmp.name) / "existing.md"
+        for target in (path, report):
+            target.write_text("preserved", encoding="utf-8")
+        command = ["audit", "--save-snapshot", "--snapshot", str(path), "--write-report", "--report", str(report)]
+        with mock.patch.object(audit, "fetch_all_model_endpoints", return_value={}), \
+                mock.patch.object(sys, "argv", command), mock.patch("sys.stderr") as stderr, \
+                self.assertRaises(SystemExit) as exit_code:
+            audit.main()
+        self.assertEqual(exit_code.exception.code, 2)
+        self.assertIn("No files written", str(stderr.write.call_args_list))
+        for target in (path, report):
+            self.assertEqual(target.read_text(encoding="utf-8"), "preserved")
+
+    def test_report_lists_decisions_separately_from_rankings(self):
+        content = audit.DEFAULT_REPORT.read_text(encoding="utf-8")
+        h = self.man["headline"]
+        self.assertIn(f"{h['n_interval_overlaps_all']} of {h['n_models']} models", content)
+        self.assertIn(f"paired score of at least {h['threshold']:.2f}", content)
+        self.assertEqual(content.count("| Abstain |"), h["n_abstain"])
+        self.assertEqual(content.count("| Clears threshold |"), h["n_models"] - h["n_abstain"])
+
+    def test_whole_published_report_is_bound_to_replay(self):
+        report = Path(self.tmp.name) / "review.md"
+        original = audit.DEFAULT_REPORT.read_text(encoding="utf-8")
+        report.write_text(original, encoding="utf-8")
+        self.assertEqual(audit.verify_manifest(report_path=report)["status"], "reproduced")
+        # Preserve the headline and every manifest byte, but change a table row.
+        report.write_text(original.replace("| Conservative", "| Altered", 1), encoding="utf-8")
+        result = audit.verify_manifest(report_path=report)
+        self.assertTrue(result["output_matches"])
+        self.assertFalse(result["report_matches"])
+        self.assertEqual(result["status"], "report_changed")
+        cli = subprocess.run([sys.executable, str(ROOT / "scripts" / "audit_router_baselines.py"),
+                              "--verify", "--report", str(report)], capture_output=True, text=True)
+        self.assertEqual(cli.returncode, 1)
+        self.assertIn("report", cli.stderr.lower())
+        report.unlink()
+        self.assertEqual(audit.verify_manifest(report_path=report)["status"], "report_changed")
+
 
 class OfflineReplayReadsOnlyTheRepository(unittest.TestCase):
     def test_a_cached_region_map_does_not_change_the_replay(self):
@@ -93,6 +142,28 @@ class OfflineReplayReadsOnlyTheRepository(unittest.TestCase):
 
 
 class NetworkGuard(unittest.TestCase):
+    def test_explicit_command_keeps_directory_and_child_arguments(self):
+        with tempfile.TemporaryDirectory() as td:
+            child = (
+                "import json, os, pathlib, sys; "
+                "print(json.dumps([str(pathlib.Path.cwd()), sys.argv[1:], os.environ['GRAMS_PER_TOKEN_CACHE']]))"
+            )
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/no_network.py"), "--", sys.executable,
+                 "-c", child, "--keep-cache"], cwd=td, text=True, capture_output=True, check=True,
+            )
+            directory, args, cache = json.loads(result.stdout)
+            self.assertEqual(Path(directory), Path(td).resolve())
+            self.assertEqual(args, ["--keep-cache"])
+            self.assertNotEqual(Path(cache), grid.CACHE)
+
+    def test_default_suite_uses_the_repo_root_and_empty_command_fails(self):
+        with mock.patch.object(no_network, "run", return_value=(0, [])) as run, mock.patch("sys.stderr"):
+            self.assertEqual(no_network.main(["--keep-cache"]), 0)
+            run.assert_called_once_with(no_network.DEFAULT, keep_cache=True, cwd=ROOT)
+            self.assertEqual(no_network.main(["--"]), 2)
+            self.assertEqual(run.call_count, 1)
+
     def test_a_swallowed_connection_attempt_still_fails_the_run(self):
         rc, attempts = no_network.run([sys.executable, "-c", FETCH])
         self.assertEqual(rc, 0)  # the command itself caught the error

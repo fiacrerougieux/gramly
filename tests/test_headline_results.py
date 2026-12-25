@@ -1,6 +1,9 @@
 import copy
 import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from scripts import headline_results as headline
 
@@ -17,6 +20,27 @@ class HeadlineResults(unittest.TestCase):
         rows = headline.power.load()
         self.assertEqual(sum(bool(r["in_frozen_18"]) for r in rows), self.data["frozen_18"]["runs"])
         self.assertLess(self.data["frozen_18"]["runs"], self.data["busy"]["runs"])
+
+    def test_failed_replay_cannot_publish_a_headline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "headline.json"
+            path.write_text("preserved", encoding="utf-8")
+            for status in ("headline_changed", "report_changed", "inputs_changed", "mismatch"):
+                with self.subTest(status), mock.patch.object(headline, "DATA", path), \
+                        mock.patch.object(headline.routing_audit, "verify_manifest", return_value={"status": status}), \
+                        mock.patch("sys.stderr") as stderr:
+                    self.assertEqual(headline.main(["--write"]), 1)
+                    self.assertIn(status, str(stderr.write.call_args_list))
+                    self.assertEqual(path.read_text(encoding="utf-8"), "preserved")
+
+    def test_frozen_comparison_and_paired_rule(self):
+        good = ("<span>1 of 18</span> meter readings. The leader overlaps every alternative for 17 models. "
+                "15 of 17 models fall below the 0.85 decision threshold.")
+        self.assertFalse(headline.problems("page", good, self.data))
+        for before, after in (("1 of 18", "1 of 21"), ("1 of 18", "3 of 18"), ("0.85", "0.80"),
+                              ("for 17", "for 15")):
+            with self.subTest(after):
+                self.assertTrue(headline.problems("page", good.replace(before, after), self.data))
 
     def test_wrong_claims_are_caught(self):
         good = ("On 21 busy server runs defaults averaged 3.8 times the reading (95% interval 2.4 to 6.0), 1/21 in band. "

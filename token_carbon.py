@@ -438,6 +438,10 @@ ARCH_DEFAULT_CONTEXT: dict[str, tuple[float, float]] = {
     "dense": (35_000.0, 12_000.0),
 }
 DENSE_LARGE_L_KV = 4_500.0  # dense models >= 40B active params (TokenPowerBench 70B)
+# Minimum, scale and maximum BF16 bytes per context token for unlisted models.
+FALLBACK_KV = {"gqa_moe": (65_536.0, 12_000.0, 327_680.0),
+               "dense": (65_536.0, 42_000.0, 524_288.0)}
+UNLISTED_SIZE_BAND = (0.65, 1.00, 1.55)
 
 # Backward-compatible mapping of (L_star, L_kv) for known models.
 MODEL_CONTEXT_PROFILE: dict[str, tuple[float, float]] = {
@@ -970,10 +974,10 @@ def model_kv_bytes_per_tok(model: str, total_b: float, active_b: float) -> float
         return 75_000.0
     if arch == "hybrid_moe":
         return 35_000.0
-    if arch == "gqa_moe":
-        return max(65_536.0, min(327_680.0, 12_000.0 * max(active_b, 1.0)))
     # Dense GQA fallback: 42 KB * sqrt(P_b) tracks 7B..405B GQA models within ~10%
-    return max(65_536.0, min(524_288.0, 42_000.0 * math.sqrt(max(total_b, 1.0))))
+    low, scale, high = FALLBACK_KV[arch]
+    size = max(active_b, 1.0) if arch == "gqa_moe" else math.sqrt(max(total_b, 1.0))
+    return max(low, min(high, scale * size))
 
 
 def speculative_decode_band(mode: str | None, batch: int, is_moe: bool) -> tuple[float, float, float]:
@@ -2366,7 +2370,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
 
     # A tier sweep supplies its own size spread outside this conditional estimate.
     if is_unlisted_model and not size_scenario:
-        rss_factors.append((0.65, 1.00, 1.55))
+        rss_factors.append(UNLISTED_SIZE_BAND)
 
     # Dedicated agentic single-stream host CPU/DRAM + tool-wait idle uplift (arXiv:2609.29707).
     # When tool_wait_share is supplied explicitly, stack the duty-cycle x idle-floor multiplier
@@ -3322,6 +3326,9 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         "grid_total_zones": len(valid_grid),
         "grid_live_share": round(live_n / len(valid_grid), 3),
         "grid_missing_zones": missing,
+        # Keep the factors actually used, including on-site generation and any
+        # widening for missing zones. Raw zone intensities omit both effects.
+        "grid_intensity_g_per_kwh": {"min": i_lo, "mid": i_mid, "max": i_hi},
         "pue_source": pue_source,
         "pue_class": p_entry.get("pue_class"),
         "pue_meter_boundary": pb["pue_meter_boundary"]["pue_category"],

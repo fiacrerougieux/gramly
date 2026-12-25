@@ -20,10 +20,58 @@ class DisclosureDataTests(unittest.TestCase):
                 with self.subTest(provider=name, criterion=crit):
                     g = e["grades"][crit]
                     self.assertTrue(g["g"] == "na" or g["g"] in (0, 1, 2, 3))
-                    dt.date.fromisoformat(g["checked"])
+                    checked = dt.date.fromisoformat(g["checked"])
+                    self.assertLessEqual(checked, dt.date.fromisoformat(DISC["_meta"]["as_of"]))
+                    if g["g"] == 0:
+                        self.assertTrue(g.get("note"), "explain why a check earned no points")
+                    if "Not confirmed:" in g.get("note", ""):
+                        self.assertIn("recheck_failed", g)
+                    if g.get("recheck_failed"):
+                        failed = dt.date.fromisoformat(g["recheck_failed"])
+                        self.assertLess(checked, failed)
+                        self.assertLessEqual(failed, dt.date.fromisoformat(DISC["_meta"]["as_of"]))
+                        self.assertTrue(g.get("note"))
                     if g["g"] not in (0, "na"):
                         self.assertTrue(g.get("src", "").startswith("http"), "a non-zero grade needs a source")
                         self.assertTrue(g.get("quote"), "a non-zero grade needs the sentence that earns it")
+
+    def test_pages_checked_for_zero_grades_are_traceable_and_watched(self):
+        watched = wd.watched_urls(DISC)
+        rows = {r["name"]: r["grades"] for r in SCORE["rows"]}
+        for name, company in DISC["providers"].items():
+            reviewed = set()
+            for review in company.get("reviews", []):
+                for url in review["sources"].values():
+                    self.assertIn(name, watched[url])
+                for key in review["criteria"]:
+                    item = rows[name][key]
+                    self.assertNotIn(key, reviewed)
+                    reviewed.add(key)
+                    self.assertEqual(item["g"], 0)
+                    self.assertFalse(item.get("src") or item.get("quote"))
+                    self.assertEqual(item["reviewed"], review["sources"])
+                    self.assertEqual(item.get("unreadable"), review.get("unreadable"))
+                    if "unreadable" in review:
+                        self.assertTrue(item["recheck_failed"])
+                        self.assertIn(name, watched[item["unreadable"]])
+            self.assertEqual(reviewed, {k for k, g in rows[name].items() if g.get("reviewed")})
+
+    def test_reject_ambiguous_or_incomplete_review_before_copying_links(self):
+        page = "https://example.org/review"
+        valid = {"criteria": ["pue"], "sources": {"Report": page}}
+        for changed in ({"criteria": []}, {"sources": {}}, {"sources": {"": page}},
+                        {"sources": {"Report": "file:///local"}}, {"sources": {"Report": None}},
+                        {"criteria": ["pue", "pue"]}, {"criteria": ["pue", "location"]},
+                        {"criteria": ["missing"]}, {"unreadable": page},
+                        {"unreadable": "https://example.org/unavailable"}):
+            with self.subTest(changed):
+                grades = {"pue": {"g": 0}, "location": {"g": 2}}
+                with self.assertRaises(ValueError):
+                    sc._attach_review("Test", grades, {**valid, **changed})
+                self.assertNotIn("reviewed", grades["pue"])
+        sc._attach_review("Test", grades, valid)
+        with self.assertRaises(ValueError):
+            sc._attach_review("Test", grades, valid)
 
     def test_makers_name_a_main_model_and_source_their_others(self):
         model_criteria = {"model_size", "per_request_energy", "training"}
@@ -75,6 +123,20 @@ class DisclosureDataTests(unittest.TestCase):
 
 
 class ScorecardMathTests(unittest.TestCase):
+    def test_weighting_and_maker_cap_with_partial_rubrics(self):
+        grades = {"location": 2, "hardware": 1, "model_size": 0, "per_request_energy": 2}
+        self.assertEqual(sc.grade_totals("maker", grades), (18, 42, False))
+        self.assertEqual(sc.grade_totals("maker", {**grades, "per_request_energy": 3}), (22, 42, True))
+        self.assertEqual(sc.grade_totals("maker", {**grades, "model_size": 2}), (26, 42, True))
+        self.assertEqual(sc.grade_totals("host", {**grades, "model_size": "na"}), (18, 30, True))
+
+    def test_malformed_or_inapplicable_grades_are_not_silently_counted(self):
+        for role, key, grade in (("host", "training", 1), ("maker", "model_size", "na"),
+                                 ("maker", "pue", True), ("maker", "pue", 4), ("host", "location", None),
+                                 ("reseller", "pue", 1)):
+            with self.subTest(role=role, key=key, grade=grade), self.assertRaises(ValueError):
+                sc.grade_totals(role, {key: grade})
+
     def test_disclosure_never_widens_the_location_spread(self):
         """Name-only uses the worldwide mix; disclosing a location can only narrow the grid range."""
         for r in SCORE["rows"]:
@@ -148,6 +210,33 @@ class WatchTests(unittest.TestCase):
         cur, ev = wd.check_openrouter(self.DISC, {"openrouter": {"Acme": ["US"]}}, f)
         self.assertEqual(cur["Acme"], ["SG", "US"])
         self.assertEqual(ev[0]["kind"], "openrouter")
+
+    def test_openrouter_tracks_provider_keys_without_losing_missing_baselines(self):
+        disc = {"providers": {"Acme (Cloud)": {"zones_key": "Acme"}, "Other": {}}}
+        state = {"openrouter": {"Acme (Cloud)": ["US"], "Other": ["SG"]}}
+        rows = [{"name": "ACME", "datacenters": ["AU"]}, {"name": "Other"}]
+        cur, ev = wd.check_openrouter(disc, state, lambda _: (200, "", json.dumps({"data": rows})))
+        self.assertEqual(cur, {"Acme (Cloud)": ["AU"], "Other": ["SG"]})
+        self.assertEqual(ev, [{"kind": "openrouter", "providers": ["Acme (Cloud)"],
+                               "before": ["US"], "after": ["AU"]}])
+        for data in [None, [], {}, {"data": []}, {"data": [1]},
+                     {"data": [{"name": "Acme", "datacenters": "US"}]}]:
+            with self.subTest(data=data):
+                cur, ev = wd.check_openrouter(disc, state, lambda _: (200, "", json.dumps(data)))
+                self.assertEqual(cur, state["openrouter"])
+                self.assertEqual(ev[0]["kind"], "unreachable")
+
+    def test_failed_recheck_needs_review_even_before_staleness_limit(self):
+        grade = {"g": 0, "checked": "2026-12-20", "recheck_failed": "2026-12-24"}
+        disc = {"providers": {"Acme": {"grades": {"pue": grade}}}}
+        today = dt.date(2026, 12, 25)
+        events = wd.check_stale(disc, today, 180)
+        self.assertEqual([e["kind"] for e in events], ["incomplete"])
+        report = wd.render(events, today)
+        self.assertIn("last checked 2026-12-20, unreadable on 2026-12-24", report)
+        self.assertNotIn("No disclosure-relevant changes", report)
+        grade.pop("recheck_failed")
+        self.assertEqual(wd.check_stale(disc, today, 180), [])
 
     def test_stale(self):
         ev = wd.check_stale(self.DISC, dt.date(2027, 12, 1), 180)

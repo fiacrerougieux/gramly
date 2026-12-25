@@ -20,11 +20,11 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import token_carbon as tc  # noqa: E402
+from scripts import audit_router_baselines as routing_audit  # noqa: E402
 from scripts import validate_light_load as light  # noqa: E402
 from scripts import validate_mlperf_power as power  # noqa: E402
 
 DATA = ROOT / "data/headline_results.json"
-AUDIT = ROOT / "reports/Router baseline audit.md"
 PAGES = ("README.md", "METHODOLOGY.md", "docs/index.html", "docs/research.html", "docs/tools.html", "docs/calculator.html",
          "docs/llms.txt", "app/public/dashboard.js", "data/report_template.html", "token_carbon.py",
          "reports/Calibration leaderboard.md")
@@ -66,7 +66,10 @@ def build() -> dict:
     hours = light.usable(light.load())
     idle = stats.median(light.idle_watts(hours))
     month, active = light.score(hours, idle), light.score([x for x in hours if x["tokens"]], idle)
-    below, models = re.search(r"\*\*(\d+)/(\d+) models \(", AUDIT.read_text(encoding="utf-8")).groups()
+    replay = routing_audit.verify_manifest()
+    if replay["status"] != "reproduced":
+        raise ValueError(f"Router audit failed offline replay ({replay['status']}). Check the report and manifest.")
+    router = replay["headline"]
     return {
         "_meta": {
             "command": "python3 scripts/headline_results.py --write",
@@ -88,7 +91,8 @@ def build() -> dict:
             "month_times_low": round(1 / month["ratio"], 1), "active_times_low": round(1 / active["ratio"], 1),
         },
         "load_scenarios": scenarios(ev, hours, idle),
-        "router": {"models": int(models), "below_threshold": int(below)},
+        "router": {"models": router["n_models"], "below_threshold": router["n_abstain"],
+                   "threshold": router["threshold"], "overlap_all": router["n_interval_overlaps_all"]},
     }
 
 
@@ -111,8 +115,11 @@ def problems(name: str, text: str, d: dict) -> list[str]:
             found.append(f"{name}: the 95% interval belongs with the system average, {busy['system_mean']:.1f}")
     expect(r"(\d+) busy (?:8-GPU |chat |whole-server |server )*(?:MLPerf )?runs", str(busy["runs"]))
     expect(r"(\d+)/21\b", str(busy["in_band"]))
+    expect(r"(\d+) of (\d+) meter readings", str(d["frozen_18"]["in_band"]), str(d["frozen_18"]["runs"]))
     expect(r"(\d+) of (\d+) hours had no requests", str(load["hours_without_requests"]), str(load["hours"]))
     expect(r"(\d+) of (\d+) models", str(router["below_threshold"]), str(router["models"]))
+    expect(r"([01]\.\d+) (?:decision )?threshold", f"{router['threshold']:.2f}")
+    expect(r"overlaps every alternative for (\d+) models", str(router["overlap_all"]))
     for m in re.finditer(r"about (\d+)(?: times|×|x) too low", text):
         if not any(abs(int(m[1]) / load[k] - 1) < 0.1 for k in ("month_times_low", "active_times_low")):
             found.append(f"{name}: {m[0]!r} matches neither light load figure")
@@ -127,7 +134,11 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
     args = ap.parse_args(argv)
-    d = build()
+    try:
+        d = build()
+    except (OSError, KeyError, ValueError) as exc:
+        print(f"Could not build headline results: {exc}", file=sys.stderr)
+        return 1
     text = json.dumps(d, indent=1) + "\n"
     if args.write:
         DATA.write_text(text, encoding="utf-8")

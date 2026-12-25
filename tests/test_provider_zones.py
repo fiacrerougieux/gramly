@@ -1,5 +1,6 @@
 """Offline checks for data/provider_zones.json. Run: python3 -m unittest test_provider_zones -v"""
 import json
+import tempfile
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -48,7 +49,16 @@ class ProviderZones(unittest.TestCase):
             for zs in all_zone_lists(e):
                 for z in tc._expand(zs):
                     with self.subTest(provider=name, zone=z):
-                        self.assertIn(grid.resolve_zone(z), KNOWN)
+                        self.assertIn(grid.resolve_zone(z, offline=True), KNOWN)
+
+    def test_checking_an_old_region_map_never_refreshes_it(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(grid, "CACHE", Path(tmp)), \
+                mock.patch.object(grid, "_dc_failed_at", None), mock.patch.object(grid, "_get") as fetch:
+            cache = Path(tmp) / "data_centers.json"
+            cache.write_text(json.dumps({"aws-eu-north-1": {"zoneKey": "SE-SE3"}}))
+            with mock.patch.object(grid.time, "time", return_value=cache.stat().st_mtime + 8 * 86400):
+                self._check_all_zones_resolve()
+            fetch.assert_not_called()
 
     def test_every_zone_resolves_without_the_downloaded_map(self):
         # grid.REGION_FALLBACK must cover every cloud region a provider lists, so no zone drops out
