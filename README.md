@@ -96,4 +96,4 @@ See [METHODOLOGY.md](https://github.com/fiacrerougieux/gramly/blob/main/METHODOL
 
 [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changes](CHANGELOG.md) · [MIT licence](LICENSE) · [Data licences](DATA_LICENSES.md)
 
-The maintainer uses AI assistance for code, research and reviews and takes responsibility for the results.
+The maintainer uses AI assistance for code, research and reviews. See [independence and AI use](GOVERNANCE.md#independence-and-ai-use) and [no warranty](GOVERNANCE.md#no-warranty).
