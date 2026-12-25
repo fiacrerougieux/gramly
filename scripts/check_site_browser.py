@@ -362,6 +362,8 @@ def check(browser):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
         for link in nav.locator("a").all():
             assert link.evaluate("a => a.scrollWidth <= a.clientWidth")
+        # A company name squeezed into a sliver breaks one letter per line without widening the page.
+        assert page.locator(".company > summary strong").evaluate_all("names => names.every(n => n.clientWidth >= 150)"), name
     assert not errors, errors
     page.close()
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
