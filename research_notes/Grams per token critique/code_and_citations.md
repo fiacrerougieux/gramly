@@ -1,6 +1,6 @@
 # Grams-per-token: engineering quality, reproducibility and citation-integrity audit
 
-Scope: local repo `/Users/admin/Documents/Projects/token-trace` at commit `04609fb` (2026-12-06), published as https://github.com/fiacrerougieux/grams-per-token (public, live Pages site returns HTTP 200 at https://fiacrerougieux.github.io/grams-per-token/). Audit date 2026-12-07. No repo files were modified. Local paths are given as `file:line`. Test runs were done with Python 3.11.14 and Node available at `/opt/homebrew/bin/node`.
+Scope: this repository at commit `04609fb` (2026-12-06), published as https://github.com/fiacrerougieux/grams-per-token (public, live Pages site returns HTTP 200 at https://fiacrerougieux.github.io/grams-per-token/). Audit date 2026-12-07. No repo files were modified. Local paths are given as `file:line`. Test runs were done with Python 3.11.14 and Node available at `/opt/homebrew/bin/node`.
 
 ## Are there correctness bugs or unit errors (Wh vs J, g vs kg, per-token vs per-request) in the code?
 
