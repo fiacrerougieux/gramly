@@ -10,6 +10,8 @@ The router abstained on **15/17 models (88.2%)**. We compared 97 endpoints in to
 
 For **17 of 17 models**, the leader’s full range overlaps every alternative. The paired score can still distinguish endpoints because it cancels shared model and hardware assumptions when both have the same IT energy estimate, while retaining uncertainty about serving load. We have no paired meter readings to calibrate these scores or verify a reduction in emissions.
 
+**Server load can reverse these rankings.** We could check 12 models, using the lowest middle estimate as the leader. In the median case it loses its lead if load makes its server use 1.09 times the energy per token of the closest alternative. 2 of 12 leads are larger than the spread in our readings at moderate load, and 0 are larger than the spread between busy and quiet servers. Providers do not publish their load.
+
 The tables compare rankings even when the router abstains. Carbon differences use the baseline as the denominator. A positive difference means the carbon ranking gives a lower estimate. A positive cost delta means it costs more.
 
 | Strategy | Baseline compared | Applicable models | Disagreement rate | Median attributed mid CO2e diff (when disagree) | Median attributed high CO2e diff (when disagree) | Median cost delta (when disagree) |

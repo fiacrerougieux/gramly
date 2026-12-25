@@ -3,6 +3,7 @@ import unittest
 from unittest import mock
 
 import router
+import token_carbon as tc
 
 FAKE_DCS = {
     "azure-swedencentral": {"zoneKey": "SE-SE3"},
@@ -155,6 +156,7 @@ class RouterTests(unittest.TestCase):
         self.assertEqual(len(tie_ov["tie_tags"]), 2)
         table_ov = router.format_table(ranked_ov)
         self.assertIn("Abstention: no confident carbon winner", table_ov)
+        self.assertIn(f"loses its lead if its server uses more than {tie_ov['load_check']['flip_ratio']:.2f}x", table_ov)
 
         # Two pinned single-zone endpoints on identical hardware with a large grid gap (SE-SE3 vs IE) should not abstain.
         with mock.patch("grid.data_centers", return_value=FAKE_DCS):
@@ -162,6 +164,13 @@ class RouterTests(unittest.TestCase):
         tie_clear = router.confidence_tie_set(ranked_clear)
         self.assertFalse(tie_clear["abstain"])
         self.assertEqual(tie_clear["tie_tags"], ["azure/swedencentral"])
+
+    def test_load_check_says_when_load_could_reverse_a_pick(self):
+        self.assertIsNone(tc.load_check(0.0, 1.0))
+        close, clear, huge = tc.load_check(1.0, 1.5), tc.load_check(1.0, 3.0), tc.load_check(1.0, 200.0)
+        self.assertEqual(close["flip_ratio"], 1.5)
+        self.assertEqual([c["holds_at_moderate_load"] for c in (close, clear, huge)], [False, True, True])
+        self.assertEqual([c["holds_quiet_against_busy"] for c in (close, clear, huge)], [False, False, True])
 
     @mock.patch("grid.intensity", return_value=None)
     def test_exact_carbon_tie_breaks_by_cheaper_price(self, *_):

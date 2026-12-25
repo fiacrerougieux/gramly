@@ -2533,6 +2533,21 @@ def load_scenarios(usage_g: float, energy_wh: float, idle_overhead: float = IDLE
             for key, label, lo, hi, where in LOAD_SCENARIOS]
 
 
+def load_check(lower_g: float, higher_g: float) -> dict | None:
+    """Would the lower of two estimates still be lower if its server were quieter than the other one?
+
+    `flip_ratio` is how many times more energy per token the lower one would need, from load alone, to lose its lead.
+    """
+    if not (lower_g > 0 and higher_g > 0):
+        return None
+    ratio = higher_g / lower_g
+    cases = {key: (lo, hi) for key, _, lo, hi, _ in LOAD_SCENARIOS}
+    moderate = cases["moderate"][1] / cases["moderate"][0]
+    widest = cases["light"][1] / cases["busy"][0]
+    return {"flip_ratio": round(ratio, 2), "moderate_spread": round(moderate, 2), "widest_spread": round(widest),
+            "holds_at_moderate_load": ratio > moderate, "holds_quiet_against_busy": ratio > widest}
+
+
 @dataclass
 class Footprint:
     model: str
