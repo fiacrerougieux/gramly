@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference electricity review | Gramly</title>
+<meta name="description" content="Reconcile a month of inference electricity with supplier allocations, flag gaps and calculate the intensity that would reach your review trigger.">
+<link rel="canonical" href="https://fiacrerougieux.github.io/gramly/reporting.html">
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./theme.css?v=1b680e7b61ca">
+<link rel="stylesheet" href="./review.css?v=efab21628882">
+</head>
+<body class="tool-page review">
+<a href="#main-content" class="skip">Skip to content</a>
+<div class="site-bar">
+ <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
+ <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
+ <nav id="site-links" aria-label="Site">
+  <a href="./index.html">Rankings</a>
+  <a href="./research.html">Research</a>
+  <a href="./calculator.html">Calculator</a>
+  <a href="./tools.html">Tools</a>
+  <a href="./disclosure-index.html">Data</a>
+ </nav>
+</div>
+<script src="./navigation.js"></script>
+<main id="main-content" tabindex="-1">
+<header>
+ <div>
+  <div class="eyebrow">Purchasing · One billing month</div>
+  <h1>Inference electricity review</h1>
+ </div>
+ <div class="actions no-print">
+  <button type="button" class="btn pri" id="load">Open a file</button>
+  <button type="button" class="btn" id="clear">Start blank</button>
+  <button type="button" class="btn" id="example" hidden>Try example</button>
+  <input id="open-file" type="file" accept=".json,application/json" hidden aria-label="Open a summary or saved review">
+ </div>
+</header>
+<noscript>Enable JavaScript for the worksheet. <a href="https://github.com/fiacrerougieux/gramly/blob/main/REPORTING.md">Read the method and file formats</a>.</noscript>
+<div id="workspace" hidden>
+ <div class="notice">
+  <span id="mode"></span>
+  <span class="no-print">Files stay in this tab. Save a copy before leaving.</span>
+ </div>
+ <p id="message" role="alert" hidden></p>
+ <div class="overview">
+  <div class="inputs">
+   <label>Billing month<input type="month" id="period" required placeholder="YYYY-MM" autocomplete="off"></label>
+   <label>Electricity accounting<select id="basis"><option value="location">Location-based</option><option value="market">Market-based</option></select></label>
+   <label>Internal review trigger (kg CO2e)<input id="trigger" inputmode="decimal" maxlength="19" placeholder="Enter an amount" autocomplete="off" aria-describedby="trigger-help"></label>
+   <span class="note" id="trigger-help">Use your organisation’s threshold for this month.</span>
+  </div>
+  <div id="outcome" role="status" aria-atomic="true">
+   <div id="verdict"></div>
+   <div class="reading"><strong id="figure"></strong><span id="unit"></span></div>
+   <p id="meaning"></p>
+   <div id="meter" hidden>
+    <div class="gauge" aria-hidden="true"><div id="known-bar"></div></div>
+    <div class="gauge-labels"><span>Allocated <b id="allocated"></b></span><span>Gap to trigger <b id="remaining"></b></span></div>
+   </div>
+   <p id="limit-result" hidden></p>
+  </div>
+ </div>
+ <p class="note">For internal screening of purchased inference electricity. Training, equipment manufacture and other services are outside this review. A result below your trigger cannot determine materiality or assurance.</p>
+
+ <section aria-labelledby="services-title">
+  <div class="section-head">
+   <h2 id="services-title">Services</h2>
+   <div class="actions no-print">
+    <button type="button" class="btn" id="statement">Add statement</button>
+    <input id="statement-file" type="file" accept=".json,application/json" hidden aria-label="Choose supplier statement">
+    <button type="button" class="btn" id="add">Add service</button>
+   </div>
+  </div>
+  <p class="note">Open a line to edit it. Count a supplier allocation once. Model estimates stay separate.</p>
+  <p id="empty" hidden>No services yet. Add a service or open a usage export.</p>
+  <div id="services"></div>
+  <div id="requests" class="no-print" hidden>
+   <h3>Ask for a missing allocation</h3>
+   <p class="note">Choose one supplier with an uncovered service. Review the aliases before sharing the request and blank template. The log is for your own files. Nothing is sent.</p>
+   <div class="actions">
+    <label>Supplier<select id="to-supplier"></select></label>
+    <button type="button" class="btn" id="letter">Request letter</button>
+    <button type="button" class="btn" id="template">Statement template</button>
+    <button type="button" class="btn" id="register">Private log (CSV)</button>
+   </div>
+  </div>
+  <a class="formats-link no-print" href="#formats">Which files can I use?</a>
+ </section>
+
+ <section aria-labelledby="check-title">
+  <h2 id="check-title">Check the billing period</h2>
+  <div id="imports"></div>
+  <div class="attest">
+   <label>Invoice register or reconciliation reference<input id="invoice" maxlength="200" placeholder="Use a private alias" autocomplete="off"></label>
+   <label class="tick"><input id="confirmed" type="checkbox" autocomplete="off"><span>I matched this month’s invoices, accounted for gaps and retries, and checked that no emissions are counted twice.</span></label>
+  </div>
+  <div id="issues" hidden><b>Before using the result</b><ul></ul></div>
+ </section>
+ <section id="save" aria-labelledby="save-title">
+  <div class="section-head">
+   <h2 id="save-title">Save the evidence</h2>
+   <div class="actions no-print">
+    <button type="button" class="btn pri" id="save-json">Save review (JSON)</button>
+    <button type="button" class="btn" id="save-csv">Export CSV</button>
+    <button type="button" class="btn" id="print">Print</button>
+   </div>
+  </div>
+  <p class="note">Method <span id="method"></span>. A saved review contains inputs, source references and results, including unresolved items. Keep it private. File digests identify the imported files only. Preserve the original statements and any corrections.</p>
+ </section>
+</div>
+
+<details id="formats" class="no-print">
+ <summary>File formats and calculation</summary>
+ <p>Open a <code>procurement_summary.json</code> from <code>grams-report --procurement</code>, a receipt summary or a previously saved review. Opening a file replaces the worksheet. Files must be JSON, at most 8 MiB and 500 services. Never import raw usage logs or prompts.</p>
+ <p>Supply an account alias and service for each provider. Use the statement template to match supplier, account and service for the same month. Add the issued date, method version, unique line reference and kg CO2e as a decimal string. Check the period and boundary against the original. Uncertain overlap blocks a result.</p>
+ <p>In the private CSV log, record the date sent, due date and evidence reference. Distinguish pending, answered, partial, explicitly declined and no response by a recorded cutoff. Silence gives no evidence of a refusal. A download only creates a draft.</p>
+ <p>The gap equals the trigger minus counted allocations. Divide the remaining grams by thousands of uncovered tokens, including input and output once. This gives the break-even intensity for that mix. It is a question for suppliers, never a conversion factor. A documented limit only permits a below-trigger result when all gaps are bounded and their combined maximum stays strictly below the trigger.</p>
+ <p><a href="https://github.com/fiacrerougieux/gramly/blob/main/REPORTING.md">Buyer log, receipts and examples</a> · <a href="./evidence.html#factors">Why idle electricity matters</a></p>
+</details>
+</main>
+<template id="service">
+ <details class="service">
+  <summary><span class="service-name"></span><span class="service-status"></span><span class="service-value"></span></summary>
+  <div class="line-fields">
+   <label>Supplier<input data-key="supplier" autocomplete="off" maxlength="200"></label>
+   <label>Account alias<input data-key="account" autocomplete="off" maxlength="200"></label>
+   <label>Service or SKU<input data-key="service" autocomplete="off" maxlength="200"></label>
+   <label>Input tokens, including cache<input data-key="input_tokens" inputmode="numeric" maxlength="16" autocomplete="off"></label>
+   <label>Output tokens<input data-key="output_tokens" inputmode="numeric" maxlength="16" autocomplete="off"></label>
+   <label>Modelled kg, never added<input data-key="estimate_kg" inputmode="decimal" placeholder="Optional" maxlength="19" autocomplete="off"></label>
+   <label>Coverage<select data-key="kind"></select></label>
+   <label data-for="amount"><span class="amount-name">Amount (kg CO2e)</span><input data-key="kg" inputmode="decimal" maxlength="19" autocomplete="off"></label>
+   <label data-for="power">Power boundary<select data-key="power_scope"><option value="">Select a boundary</option><option value="it">All IT equipment</option><option value="facility">Whole facility</option></select></label>
+   <label data-for="power">Combined power cap (kW)<input data-key="maximum_kw" inputmode="decimal" maxlength="19" autocomplete="off"></label>
+   <label data-for="power">Maximum powered hours<input data-key="hours" inputmode="decimal" maxlength="19" autocomplete="off"></label>
+   <label data-for="pue">Maximum PUE<input data-key="maximum_pue" inputmode="decimal" maxlength="19" autocomplete="off"></label>
+   <label data-for="power">Maximum grid factor (g CO2e/kWh)<input data-key="maximum_g_per_kwh" inputmode="decimal" maxlength="19" autocomplete="off"></label>
+   <label data-for="source"><span class="reference-name">Source line reference</span><input data-key="reference" maxlength="200" autocomplete="off"></label>
+   <label data-for="evidence">Issued on<input data-key="issued" type="date" autocomplete="off"></label>
+   <label data-for="evidence" class="method">Method and version<input data-key="method" maxlength="200" autocomplete="off"></label>
+  </div>
+  <p class="power-advice" hidden>Use a dedicated deployment only. Cover the whole month, including every replica, idle hour, retry and fallback site. Cite a record that supports every input. Multiply kW by powered hours, maximum PUE for IT only, and the highest grid factor across all sites and hours, then divide by 1,000. A chip rating or average grid factor is insufficient.</p>
+  <p class="line-advice"></p>
+  <button type="button" class="text-action remove no-print">Remove service</button>
+ </details>
+</template>
+<script src="./reconciliation.js?v=7207696bebff"></script>
+<script src="./review.js?v=2d68a4389baf"></script>
+</body>
+</html>

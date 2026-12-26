@@ -295,6 +295,54 @@ class EndpointLabelTests(unittest.TestCase):
 
 
 class ProcurementExportTests(unittest.TestCase):
+    def test_provider_columns_and_source_coverage(self):
+        fixture = ROOT / "fixtures" / "usage" / "openrouter" / "activity.csv"
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            self.assertEqual(report.main([
+                "--no-discovery", "--openrouter-csv", str(fixture), "--no-cache", "--quiet",
+                "--yes", "--procurement", "--org", " =SUM(1,2)", "--out", td,
+            ]), 0)
+            proc = json.loads((out / "procurement_summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(proc["schema_version"], "1.4.0")
+            self.assertEqual(proc["organization"], " =SUM(1,2)")
+            self.assertNotIn("My <b>app</b>", str(proc))
+            self.assertEqual(proc["usage_coverage"]["invoice_coverage"], "unknown")
+            rows = list(csv.DictReader(io.StringIO((out / "procurement_providers.csv").read_text(encoding="utf-8"))))
+            self.assertEqual(len(rows), 2)
+            for row, provider in zip(rows, proc["by_provider"], strict=True):
+                self.assertNotIn(None, row.values())
+                self.assertEqual(row["organization"], "' =SUM(1,2)")
+                self.assertEqual(row["models"], ";".join(provider["models"]))
+                self.assertEqual(row["invoice_coverage"], "unknown")
+                for field in provider:
+                    if field in row and field != "models":
+                        self.assertEqual(row[field], "" if provider[field] is None else str(provider[field]), field)
+            for key, expected in (("prompt_tokens", 48000), ("cached_tokens", 40000),
+                                  ("output_tokens", 1200), ("calls_missing_cache", 0)):
+                self.assertEqual(sum(int(r[key]) for r in rows), expected)
+            coverage_csv = (out / "procurement_coverage.csv").read_text(encoding="utf-8")
+            total, source = csv.DictReader(io.StringIO(coverage_csv))
+            self.assertEqual((total["estimated_calls"], total["cross_file_duplicates"]), ("2", "0"))
+            self.assertEqual((source["agent"], source["duplicate_records"], source["calls"]), ("OpenRouter", "1", "2"))
+            self.assertNotIn("duplicate_records", rows[0])
+
+    def test_old_report_and_spreadsheet_text(self):
+        fixture = ROOT / "fixtures" / "usage" / "openrouter" / "activity.csv"
+        with tempfile.TemporaryDirectory() as td:
+            self.assertEqual(report.main(["--no-discovery", "--openrouter-csv", str(fixture),
+                                          "--no-cache", "--yes", "--quiet", "--share", "--out", td]), 0)
+            rep = json.loads((Path(td) / "report.json").read_text(encoding="utf-8"))
+        self.assertEqual(rep["usage_coverage"]["date_precision"], "week")
+        for model in rep["models"]:
+            for values in model["provider_totals"].values():
+                del values["prompt"]
+        proc = report.build_procurement_export(rep)
+        self.assertIsNone(proc["by_provider"][0]["prompt_tokens"])
+        proc["by_provider"][0].update(provider="\t@x", models=["+name", "other\rname"])
+        row = next(csv.DictReader(io.StringIO(report.render_procurement_csv(proc))))
+        self.assertEqual((row["provider"], row["models"], row["prompt_tokens"]), ("'\t@x", "'+name;other\nname", ""))
+
     def test_report_cli_procurement_export_on_synthetic_fixtures(self):
         fixture_claude = ROOT / "fixtures" / "usage" / "claude"
         with tempfile.TemporaryDirectory() as td:

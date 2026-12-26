@@ -77,7 +77,9 @@ __all__ = [
     "build_report",
     "build_procurement_export",
     "render_procurement_csv",
+    "render_coverage_csv",
     "render_html",
+    "render_procurement_review",
     "fmt_g",
     "main",
 ]
@@ -708,7 +710,9 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
         if e.get("tier"):
             mm["tiers"][e["tier"]] += 1
         mm["providers"][c.provider or "unknown"] += 1
-        _add(mm["by_provider"][c.provider or "unknown"], c, e, usd)
+        provider = mm["by_provider"][c.provider or "unknown"]
+        _add(provider, c, e, usd)
+        provider["missing_cache"] = provider.get("missing_cache", 0) + int(not c.cache_observed)
         mm["zones"].update(e.get("grid") or {})
         mm["loc"].add(e.get("loc") or "")
         mm["pue"].add(tuple(e.get("pue") or ()))
@@ -740,7 +744,8 @@ def build_report(calls: list[ui.Call], est: dict[str, dict], levers: list[dict],
         row = {"model": m, **acc, "kind": mm["kind"], "tier": tiers[0] if tiers else None,
                "other_tiers": {t: mm["tiers"][t] for t in tiers[1:]},
                "providers": dict(mm["providers"]),
-               "provider_totals": {p: {k: v[k] for k in ("calls", "usd", "lo", "mid", "hi", "emb", "emb_lo", "emb_hi")}
+               "provider_totals": {p: {k: v[k] for k in ("calls", "usd", "lo", "mid", "hi", "emb", "emb_lo", "emb_hi",
+                                                         "prompt", "cached", "write", "out", "missing_cache")}
                                    for p, v in mm["by_provider"].items()},
                "zones": {z: v for z, v in sorted(mm["zones"].items())},
                "location": sorted(x for x in mm["loc"] if x),
@@ -862,6 +867,10 @@ def _provider_disclosure_lookup() -> dict[str, dict[str, object]]:
     return disclosure.provider_scores(json.loads(disc_path.read_text(encoding="utf-8")))
 
 
+_ACTIVITY_FIELDS = {"prompt_tokens": "prompt", "cached_tokens": "cached", "cache_write_tokens": "write",
+                    "output_tokens": "out", "calls_missing_cache": "missing_cache"}
+
+
 def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
     """Build a Scope 3 Category 1 / ISO 14064-1 procurement rollup from a built report dict.
 
@@ -918,6 +927,11 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
                 "models": set(),
             })
             acc["calls"] += pt["calls"]
+            # Older reports had no provider-level token split. A missing input makes
+            # the whole provider count unknown, even if another model has the field.
+            for name, key in _ACTIVITY_FIELDS.items():
+                previous = acc.get(name, 0)
+                acc[name] = None if previous is None or pt.get(key) is None else previous + pt[key]
             acc["estimated_spend_usd"] += pt["usd"]
             acc["usage_co2e_kg_low"] += pt["lo"] / 1000.0
             acc["usage_co2e_kg_mid"] += pt["mid"] / 1000.0
@@ -939,6 +953,7 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
             "pue_published": acc["pue_published"],
             "procurement_matching": acc["procurement_matching"],
             "calls": acc["calls"],
+            **{name: acc[name] for name in _ACTIVITY_FIELDS},
             "estimated_spend_usd": round(acc["estimated_spend_usd"], 4),
             "usage_co2e_kg_low": round(acc["usage_co2e_kg_low"], 6),
             "usage_co2e_kg_mid": u_mid,
@@ -975,7 +990,14 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
         })
 
     return {
-        "schema_version": "1.3.0",
+        "schema_version": "1.4.0",
+        "usage_coverage": {
+            "sources": rep.get("sources", []),
+            "estimated_calls": t["calls"],
+            **rep.get("usage_coverage", {}),
+            "estimation_failures": sum(rep.get("errors", {}).values()),
+            "invoice_coverage": "unknown",
+        },
         "is_modelled": True,
         "certification_status": (
             "Modelled scenario only; NOT a formal GHG Protocol / ISO 14064-1 assured inventory. "
@@ -1029,9 +1051,25 @@ def build_procurement_export(rep: dict, *, org: str | None = None) -> dict:
     }
 
 
+def _worksheet_csv(cols: list[str], rows: list[dict]) -> str:
+    """Keep the header and values aligned. Treat imported text as data in spreadsheets."""
+    def cell(v):
+        if isinstance(v, str):
+            v = v.replace("\r", "\n")
+            if v.lstrip().startswith(("=", "+", "-", "@")) or v.startswith(("\t", "\n")):
+                return "'" + v
+        return v
+
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(cols)
+    for row in rows:
+        writer.writerow(cell(row.get(col)) for col in cols)
+    return buf.getvalue()
+
+
 def render_procurement_csv(proc: dict) -> str:
     """Render the provider-level procurement rollup as CSV for RFPs and spreadsheets."""
-    buf = io.StringIO()
     cols = [
         "organization",
         "period_first",
@@ -1053,30 +1091,30 @@ def render_procurement_csv(proc: dict) -> str:
         "pue_published",
         "procurement_matching",
         "models",
+        *_ACTIVITY_FIELDS,
+        "invoice_coverage",
+        "is_modelled",
     ]
-    w = csv.writer(buf, lineterminator="\n")
-    w.writerow(cols)
     period = proc.get("reporting_period") or {}
-    for row in proc.get("by_provider", []):
-        w.writerow([
-            proc.get("organization", "unspecified"),
-            period.get("first") or "",
-            period.get("last") or "",
-            row["provider"],
-            row["disclosure_tier"],
-            row["location_confidence"],
-            row["calls"],
-            row["estimated_spend_usd"],
-            row["usage_co2e_kg_low"],
-            row["usage_co2e_kg_mid"],
-            row["usage_co2e_kg_high"],
-            row["embodied_co2e_kg"],
-            row["total_co2e_kg_mid"],
-            "" if row["pue_published"] is None else row["pue_published"],
-            row["procurement_matching"] or "",
-            ";".join(row["models"]),
-        ])
-    return buf.getvalue()
+    return _worksheet_csv(cols, [
+        {**row, "organization": proc.get("organization", "unspecified"),
+         "period_first": period.get("first"), "period_last": period.get("last"),
+         "models": ";".join(row["models"]), "invoice_coverage": "unknown", "is_modelled": True}
+        for row in proc.get("by_provider", [])
+    ])
+
+
+def render_coverage_csv(proc: dict) -> str:
+    """Keep parse counts at source level, even when there are no estimated calls."""
+    coverage = proc["usage_coverage"]
+    cols = ["scope", "agent", "files", "first", "last", "calls", "complete", "missing_cache",
+            "excluded_tokens", "aggregate_tokens", "duplicate_records", "skipped_records",
+            "cross_file_duplicates", "estimated_calls", "estimation_failures", "undated_calls",
+            "date_precision", "invoice_coverage"]
+    return _worksheet_csv(cols, [
+        {**coverage, "scope": "report"},
+        *({**src, "scope": "source"} for src in coverage["sources"]),
+    ])
 
 
 # --- rendering ------------------------------------------------------------------
@@ -1086,16 +1124,25 @@ def _json_for_html(obj) -> str:
             .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
 
 
-def render_html(rep: dict) -> str:
-    tpl = TEMPLATE_FILE.read_text(encoding="utf-8")
+def _standalone_html(rep: dict, template: Path, element_id: str) -> str:
+    tpl = template.read_text(encoding="utf-8")
     head, rest = tpl.split("<script>", 1)
     script, tail = rest.split("</script>", 1)
     sha = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
     csp = (f"default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'sha256-{sha}'; "
            "base-uri 'none'; form-action 'none'")
     head = head.replace("__CSP__", csp)
-    data = f'<script type="application/json" id="report-data">{_json_for_html(rep)}</script>\n'
+    data = f'<script type="application/json" id="{element_id}">{_json_for_html(rep)}</script>\n'
     return head + data + "<script>" + script + "</script>" + tail
+
+
+def render_html(rep: dict) -> str:
+    return _standalone_html(rep, TEMPLATE_FILE, "report-data")
+
+
+def render_procurement_review(proc: dict) -> str:
+    """Bundle the private, editable worksheet without any network dependency."""
+    return _standalone_html(proc, DATA / "review_template.html", "procurement-data")
 
 
 # --- command ---------------------------------------------------------------------
@@ -1147,7 +1194,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-cache", action="store_true", help="keep nothing between runs")
     ap.add_argument("--json", action="store_true", help="print report JSON to stdout (status lines move to stderr)")
     ap.add_argument("--procurement", action="store_true",
-                    help="also write Scope 3 / ISO 14064-1 modelled procurement rollup (procurement_summary.json & procurement_providers.csv)")
+                    help="also write the supplier summary, provider and coverage CSVs and offline review worksheet")
     ap.add_argument("--org", help="optional team or organisation name for --procurement export")
     ap.add_argument("-q", "--quiet", action="store_true", help="suppress non-error progress and summary output")
     ap.add_argument("--yes", "-y", action="store_true", help="import without asking")
@@ -1308,7 +1355,9 @@ def main(argv: list[str] | None = None) -> int:
                                    cache_overhead=a.cache_overhead)
     rep["usage_coverage"] = {"sources": sources, "estimated_calls": rep["total"]["calls"],
                              "excluded_tokens": sum(x["excluded"] for x in excluded),
-                             "cross_file_duplicates":res.cross_file_duplicates}
+                             "cross_file_duplicates": res.cross_file_duplicates,
+                             "undated_calls": sum(not c.created_at for c in calls),
+                             "date_precision": "week" if a.share else "day"}
     out = Path(a.out).expanduser()
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -1320,6 +1369,8 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(proc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
         (out / "procurement_providers.csv").write_text(render_procurement_csv(proc), encoding="utf-8")
+        (out / "procurement_coverage.csv").write_text(render_coverage_csv(proc), encoding="utf-8")
+        (out / "procurement_review.html").write_text(render_procurement_review(proc), encoding="utf-8")
     store.close()
     if a.json:
         payload = {**rep, "procurement": proc} if proc is not None else rep
@@ -1339,7 +1390,8 @@ def main(argv: list[str] | None = None) -> int:
                   f"Guessed sizes (closed models): {fmt_g(sizes['estimated']['mid'])}.")
         print(f"Report: {out / 'report.html'}")
         if proc is not None:
-            print(f"Procurement export: {out / 'procurement_summary.json'} & {out / 'procurement_providers.csv'}")
+            print(f"Procurement export in {out}: procurement_summary.json, procurement_providers.csv, "
+                  "procurement_coverage.csv, procurement_review.html")
     return 0
 
 

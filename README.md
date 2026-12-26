@@ -18,6 +18,16 @@ Choose a criterion in the [rankings](https://fiacrerougieux.github.io/gramly/) a
 
 The [meter chart](https://fiacrerougieux.github.io/gramly/research.html#coverage) preserves an earlier comparison. Only 1 of 18 meter readings fell inside the estimated range. Those runs are part of the 21 above.
 
+### Which disclosures would change a choice?
+
+In our [decision study](https://fiacrerougieux.github.io/gramly/evidence.html), change the model, price limit or placement assumptions. Compare the effect of knowing one supplier’s serving zone with knowing all of them before dispatch. These are modelled decisions. The [measured catalogue](https://fiacrerougieux.github.io/gramly/evidence.html#factors) gives server Wh per 1,000 output tokens at specific loads and shows where idle electricity goes. No row bounds an unknown API.
+
+The [decision table](docs/reporting/decisions.csv) shows how timing and reliability affect the answer. Under the study assumptions, perfect advance location information matters more for dispatch than precise facility overhead. A receipt that arrives later can still help reconcile the bill.
+
+### What does my supplier already count?
+
+Try the [buyer worksheet](https://fiacrerougieux.github.io/gramly/reporting.html). If a supplier already allocated 60 kg CO2e to a service, an 8 kg estimate for the same work leaves the subtotal at 60 kg. See how much uncovered use would change the decision. For your own figures, run `grams-report --procurement` and open `procurement_review.html` offline. [Billing, receipt and allocation guide](REPORTING.md)
+
 ### Server load changes the answer
 
 Energy per token depends heavily on how busy a server is, and providers do not publish that. Gramly shows three reference cases. Each is the range of meter readings divided by our default estimate, after removing its 11% allowance for idle servers. To apply a ratio to a published figure, divide that figure by 1.11 first. We can't say how likely each case is for a provider, and together they are not an uncertainty range.

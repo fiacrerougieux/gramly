@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which disclosures change a decision? | Gramly</title>
+<meta name="description" content="Test advance serving locations, inspect public disclosure coverage and compare measured server electricity per 1,000 output tokens.">
+<link rel="canonical" href="https://fiacrerougieux.github.io/gramly/evidence.html">
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./$theme">
+<link rel="stylesheet" href="./$styles">
+</head>
+<body class="tool-page evidence">
+<a class="skip" href="#main-content">Skip to content</a>
+<div class="site-bar">
+ <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
+ <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
+ <nav id="site-links" aria-label="Site">
+  <a href="./index.html">Rankings</a>
+  <a href="./research.html">Research</a>
+  <a href="./calculator.html">Calculator</a>
+  <a href="./tools.html">Tools</a>
+  <a href="./disclosure-index.html">Data</a>
+ </nav>
+</div>
+<script src="./navigation.js"></script>
+<main id="main-content" tabindex="-1">
+<header>
+ <div class="eyebrow">Gramly research · Inference</div>
+ <h1>Which disclosures change a choice?</h1>
+ <nav class="section-links" aria-label="Study sections">
+  <a href="#routing">Routing</a><a href="#fields">Evidence</a><a href="#factors">Factors</a><a href="#downloads">Files</a>
+ </nav>
+</header>
+<section id="routing" aria-labelledby="route-title">
+ <h2 id="route-title">Location before dispatch</h2>
+ <p>Compare the lowest expected emissions before and after every supplier reports a serving zone. We select an endpoint for each model, even when Gramly would abstain.</p>
+ <div class="controls" id="choices" hidden>
+  <label>Model<select id="model"><option value="">$model_count models, one request each</option>$model_options</select></label>
+  <label>Assumptions<select id="assumption"><option value="">Study zone weights</option><option value="equal_">Equal zone weights</option><option value="capped_">Prices up to $cap× the cheapest</option><option value="noisy_">Half of zone reports redrawn</option></select></label>
+ </div>
+ <div id="route-result" role="status" aria-atomic="true">
+  <div class="result"><strong id="gain">$gain%</strong><span><span id="direction">lower expected emissions</span><br><span id="helped">$helped of $model_count models benefit</span></span></div>
+  <div class="measure"><span>Before disclosure</span><b id="before">$before</b><span id="after-label">With every zone known</span><b id="after">$after</b></div>
+ </div>
+ <p id="noise" hidden>Half the time the message reports the serving zone. Otherwise it draws a zone independently from the same distribution, which can still be correct. This is a test of reliability, with no measured error rate for any supplier.</p>
+ <p class="note">Modelled operational CO2e. No measured savings. $prompt input and $output output tokens per request, annual grid factors and $endpoint_count endpoint records from $snapshot. A receipt after the call can help with reporting but cannot change that choice.</p>
+
+ <h3>If only one supplier answered</h3>
+ <p>Each row starts from the same baseline. Benefits overlap across suppliers. The grade describes public location evidence at a host, which can include logs delivered after a call.</p>
+ <p class="note" id="providers-note">Ordered by the reduction in expected mg CO2e under the selected assumptions. Bars share a scale within this view.</p>
+ <table class="priority" aria-label="Effect of knowing one supplier’s serving zones" aria-describedby="providers-note">
+  <thead><tr><th scope="col">Supplier</th><th scope="col">Location<br>grade</th><th scope="col" id="offered-title">Models offered</th><th scope="col">Reduction<br>mg CO2e</th></tr></thead>
+  <tbody id="providers">$provider_rows</tbody>
+ </table>
+ <button type="button" id="show-all" class="btn" aria-controls="providers" aria-expanded="false" hidden>Show all suppliers</button>
+ <details><summary>How the comparison works</summary>
+  <p>We compute each endpoint’s mean under the <a href="$repo/reports/Joint%20routing.md">joint routing study</a>. We then reveal placements and average the lowest conditional estimate over their possible values. Endpoints with the same supplier and zone distribution share a draw. Other groups are independent. Actual placement frequencies and latency are unknown.</p>
+  <p>The price test uses the original weights and excludes endpoints above $cap times the cheapest listed price for the model. The equal-weight test removes provider-specific zone weights. Neither test changes the saved routes, grades or emissions model.</p>
+  <p>Of $endpoint_count endpoint rows, $host_rows link to hosts, $maker_rows only to makers and $unlinked to neither. A blank grade means no linked host. An asterisk marks an incomplete recheck. A link does not verify where the service ran.</p>
+  <p>$pue_text A site’s facility overhead still matters when translating IT electricity into facility electricity.</p>
+ </details>
+ <details><summary>Would Gramly actually recommend an endpoint?</summary>
+  <p>The <a href="$repo/reports/Router%20baseline%20audit.md">router audit</a> starts from the upper estimate and checks each pair against $threshold, with a server load check where supported. It initially abstains on $abstain of $model_count models.</p>
+  <p>Reveal just one group of endpoints sharing a placement at a time. Of $multi groups with multiple possible zones, $recommend could gain a recommendation, $withdraw could lose one and $reverse could switch to another endpoint. In $unchanged groups the outcome never changes. These are possible outcomes under the baseline assumptions. We have no measured traffic frequencies or paired meter winners.</p>
+  <p>A supplier can change whether a choice clears the threshold without changing which endpoint has the lowest mean. The <a href="./reporting/placements.csv" download>placement CSV</a> keeps the two decisions separate.</p>
+ </details>
+</section>
+
+<section id="fields" aria-labelledby="coverage-title">
+ <div class="eyebrow">Public evidence · $date</div>
+ <h2 id="coverage-title">What can we test against the rankings?</h2>
+ <p>The study tests advance location and facility efficiency. The other six fields remain untested here. A missing test tells us nothing about the field’s value in a different decision.</p>
+ <p>Across the original $model_count requests, exact location is worth $zone_gain mg of expected CO2e. Once the zone is known, learning facility efficiency (PUE) adds $extra mg.</p>
+ <table class="signals" aria-label="Value of information for the original workload" aria-describedby="signal-note">
+  <thead><tr><th scope="col">Information supplied</th><th scope="col">Models helped</th><th scope="col">CO2e drop (mg)</th><th scope="col">CO2e drop (%)</th></tr></thead>
+  <tbody>$decision_rows</tbody>
+ </table>
+ <p class="note" id="signal-note">Fixed workload and original zone weights. Compare each row with the starting choice, except for PUE after learning the zone, which starts with the zone already known. The receipt arrives too late to change the route. <a href="./reporting/decisions.csv" download>Download all eight fields and their reporting uses (CSV)</a>.</p>
+ <div class="roles">$roles</div>
+ <details><summary>How much of the best observed disclosure is available?</summary>
+  <p>For a fixed comparison, cap each company’s grades at the best level observed for each criterion in its group on $reference_date. Use the 4, 2 and 1 weights from that date. A zero ceiling excludes that criterion. Higher grades still count in the <a href="./index.html">official rankings</a>.</p>
+  <p>$reference_text These are group totals relative to earlier examples, independent of the full-scale score. Missing a public source leaves private holdings unknown.</p>
+ </details>
+</section>
+
+<section id="factors" aria-labelledby="meter-title">
+ <div class="eyebrow">Measured factors · $edition</div>
+ <h2 id="meter-title">Who gets the idle electricity?</h2>
+ <p>One ORFEO research server with eight H100 GPUs handled $out_tokens output tokens over $hours metered hours. Change how its electricity is divided and the meter total stays the same.</p>
+ <fieldset class="alloc-choice" id="alloc-choice" hidden>
+  <legend>Hours assigned to requests</legend>
+  <label><input type="radio" name="allocation" value="all" checked> All $hours hours</label>
+  <label><input type="radio" name="allocation" value="active"> Only $active_hours hours with requests</label>
+ </fieldset>
+ <div id="allocation-result" role="status" aria-atomic="true">
+  <div class="result"><strong id="intensity">$all_wh</strong><span>Wh per 1,000 output tokens</span></div>
+  <div class="allocation-bar" aria-hidden="true"><div id="assigned-bar"></div></div>
+  <div class="legend"><span>Assigned to output <b id="assigned">$all_kwh kWh</b></span><span>Kept separate <b id="separate">0.00 kWh</b></span></div>
+ </div>
+ <p>The $idle_hours hours without requests used $idle_kwh kWh. Setting those hours aside gives $active_wh Wh per 1,000 output tokens, including idle power during active hours. The high end of the request estimate was $high_wh. It cannot bound whole-server electricity here.</p>
+ <details><summary>Meter boundary and idle baseline</summary>
+  <p>We use the six power outlets of server dgx005. The <a href="$repo/reports/Light%20load%20validation.md">light-load study</a> keeps hours with at least $min_coverage% meter coverage and excludes $dropped. These windows include $in_tokens input tokens and the work of keeping three models loaded. Timing uses UTC.</p>
+  <p>The catalogue also shows a different calculation for matched load bands. Subtract $idle_w W, the median of quiet hours with quiet neighbours, and keep it as a separate idle pool. Below $min_rate output tokens/s the signal is too small for that subtraction. Idle allocation is an accounting choice and does not establish what switching off a request saves.</p>
+ </details>
+ <h3>Server electricity per 1,000 output tokens</h3>
+ <p>$busy_runs busy MLPerf runs across $systems systems plus overlapping views of one ORFEO server. Values include prompt work. They exclude facility overhead and grid conversion. No row provides a customer allocation, prediction interval or universal upper bound.</p>
+ <div class="controls" id="factor-controls" hidden>
+  <label>Source<select id="source"><option value="">Both sources</option><option value="orfeo">ORFEO</option><option value="mlperf">MLPerf</option></select></label>
+  <label>Find a factor<input id="factor-search" type="search" placeholder="Model, hardware or ID"></label>
+  <span role="status" id="factor-count"></span>
+ </div>
+ <div class="catalogue">$factor_rows</div>
+ <p hidden id="no-factors">No match. Try a different model, hardware or source.</p>
+ <p class="note">Divide the assigned watts by output tokens per second, then by 3.6 to get Wh per 1,000 output tokens. Each source has its own workload. Do not add overlapping rows. <a href="./reporting/factors.csv" download>Download all factors (CSV)</a>.</p>
+</section>
+<section id="downloads" aria-labelledby="download-title">
+ <h2 id="download-title">Data and method</h2>
+ <p>Checking a supplier bill? <a href="./reporting.html">Try the monthly worksheet</a> to see what an allocation already covers and what to ask for next.</p>
+ <p>Study method $version · Disclosure index $index_version · Factor edition $edition, issued $issued. Save the factor ID, edition, boundary, workload, source and file digest together.</p>
+ <nav class="section-links" aria-label="Download data">
+ <a href="./reporting/evidence.json" download>Full JSON</a>
+ <a href="./reporting/manifest.json" download>File hashes</a>
+ <a href="./reporting/fields.csv" download>Evidence by field</a>
+ <a href="./reporting/decisions.csv" download>Decision value</a>
+ <a href="./reporting/models.csv" download>Models</a>
+ <a href="./reporting/providers.csv" download>Suppliers</a>
+ <a href="./reporting/by_model.csv" download>Suppliers by model</a>
+ <a href="./reporting/placements.csv" download>Placements</a>
+ <a href="./reporting/factors.csv" download>Factors</a>
+ </nav>
+ <p class="note">Sources include <a href="https://doi.org/10.5281/zenodo.19468082">ORFEO, Area Science Park</a> (CC BY 4.0, aggregated, converted and allocated here) and <a href="$repo/reports/MLPerf%20power%20validation.md">MLCommons MLPerf Inference</a> (Apache-2.0, converted here). <a href="$repo/DATA_LICENSES.md">Licences and attribution</a> · <a href="$repo/research_notes/Disclosure%20value/README.md">Reproduction notes</a></p>
+</section>
+</main>
+<script type="application/json" id="study">$data</script>
+<script src="./$script"></script>
+</body>
+</html>

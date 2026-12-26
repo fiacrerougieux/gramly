@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fiacrerougieux.github.io/gramly/reporting/activity.schema.json",
+  "title": "Gramly buyer activity v1, one attempt",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "alias": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "label": {"type": "string", "pattern": "\\S", "maxLength": 160},
+    "optional": {"type": ["string", "null"], "pattern": "\\S", "maxLength": 160},
+    "tokens": {"type": ["integer", "null"], "minimum": 0, "maximum": 9007199254740991}
+  },
+  "required": [
+    "schema", "attempt_id", "task_id", "supplier", "account", "service", "endpoint",
+    "started_utc", "requested_region", "requested_model", "served_model", "model_version",
+    "mode", "outcome", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens"
+  ],
+  "properties": {
+    "schema": {"const": "gramly.activity.v1"},
+    "attempt_id": {"$ref": "#/$defs/alias", "description": "Local unique pseudonym for this attempt. Do not store a raw request ID."},
+    "task_id": {"$ref": "#/$defs/alias", "description": "Local parent key shared by retries."},
+    "supplier": {"$ref": "#/$defs/label"},
+    "account": {"$ref": "#/$defs/alias"},
+    "service": {"$ref": "#/$defs/label"},
+    "endpoint": {"$ref": "#/$defs/optional"},
+    "started_utc": {"type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"},
+    "requested_region": {"$ref": "#/$defs/optional"},
+    "requested_model": {"$ref": "#/$defs/label"},
+    "served_model": {"$ref": "#/$defs/optional"},
+    "model_version": {"$ref": "#/$defs/optional"},
+    "mode": {"enum": ["realtime", "batch", "unknown"]},
+    "outcome": {"enum": ["success", "error", "cancelled", "unknown"]},
+    "input_tokens": {"$ref": "#/$defs/tokens", "description": "Includes cache reads and writes. A missing counter is null."},
+    "output_tokens": {"$ref": "#/$defs/tokens"},
+    "cache_read_tokens": {"$ref": "#/$defs/tokens"},
+    "cache_write_tokens": {"$ref": "#/$defs/tokens"}
+  }
+}

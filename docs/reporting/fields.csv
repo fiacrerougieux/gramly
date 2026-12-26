@@ -1,0 +1,17 @@
+role,field,label,applicable,published,full,grade_0,grade_1,grade_2,grade_3,earliest_check,latest_check,incomplete_rechecks,reference_date,reference_weight,reference_cap,points_at_cap,available_at_cap,routing_test
+host,location,Location,25,20,1,5,10,9,1,2026-12-22,2026-12-24,0,2026-12-26,4,3,124,300,advance zone
+host,pue,Facility efficiency,25,4,0,21,1,3,0,2026-12-24,2026-12-25,0,2026-12-26,1,2,7,50,range sensitivity
+host,hardware,Hardware,25,24,0,1,24,0,0,2026-12-24,2026-12-24,0,2026-12-26,2,1,48,50,untested
+host,model_size,Model size,0,0,0,0,0,0,0,,,0,2026-12-26,4,,,,untested
+host,per_request_energy,Request energy,25,3,0,22,2,1,0,2026-12-10,2026-12-24,0,2026-12-26,4,2,16,200,untested
+host,accounting,Carbon accounting,25,9,1,16,3,5,1,2026-12-24,2026-12-25,0,2026-12-26,1,3,16,75,untested
+host,water_embodied,Water & embodied,25,6,0,19,6,0,0,2026-12-24,2026-12-25,0,2026-12-26,1,1,6,25,untested
+host,training,Training,0,0,0,0,0,0,0,,,0,2026-12-26,1,,,,untested
+maker,location,Location,20,17,0,3,14,3,0,2026-12-24,2026-12-24,0,2026-12-26,4,2,80,160,advance zone
+maker,pue,Facility efficiency,20,7,0,13,5,2,0,2026-12-24,2026-12-26,0,2026-12-26,1,2,9,40,range sensitivity
+maker,hardware,Hardware,20,15,0,5,15,0,0,2026-12-24,2026-12-24,0,2026-12-26,2,1,30,40,untested
+maker,model_size,Model size,20,11,10,9,0,1,10,2026-12-24,2026-12-24,0,2026-12-26,4,3,128,240,untested
+maker,per_request_energy,Request energy,20,3,0,17,1,2,0,2026-12-10,2026-12-24,0,2026-12-26,4,2,20,160,untested
+maker,accounting,Carbon accounting,20,9,1,11,2,6,1,2026-12-24,2026-12-26,0,2026-12-26,1,3,17,60,untested
+maker,water_embodied,Water & embodied,20,8,0,12,5,3,0,2026-12-24,2026-12-26,0,2026-12-26,1,2,11,40,untested
+maker,training,Training,20,0,0,20,0,0,0,2026-12-11,2026-12-24,0,2026-12-26,1,0,,,untested

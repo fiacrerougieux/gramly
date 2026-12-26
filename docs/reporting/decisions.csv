@@ -1,0 +1,13 @@
+field,signal,timing,host_applicable,host_published,host_full,maker_applicable,maker_published,maker_full,models,helped,before_mg,after_mg,reduction_mg,reduction_pct,reporting_use
+location,Exact serving zone,before dispatch,25,20,1,20,17,0,17,12,1632.137899964,1529.84399773,102.293902234,6.267479129,Check actual zones and failover before matching grid factors.
+location,"Zone message, half drawn independently",before dispatch,25,20,1,20,17,0,17,8,1632.137899964,1618.014610662,14.123289301,0.865324511,Test a fallible message before using it as placement evidence.
+pue,PUE alone,before dispatch,25,4,0,20,7,0,17,0,1632.137899964,1632.137899964,0.0,0.0,Convert matched IT to facility electricity once.
+location+pue,Serving zone and PUE together,before dispatch,,,,,,,17,13,1632.137899964,1528.038250019,104.099649944,6.378116086,Match facility overhead to the actual sites and hours.
+pue,PUE after learning the zone,before dispatch,25,4,0,20,7,0,17,12,1529.84399773,1528.038250019,1.80574771,0.118034761,Use the same facility boundary across statements.
+location,Serving zone in a receipt,after dispatch,25,20,1,20,17,0,17,0,1632.137899964,1632.137899964,0.0,0.0,Reconcile the completed call with the actual grid zone.
+hardware,Endpoint hardware and precision,untested,25,24,0,20,15,0,,,,,,,Check which measured workloads are comparable.
+model_size,Served revision and active parameters,untested,0,0,0,20,11,10,,,,,,,Identify the checkpoint and uncertainty in any compute estimate.
+per_request_energy,Allocated Wh and boundary,untested,25,3,0,20,3,0,,,,,,,"Reconcile meter windows, idle pools and account totals."
+accounting,Electricity supply and matching interval,untested,25,9,1,20,9,1,,,,,,,Separate market-based claims from location-based figures.
+water_embodied,Water and manufacturing evidence,untested,25,6,0,20,8,0,,,,,,,Use separate components and their own allocation rules.
+training,Development energy and allocation horizon,untested,0,0,0,20,0,0,,,,,,,Avoid adding training twice to an existing service footprint.

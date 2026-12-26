@@ -1,0 +1,21 @@
+{
+  "schema": "gramly.statement.v1",
+  "example": true,
+  "period": "2026-11",
+  "unit": "kgCO2e",
+  "component": "inference_electricity",
+  "basis": "location",
+  "coverage": "whole_service",
+  "lines": [
+    {
+      "supplier": "Example API",
+      "account": "account-b",
+      "service": "Text generation",
+      "kind": "limit",
+      "kg": "35",
+      "reference": "Synthetic ceiling B-11",
+      "issued": "2026-12-05",
+      "method": "Full deployment limit v1, synthetic"
+    }
+  ]
+}

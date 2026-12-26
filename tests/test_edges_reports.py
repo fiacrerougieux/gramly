@@ -216,6 +216,7 @@ class Analysis(unittest.TestCase):
         self.assertEqual(report.main(args + ["--yes", "--until", "1900-01-01"]), 1)
         self.assertEqual(report.main(args + ["--yes", "--procurement"]), 0)
         self.assertIn("Procurement export", self.out.getvalue())
+        self.assertIn("procurement_review.html", self.out.getvalue())
 
     def test_aggregate_only(self):
         d = self.root / "session-state/a"
