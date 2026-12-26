@@ -378,7 +378,24 @@ const InferenceReview = (() => {
     return [...new Set(state.records.filter(row => needsAllocation(row) && present(row.supplier))
       .map(row => row.supplier))];
   }
-  function requestFiles(state, supplier) {
+  // Only public guidance and request text use the catalogue. Keep statement
+  // matching, invoice identities and all calculations independent of aliases.
+  function advice(catalogue, row) {
+    if (!catalogue) return null;
+    function match(records, label) {
+      const key = code(label);
+      return records.find(record => [record.name, ...record.aliases].some(name => code(name) === key));
+    }
+    const supplier = match(catalogue.suppliers, row.supplier);
+    if (!supplier) return null;
+    const service = match(supplier.services, row.service);
+    const questions = [...supplier.questions];
+    if (service) {
+      for (const question of service.questions) questions.push(service.name + ' · ' + question);
+    }
+    return {supplier, service, questions};
+  }
+  function requestFiles(state, supplier, catalogue) {
     // Export one exact supplier label at a time. Do not copy invoice, usage or trigger data.
     requireThat(month(state.period) && basisOK(state.basis) && state.component === COMPONENT,
       'Choose a billing month and electricity basis first.');
@@ -386,6 +403,7 @@ const InferenceReview = (() => {
     requireThat(rows.length && rows.every(hasKey), 'Choose one supplier and give its lines an account alias and service.');
     const unique = new Set(state.records.map(identity));
     requireThat(unique.size === state.records.length, 'Resolve duplicate services before preparing a request.');
+    const questions = new Set(rows.flatMap(row => advice(catalogue, row)?.questions ?? []));
     const template = {
       schema: 'gramly.statement.v1', example: state.example, unit: 'kgCO2e',
       period: state.period, component: state.component, basis: state.basis, coverage: 'whole_service',
@@ -403,6 +421,7 @@ const InferenceReview = (() => {
       '',
       'Please include the issue date, unique statement line, method version, electricity factors and sources, meter boundary and how you treat shared capacity, idle time, retries and failover. Identify any previous line you are correcting.',
       '',
+      ...(questions.size ? [...Array.from(questions, question => '- ' + question), ''] : []),
       'If only part of a service is covered, describe the split before completing the template. If a field is unavailable, please say which field, why, and whether you can provide it under confidentiality. Leave unknowns unfilled. A reply will be kept private unless separately agreed.',
       '', 'Thank you.', ''
     ].join('\n');
@@ -426,6 +445,6 @@ const InferenceReview = (() => {
     return encodeCSV(lines);
   }
   return {METHOD, VERSION, MAX_ROWS, fields, powerFields, kinds, line, blank, example, evaluate, parse, open, statement,
-    suppliers, requestFiles, snapshot, csv};
+    suppliers, advice, requestFiles, snapshot, csv};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = InferenceReview;

@@ -1,0 +1,96 @@
+{
+  "schema": "gramly.supplier-coverage.v1",
+  "sources": {
+    "TEST-A": {
+      "url": "https://cloud.example.invalid/statement",
+      "locator": "Example statement, section 1",
+      "accessed": "2026-12-25"
+    },
+    "TEST-B": {
+      "url": "https://cloud.example.invalid/appendix#scope",
+      "locator": "Example appendix, scope",
+      "accessed": "2026-12-26"
+    }
+  },
+  "suppliers": [
+    {
+      "name": "Synthetic Cloud",
+      "aliases": [
+        "Test Cloud Co"
+      ],
+      "checked": "2026-12-26",
+      "questions": [
+        "Can you identify the billed account in the cloud statement?"
+      ],
+      "services": [
+        {
+          "name": "Synthetic Inference",
+          "aliases": [
+            "Demo API"
+          ],
+          "questions": [
+            "Which third-party runs appear in this service line?"
+          ],
+          "fields": {
+            "inference_included": {
+              "status": "documented",
+              "text": "Hosted inference appears in the monthly account total.",
+              "evidence": [
+                "TEST-A"
+              ]
+            },
+            "resolution": {
+              "status": "documented",
+              "text": "The statement gives one amount per account.",
+              "evidence": [
+                "TEST-A"
+              ]
+            },
+            "third_party_models": {
+              "status": "contradictory",
+              "text": "The statement lists partner models. Its appendix excludes them.",
+              "evidence": [
+                "TEST-A",
+                "TEST-B"
+              ]
+            },
+            "allocation_driver": {
+              "status": "not_found"
+            },
+            "idle": {
+              "status": "not_found"
+            },
+            "reserved": {
+              "status": "could_not_open"
+            },
+            "failover": {
+              "status": "not_found"
+            },
+            "location_basis": {
+              "status": "documented",
+              "text": "The example uses location-based electricity.",
+              "evidence": [
+                "TEST-B"
+              ]
+            },
+            "market_basis": {
+              "status": "not_found"
+            },
+            "scopes": {
+              "status": "not_found"
+            },
+            "publication_lag": {
+              "status": "not_found"
+            },
+            "assurance": {
+              "status": "could_not_open"
+            },
+            "reseller_overlap": {
+              "status": "not_found"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

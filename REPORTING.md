@@ -78,6 +78,14 @@ To correct a statement, use a **new** reference and add `replaces` with the prio
 
 Download the **Request letter** and **Private log (CSV)** with the template. The letter asks whether an account total already covers the activity and how it was allocated. Before sharing a draft, verify the supplier identity and aliases. The log belongs in the buyer's private files. Each row starts as `draft`. On sending, record the date, expected reply date and reference, then use `pending`. A response can be `answered`, `partial` or `declined`. Record `no_response` only with a cutoff date. A missing public document, a confidential answer and an explicit refusal are three different observations.
 
+#### Read a supplier note
+
+Where a [public record](data/supplier_coverage.json) matches a supplier, open its service line to see the review date, sources and questions. The worksheet compares complete names and listed aliases after normalising Unicode, case and spacing. A partial match never selects a supplier. The public record cannot identify an account or decide whether an invoice covers a particular request.
+
+The service or SKU must also match before the worksheet shows findings for that service. Otherwise it lists the services checked for that supplier and asks you to confirm the scope. The request letter includes matching questions. Aliases never combine recipients or change how a returned statement matches the bill.
+
+Open **Statement details and sources** to check the scope and how the supplier assigns emissions. A conflict shows the competing sources. **Evidence not found** and **Source could not be opened** both mean the answer is unknown. Silence says nothing about whether a service is included. The notes change no amount, coverage choice or decision. They travel with the worksheet and need no connection. Only following a link opens an external source.
+
 Keep the original request, reply and evidence references together. Record a field as held privately only if the supplier explicitly confirms its scope. Preserve a correction verbatim in the private record. Obtain separate permission and check confidentiality before publishing anything. The worksheet never sends a request or publishes a reply. A refusal cannot establish the emissions of a service.
 
 **Proposed RFP schedule** for a buyer to adapt. Fill in the dates and the required coverage before evaluating bids.

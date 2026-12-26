@@ -142,10 +142,10 @@ body {
 .review summary:hover { text-decoration: underline; text-underline-offset: 4px }
 #services { border-top: 1px solid var(--rule); margin: 18px 0 8px }
 .review .service { border-bottom: 1px solid var(--rule) }
-.review .service summary { display: grid; grid-template-columns: 14px 1.8fr 1fr 1fr; align-items: baseline; gap: 12px; padding: 17px 0 }
-.review .service summary::-webkit-details-marker { display: none }
-.review .service summary::before { content: ''; width: 7px; height: 7px; border: 2px solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(-45deg) }
-.review .service[open] summary::before { transform: translateY(-3px) rotate(45deg) }
+.review .service > summary { display: grid; grid-template-columns: 14px 1.8fr 1fr 1fr; align-items: baseline; gap: 12px; padding: 17px 0 }
+.review .service > summary::-webkit-details-marker { display: none }
+.review .service > summary::before { content: ''; width: 7px; height: 7px; border: 2px solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(-45deg) }
+.review .service[open] > summary::before { transform: translateY(-3px) rotate(45deg) }
 .service-status { color: var(--secondary); font-size: 14px; font-weight: 500 }
 .service-value { color: var(--ink); justify-self: end }
 .problem .service-value, .problem .line-advice { color: var(--wine) }
@@ -154,6 +154,14 @@ body {
 .review .line-advice { color: var(--secondary); font-size: 14px; max-width: none; margin-bottom: 0 }
 .review :is(.power-advice, .broader-advice) { padding: 14px 18px; max-width: none; font-size: 14px; background: var(--surface) }
 .print-reference { display: none }
+.supplier-note { padding: 16px 18px; margin: 12px 0; border-left: 3px solid var(--accent); background: var(--surface); font-size: 14px }
+.review .supplier-note h3 { margin: 0; font: 600 16px/1.45 var(--sans); letter-spacing: 0 }
+.review .supplier-note p { max-width: none; margin-bottom: 0 }
+.supplier-note details { margin-bottom: 12px; border-bottom: 1px solid var(--rule) }
+.supplier-note dl { display: grid; grid-template-columns: 12em minmax(0,1fr); gap: 12px 16px; margin: 0 0 16px }
+.supplier-note dt { font-weight: 600 }
+.supplier-note dd { margin: 0 }
+.supplier-note ul { margin: 4px 0; padding-left: 20px }
 .review .text-action { cursor: pointer; background: none; border: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; text-align: left }
 .review .text-action.remove { color: var(--wine); font-size: 14px; margin-bottom: 12px }
 .review button:disabled { color: var(--secondary); text-decoration: none; cursor: default }
@@ -186,7 +194,9 @@ body {
   .review .inputs { gap: 10px }
   .review label.method { grid-column: auto }
   #trigger-help { margin-top: -5px }
-  .review .service summary { grid-template-columns: 14px 1fr auto; gap: 6px 8px }
+  .review .service > summary { grid-template-columns: 14px 1fr auto; gap: 6px 8px }
+  .supplier-note dl { display: block }
+  .supplier-note dd + dt { margin-top: 12px }
   .service-name { grid-column: 2 / -1 }
   .service-status { grid-column: 2 }
   .service-value { font-size: 14px }
@@ -203,9 +213,12 @@ body {
   .review #figure { font-size: 32px }
   .review :is(section, #outcome) { padding: 8px 0 }
   .review .service, #outcome, .review .attest, #imports details { break-inside: avoid }
-  .review .service summary { display: flex; flex-wrap: wrap; justify-content: space-between }
+  .review .service > summary { display: flex; flex-wrap: wrap; justify-content: space-between }
+  .review .service:has(.supplier-note:not([hidden])) { break-inside: auto }
+  .supplier-note dt { break-after: avoid }
+  .supplier-note dd { break-inside: avoid }
   .review .line-fields { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px }
-  .review [data-key="reference"] { display: none }
+  .review .line-fields [data-key="reference"] { display: none }
   .review .print-reference { display: block; white-space: pre-wrap; font-weight: 400 }
   .review input:not([type="checkbox"]), .review select { border: none; min-height: 0; padding: 0; font: 14px var(--sans); appearance: none }
 }
@@ -335,9 +348,22 @@ body {
   <p class="power-advice" hidden>Use a dedicated deployment only. Cover the whole month, including every replica, idle hour, retry and fallback site. Cite a record that supports every input. Multiply kW by powered hours, maximum PUE for IT only, and the highest grid factor across all sites and hours, then divide by 1,000. A chip rating or average grid factor is insufficient.</p>
   <p class="broader-advice" hidden>Your account footprint may already include this use. Do not add a model estimate to it. Keep the total out of this worksheet. Never split it by tokens or spend.</p>
   <p class="line-advice"></p>
+  <div class="supplier-note" hidden>
+   <h3></h3>
+   <p class="coverage-brief"></p>
+   <details>
+    <summary>Statement details and sources</summary>
+    <dl></dl>
+   </details>
+   <b>Questions for the supplier</b>
+   <ul></ul>
+   <p class="note">Public guidance only. Check your own contract and statement. These notes never change your figures.</p>
+  </div>
   <button type="button" class="text-action remove no-print">Remove service</button>
  </details>
 </template>
+<!-- Supplier records are generated by scripts/build_review.py from data/supplier_coverage.json. -->
+<script type="application/json" id="supplier-coverage">{"schema":"gramly.supplier-coverage.v1","sources":{},"suppliers":[],"labels":{"inference_included":"Inference coverage","resolution":"Level of detail","third_party_models":"Third-party models","allocation_driver":"Allocation method","idle":"Idle capacity","reserved":"Reserved capacity","failover":"Failover","location_basis":"Location-based accounting","market_basis":"Market-based accounting","scopes":"Emissions scopes","publication_lag":"Publication lag","assurance":"Assurance","reseller_overlap":"Reseller overlap"}}</script>
 <script>
 // One implementation for the site and the standalone procurement worksheet.
 // Amounts are decimal kg strings in files and exact integer mg in comparisons.
@@ -719,7 +745,24 @@ const InferenceReview = (() => {
     return [...new Set(state.records.filter(row => needsAllocation(row) && present(row.supplier))
       .map(row => row.supplier))];
   }
-  function requestFiles(state, supplier) {
+  // Only public guidance and request text use the catalogue. Keep statement
+  // matching, invoice identities and all calculations independent of aliases.
+  function advice(catalogue, row) {
+    if (!catalogue) return null;
+    function match(records, label) {
+      const key = code(label);
+      return records.find(record => [record.name, ...record.aliases].some(name => code(name) === key));
+    }
+    const supplier = match(catalogue.suppliers, row.supplier);
+    if (!supplier) return null;
+    const service = match(supplier.services, row.service);
+    const questions = [...supplier.questions];
+    if (service) {
+      for (const question of service.questions) questions.push(service.name + ' · ' + question);
+    }
+    return {supplier, service, questions};
+  }
+  function requestFiles(state, supplier, catalogue) {
     // Export one exact supplier label at a time. Do not copy invoice, usage or trigger data.
     requireThat(month(state.period) && basisOK(state.basis) && state.component === COMPONENT,
       'Choose a billing month and electricity basis first.');
@@ -727,6 +770,7 @@ const InferenceReview = (() => {
     requireThat(rows.length && rows.every(hasKey), 'Choose one supplier and give its lines an account alias and service.');
     const unique = new Set(state.records.map(identity));
     requireThat(unique.size === state.records.length, 'Resolve duplicate services before preparing a request.');
+    const questions = new Set(rows.flatMap(row => advice(catalogue, row)?.questions ?? []));
     const template = {
       schema: 'gramly.statement.v1', example: state.example, unit: 'kgCO2e',
       period: state.period, component: state.component, basis: state.basis, coverage: 'whole_service',
@@ -744,6 +788,7 @@ const InferenceReview = (() => {
       '',
       'Please include the issue date, unique statement line, method version, electricity factors and sources, meter boundary and how you treat shared capacity, idle time, retries and failover. Identify any previous line you are correcting.',
       '',
+      ...(questions.size ? [...Array.from(questions, question => '- ' + question), ''] : []),
       'If only part of a service is covered, describe the split before completing the template. If a field is unavailable, please say which field, why, and whether you can provide it under confidentiality. Leave unknowns unfilled. A reply will be kept private unless separately agreed.',
       '', 'Thank you.', ''
     ].join('\n');
@@ -767,7 +812,7 @@ const InferenceReview = (() => {
     return encodeCSV(lines);
   }
   return {METHOD, VERSION, MAX_ROWS, fields, powerFields, kinds, line, blank, example, evaluate, parse, open, statement,
-    suppliers, requestFiles, snapshot, csv};
+    suppliers, advice, requestFiles, snapshot, csv};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = InferenceReview;
 
@@ -775,6 +820,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = InferenceR
   'use strict';
   const review = InferenceReview;
   const el = id => document.getElementById(id);
+  const catalogue = JSON.parse(el('supplier-coverage').textContent);
   const set = (id, text) => { el(id).textContent = text; };
   const kg = value => value == null ? 'Unknown' : value + ' kg';
   const count = value => BigInt(value).toLocaleString('en-US');
@@ -891,8 +937,68 @@ if (typeof module !== 'undefined' && module.exports) module.exports = InferenceR
     calculate();
   }
 
+  function supplierNote(node, row) {
+    const panel = node.querySelector('.supplier-note');
+    const match = review.advice(catalogue, row);
+    panel.hidden = !match;
+    if (!match) return;
+    const {supplier, service, questions} = match;
+    panel.querySelector('h3').textContent = supplier.name + ' · Checked ' + supplier.checked;
+    const brief = panel.querySelector('.coverage-brief');
+    const details = panel.querySelector('details');
+    details.open = false;
+    const fields = panel.querySelector('dl');
+    fields.replaceChildren();
+    const list = panel.querySelector('ul');
+    list.replaceChildren();
+    for (const question of questions) {
+      const li = document.createElement('li');
+      li.textContent = question;
+      list.appendChild(li);
+    }
+    function sources(parent, ids) {
+      for (const id of ids) {
+        const source = catalogue.sources[id];
+        const link = document.createElement('a');
+        link.href = source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = source.locator;
+        parent.append(' ', link, ' (' + source.accessed + ')');
+      }
+    }
+    function entry(label, text) {
+      const term = document.createElement('dt');
+      const value = document.createElement('dd');
+      term.textContent = label;
+      value.textContent = text;
+      fields.append(term, value);
+      return value;
+    }
+    if (!service) {
+      brief.textContent = 'This service or SKU has no exact match. Check the named services with your supplier.';
+      for (const named of supplier.services) {
+        const ids = new Set(Object.values(named.fields).flatMap(field => field.evidence ?? []));
+        sources(entry(named.name, ids.size ? 'Sources for this service only.' : 'Coverage unknown.'), ids);
+      }
+      return;
+    }
+    const descriptions = {
+      documented: 'Documented. ', contradictory: 'Sources disagree. ',
+      not_found: 'Unknown. Evidence not found.', could_not_open: 'Unknown. Source could not be opened.'
+    };
+    for (const [key, label] of Object.entries(catalogue.labels)) {
+      const field = service.fields[key];
+      const text = descriptions[field.status] + (field.text ?? '');
+      const value = key === 'inference_included' ? brief : entry(label, text);
+      if (value === brief) brief.textContent = service.name + ' · ' + label + '. ' + text;
+      sources(value, field.evidence ?? []);
+    }
+  }
+
   function addRow(row) {
     const node = el('service').content.firstElementChild.cloneNode(true);
+    supplierNote(node, row);
     const kind = node.querySelector('[data-key="kind"]');
     for (const [value, label] of Object.entries(review.kinds)) kind.add(new Option(label, value));
     node.querySelectorAll('[data-key]').forEach(input => {
@@ -908,6 +1014,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = InferenceR
           row.maximum_pue = node.querySelector('[data-key="maximum_pue"]').value = '';
         }
         row[field] = input.value;
+        if (field === 'supplier' || field === 'service') supplierNote(node, row);
         changed();
       });
     });
@@ -1034,7 +1141,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = InferenceR
   for (const action of ['template', 'letter', 'register']) {
     el(action).onclick = () => {
       try {
-        const files = review.requestFiles(state, el('to-supplier').value);
+        const files = review.requestFiles(state, el('to-supplier').value, catalogue);
         message();
         if (action === 'template') download('statement-template.json', json(files.template));
         if (action === 'letter') download('request.txt', files.letter, 'text/plain;charset=utf-8');

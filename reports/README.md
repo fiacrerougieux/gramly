@@ -12,6 +12,8 @@ The [disclosure decision study and measured electricity catalogue](../research_n
 
 For one buyer’s [private review](../REPORTING.md), `grams-report --procurement` writes a self-contained HTML worksheet, a JSON summary and two CSV files. The worksheet can cite a [broader cloud total](../REPORTING.md#when-the-supplier-gives-one-cloud-total) without adding it to inference. Keep completed reviews outside tracked reports. Check the empty template with `python3 scripts/no_network.py -- python3 scripts/build_review.py --check`.
 
+The same check validates the [public supplier records](../data/supplier_coverage.json) and their copies in both worksheets. [Supplier notes](../REPORTING.md#read-a-supplier-note) guide questions only. They have no effect on disclosure grades or buyer calculations.
+
 This index covers all git-tracked files in `reports/` (local untracked drafts are omitted). The directory contains three distinct kinds of documents with different verification guarantees:
 
 1. **CI-verified generated reports:** rebuilt mechanically from repository code and vendored data; CI fails if the checked-in report drifts from a fresh offline run.

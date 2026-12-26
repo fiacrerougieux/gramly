@@ -2,6 +2,7 @@
   'use strict';
   const review = InferenceReview;
   const el = id => document.getElementById(id);
+  const catalogue = JSON.parse(el('supplier-coverage').textContent);
   const set = (id, text) => { el(id).textContent = text; };
   const kg = value => value == null ? 'Unknown' : value + ' kg';
   const count = value => BigInt(value).toLocaleString('en-US');
@@ -118,8 +119,68 @@
     calculate();
   }
 
+  function supplierNote(node, row) {
+    const panel = node.querySelector('.supplier-note');
+    const match = review.advice(catalogue, row);
+    panel.hidden = !match;
+    if (!match) return;
+    const {supplier, service, questions} = match;
+    panel.querySelector('h3').textContent = supplier.name + ' · Checked ' + supplier.checked;
+    const brief = panel.querySelector('.coverage-brief');
+    const details = panel.querySelector('details');
+    details.open = false;
+    const fields = panel.querySelector('dl');
+    fields.replaceChildren();
+    const list = panel.querySelector('ul');
+    list.replaceChildren();
+    for (const question of questions) {
+      const li = document.createElement('li');
+      li.textContent = question;
+      list.appendChild(li);
+    }
+    function sources(parent, ids) {
+      for (const id of ids) {
+        const source = catalogue.sources[id];
+        const link = document.createElement('a');
+        link.href = source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = source.locator;
+        parent.append(' ', link, ' (' + source.accessed + ')');
+      }
+    }
+    function entry(label, text) {
+      const term = document.createElement('dt');
+      const value = document.createElement('dd');
+      term.textContent = label;
+      value.textContent = text;
+      fields.append(term, value);
+      return value;
+    }
+    if (!service) {
+      brief.textContent = 'This service or SKU has no exact match. Check the named services with your supplier.';
+      for (const named of supplier.services) {
+        const ids = new Set(Object.values(named.fields).flatMap(field => field.evidence ?? []));
+        sources(entry(named.name, ids.size ? 'Sources for this service only.' : 'Coverage unknown.'), ids);
+      }
+      return;
+    }
+    const descriptions = {
+      documented: 'Documented. ', contradictory: 'Sources disagree. ',
+      not_found: 'Unknown. Evidence not found.', could_not_open: 'Unknown. Source could not be opened.'
+    };
+    for (const [key, label] of Object.entries(catalogue.labels)) {
+      const field = service.fields[key];
+      const text = descriptions[field.status] + (field.text ?? '');
+      const value = key === 'inference_included' ? brief : entry(label, text);
+      if (value === brief) brief.textContent = service.name + ' · ' + label + '. ' + text;
+      sources(value, field.evidence ?? []);
+    }
+  }
+
   function addRow(row) {
     const node = el('service').content.firstElementChild.cloneNode(true);
+    supplierNote(node, row);
     const kind = node.querySelector('[data-key="kind"]');
     for (const [value, label] of Object.entries(review.kinds)) kind.add(new Option(label, value));
     node.querySelectorAll('[data-key]').forEach(input => {
@@ -135,6 +196,7 @@
           row.maximum_pue = node.querySelector('[data-key="maximum_pue"]').value = '';
         }
         row[field] = input.value;
+        if (field === 'supplier' || field === 'service') supplierNote(node, row);
         changed();
       });
     });
@@ -261,7 +323,7 @@
   for (const action of ['template', 'letter', 'register']) {
     el(action).onclick = () => {
       try {
-        const files = review.requestFiles(state, el('to-supplier').value);
+        const files = review.requestFiles(state, el('to-supplier').value, catalogue);
         message();
         if (action === 'template') download('statement-template.json', json(files.template));
         if (action === 'letter') download('request.txt', files.letter, 'text/plain;charset=utf-8');

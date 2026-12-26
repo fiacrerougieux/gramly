@@ -99,7 +99,7 @@ Add any new generator to `STEPS` in that script. `disclosure_study.py --write-re
    - `data/calibration_leaderboard.json`, `reports/Calibration leaderboard.md`, `docs/lab/calibration.html`, `docs/meter-runs.js` (`scripts/calibration_leaderboard.py`)
    - `data/energy_gallery.json`, `data/energy_gallery.csv`, `docs/lab/gallery.html` (`scripts/build_energy_gallery.py`)
    - `docs/evidence.html`, the CSV files, `evidence.json` and `manifest.json` under `docs/reporting/`, and `research_notes/Disclosure value/` (`scripts/build_reporting.py --write`). Keep its peer reference fixed across refreshes.
-   - `data/review_template.html` (`scripts/build_review.py --write` after `scripts/site_assets.py --write`). Edit `docs/reporting.html`, `docs/review.css`, `docs/review.js` and `docs/reconciliation.js`. Never commit buyer data or completed worksheets.
+   - `data/review_template.html` and the supplier coverage block in `docs/reporting.html` (`scripts/build_review.py --write` after `scripts/site_assets.py --write`). Edit the catalogue in `data/supplier_coverage.json` and the worksheet in `docs/reporting.html`, `docs/review.css`, `docs/review.js` and `docs/reconciliation.js`. Never commit buyer data or completed worksheets.
    - `reports/Router baseline audit.md` and `reports/Router baseline audit.manifest.json` (`scripts/audit_router_baselines.py --offline --write-report`)
    - `reports/Model validation.md` (`scripts/validate_model.py --write-report`)
    - `reports/Wall validation.md` (`scripts/validate_wall.py --write`), `reports/Serving validation.md` (`scripts/validate_serving.py --write`), and `reports/Candidate validation.md` (`scripts/validate_candidate.py --write`)
