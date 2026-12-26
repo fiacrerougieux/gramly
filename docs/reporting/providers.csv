@@ -1,0 +1,29 @@
+provider,company,linked_role,location_grade,checked,recheck_failed,endpoints,models,helped,eligible_models,reduction_mg,equal_reduction_mg,capped_reduction_mg,noisy_reduction_mg
+DeepInfra,DeepInfra,host,1,2026-12-24,,34,15,10,15,18.365256147,27.991238297,24.622931428,0.059112852
+SiliconFlow,SiliconFlow,host,0,2026-12-24,,6,6,5,3,17.930085142,20.504477695,14.881696013,0.198436559
+Parasail,Parasail,host,0,2026-12-24,,7,6,6,4,16.28716276,32.928095446,14.799952649,2.07374376
+Groq,Groq,host,2,2026-12-24,,4,4,4,0,11.587563702,11.587563702,0.0,0.0
+CoreWeave,CoreWeave,host,1,2026-12-24,,4,4,4,2,10.314554551,10.314554551,3.645978988,0.458107569
+Nebius,Nebius,host,2,2026-12-24,,2,2,2,1,9.846454314,9.846454314,6.580537072,2.347334335
+Crusoe,Crusoe,host,2,2026-12-24,,1,1,1,1,7.501840198,7.501840198,14.619253862,0.0
+AkashML,,unlinked,,,,3,3,3,3,7.225708903,14.843714576,9.400921449,0.607236031
+Venice,Venice AI,host,1,2026-12-24,,2,2,2,2,5.314691969,6.434251778,6.364510484,0.85970666
+Cloudflare,Cloudflare (Workers AI),host,1,2026-12-24,,1,1,1,0,3.043669185,3.684829522,0.0,0.306265156
+PrimeIntellect,,unlinked,,,,2,2,2,0,2.188424317,4.665708081,0.0,0.0
+Google,Google Cloud (Vertex),host,1,2026-12-24,,1,1,1,0,1.407343269,3.000504003,0.0,0.0
+Near AI,,unlinked,,,,1,1,1,1,1.313584082,2.805973107,3.012262375,0.0
+Tenstorrent,Tenstorrent,host,0,2026-12-24,,1,1,1,1,1.018573646,1.233140007,1.018573646,0.0
+BaseTen,Baseten,host,1,2026-12-24,,2,1,1,0,1.016157878,1.230215348,0.0,0.0
+Together,Together,host,1,2026-12-24,,1,1,1,0,1.016157878,1.230215348,0.0,0.0
+Darkbloom,,unlinked,,,,1,1,1,1,0.874840235,1.859734974,1.351374489,0.0
+DigitalOcean,DigitalOcean (Gradient AI),host,2,2026-12-24,,1,1,1,0,0.822898851,0.996245582,0.0,0.0
+Io Net,,unlinked,,,,1,1,1,1,0.047546039,0.109585386,0.431257015,0.0
+Alibaba,Alibaba (Qwen),maker,,,,1,1,0,1,0.0,0.0,0.0,0.0
+Amazon Bedrock,AWS (Bedrock),host,3,2026-12-24,,8,6,0,2,0.0,0.0,0.0,0.0
+Baidu,Baidu (ERNIE),maker,,,,1,1,0,1,0.0,0.0,0.0,0.0
+Cerebras,Cerebras,host,2,2026-12-24,,1,1,0,0,0.0,0.0,0.0,0.0
+Mistral,Mistral,maker,,,,1,1,0,0,0.0,0.0,0.0,0.0
+NextBit,,unlinked,,,,4,4,0,3,0.0,0.0,0.0,0.0
+SambaNova,SambaNova,host,1,2026-12-24,,1,1,0,0,0.0,0.0,0.0,0.0
+StreamLake,,unlinked,,,,4,4,0,4,0.0,0.0,0.0,0.0
+Z.AI,Z.AI,maker,,,,1,1,0,1,0.0,0.0,0.0,0.0

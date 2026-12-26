@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 BASE = "http://localhost/gramly/"
-PAGES = ("index", "calculator", "tools", "research", "copilot", "compare", "disclosure-index",
+PAGES = ("index", "calculator", "tools", "research", "evidence", "reporting", "copilot", "compare", "disclosure-index",
          "lab/gallery", "lab/calibration", "lab/datacenter", "lab/label")
 WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 sys.path.insert(0, str(DOCS.parent))
@@ -100,6 +100,110 @@ def check_unconfirmed(page, rows, pending, total):
     assert "could not be read" in review.inner_text()
 
 
+def check_evidence(page):
+    page.goto(BASE + "evidence.html")
+    payload = json.loads((DOCS / "reporting/evidence.json").read_text(encoding="utf-8"))
+    summary = payload["routing"]
+    for prefix in ("", "equal_", "capped_", "noisy_"):
+        page.locator("#assumption").select_option(prefix)
+        assert page.locator("#gain").inner_text() == f'{summary[prefix + "reduction_pct"]:.2f}%'
+        assert page.locator("#noise").is_visible() == (prefix == "noisy_")
+    assert page.locator("#providers tr:visible").first.locator("th").inner_text() == "Nebius"
+    assert page.locator(".signals tbody tr").count() == 6
+    page.locator("#assumption").select_option("")
+    page.locator("#model").select_option("google/gemma-3-27b-it")
+    assert page.locator("#after").inner_text() == "9.02 mg"
+    assert page.locator("#providers tr[data-provider=Nebius] td:last-child span").inner_text() == "6.58"
+    page.locator("#model").select_option("")
+    page.locator("#show-all").press("Enter")
+    assert page.locator("#providers tr:visible").count() == len(payload["tables"]["providers"])
+    page.locator('input[value="active"]').check()
+    assert page.locator("#intensity").inner_text() == "8.16"
+    assert page.locator("#separate").inner_text() == "1,109.79 kWh"
+    page.locator("#source").select_option("mlperf")
+    assert page.locator(".catalogue details:visible").count() == payload["allocation"]["busy_runs"]
+    page.locator("#factor-search").fill("orfeo-rate-30-extra")
+    assert page.locator("#no-factors").is_visible()
+    page.locator("#source").select_option("orfeo")
+    assert page.locator(".catalogue details:visible").count() == 1
+    page.locator(".catalogue details:visible summary").press("Enter")
+    assert page.locator("#factor-orfeo-rate-30-extra .factor-detail").is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def check_review(page):
+    """Exercise actual imports, editing and export in the browser, including failure paths."""
+    page.goto(BASE + "tools.html")
+    page.locator('main a[href="./reporting.html"]').click()
+    page.wait_for_url(BASE + "reporting.html")
+    assert page.locator("#figure").inner_text() == "20"
+    assert page.locator("#allocated").inner_text() == "60 kg"
+    assert page.locator("#remaining").inner_text() == "40 kg"
+    page.locator(".service summary").first.press("Enter")
+    assert page.locator('[data-key="estimate_kg"]').first.input_value() == "8"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    with page.expect_download() as downloaded:
+        page.locator("#template").click()
+    template = json.loads(downloaded.value.path().read_text(encoding="utf-8"))
+    assert template["example"] and len(template["lines"]) == 1 and template["lines"][0]["kg"] == ""
+    for button, marker in (("#letter", "SYNTHETIC EXAMPLE"), ("#register", '"draft"')):
+        with page.expect_download() as downloaded:
+            page.locator(button).click()
+        text = downloaded.value.path().read_text(encoding="utf-8")
+        assert marker in text and "Example API" in text and "Example Cloud" not in text
+    statement = DOCS.parent / "fixtures/usage/reporting/statement.json"
+    page.locator("#statement-file").set_input_files(statement)
+    page.locator("#imports summary").wait_for()
+    assert page.locator("#figure").inner_text() == "Pending"
+    assert not page.locator("#confirmed").is_checked()
+    page.locator("#confirmed").check()
+    assert page.locator("#figure").inner_text() == "95"
+    page.locator("#trigger").fill("95")
+    assert "could reach" in page.locator("#verdict").inner_text()
+    page.locator("#trigger").fill("100")
+    with page.expect_download() as downloaded:
+        page.locator("#save-json").click()
+    saved = downloaded.value.path()
+    result = json.loads(saved.read_text(encoding="utf-8"))
+    assert result["result"]["status"] == "below_with_limits"
+    assert len(result["imports"][0]["hash"]) == 64
+    page.locator("#clear").click()
+    assert page.locator("#empty").is_visible()
+    page.locator("#open-file").set_input_files(saved)
+    page.locator("#imports summary").wait_for()
+    assert page.locator("#figure").inner_text() == "95"
+    page.locator("#statement-file").set_input_files(statement)
+    page.locator("#message").wait_for()
+    assert "Duplicate" in page.locator("#message").inner_text()
+    assert page.locator("#figure").inner_text() == "95"
+    with page.expect_download() as downloaded:
+        page.locator("#save-csv").click()
+    assert "below_with_limits" in downloaded.value.path().read_text(encoding="utf-8")
+    page.locator(".service summary").first.click()
+    page.locator('[data-key="kind"]').first.select_option("overlap")
+    assert page.locator("#figure").inner_text() == "Pending"
+    assert "overlap" in page.locator("#issues").inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    # Check that changing the power boundary removes the overhead multiplier.
+    page.reload()
+    service = page.locator(".service").last
+    service.locator("summary").click()
+    service.locator('[data-key="kind"]').select_option("power")
+    service.locator('[data-key="power_scope"]').select_option("it")
+    for field, value in (("maximum_kw", "1"), ("hours", "50"), ("maximum_pue", "1.4"),
+                         ("maximum_g_per_kwh", "500"), ("reference", "B-11"), ("method", "test v1"),
+                         ("issued", "2026-12-05")):
+        service.locator(f'[data-key="{field}"]').fill(value)
+    page.locator("#confirmed").check()
+    assert page.locator("#figure").inner_text() == "95"
+    service.locator('[data-key="power_scope"]').select_option("facility")
+    assert service.locator('[data-key="maximum_pue"]').is_hidden()
+    assert not page.locator("#confirmed").is_checked()
+    page.locator("#confirmed").check()
+    assert page.locator("#figure").inner_text() == "85"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def check(browser):
     errors = []
     page = browser.new_page(has_touch=True, reduced_motion="reduce")
@@ -108,7 +212,7 @@ def check(browser):
     page.set_default_timeout(5000)
     menu = page.locator(".site-bar button")
     nav = page.locator("#site-links")
-    for name in ("index", "calculator", "tools", "gallery", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
+    for name in ("index", "calculator", "tools", "gallery", "research", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
         for width in (320, 390, 768, 1088, 1089, 1440):
             page.set_viewport_size({"width": width, "height": 800})
             page.emulate_media(color_scheme="dark" if width % 3 else "light")
@@ -139,6 +243,8 @@ def check(browser):
         print(name, "layout OK", flush=True)
 
     page.set_viewport_size({"width": 360, "height": 740})
+    check_evidence(page)
+    check_review(page)
     page.goto(BASE)
     rows = page.locator(".company:visible")
     total_companies = total = rows.count()
@@ -374,7 +480,7 @@ def check(browser):
     page.close()
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
     static.route("**/*", serve)
-    for name in ("index", "calculator", "tools", "gallery", "research", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
+    for name in ("index", "calculator", "tools", "gallery", "research", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
         static.goto(BASE + ("lab/" if name in {"gallery", "label", "calibration", "datacenter"} else "") + name + ".html")
         assert static.locator("#site-links").is_visible()
         assert not static.locator(".site-bar button").is_visible()

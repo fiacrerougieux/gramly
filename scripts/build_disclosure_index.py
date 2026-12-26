@@ -47,7 +47,7 @@ from scripts.site_assets import versioned  # noqa: E402
 from scripts import scorecard  # noqa: E402
 from disclosure import CRITERIA_WEIGHTS, TIERS, grade_totals, tier_for_share  # noqa: E402
 
-SCHEMA_VERSION = "1.3.0"
+SCHEMA_VERSION = "1.4.0"
 REPO_URL = "https://github.com/fiacrerougieux/gramly"
 
 INPUT_FILES = [
@@ -189,6 +189,21 @@ def rank_ranges(grades: list[list[int]], weights: list[int]) -> list[tuple[int, 
         seen = sorted(t[i] for t in trials)
         out.append((rank, seen[cut], seen[-1 - cut]))
     return out
+
+
+def coverage_by_role(companies: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
+    """Count applicable fields once, independent of points, weights and provider aliases."""
+    result = {}
+    for role in ("host", "maker"):
+        group = [c["grades"] for c in companies if c["role"] == role]
+        grades = [item["g"] for row in group for item in row.values() if item["g"] != "na"]
+        result[role] = {
+            "companies": len(group),
+            "applicable_fields": len(grades),
+            "published_fields": sum(g > 0 for g in grades),
+            "api_energy": sum(row["per_request_energy"]["g"] == 3 for row in group),
+        }
+    return result
 
 
 def build_index() -> dict[str, Any]:
@@ -404,6 +419,7 @@ def build_index() -> dict[str, Any]:
         },
         "summary": {
             "company_count": len(companies),
+            "coverage_by_role": coverage_by_role(companies),
             "model_count": len(models),
             "maker_count": sum(1 for c in companies if c["role"] == "maker"),
             "host_count": sum(1 for c in companies if c["role"] == "host"),
@@ -480,6 +496,8 @@ def validate_against_schema(data: Any, schema: dict[str, Any], path: str = "$",
     if isinstance(data, str):
         if "minLength" in schema and len(data) < schema["minLength"]:
             errors.append(f"{path}: string length {len(data)} < {schema['minLength']}")
+        if "maxLength" in schema and len(data) > schema["maxLength"]:
+            errors.append(f"{path}: string length {len(data)} > {schema['maxLength']}")
         if "pattern" in schema and not re.search(schema["pattern"], data):
             errors.append(f"{path}: string {data!r} does not match {schema['pattern']!r}")
     if isinstance(data, (int, float)) and not isinstance(data, bool):
@@ -1195,7 +1213,7 @@ def render_rankings(index: dict[str, Any]) -> str:
                        f'<use href="#{key}"/></svg>{escape(name)}</button>')
 
     improvements = {
-        "per_request_energy": "Send back the energy each request used in the API response.",
+        "per_request_energy": "Return allocated Wh with the meter boundary, idle rule and method version.",
         "location": "Say which region ran the request, in the response or the log.",
         "model_size": "Publish how many parameters the model has, total and active.",
         "hardware": "Say which chip runs each endpoint.",
@@ -1221,7 +1239,7 @@ def render_rankings(index: dict[str, Any]) -> str:
         improvement = ""
         if gaps:
             key = max(gaps, key=lambda k: (3 - grades[k]["g"]) * CRITERIA_WEIGHTS[k])
-            improvement = f'<p class="improvement"><b>What would help most</b> {improvements[key]}</p>'
+            improvement = f'<p class="improvement"><b>Largest gap in the score</b> {improvements[key]}</p>'
         name = escape(company["name"])
         label, why = name, ""
         if main := company["main_model"]:
@@ -1249,7 +1267,8 @@ def render_rankings(index: dict[str, Any]) -> str:
             f'<div class="evidence"><div class="sum"><b>{company["points"]} of {company["max_points"]} points</b>'
             f'<a href="#{company_id}">Company permalink</a></div>{alert}{why}'
             '<div class="grade-head"><span>Criterion</span><span>Grade</span><span>Weight</span><span>Points</span></div>'
-            f'<div class="checks">{"".join(evidence)}</div>{improvement}'
+            f'<div class="checks">{"".join(evidence)}</div>'
+            f'<p>Public evidence on {company["published_criteria"]} of {company["applicable_criteria"]} criteria.</p>{improvement}'
             f'<a href="{REPO_URL}/issues/new?template=provider-data-correction.yml">Tell us if we got it wrong</a>'
             '</div></details>'
         )
@@ -1259,6 +1278,7 @@ def render_rankings(index: dict[str, Any]) -> str:
         if len({c["max_points"] for c in group}) != 1:
             raise ValueError(f"Inconsistent disclosure denominators for {role}")
         group.sort(key=lambda c: (-c["points"], c["name"].casefold()))
+        counts = index["summary"]["coverage_by_role"][role]
         rows = [row(company) for company in group]
         # Bar widths follow the weights, so the filled share of a strip is the score.
         keys = [k for k in CRITERION_NAMES if group[0]["grades"][k]["g"] != "na"]
@@ -1270,7 +1290,8 @@ def render_rankings(index: dict[str, Any]) -> str:
         arrow = '<span class="direction" role="img" aria-label="Sorted highest first">↓</span>'
         return (f'<section style="--bars:{widths}" id="{role}s"><div class="list-head">'
                 f'<div class="group-title"><h3>{title} <span>{len(group)}</span></h3>'
-                f'<span class="basis">{len(keys)} criteria · {group[0]["max_points"]} points</span></div>'
+                f'<span class="basis"><a href="#coverage">Evidence on {counts["published_fields"]}/{counts["applicable_fields"]} fields</a>'
+                f' · API energy {counts["api_energy"]}/{counts["companies"]}</span></div>'
                 '<span class="rank-label">Rank<small>Range</small></span><span>Company</span>'
                 f'<details class="bar-key"><summary class="strip" aria-label="{title} criteria and weights">'
                 f'{heads}</summary><div>{labels}</div></details>'
@@ -1410,6 +1431,7 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
   <h1>The data behind the rankings</h1>
   <div class="nav-links">
     <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">Data licences</a>
+    <a href="./evidence.html#downloads">Decision study and measured factors</a>
     <a href="https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md">Methods</a>
     <a href="https://github.com/fiacrerougieux/gramly#citation">Cite Gramly</a>
   </div>
@@ -1430,7 +1452,7 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
   <h2 id="sec-summary">How many companies in each tier</h2>
   <div class="stats" id="stats"></div>
   <div class="tier-grid" id="tier-grid"></div>
-  <p class="note">To estimate the electricity and carbon of a request you need to know eight things. Location, model size and energy per request change the answer the most, so they count 4x. Hardware counts 2x. PUE, carbon accounting, water and manufacturing, and training count 1x. If a maker hides the size of its main model and does not give energy through the API, it can’t get above Tier C. Nobody has reached Tier S yet (75% or more). We only count documents the company has published itself and that we can link to.</p>
+  <p class="note">We use eight criteria. Our editorial weights give location, model size and energy per request 4x. Hardware counts 2x. PUE, carbon accounting, water and manufacturing, and training count 1x. If a maker does not publish the size of its main model and does not give energy through the API, it can’t get above Tier C. Nobody has reached Tier S yet (75% or more). We only count documents the company has published itself and that we can link to.</p>
 </section>
 
 <section aria-labelledby="sec-companies">

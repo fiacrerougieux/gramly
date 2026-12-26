@@ -51,6 +51,7 @@
   <div class="research-links">
    <a href="./research.html#coverage">@METER@ meter readings in range</a>
    <a href="./research.html#routing">No clear pick for @ROUTER@ models</a>
+   <a href="./evidence.html">Which disclosures change a choice?</a>
   </div>
  </div>
  <details class="breakdown" hidden>
@@ -85,6 +86,7 @@
 <div class="notes">
 <section id="methodology">
 <h2>How do we score them?</h2>
+<p id="coverage"><b>Evidence coverage</b> counts each applicable company and criterion once. Any positive grade counts, even a fleet average. <b>API energy</b> counts only companies with 3/3 for reporting energy per request. Both counts cover the full group regardless of filters. Neither changes the ranking.</p>
 <p>We score what each company has <a href="./disclosure-index.html">published</a> from 0 to 3 on each criterion. A zero means the last completed review found no qualifying evidence. If we couldn’t read a page on a later visit, we flag the incomplete recheck and keep the earlier grade and date.</p>
 <p>Multiply each grade by its weight and add the points. The overall score is the share of available points, rounded for display. Companies with equal points share a rank within their group.</p>
 <p>Location, energy per request and model size count four times. Hardware counts twice. Model size and training only apply to companies that make models. We score each maker on its main model, the one its own site puts forward as the flagship. When a new one comes out, the old one keeps its own dated row. The weights are our call, based on what changes an estimate the most.</p>

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `grams-report --procurement` writes an offline [worksheet](REPORTING.md) to reconcile one billing month. Load a supplier statement, check for overlap and save the evidence as JSON or CSV. When a figure is missing, see what would reach an internal review trigger.
+- Download a draft request, blank statement and private reply log for one supplier. The buyer guide includes a proposed RFP schedule and reporting-period references. Nothing is sent.
+- The worksheet can calculate a conditional maximum for a dedicated deployment with documented power, duration, overhead and grid limits. It rounds up to the next milligram and keeps facility overhead separate.
+- The [buyer log and serving receipt specification](REPORTING.md) includes a local JSON Lines checker for retries, corrected readings, partial coverage, split regions and shared idle electricity.
+- A new [disclosure study](docs/evidence.html) compares advance serving locations and facility overhead. The [decision table](docs/reporting/decisions.csv) separates exact, noisy, combined and late reports, with untested fields left blank. The first [measured factor preview](docs/reporting/factors.csv) includes busy MLPerf runs and overlapping windows on one research server. It keeps idle electricity visible. Production routes and estimates are unchanged.
+- The rankings show how many applicable fields have public evidence and how many companies report energy through an API. Hosts and makers keep separate counts and unchanged scores. The index exposes both in `summary.coverage_by_role`.
+- Supplier exports now keep provider token counts, cache gaps and a separate source coverage file. Four missing values had shifted the embodied and combined estimates, PUE, matching and model columns in the provider CSV. Generate the CSV again from the original report before using those columns.
+
 - **Corrected Baidu's figures.** The index showed its 2023 emissions and water use as 2025. For 2025 they are 781,831.8 tCO2e location-based, 693,053.2 tCO2e market-based and 1,547,476.4 tonnes of water. Its grades do not change. Zero grades for Tenstorrent, Perplexity, StepFun, Novita AI and xAI are now confirmed on pages our check could not open before.
 - The calibration leaderboard now shows tests on readings we did not fit in their own table, apart from the data behind our GPU formula. The dataset catalogue says how each dataset was used. No estimate changes.
 - The site is easier to use with a keyboard or screen reader. Disclosure grades are read out, wide tables scroll from the keyboard, small grey labels have enough contrast, scrolling respects reduced motion, and company names stay readable on a phone with large text. CI now checks every page in a browser against WCAG 2.2 A and AA rules.

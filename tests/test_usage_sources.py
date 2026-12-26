@@ -93,10 +93,14 @@ class SourceAccounting(unittest.TestCase):
         self.assertEqual(rep["total"]["out"], 200)
 
     def test_no_aggregate_estimation(self):
-        rep = self.run_report("--hermes-dir", self.root / "hermes")
+        rep = self.run_report("--hermes-dir", self.root / "hermes", "--procurement")
         self.assertEqual(rep["total"]["calls"], 0)
         self.assertFalse(rep["advice"])
         self.assertEqual(rep["usage_coverage"]["excluded_tokens"], 120)
+        proc = report.build_procurement_export(rep)
+        self.assertFalse(proc["by_provider"])
+        self.assertEqual(proc["usage_coverage"]["sources"][0]["aggregate_tokens"], 120)
+        self.assertIn("120", (self.root / "out" / "procurement_coverage.csv").read_text())
 
     def test_cumulative_before_filter_and_missing_cache(self):
         path = self.files["copilot"][0]

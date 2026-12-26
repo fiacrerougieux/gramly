@@ -259,6 +259,27 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertIn("provider-data-correction.yml", md)
         self.assertIn("provider-data-correction.yml", html)
 
+    def test_any_public_evidence_and_api_energy_are_separate(self):
+        index = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
+        page = bdi.render_rankings(index)
+        for role in ("host", "maker"):
+            rows = [c for c in index["companies"] if c["role"] == role]
+            counts = index["summary"]["coverage_by_role"][role]
+            public = sum(c["published_criteria"] for c in rows)
+            total = sum(c["applicable_criteria"] for c in rows)
+            frontier = sum(c["grades"]["per_request_energy"]["g"] == 3 for c in rows)
+            self.assertEqual(counts, dict(published_fields=public, applicable_fields=total,
+                                          companies=len(rows), api_energy=frontier))
+            section = page.split(f'id="{role}s">')[1].split("</section>")[0]
+            self.assertIn(f"Evidence on {public}/{total} fields", section)
+            self.assertIn(f"API energy {frontier}/{len(rows)}", section)
+        grades = {"per_request_energy": {"g": 2}, "hardware": {"g": 0}, "training": {"g": "na"}}
+        data = [{"role": "host", "grades": grades}]
+        self.assertEqual(bdi.coverage_by_role(data)["host"],
+                         dict(published_fields=1, applicable_fields=2, api_energy=0, companies=1))
+        grades["per_request_energy"]["g"] = 3
+        self.assertEqual(bdi.coverage_by_role(data)["host"]["api_energy"], 1)
+
     def test_rankings_follow_weighted_scores_and_ties(self):
         index = json.loads(bdi.OUT_JSON.read_text())
         page = bdi.render_rankings(index)

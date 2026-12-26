@@ -26,7 +26,9 @@ class Steps(unittest.TestCase):
         for first, then in (("pareto_study", "sync_web_constants"), ("scorecard", "sync_web_constants"),
                             ("build_comparison", "validate_hybrid"), ("validate_hybrid", "validate_load"),
                             ("validate_load", "sparse_decision"), ("audit_router_baselines", "headline_results"),
-                            ("headline_results", "build_disclosure_index")):
+                            ("headline_results", "build_disclosure_index"),
+                            ("build_disclosure_index", "build_reporting"),
+                            ("validate_light_load", "build_reporting")):
             self.assertLess(order.index(first), order.index(then), (first, then))
 
 

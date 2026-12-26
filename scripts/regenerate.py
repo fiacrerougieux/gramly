@@ -38,6 +38,7 @@ STEPS = (
     Step("task_study", slow=True),
     Step("routing_study", slow=True),
     Step("site_assets"),
+    Step("build_review"),
     Step("scorecard", ()),
     Step("sync_web_constants", ()),
     Step("audit_router_baselines", ("--offline", "--write-report"), ("--verify",),
@@ -70,6 +71,7 @@ STEPS = (
     Step("build_energy_gallery", ()),
     Step("headline_results"),
     Step("build_disclosure_index", ()),
+    Step("build_reporting"),
 )
 # Scripts with a --check that this command does not run, and why.
 EXCLUDED = {"refresh_orfeo": "needs the raw download, which is not in the repository"}

@@ -15,7 +15,7 @@ def versioned(name: str) -> str:
     return f"{name}?v={sha256(content.encode()).hexdigest()[:12]}"
 
 
-PAGES = ("docs/research.html", "docs/calculator.html", "docs/tools.html",
+PAGES = ("docs/research.html", "docs/calculator.html", "docs/tools.html", "docs/reporting.html",
          "docs/lab/datacenter.html", "docs/lab/label.html", "studies/comparison/compare.html")
 
 
@@ -30,7 +30,8 @@ def main(argv: list[str] | None = None) -> int:
     for source in PAGES:
         path = ROOT / source
         page = path.read_text(encoding="utf-8")
-        updated = re.sub(r'/(theme\.css|rankings\.css|meters\.css|meters\.js|meter-runs\.js)(?:\?v=[a-f0-9]+)?"',
+        updated = re.sub(r'/(theme\.css|rankings\.css|meters\.css|meters\.js|meter-runs\.js|'
+                         r'review\.css|review\.js|reconciliation\.js)(?:\?v=[a-f0-9]+)?"',
                          lambda m: '/' + versioned(m[1]) + '"', page)
         if page != updated:
             stale.append(source)

@@ -4,8 +4,10 @@ Gramly checks what AI companies publish about their energy use and tests energy 
 
 - [Rankings](https://fiacrerougieux.github.io/gramly/) list inference hosts and model makers separately, with dated sources.
 - [Research](https://fiacrerougieux.github.io/gramly/research.html) compares our estimates with meters and links to studies you can rerun. On 21 busy server runs across six systems the defaults averaged about 4 times the measured energy. On one lightly loaded server they were about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours).
+- [Disclosure decisions](https://fiacrerougieux.github.io/gramly/evidence.html) replays serving zones and publishes workload-specific server Wh per 1,000 output tokens. Savings are hypothetical. No factor bounds commercial inference.
 - [Calculator](https://fiacrerougieux.github.io/gramly/calculator.html) compares two configurations in the browser.
 - [Offline report](https://github.com/fiacrerougieux/gramly#offline-usage-report) reads local usage records with `grams-report`.
+- [Buyer worksheet](https://fiacrerougieux.github.io/gramly/reporting.html) checks a month of supplier allocations against an internal trigger. Use `grams-report --procurement` for a standalone copy. Break-even intensities are specific to a buyer’s gaps and threshold.
 - [Usage guide](https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md) covers CLI options, import formats and integrations.
 - [Methodology](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md) explains assumptions and exclusions.
 - [Reports index](https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md) separates reproducible checks from historical notes.

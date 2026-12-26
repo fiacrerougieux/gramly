@@ -1,0 +1,75 @@
+model,provider,reduction_mg,noisy_reduction_mg,equal_reduction_mg,capped_reduction_mg,eligible
+deepseek/deepseek-chat,DeepInfra,0.0,0.0,0.0,0.0,True
+deepseek/deepseek-chat,StreamLake,0.0,0.0,0.0,0.0,True
+deepseek/deepseek-r1-0528,DeepInfra,0.889691103,0.0,5.683513736,0.889691103,True
+deepseek/deepseek-r1-0528,SiliconFlow,10.02854272,0.0,12.141092881,10.02854272,True
+deepseek/deepseek-r1-0528,StreamLake,0.0,0.0,0.0,0.0,True
+google/gemma-3-12b-it,DeepInfra,0.786249382,0.0,0.786249382,0.0,True
+google/gemma-3-12b-it,NextBit,0.0,0.0,0.0,0.0,False
+google/gemma-3-27b-it,DeepInfra,3.12624991,0.059112852,3.12624991,3.12624991,True
+google/gemma-3-27b-it,Nebius,6.580537072,2.347334335,6.580537072,6.580537072,True
+google/gemma-3-27b-it,NextBit,0.0,0.0,0.0,0.0,True
+google/gemma-3-27b-it,Parasail,1.033871258,0.0,2.20453157,0.0,False
+meta-llama/llama-3.1-8b-instruct,Amazon Bedrock,0.0,0.0,0.0,0.0,False
+meta-llama/llama-3.1-8b-instruct,CoreWeave,0.862018794,0.0,0.862018794,0.0,False
+meta-llama/llama-3.1-8b-instruct,DeepInfra,0.0,0.0,0.0,0.0,True
+meta-llama/llama-3.1-8b-instruct,Groq,1.021972884,0.0,1.021972884,0.0,False
+meta-llama/llama-3.3-70b-instruct,AkashML,5.037284586,0.607236031,10.178006495,5.037284586,True
+meta-llama/llama-3.3-70b-instruct,Amazon Bedrock,0.0,0.0,0.0,0.0,False
+meta-llama/llama-3.3-70b-instruct,Cloudflare,3.043669185,0.306265156,3.684829522,0.0,False
+meta-llama/llama-3.3-70b-instruct,CoreWeave,5.91498127,0.0,5.91498127,0.0,False
+meta-llama/llama-3.3-70b-instruct,DeepInfra,2.225697274,0.0,4.028240727,2.225697274,True
+meta-llama/llama-3.3-70b-instruct,Groq,6.347185291,0.0,6.347185291,0.0,False
+meta-llama/llama-3.3-70b-instruct,Parasail,5.037284586,0.607236031,10.178006495,5.037284586,True
+meta-llama/llama-4-scout,DeepInfra,0.0,0.0,0.0,0.0,True
+mistralai/mistral-nemo,DeepInfra,0.063937013,0.0,0.063937013,1.245757309,True
+mistralai/mistral-nemo,Io Net,0.047546039,0.0,0.109585386,0.431257015,True
+mistralai/mistral-nemo,Mistral,0.0,0.0,0.0,0.0,False
+mistralai/mistral-nemo,NextBit,0.0,0.0,0.0,0.0,True
+mistralai/mistral-nemo,Parasail,0.047546039,0.0,0.109585386,0.431257015,True
+moonshotai/kimi-k2.5,Amazon Bedrock,0.0,0.0,0.0,0.0,True
+moonshotai/kimi-k2.5,SiliconFlow,0.0,0.0,0.0,0.0,True
+openai/gpt-oss-120b,AkashML,1.313584082,0.0,2.805973107,3.012262375,True
+openai/gpt-oss-120b,Amazon Bedrock,0.0,0.0,0.0,0.0,False
+openai/gpt-oss-120b,BaseTen,1.016157878,0.0,1.230215348,0.0,False
+openai/gpt-oss-120b,Cerebras,0.0,0.0,0.0,0.0,False
+openai/gpt-oss-120b,CoreWeave,2.198856966,0.0,2.198856966,3.645978988,True
+openai/gpt-oss-120b,Crusoe,7.501840198,0.0,7.501840198,14.619253862,True
+openai/gpt-oss-120b,DeepInfra,1.892332227,0.0,1.892332227,7.82351028,True
+openai/gpt-oss-120b,DigitalOcean,0.822898851,0.0,0.996245582,0.0,False
+openai/gpt-oss-120b,Google,1.407343269,0.0,3.000504003,0.0,False
+openai/gpt-oss-120b,Groq,2.485066375,0.0,2.485066375,0.0,False
+openai/gpt-oss-120b,Near AI,1.313584082,0.0,2.805973107,3.012262375,True
+openai/gpt-oss-120b,Nebius,3.265917243,0.0,3.265917243,0.0,False
+openai/gpt-oss-120b,Parasail,1.313584082,0.0,2.805973107,0.0,False
+openai/gpt-oss-120b,PrimeIntellect,1.313584082,0.0,2.805973107,0.0,False
+openai/gpt-oss-120b,SambaNova,0.0,0.0,0.0,0.0,False
+openai/gpt-oss-120b,SiliconFlow,0.997361712,0.0,1.2074597,0.0,False
+openai/gpt-oss-120b,Together,1.016157878,0.0,1.230215348,0.0,False
+openai/gpt-oss-120b,Venice,0.822898851,0.0,0.996245582,1.872717366,True
+openai/gpt-oss-20b,AkashML,0.874840235,0.0,1.859734974,1.351374489,True
+openai/gpt-oss-20b,Amazon Bedrock,0.0,0.0,0.0,0.0,False
+openai/gpt-oss-20b,CoreWeave,1.338697521,0.458107569,1.338697521,0.0,True
+openai/gpt-oss-20b,Darkbloom,0.874840235,0.0,1.859734974,1.351374489,True
+openai/gpt-oss-20b,DeepInfra,1.49801177,0.0,1.49801177,2.624631456,True
+openai/gpt-oss-20b,Groq,1.733339152,0.0,1.733339152,0.0,False
+openai/gpt-oss-20b,Parasail,0.874840235,0.0,1.859734974,1.351374489,True
+openai/gpt-oss-20b,PrimeIntellect,0.874840235,0.0,1.859734974,0.0,False
+openai/gpt-oss-20b,SiliconFlow,0.503934573,0.0,0.610090282,0.0,False
+qwen/qwen-2.5-72b-instruct,DeepInfra,0.0,0.0,0.0,0.0,True
+qwen/qwen3-14b,DeepInfra,1.436491194,0.0,1.436491194,1.436491194,True
+qwen/qwen3-14b,NextBit,0.0,0.0,0.0,0.0,True
+qwen/qwen3-30b-a3b,DeepInfra,0.0,0.0,0.0,0.0,True
+qwen/qwen3-32b,DeepInfra,1.195693374,0.0,1.833629732,0.0,True
+qwen/qwen3-32b,SiliconFlow,1.547092845,0.198436559,1.872993759,0.0,False
+qwen/qwen3-32b,Tenstorrent,1.018573646,0.0,1.233140007,1.018573646,True
+qwen/qwen3.5-397b-a17b,Alibaba,0.0,0.0,0.0,0.0,True
+qwen/qwen3.5-397b-a17b,DeepInfra,5.2509029,0.0,7.642582607,5.2509029,True
+qwen/qwen3.5-397b-a17b,Parasail,7.980036559,1.466507729,15.770263914,7.980036559,True
+qwen/qwen3.5-397b-a17b,StreamLake,0.0,0.0,0.0,0.0,True
+qwen/qwen3.5-397b-a17b,Venice,4.491793118,0.85970666,5.438006196,4.491793118,True
+z-ai/glm-5,Amazon Bedrock,0.0,0.0,0.0,0.0,True
+z-ai/glm-5,Baidu,0.0,0.0,0.0,0.0,True
+z-ai/glm-5,SiliconFlow,4.853153292,0.0,4.672841073,4.853153292,True
+z-ai/glm-5,StreamLake,0.0,0.0,0.0,0.0,True
+z-ai/glm-5,Z.AI,0.0,0.0,0.0,0.0,True

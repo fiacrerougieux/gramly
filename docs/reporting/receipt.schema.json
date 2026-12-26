@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fiacrerougieux.github.io/gramly/reporting/receipt.schema.json",
+  "title": "Gramly serving receipt v1, one attempt and revision",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "alias": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "label": {"type": "string", "pattern": "\\S", "maxLength": 160},
+    "optional": {"type": ["string", "null"], "pattern": "\\S", "maxLength": 160},
+    "tokens": {"type": ["integer", "null"], "minimum": 0, "maximum": 9007199254740991},
+    "wh": {"type": ["number", "null"], "minimum": 0},
+    "utc": {"type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"},
+    "window": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "total_wh", "idle_wh", "share", "driver"],
+      "properties": {
+        "id": {"$ref": "#/$defs/alias", "description": "Unique meter reading interval within supplier."},
+        "total_wh": {"type": "number", "minimum": 0},
+        "idle_wh": {"$ref": "#/$defs/wh", "description": "Idle pool subtracted from the full window. Null when using all energy."},
+        "share": {"type": "number", "minimum": 0, "maximum": 1},
+        "driver": {"$ref": "#/$defs/label"}
+      }
+    }
+  },
+  "required": [
+    "schema", "attempt_id", "supplier", "account", "service", "endpoint", "served_model", "model_version",
+    "started_utc", "ended_utc", "mode", "outcome", "input_tokens", "output_tokens", "cache_read_tokens",
+    "cache_write_tokens", "locations", "locations_complete", "hardware", "precision", "utilisation",
+    "energy_wh", "basis", "scope", "idle_rule", "pue", "method_version", "evidence_ref", "uncertainty_wh",
+    "revision", "correction_of"
+  ],
+  "properties": {
+    "schema": {"const": "gramly.receipt.v1"},
+    "attempt_id": {"$ref": "#/$defs/alias"},
+    "supplier": {"$ref": "#/$defs/label"},
+    "account": {"$ref": "#/$defs/alias"},
+    "service": {"$ref": "#/$defs/label"},
+    "endpoint": {"$ref": "#/$defs/label"},
+    "served_model": {"$ref": "#/$defs/optional"},
+    "model_version": {"$ref": "#/$defs/optional"},
+    "started_utc": {"$ref": "#/$defs/utc"},
+    "ended_utc": {"$ref": "#/$defs/utc"},
+    "mode": {"enum": ["realtime", "batch", "unknown"]},
+    "outcome": {"enum": ["success", "error", "cancelled", "unknown"]},
+    "input_tokens": {"$ref": "#/$defs/tokens"},
+    "output_tokens": {"$ref": "#/$defs/tokens"},
+    "cache_read_tokens": {"$ref": "#/$defs/tokens"},
+    "cache_write_tokens": {"$ref": "#/$defs/tokens"},
+    "locations": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["region", "grid_zone", "energy_wh"],
+        "properties": {
+          "region": {"$ref": "#/$defs/label"},
+          "grid_zone": {"$ref": "#/$defs/optional"},
+          "energy_wh": {"$ref": "#/$defs/wh"}
+        }
+      },
+      "description": "Actual execution only. Split Wh sum to request Wh for a complete allocation."
+    },
+    "locations_complete": {"type": "boolean"},
+    "hardware": {"$ref": "#/$defs/optional"},
+    "precision": {"$ref": "#/$defs/optional"},
+    "utilisation": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "energy_wh": {"$ref": "#/$defs/wh"},
+    "basis": {"enum": ["measured", "allocated", "modelled", "unknown"]},
+    "scope": {"enum": ["facility", "it", "gpu", "unknown"]},
+    "idle_rule": {"enum": ["full", "above_idle", "unknown"]},
+    "window": {"$ref": "#/$defs/window"},
+    "pue": {"type": ["number", "null"], "minimum": 1, "description": "Separate multiplier for IT Wh only. Never applied to facility or GPU energy."},
+    "method_version": {"$ref": "#/$defs/label"},
+    "evidence_ref": {"$ref": "#/$defs/optional", "description": "For an exclusive measurement, a unique meter interval alias."},
+    "uncertainty_wh": {"$ref": "#/$defs/wh"},
+    "revision": {"type": "integer", "minimum": 1},
+    "correction_of": {"type": ["integer", "null"], "minimum": 1}
+  },
+  "if": {"properties": {"basis": {"const": "allocated"}}},
+  "then": {"required": ["window"]}
+}
