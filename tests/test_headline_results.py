@@ -47,7 +47,7 @@ class HeadlineResults(unittest.TestCase):
                 "About 439 of 645 hours had no requests, so it was about 30 times too low. 15 of 17 models fell short.")
         self.assertEqual(headline.problems("page", good, self.data), [])
         for old, new in (("3.8", "3.9"), ("2.4 to", "2.1 to"), ("21 busy", "18 busy"), ("1/21", "2/21"), ("439", "440"),
-                         ("30 times", "20 times"), ("15 of 17", "14 of 17"), ("fell short", "are confident picks")):
+                         ("30 times", "20 times"), ("1/21 in band", "our range contained 2 of the 21 readings"), ("15 of 17", "14 of 17"), ("fell short", "are confident picks")):
             with self.subTest(new):
                 self.assertTrue(headline.problems("page", good.replace(old, new), self.data))
 
