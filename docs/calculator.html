@@ -1799,7 +1799,7 @@ function providerPlot(){
  const X=v=>((Math.log10(v)-a)/(b-a)*100).toFixed(2)+"%";
  $("provTicks").innerHTML=Array.from({length:b-a+1},(_,i)=>`<span style="left:${X(10**(a+i))}">${grams(10**(a+i))}</span>`).join("");
  const plot=$("provPlot"),focused=plot.contains(document.activeElement);
- plot.innerHTML=rows.map(x=>`<button type="button" class="pp" data-p="${x.i}" aria-pressed="${x===sel}" aria-label="${esc(x.p.name)}: ${grams(x.mid)}, range ${grams(x.lo)} to ${grams(x.hi)}"><span>${esc(x.p.name)}${served(x.p,m)===false?" (not offered)":""}</span><span class="pp-track" style="--lo:${X(x.lo)};--mid:${X(x.mid)};--hi:${X(x.hi)};--slo:${X(sel.lo)};--shi:${X(sel.hi)}"><i></i></span><b>${grams(x.mid)}</b></button>`).join("");
+ plot.innerHTML=rows.map(x=>`<button type="button" class="pp" data-p="${x.i}" aria-pressed="${x===sel}" title="Range ${grams(x.lo)} to ${grams(x.hi)}"><span>${esc(x.p.name)}${served(x.p,m)===false?" (not offered)":""}</span><span class="pp-track" style="--lo:${X(x.lo)};--mid:${X(x.mid)};--hi:${X(x.hi)};--slo:${X(sel.lo)};--shi:${X(sel.hi)}"><i></i></span><b>${grams(x.mid)}</b></button>`).join("");
  if(focused)plot.querySelector("[aria-pressed=true]").focus({preventScroll:true});
 }
 function render(){
@@ -2335,7 +2335,7 @@ $("ptbl").querySelector("thead").addEventListener("click",e=>{
 $("pinsp").addEventListener("click",e=>{
  const b=e.target.closest("#pload");if(!b)return;
  S.m=+b.dataset.idx;sync();
- $("ctl").scrollIntoView({behavior:"smooth",block:"center"});
+ $("ctl").scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',block:"center"});
 });
 renderPareto();
 

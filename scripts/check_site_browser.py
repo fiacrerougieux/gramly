@@ -1,8 +1,15 @@
-"""Optional offline site checks. Run with Python and Playwright browsers installed."""
+"""Offline site checks in a real browser: layout, controls and accessibility. CI runs them in Chromium.
+
+    python3 scripts/check_site_browser.py [chromium] [firefox] [webkit]
+
+Needs Playwright and its browsers. Set AXE_JS to the path of axe.min.js, from the axe-core npm package,
+to include the accessibility scan. Neither tool ships with Gramly.
+"""
 import contextlib
 import io
 import json
 import math
+import os
 from pathlib import Path
 import shlex
 import sys
@@ -10,6 +17,9 @@ from urllib.parse import urlsplit
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 BASE = "http://localhost/gramly/"
+PAGES = ("index", "calculator", "tools", "research", "copilot", "compare", "disclosure-index",
+         "lab/gallery", "lab/calibration", "lab/datacenter", "lab/label")
+WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 sys.path.insert(0, str(DOCS.parent))
 
 import label  # noqa: E402
@@ -47,6 +57,23 @@ def check_label_download(page):
         assert math.isclose(band["mid"], band["usage_g_mid"] + band["embodied_g"])
         for stat in ("low", "mid", "high"):
             assert math.isclose(band[stat], cli[py]["total_g_" + stat], abs_tol=.00011, rel_tol=.01)
+
+
+def check_accessibility(browser, axe):
+    """No page may break a WCAG 2.2 A or AA rule that axe can test, on a phone or a desktop, light or dark."""
+    found = []
+    for scheme in ("light", "dark"):
+        for width in (390, 1440):
+            page = browser.new_page(viewport={"width": width, "height": 800}, color_scheme=scheme, reduced_motion="reduce")
+            page.route("**/*", serve)
+            for name in PAGES:
+                page.goto(BASE + name + ".html")
+                page.evaluate(axe)
+                result = page.evaluate("tags => axe.run(document, {runOnly: tags, resultTypes: ['violations']})", WCAG)
+                found += [f"{name} {scheme} {width}px: {v['id']} on {len(v['nodes'])} element(s), first {v['nodes'][0]['target']}"
+                          for v in result["violations"]]
+            page.close()
+    assert not found, "\n" + "\n".join(found)
 
 
 def check(browser):
@@ -335,6 +362,8 @@ def check(browser):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
         for link in nav.locator("a").all():
             assert link.evaluate("a => a.scrollWidth <= a.clientWidth")
+        # A company name squeezed into a sliver breaks one letter per line without widening the page.
+        assert page.locator(".company > summary strong").evaluate_all("names => names.every(n => n.clientWidth >= 150)"), name
     assert not errors, errors
     page.close()
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
@@ -362,4 +391,7 @@ if __name__ == "__main__":
         for engine in sys.argv[1:] or ["chromium"]:
             with getattr(playwright, engine).launch() as browser:
                 check(browser)
+                if axe := os.environ.get("AXE_JS"):
+                    check_accessibility(browser, Path(axe).read_text(encoding="utf-8"))
+                    print(engine, "accessibility OK")
                 print(engine, "passed")

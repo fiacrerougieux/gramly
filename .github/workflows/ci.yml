@@ -117,6 +117,27 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: python3 scripts/source_review.py list --base "$BASE_SHA" >> "$GITHUB_STEP_SUMMARY"
 
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Install a browser and the accessibility rules
+        # Used only by this check. Neither is a dependency of Gramly.
+        run: |
+          python3 -m pip install playwright==1.64.0
+          python3 -m playwright install --with-deps chromium
+          npm ci --ignore-scripts --prefix .github/site-check
+      - name: Check layout, controls and accessibility of the site
+        run: AXE_JS=.github/site-check/node_modules/axe-core/axe.min.js python3 scripts/check_site_browser.py
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20

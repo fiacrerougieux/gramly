@@ -2388,7 +2388,7 @@ h1 span{color:var(--accent)}
   </div>
   <p class="note" id="diff-share-msg" aria-live="polite" style="min-height:18px;margin:0 0 8px"></p>
   <div class="diff-kpis" id="diff-kpis" aria-live="polite"></div>
-  <div class="diff-wrap">
+  <div class="diff-wrap" role="region" aria-label="Comparison table" tabindex="0">
     <table class="diff-tbl" id="diff-tbl">
       <thead><tr><th>Metric (1k in, 1k out)</th><th id="th-a">Model A</th><th id="th-b">Model B</th><th>Difference</th></tr></thead>
       <tbody id="diff-body"></tbody>
@@ -2417,7 +2417,7 @@ h1 span{color:var(--accent)}
 <section id="cite" aria-labelledby="sec-cite" style="margin-top:28px">
   <h2 id="sec-cite">Cite this gallery</h2>
   <p class="note">If you use the cards, the ranges or <code>energy_gallery.json</code>, please cite this:</p>
-  <pre id="bibtex-box" style="background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px;overflow-x:auto;font-size:12.5px;line-height:1.5">@misc{gramly_energy_gallery_2026,
+  <pre id="bibtex-box" role="region" aria-label="BibTeX citation" tabindex="0" style="background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px;overflow-x:auto;font-size:12.5px;line-height:1.5">@misc{gramly_energy_gallery_2026,
   title        = {Gramly Energy gallery},
   author       = {Rougieux, Fiacre and Gramly Contributors},
   year         = {2026},
@@ -2822,7 +2822,7 @@ h1 span{color:var(--accent)}
       if (cmp.dataset.slot === 'a') selA.value = cmp.dataset.model;
       else selB.value = cmp.dataset.model;
       updateDiff(true);
-      document.getElementById('compare').scrollIntoView({behavior: 'smooth', block: 'start'});
+      document.getElementById('compare').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
       return;
     }
     const btn = e.target.closest('.viz-btn');

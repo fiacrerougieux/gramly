@@ -55,7 +55,8 @@
     members.forEach(({dot}, i) => { dot.hidden = !expanded && i >= limit; });
     more.hidden = members.length <= limit;
     more.textContent = expanded ? 'Less' : level === 0 ? 'View all ' + members.length : '+' + (members.length - limit);
-    more.setAttribute('aria-label', expanded ? 'Show fewer companies' : 'Show all ' + members.length + ' companies');
+    more.setAttribute('aria-label', expanded ? 'Less, show fewer companies'
+      : level === 0 ? more.textContent + ' companies' : more.textContent + ', show all ' + members.length + ' companies');
   }
 
   const levels = [3, 2, 1, 0].map(level => {
@@ -216,8 +217,7 @@
       const title = level ? rubric[key][level] : 'No qualifying evidence';
       total.textContent = group.length;
       button.replaceChildren(grade, level ? levelLabels[key][level - 1] : 'None found', total);
-      button.title = title;
-      button.setAttribute('aria-label', 'Grade ' + level + ' of 3, ' + title + ', ' + group.length + ' companies');
+      button.title = title + ' (' + group.length + (group.length === 1 ? ' company)' : ' companies)');
       button.disabled = !group.length;
       for (const {dot, name} of group) {
         dot.title = name + ' · ' + title;

@@ -46,7 +46,8 @@ Never attach your own usage logs, exports or reports to an issue. A few lines fr
 4. Run `python3 scripts/no_network.py -- python3 scripts/validate_model.py --json` to inspect the `grouped_cv` training fits. Keep publisher groups aligned across ML.ENERGY and InferenceX in both outer and inner folds. Keep Model validation GPU scores independent of host and facility conversions. Use the Wall measurements snapshot for server AC comparisons and refresh the GPU coverage summary in `token_carbon.py` when the measured groups change.
 5. Changes to rack profiles affect GPU-only benchmark conversions and browser constants. After a method or data change, `regenerate.py` moves digests, input hashes and report figures. Commit them in the same pull request and say why they moved.
 6. If you changed `app/`, run `(cd app && bunx tsc --noEmit && python3 ../scripts/no_network.py -- bun test)` and `python3 scripts/build_npm.py` locally. The tests start an authenticated Python estimator on a temporary loopback port.
-7. Add a line to `CHANGELOG.md` under Unreleased.
+7. If you changed the site, `python3 scripts/check_site_browser.py` tests it in a browser. CI runs it with an accessibility scan. The script says what it needs.
+8. Add a line to `CHANGELOG.md` under Unreleased.
 
 Don't add a dependency to the estimator, report or router: they run on the Python standard library. Scripts that need a package pin it and say so.
 
