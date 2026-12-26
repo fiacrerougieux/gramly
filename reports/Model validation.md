@@ -1,6 +1,6 @@
 # Model validation report
 
-*Generated: 2026-12-25 (`grams-per-token v0.13.0`) by `scripts/validate_model.py`.*
+*Generated: 2026-12-26 (`grams-per-token v0.13.0`) by `scripts/validate_model.py`.*
 
 Offline calibration and validation across vendored ML.ENERGY v3, SemiAnalysis InferenceX and MLCommons MaxQ wall measurements.
 
@@ -149,7 +149,7 @@ For a 500/500 dense 70B prompt at Google PUE `1.09` (`0.245 Wh` vs Google Aug 20
 | Deployment scenario | Total `hi / lo` | Grid + BTM variance share | IT energy variance share | PUE variance share |
 |---|---:|---:|---:|---:|
 | Pinned clean (Azure Sweden, DeepSeek-R1) | 11.0× | 0.0% | 99.9% | 0.1% |
-| Multi-region neocloud (DeepInfra, DeepSeek-R1) | 29.1× | 44.6% | 55.0% | 0.4% |
+| Multi-region neocloud (DeepInfra, DeepSeek-R1) | 38.0× | 53.3% | 46.4% | 0.3% |
 | Unpinned + BTM (OpenAI, Llama-3.3-70B) | 4.0× | 4.7% | 93.8% | 1.5% |
 | Unpinned + closed size (OpenAI, GPT-4o 200B est) | 5.3× | 3.3% | 95.7% | 1.0% |
 

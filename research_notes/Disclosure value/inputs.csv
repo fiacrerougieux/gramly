@@ -1,7 +1,7 @@
 path,sha256,scope
-data/disclosure_index.json,205c6708c133c687578ecd8d15c14ffbc85654a1ab5ec9a65d04bc85df2d40ec,Company grades and provider links
+data/disclosure_index.json,89dff509cd42ac4e77d82016ed360870fd61aef4e60ce17df182e6a9b6c44e93,Company grades and provider links
 data/openrouter_endpoints_snapshot.json,6e5eea3c6c380b5be7c20ab18cd9a94fd1ac8036ddafa6cdb9b013e37e4ebae2,Endpoint availability and prices
-reports/Router baseline audit.manifest.json,885ce1faa3edd18146e6b0909d90c2c40ecf555bfd74e987d111445ac1cd0d47,"Workload, original sources, input hashes and result digest"
+reports/Router baseline audit.manifest.json,d94a53726f84d40bc449eb397414335aaa6b99b9bba2c326f97fa150832c329d,"Workload, original sources, input hashes and result digest"
 data/mlperf_power_runs.json,140bd6b2bc720a2650a4038040aaa9d1fc75bf56ad57c40e114715dc4b5aafe5,"MLCommons power logs and credited throughput, Apache-2.0"
 data/orfeo_llm_server.json,51a052129e6ae1fd14c79ff014354fc8d183deec410f7edbc8a9243d8013c7c3,"ORFEO PDU and API data, Area Science Park, CC BY 4.0"
 scripts/routing_study.py,389666f026f897ec1ae84ad1f6256502ba25ceb032034c50c192fc6594df1b50,Joint placement and facility overhead assumptions

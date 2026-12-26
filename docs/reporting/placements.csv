@@ -1,8 +1,8 @@
 model,provider,company,linked_role,location_grade,checked,recheck_failed,endpoints,endpoint_count,zones,zone_count,reduction_mg,p_recommend,p_withdraw,p_reverse,p_unchanged
 deepseek/deepseek-chat,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp4/flex|deepinfra/fp4,2,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,0.0,0,0,0,1.0
 deepseek/deepseek-chat,StreamLake,,unlinked,,,,streamlake,1,CN,1,0.0,,,,
-deepseek/deepseek-r1-0528,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp4/flex|deepinfra/fp4,2,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,0.889691103,0,0,0,1.0
-deepseek/deepseek-r1-0528,SiliconFlow,SiliconFlow,host,0,2026-12-24,,siliconflow/fp8,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,10.02854272,0.059,0,0,0.941
+deepseek/deepseek-r1-0528,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp4/flex|deepinfra/fp4,2,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,33.083892826,0,0,0,1.0
+deepseek/deepseek-r1-0528,SiliconFlow,SiliconFlow,host,0,2026-12-24,,siliconflow/fp8,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,13.253760557,0.059,0,0,0.941
 deepseek/deepseek-r1-0528,StreamLake,,unlinked,,,,streamlake,1,CN,1,0.0,,,,
 google/gemma-3-12b-it,NextBit,,unlinked,,,,nextbit/int4,1,ES,1,0.0,,,,
 google/gemma-3-12b-it,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/bf16/flex|deepinfra/bf16|deepinfra/bf16/priority,3,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,0.786249382,0,0.333333333,0,0.666666667
@@ -10,39 +10,39 @@ google/gemma-3-27b-it,NextBit,,unlinked,,,,nextbit/fp8,1,ES,1,0.0,,,,
 google/gemma-3-27b-it,Nebius,Nebius,host,2,2026-12-24,,nebius/fp8,1,FI|FR|GB|IS|US-CENT-SWPP|US-MIDA-PJM,6,6.580537072,0.5,0,0,0.5
 google/gemma-3-27b-it,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp8/flex|deepinfra/fp8|deepinfra/fp8/priority,3,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,3.12624991,0,0,0,1.0
 google/gemma-3-27b-it,Parasail,Parasail,host,0,2026-12-24,,parasail/fp8,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,1.033871258,0.086,0,0,0.914
-meta-llama/llama-3.1-8b-instruct,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp8,1,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,0.0,0.333333333,0,0,0.666666667
-meta-llama/llama-3.1-8b-instruct,CoreWeave,CoreWeave,host,1,2026-12-24,,coreweave/bf16,1,US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-NEVP|US-NY-NYIS|US-SE-SOCO|US-TEX-ERCO,8,0.862018794,0.125,0,0,0.875
+meta-llama/llama-3.1-8b-instruct,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp8,1,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,1.330491252,0.333333333,0,0,0.666666667
+meta-llama/llama-3.1-8b-instruct,CoreWeave,CoreWeave,host,1,2026-12-24,,coreweave/bf16,1,US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-NEVP|US-NY-NYIS|US-SE-SOCO|US-TEX-ERCO,8,1.137424362,0.125,0,0,0.875
 meta-llama/llama-3.1-8b-instruct,Amazon Bedrock,AWS (Bedrock),host,3,2026-12-24,,amazon-bedrock/us-east-1,1,US-MIDA-PJM,1,0.0,,,,
-meta-llama/llama-3.1-8b-instruct,Groq,Groq,host,2,2026-12-24,,groq,1,AU-NSW|CA-AB|CA-BC|CA-QC|FI|GB|SA|US-MIDW-MISO|US-NW-AVA|US-TEX-ERCO,10,1.021972884,0,0,0,1.0
-meta-llama/llama-3.3-70b-instruct,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/turbo,1,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,2.225697274,0.333333333,0,0,0.666666667
-meta-llama/llama-3.3-70b-instruct,Cloudflare,Cloudflare (Workers AI),host,1,2026-12-24,,cloudflare/fp8,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,3.043669185,0.059,0,0,0.941
-meta-llama/llama-3.3-70b-instruct,AkashML,,unlinked,,,,akashml/fp8,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,5.037284586,0.086,0,0,0.914
-meta-llama/llama-3.3-70b-instruct,Parasail,Parasail,host,0,2026-12-24,,parasail/fp8,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,5.037284586,0.086,0,0,0.914
-meta-llama/llama-3.3-70b-instruct,CoreWeave,CoreWeave,host,1,2026-12-24,,coreweave/fp16,1,US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-NEVP|US-NY-NYIS|US-SE-SOCO|US-TEX-ERCO,8,5.91498127,0.125,0,0,0.875
+meta-llama/llama-3.1-8b-instruct,Groq,Groq,host,2,2026-12-24,,groq,1,AU-NSW|CA-AB|CA-BC|CA-QC|FI|GB|SA|US-MIDW-MISO|US-NW-AVA|US-TEX-ERCO,10,1.682946248,0,0,0,1.0
+meta-llama/llama-3.3-70b-instruct,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/turbo,1,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,14.760511031,0.333333333,0,0,0.666666667
+meta-llama/llama-3.3-70b-instruct,AkashML,,unlinked,,,,akashml/fp8,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,7.924666718,0.086,0,0,0.914
+meta-llama/llama-3.3-70b-instruct,Parasail,Parasail,host,0,2026-12-24,,parasail/fp8,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,7.924666718,0.086,0,0,0.914
+meta-llama/llama-3.3-70b-instruct,Cloudflare,Cloudflare (Workers AI),host,1,2026-12-24,,cloudflare/fp8,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,4.211346032,0.059,0,0,0.941
+meta-llama/llama-3.3-70b-instruct,CoreWeave,CoreWeave,host,1,2026-12-24,,coreweave/fp16,1,US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-NEVP|US-NY-NYIS|US-SE-SOCO|US-TEX-ERCO,8,7.852151082,0.125,0,0,0.875
 meta-llama/llama-3.3-70b-instruct,Amazon Bedrock,AWS (Bedrock),host,3,2026-12-24,,amazon-bedrock/us-east-1,1,US-MIDA-PJM,1,0.0,,,,
-meta-llama/llama-3.3-70b-instruct,Groq,Groq,host,2,2026-12-24,,groq,1,AU-NSW|CA-AB|CA-BC|CA-QC|FI|GB|SA|US-MIDW-MISO|US-NW-AVA|US-TEX-ERCO,10,6.347185291,0,0,0,1.0
+meta-llama/llama-3.3-70b-instruct,Groq,Groq,host,2,2026-12-24,,groq,1,AU-NSW|CA-AB|CA-BC|CA-QC|FI|GB|SA|US-MIDW-MISO|US-NW-AVA|US-TEX-ERCO,10,10.996392839,0,0,0,1.0
 meta-llama/llama-4-scout,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp8/flex|deepinfra/fp8|deepinfra/fp8/priority,3,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,0.0,0,0,0,1.0
 mistralai/mistral-nemo,Mistral,Mistral,maker,,,,mistral/eu,1,FR,1,0.0,,,,
 mistralai/mistral-nemo,NextBit,,unlinked,,,,nextbit/int4,1,ES,1,0.0,,,,
 mistralai/mistral-nemo,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp8/flex|deepinfra/fp8,2,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,0.063937013,0,0.333333333,0,0.666666667
 mistralai/mistral-nemo,Io Net,,unlinked,,,,io-net/fp8,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,0.047546039,0,0.086,0,0.914
 mistralai/mistral-nemo,Parasail,Parasail,host,0,2026-12-24,,parasail/fp8,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,0.047546039,0,0.086,0,0.914
-moonshotai/kimi-k2.5,SiliconFlow,SiliconFlow,host,0,2026-12-24,,siliconflow/int4,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,0.0,0.059,0,0,0.941
+moonshotai/kimi-k2.5,SiliconFlow,SiliconFlow,host,0,2026-12-24,,siliconflow/int4,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,6.049049349,0.059,0,0,0.941
 moonshotai/kimi-k2.5,Amazon Bedrock,AWS (Bedrock),host,3,2026-12-24,,amazon-bedrock/us-east-2,1,US-MIDA-PJM,1,0.0,,,,
-openai/gpt-oss-120b,Nebius,Nebius,host,2,2026-12-24,,nebius/fp4,1,FI|FR|GB|IS|US-CENT-SWPP|US-MIDA-PJM,6,3.265917243,0.5,0,0,0.5
-openai/gpt-oss-120b,SiliconFlow,SiliconFlow,host,0,2026-12-24,,siliconflow/fp8,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,0.997361712,0,0,0,1.0
+openai/gpt-oss-120b,Nebius,Nebius,host,2,2026-12-24,,nebius/fp4,1,FI|FR|GB|IS|US-CENT-SWPP|US-MIDA-PJM,6,2.937425351,0.5,0,0,0.5
 openai/gpt-oss-120b,Crusoe,Crusoe,host,2,2026-12-24,,crusoe/bf16,1,IS|NO|US-MIDA-PJM|US-NW-NEVP|US-TEX-ERCO,5,7.501840198,0.4,0,0,0.6
 openai/gpt-oss-120b,CoreWeave,CoreWeave,host,1,2026-12-24,,coreweave/fp4,1,US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-NEVP|US-NY-NYIS|US-SE-SOCO|US-TEX-ERCO,8,2.198856966,0.125,0,0,0.875
+openai/gpt-oss-120b,SiliconFlow,SiliconFlow,host,0,2026-12-24,,siliconflow/fp8,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,0.997361712,0,0,0,1.0
 openai/gpt-oss-120b,BaseTen,Baseten,host,1,2026-12-24,,baseten/fp4|baseten/fp4/us,2,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,1.016157878,0,0,0,1.0
-openai/gpt-oss-120b,Venice,Venice AI,host,1,2026-12-24,,venice/int4,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,0.822898851,0,0,0,1.0
 openai/gpt-oss-120b,Amazon Bedrock,AWS (Bedrock),host,3,2026-12-24,,amazon-bedrock/eu-west-1,1,IE,1,0.0,,,,
 openai/gpt-oss-120b,Near AI,,unlinked,,,,near-ai/fp4,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,1.313584082,0.01,0,0,0.99
 openai/gpt-oss-120b,AkashML,,unlinked,,,,akashml/fp4,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,1.313584082,0.01,0,0,0.99
 openai/gpt-oss-120b,PrimeIntellect,,unlinked,,,,primeintellect/fp4,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,1.313584082,0.01,0,0,0.99
 openai/gpt-oss-120b,Parasail,Parasail,host,0,2026-12-24,,parasail/fp4|parasail/fast,2,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,1.313584082,0,0,0,1.0
-openai/gpt-oss-120b,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/bf16,1,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,1.892332227,0,0,0,1.0
-openai/gpt-oss-120b,Together,Together,host,1,2026-12-24,,together,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,1.016157878,0,0,0,1.0
+openai/gpt-oss-120b,Venice,Venice AI,host,1,2026-12-24,,venice/int4,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,0.822898851,0,0,0,1.0
 openai/gpt-oss-120b,Google,Google Cloud (Vertex),host,1,2026-12-24,,google-vertex/global,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,1.407343269,0.01,0,0,0.99
+openai/gpt-oss-120b,Together,Together,host,1,2026-12-24,,together,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,1.016157878,0,0,0,1.0
+openai/gpt-oss-120b,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/bf16,1,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,1.892332227,0,0,0,1.0
 openai/gpt-oss-120b,DigitalOcean,DigitalOcean (Gradient AI),host,2,2026-12-24,,digitalocean,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,0.822898851,0,0,0,1.0
 openai/gpt-oss-120b,Amazon Bedrock,AWS (Bedrock),host,3,2026-12-24,,amazon-bedrock,1,US-MIDA-PJM|US-NW-PACW,2,0.0,0,0,0,1.0
 openai/gpt-oss-120b,SambaNova,SambaNova,host,1,2026-12-24,,sambanova,1,US-CAL-CISO,1,0.0,,,,
@@ -62,15 +62,15 @@ qwen/qwen-2.5-72b-instruct,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp8/
 qwen/qwen3-14b,NextBit,,unlinked,,,,nextbit/int4,1,ES,1,0.0,,,,
 qwen/qwen3-14b,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp8/flex|deepinfra/fp8|deepinfra/fp8/priority,3,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,1.436491194,0.5,0,0,0.5
 qwen/qwen3-30b-a3b,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp8/flex|deepinfra/fp8|deepinfra/fp8/priority,3,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,0.0,0,0,0,1.0
-qwen/qwen3-32b,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp8/flex|deepinfra/fp8|deepinfra/fp8/priority,3,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,1.195693374,0,0,0,1.0
-qwen/qwen3-32b,SiliconFlow,SiliconFlow,host,0,2026-12-24,,siliconflow/fp8,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,1.547092845,0.059,0,0,0.941
-qwen/qwen3-32b,Tenstorrent,Tenstorrent,host,0,2026-12-24,,tenstorrent/fp8,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,1.018573646,0,0,0,1.0
-qwen/qwen3.5-397b-a17b,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp8/flex|deepinfra/fp8|deepinfra/fp8/priority,3,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,5.2509029,0,0,0,1.0
-qwen/qwen3.5-397b-a17b,Parasail,Parasail,host,0,2026-12-24,,parasail/fp8,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,7.980036559,0.086,0,0,0.914
-qwen/qwen3.5-397b-a17b,Venice,Venice AI,host,1,2026-12-24,,venice,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,4.491793118,0.059,0,0,0.941
+qwen/qwen3-32b,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp8/flex|deepinfra/fp8|deepinfra/fp8/priority,3,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,6.964651524,0,0,0,1.0
+qwen/qwen3-32b,SiliconFlow,SiliconFlow,host,0,2026-12-24,,siliconflow/fp8,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,2.16823474,0.059,0,0,0.941
+qwen/qwen3-32b,Tenstorrent,Tenstorrent,host,0,2026-12-24,,tenstorrent/fp8,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,1.480127362,0,0,0,1.0
+qwen/qwen3.5-397b-a17b,DeepInfra,DeepInfra,host,1,2026-12-24,,deepinfra/fp8/flex|deepinfra/fp8|deepinfra/fp8/priority,3,CA-ON|US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO,6,25.344308,0,0,0,1.0
+qwen/qwen3.5-397b-a17b,Parasail,Parasail,host,0,2026-12-24,,parasail/fp8,1,AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,22,12.50561506,0.086,0,0,0.914
+qwen/qwen3.5-397b-a17b,Venice,Venice AI,host,1,2026-12-24,,venice,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,6.478314639,0.059,0,0,0.941
 qwen/qwen3.5-397b-a17b,Alibaba,Alibaba (Qwen),maker,,,,alibaba,1,SG,1,0.0,,,,
 qwen/qwen3.5-397b-a17b,StreamLake,,unlinked,,,,streamlake,1,CN,1,0.0,,,,
-z-ai/glm-5,SiliconFlow,SiliconFlow,host,0,2026-12-24,,siliconflow/fp8,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,4.853153292,0.059,0,0,0.941
+z-ai/glm-5,SiliconFlow,SiliconFlow,host,0,2026-12-24,,siliconflow/fp8,1,US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO,14,15.414133785,0.059,0,0,0.941
 z-ai/glm-5,Z.AI,Z.AI,maker,,,,z-ai/fp8,1,SG,1,0.0,,,,
 z-ai/glm-5,Amazon Bedrock,AWS (Bedrock),host,3,2026-12-24,,amazon-bedrock,1,US-MIDA-PJM|US-NW-PACW,2,0.0,0,0,0,1.0
 z-ai/glm-5,StreamLake,,unlinked,,,,streamlake/fp8,1,CN,1,0.0,,,,

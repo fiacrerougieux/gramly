@@ -14,7 +14,7 @@
         "name": "US EPA eGRID2023 Rev 2 + IPCC 2014 upstream lifecycle harmonisation",
         "url": "https://www.epa.gov/egrid",
         "basis": "lifecycle",
-        "note": "EPA eGRID2023 direct combustion output rates (direct_intensity) harmonised to IPCC 2014 lifecycle basis using subregion fuel mix (gas 490/370, coal 820/760, nuclear 12, hydro 24, wind 11, solar 45 g/kWh) to eliminate the 8-32% direct-vs-lifecycle bias against Ember/ENTSO-E/EIA live lifecycle values."
+        "note": "EPA eGRID2023 direct combustion output rates (direct_intensity) harmonised to IPCC 2014 lifecycle basis using subregion fuel mix (gas 490/370, coal 820/760, nuclear 12, hydro 24, wind 11, solar 45 g/kWh) to eliminate the 8-32% direct-vs-lifecycle bias against Ember/ENTSO-E/EIA live lifecycle values. TVA, NEVP and PACE use the balancing area sheet (BA23) in place of the subregion."
       },
       "eccc_nir_lc": {
         "name": "Environment and Climate Change Canada NIR + IPCC 2014 lifecycle harmonisation",
@@ -74,13 +74,13 @@
     "US-SE-SOCO": {"intensity": 486.6, "direct_intensity": 386.0, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "eGRID SRSO 386.0 direct -> IPCC lifecycle (gas/coal/nuclear mix)"},
     "US-SW-AZPS": {"intensity": 412.6, "direct_intensity": 320.3, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "eGRID AZNM 320.3 direct -> IPCC lifecycle (gas/nuclear/coal/solar mix)"},
     "US-NY-NYIS": {"intensity": 301.2, "direct_intensity": 224.0, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "NYISO statewide generation-weighted (~224 g direct across NYUP/NYCW/NYLI -> lifecycle; replaces NYUP-only 110.1)"},
-    "US-TEN-TVA": {"intensity": 501.1, "direct_intensity": 423.2, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "eGRID SRTV 423.2 direct -> IPCC lifecycle (coal/gas/nuclear/hydro mix)"},
+    "US-TEN-TVA": {"intensity": 363.5, "direct_intensity": 292.1, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "eGRID balancing area TVA; replaces the SRTV region, which includes Kentucky utilities outside TVA (292.1 direct -> IPCC lifecycle)"},
     "US-CENT-SWPP": {"intensity": 469.4, "direct_intensity": 393.6, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "eGRID SPNO 393.6 direct -> IPCC lifecycle (coal/gas/wind mix)"},
     "US-NE-ISNE": {"intensity": 345.2, "direct_intensity": 246.4, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "eGRID NEWE 246.4 direct -> IPCC lifecycle (gas/nuclear/hydro/biomass mix)"},
-    "US-NW-BPAT": {"intensity": 56.0, "direct_intensity": 26.0, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "BPA balancing area (~75% hydro, 10% nuclear, 8% wind, 7% gas) lifecycle; replaces broader coal-heavy NWPP proxy"},
+    "US-NW-BPAT": {"intensity": 56.0, "direct_intensity": 26.0, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "Estimate from an approximate BPA mix (~75% hydro, 10% nuclear, 8% wind, 7% gas), not an eGRID figure. eGRID gives 138.8 for the balancing area, which includes coal and gas plants missing from BPA's own hourly readings (47.9 average)"},
     "US-NW-AVA": {"intensity": 354.0, "direct_intensity": 288.2, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "eGRID NWPP 288.2 direct -> IPCC lifecycle"},
-    "US-NW-NEVP": {"intensity": 354.0, "direct_intensity": 288.2, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "eGRID NWPP 288.2 direct -> IPCC lifecycle"},
-    "US-NW-PACE": {"intensity": 354.0, "direct_intensity": 288.2, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "eGRID NWPP 288.2 direct -> IPCC lifecycle"},
+    "US-NW-NEVP": {"intensity": 425.2, "direct_intensity": 320.5, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "eGRID balancing area NEVP; replaces the NWPP region average (320.5 direct -> IPCC lifecycle)"},
+    "US-NW-PACE": {"intensity": 733.1, "direct_intensity": 643.6, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "eGRID balancing area PACE; replaces the NWPP region average (643.6 direct -> IPCC lifecycle)"},
     "US-NW-PACW": {"intensity": 354.0, "direct_intensity": 288.2, "year": 2023, "source": "egrid2023_lc", "basis": "lifecycle", "note": "eGRID NWPP 288.2 direct -> IPCC lifecycle"}
   }
 }

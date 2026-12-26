@@ -10,23 +10,23 @@ Pair is the production score. Sim pair is the weakest head-to-head win frequency
 
 | Model | High pick | Pair | Sim pair | Joint | Mean mg | Regret mg | Most frequent winner |
 |---|---|---:|---:|---:|---:|---:|---|
-| deepseek/deepseek-chat | deepinfra/fp4/flex | 50.0% | 50.3% | 48.3% | 225.25 | 53.83 | deepinfra/fp4/flex |
-| deepseek/deepseek-r1-0528 | deepinfra/fp4/flex | 50.0% | 50.4% | 38.9% | 225.25 | 79.26 | deepinfra/fp4/flex |
-| google/gemma-3-12b-it | nextbit/int4 | 85.9% | 73.5% | 70.0% | 8.16 | 1.17 | nextbit/int4 |
-| google/gemma-3-27b-it | nextbit/fp8 | 57.7% | 44.0% | 25.1% | 17.56 | 9.17 | nebius/fp8 |
-| meta-llama/llama-3.1-8b-instruct | deepinfra/fp8 | 70.0% | 75.7% | 55.0% | 9.46 | 3.03 | deepinfra/fp8 |
-| meta-llama/llama-3.3-70b-instruct | deepinfra/turbo | 64.1% | 71.5% | 37.1% | 66.52 | 31.89 | deepinfra/turbo |
-| meta-llama/llama-4-scout | deepinfra/fp8/flex | 50.0% | 50.1% | 33.0% | 61.55 | 12.63 | deepinfra/fp8/priority |
-| mistralai/mistral-nemo | mistral/eu | 95.5% | 87.5% | 76.3% | 3.23 | 0.29 | mistral/eu |
-| moonshotai/kimi-k2.5 | siliconflow/int4 | 58.2% | 58.2% | 58.2% | 290.83 | 71.22 | siliconflow/int4 |
-| openai/gpt-oss-120b | nebius/fp4 | 65.6% | 66.2% | 34.9% | 23.79 | 18.05 | nebius/fp4 |
-| openai/gpt-oss-20b | amazon-bedrock/eu-west-1 | 58.4% | 61.2% | 16.0% | 13.18 | 7.75 | groq |
-| qwen/qwen-2.5-72b-instruct | deepinfra/fp8/flex | 50.0% | 49.8% | 49.8% | 68.84 | 6.94 | deepinfra/fp8 |
-| qwen/qwen3-14b | nextbit/int4 | 76.3% | 67.3% | 64.8% | 8.91 | 1.70 | nextbit/int4 |
-| qwen/qwen3-30b-a3b | deepinfra/fp8/flex | 50.0% | 49.7% | 33.2% | 19.65 | 3.96 | deepinfra/fp8/priority |
-| qwen/qwen3-32b | deepinfra/fp8/flex | 50.0% | 49.6% | 26.2% | 33.58 | 8.69 | deepinfra/fp8/flex |
-| qwen/qwen3.5-397b-a17b | deepinfra/fp8/flex | 50.0% | 49.1% | 19.4% | 95.94 | 51.66 | deepinfra/fp8/priority |
-| z-ai/glm-5 | siliconflow/fp8 | 55.3% | 55.5% | 39.0% | 460.44 | 177.71 | siliconflow/fp8 |
+| deepseek/deepseek-chat | deepinfra/fp4/flex | 50.0% | 48.9% | 45.6% | 277.73 | 78.90 | deepinfra/fp4 |
+| deepseek/deepseek-r1-0528 | deepinfra/fp4/flex | 50.0% | 50.2% | 35.9% | 277.73 | 114.06 | deepinfra/fp4 |
+| google/gemma-3-12b-it | nextbit/int4 | 88.2% | 73.6% | 70.5% | 8.16 | 1.15 | nextbit/int4 |
+| google/gemma-3-27b-it | nextbit/fp8 | 57.7% | 45.8% | 26.3% | 17.56 | 8.96 | nebius/fp8 |
+| meta-llama/llama-3.1-8b-instruct | deepinfra/fp8 | 63.2% | 70.2% | 49.1% | 11.66 | 4.83 | deepinfra/fp8 |
+| meta-llama/llama-3.3-70b-instruct | deepinfra/turbo | 57.3% | 62.8% | 34.4% | 82.02 | 46.57 | deepinfra/turbo |
+| meta-llama/llama-4-scout | deepinfra/fp8/flex | 50.0% | 50.0% | 33.6% | 75.89 | 15.49 | deepinfra/fp8/flex |
+| mistralai/mistral-nemo | mistral/eu | 96.0% | 87.8% | 75.9% | 3.23 | 0.30 | mistral/eu |
+| moonshotai/kimi-k2.5 | siliconflow/int4 | 57.1% | 57.3% | 57.3% | 299.27 | 72.41 | siliconflow/int4 |
+| openai/gpt-oss-120b | nebius/fp4 | 66.7% | 66.5% | 33.9% | 23.79 | 18.17 | nebius/fp4 |
+| openai/gpt-oss-20b | amazon-bedrock/eu-west-1 | 59.2% | 61.9% | 16.2% | 13.18 | 7.87 | amazon-bedrock/eu-west-1 |
+| qwen/qwen-2.5-72b-instruct | deepinfra/fp8/flex | 50.0% | 50.0% | 50.0% | 84.88 | 8.50 | deepinfra/fp8/flex |
+| qwen/qwen3-14b | nextbit/int4 | 80.7% | 67.8% | 65.6% | 8.91 | 1.69 | nextbit/int4 |
+| qwen/qwen3-30b-a3b | deepinfra/fp8/flex | 50.0% | 49.5% | 33.1% | 24.22 | 4.93 | deepinfra/fp8/priority |
+| qwen/qwen3-32b | deepinfra/fp8/flex | 50.0% | 50.2% | 22.8% | 41.40 | 14.14 | siliconflow/fp8 |
+| qwen/qwen3.5-397b-a17b | deepinfra/fp8/flex | 50.0% | 49.8% | 18.1% | 118.30 | 72.03 | parasail/fp8 |
+| z-ai/glm-5 | siliconflow/fp8 | 54.3% | 55.1% | 38.1% | 473.80 | 180.73 | siliconflow/fp8 |
 
 ## Price and latency constraints
 
@@ -34,10 +34,10 @@ Limiting each request to twice the cheapest listed task price changes 4/17 choic
 
 | Model | Capped choice | Original USD | Capped USD | Extra mg |
 |---|---|---:|---:|---:|
-| google/gemma-3-12b-it | deepinfra/bf16/flex | 0.0007500 | 0.0001200 | 12.07 |
+| google/gemma-3-12b-it | deepinfra/bf16/flex | 0.0007500 | 0.0001200 | 16.78 |
 | mistralai/mistral-nemo | nextbit/int4 | 0.0003000 | 0.0000600 | 4.46 |
-| openai/gpt-oss-120b | coreweave/fp4 | 0.0005250 | 0.0001300 | 17.79 |
-| openai/gpt-oss-20b | coreweave/fp4 | 0.0002950 | 0.0001100 | 3.38 |
+| openai/gpt-oss-120b | coreweave/fp4 | 0.0005250 | 0.0001300 | 18.78 |
+| openai/gpt-oss-20b | coreweave/fp4 | 0.0002950 | 0.0001100 | 3.77 |
 
 ## Which location disclosure helps?
 
@@ -45,20 +45,20 @@ For one provider and candidate-zone distribution at a time, enumerate its possib
 
 | Model | Provider | Zones | Value in mg |
 |---|---|---:|---:|
-| deepseek/deepseek-r1-0528 | SiliconFlow | 14 | 10.03 |
-| qwen/qwen3.5-397b-a17b | Parasail | 22 | 7.98 |
-| openai/gpt-oss-120b | Crusoe | 5 | 7.50 |
-| google/gemma-3-27b-it | Nebius | 6 | 6.58 |
-| meta-llama/llama-3.3-70b-instruct | Groq | 10 | 6.35 |
+| deepseek/deepseek-r1-0528 | DeepInfra | 6 | 33.08 |
+| qwen/qwen3.5-397b-a17b | DeepInfra | 6 | 25.34 |
+| z-ai/glm-5 | SiliconFlow | 14 | 15.41 |
+| meta-llama/llama-3.3-70b-instruct | DeepInfra | 6 | 14.76 |
+| deepseek/deepseek-r1-0528 | SiliconFlow | 14 | 13.25 |
 
 ## Correlated portfolio
 
-One request per model at the fixed minimum-mean picks, regardless of abstention. The exact sum of router midpoints is 1.632 g. Shuffle each model's draws separately to preserve marginal samples while breaking cross-model dependence. These are scenario percentiles for this synthetic mix.
+One request per model at the fixed minimum-mean picks, regardless of abstention. The exact sum of router midpoints is 1.842 g. Shuffle each model's draws separately to preserve marginal samples while breaking cross-model dependence. These are scenario percentiles for this synthetic mix.
 
 | Dependence | Mean g | 5th percentile g | 95th percentile g |
 |---|---:|---:|---:|
-| portfolio | 1.634 | 0.568 | 3.321 |
-| shuffled | 1.634 | 0.912 | 2.671 |
+| portfolio | 1.832 | 0.569 | 3.926 |
+| shuffled | 1.832 | 0.979 | 3.050 |
 
 ## Assumptions and sensitivity
 
@@ -66,9 +66,9 @@ One request per model at the fixed minimum-mean picks, regardless of abstention.
 - For IT energy, interpret log(high/low) divided by 3.29 as a scenario standard deviation. Allocate equal log variance to model, hardware class, provider and endpoint load. Share each of the first three by its label. Independent standard normal components enter with coefficient 0.5 each. Correct the lognormal mean by subtracting half the variance in log space. Load is included once.
 - Share a uniform PUE shock per provider, symmetric around the midpoint up to the nearer band edge with a floor of one. Factor shares, distribution shapes and grid spread are experimental assumptions.
 
-- Equal weights leave 17/17 high picks below threshold. Largest absolute change in joint share is 9.7 percentage points. Minimum-mean choices change for 0 models.
+- Equal weights leave 17/17 high picks below threshold. Largest absolute change in joint share is 9.4 percentage points. Minimum-mean choices change for 0 models.
 - Independent locations leave 17/17 high picks below threshold. Largest absolute change in joint share is 32.8 percentage points. Minimum-mean choices change for 0 models.
 
 Each scenario uses 10,000 draws with seed 20261222. The maximum Monte Carlo standard error for a single win share is 0.50 percentage points. This excludes uncertainty about the assumptions. Validate against future paired meter readings with recorded locations, prices and latency before changing thresholds.
 
-Run `python3 scripts/no_network.py -- python3 scripts/routing_study.py --check` to replay the audit and simulations. Use `--write` for the report and JSON/CSV under `research_notes/Joint routing/`. Audit result digest is `94a8972a1afdc0aa5bc6df00e08817572130781fc7ec5d7b5ebbf74ff32a378b`.
+Run `python3 scripts/no_network.py -- python3 scripts/routing_study.py --check` to replay the audit and simulations. Use `--write` for the report and JSON/CSV under `research_notes/Joint routing/`. Audit result digest is `4ed4ae2ff2bfa803253a3182ca3b4e4ee235a047101b37e3f0d1b9a4f4c026d2`.

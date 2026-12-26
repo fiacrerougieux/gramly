@@ -63,7 +63,7 @@
  <details><summary>Would Gramly actually recommend an endpoint?</summary>
   <p>The <a href="$repo/reports/Router%20baseline%20audit.md">router audit</a> starts from the upper estimate and checks each pair against $threshold, with a server load check where supported. It initially abstains on $abstain of $model_count models.</p>
   <p>Reveal just one group of endpoints sharing a placement at a time. Of $multi groups with multiple possible zones, $recommend could gain a recommendation, $withdraw could lose one and $reverse could switch to another endpoint. In $unchanged groups the outcome never changes. These are possible outcomes under the baseline assumptions. We have no measured traffic frequencies or paired meter winners.</p>
-  <p>A supplier can change whether a choice clears the threshold without changing which endpoint has the lowest mean. The <a href="./reporting/placements.csv" download>placement CSV</a> keeps the two decisions separate.</p>
+  <p>A supplier can change which endpoint has the lowest mean without giving any choice a lead that clears the threshold. The <a href="./reporting/placements.csv" download>placement CSV</a> keeps the two decisions separate.</p>
  </details>
 </section>
 

@@ -2,9 +2,12 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from scripts import hourly_grid as hg
 from scripts import request_patterns as rp
+
+MIX = {f"BA{code}PR": 0.0 for code in hg.EPA_FUELS}
 
 
 class HourlyGrid(unittest.TestCase):
@@ -18,20 +21,38 @@ class HourlyGrid(unittest.TestCase):
         self.assertEqual({n: hg.fuel(n) for n in names}, names)
 
     def test_import_weights_the_year_by_generation(self):
-        head = ["Balancing Authority", "Data Date", "Hour Number", "Net Generation (MW) from Coal (Adjusted)", "Net Generation (MW) from Wind with Integrated Battery Storage (Adjusted)"]
-        rows = [["ERCO", "d", "1", "1,000", ""], ["ERCO", "d", "24", "", "3000"], ["ERCO", "d", "2", "", ""], ["XX", "d", "1", "5", "5"]]
+        head = ["Balancing Authority", "Data Date", "Hour Number", "Demand (MW) (Adjusted)", "Total Interchange (MW) (Adjusted)", "Net Generation (MW) from Coal (Adjusted)", "Net Generation (MW) from Wind with Integrated Battery Storage (Adjusted)"]
+        rows = [["ERCO", "d", "1", "1,000", "-100", "1,000", ""], ["ERCO", "d", "24", "3000", "-300", "", "3000"],
+                ["ERCO", "d", "2", "", "", "", ""], ["XX", "d", "1", "5", "5", "5", "5"]]
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             for name, body in zip(hg.EIA_FILES, (rows, []), strict=True):
                 (folder / name).write_text("\n".join(",".join(f'"{c}"' for c in r) for r in [head, *body]))
             (folder / "gb.json").write_text(json.dumps({"2025-07-01T00:00Z": 100, "2025-07-01T00:30Z": 200, "2025-07-01T01:00Z": None}))
-            original, hg.summarise = hg.summarise, lambda hours, annual: hours
-            try:
+            with (mock.patch.object(hg, "summarise", lambda hours, annual: {"hours": hours}),
+                  mock.patch.object(hg, "read_epa", lambda path: {"ERCO": {"BAC2ERTA": 1000.0, **MIX, "BACLPR": 1.0}})):
                 zones = hg.import_data(folder)["zones"]
-            finally:
-                hg.summarise = original
-        self.assertEqual(zones["US-TEX-ERCO"], [(0, 820.0, 1000.0), (23, 11.0, 3000.0)])
-        self.assertEqual(len(zones["GB"]), 2)
+        self.assertEqual(zones["US-TEX-ERCO"], {"hours": [(0, 820.0, 1000.0), (23, 11.0, 3000.0)], "net_imports": 0.1,
+                                                "epa_2023": {"direct": 453.6, "lifecycle": 489.4}})
+        self.assertEqual(len(zones["GB"]["hours"]), 2)
+
+    def test_epa_figure_adds_supply_and_construction(self):
+        # 453.6 g measured. Half coal scales by 820/760, half wind adds 0.5 x 11.
+        self.assertEqual(hg.epa_area({"BAC2ERTA": 1000.0, **MIX, "BACLPR": 0.5, "BAWIPR": 0.5}),
+                         {"direct": 453.6, "lifecycle": 494.9})
+        self.assertEqual(hg.epa_area({"BAC2ERTA": 0.0, **MIX, "BAHYPR": 1.0}), {"direct": 0.0, "lifecycle": 24.0})
+
+    def test_corrected_zones_use_the_balancing_area(self):
+        zones = json.loads(hg.DATA.read_text())["zones"]
+        for z in ("US-TEN-TVA", "US-NW-NEVP", "US-NW-PACE"):
+            with self.subTest(zone=z):
+                self.assertEqual(hg.ANNUAL[z]["intensity"], zones[z]["epa_2023"]["lifecycle"])
+                self.assertEqual(hg.ANNUAL[z]["direct_intensity"], zones[z]["epa_2023"]["direct"])
+
+    def test_study_uses_the_current_annual_figures(self):
+        for z, v in json.loads(hg.DATA.read_text())["zones"].items():
+            with self.subTest(zone=z):
+                self.assertEqual(v["annual_factor"], hg.ANNUAL[z]["intensity"])
 
     def test_summary(self):
         s = hg.summarise([(h, 100.0 if h < 12 else 300.0, 1.0) for h in range(24)], 200.0)

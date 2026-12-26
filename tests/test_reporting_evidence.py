@@ -173,18 +173,18 @@ class Release(unittest.TestCase):
         self.assertEqual(summary["endpoints"], sum(p["endpoints"] for p in tables["providers"]))
         self.assertEqual(summary["groups"], len(tables["placements"]))
         self.assertEqual(summary["abstentions"], json.loads(value.study.audit.DEFAULT_MANIFEST.read_text())["headline"]["n_abstain"])
-        self.assertAlmostEqual(summary["reduction_pct"], 6.267479, places=5)
-        self.assertAlmostEqual(summary["noisy_reduction_pct"], 0.8653245, places=5)
-        self.assertAlmostEqual(summary["pue_only_mg"], summary["base_mg"])
-        self.assertAlmostEqual(summary["pue_after_zone_mg"], 1.80574771, places=6)
+        self.assertAlmostEqual(summary["reduction_pct"], 10.409597, places=5)
+        self.assertAlmostEqual(summary["noisy_reduction_pct"], 2.5435115, places=5)
+        self.assertAlmostEqual(summary["base_mg"] - summary["pue_only_mg"], 0.0292178, places=6)
+        self.assertAlmostEqual(summary["pue_after_zone_mg"], 1.97676511, places=6)
         self.assertAlmostEqual(summary["zone_and_pue_mg"] + summary["pue_after_zone_mg"], summary["known_mg"])
-        self.assertEqual((summary["noisy_helped"], summary["zone_and_pue_helped"]), (8, 13))
+        self.assertEqual((summary["noisy_helped"], summary["zone_and_pue_helped"]), (10, 13))
         decisions = tables["decisions"]
         self.assertEqual(sum(row["reduction_mg"] is None for row in decisions), 6)
         self.assertEqual(next(row for row in decisions if row["timing"] == "after dispatch")["reduction_mg"], 0)
         self.assertIsNone(next(row for row in decisions if row["field"] == "location+pue")["host_full"])
-        self.assertEqual(max(tables["providers"], key=lambda p: p["noisy_reduction_mg"])["provider"], "Nebius")
-        self.assertEqual((summary["helped"], summary["pue_switch"], summary["wide_pue_switch"]), (12, 0, 1))
+        self.assertEqual(max(tables["providers"], key=lambda p: p["noisy_reduction_mg"])["provider"], "DeepInfra")
+        self.assertEqual((summary["helped"], summary["pue_switch"], summary["wide_pue_switch"]), (13, 1, 2))
         self.assertEqual((summary["recommend"], summary["withdraw"], summary["unchanged"]), (29, 4, 25))
         for table in tables.values():
             for row in table:
@@ -196,8 +196,8 @@ class Release(unittest.TestCase):
                 self.assertTrue(all(p is None for p in chances))
             else:
                 self.assertAlmostEqual(sum(chances), 1)
-        # Threshold crossings without any improvement to a forced minimum-mean choice.
-        self.assertTrue(any(r["p_recommend"] and r["reduction_mg"] == 0 for r in tables["placements"]))
+        # Improvements to a forced minimum-mean choice that never lead to a recommendation.
+        self.assertTrue(any(r["reduction_mg"] > 0 and not r["p_recommend"] for r in tables["placements"]))
         for m in tables["models"]:
             rows = [r for r in tables["by_model"] if r["model"] == m["model"]]
             self.assertTrue(all(r["reduction_mg"] <= m["reduction_mg"] + 1e-8 for r in rows))
