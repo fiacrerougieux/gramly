@@ -4,6 +4,8 @@ This check complements the [serving experiment](../../reports/Serving%20experime
 
 **Only have an afternoon?** Use the [short test](SHORT_TEST.md). It takes three readings and its predictions are already frozen.
 
+To compare your own server with our estimate and share the result, start with [Share a meter reading](SHARE_A_READING.md).
+
 ## Smallest useful trial
 
 Pick one dedicated node with both AC feeds metered. Measure a complete interval from before the first arrival until every attempt has ended. Retain loaded idle time, failed attempts and retries in the total energy. Confirm identical UTC clocks with visible load transitions on both logs. Run one workload with natural pauses, then with a backlog. Repeat in random order, holding the model, tokenizer, hardware, power caps, cache policy, input lengths and target output lengths fixed.
