@@ -142,7 +142,8 @@
       for (const id of ids) {
         const source = catalogue.sources[id];
         const link = document.createElement('a');
-        link.href = source.url;
+        // Force https here too, so a bad catalogue entry can never become a script link.
+        link.href = 'https://' + source.url.replace(/^https:\/\//i, '');
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.textContent = source.locator;

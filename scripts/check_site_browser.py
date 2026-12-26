@@ -235,6 +235,16 @@ def check_offline_review(browser):
         assert "Which third-party runs" in letter and "Cloud register B" not in letter
         page.locator('[data-key="supplier"]').last.fill("Test Cloud Co.")
         assert page.locator(".supplier-note").last.is_hidden()
+        # The validator rejects this address. The page must not turn it into a script link either.
+        hostile = path.read_text(encoding="utf-8")
+        assert "https://cloud.example.invalid/statement" in hostile
+        path.write_text(hostile.replace("https://cloud.example.invalid/statement", "javascript:alert(1)"), encoding="utf-8")
+        page.reload()
+        page.locator("#example").press("Enter")
+        select_broader(page)
+        page.locator('[data-key="supplier"]').last.fill("Test Cloud Co")
+        page.locator('[data-key="service"]').last.fill("Demo API")
+        assert page.locator(".supplier-note a").first.evaluate("a => a.protocol") != "javascript:"
         assert not events, events
         page.close()
 
