@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The calibration leaderboard now shows tests on readings we did not fit in their own table, apart from the data behind our GPU formula. The dataset catalogue says how each dataset was used. No estimate changes.
 - The site is easier to use with a keyboard or screen reader. Disclosure grades are read out, wide tables scroll from the keyboard, small grey labels have enough contrast, scrolling respects reduced motion, and company names stay readable on a phone with large text. CI now checks every page in a browser against WCAG 2.2 A and AA rules.
 - Contributing now starts with a short "Your first change" guide, and you can ask a question with its own issue form.
 - `USAGE.md` says which Python names, commands and JSON formats stay stable. `CONTRIBUTING.md` says what to do about a bad release, and a daily check compares the public site with `main`.

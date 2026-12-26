@@ -54,6 +54,10 @@ INPUT_FILES = [
     "data/mlenergy_v3.json",
     "data/provider_hardware.json",
     "data/metered_exports.json",
+    "data/mlperf_power_runs.json",
+    "data/tsinghua_gpu_energy.json",
+    "data/sweetspot_h100.json",
+    "data/frozen_predictions.json",
 ]
 
 OUT_JSON = ROOT / "data" / "calibration_leaderboard.json"
@@ -643,6 +647,45 @@ def evaluate_standing_observed_vs_predicted(
     }
 
 
+def evaluate_external_tests() -> list[dict[str, Any]]:
+    """The default estimate on readings that set none of its numbers, kept apart from the fitting suites."""
+    # validate_mlperf_power imports this module, so these cannot load at the top.
+    from scripts import validate_mlperf_power, validate_sweetspot, validate_tsinghua
+
+    def test(name: str, boundary: str, status: str, report: str, ratios: list[float], inside: int) -> dict[str, Any]:
+        return {
+            "name": name, "boundary": boundary, "status": status, "report": report, "n_runs": len(ratios),
+            "typical_error_x": round(validate_tsinghua.typical(ratios), 4),
+            "average_ratio": round(validate_tsinghua.bias(ratios), 4), "in_band": inside,
+        }
+
+    chat = validate_mlperf_power.evaluate(validate_mlperf_power.load())["chat"]
+    measured = [validate_mlperf_power.measured_j(r) for r, _ in chat]
+    tsinghua = validate_tsinghua.score(validate_tsinghua.load())
+    sweetspot = validate_sweetspot.score(json.loads(validate_sweetspot.FROZEN.read_text(encoding="utf-8")),
+                                         json.loads(validate_sweetspot.READINGS.read_text(encoding="utf-8")))
+    out = [
+        test("MLPerf chat runs", "Whole server, AC", "Informed design", "MLPerf power validation.md",
+             [b[1] / j for (_, b), j in zip(chat, measured, strict=True)],
+             sum(b[0] <= j <= b[2] for (_, b), j in zip(chat, measured, strict=True))),
+        test("Tsinghua benchmark", "GPU only", "Seen", "Tsinghua GPU validation.md",
+             [r["ratio"] for r in tsinghua], sum(r["inside"] for r in tsinghua)),
+    ]
+    for label, small in (("7B and over", False), ("under 7B", True)):
+        rows = [r for r in sweetspot if (r["size"] < 7) == small]
+        out.append(test(f"SweetSpot, {label}", "GPU only", "Blind, then used" if small else "Blind", "SweetSpot GPU validation.md",
+                        [r["ratio"] for r in rows], sum(r["inside"] for r in rows)))
+    return out
+
+
+EXTERNAL_NOTE = (
+    "These readings set none of the numbers in the default estimate, so they show how it does on servers it was not fitted to. "
+    "They are not all equally independent. The MLPerf runs helped us check the server power formula and design the load cases. "
+    "We had seen the Tsinghua figures before scoring them. The SweetSpot predictions were frozen before we opened the readings. "
+    "Afterwards we changed the formula for models under 7B because of them, so that row scores the old estimate. Every run counts equally here."
+)
+
+
 def build_leaderboard() -> dict[str, Any]:
     """Run all three calibration suites offline and return the structured payload."""
     wall = evaluate_wall_suite()
@@ -653,7 +696,7 @@ def build_leaderboard() -> dict[str, Any]:
     total_runs = wall["n_rows"] + dense["n_rows"] + moe["n_rows"] + standing["n_operator_wall"]
     return {
         "_meta": {
-            "schema_version": "1.1.0",
+            "schema_version": "1.2.0",
             "gramly_version": tc.__version__,
             "total_measured_runs": total_runs,
             "default_serving_regime": standing["default_serving_regime"],
@@ -670,6 +713,7 @@ def build_leaderboard() -> dict[str, Any]:
             "mlenergy_moe_gpu": moe,
         },
         "standing_observed_vs_predicted": standing,
+        "external_tests": {"note": EXTERNAL_NOTE, "tests": evaluate_external_tests()},
     }
 
 
@@ -729,6 +773,20 @@ def render_markdown(board: dict[str, Any]) -> str:
         "in-sample calibration vs. out-of-sample transfer labelled explicitly.",
         "",
         f"**Scoring rule:** {m['metric_definition']}",
+        "",
+        "## Tests on readings we did not fit",
+        "",
+        board["external_tests"]["note"],
+        "",
+        "| Test | Measures | Status | Runs | Typical error | Estimate / reading | In band |",
+        "| :--- | :--- | :--- | ---: | ---: | ---: | ---: |",
+        *(f"| [{t['name']}]({t['report'].replace(' ', '%20')}) | {t['boundary']} | {t['status']} | {t['n_runs']} | "
+          f"{t['typical_error_x']:.2f}x | {t['average_ratio']:.2f}x | {t['in_band']}/{t['n_runs']} |"
+          for t in board["external_tests"]["tests"]),
+        "",
+        "The 18-run suite below is part of the 21 MLPerf runs. Suites 2 and 3 use ML.ENERGY data that we fitted the GPU formula to, "
+        "so good scores there are not evidence that the estimate works elsewhere. "
+        "The [dataset catalogue](../research/datasets/README.md#how-each-dataset-was-used) lists how each dataset was used.",
         "",
         "## We need more meters",
         "",
@@ -856,6 +914,12 @@ def render_html(board: dict[str, Any]) -> str:
     embedded = json.dumps(board, separators=(",", ":"), ensure_ascii=True).replace("</", "<\\/")
     ver = board["_meta"]["gramly_version"]
     total = board["_meta"]["total_measured_runs"]
+    reports = "https://github.com/fiacrerougieux/gramly/blob/main/reports/"
+    external_rows = "".join(
+        f'<tr><td><a href="{reports}{t["report"].replace(" ", "%20")}">{t["name"]}</a></td><td>{t["boundary"]}</td><td>{t["status"]}</td>'
+        f'<td class="num">{t["n_runs"]}</td><td class="num"><b>{t["typical_error_x"]:.2f}x</b></td>'
+        f'<td class="num">{t["average_ratio"]:.2f}x</td><td class="num">{t["in_band"]}/{t["n_runs"]}</td></tr>'
+        for t in board["external_tests"]["tests"])
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -908,7 +972,7 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
 <header>
   <div class="eyebrow">Gramly &nbsp; / &nbsp; Estimates against meters &nbsp; / &nbsp; v{ver}</div>
   <h1>Which estimator is closest to the meter?</h1>
-  <p>We compared Gramly, EcoLogits, green-ai and Token-Energy Law with {total} measurements. 18 are audited runs on 8-GPU servers, measured at the wall. The other 452 are ML.ENERGY v3 runs that only measure the GPU.</p>
+  <p>We compared Gramly, EcoLogits, green-ai and Token-Energy Law with {total} measurements. 18 are audited runs on 8-GPU servers, measured at the wall. The other 452 are ML.ENERGY v3 runs that only measure the GPU, and we fitted our GPU formula to that data.</p>
   <div class="nav-links">
     <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Calibration%20leaderboard.md">Full report</a>
   </div>
@@ -921,6 +985,12 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
   <h2 id="sec-overview">The short version</h2>
   <div class="stats" id="stats"></div>
   <p class="note">1x is perfect. If an estimate is half or double the meter, we call that a 2.00x error (exp(mean(|log(pred/measured)|))). Some rows get to use the measured speed or latency of the run, so they are not real forecasts. Those are shaded.</p>
+</section>
+
+<section aria-labelledby="sec-external">
+  <h2 id="sec-external">On readings we did not fit</h2>
+  <p class="note">{board["external_tests"]["note"]}</p>
+  <div class="wrap" role="region" aria-label="Tests on readings we did not fit" tabindex="0"><table><thead><tr><th scope="col">Test</th><th scope="col">Measures</th><th scope="col">Status</th><th scope="col" class="num">Runs</th><th scope="col" class="num">Typical error</th><th scope="col" class="num">Estimate / reading</th><th scope="col" class="num">In range</th></tr></thead><tbody>{external_rows}</tbody></table></div>
 </section>
 
 <section aria-labelledby="sec-roadmap" id="sec-roadmap-block">

@@ -29,6 +29,19 @@ class CalibrationLeaderboardTests(unittest.TestCase):
         for rel, digest in meta["input_hashes"].items():
             self.assertEqual(digest, cl._sha256_file(ROOT / rel), rel)
 
+    def test_external_tests_match_their_own_reports(self):
+        """The same readings are scored in two places, so the figures must agree."""
+        tests = {t["name"]: t for t in json.loads(cl.OUT_JSON.read_text(encoding="utf-8"))["external_tests"]["tests"]}
+        self.assertEqual({k: t["n_runs"] for k, t in tests.items()},
+                         {"MLPerf chat runs": 21, "Tsinghua benchmark": 24, "SweetSpot, 7B and over": 245, "SweetSpot, under 7B": 392})
+        for name, wanted in (("MLPerf chat runs", "**{in_band}/{n_runs}** measurements"),
+                             ("Tsinghua benchmark", "{in_band} of {n_runs} readings fall inside its range"),
+                             ("SweetSpot, 7B and over", "| {n_runs} | {typical_error_x:.2f}× | {average_ratio:.2f}× | {in_band} of {n_runs} |"),
+                             ("SweetSpot, under 7B", "| {n_runs} | {typical_error_x:.2f}× | {average_ratio:.2f}× | {in_band} of {n_runs} |")):
+            with self.subTest(name):
+                report = (ROOT / "reports" / tests[name]["report"]).read_text(encoding="utf-8")
+                self.assertIn(wanted.format(**tests[name]), report)
+
     def test_wall_suite_scientific_invariants(self):
         board = json.loads(cl.OUT_JSON.read_text(encoding="utf-8"))
         wall = board["suites"]["wall_ac_18"]
