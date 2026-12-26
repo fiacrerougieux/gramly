@@ -58,6 +58,7 @@ STEPS = (
     Step("validate_inferencex_power"),
     Step("validate_sweetspot"),
     Step("validate_tsinghua"),
+    Step("validate_prompts"),
     Step("hourly_grid"),
     Step("request_patterns"),
     Step("closed_sizing"),
