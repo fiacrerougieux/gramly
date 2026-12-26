@@ -3,7 +3,7 @@
 const InferenceReview = (() => {
   'use strict';
   const VERSION = 'gramly.review.v1';
-  const METHOD = '1.0.0';
+  const METHOD = '1.1.0';
   const COMPONENT = 'inference_electricity';
   const SCALE = 1000000n;
   const MAX_ROWS = 500;
@@ -11,7 +11,8 @@ const InferenceReview = (() => {
   const fields = ['supplier', 'account', 'service', 'input_tokens', 'output_tokens',
                   'estimate_kg', 'kind', 'kg', 'reference', 'issued', 'method', ...powerFields];
   const kinds = {
-    reported: 'Supplier allocation', gap: 'No supplier figure', limit: 'Documented upper limit',
+    reported: 'Supplier allocation', gap: 'No supplier figure', broader: 'Inside a broader total',
+    limit: 'Documented upper limit',
     power: 'Limit from deployment power',
     included: 'Included in another line', overlap: 'Possible overlap'
   };
@@ -73,6 +74,9 @@ const InferenceReview = (() => {
   const identity = row => JSON.stringify([row.supplier, row.account, row.service].map(code));
   const hasKey = r => [r.supplier, r.account, r.service].every(present);
   const hasAmount = r => r.kind === 'reported' || r.kind === 'limit';
+  // A broader statement identifies where the service may already be counted.
+  // It gives no separate inference amount, limit or counted parent line.
+  const needsAllocation = r => r.kind === 'gap' || r.kind === 'broader';
   const basisOK = basis => ['location', 'market'].includes(basis);
   const keysOK = (object, allowed) => Object.keys(object).every(k => allowed.includes(k));
 
@@ -121,6 +125,7 @@ const InferenceReview = (() => {
       services.add(identity(r));
       if (!Object.hasOwn(kinds, r.kind)) problems.push('Choose a coverage status.');
       if (r.kind === 'overlap') problems.push('Resolve possible overlap before adding this line.');
+      if (r.kind === 'broader' && !present(r.reference)) problems.push('Give the broader statement reference.');
       if (r.estimate_kg !== '' && amount(r.estimate_kg) === null) problems.push('Check the modelled cross-check amount.');
       const cap = r.kind === 'power' ? deploymentLimit(r, state.basis) : null;
       if (cap?.issue) problems.push(cap.issue);
@@ -142,11 +147,11 @@ const InferenceReview = (() => {
       if ((r.input_tokens !== '' && input === null) || (r.output_tokens !== '' && output === null)) {
         problems.push('Token counts must be nonnegative whole numbers.');
       }
-      if (r.kind === 'gap' || r.kind === 'limit' || cap) {
+      if (needsAllocation(r) || r.kind === 'limit' || cap) {
         gaps++;
         if (input === null || output === null || input + output === 0n) {
           unknownTokens = true;
-          if (r.kind === 'gap') problems.push('Enter both token counts for the uncovered use, including observed zeroes.');
+          if (needsAllocation(r)) problems.push('Enter both token counts for the uncovered use, including observed zeroes.');
         } else tokens += input + output;
       }
       return {index: i, problems, deployment_limit_kg: cap?.mg && !problems.length ? kg(cap.mg) : null};
@@ -206,7 +211,7 @@ const InferenceReview = (() => {
     });
   }
   function fromReview(data) {
-    requireThat(!Object.hasOwn(data, 'method_version') || data.method_version === METHOD,
+    requireThat(!Object.hasOwn(data, 'method_version') || ['1.0.0', METHOD].includes(data.method_version),
       'This review uses another method version. Reopen it with the original worksheet.');
     requireThat(data.component === COMPONENT && basisOK(data.basis) &&
       [data.trigger_kg, data.period, data.invoice_ref].every(validText) &&
@@ -341,7 +346,12 @@ const InferenceReview = (() => {
           }
         }
       } else {
-        requireThat(old.kind === 'gap' && !item.replaces, 'Resolve overlaps or check the earlier statement first.');
+        requireThat(needsAllocation(old) && !item.replaces, 'Resolve overlaps or check the earlier statement first.');
+        if (old.kind === 'broader') {
+          requireThat(present(old.reference), 'Give the broader statement reference before adding this line.');
+          notes.push('Source line ' + item.reference + ' relates to broader statement ' + old.reference +
+            '. Check the account footprint for overlap.');
+        }
       }
       Object.assign(old, {kind: item.kind, kg: item.kg, reference: item.reference,
         method: item.method, issued: item.issued});
@@ -365,14 +375,14 @@ const InferenceReview = (() => {
     return '"' + s.replaceAll('"', '""') + '"';
   }
   function suppliers(state) {
-    return [...new Set(state.records.filter(row => row.kind === 'gap' && present(row.supplier))
+    return [...new Set(state.records.filter(row => needsAllocation(row) && present(row.supplier))
       .map(row => row.supplier))];
   }
   function requestFiles(state, supplier) {
     // Export one exact supplier label at a time. Do not copy invoice, usage or trigger data.
     requireThat(month(state.period) && basisOK(state.basis) && state.component === COMPONENT,
       'Choose a billing month and electricity basis first.');
-    const rows = state.records.filter(row => row.kind === 'gap' && row.supplier === supplier);
+    const rows = state.records.filter(row => needsAllocation(row) && row.supplier === supplier);
     requireThat(rows.length && rows.every(hasKey), 'Choose one supplier and give its lines an account alias and service.');
     const unique = new Set(state.records.map(identity));
     requireThat(unique.size === state.records.length, 'Resolve duplicate services before preparing a request.');
@@ -387,7 +397,8 @@ const InferenceReview = (() => {
       'Request for inference electricity evidence, ' + state.period,
       '', 'Dear ' + supplier + ' team,', '',
       'Please confirm the billing time zone and whether your existing account totals already include the services below.',
-      ...rows.map(row => '- ' + row.account + ' / ' + row.service), '',
+      ...rows.map(row => '- ' + row.account + ' / ' + row.service + (row.kind === 'broader' ?
+        '. Please identify the inference share of the broader total and explain how it was allocated.' : '')), '',
       'For each line, please provide the ' + state.basis + '-based kg CO2e allocated to inference electricity for the month. Identify any missing activity, facility overhead or excluded components. Separate training and equipment manufacture. Please flag any reseller or account overlap.',
       '',
       'Please include the issue date, unique statement line, method version, electricity factors and sources, meter boundary and how you treat shared capacity, idle time, retries and failover. Identify any previous line you are correcting.',

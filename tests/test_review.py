@@ -37,7 +37,7 @@ class ReviewTests(unittest.TestCase):
         for patch in (dict(coverage="partial"), dict(example="false"), dict(unit="Wh"),
                       dict(lines=[]), dict(period="2026-00"), dict(extra_field=True)):
             self.assertTrue(validate_against_schema({**statement, **patch}, schema))
-        for patch in (dict(kg=35), dict(kg="-2"), dict(kg="2.1234567"),
+        for patch in (dict(kg=35), dict(kg="-2"), dict(kg="2.1234567"), dict(kind="broader"),
                       dict(account="  "), dict(reference="\t"), dict(prompt="never store this")):
             self.assertTrue(validate_against_schema({**statement, "lines": [{**statement["lines"][0], **patch}]}, schema))
 
@@ -80,6 +80,10 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(rows[0]["supplier"], "'@supplier\"")
             self.assertEqual(rows[0]["invoice_ref"], "' =SUM(1,2)")
             self.assertEqual(rows[1]["service"], "'+value")
+            self.assertEqual(rows[1]["kind"], "broader")
+            self.assertEqual(rows[1]["reference"], """' =HYPERLINK("example",1)""")
+            self.assertEqual(rows[1]["kg"], "")
+            self.assertEqual(rows[-1]["covered_kg"], "60")
             self.assertEqual(rows[-1]["row"], "result")
             self.assertEqual(rows[-1]["break_even_g_per_1000"], "20")
             self.assertEqual(rows[-1]["status"], "needs_evidence")

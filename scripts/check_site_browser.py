@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import shlex
 import sys
+import tempfile
 from urllib.parse import urlsplit
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
@@ -23,6 +24,7 @@ WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 sys.path.insert(0, str(DOCS.parent))
 
 import label  # noqa: E402
+import report  # noqa: E402
 
 
 def serve(route):
@@ -68,6 +70,8 @@ def check_accessibility(browser, axe):
             page.route("**/*", serve)
             for name in PAGES:
                 page.goto(BASE + name + ".html")
+                if name == "reporting":
+                    select_broader(page)
                 page.evaluate(axe)
                 result = page.evaluate("tags => axe.run(document, {runOnly: tags, resultTypes: ['violations']})", WCAG)
                 found += [f"{name} {scheme} {width}px: {v['id']} on {len(v['nodes'])} element(s), first {v['nodes'][0]['target']}"
@@ -129,6 +133,53 @@ def check_evidence(page):
     page.locator(".catalogue details:visible summary").press("Enter")
     assert page.locator("#factor-orfeo-rate-30-extra .factor-detail").is_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def select_broader(page):
+    """Check keyboard access to the reference, even on a small screen."""
+    service = page.locator(".service").last
+    service.locator("summary").press("Enter")
+    kind = service.locator('[data-key="kind"]')
+    kind.select_option("broader")
+    kind.press("Tab")
+    ref = service.get_by_label("Broader statement reference")
+    assert ref.evaluate("input => input.required && document.activeElement === input")
+    assert service.locator('[data-key="kg"]').is_hidden()
+    assert "account footprint" in service.locator(".broader-advice").inner_text()
+    assert "broader statement reference" in page.locator("#issues").inner_text()
+    ref.fill("Cloud register B")
+    page.locator("#confirmed").check()
+    assert page.locator("#figure").inner_text() == "20"
+    assert page.locator("#allocated").inner_text() == "60 kg"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def check_offline_review(browser):
+    """Open the standalone file with a synthetic export. It must make no requests."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "procurement_review.html"
+        proc = {"is_modelled": True, "schema_version": "1.3.0", "totals": {"calls": 1},
+                "reporting_period": {"first": "2026-11-01", "last": "2026-11-30"},
+                "by_provider": [{"provider": "Example API", "calls": 1, "usage_co2e_kg_mid": 8}]}
+        path.write_text(report.render_procurement_review(proc), encoding="utf-8")
+        page = browser.new_page(viewport={"width": 320, "height": 700}, offline=True)
+        events = []
+        page.on("request", lambda req: events.append(req.url) if req.url != path.as_uri() else None)
+        page.on("pageerror", lambda error: events.append(str(error)))
+        page.set_default_timeout(5000)
+        page.goto(path.as_uri())
+        assert "Example API" in page.locator(".service-name").inner_text()
+        page.locator("#example").press("Enter")
+        select_broader(page)
+        page.locator(".service summary").last.press("Enter")
+        page.emulate_media(media="print")
+        page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        assert page.locator(".print-reference").last.is_visible()
+        assert page.locator(".print-reference").last.inner_text() == "Cloud register B"
+        assert "Inside a broader total" in page.locator(".service-status").last.inner_text()
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        assert not events, events
+        page.close()
 
 
 def check_review(page):
@@ -202,6 +253,24 @@ def check_review(page):
     page.locator("#confirmed").check()
     assert page.locator("#figure").inner_text() == "85"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.reload()
+    select_broader(page)
+    with page.expect_download() as downloaded:
+        page.locator("#letter").press("Enter")
+    text = downloaded.value.path().read_text(encoding="utf-8")
+    assert "inference share" in text and "Cloud register B" not in text
+    with page.expect_download() as downloaded:
+        page.locator("#save-json").press("Enter")
+    saved = downloaded.value.path()
+    page.locator("#clear").click()
+    page.locator("#open-file").set_input_files(saved)
+    page.locator(".service summary").last.press("Enter")
+    assert page.get_by_label("Broader statement reference").input_value() == "Cloud register B"
+    assert page.locator("#figure").inner_text() == "20"
+    page.locator('[data-key="output_tokens"]').last.fill("")
+    page.locator("#confirmed").check()
+    assert page.locator("#figure").inner_text() == "Pending"
+    assert "both token counts" in page.locator("#issues").inner_text()
 
 
 def check(browser):
@@ -245,6 +314,7 @@ def check(browser):
     page.set_viewport_size({"width": 360, "height": 740})
     check_evidence(page)
     check_review(page)
+    check_offline_review(browser)
     page.goto(BASE)
     rows = page.locator(".company:visible")
     total_companies = total = rows.count()

@@ -10,7 +10,7 @@ Start with [whole-server measurements](Wall%20validation.md) for the limits of t
 
 The [disclosure decision study and measured electricity catalogue](../research_notes/Disclosure%20value/README.md) use the routing audit, disclosure index, MLPerf and ORFEO. The [decision table](../docs/reporting/decisions.csv) covers timing, noise and combined information. Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` to check the [downloads](../docs/reporting/), research note and page. CI runs this in `tests/test_reporting_evidence.py`.
 
-For one buyer’s [private review](../REPORTING.md), `grams-report --procurement` writes a self-contained HTML worksheet, a JSON summary and two CSV files. Keep completed reviews outside tracked reports. Check the empty template with `python3 scripts/no_network.py -- python3 scripts/build_review.py --check`.
+For one buyer’s [private review](../REPORTING.md), `grams-report --procurement` writes a self-contained HTML worksheet, a JSON summary and two CSV files. The worksheet can cite a [broader cloud total](../REPORTING.md#when-the-supplier-gives-one-cloud-total) without adding it to inference. Keep completed reviews outside tracked reports. Check the empty template with `python3 scripts/no_network.py -- python3 scripts/build_review.py --check`.
 
 This index covers all git-tracked files in `reports/` (local untracked drafts are omitted). The directory contains three distinct kinds of documents with different verification guarantees:
 

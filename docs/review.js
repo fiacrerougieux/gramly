@@ -29,7 +29,7 @@
     };
     const [title, explanation] = descriptions[status];
     const remaining = uncovered_tokens === null ? '' :
-      'The ' + count(uncovered_tokens) + ' uncovered tokens would have to average this much to reach ' +
+      'The ' + count(uncovered_tokens) + ' tokens without a separate allocation would have to average this much to reach ' +
       kg(state.trigger_kg) + ' CO2e. ';
     set('verdict', title);
     set('figure', intensity ? Number(rate.toPrecision(6)).toString() :
@@ -51,6 +51,7 @@
     const hasAmount = ['reported', 'limit'].includes(row.kind);
     const power = row.kind === 'power';
     const linked = row.kind === 'included';
+    const broader = row.kind === 'broader';
     const title = [row.supplier, row.service, row.account].filter(Boolean).join(' · ');
     node.querySelector('.service-name').textContent = title || 'New service';
     node.querySelector('.service-status').textContent = review.kinds[row.kind];
@@ -60,13 +61,18 @@
       power ? kg(limit) : hasAmount ? kg(row.kg) : linked ? 'Counted once' : tokens;
     node.classList.toggle('problem', problems.length > 0);
     const visible = {amount: hasAmount, evidence: hasAmount || power, power,
-      pue: power && row.power_scope === 'it', source: hasAmount || power || linked};
+      pue: power && row.power_scope === 'it', source: hasAmount || power || linked || broader};
     node.querySelectorAll('[data-for]').forEach(label => { label.hidden = !visible[label.dataset.for]; });
     node.querySelector('.power-advice').hidden = !power;
+    node.querySelector('.broader-advice').hidden = !broader;
     node.querySelector('.amount-name').textContent = (row.kind === 'limit' ? 'Maximum' : 'Amount') + ' (kg CO2e)';
-    node.querySelector('.reference-name').textContent = linked ? 'Parent allocation reference' : 'Source line reference';
+    node.querySelector('.reference-name').textContent = broader ? 'Broader statement reference' :
+      linked ? 'Parent allocation reference' : 'Source line reference';
+    node.querySelector('[data-key="reference"]').required = visible.source;
+    node.querySelector('.print-reference').textContent = row.reference;
     const guidance = {
       gap: 'Ask for the service’s allocation for this month, including the method and any exclusions.',
+      broader: 'Ask for the inference share and how the supplier allocated it.',
       reported: 'Confirm the source covers this whole service for the selected month and basis. Keep any estimate as a cross-check.',
       limit: 'Use an evidenced ceiling for the whole service. A model’s high scenario is insufficient.',
       power: 'Conditional ceiling ' + kg(limit) + ' CO2e. The entire covered deployment is assigned to this service.',

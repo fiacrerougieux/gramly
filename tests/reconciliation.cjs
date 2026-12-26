@@ -44,6 +44,55 @@ assert.equal(r.evaluate(child).maximum_kg, '60');
 assert.equal(r.evaluate(child).uncovered_tokens, null);
 assert.equal(r.evaluate({...child, trigger_kg:'60'}).status, 'reached');
 
+// A wider statement can cover several services. It supplies neither an
+// inference allocation nor an upper limit and cannot be an included parent.
+const broader = r.example();
+const mixed = {kind:'broader', reference:'Private cloud statement B', estimate_kg:'999'};
+Object.assign(broader.records[1], mixed);
+assert.deepEqual(r.evaluate(broader), known);
+assert.deepEqual(r.suppliers(broader), ['Example API']);
+assert.equal(r.evaluate({...broader, trigger_kg:'60'}).status, 'reached');
+for (const patch of [{reference:''}, {reference:'  '}, {input_tokens:''}, {output_tokens:''},
+    {input_tokens:'0', output_tokens:'0'}]) invalid({}, {...mixed, ...patch});
+const unfinished = r.example();
+Object.assign(unfinished.records[1], mixed, {reference:''});
+assert.match(r.evaluate(r.open(r.snapshot(unfinished))).issues.join(' '), /broader statement/i);
+for (const patch of [{kg:'23'}, {issued:'2026-11-12'}, {method:'Cloud v1'}, {maximum_kw:'4'}]) {
+  assert.throws(() => r.open({...broader, records:[{...broader.records[1], ...patch}]}), /coverage/);
+}
+const twoServices = r.open(r.snapshot(broader));
+twoServices.records.push({...twoServices.records[1], service:'Second service'});
+assert.equal(r.evaluate(twoServices).covered_kg, '60');
+assert.equal(r.evaluate(twoServices).break_even_g_per_1000, 10);
+assert.equal(r.requestFiles(twoServices, 'Example API').template.lines.length, 2);
+twoServices.records[2].kind = 'included';
+assert.equal(r.evaluate(twoServices).status, 'unresolved');
+
+const wideSaved = r.snapshot(broader);
+assert.equal(wideSaved.method_version, '1.1.0');
+assert.deepEqual(r.open(r.parse(JSON.stringify(wideSaved))), broader);
+for (const state of [child, trial]) {
+  const old = JSON.parse(JSON.stringify({...r.snapshot(state), method_version:'1.0.0'}));
+  for (const row of old.records) for (const key of r.powerFields) delete row[key];
+  assert.deepEqual(r.evaluate(r.open(old)), r.evaluate(state));
+  delete old.method_version;
+  assert.deepEqual(r.evaluate(r.open(old)), r.evaluate(state));
+}
+const inquiry = r.requestFiles(broader, 'Example API');
+assert.match(inquiry.letter, /inference share/i);
+assert.match(inquiry.letter, /how (it was|you) allocated/i);
+assert.doesNotMatch(JSON.stringify(inquiry), /Private cloud statement B|999|1500000|Example Cloud/);
+assert.equal(inquiry.template.lines[0].kg, '');
+assert.match(inquiry.log, /Text generation/);
+const allocated = r.statement(broader, issued({kind:'reported', kg:'35'}));
+assert.equal(allocated.confirmed, false);
+assert.equal(r.evaluate({...allocated, confirmed:true}).covered_kg, '95');
+assert.match(allocated.imports[0].notes.join(' '), /Private cloud statement B/);
+assert.equal(r.evaluate({...r.statement(broader, statement), confirmed:true}).maximum_kg, '95');
+assert.throws(() => r.statement(broader, issued({replaces:mixed.reference})));
+assert.throws(() => r.statement(broader, issued({kind:'broader'})));
+assert.deepEqual(r.open(wideSaved), broader);
+
 for (const patch of [{unit:'Wh'}, {period:'2026-12'}, {coverage:'partial'}, {component:'all'},
     {basis:'market'}, {example:false}, {unexpected:5}, {lines:[]}, {lines:[...statement.lines, ...statement.lines]}]) {
   assert.throws(() => r.statement(trial, issued({}, patch)));
@@ -174,4 +223,5 @@ const csv = r.example();
 csv.invoice_ref = ' =SUM(1,2)';
 csv.records[0].supplier = '@supplier"';
 csv.records[1].service = '+value';
+Object.assign(csv.records[1], {kind:'broader', reference:' =HYPERLINK("example",1)'});
 process.stdout.write(r.csv(csv));

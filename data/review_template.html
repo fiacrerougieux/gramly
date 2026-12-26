@@ -152,7 +152,8 @@ body {
 .review .line-fields { grid-template-columns: repeat(3, minmax(0,1fr)); padding: 8px 0 12px }
 .review label.method { grid-column: span 2 }
 .review .line-advice { color: var(--secondary); font-size: 14px; max-width: none; margin-bottom: 0 }
-.review .power-advice { padding: 14px 18px; max-width: none; font-size: 14px; background: var(--surface) }
+.review :is(.power-advice, .broader-advice) { padding: 14px 18px; max-width: none; font-size: 14px; background: var(--surface) }
+.print-reference { display: none }
 .review .text-action { cursor: pointer; background: none; border: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; text-align: left }
 .review .text-action.remove { color: var(--wine); font-size: 14px; margin-bottom: 12px }
 .review button:disabled { color: var(--secondary); text-decoration: none; cursor: default }
@@ -204,6 +205,8 @@ body {
   .review .service, #outcome, .review .attest, #imports details { break-inside: avoid }
   .review .service summary { display: flex; flex-wrap: wrap; justify-content: space-between }
   .review .line-fields { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px }
+  .review [data-key="reference"] { display: none }
+  .review .print-reference { display: block; white-space: pre-wrap; font-weight: 400 }
   .review input:not([type="checkbox"]), .review select { border: none; min-height: 0; padding: 0; font: 14px var(--sans); appearance: none }
 }
 </style>
@@ -265,7 +268,7 @@ body {
   <div id="services"></div>
   <div id="requests" class="no-print" hidden>
    <h3>Ask for a missing allocation</h3>
-   <p class="note">Choose one supplier with an uncovered service. Review the aliases before sharing the request and blank template. The log is for your own files. Nothing is sent.</p>
+   <p class="note">Choose a supplier with a missing inference allocation. Review the aliases before sharing the request and blank template. The log is for your own files. Nothing is sent.</p>
    <div class="actions">
     <label>Supplier<select id="to-supplier"></select></label>
     <button type="button" class="btn" id="letter">Request letter</button>
@@ -302,6 +305,7 @@ body {
  <summary>File formats and calculation</summary>
  <p>Open a <code>procurement_summary.json</code> from <code>grams-report --procurement</code>, a receipt summary or a previously saved review. Opening a file replaces the worksheet. Files must be JSON, at most 8 MiB and 500 services. Never import raw usage logs or prompts.</p>
  <p>Supply an account alias and service for each provider. Use the statement template to match supplier, account and service for the same month. Add the issued date, method version, unique line reference and kg CO2e as a decimal string. Check the period and boundary against the original. Uncertain overlap blocks a result.</p>
+ <p>Choose <b>Inside a broader total</b> when a cloud statement combines inference with other services. Enter only its reference. The service still needs its own allocation. Use <b>Included in another line</b> only for an inference allocation already counted here.</p>
  <p>In the private CSV log, record the date sent, due date and evidence reference. Distinguish pending, answered, partial, explicitly declined and no response by a recorded cutoff. Silence gives no evidence of a refusal. A download only creates a draft.</p>
  <p>The gap equals the trigger minus counted allocations. Divide the remaining grams by thousands of uncovered tokens, including input and output once. This gives the break-even intensity for that mix. It is a question for suppliers, never a conversion factor. A documented limit only permits a below-trigger result when all gaps are bounded and their combined maximum stays strictly below the trigger.</p>
  <p><a href="https://github.com/fiacrerougieux/gramly/blob/main/REPORTING.md">Buyer log, receipts and examples</a> · <a href="https://fiacrerougieux.github.io/gramly/evidence.html#factors">Why idle electricity matters</a></p>
@@ -324,11 +328,12 @@ body {
    <label data-for="power">Maximum powered hours<input data-key="hours" inputmode="decimal" maxlength="19" autocomplete="off"></label>
    <label data-for="pue">Maximum PUE<input data-key="maximum_pue" inputmode="decimal" maxlength="19" autocomplete="off"></label>
    <label data-for="power">Maximum grid factor (g CO2e/kWh)<input data-key="maximum_g_per_kwh" inputmode="decimal" maxlength="19" autocomplete="off"></label>
-   <label data-for="source"><span class="reference-name">Source line reference</span><input data-key="reference" maxlength="200" autocomplete="off"></label>
+   <label data-for="source"><span class="reference-name">Source line reference</span><input data-key="reference" maxlength="200" autocomplete="off"><span class="print-reference"></span></label>
    <label data-for="evidence">Issued on<input data-key="issued" type="date" autocomplete="off"></label>
    <label data-for="evidence" class="method">Method and version<input data-key="method" maxlength="200" autocomplete="off"></label>
   </div>
   <p class="power-advice" hidden>Use a dedicated deployment only. Cover the whole month, including every replica, idle hour, retry and fallback site. Cite a record that supports every input. Multiply kW by powered hours, maximum PUE for IT only, and the highest grid factor across all sites and hours, then divide by 1,000. A chip rating or average grid factor is insufficient.</p>
+  <p class="broader-advice" hidden>Your account footprint may already include this use. Do not add a model estimate to it. Keep the total out of this worksheet. Never split it by tokens or spend.</p>
   <p class="line-advice"></p>
   <button type="button" class="text-action remove no-print">Remove service</button>
  </details>
@@ -339,7 +344,7 @@ body {
 const InferenceReview = (() => {
   'use strict';
   const VERSION = 'gramly.review.v1';
-  const METHOD = '1.0.0';
+  const METHOD = '1.1.0';
   const COMPONENT = 'inference_electricity';
   const SCALE = 1000000n;
   const MAX_ROWS = 500;
@@ -347,7 +352,8 @@ const InferenceReview = (() => {
   const fields = ['supplier', 'account', 'service', 'input_tokens', 'output_tokens',
                   'estimate_kg', 'kind', 'kg', 'reference', 'issued', 'method', ...powerFields];
   const kinds = {
-    reported: 'Supplier allocation', gap: 'No supplier figure', limit: 'Documented upper limit',
+    reported: 'Supplier allocation', gap: 'No supplier figure', broader: 'Inside a broader total',
+    limit: 'Documented upper limit',
     power: 'Limit from deployment power',
     included: 'Included in another line', overlap: 'Possible overlap'
   };
@@ -409,6 +415,9 @@ const InferenceReview = (() => {
   const identity = row => JSON.stringify([row.supplier, row.account, row.service].map(code));
   const hasKey = r => [r.supplier, r.account, r.service].every(present);
   const hasAmount = r => r.kind === 'reported' || r.kind === 'limit';
+  // A broader statement identifies where the service may already be counted.
+  // It gives no separate inference amount, limit or counted parent line.
+  const needsAllocation = r => r.kind === 'gap' || r.kind === 'broader';
   const basisOK = basis => ['location', 'market'].includes(basis);
   const keysOK = (object, allowed) => Object.keys(object).every(k => allowed.includes(k));
 
@@ -457,6 +466,7 @@ const InferenceReview = (() => {
       services.add(identity(r));
       if (!Object.hasOwn(kinds, r.kind)) problems.push('Choose a coverage status.');
       if (r.kind === 'overlap') problems.push('Resolve possible overlap before adding this line.');
+      if (r.kind === 'broader' && !present(r.reference)) problems.push('Give the broader statement reference.');
       if (r.estimate_kg !== '' && amount(r.estimate_kg) === null) problems.push('Check the modelled cross-check amount.');
       const cap = r.kind === 'power' ? deploymentLimit(r, state.basis) : null;
       if (cap?.issue) problems.push(cap.issue);
@@ -478,11 +488,11 @@ const InferenceReview = (() => {
       if ((r.input_tokens !== '' && input === null) || (r.output_tokens !== '' && output === null)) {
         problems.push('Token counts must be nonnegative whole numbers.');
       }
-      if (r.kind === 'gap' || r.kind === 'limit' || cap) {
+      if (needsAllocation(r) || r.kind === 'limit' || cap) {
         gaps++;
         if (input === null || output === null || input + output === 0n) {
           unknownTokens = true;
-          if (r.kind === 'gap') problems.push('Enter both token counts for the uncovered use, including observed zeroes.');
+          if (needsAllocation(r)) problems.push('Enter both token counts for the uncovered use, including observed zeroes.');
         } else tokens += input + output;
       }
       return {index: i, problems, deployment_limit_kg: cap?.mg && !problems.length ? kg(cap.mg) : null};
@@ -542,7 +552,7 @@ const InferenceReview = (() => {
     });
   }
   function fromReview(data) {
-    requireThat(!Object.hasOwn(data, 'method_version') || data.method_version === METHOD,
+    requireThat(!Object.hasOwn(data, 'method_version') || ['1.0.0', METHOD].includes(data.method_version),
       'This review uses another method version. Reopen it with the original worksheet.');
     requireThat(data.component === COMPONENT && basisOK(data.basis) &&
       [data.trigger_kg, data.period, data.invoice_ref].every(validText) &&
@@ -677,7 +687,12 @@ const InferenceReview = (() => {
           }
         }
       } else {
-        requireThat(old.kind === 'gap' && !item.replaces, 'Resolve overlaps or check the earlier statement first.');
+        requireThat(needsAllocation(old) && !item.replaces, 'Resolve overlaps or check the earlier statement first.');
+        if (old.kind === 'broader') {
+          requireThat(present(old.reference), 'Give the broader statement reference before adding this line.');
+          notes.push('Source line ' + item.reference + ' relates to broader statement ' + old.reference +
+            '. Check the account footprint for overlap.');
+        }
       }
       Object.assign(old, {kind: item.kind, kg: item.kg, reference: item.reference,
         method: item.method, issued: item.issued});
@@ -701,14 +716,14 @@ const InferenceReview = (() => {
     return '"' + s.replaceAll('"', '""') + '"';
   }
   function suppliers(state) {
-    return [...new Set(state.records.filter(row => row.kind === 'gap' && present(row.supplier))
+    return [...new Set(state.records.filter(row => needsAllocation(row) && present(row.supplier))
       .map(row => row.supplier))];
   }
   function requestFiles(state, supplier) {
     // Export one exact supplier label at a time. Do not copy invoice, usage or trigger data.
     requireThat(month(state.period) && basisOK(state.basis) && state.component === COMPONENT,
       'Choose a billing month and electricity basis first.');
-    const rows = state.records.filter(row => row.kind === 'gap' && row.supplier === supplier);
+    const rows = state.records.filter(row => needsAllocation(row) && row.supplier === supplier);
     requireThat(rows.length && rows.every(hasKey), 'Choose one supplier and give its lines an account alias and service.');
     const unique = new Set(state.records.map(identity));
     requireThat(unique.size === state.records.length, 'Resolve duplicate services before preparing a request.');
@@ -723,7 +738,8 @@ const InferenceReview = (() => {
       'Request for inference electricity evidence, ' + state.period,
       '', 'Dear ' + supplier + ' team,', '',
       'Please confirm the billing time zone and whether your existing account totals already include the services below.',
-      ...rows.map(row => '- ' + row.account + ' / ' + row.service), '',
+      ...rows.map(row => '- ' + row.account + ' / ' + row.service + (row.kind === 'broader' ?
+        '. Please identify the inference share of the broader total and explain how it was allocated.' : '')), '',
       'For each line, please provide the ' + state.basis + '-based kg CO2e allocated to inference electricity for the month. Identify any missing activity, facility overhead or excluded components. Separate training and equipment manufacture. Please flag any reseller or account overlap.',
       '',
       'Please include the issue date, unique statement line, method version, electricity factors and sources, meter boundary and how you treat shared capacity, idle time, retries and failover. Identify any previous line you are correcting.',
@@ -786,7 +802,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = InferenceR
     };
     const [title, explanation] = descriptions[status];
     const remaining = uncovered_tokens === null ? '' :
-      'The ' + count(uncovered_tokens) + ' uncovered tokens would have to average this much to reach ' +
+      'The ' + count(uncovered_tokens) + ' tokens without a separate allocation would have to average this much to reach ' +
       kg(state.trigger_kg) + ' CO2e. ';
     set('verdict', title);
     set('figure', intensity ? Number(rate.toPrecision(6)).toString() :
@@ -808,6 +824,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = InferenceR
     const hasAmount = ['reported', 'limit'].includes(row.kind);
     const power = row.kind === 'power';
     const linked = row.kind === 'included';
+    const broader = row.kind === 'broader';
     const title = [row.supplier, row.service, row.account].filter(Boolean).join(' · ');
     node.querySelector('.service-name').textContent = title || 'New service';
     node.querySelector('.service-status').textContent = review.kinds[row.kind];
@@ -817,13 +834,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = InferenceR
       power ? kg(limit) : hasAmount ? kg(row.kg) : linked ? 'Counted once' : tokens;
     node.classList.toggle('problem', problems.length > 0);
     const visible = {amount: hasAmount, evidence: hasAmount || power, power,
-      pue: power && row.power_scope === 'it', source: hasAmount || power || linked};
+      pue: power && row.power_scope === 'it', source: hasAmount || power || linked || broader};
     node.querySelectorAll('[data-for]').forEach(label => { label.hidden = !visible[label.dataset.for]; });
     node.querySelector('.power-advice').hidden = !power;
+    node.querySelector('.broader-advice').hidden = !broader;
     node.querySelector('.amount-name').textContent = (row.kind === 'limit' ? 'Maximum' : 'Amount') + ' (kg CO2e)';
-    node.querySelector('.reference-name').textContent = linked ? 'Parent allocation reference' : 'Source line reference';
+    node.querySelector('.reference-name').textContent = broader ? 'Broader statement reference' :
+      linked ? 'Parent allocation reference' : 'Source line reference';
+    node.querySelector('[data-key="reference"]').required = visible.source;
+    node.querySelector('.print-reference').textContent = row.reference;
     const guidance = {
       gap: 'Ask for the service’s allocation for this month, including the method and any exclusions.',
+      broader: 'Ask for the inference share and how the supplier allocated it.',
       reported: 'Confirm the source covers this whole service for the selected month and basis. Keep any estimate as a cross-check.',
       limit: 'Use an evidenced ceiling for the whole service. A model’s high scenario is insufficient.',
       power: 'Conditional ceiling ' + kg(limit) + ' CO2e. The entire covered deployment is assigned to this service.',

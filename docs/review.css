@@ -47,7 +47,8 @@
 .review .line-fields { grid-template-columns: repeat(3, minmax(0,1fr)); padding: 8px 0 12px }
 .review label.method { grid-column: span 2 }
 .review .line-advice { color: var(--secondary); font-size: 14px; max-width: none; margin-bottom: 0 }
-.review .power-advice { padding: 14px 18px; max-width: none; font-size: 14px; background: var(--surface) }
+.review :is(.power-advice, .broader-advice) { padding: 14px 18px; max-width: none; font-size: 14px; background: var(--surface) }
+.print-reference { display: none }
 .review .text-action { cursor: pointer; background: none; border: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; text-align: left }
 .review .text-action.remove { color: var(--wine); font-size: 14px; margin-bottom: 12px }
 .review button:disabled { color: var(--secondary); text-decoration: none; cursor: default }
@@ -99,5 +100,7 @@
   .review .service, #outcome, .review .attest, #imports details { break-inside: avoid }
   .review .service summary { display: flex; flex-wrap: wrap; justify-content: space-between }
   .review .line-fields { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px }
+  .review [data-key="reference"] { display: none }
+  .review .print-reference { display: block; white-space: pre-wrap; font-weight: 400 }
   .review input:not([type="checkbox"]), .review select { border: none; min-height: 0; padding: 0; font: 14px var(--sans); appearance: none }
 }
