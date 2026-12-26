@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Corrected Baidu's figures.** The index showed its 2023 emissions and water use as 2025. For 2025 they are 781,831.8 tCO2e location-based, 693,053.2 tCO2e market-based and 1,547,476.4 tonnes of water. Its grades do not change. Zero grades for Tenstorrent, Perplexity, StepFun, Novita AI and xAI are now confirmed on pages our check could not open before.
 - The calibration leaderboard now shows tests on readings we did not fit in their own table, apart from the data behind our GPU formula. The dataset catalogue says how each dataset was used. No estimate changes.
 - The site is easier to use with a keyboard or screen reader. Disclosure grades are read out, wide tables scroll from the keyboard, small grey labels have enough contrast, scrolling respects reduced motion, and company names stay readable on a phone with large text. CI now checks every page in a browser against WCAG 2.2 A and AA rules.
 - Contributing now starts with a short "Your first change" guide, and you can ask a question with its own issue form.

@@ -1,7 +1,7 @@
 {
  "_meta": {
   "version": "1.0",
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-26",
   "scope": "Public, linkable documents by the company itself. Third-party estimates and press reports do not earn grades.",
   "rubric": {
    "location": [
@@ -441,9 +441,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-10",
-     "recheck_failed": "2026-12-24",
-     "note": "No PUE, sustainability report or emissions inventory found. Not confirmed: x.ai could not be read on 24 December 2026."
+     "checked": "2026-12-26",
+     "note": "No PUE, sustainability report or emissions inventory found."
     },
     "hardware": {
      "g": 1,
@@ -451,7 +450,7 @@
      "quote": "At COLOSSUS, we brought online the first cluster of approximately 100,000 H100 processors, approximately 130 megawatts of compute power, in just 122 days…",
      "date": "2026-06-11",
      "checked": "2026-12-24",
-     "note": "Fleet-level only. x.ai/colossus returns 403, so the SpaceX prospectus is used; it also gives \"approximately 110,000 GB200 processors\" at Colossus II."
+     "note": "Fleet-level only. x.ai/colossus says 200K H100 GPUs. The SpaceX prospectus also gives \"approximately 110,000 GB200 processors\" at Colossus II."
     },
     "model_size": {
      "g": 0,
@@ -465,15 +464,13 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-10",
-     "recheck_failed": "2026-12-24",
-     "note": "No renewable claim or inventory; prospectus says operations \"rely significantly on natural gas and gas turbine technology\". Not confirmed: x.ai could not be read on 24 December 2026."
+     "checked": "2026-12-26",
+     "note": "No renewable claim or inventory; prospectus says operations \"rely significantly on natural gas and gas turbine technology\"."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-10",
-     "recheck_failed": "2026-12-24",
-     "note": "One site only: SpaceX says Colossus I uses \"about 820,000 gallons a day\". No fleet total. Not confirmed: x.ai could not be read on 24 December 2026."
+     "checked": "2026-12-26",
+     "note": "One site only: SpaceX says Colossus I uses \"about 820,000 gallons a day\". No fleet total."
     },
     "training": {
      "g": 0,
@@ -531,9 +528,10 @@
       "water_embodied"
      ],
      "sources": {
-      "SpaceX Mid-South project": "https://www.spacex.com/Mid-South"
-     },
-     "unreadable": "https://x.ai/"
+      "SpaceX Mid-South project": "https://www.spacex.com/Mid-South",
+      "Homepage": "https://x.ai/",
+      "Colossus page": "https://x.ai/colossus"
+     }
     }
    ]
   },
@@ -2515,16 +2513,16 @@
     "accounting": {
      "g": 2,
      "src": "https://esg.baidu.com/Uploads/Baidu_2025_ESG_Report.pdf",
-     "quote": "Scope 2 GHG emissions (location-based)16 tCO2e 903,195.5",
+     "quote": "Scope 2 GHG emissions (location-based)16 tCO2e 903,195.5 777,438.8 781,831.8",
      "checked": "2026-12-24",
-     "note": "For 2025. The market-based figure is 851,017.7 tCO2e."
+     "note": "For 2023, 2024 and 2025. Market-based is 693,053.2 tCO2e for 2025. Leased data centres are in Scope 3."
     },
     "water_embodied": {
      "g": 1,
      "src": "https://esg.baidu.com/Uploads/Baidu_2025_ESG_Report.pdf",
-     "quote": "Total water consumption21 Tons 1,372,821.7",
+     "quote": "Total water consumption21 Tons 1,372,821.7 1,465,128.9 1,547,476.4",
      "checked": "2026-12-24",
-     "note": "For 2025, plus a WUE of 1.65 for self-built data centres. Nothing per request."
+     "note": "For 2023, 2024 and 2025, plus a 2025 WUE of 1.65 for self-built data centres. Nothing per request."
     },
     "training": {
      "g": 0,
@@ -2963,9 +2961,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No PUE disclosure found. Not confirmed: stepfun.com could not be read on 24 December 2026."
+     "checked": "2026-12-25",
+     "note": "No PUE disclosure found."
     },
     "hardware": {
      "g": 0,
@@ -2984,15 +2981,13 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No renewable claim or emissions inventory found. Not confirmed: stepfun.com could not be read on 24 December 2026."
+     "checked": "2026-12-25",
+     "note": "No renewable claim or emissions inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No water or embodied figures found. Not confirmed: stepfun.com could not be read on 24 December 2026."
+     "checked": "2026-12-25",
+     "note": "No water or embodied figures found."
     },
     "training": {
      "g": 0,
@@ -3079,9 +3074,10 @@
       "water_embodied"
      ],
      "sources": {
-      "Step-5-Preview model card": "https://huggingface.co/stepfun-ai/Step-5-Preview"
-     },
-     "unreadable": "https://stepfun.com/"
+      "Step-5-Preview model card": "https://huggingface.co/stepfun-ai/Step-5-Preview",
+      "Company page": "https://www.stepfun.com/about",
+      "Step 5 page": "https://www.stepfun.com/step-5"
+     }
     }
    ]
   },
@@ -3259,9 +3255,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026."
+     "checked": "2026-12-25",
+     "note": "No PUE disclosure found. Its trust centre overview lists only security, privacy and compliance documents."
     },
     "hardware": {
      "g": 1,
@@ -3283,15 +3278,13 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No renewable claim or emissions inventory found. Not confirmed: its trust centre could not be read on 24 December 2026."
+     "checked": "2026-12-25",
+     "note": "No renewable claim or emissions inventory found. Its trust centre overview lists only security, privacy and compliance documents."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026."
+     "checked": "2026-12-25",
+     "note": "No water or embodied figures found. Its trust centre overview lists only security, privacy and compliance documents."
     },
     "training": {
      "g": 0,
@@ -3327,9 +3320,9 @@
      ],
      "sources": {
       "Security overview": "https://www.perplexity.ai/hub/security",
-      "Documentation index": "https://docs.perplexity.ai/llms.txt"
-     },
-     "unreadable": "https://trust.perplexity.ai/"
+      "Documentation index": "https://docs.perplexity.ai/llms.txt",
+      "Trust centre overview": "https://trust.perplexity.ai/"
+     }
     }
    ]
   },
@@ -3728,9 +3721,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No fleet PUE published. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
+     "checked": "2026-12-25",
+     "note": "No fleet PUE published."
     },
     "hardware": {
      "g": 1,
@@ -3751,15 +3743,13 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No renewable claim or Scope 2 inventory found. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
+     "checked": "2026-12-25",
+     "note": "No renewable claim or Scope 2 inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No water or embodied figures found. Not confirmed: tenstorrent.com could not be read on 24 December 2026."
+     "checked": "2026-12-25",
+     "note": "No water or embodied figures found."
     },
     "training": {
      "g": "na",
@@ -3795,9 +3785,9 @@
       "water_embodied"
      ],
      "sources": {
-      "Product compliance": "https://docs.tenstorrent.com/aibs/compliance.html"
-     },
-     "unreadable": "https://tenstorrent.com/"
+      "Product compliance": "https://docs.tenstorrent.com/aibs/compliance.html",
+      "Homepage": "https://tenstorrent.com/"
+     }
     }
    ]
   },
@@ -3895,9 +3885,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No PUE disclosure found. Not confirmed: its trust centre could not be read on 24 December 2026."
+     "checked": "2026-12-25",
+     "note": "No PUE disclosure found."
     },
     "hardware": {
      "g": 1,
@@ -3918,15 +3907,13 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No renewable claim or Scope 2 inventory found. Not confirmed: its trust centre could not be read on 24 December 2026."
+     "checked": "2026-12-25",
+     "note": "No renewable claim or Scope 2 inventory found."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-22",
-     "recheck_failed": "2026-12-24",
-     "note": "No water or embodied figures found. Not confirmed: its trust centre could not be read on 24 December 2026."
+     "checked": "2026-12-25",
+     "note": "No water or embodied figures found."
     },
     "training": {
      "g": "na",
@@ -3956,9 +3943,9 @@
      ],
      "sources": {
       "Company site": "https://novita.ai/",
-      "Terms of service": "https://novita.ai/legal/terms-of-service"
-     },
-     "unreadable": "https://trust.novita.ai/"
+      "Terms of service": "https://novita.ai/legal/terms-of-service",
+      "Trust centre": "https://trust.novita.ai/"
+     }
     }
    ]
   },
