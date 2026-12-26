@@ -19,16 +19,16 @@ Every API turn in each trajectory is replayed individually through `token_carbon
 
 | Model | Arch (Tot/Act) | Tier | Res% [95% CI] | p vs M2.5 | Mean Turns | Cache Hit% | Out+Reas (k) | Std H200 PJM g/solved [boot CI] | Clean FI g/solved | Top logged prov. (share; g/kWh) | Single-provider scenario g/solved | Usage coverage | Pareto (boot%) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :---: | :---: |
-| MiniMax M2.5 (high) | 230B/10B MoE | T1 | **75.8%** [72.0–79.4] | ref | 60.4 | 94.7% | 11.6k (4.2k) | **12.86** [11.5–14.4] | 1.78 | Minimax (45%; 404) | 8.98 | 100.0% | **FRONTIER** (100%) |
-| GLM 5 (high) | 744B/40B MoE | T2 | **72.8%** [68.8–76.6] | 0.086 | 76.0 | 87.6% | 13.9k (4.7k) | **31.49** [28.4–34.7] | 4.36 | Novita (40%; 404) | 36.75 | 99.8% | dominated (3%) |
+| MiniMax M2.5 (high) | 230B/10B MoE | T1 | **75.8%** [72.0–79.4] | ref | 60.4 | 94.7% | 11.6k (4.2k) | **12.86** [11.5–14.4] | 1.78 | Minimax (45%; 416) | 9.24 | 100.0% | **FRONTIER** (100%) |
+| GLM 5 (high) | 744B/40B MoE | T2 | **72.8%** [68.8–76.6] | 0.086 | 76.0 | 87.6% | 13.9k (4.7k) | **31.49** [28.4–34.7] | 4.36 | Novita (40%; 416) | 37.82 | 99.8% | dominated (3%) |
 | Kimi K2.5 (high) | 1000B/32B MoE | T2 | **70.8%** [66.8–74.8] | 0.001 | 49.4 | 90.7% | 9.4k (3.6k) | **12.77** [11.4–14.4] | 1.77 | Moonshot AI (30%; 497) | 13.00 | 96.5% | **FRONTIER** (55%) |
-| DeepSeek V3.2 (high) | 671B/37B MoE | T1 | **70.0%** [65.8–73.8] | <0.001 | 87.4 | 67.8% | 26.9k (15.9k) | **80.93** [73.8–89.1] | 11.21 | AtlasCloud (98%; 398) | 65.82 | 98.7% | dominated (0%) |
+| DeepSeek V3.2 (high) | 671B/37B MoE | T1 | **70.0%** [65.8–73.8] | <0.001 | 87.4 | 67.8% | 26.9k (15.9k) | **80.93** [73.8–89.1] | 11.21 | AtlasCloud (98%; 395) | 65.39 | 98.7% | dominated (0%) |
 | Kimi K2 Thinking | 1000B/32B MoE | T2 | **63.4%** [59.0–67.6] | <0.001 | 46.8 | omitted* | 14.9k (0.0k) | **37.28** [32.3–43.2] | 5.17 | Moonshot AI (default, no records; 497) | 37.95 | 100.0% | dominated (0%) |
-| MiniMax M2 | 230B/10B MoE | T1 | **61.0%** [56.6–65.4] | <0.001 | 74.1 | 0.0% | 37.1k (26.7k) | **84.37** [66.6–106.5] | 11.69 | Novita (25%; 404) | 39.09 | 100.0% | dominated (0%) |
+| MiniMax M2 | 230B/10B MoE | T1 | **61.0%** [56.6–65.4] | <0.001 | 74.1 | 0.0% | 37.1k (26.7k) | **84.37** [66.6–106.5] | 11.69 | Novita (25%; 416) | 40.23 | 100.0% | dominated (0%) |
 | DeepSeek V3.2 Reasoner | 671B/37B MoE | T1 | **60.0%** [55.8–64.0] | <0.001 | 46.4 | 96.5% | 52.1k (43.4k) | **104.18** [94.5–115.9] | 14.43 | DeepSeek (default, no records; 525) | 249.16 | 100.0% | dominated (0%) |
-| Devstral Small 2 (24B) | 24B dense | T4 | **56.4%** [52.0–60.8] | <0.001 | 86.9 | omitted* | 16.2k (0.0k) | **76.64** [61.7–95.5] | 10.62 | Mistral (default, no records; 398) | 83.13 | 100.0% | dominated (0%) |
+| Devstral Small 2 (24B) | 24B dense | T4 | **56.4%** [52.0–60.8] | <0.001 | 86.9 | omitted* | 16.2k (0.0k) | **76.64** [61.7–95.5] | 10.62 | Mistral (default, no records; 395) | 82.58 | 100.0% | dominated (0%) |
 | GLM 4.6 (T=1) | 355B/32B MoE | T3 | **55.4%** [51.0–59.8] | <0.001 | 49.3 | 83.5% | 8.7k (0.0k) | **15.45** [13.0–18.7] | 2.14 | Z.AI (default, no records; 497) | 15.72 | 100.0% | dominated (0%) |
-| Devstral 2 (123B) | 123B dense | T4 | **53.8%** [49.6–58.2] | <0.001 | 75.1 | omitted* | 16.1k (0.0k) | **237.78** [199.2–283.1] | 32.95 | Mistral (default, no records; 398) | 257.93 | 100.0% | dominated (0%) |
+| Devstral 2 (123B) | 123B dense | T4 | **53.8%** [49.6–58.2] | <0.001 | 75.1 | omitted* | 16.1k (0.0k) | **237.78** [199.2–283.1] | 32.95 | Mistral (default, no records; 395) | 256.24 | 100.0% | dominated (0%) |
 
 **Single-provider scenario:** the provider of each turn was not retained, so every call of a model is charged to its most frequent logged provider (share of logged calls shown); runs with no provider records use the configured default. **Usage coverage** is turns with usage records over API calls the leaderboard logged; energy covers recorded turns only, so per-task figures are a lower bound where coverage is below 100%.
 

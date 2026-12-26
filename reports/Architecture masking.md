@@ -68,6 +68,6 @@ Default bands cover 0/6. The product reconstructs the discrepancy by definition.
 
 - The 103 inventory rows have 81 distinct direct URL strings. Missing JSON fields (blank CSV cells): `MOD-05` (`reported_values_and_units`).
 - Sparse B200/H100 GPU energy ratios at batch 64 across tasks, matched on checkpoint, workload, precision and device count: 0.675, 0.692, 0.780, 1.062, 1.124.
-- Pinned high strategy, 1,500 input and 500 output tokens: 17 models and 97 endpoints. 15 models fall below the 85% pairwise threshold. The implied incremental costs per attributed tonne are $52,211 for Gemma 12B and $14,004 for Mistral Nemo.
+- Pinned high strategy, 1,500 input and 500 output tokens: 17 models and 97 endpoints. 15 models fall below the 85% pairwise threshold. The implied incremental costs per attributed tonne are $37,547 for Gemma 12B and $14,112 for Mistral Nemo.
 - Across 10 open-weight models, mean failed/successful output tokens range from 1.39× to 2.92×. Pairing Sonnet then Opus on failures resolves 395/500 in replay at 23,546 output tokens/resolution versus 12,516 for Opus alone.
 - The hierarchy assigns 37.7% and 48.1% of illustrative utility input to active silicon on air H100 and liquid GB200 respectively.

@@ -118,11 +118,12 @@ def check_evidence(page):
     page.goto(BASE + "evidence.html")
     payload = json.loads((DOCS / "reporting/evidence.json").read_text(encoding="utf-8"))
     summary = payload["routing"]
+    top = max(payload["tables"]["providers"], key=lambda p: p["noisy_reduction_mg"])
     for prefix in ("", "equal_", "capped_", "noisy_"):
         page.locator("#assumption").select_option(prefix)
         assert page.locator("#gain").inner_text() == f'{summary[prefix + "reduction_pct"]:.2f}%'
         assert page.locator("#noise").is_visible() == (prefix == "noisy_")
-    assert page.locator("#providers tr:visible").first.locator("th").inner_text() == "Nebius"
+    assert page.locator("#providers tr:visible").first.locator("th").inner_text() == top["provider"]
     assert page.locator(".signals tbody tr").count() == 6
     page.locator("#assumption").select_option("")
     page.locator("#model").select_option("google/gemma-3-27b-it")

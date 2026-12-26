@@ -2,11 +2,12 @@
 
     python3 scripts/hourly_grid.py --check        # report matches data/hourly_grid.json
     python3 scripts/hourly_grid.py --write        # rebuild the report
-    python3 scripts/hourly_grid.py --import DIR   # rebuild the data from downloads (needs both files below)
+    python3 scripts/hourly_grid.py --import DIR   # rebuild the data from downloads (needs the files below and openpyxl)
 
 DIR holds EIA930_BALANCE_2025_Jul_Dec.csv and EIA930_BALANCE_2026_Jan_Jun.csv from
 https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/, and gb.json, a map of half-hour start to
-measured gCO2/kWh from https://api.carbonintensity.org.uk/intensity/{from}/{to}.
+measured gCO2/kWh from https://api.carbonintensity.org.uk/intensity/{from}/{to}. It also holds
+egrid2023_data_rev2.xlsx from https://www.epa.gov/egrid/detailed-data, for EPA's figure for each balancing area.
 """
 from __future__ import annotations
 
@@ -27,6 +28,13 @@ DATA = ROOT / "data/hourly_grid.json"
 REPORT = ROOT / "reports/Hourly grid variation.md"
 ANNUAL = json.loads((ROOT / "data/annual_intensity.json").read_text())["zones"]
 EIA_FILES = ("EIA930_BALANCE_2025_Jul_Dec.csv", "EIA930_BALANCE_2026_Jan_Jun.csv")
+EPA_FILE = "egrid2023_data_rev2.xlsx"
+LB_PER_MWH = 0.45359237   # to g/kWh
+# eGRID resource mix columns for a balancing area (BACLPR and so on) -> our fuel names
+EPA_FUELS = {"CL": "coal", "OL": "oil", "GS": "gas", "NC": "nuclear", "HY": "hydro", "BM": "biomass", "WI": "wind",
+             "SO": "solar", "GT": "geothermal", "OF": "unknown", "OP": "unknown"}
+FOSSIL = ("coal", "oil", "gas", "unknown")
+BIG_IMPORTER = 0.15       # net imports over demand, above which local generation is a poor guide to what a site uses
 WORDS = (("excluding pumped", "hydro"), ("pumped", "storage"), ("solar", "solar"), ("wind", "wind"), ("coal", "coal"),
          ("natural gas", "gas"), ("nuclear", "nuclear"), ("petroleum", "oil"), ("storage", "storage"), ("geothermal", "geothermal"))
 
@@ -56,18 +64,55 @@ def summarise(hours: list[tuple[int, float, float]], annual: float) -> dict:
             "by_hour": [round(stats.mean(by_hour[h]), 1) for h in range(24)]}
 
 
+def epa_area(row: dict) -> dict:
+    """EPA's measured CO2e rate for one balancing area, with fuel supply and construction added.
+
+    Fossil emissions are scaled by the lifecycle/direct ratio of that area's fuel mix. Other fuels add
+    their lifecycle factor. This is how the regional figures in annual_intensity.json were built.
+    """
+    mix: Counter = Counter()
+    for code, kind in EPA_FUELS.items():
+        mix[kind] += row[f"BA{code}PR"] or 0.0
+    total = sum(mix.values())
+    life, direct = grid.FACTORS["lifecycle"], grid.FACTORS["direct"]
+    burnt = sum(mix[k] * direct[k] for k in FOSSIL)
+    uplift = sum(mix[k] * life[k] for k in FOSSIL) / burnt if burnt else 1.0
+    rest = sum(v * life[k] for k, v in mix.items() if k not in FOSSIL) / total
+    rate = row["BAC2ERTA"] * LB_PER_MWH
+    return {"direct": round(rate, 1), "lifecycle": round(rate * uplift + rest, 1)}
+
+
+def read_epa(path: Path) -> dict[str, dict]:
+    import openpyxl  # only needed to rebuild the data
+
+    rows = openpyxl.load_workbook(path, read_only=True, data_only=True)["BA23"].iter_rows(values_only=True)
+    next(rows)
+    codes = next(rows)
+    return {row["BACODE"]: row for row in (dict(zip(codes, r, strict=True)) for r in rows) if row["BACODE"]}
+
+
+def number(text: str) -> float:
+    return float(text.replace(",", "") or 0)
+
+
 def import_data(folder: Path) -> dict:
     zones = {ba: z for z, ba in grid._CODES["eia"].items() if z in ANNUAL and z.startswith("US-")}
     hours = defaultdict(list)
+    demand: Counter = Counter()
+    exports: Counter = Counter()
     for name in EIA_FILES:
         with (folder / name).open(encoding="utf-8-sig", newline="") as f:
             rows = csv.reader(f)
             head = next(rows)
             cols = [(i, fuel(c)) for i, c in enumerate(head) if "Net Generation (MW) from" in c and "(Adjusted)" in c]
+            used, sent = head.index("Demand (MW) (Adjusted)"), head.index("Total Interchange (MW) (Adjusted)")
             for row in rows:
                 zone = zones.get(row[0])
                 if not zone:
                     continue
+                if row[used] and row[sent]:
+                    demand[zone] += number(row[used])
+                    exports[zone] += number(row[sent])
                 mix: Counter = Counter()
                 for i, kind in cols:
                     if value := row[i].replace(",", ""):
@@ -76,11 +121,17 @@ def import_data(folder: Path) -> dict:
                 if intensity:
                     hours[zone].append(((int(row[2]) - 1) % 24, intensity, sum(mix.values())))
     hours["GB"] = [(int(t[11:13]), float(v), 1.0) for t, v in json.loads((folder / "gb.json").read_text()).items() if v]
+    epa = read_epa(folder / EPA_FILE)
+    summary = {z: summarise(hours[z], ANNUAL[z]["intensity"]) for z in sorted(hours)}
+    for ba, zone in zones.items():
+        if zone in summary:
+            summary[zone] |= {"net_imports": round(-exports[zone] / demand[zone], 3), "epa_2023": epa_area(epa[ba])}
     return {"_meta": {"description": "One year of hourly grid carbon intensity against the annual factor used offline.",
                       "period": "2025-07-01 to 2026-06-30", "fetched": "2026-12-25",
                       "sources": {"US": "https://www.eia.gov/electricity/gridmonitor/ (EIA-930, adjusted generation by fuel)",
-                                  "GB": "https://api.carbonintensity.org.uk/ (NESO Carbon Intensity API, CC BY 4.0)"}},
-            "zones": {z: summarise(hours[z], ANNUAL[z]["intensity"]) for z in sorted(hours)}}
+                                  "GB": "https://api.carbonintensity.org.uk/ (NESO Carbon Intensity API, CC BY 4.0)",
+                                  "EPA": "https://www.epa.gov/egrid/detailed-data (eGRID2023 Rev 2, balancing area sheet BA23)"}},
+            "zones": summary}
 
 
 def report(data: dict) -> str:
@@ -92,8 +143,10 @@ def report(data: dict) -> str:
     widest = max(spread, key=spread.__getitem__)
     level = {k: v["annual_factor"] / v["year_mean"] for k, v in us.items()}
     far = sorted((k for k in level if not 1 / 1.25 <= level[k] <= 1.25), key=lambda k: -level[k])
-    shared = Counter(v["annual_factor"] for v in us.values())
-    value, count = shared.most_common(1)[0]
+    epa = {k: v["annual_factor"] / v["epa_2023"]["lifecycle"] for k, v in us.items()}
+    close = [k for k in epa if 1 / 1.1 <= epa[k] <= 1.1]
+    apart = sorted((k for k in epa if k not in close), key=lambda k: -epa[k])
+    importers = [k for k in us if us[k]["net_imports"] > BIG_IMPORTER]
     lines = [
         "# How much does the grid change by the hour?", "",
         "*Generated by `scripts/hourly_grid.py --write` from [`data/hourly_grid.json`](../data/hourly_grid.json).*", "",
@@ -104,17 +157,31 @@ def report(data: dict) -> str:
         f"In {widest} the dirtiest hours are {spread[widest]:.1f} times the cleanest (95th against 5th percentile).",
         f"- **Our annual figures also differ from the past year.** {len(far)} of {len(us)} US figures are more than 1.25 times away from the hourly average: "
         + ", ".join(f"{k} ({level[k]:.2f}×)" for k in far) + ". Above 1 means ours is higher.",
-        f"- **{count} US zones share one annual figure**, {value:.0f} gCO2e/kWh, because EPA publishes a single number for the Northwest. "
-        f"Their hourly averages run from {min(v['year_mean'] for v in us.values() if v['annual_factor'] == value):.0f} to "
-        f"{max(v['year_mean'] for v in us.values() if v['annual_factor'] == value):.0f}.", "",
-        "**No estimates change here.** Server load still matters more: it moves energy per token by up to 153 times in our readings.", "",
+        f"- **Most of that gap is method, not a wrong figure.** EPA also publishes 2023 emissions for each balancing area, built from "
+        f"measured emissions. {len(close)} of our {len(us)} US figures are within 10% of those.", "",
+        "Server load still matters more: it moves energy per token by up to 153 times in our readings.", "",
         "| Zone | Our annual figure | Average over the year | 5th to 95th percentile | Typical hour against that average | Typical hour against our figure | Dirtiest over cleanest time of day |",
         "|---|---:|---:|---:|---:|---:|---:|",
         *(f"| {k} | {z[k]['annual_factor']:.0f} | {z[k]['year_mean']:.0f} | {z[k]['p5']:.0f} to {z[k]['p95']:.0f} | {z[k]['typical_off_year']:.2f}× | "
           f"{z[k]['typical_off_annual']:.2f}× | {swing[k]:.2f}× |" for k in ordered), "",
+        "## Is each US figure for the right area?", "",
+        "EPA reports by region and by balancing area. A region can be a poor match for the area a site sits in, so we compared both. "
+        "The last two columns use the same year, source and method, apart from the area covered.", "",
+        "| Zone | Net imports, share of demand | Our annual figure | EPA figure for the balancing area | Ours over EPA |", "|---|---:|---:|---:|---:|",
+        *(f"| {k} | {us[k]['net_imports']:.0%} | {us[k]['annual_factor']:.0f} | {us[k]['epa_2023']['lifecycle']:.0f} | {epa[k]:.2f}× |"
+          for k in sorted(us, key=lambda k: -abs(math.log(epa[k])))), "",
+        "- **Three figures now use the balancing area.** Tennessee (`US-TEN-TVA`) was 501, because its EPA region includes Kentucky utilities outside TVA. "
+        "Nevada (`US-NW-NEVP`) and PacifiCorp East (`US-NW-PACE`) were both 354, the Northwest average. The hourly readings point the same way in all three.",
+        f"- **PacifiCorp East is probably high for today.** Its figure is {us['US-NW-PACE']['annual_factor']:.0f} for 2023, against an hourly average of {us['US-NW-PACE']['year_mean']:.0f}. "
+        "Coal's share there has fallen since 2023, and the hourly method counts less per unit of coal than EPA measures. The old 354 was too low on either method.",
+        f"- **{len(apart)} still differ by more than 10%:** " + ", ".join(f"{k} ({epa[k]:.2f}×)" for k in apart) + ".",
+        f"- **We left big importers alone.** {', '.join(importers)} import more than {BIG_IMPORTER:.0%} of their demand, so local power stations are a poor guide to what a site there uses. "
+        "Their figures stay regional.",
+        "- **`US-NW-BPAT` is unsettled.** EPA places a coal plant and several gas plants in Bonneville's area. Bonneville's hourly readings show no coal and little gas. "
+        "Our 56 is close to the hourly average and well below EPA's figure.", "",
         "## What this can't tell you", "",
         "- US readings cover power generated in each zone, not power imported from its neighbours. In a zone that imports a lot, such as California, that can be quite different from the power people use. "
-        "Our annual figures cover EPA regions, which do not match these zones exactly, and use 2023 data. So a gap is not proof that our figure is wrong.",
+        "Our annual figures use 2023 data. Hourly readings use one factor per fuel, while EPA measures emissions at the stack, so hourly averages come out lower in most zones. A gap is not proof that our figure is wrong.",
         "- Britain's readings include imports but leave out fuel supply and construction emissions. Our figure includes them, so compare its hours with each other and not with our figure.",
         "- US fuels use the same emission factors as our live readings. Hours are local in the US and UTC in Britain.",
         "- We couldn't get hourly data for the other zones. The European source we tried was unavailable on 25 December 2026.", ""]

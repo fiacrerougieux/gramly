@@ -5,10 +5,10 @@
 Without a live grid key, we use one annual figure per zone. We compared it with a year of hourly readings, 2025-07-01 to 2026-06-30, for 15 US zones and Great Britain. That is 16 of our 51 zones.
 
 - **The hour matters a lot in some places and little in others.** A typical hour is 1.06 to 1.58 times off that year's own average, depending on the zone. In US-CAL-CISO the dirtiest hours are 6.7 times the cleanest (95th against 5th percentile).
-- **Our annual figures also differ from the past year.** 5 of 15 US figures are more than 1.25 times away from the hourly average: US-NW-AVA (1.72×), US-NW-PACW (1.70×), US-TEN-TVA (1.67×), US-TEX-ERCO (1.36×), US-CENT-SWPP (1.31×). Above 1 means ours is higher.
-- **4 US zones share one annual figure**, 354 gCO2e/kWh, because EPA publishes a single number for the Northwest. Their hourly averages run from 206 to 432.
+- **Our annual figures also differ from the past year.** 5 of 15 US figures are more than 1.25 times away from the hourly average: US-NW-AVA (1.72×), US-NW-PACE (1.70×), US-NW-PACW (1.70×), US-TEX-ERCO (1.36×), US-CENT-SWPP (1.31×). Above 1 means ours is higher.
+- **Most of that gap is method, not a wrong figure.** EPA also publishes 2023 emissions for each balancing area, built from measured emissions. 10 of our 15 US figures are within 10% of those.
 
-**No estimates change here.** Server load still matters more: it moves energy per token by up to 153 times in our readings.
+Server load still matters more: it moves energy per token by up to 153 times in our readings.
 
 | Zone | Our annual figure | Average over the year | 5th to 95th percentile | Typical hour against that average | Typical hour against our figure | Dirtiest over cleanest time of day |
 |---|---:|---:|---:|---:|---:|---:|
@@ -18,20 +18,48 @@ Without a live grid key, we use one annual figure per zone. We compared it with 
 | GB | 217 | 125 | 50 to 219 | 1.43× | 1.81× | 1.47× |
 | US-NW-PACW | 354 | 208 | 70 to 377 | 1.43× | 1.75× | 1.29× |
 | US-CENT-SWPP | 469 | 359 | 183 to 532 | 1.29× | 1.32× | 1.21× |
-| US-NW-NEVP | 354 | 415 | 224 to 550 | 1.29× | 1.48× | 1.97× |
-| US-NW-PACE | 354 | 432 | 203 to 661 | 1.28× | 1.36× | 1.67× |
+| US-NW-NEVP | 425 | 415 | 224 to 550 | 1.29× | 1.27× | 1.97× |
+| US-NW-PACE | 733 | 432 | 203 to 661 | 1.28× | 1.69× | 1.67× |
 | US-TEX-ERCO | 422 | 311 | 174 to 440 | 1.22× | 1.35× | 1.52× |
 | US-SW-AZPS | 413 | 427 | 250 to 586 | 1.21× | 1.24× | 1.61× |
 | US-MIDW-MISO | 500 | 410 | 297 to 500 | 1.12× | 1.21× | 1.17× |
-| US-TEN-TVA | 501 | 300 | 238 to 352 | 1.09× | 1.69× | 1.06× |
+| US-TEN-TVA | 364 | 300 | 238 to 352 | 1.09× | 1.22× | 1.06× |
 | US-NY-NYIS | 301 | 296 | 232 to 371 | 1.09× | 1.09× | 1.05× |
 | US-NE-ISNE | 345 | 330 | 247 to 386 | 1.09× | 1.09× | 1.13× |
 | US-MIDA-PJM | 415 | 362 | 298 to 418 | 1.08× | 1.16× | 1.10× |
 | US-SE-SOCO | 487 | 395 | 323 to 452 | 1.06× | 1.24× | 1.17× |
 
+## Is each US figure for the right area?
+
+EPA reports by region and by balancing area. A region can be a poor match for the area a site sits in, so we compared both. The last two columns use the same year, source and method, apart from the area covered.
+
+| Zone | Net imports, share of demand | Our annual figure | EPA figure for the balancing area | Ours over EPA |
+|---|---:|---:|---:|---:|
+| US-NW-BPAT | -46% | 56 | 139 | 0.40× |
+| US-SW-AZPS | 38% | 413 | 752 | 0.55× |
+| US-NW-PACW | 55% | 354 | 211 | 1.68× |
+| US-NW-AVA | 29% | 354 | 251 | 1.41× |
+| US-CAL-CISO | 18% | 277 | 244 | 1.13× |
+| US-MIDW-MISO | 2% | 500 | 535 | 0.93× |
+| US-MIDA-PJM | -1% | 415 | 409 | 1.01× |
+| US-NE-ISNE | 5% | 345 | 343 | 1.01× |
+| US-TEX-ERCO | 0% | 422 | 420 | 1.00× |
+| US-NY-NYIS | 11% | 301 | 300 | 1.00× |
+| US-SE-SOCO | -6% | 487 | 488 | 1.00× |
+| US-CENT-SWPP | -1% | 469 | 469 | 1.00× |
+| US-NW-NEVP | 10% | 425 | 425 | 1.00× |
+| US-NW-PACE | -15% | 733 | 733 | 1.00× |
+| US-TEN-TVA | 4% | 364 | 364 | 1.00× |
+
+- **Three figures now use the balancing area.** Tennessee (`US-TEN-TVA`) was 501, because its EPA region includes Kentucky utilities outside TVA. Nevada (`US-NW-NEVP`) and PacifiCorp East (`US-NW-PACE`) were both 354, the Northwest average. The hourly readings point the same way in all three.
+- **PacifiCorp East is probably high for today.** Its figure is 733 for 2023, against an hourly average of 432. Coal's share there has fallen since 2023, and the hourly method counts less per unit of coal than EPA measures. The old 354 was too low on either method.
+- **5 still differ by more than 10%:** US-NW-PACW (1.68×), US-NW-AVA (1.41×), US-CAL-CISO (1.13×), US-SW-AZPS (0.55×), US-NW-BPAT (0.40×).
+- **We left big importers alone.** US-CAL-CISO, US-NW-AVA, US-NW-PACW, US-SW-AZPS import more than 15% of their demand, so local power stations are a poor guide to what a site there uses. Their figures stay regional.
+- **`US-NW-BPAT` is unsettled.** EPA places a coal plant and several gas plants in Bonneville's area. Bonneville's hourly readings show no coal and little gas. Our 56 is close to the hourly average and well below EPA's figure.
+
 ## What this can't tell you
 
-- US readings cover power generated in each zone, not power imported from its neighbours. In a zone that imports a lot, such as California, that can be quite different from the power people use. Our annual figures cover EPA regions, which do not match these zones exactly, and use 2023 data. So a gap is not proof that our figure is wrong.
+- US readings cover power generated in each zone, not power imported from its neighbours. In a zone that imports a lot, such as California, that can be quite different from the power people use. Our annual figures use 2023 data. Hourly readings use one factor per fuel, while EPA measures emissions at the stack, so hourly averages come out lower in most zones. A gap is not proof that our figure is wrong.
 - Britain's readings include imports but leave out fuel supply and construction emissions. Our figure includes them, so compare its hours with each other and not with our figure.
 - US fuels use the same emission factors as our live readings. Hours are local in the US and UTC in Britain.
 - We couldn't get hourly data for the other zones. The European source we tried was unavailable on 25 December 2026.
