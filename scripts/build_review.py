@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from html import escape
 import json
 from pathlib import Path
 import re
@@ -15,18 +16,24 @@ DOCS = ROOT / "docs"
 OUTPUT = ROOT / "data/review_template.html"
 SITE = DOCS / "reporting.html"
 COVERAGE_TAG = '<script type="application/json" id="supplier-coverage">'
+SOURCES_TAG = '<template id="supplier-sources">'
 
 
 def site_page(catalogue: Path = supplier_coverage.CATALOGUE) -> str:
     """Embed inert public data so both versions work from disk without a fetch."""
     data = supplier_coverage.load(catalogue)
+    # load() accepts public HTTPS addresses only. The page copies these links and never sets an address itself.
+    links = "".join(
+        f'<span data-source="{escape(key)}"><a href="{escape(source["url"])}" target="_blank" '
+        f'rel="noopener noreferrer">{escape(source["locator"])}</a> ({escape(source["accessed"])})</span>'
+        for key, source in data.pop("sources").items())
     payload = json.dumps({**data, "labels": supplier_coverage.FIELDS}, ensure_ascii=False, separators=(",", ":"))
     payload = payload.replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
-    page, count = re.subn(re.escape(COVERAGE_TAG) + r".*?</script>",
-                          lambda _: COVERAGE_TAG + payload + "</script>",
-                          SITE.read_text(encoding="utf-8"), flags=re.DOTALL)
-    if count != 1 or "__CSP__" in payload:
-        raise ValueError("Expected one safe supplier coverage block in docs/reporting.html")
+    page = SITE.read_text(encoding="utf-8")
+    for tag, body, end in ((SOURCES_TAG, links, "</template>"), (COVERAGE_TAG, payload, "</script>")):
+        page, count = re.subn(re.escape(tag) + ".*?" + end, lambda _: tag + body + end, page, flags=re.DOTALL)
+        if count != 1 or "__CSP__" in body:
+            raise ValueError("Expected one safe supplier coverage block in docs/reporting.html")
     return page
 
 

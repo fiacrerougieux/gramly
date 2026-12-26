@@ -3,6 +3,8 @@
   const review = InferenceReview;
   const el = id => document.getElementById(id);
   const catalogue = JSON.parse(el('supplier-coverage').textContent);
+  // Finished links from scripts/build_review.py, which checks every address. Copy them, never build one here.
+  const sourceLinks = new Map([...el('supplier-sources').content.children].map(node => [node.dataset.source, node]));
   const set = (id, text) => { el(id).textContent = text; };
   const kg = value => value == null ? 'Unknown' : value + ' kg';
   const count = value => BigInt(value).toLocaleString('en-US');
@@ -139,16 +141,7 @@
       list.appendChild(li);
     }
     function sources(parent, ids) {
-      for (const id of ids) {
-        const source = catalogue.sources[id];
-        const link = document.createElement('a');
-        // Force https here too, so a bad catalogue entry can never become a script link.
-        link.href = 'https://' + source.url.replace(/^https:\/\//i, '');
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = source.locator;
-        parent.append(' ', link, ' (' + source.accessed + ')');
-      }
+      for (const id of ids) parent.append(' ', sourceLinks.get(id).cloneNode(true));
     }
     function entry(label, text) {
       const term = document.createElement('dt');

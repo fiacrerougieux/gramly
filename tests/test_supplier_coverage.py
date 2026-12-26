@@ -1,6 +1,7 @@
 """The worksheet may offer public evidence but must never infer an allocation."""
 from contextlib import redirect_stderr
 from copy import deepcopy
+from html.parser import HTMLParser
 import io
 import json
 from pathlib import Path
@@ -13,6 +14,24 @@ from scripts import build_review, supplier_coverage
 
 
 FIXTURE = Path(__file__).parent / "fixtures/synthetic_supplier_coverage.json"
+
+
+class Links(HTMLParser):
+    """Collect (address, text) for the links in the generated source list."""
+
+    def __init__(self, html):
+        super().__init__()
+        self.found = []
+        self.feed(html)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.found.append((dict(attrs)["href"], ""))
+
+    def handle_data(self, data):
+        if self.lasttag == "a" and self.found and not self.found[-1][1]:
+            self.found[-1] = (self.found[-1][0], data)
 
 
 class SupplierCoverage(unittest.TestCase):
@@ -97,8 +116,25 @@ class SupplierCoverage(unittest.TestCase):
             block, = re.findall(re.escape(build_review.COVERAGE_TAG) + "(.*?)</script>", html, re.S)
             data = json.loads(block)
             self.assertEqual(data.pop("labels"), supplier_coverage.FIELDS)
-            self.assertEqual(data, self.data)
+            self.assertEqual(data, {key: value for key, value in self.data.items() if key != "sources"})
         self.assertEqual(build_review.template(site).count("<script>"), 1)
+
+    def test_source_links_are_escaped_at_build_time(self):
+        source = self.data["sources"]["TEST-A"]
+        source["url"] = 'https://cloud.example.invalid/?a=1&b="><script>alert(1)</script>'
+        source["locator"] = "</template><script>alert(1)</script>"
+        self.read()
+        site = build_review.site_page(self.path)
+        for html in (site, build_review.template(site)):
+            block, = re.findall(re.escape(build_review.SOURCES_TAG) + "(.*?)</template>", html, re.S)
+            self.assertNotIn("<script", block)
+            self.assertEqual(Links(block).found, [(s["url"], s["locator"]) for s in self.data["sources"].values()])
+        # The worksheet copies these links. It must never set an address of its own.
+        self.assertNotIn(".href = source", (build_review.DOCS / "review.js").read_text(encoding="utf-8"))
+        source["url"] = "javascript:alert(1)"
+        self.path.write_text(json.dumps(self.data), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            build_review.site_page(self.path)
 
     def test_check_detects_stale_site_and_standalone_copy(self):
         page = self.path.with_suffix(".html")
