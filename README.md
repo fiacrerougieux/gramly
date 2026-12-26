@@ -70,13 +70,13 @@ gen = {"model": "deepseek/deepseek-r1", "provider_name": "DeepInfra", "created_a
        "native_tokens_prompt": 1200, "native_tokens_completion": 400}
 f = tc.footprint(gen, offline=True)
 print(f"{f.usage_g_low:.2g} to {f.usage_g_high:.2g} g CO2e, mid {f.usage_g_mid:.2g}")
-# 0.035 to 1 g CO2e, mid 0.23
+# 0.036 to 1.4 g CO2e, mid 0.29
 
 for c in f.load_scenarios():   # what meters read on real servers, applied to this request
     print(f"{c['label']}: {c['usage_g_low']:.2g} to {c['usage_g_high']:.2g} g")
-# Busy benchmark servers: 0.021 to 0.14 g
-# 20 users on an H100 server: 0.2 to 0.44 g
-# Quiet H100 server: 0.59 to 3.1 g
+# Busy benchmark servers: 0.025 to 0.18 g
+# 20 users on an H100 server: 0.24 to 0.54 g
+# Quiet H100 server: 0.72 to 3.9 g
 ```
 
 Grams are gCO2e for the one request. The example shows operational emissions. The calculator also includes a share of hardware manufacturing (`embodied_g`). Offline estimates use annual grid averages.

@@ -8,10 +8,10 @@
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-26). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
       "data/disclosure.json": "43f592e65cea043b7317c69448ee7ff1c476fcc0301d6d325ba92fb83e7df120",
-      "data/scorecard.json": "abc6f50ff12ece4b9545e620aab410d8bfcb7ed3d9e207a52a771212873d6dec",
+      "data/scorecard.json": "3854979b6f6a398d5e7f20ba68a6aba397e84a615a4705ae98c6ca1c2696dc31",
       "data/provider_zones.json": "ea0c51e274369e10b382d980866cfd72db051f842131cff2fd4076a68755e540",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
-      "data/annual_intensity.json": "ff738aebf61526b79298f78f44cf3a58ad20b8e7e20cb46add6a7e97b5969107",
+      "data/annual_intensity.json": "8ec2afe32455eb799cd1c1267053a56457b735b9fee030fc9cab9b775144c9f3",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
     },
     "criteria": [
@@ -176,9 +176,9 @@
       "published_criteria": 5,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 26.92,
-      "spread_full": 11.76,
+      "spread_name_only": 33.9,
+      "spread_today": 27.96,
+      "spread_full": 12.1,
       "grades": {
         "location": {
           "g": 2,
@@ -275,7 +275,7 @@
       "published_criteria": 5,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 7.81,
       "spread_full": 14.41,
       "grades": {
@@ -361,9 +361,9 @@
       "published_criteria": 6,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 32.69,
-      "spread_full": 12.07,
+      "spread_name_only": 33.9,
+      "spread_today": 32.56,
+      "spread_full": 11.8,
       "grades": {
         "location": {
           "g": 2,
@@ -447,7 +447,7 @@
       "published_criteria": 5,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 24.84,
       "spread_full": 6.27,
       "grades": {
@@ -534,7 +534,7 @@
       "published_criteria": 5,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 8.04,
       "spread_full": 11.94,
       "grades": {
@@ -617,7 +617,7 @@
       "published_criteria": 3,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 33.05,
       "spread_full": 12.25,
       "grades": {
@@ -706,7 +706,7 @@
       "published_criteria": 3,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 4.06,
       "spread_full": 4.11,
       "grades": {
@@ -789,9 +789,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
-      "spread_full": 11.65,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 11.98,
       "grades": {
         "location": {
           "g": 2,
@@ -873,9 +873,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
-      "spread_full": 11.89,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 12.2,
       "grades": {
         "location": {
           "g": 2,
@@ -956,9 +956,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 38.34,
-      "spread_full": 12.2,
+      "spread_name_only": 33.9,
+      "spread_today": 38.18,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 2,
@@ -1043,7 +1043,7 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 38.29,
       "spread_full": 11.89,
       "grades": {
@@ -1131,9 +1131,9 @@
       "published_criteria": 4,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
-      "spread_full": 11.89,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 12.2,
       "grades": {
         "location": {
           "g": 1,
@@ -1213,9 +1213,9 @@
       "published_criteria": 3,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 27.03,
-      "spread_full": 12.1,
+      "spread_name_only": 33.9,
+      "spread_today": 27.48,
+      "spread_full": 12.14,
       "grades": {
         "location": {
           "g": 1,
@@ -1301,9 +1301,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 28.54,
-      "spread_full": 11.89,
+      "spread_name_only": 33.9,
+      "spread_today": 31.85,
+      "spread_full": 12.2,
       "grades": {
         "location": {
           "g": 1,
@@ -1385,8 +1385,8 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 18.2,
+      "spread_name_only": 33.9,
+      "spread_today": 24.11,
       "spread_full": 6.28,
       "grades": {
         "location": {
@@ -1470,9 +1470,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
-      "spread_full": 11.89,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 12.2,
       "grades": {
         "location": {
           "g": 1,
@@ -1554,9 +1554,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 28.54,
-      "spread_full": 11.89,
+      "spread_name_only": 33.9,
+      "spread_today": 31.85,
+      "spread_full": 12.2,
       "grades": {
         "location": {
           "g": 1,
@@ -1644,8 +1644,8 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
       "spread_full": 11.33,
       "grades": {
         "location": {
@@ -1728,9 +1728,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 34.02,
-      "spread_full": 11.84,
+      "spread_name_only": 33.9,
+      "spread_today": 33.9,
+      "spread_full": 12.16,
       "grades": {
         "location": {
           "g": 0,
@@ -1824,9 +1824,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 28.54,
-      "spread_full": 11.89,
+      "spread_name_only": 33.9,
+      "spread_today": 31.85,
+      "spread_full": 12.2,
       "grades": {
         "location": {
           "g": 1,
@@ -1913,9 +1913,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
-      "spread_full": 11.89,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 12.2,
       "grades": {
         "location": {
           "g": 1,
@@ -1994,9 +1994,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 34.91,
-      "spread_full": 6.46,
+      "spread_name_only": 33.9,
+      "spread_today": 34.78,
+      "spread_full": 6.41,
       "grades": {
         "location": {
           "g": 0,
@@ -2076,9 +2076,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 34.02,
-      "spread_full": 12.2,
+      "spread_name_only": 33.9,
+      "spread_today": 33.9,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 0,
@@ -2158,9 +2158,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 34.02,
-      "spread_full": 12.2,
+      "spread_name_only": 33.9,
+      "spread_today": 33.9,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 0,
@@ -2240,9 +2240,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 34.02,
-      "spread_full": 11.89,
+      "spread_name_only": 33.9,
+      "spread_today": 33.9,
+      "spread_full": 12.2,
       "grades": {
         "location": {
           "g": 0,
@@ -2329,7 +2329,7 @@
       "published_criteria": 6,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 7.1,
       "spread_full": 6.51,
       "grades": {
@@ -2426,9 +2426,9 @@
       "published_criteria": 5,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 18.13,
-      "spread_full": 12.2,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 1,
@@ -2530,7 +2530,7 @@
       "published_criteria": 6,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 13.18,
       "spread_full": 12.88,
       "grades": {
@@ -2617,7 +2617,7 @@
       "published_criteria": 6,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 7.1,
       "spread_full": 6.51,
       "grades": {
@@ -2703,9 +2703,9 @@
       "published_criteria": 6,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 34.02,
-      "spread_today": 34.63,
-      "spread_full": 35.34,
+      "spread_name_only": 33.9,
+      "spread_today": 34.48,
+      "spread_full": 33.55,
       "grades": {
         "location": {
           "g": 1,
@@ -2815,7 +2815,7 @@
       "published_criteria": 3,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 14.97,
       "spread_full": 18.38,
       "grades": {
@@ -2906,9 +2906,9 @@
       "published_criteria": 3,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
-      "spread_full": 11.84,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 12.16,
       "grades": {
         "location": {
           "g": 1,
@@ -2997,8 +2997,8 @@
       "published_criteria": 5,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
       "spread_full": 12.09,
       "grades": {
         "location": {
@@ -3118,9 +3118,9 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
-      "spread_full": 11.89,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 12.2,
       "grades": {
         "location": {
           "g": 1,
@@ -3205,7 +3205,7 @@
       "published_criteria": 5,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 7.98,
       "spread_full": 12.03,
       "grades": {
@@ -3290,8 +3290,8 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 34.02,
+      "spread_name_only": 33.9,
+      "spread_today": 33.9,
       "spread_full": 12.5,
       "grades": {
         "location": {
@@ -3379,9 +3379,9 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 34.02,
-      "spread_full": 11.89,
+      "spread_name_only": 33.9,
+      "spread_today": 33.9,
+      "spread_full": 12.2,
       "grades": {
         "location": {
           "g": 0,
@@ -3463,8 +3463,8 @@
       "published_criteria": 1,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
-      "spread_today": 34.02,
+      "spread_name_only": 33.9,
+      "spread_today": 33.9,
       "spread_full": 11.99,
       "grades": {
         "location": {
@@ -3551,7 +3551,7 @@
       "published_criteria": 4,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 9.75,
       "spread_full": 11.07,
       "grades": {
@@ -3640,7 +3640,7 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 34.02,
+      "spread_name_only": 33.9,
       "spread_today": 8.38,
       "spread_full": 12.5,
       "grades": {
@@ -3729,9 +3729,9 @@
       "published_criteria": 5,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 34.02,
-      "spread_today": 22.04,
-      "spread_full": 11.57,
+      "spread_name_only": 33.9,
+      "spread_today": 25.06,
+      "spread_full": 11.9,
       "grades": {
         "location": {
           "g": 1,
@@ -3815,9 +3815,9 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
-      "spread_full": 12.03,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 11.99,
       "grades": {
         "location": {
           "g": 1,
@@ -3905,8 +3905,8 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
       "spread_full": 11.33,
       "grades": {
         "location": {
@@ -4000,9 +4000,9 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
-      "spread_full": 12.46,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 11.82,
       "grades": {
         "location": {
           "g": 1,
@@ -4096,8 +4096,8 @@
       "published_criteria": 1,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 34.02,
-      "spread_today": 23.43,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
       "spread_full": 12.17,
       "grades": {
         "location": {
@@ -5605,8 +5605,8 @@
       "zone_count": 6,
       "grid_intensity_g_per_kwh": {
         "min": 301.2,
-        "mid": 434.8,
-        "max": 501.1
+        "mid": 411.9,
+        "max": 500.0
       },
       "pue_published": null,
       "pue_class": "hyperscaler",
@@ -5659,8 +5659,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -5711,8 +5711,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -5771,7 +5771,7 @@
       "zone_count": 22,
       "grid_intensity_g_per_kwh": {
         "min": 35.3,
-        "mid": 397.5,
+        "mid": 394.9,
         "max": 706.6
       },
       "pue_published": 1.17,
@@ -5877,8 +5877,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -5990,7 +5990,7 @@
       "zone_count": 22,
       "grid_intensity_g_per_kwh": {
         "min": 35.3,
-        "mid": 397.5,
+        "mid": 394.9,
         "max": 706.6
       },
       "pue_published": null,
@@ -6050,8 +6050,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -6144,8 +6144,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -6196,8 +6196,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -6249,7 +6249,7 @@
       "zone_count": 8,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 375.6,
+        "mid": 384.5,
         "max": 500.0
       },
       "pue_published": null,
@@ -6302,8 +6302,8 @@
       "zone_count": 5,
       "grid_intensity_g_per_kwh": {
         "min": 27.8,
-        "mid": 249.4,
-        "max": 422.3
+        "mid": 263.7,
+        "max": 425.2
       },
       "pue_published": null,
       "pue_class": "ai_factory",
@@ -6358,8 +6358,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "hyperscaler",
@@ -6410,8 +6410,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -6459,8 +6459,8 @@
       "zone_count": 6,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 271.2,
-        "max": 486.6
+        "mid": 334.4,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -6600,8 +6600,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -6680,7 +6680,7 @@
       "zone_count": 29,
       "grid_intensity_g_per_kwh": {
         "min": 27.8,
-        "mid": 332.8,
+        "mid": 328.0,
         "max": 706.6
       },
       "pue_published": null,
@@ -6732,8 +6732,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -6792,7 +6792,7 @@
       "zone_count": 22,
       "grid_intensity_g_per_kwh": {
         "min": 35.3,
-        "mid": 397.5,
+        "mid": 394.9,
         "max": 706.6
       },
       "pue_published": null,
@@ -6858,7 +6858,7 @@
       "zone_count": 22,
       "grid_intensity_g_per_kwh": {
         "min": 35.3,
-        "mid": 397.5,
+        "mid": 394.9,
         "max": 706.6
       },
       "pue_published": null,
@@ -6910,8 +6910,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -7024,7 +7024,7 @@
       "zone_count": 22,
       "grid_intensity_g_per_kwh": {
         "min": 35.3,
-        "mid": 397.5,
+        "mid": 394.9,
         "max": 706.6
       },
       "pue_published": 1.09,
@@ -7141,8 +7141,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -7234,8 +7234,8 @@
       "zone_count": 15,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 353.7,
-        "max": 501.1
+        "mid": 374.6,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -7286,8 +7286,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -7348,7 +7348,7 @@
       "zone_count": 22,
       "grid_intensity_g_per_kwh": {
         "min": 35.3,
-        "mid": 397.5,
+        "mid": 394.9,
         "max": 706.6
       },
       "pue_published": null,
@@ -7400,8 +7400,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -7532,8 +7532,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": 1.08,
       "pue_class": "hyperscaler",
@@ -7584,8 +7584,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "chinese_hyperscale",
@@ -7644,7 +7644,7 @@
       "zone_count": 22,
       "grid_intensity_g_per_kwh": {
         "min": 35.3,
-        "mid": 397.5,
+        "mid": 394.9,
         "max": 706.6
       },
       "pue_published": null,
@@ -7700,8 +7700,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -7752,8 +7752,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -7804,8 +7804,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -7895,8 +7895,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -8087,8 +8087,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -8182,8 +8182,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -8282,8 +8282,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -8342,7 +8342,7 @@
       "zone_count": 22,
       "grid_intensity_g_per_kwh": {
         "min": 35.3,
-        "mid": 397.5,
+        "mid": 394.9,
         "max": 706.6
       },
       "pue_published": null,
@@ -8394,8 +8394,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -8446,8 +8446,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -8498,8 +8498,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -8564,8 +8564,8 @@
       "zone_count": 20,
       "grid_intensity_g_per_kwh": {
         "min": 35.3,
-        "mid": 368.4,
-        "max": 706.6
+        "mid": 384.0,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -8657,8 +8657,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -8830,8 +8830,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "chinese_hyperscale",
@@ -8964,8 +8964,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": null,
@@ -9060,8 +9060,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -9112,8 +9112,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -9170,8 +9170,8 @@
       "zone_count": 14,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 404.0,
-        "max": 501.1
+        "mid": 415.7,
+        "max": 733.1
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -9288,9 +9288,9 @@
       ],
       "zone_count": 1,
       "grid_intensity_g_per_kwh": {
-        "min": 501.1,
-        "mid": 501.1,
-        "max": 501.1
+        "min": 363.5,
+        "mid": 363.5,
+        "max": 363.5
       },
       "pue_published": null,
       "pue_class": "ai_factory",
@@ -9750,27 +9750,27 @@
       "source": "egrid2023_lc",
       "source_name": "US EPA eGRID2023 Rev 2 + IPCC 2014 upstream lifecycle harmonisation",
       "basis": "lifecycle",
-      "note": "BPA balancing area (~75% hydro, 10% nuclear, 8% wind, 7% gas) lifecycle; replaces broader coal-heavy NWPP proxy"
+      "note": "Estimate from an approximate BPA mix (~75% hydro, 10% nuclear, 8% wind, 7% gas), not an eGRID figure. eGRID gives 138.8 for the balancing area, which includes coal and gas plants missing from BPA's own hourly readings (47.9 average)"
     },
     {
       "zone": "US-NW-NEVP",
-      "intensity_lifecycle_g_per_kwh": 354.0,
-      "direct_intensity_g_per_kwh": 288.2,
+      "intensity_lifecycle_g_per_kwh": 425.2,
+      "direct_intensity_g_per_kwh": 320.5,
       "year": 2023,
       "source": "egrid2023_lc",
       "source_name": "US EPA eGRID2023 Rev 2 + IPCC 2014 upstream lifecycle harmonisation",
       "basis": "lifecycle",
-      "note": "eGRID NWPP 288.2 direct -> IPCC lifecycle"
+      "note": "eGRID balancing area NEVP; replaces the NWPP region average (320.5 direct -> IPCC lifecycle)"
     },
     {
       "zone": "US-NW-PACE",
-      "intensity_lifecycle_g_per_kwh": 354.0,
-      "direct_intensity_g_per_kwh": 288.2,
+      "intensity_lifecycle_g_per_kwh": 733.1,
+      "direct_intensity_g_per_kwh": 643.6,
       "year": 2023,
       "source": "egrid2023_lc",
       "source_name": "US EPA eGRID2023 Rev 2 + IPCC 2014 upstream lifecycle harmonisation",
       "basis": "lifecycle",
-      "note": "eGRID NWPP 288.2 direct -> IPCC lifecycle"
+      "note": "eGRID balancing area PACE; replaces the NWPP region average (643.6 direct -> IPCC lifecycle)"
     },
     {
       "zone": "US-NW-PACW",
@@ -9814,13 +9814,13 @@
     },
     {
       "zone": "US-TEN-TVA",
-      "intensity_lifecycle_g_per_kwh": 501.1,
-      "direct_intensity_g_per_kwh": 423.2,
+      "intensity_lifecycle_g_per_kwh": 363.5,
+      "direct_intensity_g_per_kwh": 292.1,
       "year": 2023,
       "source": "egrid2023_lc",
       "source_name": "US EPA eGRID2023 Rev 2 + IPCC 2014 upstream lifecycle harmonisation",
       "basis": "lifecycle",
-      "note": "eGRID SRTV 423.2 direct -> IPCC lifecycle (coal/gas/nuclear/hydro mix)"
+      "note": "eGRID balancing area TVA; replaces the SRTV region, which includes Kentucky utilities outside TVA (292.1 direct -> IPCC lifecycle)"
     },
     {
       "zone": "US-TEX-ERCO",

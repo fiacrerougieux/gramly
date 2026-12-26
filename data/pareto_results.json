@@ -83,8 +83,8 @@
    "turns": 48.3
   },
   "deepseek-v3.2": {
-   "act": 65.82,
-   "actG": 398,
+   "act": 65.39,
+   "actG": 395,
    "actProv": "AtlasCloud",
    "actShare": 98.3,
    "cProxy": false,
@@ -133,8 +133,8 @@
    "usageCov": 100.0
   },
   "devstral-2512": {
-   "act": 257.93,
-   "actG": 398,
+   "act": 256.24,
+   "actG": 395,
    "actProv": "Mistral",
    "actShare": null,
    "cProxy": false,
@@ -158,8 +158,8 @@
    "usageCov": 100.0
   },
   "devstral-small-2512": {
-   "act": 83.13,
-   "actG": 398,
+   "act": 82.58,
+   "actG": 395,
    "actProv": "Mistral",
    "actShare": null,
    "cProxy": false,
@@ -221,8 +221,8 @@
    "usageCov": 100.0
   },
   "glm-5": {
-   "act": 36.75,
-   "actG": 404,
+   "act": 37.82,
+   "actG": 416,
    "actProv": "Novita",
    "actShare": 40.3,
    "cProxy": false,
@@ -322,8 +322,8 @@
    "usageCov": 96.5
   },
   "minimax-m2": {
-   "act": 39.09,
-   "actG": 404,
+   "act": 40.23,
+   "actG": 416,
    "actProv": "Novita",
    "actShare": 25.0,
    "cProxy": false,
@@ -347,8 +347,8 @@
    "usageCov": 100.0
   },
   "minimax-m2.5": {
-   "act": 8.98,
-   "actG": 404,
+   "act": 9.24,
+   "actG": 416,
    "actProv": "Minimax",
    "actShare": 44.8,
    "cProxy": false,

@@ -5,7 +5,8 @@
   "fetched": "2026-12-25",
   "sources": {
    "US": "https://www.eia.gov/electricity/gridmonitor/ (EIA-930, adjusted generation by fuel)",
-   "GB": "https://api.carbonintensity.org.uk/ (NESO Carbon Intensity API, CC BY 4.0)"
+   "GB": "https://api.carbonintensity.org.uk/ (NESO Carbon Intensity API, CC BY 4.0)",
+   "EPA": "https://www.epa.gov/egrid/detailed-data (eGRID2023 Rev 2, balancing area sheet BA23)"
   }
  },
  "zones": {
@@ -77,7 +78,12 @@
     348.1,
     318.9,
     282.7
-   ]
+   ],
+   "net_imports": 0.18,
+   "epa_2023": {
+    "direct": 168.1,
+    "lifecycle": 244.1
+   }
   },
   "US-CENT-SWPP": {
    "readings": 8760,
@@ -112,7 +118,12 @@
     350.5,
     340.5,
     331.9
-   ]
+   ],
+   "net_imports": -0.01,
+   "epa_2023": {
+    "direct": 397.5,
+    "lifecycle": 469.4
+   }
   },
   "US-MIDA-PJM": {
    "readings": 8759,
@@ -147,7 +158,12 @@
     378.4,
     377.3,
     373.4
-   ]
+   ],
+   "net_imports": -0.012,
+   "epa_2023": {
+    "direct": 326.3,
+    "lifecycle": 409.1
+   }
   },
   "US-MIDW-MISO": {
    "readings": 8760,
@@ -182,7 +198,12 @@
     438.7,
     433.2,
     426.4
-   ]
+   ],
+   "net_imports": 0.023,
+   "epa_2023": {
+    "direct": 447.9,
+    "lifecycle": 535.1
+   }
   },
   "US-NE-ISNE": {
    "readings": 8760,
@@ -217,7 +238,12 @@
     344.8,
     337.7,
     328.8
-   ]
+   ],
+   "net_imports": 0.05,
+   "epa_2023": {
+    "direct": 247.3,
+    "lifecycle": 342.6
+   }
   },
   "US-NW-AVA": {
    "readings": 8760,
@@ -252,7 +278,12 @@
     216.1,
     223.6,
     236.2
-   ]
+   ],
+   "net_imports": 0.292,
+   "epa_2023": {
+    "direct": 164.9,
+    "lifecycle": 250.9
+   }
   },
   "US-NW-BPAT": {
    "readings": 8760,
@@ -287,16 +318,21 @@
     49.8,
     51.1,
     53.0
-   ]
+   ],
+   "net_imports": -0.461,
+   "epa_2023": {
+    "direct": 96.9,
+    "lifecycle": 138.8
+   }
   },
   "US-NW-NEVP": {
    "readings": 8616,
-   "annual_factor": 354.0,
+   "annual_factor": 425.2,
    "year_mean": 415.2,
    "p5": 223.6,
    "p95": 550.1,
    "typical_off_year": 1.294,
-   "typical_off_annual": 1.476,
+   "typical_off_annual": 1.268,
    "by_hour": [
     529.9,
     530.9,
@@ -322,16 +358,21 @@
     534.6,
     530.9,
     530.5
-   ]
+   ],
+   "net_imports": 0.096,
+   "epa_2023": {
+    "direct": 320.5,
+    "lifecycle": 425.2
+   }
   },
   "US-NW-PACE": {
    "readings": 8760,
-   "annual_factor": 354.0,
+   "annual_factor": 733.1,
    "year_mean": 431.5,
    "p5": 203.4,
    "p95": 661.0,
    "typical_off_year": 1.281,
-   "typical_off_annual": 1.357,
+   "typical_off_annual": 1.693,
    "by_hour": [
     520.6,
     521.9,
@@ -357,7 +398,12 @@
     522.1,
     520.6,
     521.1
-   ]
+   ],
+   "net_imports": -0.146,
+   "epa_2023": {
+    "direct": 643.6,
+    "lifecycle": 733.1
+   }
   },
   "US-NW-PACW": {
    "readings": 8760,
@@ -392,7 +438,12 @@
     226.0,
     226.2,
     231.5
-   ]
+   ],
+   "net_imports": 0.55,
+   "epa_2023": {
+    "direct": 140.2,
+    "lifecycle": 211.2
+   }
   },
   "US-NY-NYIS": {
    "readings": 8760,
@@ -427,7 +478,12 @@
     295.3,
     297.2,
     297.4
-   ]
+   ],
+   "net_imports": 0.112,
+   "epa_2023": {
+    "direct": 218.0,
+    "lifecycle": 300.4
+   }
   },
   "US-SE-SOCO": {
    "readings": 8760,
@@ -462,7 +518,12 @@
     418.1,
     413.2,
     406.9
-   ]
+   ],
+   "net_imports": -0.056,
+   "epa_2023": {
+    "direct": 384.0,
+    "lifecycle": 487.6
+   }
   },
   "US-SW-AZPS": {
    "readings": 8746,
@@ -497,16 +558,21 @@
     484.7,
     496.2,
     507.9
-   ]
+   ],
+   "net_imports": 0.377,
+   "epa_2023": {
+    "direct": 661.1,
+    "lifecycle": 752.1
+   }
   },
   "US-TEN-TVA": {
    "readings": 8760,
-   "annual_factor": 501.1,
+   "annual_factor": 363.5,
    "year_mean": 300.2,
    "p5": 237.5,
    "p95": 351.6,
    "typical_off_year": 1.091,
-   "typical_off_annual": 1.685,
+   "typical_off_annual": 1.222,
    "by_hour": [
     301.8,
     299.2,
@@ -532,7 +598,12 @@
     307.2,
     306.2,
     302.8
-   ]
+   ],
+   "net_imports": 0.038,
+   "epa_2023": {
+    "direct": 292.1,
+    "lifecycle": 363.5
+   }
   },
   "US-TEX-ERCO": {
    "readings": 8736,
@@ -567,7 +638,12 @@
     358.5,
     349.3,
     340.7
-   ]
+   ],
+   "net_imports": 0.001,
+   "epa_2023": {
+    "direct": 334.2,
+    "lifecycle": 420.5
+   }
   }
  }
 }
