@@ -211,7 +211,8 @@ def report(rows: list[dict]) -> str:
         "", "## Limits", "",
         "- Power is the mean of the total AC channel inside the LoadGen power window. Rounds 3.1 and the desktop runs log no per-supply channels, so the channel-sum check does not apply to them.",
         "- H100 PCIe and H100 NVL use the H100 profile as a proxy.",
-        "- Prompt lengths and active batch are not in the logs. Token shapes follow `scripts/serving_candidate.py`.",
+        "- Prompt lengths and active batch are not in the logs. Token shapes follow `scripts/serving_candidate.py`. "
+        "Real requests are often shaped differently: see [request patterns](Request%20patterns.md).",
         "- With this few systems the interval is a rough guide. More runs on the same servers would not narrow it.",
         "- MLPerf rounds 6.0 and 6.1 contain no LLM power results.", "",
         "The [run data](../data/mlperf_power_runs.json) pins each source commit and log hash (Apache-2.0, MLCommons). "

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- We checked whether our error on busy servers depends on request size. At the average sizes in Azure and BurstGPT traces it changes little on a busy H100 with 7B to 9B models, but it varies a lot when only eight requests run at once. Only two of the 21 whole-server runs are close to those sizes, and the README now says so. No estimates change. See [Request patterns](reports/Request%20patterns.md).
 - The worksheet can show dated supplier guidance and add matching questions to a request. The catalogue starts empty. Public notes have no effect on the numbers.
 - Worksheet method 1.1.0 adds **Inside a broader total**. Cite a cloud statement without entering its amount. The service stays in the break-even calculation and supplier request. Existing reviews keep the same results.
 - `grams-report --procurement` writes an offline [worksheet](REPORTING.md) to reconcile one billing month. Load a supplier statement, check for overlap and save the evidence as JSON or CSV. When a figure is missing, see what would reach an internal review trigger.

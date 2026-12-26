@@ -41,7 +41,7 @@
     },
     {
       "path": "scripts/validate_mlperf_power.py",
-      "sha256": "a0d89959015bb4bb096330815286433f928b1836ddfd8376c19102e90d60e948",
+      "sha256": "e2535344439e49b43ab157b09df5b120565a4de6bdc9f66765e57555feeff99a",
       "scope": "Eligible chat workloads"
     },
     {
@@ -74,6 +74,6 @@
     "fields.csv": "e95836aee0babe1db31a8add6e4dd4aefe3cbc7f7e07e75639162843cad57934",
     "factors.csv": "b516c6b7a4cfc81d3c3ac1dad74f8e2372283386ec33362e99501a75aeef1eb7",
     "decisions.csv": "b4a583bca3adee7a8a5260163ed24b5264c1b5174e7df4a75bf3fdf12369ec13",
-    "evidence.json": "0067196b72e53e0adf9cb5712c2e9c605509cbc0fb05ca4d4dc2502368382e6b"
+    "evidence.json": "414d8f1ce8c27aa788758a36d367121012c8168c0a97e147fba1e10cf5eb01e4"
   }
 }

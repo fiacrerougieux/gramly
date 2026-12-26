@@ -56,6 +56,23 @@ class RequestPatterns(unittest.TestCase):
         self.assertEqual((s["requests"], s["without_output"], s["hours"]), (5, 1, 2))
         self.assertEqual(s["hourly_requests"], {"mean": 2, "peak": 2})
 
+    def test_reading_between_measured_lengths(self):
+        # Energy per request is input x output here, so interpolation on log scales is exact.
+        rows = [[i, o, float(i), 700] for i in rp.sweetspot.LENGTHS for o in rp.sweetspot.LENGTHS]
+        for i, o in ((64, 64), (4096, 4096), (500, 290), (2511, 64)):
+            self.assertAlmostEqual(rp.reading(rows, i, o) / (i * o), 1)
+
+    def test_reading_refuses_lengths_that_were_not_run(self):
+        for i, o in ((63, 64), (64, 5000)):
+            with self.assertRaises(ValueError):
+                rp.reading([[a, b, 1.0, 700] for a in rp.sweetspot.LENGTHS for b in rp.sweetspot.LENGTHS], i, o)
+
+    def test_ratio_matches_the_sweetspot_test_at_a_measured_length(self):
+        name = "Llama-3.1-8B-Instruct"
+        read = {(i, o): j for i, o, j, _ in json.loads(rp.sweetspot.READINGS.read_text())["models"][name]}
+        self.assertAlmostEqual(rp.busy_ratios(512, 256)[name],
+                               rp.sweetspot.predict(*rp.sweetspot.MODELS[name], 512, 256)[1] / read[512, 256])
+
 
 if __name__ == "__main__":
     unittest.main()
