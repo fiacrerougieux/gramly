@@ -2,6 +2,9 @@
   'use strict';
   const review = InferenceReview;
   const el = id => document.getElementById(id);
+  const catalogue = JSON.parse(el('supplier-coverage').textContent);
+  // Finished links from scripts/build_review.py, which checks every address. Copy them, never build one here.
+  const sourceLinks = new Map([...el('supplier-sources').content.children].map(node => [node.dataset.source, node]));
   const set = (id, text) => { el(id).textContent = text; };
   const kg = value => value == null ? 'Unknown' : value + ' kg';
   const count = value => BigInt(value).toLocaleString('en-US');
@@ -29,7 +32,7 @@
     };
     const [title, explanation] = descriptions[status];
     const remaining = uncovered_tokens === null ? '' :
-      'The ' + count(uncovered_tokens) + ' uncovered tokens would have to average this much to reach ' +
+      'The ' + count(uncovered_tokens) + ' tokens without a separate allocation would have to average this much to reach ' +
       kg(state.trigger_kg) + ' CO2e. ';
     set('verdict', title);
     set('figure', intensity ? Number(rate.toPrecision(6)).toString() :
@@ -51,6 +54,7 @@
     const hasAmount = ['reported', 'limit'].includes(row.kind);
     const power = row.kind === 'power';
     const linked = row.kind === 'included';
+    const broader = row.kind === 'broader';
     const title = [row.supplier, row.service, row.account].filter(Boolean).join(' · ');
     node.querySelector('.service-name').textContent = title || 'New service';
     node.querySelector('.service-status').textContent = review.kinds[row.kind];
@@ -60,13 +64,18 @@
       power ? kg(limit) : hasAmount ? kg(row.kg) : linked ? 'Counted once' : tokens;
     node.classList.toggle('problem', problems.length > 0);
     const visible = {amount: hasAmount, evidence: hasAmount || power, power,
-      pue: power && row.power_scope === 'it', source: hasAmount || power || linked};
+      pue: power && row.power_scope === 'it', source: hasAmount || power || linked || broader};
     node.querySelectorAll('[data-for]').forEach(label => { label.hidden = !visible[label.dataset.for]; });
     node.querySelector('.power-advice').hidden = !power;
+    node.querySelector('.broader-advice').hidden = !broader;
     node.querySelector('.amount-name').textContent = (row.kind === 'limit' ? 'Maximum' : 'Amount') + ' (kg CO2e)';
-    node.querySelector('.reference-name').textContent = linked ? 'Parent allocation reference' : 'Source line reference';
+    node.querySelector('.reference-name').textContent = broader ? 'Broader statement reference' :
+      linked ? 'Parent allocation reference' : 'Source line reference';
+    node.querySelector('[data-key="reference"]').required = visible.source;
+    node.querySelector('.print-reference').textContent = row.reference;
     const guidance = {
       gap: 'Ask for the service’s allocation for this month, including the method and any exclusions.',
+      broader: 'Ask for the inference share and how the supplier allocated it.',
       reported: 'Confirm the source covers this whole service for the selected month and basis. Keep any estimate as a cross-check.',
       limit: 'Use an evidenced ceiling for the whole service. A model’s high scenario is insufficient.',
       power: 'Conditional ceiling ' + kg(limit) + ' CO2e. The entire covered deployment is assigned to this service.',
@@ -112,8 +121,60 @@
     calculate();
   }
 
+  function supplierNote(node, row) {
+    const panel = node.querySelector('.supplier-note');
+    const match = review.advice(catalogue, row);
+    panel.hidden = !match;
+    if (!match) return;
+    const {supplier, service, questions} = match;
+    panel.querySelector('h3').textContent = supplier.name + ' · Checked ' + supplier.checked;
+    const brief = panel.querySelector('.coverage-brief');
+    const details = panel.querySelector('details');
+    details.open = false;
+    const fields = panel.querySelector('dl');
+    fields.replaceChildren();
+    const list = panel.querySelector('ul');
+    list.replaceChildren();
+    for (const question of questions) {
+      const li = document.createElement('li');
+      li.textContent = question;
+      list.appendChild(li);
+    }
+    function sources(parent, ids) {
+      for (const id of ids) parent.append(' ', sourceLinks.get(id).cloneNode(true));
+    }
+    function entry(label, text) {
+      const term = document.createElement('dt');
+      const value = document.createElement('dd');
+      term.textContent = label;
+      value.textContent = text;
+      fields.append(term, value);
+      return value;
+    }
+    if (!service) {
+      brief.textContent = 'This service or SKU has no exact match. Check the named services with your supplier.';
+      for (const named of supplier.services) {
+        const ids = new Set(Object.values(named.fields).flatMap(field => field.evidence ?? []));
+        sources(entry(named.name, ids.size ? 'Sources for this service only.' : 'Coverage unknown.'), ids);
+      }
+      return;
+    }
+    const descriptions = {
+      documented: 'Documented. ', contradictory: 'Sources disagree. ',
+      not_found: 'Unknown. Evidence not found.', could_not_open: 'Unknown. Source could not be opened.'
+    };
+    for (const [key, label] of Object.entries(catalogue.labels)) {
+      const field = service.fields[key];
+      const text = descriptions[field.status] + (field.text ?? '');
+      const value = key === 'inference_included' ? brief : entry(label, text);
+      if (value === brief) brief.textContent = service.name + ' · ' + label + '. ' + text;
+      sources(value, field.evidence ?? []);
+    }
+  }
+
   function addRow(row) {
     const node = el('service').content.firstElementChild.cloneNode(true);
+    supplierNote(node, row);
     const kind = node.querySelector('[data-key="kind"]');
     for (const [value, label] of Object.entries(review.kinds)) kind.add(new Option(label, value));
     node.querySelectorAll('[data-key]').forEach(input => {
@@ -129,6 +190,7 @@
           row.maximum_pue = node.querySelector('[data-key="maximum_pue"]').value = '';
         }
         row[field] = input.value;
+        if (field === 'supplier' || field === 'service') supplierNote(node, row);
         changed();
       });
     });
@@ -255,7 +317,7 @@
   for (const action of ['template', 'letter', 'register']) {
     el(action).onclick = () => {
       try {
-        const files = review.requestFiles(state, el('to-supplier').value);
+        const files = review.requestFiles(state, el('to-supplier').value, catalogue);
         message();
         if (action === 'template') download('statement-template.json', json(files.template));
         if (action === 'letter') download('request.txt', files.letter, 'text/plain;charset=utf-8');

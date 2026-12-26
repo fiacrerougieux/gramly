@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The worksheet can show dated supplier guidance and add matching questions to a request. The catalogue starts empty. Public notes have no effect on the numbers.
+- Worksheet method 1.1.0 adds **Inside a broader total**. Cite a cloud statement without entering its amount. The service stays in the break-even calculation and supplier request. Existing reviews keep the same results.
 - `grams-report --procurement` writes an offline [worksheet](REPORTING.md) to reconcile one billing month. Load a supplier statement, check for overlap and save the evidence as JSON or CSV. When a figure is missing, see what would reach an internal review trigger.
 - Download a draft request, blank statement and private reply log for one supplier. The buyer guide includes a proposed RFP schedule and reporting-period references. Nothing is sent.
 - The worksheet can calculate a conditional maximum for a dedicated deployment with documented power, duration, overhead and grid limits. It rounds up to the next milligram and keeps facility overhead separate.

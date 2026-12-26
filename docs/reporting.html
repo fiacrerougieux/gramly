@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://fiacrerougieux.github.io/gramly/reporting.html">
 <link rel="icon" href="./favicon.svg">
 <link rel="stylesheet" href="./theme.css?v=1b680e7b61ca">
-<link rel="stylesheet" href="./review.css?v=efab21628882">
+<link rel="stylesheet" href="./review.css?v=71106323bb47">
 </head>
 <body class="tool-page review">
 <a href="#main-content" class="skip">Skip to content</a>
@@ -80,7 +80,7 @@
   <div id="services"></div>
   <div id="requests" class="no-print" hidden>
    <h3>Ask for a missing allocation</h3>
-   <p class="note">Choose one supplier with an uncovered service. Review the aliases before sharing the request and blank template. The log is for your own files. Nothing is sent.</p>
+   <p class="note">Choose a supplier with a missing inference allocation. Review the aliases before sharing the request and blank template. The log is for your own files. Nothing is sent.</p>
    <div class="actions">
     <label>Supplier<select id="to-supplier"></select></label>
     <button type="button" class="btn" id="letter">Request letter</button>
@@ -117,6 +117,7 @@
  <summary>File formats and calculation</summary>
  <p>Open a <code>procurement_summary.json</code> from <code>grams-report --procurement</code>, a receipt summary or a previously saved review. Opening a file replaces the worksheet. Files must be JSON, at most 8 MiB and 500 services. Never import raw usage logs or prompts.</p>
  <p>Supply an account alias and service for each provider. Use the statement template to match supplier, account and service for the same month. Add the issued date, method version, unique line reference and kg CO2e as a decimal string. Check the period and boundary against the original. Uncertain overlap blocks a result.</p>
+ <p>Choose <b>Inside a broader total</b> when a cloud statement combines inference with other services. Enter only its reference. The service still needs its own allocation. Use <b>Included in another line</b> only for an inference allocation already counted here.</p>
  <p>In the private CSV log, record the date sent, due date and evidence reference. Distinguish pending, answered, partial, explicitly declined and no response by a recorded cutoff. Silence gives no evidence of a refusal. A download only creates a draft.</p>
  <p>The gap equals the trigger minus counted allocations. Divide the remaining grams by thousands of uncovered tokens, including input and output once. This gives the break-even intensity for that mix. It is a question for suppliers, never a conversion factor. A documented limit only permits a below-trigger result when all gaps are bounded and their combined maximum stays strictly below the trigger.</p>
  <p><a href="https://github.com/fiacrerougieux/gramly/blob/main/REPORTING.md">Buyer log, receipts and examples</a> · <a href="./evidence.html#factors">Why idle electricity matters</a></p>
@@ -139,16 +140,31 @@
    <label data-for="power">Maximum powered hours<input data-key="hours" inputmode="decimal" maxlength="19" autocomplete="off"></label>
    <label data-for="pue">Maximum PUE<input data-key="maximum_pue" inputmode="decimal" maxlength="19" autocomplete="off"></label>
    <label data-for="power">Maximum grid factor (g CO2e/kWh)<input data-key="maximum_g_per_kwh" inputmode="decimal" maxlength="19" autocomplete="off"></label>
-   <label data-for="source"><span class="reference-name">Source line reference</span><input data-key="reference" maxlength="200" autocomplete="off"></label>
+   <label data-for="source"><span class="reference-name">Source line reference</span><input data-key="reference" maxlength="200" autocomplete="off"><span class="print-reference"></span></label>
    <label data-for="evidence">Issued on<input data-key="issued" type="date" autocomplete="off"></label>
    <label data-for="evidence" class="method">Method and version<input data-key="method" maxlength="200" autocomplete="off"></label>
   </div>
   <p class="power-advice" hidden>Use a dedicated deployment only. Cover the whole month, including every replica, idle hour, retry and fallback site. Cite a record that supports every input. Multiply kW by powered hours, maximum PUE for IT only, and the highest grid factor across all sites and hours, then divide by 1,000. A chip rating or average grid factor is insufficient.</p>
+  <p class="broader-advice" hidden>Your account footprint may already include this use. Do not add a model estimate to it. Keep the total out of this worksheet. Never split it by tokens or spend.</p>
   <p class="line-advice"></p>
+  <div class="supplier-note" hidden>
+   <h3></h3>
+   <p class="coverage-brief"></p>
+   <details>
+    <summary>Statement details and sources</summary>
+    <dl></dl>
+   </details>
+   <b>Questions for the supplier</b>
+   <ul></ul>
+   <p class="note">Public guidance only. Check your own contract and statement. These notes never change your figures.</p>
+  </div>
   <button type="button" class="text-action remove no-print">Remove service</button>
  </details>
 </template>
-<script src="./reconciliation.js?v=7207696bebff"></script>
-<script src="./review.js?v=2d68a4389baf"></script>
+<!-- Supplier records are generated by scripts/build_review.py from data/supplier_coverage.json. -->
+<template id="supplier-sources"></template>
+<script type="application/json" id="supplier-coverage">{"schema":"gramly.supplier-coverage.v1","suppliers":[],"labels":{"inference_included":"Inference coverage","resolution":"Level of detail","third_party_models":"Third-party models","allocation_driver":"Allocation method","idle":"Idle capacity","reserved":"Reserved capacity","failover":"Failover","location_basis":"Location-based accounting","market_basis":"Market-based accounting","scopes":"Emissions scopes","publication_lag":"Publication lag","assurance":"Assurance","reseller_overlap":"Reseller overlap"}}</script>
+<script src="./reconciliation.js?v=e0f7e61fa638"></script>
+<script src="./review.js?v=db729325f2e1"></script>
 </body>
 </html>

@@ -18,6 +18,14 @@ Open the [worksheet](https://fiacrerougieux.github.io/gramly/reporting.html) or 
 
 The displayed intensity describes the specific mix of use without an allocation. Never apply it to another month. Where some services have limits and others have no figure, it describes all services without allocations together. Do not compare it with a meter row per output token. If activity counts are unknown, leave them blank. Neither a low result nor a missing supplier figure decides materiality, sets a reporting exemption or provides assurance.
 
+### When the supplier gives one cloud total
+
+In a fresh example, open **Example API**. Choose **Inside a broader total**, enter `Cloud register B` as the reference and confirm invoice coverage again. The worksheet still counts 60 kg. The two million tokens still need a separate allocation. The break-even intensity remains 20 g per 1,000 tokens. Clear either token count to see why the comparison must stay open.
+
+The account footprint may already include this use. Do not add a model estimate to it. Keep the broader amount outside the worksheet. Never divide it by tokens or spend. Several services can cite the same statement. A reference supplies neither a limit nor a parent allocation.
+
+Use **Request letter** to ask for the inference share and the allocation method. The reference stays private. If the supplier sends a separate allocation or limit, use **Add statement**. The import keeps the previous reference in the evidence inventory. Check for overlap before confirming the invoices again.
+
 ## Review a private bill
 
 Select **Start blank** to enter a bill. Alternatively, generate an offline worksheet from an export. This safe example uses only the checked-in synthetic fixture.
@@ -39,7 +47,9 @@ Open `local/november/procurement_review.html` directly. It includes the original
 
 **Check the trigger.** The worksheet sums only supplier allocations. When they reach the trigger the review flags it. Otherwise, it subtracts the sum from the trigger and divides the remaining milligrams by the number of tokens without an allocation. That ratio has the same numeric value in grams per thousand tokens. The display rounds this ratio to six significant figures. Comparisons use integer milligrams. A below-trigger result requires verified invoice coverage and either allocations for all services or documented limits for every remaining service. A model's high scenario supplies no such limit.
 
-**Preserve evidence.** Record the private invoice reference and confirm coverage only after checking every service and the effects of any corrections. The checkbox is your assertion. Editing a line, month, basis or invoice, or importing a statement, clears it. The saved review (`gramly.review.v1`, method `1.0.0`) includes the current inputs, evidence inventory, issues, timestamp and results. Keep the original files alongside it. SHA-256 digests identify imported bytes when available. The embedded JSON digest refers to its escaped compact representation. Neither confirms who issued a statement. The CSV contains service rows and a separate result row. Text resembling spreadsheet formulas receives a leading apostrophe. Archive the standalone worksheet and prior reviews before revising a method or statement.
+**Preserve evidence.** Record the private invoice reference and confirm coverage only after checking every service and the effects of any corrections. The checkbox is your assertion. Editing a line, month, basis or invoice, or importing a statement, clears it. The saved review (`gramly.review.v1`, method `1.1.0`) includes the current inputs, evidence inventory, issues, timestamp and results. Method 1.1.0 adds `broader` to the review and CSV. Earlier reviews still open with the same calculation. The supplier statement format is unchanged.
+
+Keep the original files alongside the review. SHA-256 digests identify imported bytes when available. The embedded JSON digest refers to its escaped compact representation. Neither confirms who issued a statement. The CSV contains service rows and a separate result row. Text resembling spreadsheet formulas receives a leading apostrophe. Archive the standalone worksheet and prior reviews before revising a method or statement.
 
 ### Calculate a limit for a dedicated deployment
 
@@ -58,7 +68,7 @@ Inputs must be positive decimal strings with up to six fractional digits. Retain
 
 ### Add a supplier statement
 
-Choose a supplier under **Ask for a missing allocation**. Download its **Statement template**. The worksheet exports only uncovered lines for that exact supplier name. Keep only the lines the issuer covers. Share only appropriate aliases with that supplier. The template contains no usage volumes, estimates, invoice references or trigger. Complete it against the original evidence before using **Add statement**. For the first statement on an empty sheet, choose the matching basis first. File size is limited to 8 MiB and a review to 500 service lines.
+Choose a supplier under **Ask for a missing allocation**. Download its **Statement template**. The worksheet exports lines marked **No supplier figure** or **Inside a broader total** for that exact supplier name. Keep only the lines the issuer covers. Share only appropriate aliases with that supplier. The template contains no usage volumes, estimates, invoice references or trigger. Complete it against the original evidence before using **Add statement**. For the first statement on an empty sheet, choose the matching basis first. File size is limited to 8 MiB and a review to 500 service lines.
 
 The [schema](docs/reporting/statement.schema.json) requires `gramly.statement.v1`, a calendar month, location or market basis, whole-service coverage, `inference_electricity` and `kgCO2e`. Use `example: false` for actual data. Each line matches one supplier, account and service after Unicode normalisation, case folding and whitespace cleanup. Choose `reported` for an allocation or `limit` for an evidenced maximum. Provide a nonnegative decimal **string** with at most six fractional digits, a distinct source line reference, the issue date and a method including its version. Do not enter credits as negative use.
 
@@ -67,6 +77,14 @@ To correct a statement, use a **new** reference and add `replaces` with the prio
 ### Ask for evidence and keep the reply
 
 Download the **Request letter** and **Private log (CSV)** with the template. The letter asks whether an account total already covers the activity and how it was allocated. Before sharing a draft, verify the supplier identity and aliases. The log belongs in the buyer's private files. Each row starts as `draft`. On sending, record the date, expected reply date and reference, then use `pending`. A response can be `answered`, `partial` or `declined`. Record `no_response` only with a cutoff date. A missing public document, a confidential answer and an explicit refusal are three different observations.
+
+#### Read a supplier note
+
+Where a [public record](data/supplier_coverage.json) matches a supplier, open its service line to see the review date, sources and questions. The worksheet compares complete names and listed aliases after normalising Unicode, case and spacing. A partial match never selects a supplier. The public record cannot identify an account or decide whether an invoice covers a particular request.
+
+The service or SKU must also match before the worksheet shows findings for that service. Otherwise it lists the services checked for that supplier and asks you to confirm the scope. The request letter includes matching questions. Aliases never combine recipients or change how a returned statement matches the bill.
+
+Open **Statement details and sources** to check the scope and how the supplier assigns emissions. A conflict shows the competing sources. **Evidence not found** and **Source could not be opened** both mean the answer is unknown. Silence says nothing about whether a service is included. The notes change no amount, coverage choice or decision. They travel with the worksheet and need no connection. Only following a link opens an external source.
 
 Keep the original request, reply and evidence references together. Record a field as held privately only if the supplier explicitly confirms its scope. Preserve a correction verbatim in the private record. Obtain separate permission and check confidentiality before publishing anything. The worksheet never sends a request or publishes a reply. A refusal cannot establish the emissions of a service.
 

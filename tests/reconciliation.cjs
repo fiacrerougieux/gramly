@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const r = require('../docs/reconciliation.js');
 const statement = require('../fixtures/usage/reporting/statement.json');
+const catalogue = require('./fixtures/synthetic_supplier_coverage.json');
 const {proc, receipts} = r.parse(fs.readFileSync(0, 'utf8'));
 const trial = r.example();
 const original = JSON.stringify(trial);
@@ -43,6 +44,103 @@ assert.equal(r.evaluate(child).status, 'below');
 assert.equal(r.evaluate(child).maximum_kg, '60');
 assert.equal(r.evaluate(child).uncovered_tokens, null);
 assert.equal(r.evaluate({...child, trigger_kg:'60'}).status, 'reached');
+
+// A wider statement can cover several services. It supplies neither an
+// inference allocation nor an upper limit and cannot be an included parent.
+const broader = r.example();
+const mixed = {kind:'broader', reference:'Private cloud statement B', estimate_kg:'999'};
+Object.assign(broader.records[1], mixed);
+assert.deepEqual(r.evaluate(broader), known);
+assert.deepEqual(r.suppliers(broader), ['Example API']);
+assert.equal(r.evaluate({...broader, trigger_kg:'60'}).status, 'reached');
+for (const patch of [{reference:''}, {reference:'  '}, {input_tokens:''}, {output_tokens:''},
+    {input_tokens:'0', output_tokens:'0'}]) invalid({}, {...mixed, ...patch});
+const unfinished = r.example();
+Object.assign(unfinished.records[1], mixed, {reference:''});
+assert.match(r.evaluate(r.open(r.snapshot(unfinished))).issues.join(' '), /broader statement/i);
+for (const patch of [{kg:'23'}, {issued:'2026-11-12'}, {method:'Cloud v1'}, {maximum_kw:'4'}]) {
+  assert.throws(() => r.open({...broader, records:[{...broader.records[1], ...patch}]}), /coverage/);
+}
+const twoServices = r.open(r.snapshot(broader));
+twoServices.records.push({...twoServices.records[1], service:'Second service'});
+assert.equal(r.evaluate(twoServices).covered_kg, '60');
+assert.equal(r.evaluate(twoServices).break_even_g_per_1000, 10);
+assert.equal(r.requestFiles(twoServices, 'Example API').template.lines.length, 2);
+twoServices.records[2].kind = 'included';
+assert.equal(r.evaluate(twoServices).status, 'unresolved');
+
+const wideSaved = r.snapshot(broader);
+assert.equal(wideSaved.method_version, '1.1.0');
+assert.deepEqual(r.open(r.parse(JSON.stringify(wideSaved))), broader);
+for (const state of [child, trial]) {
+  const old = JSON.parse(JSON.stringify({...r.snapshot(state), method_version:'1.0.0'}));
+  for (const row of old.records) for (const key of r.powerFields) delete row[key];
+  assert.deepEqual(r.evaluate(r.open(old)), r.evaluate(state));
+  delete old.method_version;
+  assert.deepEqual(r.evaluate(r.open(old)), r.evaluate(state));
+}
+const inquiry = r.requestFiles(broader, 'Example API');
+assert.match(inquiry.letter, /inference share/i);
+assert.match(inquiry.letter, /how (it was|you) allocated/i);
+assert.doesNotMatch(JSON.stringify(inquiry), /Private cloud statement B|999|1500000|Example Cloud/);
+assert.equal(inquiry.template.lines[0].kg, '');
+assert.match(inquiry.log, /Text generation/);
+const allocated = r.statement(broader, issued({kind:'reported', kg:'35'}));
+assert.equal(allocated.confirmed, false);
+assert.equal(r.evaluate({...allocated, confirmed:true}).covered_kg, '95');
+assert.match(allocated.imports[0].notes.join(' '), /Private cloud statement B/);
+assert.equal(r.evaluate({...r.statement(broader, statement), confirmed:true}).maximum_kg, '95');
+assert.throws(() => r.statement(broader, issued({replaces:mixed.reference})));
+assert.throws(() => r.statement(broader, issued({kind:'broader'})));
+assert.deepEqual(r.open(wideSaved), broader);
+
+// Public aliases are for advice only. Requests and returned allocations stay
+// scoped to the exact supplier label or the original statement identity.
+const publicSupplier = catalogue.suppliers[0];
+const api = publicSupplier.services[0];
+const advise = (supplier, service = 'Demo API') => r.advice(catalogue, {supplier, service});
+for (const label of ['Synthetic Cloud', '  SYNTHETIC    cloud ', 'Test Cloud Co', 'Ｔest cloud CO']) {
+  assert.equal(advise(label).supplier, publicSupplier);
+  assert.equal(advise(label, ' SYNTHETIC   Inference ').service, api);
+}
+for (const name of ['Unlisted', 'Cloud', 'Test Cloud', 'Synthetic Cloud Plus', 'Test Cloud Co.', '']) {
+  assert.equal(advise(name), null);
+}
+const otherService = advise('Synthetic Cloud', 'Demo API Suite');
+assert.equal(otherService.service, undefined);
+assert.deepEqual(otherService.questions, publicSupplier.questions);
+assert.deepEqual(r.requestFiles(broader, 'Example API', catalogue), inquiry);
+const matched = r.example();
+Object.assign(matched.records[1], mixed, {supplier:'Test Cloud Co', service:'Demo API'});
+matched.records.push(r.line({supplier:'Synthetic Cloud', account:'private-other', service:'Demo API',
+  input_tokens:'1', output_tokens:'0'}));
+matched.records.push({...matched.records[1], account:'additional'});
+const before = JSON.stringify(matched);
+const common = r.requestFiles(matched, 'Test Cloud Co');
+const enriched = r.requestFiles(matched, 'Test Cloud Co', catalogue);
+assert.deepEqual(common.template, enriched.template);
+assert.equal(common.log, enriched.log);
+assert.equal(enriched.template.lines.length, 2);
+assert.doesNotMatch(enriched.letter, /Private cloud statement B|private-other|999|1500000/);
+for (const question of [...publicSupplier.questions, ...api.questions]) {
+  assert.equal(enriched.letter.split(question).length, 2);
+}
+assert.equal(JSON.stringify(matched), before);
+assert.throws(() => r.statement(matched, issued({supplier:'Synthetic Cloud', service:'Demo API'})), /Match each/);
+for (const kind of ['gap', 'broader', 'reported', 'limit', 'overlap', 'included', 'power']) {
+  const state = r.example();
+  const row = state.records[1];
+  if (kind === 'included') row.reference = state.records[0].reference;
+  if (kind === 'broader') Object.assign(row, mixed);
+  if (kind === 'reported' || kind === 'limit') Object.assign(row, statement.lines[0]);
+  row.kind = kind;
+  const result = r.evaluate(state);
+  Object.assign(row, {supplier:'Test Cloud Co', service:'Demo API'});
+  assert.equal(r.advice(catalogue, row).service, api);
+  assert.deepEqual(r.evaluate(state), result);
+  assert.deepEqual(r.open({...r.snapshot(state), catalogue}), state);
+  assert.doesNotMatch(r.csv(state), /TEST-A|third-party runs/);
+}
 
 for (const patch of [{unit:'Wh'}, {period:'2026-12'}, {coverage:'partial'}, {component:'all'},
     {basis:'market'}, {example:false}, {unexpected:5}, {lines:[]}, {lines:[...statement.lines, ...statement.lines]}]) {
@@ -174,4 +272,5 @@ const csv = r.example();
 csv.invoice_ref = ' =SUM(1,2)';
 csv.records[0].supplier = '@supplier"';
 csv.records[1].service = '+value';
+Object.assign(csv.records[1], {kind:'broader', reference:' =HYPERLINK("example",1)'});
 process.stdout.write(r.csv(csv));

@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import shlex
 import sys
+import tempfile
 from urllib.parse import urlsplit
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
@@ -23,6 +24,10 @@ WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 sys.path.insert(0, str(DOCS.parent))
 
 import label  # noqa: E402
+import report  # noqa: E402
+from scripts import build_review  # noqa: E402
+
+SYNTHETIC_COVERAGE = DOCS.parent / "tests/fixtures/synthetic_supplier_coverage.json"
 
 
 def serve(route):
@@ -66,8 +71,17 @@ def check_accessibility(browser, axe):
         for width in (390, 1440):
             page = browser.new_page(viewport={"width": width, "height": 800}, color_scheme=scheme, reduced_motion="reduce")
             page.route("**/*", serve)
-            for name in PAGES:
-                page.goto(BASE + name + ".html")
+            for name in (*PAGES, "supplier notes"):
+                if name == "supplier notes":
+                    page.route(BASE + "reporting.html", lambda route: route.fulfill(
+                        body=build_review.site_page(SYNTHETIC_COVERAGE), content_type="text/html;charset=utf-8"))
+                    page.goto(BASE + "reporting.html")
+                    select_broader(page)
+                    check_supplier_note(page)
+                else:
+                    page.goto(BASE + name + ".html")
+                    if name == "reporting":
+                        select_broader(page)
                 page.evaluate(axe)
                 result = page.evaluate("tags => axe.run(document, {runOnly: tags, resultTypes: ['violations']})", WCAG)
                 found += [f"{name} {scheme} {width}px: {v['id']} on {len(v['nodes'])} element(s), first {v['nodes'][0]['target']}"
@@ -131,6 +145,100 @@ def check_evidence(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def select_broader(page):
+    """Check keyboard access to the reference, even on a small screen."""
+    service = page.locator(".service").last
+    service.locator(":scope > summary").press("Enter")
+    kind = service.locator('[data-key="kind"]')
+    kind.select_option("broader")
+    kind.press("Tab")
+    ref = service.get_by_label("Broader statement reference")
+    assert ref.evaluate("input => input.required && document.activeElement === input")
+    assert service.locator('[data-key="kg"]').is_hidden()
+    assert "account footprint" in service.locator(".broader-advice").inner_text()
+    assert "broader statement reference" in page.locator("#issues").inner_text()
+    ref.fill("Cloud register B")
+    page.locator("#confirmed").check()
+    assert page.locator("#figure").inner_text() == "20"
+    assert page.locator("#allocated").inner_text() == "60 kg"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def check_supplier_note(page):
+    """Use a synthetic catalogue to exercise a scoped, keyboard-accessible note."""
+    service = page.locator(".service").last
+    panel = service.locator(".supplier-note")
+    assert panel.is_hidden()
+    supplier = service.locator('[data-key="supplier"]')
+    supplier.fill("Test Cloud Co.")
+    assert panel.is_hidden()
+    supplier.fill("Test Cloud Co")
+    sku = service.locator('[data-key="service"]')
+    sku.fill("Demo API Suite")
+    assert "no exact match" in panel.inner_text() and "Hosted inference" not in panel.inner_text()
+    sku.fill("Demo API")
+    page.locator("#confirmed").check()
+    assert "Synthetic Cloud" in panel.inner_text() and "2026-12-26" in panel.inner_text()
+    assert "Hosted inference" in panel.inner_text()
+    assert "Which third-party runs" in panel.inner_text()
+    assert panel.locator("a").first.get_attribute("href") == "https://cloud.example.invalid/statement"
+    panel.locator("summary").press("Enter")
+    assert panel.locator("dt").count() == 12
+    assert "Sources disagree" in panel.inner_text()
+    assert "Unknown. Evidence not found" in panel.inner_text()
+    assert "Unknown. Source could not be opened" in panel.inner_text()
+    assert "not included" not in panel.inner_text().lower()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.locator("#confirmed").is_checked()
+    assert service.locator('[data-key="kind"]').input_value() == "broader"
+    assert service.get_by_label("Broader statement reference").input_value() == "Cloud register B"
+    assert page.locator("#figure").inner_text() == "20"
+
+
+def check_offline_review(browser):
+    """Open the standalone file with a synthetic export. It must make no requests."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "procurement_review.html"
+        proc = {"is_modelled": True, "schema_version": "1.3.0", "totals": {"calls": 1},
+                "reporting_period": {"first": "2026-11-01", "last": "2026-11-30"},
+                "by_provider": [{"provider": "Example API", "calls": 1, "usage_co2e_kg_mid": 8}]}
+        path.write_text(report.render_procurement_review(proc), encoding="utf-8")
+        page = browser.new_page(viewport={"width": 320, "height": 700}, offline=True)
+        events = []
+        page.on("request", lambda req: events.append(req.url) if req.url != path.as_uri() else None)
+        page.on("pageerror", lambda error: events.append(str(error)))
+        page.set_default_timeout(5000)
+        page.goto(path.as_uri())
+        assert "Example API" in page.locator(".service-name").inner_text()
+        page.locator("#example").press("Enter")
+        select_broader(page)
+        page.locator(".service > summary").last.press("Enter")
+        page.emulate_media(media="print")
+        page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        assert page.locator('[data-key="reference"]').last.is_hidden()
+        assert page.locator(".print-reference").last.is_visible()
+        assert page.locator(".print-reference").last.inner_text() == "Cloud register B"
+        assert "Inside a broader total" in page.locator(".service-status").last.inner_text()
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        # Exercise the same standalone builder with test-only public records.
+        page.emulate_media(media="screen")
+        template = Path(folder) / "template.html"
+        template.write_text(build_review.template(build_review.site_page(SYNTHETIC_COVERAGE)), encoding="utf-8")
+        path.write_text(report._standalone_html(proc, template, "procurement-data"), encoding="utf-8")
+        page.reload()
+        page.locator("#example").press("Enter")
+        select_broader(page)
+        check_supplier_note(page)
+        with page.expect_download() as downloaded:
+            page.locator("#letter").press("Enter")
+        letter = downloaded.value.path().read_text(encoding="utf-8")
+        assert "Which third-party runs" in letter and "Cloud register B" not in letter
+        page.locator('[data-key="supplier"]').last.fill("Test Cloud Co.")
+        assert page.locator(".supplier-note").last.is_hidden()
+        assert not events, events
+        page.close()
+
+
 def check_review(page):
     """Exercise actual imports, editing and export in the browser, including failure paths."""
     page.goto(BASE + "tools.html")
@@ -139,7 +247,7 @@ def check_review(page):
     assert page.locator("#figure").inner_text() == "20"
     assert page.locator("#allocated").inner_text() == "60 kg"
     assert page.locator("#remaining").inner_text() == "40 kg"
-    page.locator(".service summary").first.press("Enter")
+    page.locator(".service > summary").first.press("Enter")
     assert page.locator('[data-key="estimate_kg"]').first.input_value() == "8"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     with page.expect_download() as downloaded:
@@ -179,7 +287,7 @@ def check_review(page):
     with page.expect_download() as downloaded:
         page.locator("#save-csv").click()
     assert "below_with_limits" in downloaded.value.path().read_text(encoding="utf-8")
-    page.locator(".service summary").first.click()
+    page.locator(".service > summary").first.click()
     page.locator('[data-key="kind"]').first.select_option("overlap")
     assert page.locator("#figure").inner_text() == "Pending"
     assert "overlap" in page.locator("#issues").inner_text()
@@ -187,7 +295,7 @@ def check_review(page):
     # Check that changing the power boundary removes the overhead multiplier.
     page.reload()
     service = page.locator(".service").last
-    service.locator("summary").click()
+    service.locator(":scope > summary").click()
     service.locator('[data-key="kind"]').select_option("power")
     service.locator('[data-key="power_scope"]').select_option("it")
     for field, value in (("maximum_kw", "1"), ("hours", "50"), ("maximum_pue", "1.4"),
@@ -202,6 +310,24 @@ def check_review(page):
     page.locator("#confirmed").check()
     assert page.locator("#figure").inner_text() == "85"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.reload()
+    select_broader(page)
+    with page.expect_download() as downloaded:
+        page.locator("#letter").press("Enter")
+    text = downloaded.value.path().read_text(encoding="utf-8")
+    assert "inference share" in text and "Cloud register B" not in text
+    with page.expect_download() as downloaded:
+        page.locator("#save-json").press("Enter")
+    saved = downloaded.value.path()
+    page.locator("#clear").click()
+    page.locator("#open-file").set_input_files(saved)
+    page.locator(".service > summary").last.press("Enter")
+    assert page.get_by_label("Broader statement reference").input_value() == "Cloud register B"
+    assert page.locator("#figure").inner_text() == "20"
+    page.locator('[data-key="output_tokens"]').last.fill("")
+    page.locator("#confirmed").check()
+    assert page.locator("#figure").inner_text() == "Pending"
+    assert "both token counts" in page.locator("#issues").inner_text()
 
 
 def check(browser):
@@ -245,6 +371,7 @@ def check(browser):
     page.set_viewport_size({"width": 360, "height": 740})
     check_evidence(page)
     check_review(page)
+    check_offline_review(browser)
     page.goto(BASE)
     rows = page.locator(".company:visible")
     total_companies = total = rows.count()
