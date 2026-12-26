@@ -49,10 +49,12 @@ These readings led us to use the formula for larger models below 7B too. **This 
 
 ## Longer prompts and replies
 
-| Change | Measured energy per output token | Estimate |
-|---|---:|---:|
-| Prompt from 64 to 4,096 tokens, 256 out | 13.89× | 2.06× |
-| Reply from 64 to 4,096 tokens, 256 in | 1.74× | 0.99× |
+| Change | Measured energy per output token | Frozen prediction | Current estimate |
+|---|---:|---:|---:|
+| Prompt from 64 to 4,096 tokens, 256 out | 13.89× | 2.06× | 7.67× |
+| Reply from 64 to 4,096 tokens, 256 in | 1.74× | 0.99× | 1.05× |
+
+The current estimate is not a test, because these readings were known by then. [Long prompts](Long%20prompts.md) looks at the energy each extra prompt token adds.
 
 ## Rules fixed in advance
 
