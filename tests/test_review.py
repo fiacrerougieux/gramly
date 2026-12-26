@@ -3,10 +3,10 @@ import base64
 from contextlib import redirect_stderr, redirect_stdout
 import csv
 import hashlib
+from html.parser import HTMLParser
 import io
 import json
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import tempfile
@@ -19,6 +19,31 @@ from scripts.build_disclosure_index import validate_against_schema
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "fixtures/usage/reporting"
+
+
+class ScriptBlocks(HTMLParser):
+    """Collect (attributes, text) for each script element, as a browser would split them."""
+
+    def __init__(self, html):
+        super().__init__()
+        self.blocks = []
+        self.open = False
+        self.feed(html)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            self.open = True
+            self.blocks.append((dict(attrs), ""))
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.open = False
+
+    def handle_data(self, data):
+        if self.open:
+            attrs, text = self.blocks[-1]
+            self.blocks[-1] = (attrs, text + data)
 
 
 class ReviewTests(unittest.TestCase):
@@ -49,10 +74,12 @@ class ReviewTests(unittest.TestCase):
         self.assertNotIn("__CSP__", html)
         self.assertIn("default-src 'none'", html)
         self.assertNotIn("script-src 'unsafe-inline'", html)
-        script, = re.findall(r"<script>(.*?)</script>", html, re.S)
+        blocks = ScriptBlocks(html).blocks
+        script, = (text for attrs, text in blocks if not attrs)
         digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
         self.assertIn(f"script-src 'sha256-{digest}'", html)
-        data, = re.findall(r'<script type="application/json" id="procurement-data">(.*?)</script>', html, re.S)
+        data, = (text for attrs, text in blocks
+                 if attrs == {"type": "application/json", "id": "procurement-data"})
         self.assertEqual(json.loads(data)["supplier"], attack)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js required to run the worksheet logic")
