@@ -7,6 +7,7 @@
 | [MLPerf throughput](../../reports/Throughput%20references.json) | Generated tokens/s, hybrid development | Configuration-specific, no AC implied |
 | [MLPerf power](../../data/mlperf_power.json), [full 35-run suite](../../data/mlperf_power_runs.json) and [wall runs](../../reports/Wall%20measurements.json) | Whole-server AC, retrospective family holdouts and 21 chat runs across six systems | Reused in earlier studies, paired scenarios; GPT-J beam search kept apart |
 | [ORFEO & server meters](../../data/orfeo_llm_server.json) | 645 PDU-metered hours on a lightly used 8×H100 server, 20-user load test, 2-GPU engine sweep, B200 rack | Idle-dominated research cluster; single sites |
+| [WattGPU+ load tests](../../data/wattgpu_load.json) | 61 load settings for two small models on one H100 NVL or H200 | GPU sensors only (not whole-server AC) |
 | [Tsinghua GPU benchmark](../../data/tsinghua_gpu_energy.json) | 24 GPU-sensor runs across 12 open models on 8×H100 | GPU sensors only (not whole-server AC) |
 | [SweetSpot](../../data/sweetspot_h100.json) | 637 GPU-sensor readings of 13 small models on one busy H100, scored against [predictions frozen first](../../data/frozen_predictions.json) | GPU only, one server and engine, 49 settings per model |
 | [Small-machine wall power](../../data/small_machine_power.json) | 659 openly licensed wall-power rows for desktops and compact AI machines | Kept apart from data-centre results |
@@ -33,6 +34,7 @@ A reading that shaped the estimate cannot also prove it. Update this table when 
 | [MLPerf power runs](../../data/mlperf_power_runs.json) | Informed design | Checked the server power formula. Used by the loaded-server forecast and the [load model](../../reports/Load%20model.md) |
 | [MLPerf throughput](../../reports/Throughput%20references.json) | Informed design | [Loaded-server forecast](../../reports/Candidate%20validation.md), which is not the default |
 | [ORFEO and other server meters](../../data/orfeo_llm_server.json) | Informed design | Moderate and quiet [load cases](../../reports/Light%20load%20validation.md) |
+| [WattGPU+](../../data/wattgpu_load.json) | Seen | [Traffic comparison](../../reports/Traffic%20validation.md) |
 | [Tsinghua](../../data/tsinghua_gpu_energy.json) | Seen | [GPU comparison](../../reports/Tsinghua%20GPU%20validation.md) |
 | [Small machines](../../data/small_machine_power.json) | Seen in part | [Load scaling check](../../reports/Load%20scaling%20validation.md), which marks the rows seen before the claim |
 | [Kestrel](../../studies/kestrel/README.md) | Seen | Transfer test. The data was inspected before the protocol was chosen |
