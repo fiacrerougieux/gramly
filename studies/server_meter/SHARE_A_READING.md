@@ -77,6 +77,28 @@ After about an hour, save the end while the log is still running. Then stop the 
 curl -sSf localhost:8000/metrics | python3 scripts/share_reading.py reading.json --end --watts watts.txt
 ```
 
+### If you already run Kepler or NVIDIA's DCGM exporter
+
+Both count the GPUs' energy for you, so there is no log to keep. In step 1, answer `gpu` for the meter type. Use the exporter on the server that runs the model.
+
+| Exporter | Counter | Unit to enter in step 1 |
+|---|---|---|
+| DCGM exporter 4.9 or later | `DCGM_FI_DEV_GPU_ENERGY_JOULES_TOTAL` | `J` |
+| DCGM exporter, older | `DCGM_FI_DEV_TOTAL_ENERGY_CONSUMPTION` | `mJ` |
+| Kepler 0.11.4 or later, with `--experimental.gpu.enabled=true` | `kepler_node_gpu_joules_total` | `J` |
+
+This adds up the counter for every GPU. Change the counter's name, and the port if yours differs (DCGM usually uses 9400, Kepler 28282):
+
+```sh
+curl -sSf localhost:9400/metrics | awk '/^DCGM_FI_DEV_GPU_ENERGY_JOULES_TOTAL[{ ]/ {s += $NF} END {printf "%.0f\n", s}'
+```
+
+Use the number it prints as `--meter`, just as for an energy total. The result covers every GPU in the server, so enter them all in `chips_on_meter`.
+
+### If you have a wall meter and GPU sensors
+
+Take both over the same hour, with one reading file for each. Together they show how much of the server's power the GPUs miss, which we can rarely measure.
+
 ## 3. Check and send
 
 Saving the end also shows your result, with a few things to check. Nothing is sent. To share it, choose one:

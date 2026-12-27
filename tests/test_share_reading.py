@@ -5,6 +5,8 @@ import io
 import json
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -199,6 +201,21 @@ vllm:num_requests_running{engine="0"} 3.0
             watts.write_text("\n".join(full), encoding="utf-8")
             self.assertRegex(self.cli(path, "--end", "--watts", watts, page=self.PAGE)[1], r"(3,999|4,000)\.\d W on average")
             self.assertAlmostEqual(json.loads(path.read_text(encoding="utf-8"))["average_watts"], 4000, delta=1)
+
+    @unittest.skipUnless(shutil.which("awk"), "needs awk")
+    def test_guide_command_adds_up_an_exporters_gpus(self):
+        guide = (ROOT / "studies/server_meter/SHARE_A_READING.md").read_text(encoding="utf-8")
+        program = re.search(r"awk '(/\^DCGM[^']+)'", guide).group(1)
+        page = """# TYPE DCGM_FI_DEV_GPU_ENERGY_JOULES_TOTAL counter
+DCGM_FI_DEV_GPU_ENERGY_JOULES_TOTAL{gpu="0",modelName="NVIDIA H100 80GB"} 5000000123
+DCGM_FI_DEV_GPU_ENERGY_JOULES_TOTAL{gpu="1",modelName="NVIDIA H100 80GB"} 7.0e+09
+DCGM_FI_DEV_BOARD_POWER_WATTS{gpu="0"} 700
+"""
+        for name in ("DCGM_FI_DEV_GPU_ENERGY_JOULES_TOTAL", "DCGM_FI_DEV_TOTAL_ENERGY_CONSUMPTION", "kepler_node_gpu_joules_total"):
+            self.assertIn(f"`{name}`", guide)
+            old = "DCGM_FI_DEV_GPU_ENERGY_JOULES_TOTAL"
+            out = subprocess.run(["awk", program.replace(old, name)], input=page.replace(old, name), capture_output=True, text=True, check=True).stdout
+            self.assertEqual(out, "12000000123\n")
 
     def test_command(self):
         with tempfile.TemporaryDirectory() as d:
