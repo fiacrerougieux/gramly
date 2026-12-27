@@ -7,6 +7,7 @@ body:
     attributes:
       value: >
         This form is public and shows your GitHub name. To share a reading privately or anonymously, email gramly.research@gmail.com instead.
+        [This guide](https://github.com/fiacrerougieux/gramly/blob/main/studies/server_meter/SHARE_A_READING.md) helps you take the reading and fills in the form.
         Post public totals only. Leave out prompts, logs, credentials, customer names and private addresses.
         If you have not run the test yet, save a prediction first with
         `python3 scripts/ingest_meter_export.py --predict`. The result then tests our estimate.
