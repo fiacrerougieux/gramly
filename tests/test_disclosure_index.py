@@ -141,9 +141,9 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertEqual(summary["provider_count"], len(index["providers"]))
         self.assertEqual(summary["zone_count"], len(index["zones"]))
         self.assertEqual(summary["hardware_count"], len(index["hardware"]))
-        self.assertEqual(summary["company_count"], 45)
-        self.assertEqual(summary["provider_count"], 78)
-        self.assertEqual(summary["zone_count"], 51)
+        self.assertEqual(summary["company_count"], 47)
+        self.assertEqual(summary["provider_count"], 80)
+        self.assertEqual(summary["zone_count"], 52)
         self.assertEqual(summary["s_tier_count"], 0)
 
         for rel, digest in index["_meta"]["input_hashes"].items():

@@ -81,6 +81,156 @@
  },
  "rows": [
   {
+   "name": "Neuralwatt",
+   "role": "host",
+   "main_model": null,
+   "grades": {
+    "location": {
+     "g": 3,
+     "src": "https://docs.neuralwatt.com/energy-methodology.md",
+     "quote": "The `grid_id` tells you which electricity grid zone the GPU was running in",
+     "checked": "2026-12-27",
+     "note": "In the energy object of each reply, once carbon tracking is switched on for the account. It lists six zones in the US, Finland, Germany and France. The caller cannot pick one: regional routing is switched off. Page undated."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-27",
+     "note": "No PUE figure found, and nothing says the energy figures include cooling.",
+     "reviewed": {
+      "Energy methodology": "https://docs.neuralwatt.com/energy-methodology.md",
+      "Models": "https://neuralwatt.com/models",
+      "Chat completions API": "https://docs.neuralwatt.com/api/chat-completions.md"
+     }
+    },
+    "hardware": {
+     "g": 0,
+     "checked": "2026-12-27",
+     "note": "It does not name the chips that run its service.",
+     "reviewed": {
+      "Energy methodology": "https://docs.neuralwatt.com/energy-methodology.md",
+      "Models": "https://neuralwatt.com/models",
+      "Chat completions API": "https://docs.neuralwatt.com/api/chat-completions.md"
+     }
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-27",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 3,
+     "src": "https://docs.neuralwatt.com/energy-methodology.md",
+     "quote": "We measure energy consumption directly from GPU hardware using NVIDIA's NVML (NVIDIA Management Library) interface.",
+     "checked": "2026-12-27",
+     "note": "Each reply returns joules and says how they were worked out. GPU energy only: the page does not mention processors, networking or cooling. Requests that run together share the reading by token count, up to a cap, so the split is an approximation. If the counters fail it returns an estimate and labels it. Not independently checked. Page undated."
+    },
+    "accounting": {
+     "g": 1,
+     "src": "https://docs.neuralwatt.com/energy-methodology.md",
+     "quote": "Some data centers we operate in are net-zero from a market-based perspective (using RECs)",
+     "checked": "2026-12-27",
+     "note": "Some sites only, with no share or year. Each reply can also carry location-based CO2e from Electricity Maps. No company emissions inventory found."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-27",
+     "note": "No water or embodied figures found.",
+     "reviewed": {
+      "Energy methodology": "https://docs.neuralwatt.com/energy-methodology.md",
+      "Models": "https://neuralwatt.com/models",
+      "Chat completions API": "https://docs.neuralwatt.com/api/chat-completions.md"
+     }
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-27",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published": 3,
+   "applicable": 6,
+   "points": 25,
+   "max_points": 39,
+   "own_models_estimable": true,
+   "published_figures": [],
+   "bars": {
+    "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00801,
+     "mid": 0.06909,
+     "hi": 0.2715,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "today": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.0083,
+     "mid": 0.03214,
+     "hi": 0.12429,
+     "zones": [
+      "DE",
+      "FI",
+      "FR",
+      "US-CAL-CISO",
+      "US-CAR-DUK",
+      "US-NW-BPAT"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "full": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00517,
+     "mid": 0.00953,
+     "hi": 0.0331,
+     "zones": [
+      "FI"
+     ],
+     "pue": [
+      1.25,
+      1.25,
+      1.25
+     ],
+     "chip": "b200"
+    }
+   },
+   "spread": {
+    "name_only": 33.9,
+    "today": 14.97,
+    "full": 6.4
+   }
+  },
+  {
    "name": "AWS (Bedrock)",
    "role": "host",
    "main_model": null,
@@ -534,6 +684,146 @@
     "name_only": 33.9,
     "today": 27.96,
     "full": 12.1
+   }
+  },
+  {
+   "name": "GreenPT",
+   "role": "host",
+   "main_model": null,
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://docs.greenpt.ai/regions",
+     "quote": "The base URL you call decides where your request is served.",
+     "checked": "2026-12-27",
+     "note": "The choice is the EU or the US, so country level at best. It names sites in Paris and Helsinki, but overflow partners in Germany and Finland can also run a request, and the reply does not say which did. Page undated."
+    },
+    "pue": {
+     "g": 2,
+     "src": "https://greenpt.com/sustainability/",
+     "quote": "PAR Paris, France Scaleway Sustainable energy 1.25",
+     "checked": "2026-12-27",
+     "note": "A table gives a PUE for each of four sites: 1.25 in Paris, and 1.2, 1.3 and 1.2 in Helsinki. The hosting partners publish them. Overflow sites are not covered, and no assurance is stated."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://docs.greenpt.ai/sustainability/carbon-calculations",
+     "quote": "NVIDIA H100 PCIe",
+     "checked": "2026-12-27",
+     "note": "The chip behind its energy method. Nothing says which chip serves each model. Page undated."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-27",
+     "note": "Hosts do not grade model_size."
+    },
+    "per_request_energy": {
+     "g": 1,
+     "src": "https://docs.greenpt.ai/sustainability/carbon-calculations",
+     "quote": "We multiply measured inference runtime by three key factors",
+     "checked": "2026-12-27",
+     "note": "Every reply returns an energy figure, but it is the time taken multiplied by an assumed GPU power, a processor allowance and PUE. That is a modelled estimate, so 1. The page is marked as an alpha version. Page undated."
+    },
+    "accounting": {
+     "g": 1,
+     "src": "https://greenpt.com/sustainability/",
+     "quote": "Our data centers run on sustainable energy.",
+     "checked": "2026-12-27",
+     "note": "No matching basis or year, and no emissions inventory found. The CO2e in each reply uses hourly grid intensity, which is not an hourly carbon-free share."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-27",
+     "note": "It gives water use per kWh (0.25 litres, from its hosting partner), but no total or per-request figure, and nothing on equipment.",
+     "reviewed": {
+      "Sustainability page": "https://greenpt.com/sustainability/",
+      "API page": "https://greenpt.com/api/"
+     }
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-27",
+     "note": "Training belongs to the model's trainer; hosts do not grade training."
+    }
+   },
+   "published": 5,
+   "applicable": 6,
+   "points": 13,
+   "max_points": 39,
+   "own_models_estimable": true,
+   "published_figures": [],
+   "bars": {
+    "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00801,
+     "mid": 0.06909,
+     "hi": 0.2715,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "today": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00814,
+     "mid": 0.02693,
+     "hi": 0.11139,
+     "zones": [
+      "DE",
+      "FI",
+      "FR"
+     ],
+     "pue": [
+      1.2,
+      1.25,
+      1.3
+     ]
+    },
+    "full": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00517,
+     "mid": 0.00953,
+     "hi": 0.0331,
+     "zones": [
+      "FI"
+     ],
+     "pue": [
+      1.25,
+      1.25,
+      1.25
+     ],
+     "chip": "b200"
+    }
+   },
+   "spread": {
+    "name_only": 33.9,
+    "today": 13.68,
+    "full": 6.4
    }
   },
   {

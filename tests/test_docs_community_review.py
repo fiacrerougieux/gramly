@@ -244,7 +244,7 @@ class ContributorFiles(unittest.TestCase):
         host_names, maker_names = (sorted(c["name"].split(" (")[0] for c in group if c["grades"]["per_request_energy"]["g"] not in ("na", 0))
                                    for group in (hosts, makers))
         self.assertIn(f"only {len(host_names)} of {len(hosts)} AI hosts", README)
-        self.assertIn(": {}, {} and {}.".format(*host_names), README)
+        self.assertIn(": " + ", ".join(host_names[:-1]) + f" and {host_names[-1]}.", README)
         self.assertIn(f"So do {len(maker_names)} of {len(makers)} model makers: " + "{}, {} and {}.".format(*maker_names), README)
         for label, key in rows.items():
             with self.subTest(label):

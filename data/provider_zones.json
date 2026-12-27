@@ -1883,6 +1883,44 @@
         "https://sustainability.atmeta.com/"
       ]
     },
+    "Neuralwatt": {
+      "zones": [
+        "US-CAL-CISO",
+        "US-CAR-DUK",
+        "US-NW-BPAT",
+        "FI",
+        "DE",
+        "FR"
+      ],
+      "confidence": "official",
+      "basis": "Its energy method lists these six grid zones. It publishes no traffic shares, and the caller cannot pick a zone, so this is an unweighted mean. With carbon tracking switched on, each reply names the zone that served it.",
+      "sources": [
+        "https://docs.neuralwatt.com/energy-methodology.md",
+        "https://docs.neuralwatt.com/api/chat-completions.md"
+      ],
+      "routing_reviewed": "2026-12-27"
+    },
+    "GreenPT": {
+      "zones": [
+        "FR",
+        "FI",
+        "DE"
+      ],
+      "pue": 1.25,
+      "pue_band": [
+        1.2,
+        1.25,
+        1.3
+      ],
+      "pue_source": "https://greenpt.com/sustainability/",
+      "confidence": "official",
+      "basis": "EU address, the default. Paris is the main site and some models run in Helsinki. Overflow partners in Finland and Germany can also serve a request, with no shares published. PUE covers the Paris and Helsinki sites. The separate US address is not included.",
+      "sources": [
+        "https://docs.greenpt.ai/privacy/processor",
+        "https://greenpt.com/sustainability/"
+      ],
+      "routing_reviewed": "2026-12-27"
+    },
     "Nscale": {
       "procurement": {
         "matching": "annual",

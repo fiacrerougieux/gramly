@@ -4,16 +4,16 @@
 
 **[See the full rankings](https://fiacrerougieux.github.io/gramly/)**, with a dated source for every grade.
 
-As of 24 December 2026, only 3 of 25 AI hosts publish any figure for the energy a request uses: Azure, Crusoe and SiliconFlow. So do 3 of 20 model makers: Google, Mistral and OpenAI.
+As of 27 December 2026, only 5 of 27 AI hosts publish any figure for the energy a request uses: Azure, Crusoe, GreenPT, Neuralwatt and SiliconFlow. So do 3 of 20 model makers: Google, Mistral and OpenAI. Only Neuralwatt returns measured energy with each request, and its figure covers GPUs only.
 
-| Companies that publish something about | Hosts (of 25) | Model makers (of 20) |
+| Companies that publish something about | Hosts (of 27) | Model makers (of 20) |
 |---|---:|---:|
-| Energy per request | 3 | 3 |
-| Data centre efficiency | 4 | 7 |
+| Energy per request | 5 | 3 |
+| Data centre efficiency | 5 | 7 |
 | Water use or hardware manufacturing | 4 | 8 |
-| Carbon accounting | 9 | 9 |
-| Where requests run | 20 | 17 |
-| Chips used | 24 | 15 |
+| Carbon accounting | 11 | 9 |
+| Where requests run | 22 | 17 |
+| Chips used | 25 | 15 |
 
 We count only what a company says itself in a public document. A higher rank means better disclosure, not lower emissions.
 
