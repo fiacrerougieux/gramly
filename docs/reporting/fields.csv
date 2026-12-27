@@ -1,11 +1,11 @@
 role,field,label,applicable,published,full,grade_0,grade_1,grade_2,grade_3,earliest_check,latest_check,incomplete_rechecks,reference_date,reference_weight,reference_cap,points_at_cap,available_at_cap,routing_test
-host,location,Location,25,20,1,5,18,1,1,2026-12-22,2026-12-27,0,2026-12-26,4,3,92,300,advance zone
-host,pue,Facility efficiency,25,4,0,21,1,3,0,2026-12-24,2026-12-25,0,2026-12-26,1,2,7,50,range sensitivity
-host,hardware,Hardware,25,24,0,1,24,0,0,2026-12-24,2026-12-24,0,2026-12-26,2,1,48,50,untested
+host,location,Location,27,22,2,5,19,1,2,2026-12-22,2026-12-27,0,2026-12-26,4,3,108,324,advance zone
+host,pue,Facility efficiency,27,5,0,22,1,4,0,2026-12-24,2026-12-27,0,2026-12-26,1,2,9,54,range sensitivity
+host,hardware,Hardware,27,25,0,2,25,0,0,2026-12-24,2026-12-27,0,2026-12-26,2,1,50,54,untested
 host,model_size,Model size,0,0,0,0,0,0,0,,,0,2026-12-26,4,,,,untested
-host,per_request_energy,Request energy,25,3,0,22,2,1,0,2026-12-10,2026-12-24,0,2026-12-26,4,2,16,200,untested
-host,accounting,Carbon accounting,25,9,1,16,3,5,1,2026-12-24,2026-12-25,0,2026-12-26,1,3,16,75,untested
-host,water_embodied,Water & embodied,25,4,0,21,4,0,0,2026-12-24,2026-12-27,0,2026-12-26,1,1,4,25,untested
+host,per_request_energy,Request energy,27,5,1,22,3,1,1,2026-12-10,2026-12-27,0,2026-12-26,4,2,28,216,untested
+host,accounting,Carbon accounting,27,11,1,16,5,5,1,2026-12-24,2026-12-27,0,2026-12-26,1,3,18,81,untested
+host,water_embodied,Water & embodied,27,4,0,23,4,0,0,2026-12-24,2026-12-27,0,2026-12-26,1,1,4,27,untested
 host,training,Training,0,0,0,0,0,0,0,,,0,2026-12-26,1,,,,untested
 maker,location,Location,20,17,0,3,15,2,0,2026-12-24,2026-12-27,0,2026-12-26,4,2,76,160,advance zone
 maker,pue,Facility efficiency,20,7,0,13,5,2,0,2026-12-24,2026-12-26,0,2026-12-26,1,2,9,40,range sensitivity

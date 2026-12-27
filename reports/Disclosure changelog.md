@@ -2,29 +2,29 @@
 
 *Index version:* `0.13.0-2026-12-27` (schema `1.4.0`, data as of `2026-12-27`).
 
-This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **45 graded companies**, **78 mapped endpoints**, and **51 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
+This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **47 graded companies**, **80 mapped endpoints**, and **52 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
 
 ## Current index snapshot
 
 | Metric | Value |
 | :--- | ---: |
-| Graded companies (makers / hosts) | 45 (20 / 25) |
+| Graded companies (makers / hosts) | 47 (20 / 27) |
 | Companies reaching Tier S (>=75% of disclosure points) | 0 |
-| Mean company disclosure score | 22.4% |
-| Mapped inference providers / endpoints | 78 |
-| Providers with official location docs | 15 |
-| Providers with published PUE | 9 |
+| Mean company disclosure score | 23.5% |
+| Mapped inference providers / endpoints | 80 |
+| Providers with official location docs | 17 |
+| Providers with published PUE | 10 |
 | Providers with documented on-site fossil gas (BTM) | 4 |
 | Providers with hourly CFE disclosures | 2 |
-| Harmonised lifecycle grid zones | 51 |
+| Harmonised lifecycle grid zones | 52 |
 
 ### Tier distribution
 
 | Tier | Threshold | Meaning | Companies |
 | :--- | :--- | :--- | ---: |
 | **S** | >= 75% | 75% or more | 0 |
-| **A** | >= 40% | 40% to under 75% | 7 |
-| **B** | >= 30% | 30% to under 40% | 3 |
+| **A** | >= 40% | 40% to under 75% | 8 |
+| **B** | >= 30% | 30% to under 40% | 4 |
 | **C** | >= 20% | 20% to under 30%, or capped | 11 |
 | **D** | >= 15% | 15% to under 20% | 15 |
 | **F** | < 15% | Under 15% | 9 |
@@ -32,6 +32,11 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 ## Longitudinal changelog
 
 We apply today's weights and tier rules to the grades recorded at each review. Each score includes only the criteria reviewed then. A change can reflect a new review or a correction to our records.
+
+### 2026-12-27 (`current index`)
+
+- Companies added (2): GreenPT, Neuralwatt
+- Providers added (2): GreenPT, Neuralwatt
 
 ### 2026-12-27 (`grading-rules`)
 

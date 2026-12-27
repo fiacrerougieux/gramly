@@ -15,6 +15,8 @@ KNOWN = {z for z in CODES["eia"] if z.startswith("US-")} | set(tc.FALLBACK_INTEN
 SNAPSHOT = HERE / "data" / "openrouter_snapshot_2026-12-04" / "providers.json"
 # Providers added to live OpenRouter /api/v1/providers after the 2026-12-04 snapshot (verified 2026-12-22).
 POST_SNAPSHOT_PROVIDERS = {"Nscale"}
+# Ranked hosts that sell through their own API and are not on OpenRouter.
+DIRECT_HOSTS = {"Neuralwatt", "GreenPT"}
 CONFIDENCE = {"official", "declared", "reported", "inferred", "unknown"}
 
 
@@ -27,7 +29,7 @@ def all_zone_lists(entry):
 class ProviderZones(unittest.TestCase):
     def test_names_match_openrouter(self):
         raw = json.loads(SNAPSHOT.read_text())
-        names = {p["name"] for p in raw.get("data", raw)} | POST_SNAPSHOT_PROVIDERS
+        names = {p["name"] for p in raw.get("data", raw)} | POST_SNAPSHOT_PROVIDERS | DIRECT_HOSTS
         self.assertEqual([n for n in tc.PROVIDER_ZONES if n not in names], [])
 
     def test_all_declared_providers_are_mapped(self):

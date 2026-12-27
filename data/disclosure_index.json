@@ -7,11 +7,11 @@
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-27). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
-      "data/disclosure.json": "c3a2b779ba9dc0c32b8e507e5112cf86984ca20fd45bfb35ff8840c018bc702d",
-      "data/scorecard.json": "4182658657dc4d05fa8582a4e226f51d3c6cd4e2e727caaa3a946003883cac5a",
-      "data/provider_zones.json": "ea0c51e274369e10b382d980866cfd72db051f842131cff2fd4076a68755e540",
+      "data/disclosure.json": "a5fc14e1e919b3f1a0d2ea74c8169c5754bb457f60ef27a8e6128c1b2c07fe2c",
+      "data/scorecard.json": "819da54542669f8dcaa8605e1807277ed60951f4b1cef24d3fe2513d0eff86ad",
+      "data/provider_zones.json": "7f7de16c614952c655d7b0b0912da47f7ebeaba649be143908686d7cb21b7a5d",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
-      "data/annual_intensity.json": "8ec2afe32455eb799cd1c1267053a56457b735b9fee030fc9cab9b775144c9f3",
+      "data/annual_intensity.json": "53168ea7fbbdba923c8fb89c39a1e8de88e874f2495509dcc3f4f3648d369a21",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
     },
     "criteria": [
@@ -119,13 +119,13 @@
     ]
   },
   "summary": {
-    "company_count": 45,
+    "company_count": 47,
     "coverage_by_role": {
       "host": {
-        "companies": 25,
-        "applicable_fields": 150,
-        "published_fields": 64,
-        "api_energy": 0
+        "companies": 27,
+        "applicable_fields": 162,
+        "published_fields": 72,
+        "api_energy": 1
       },
       "maker": {
         "companies": 20,
@@ -136,33 +136,125 @@
     },
     "model_count": 40,
     "maker_count": 20,
-    "host_count": 25,
-    "provider_count": 78,
-    "zone_count": 51,
+    "host_count": 27,
+    "provider_count": 80,
+    "zone_count": 52,
     "hardware_count": 21,
     "google_cfe_region_count": 47,
     "s_tier_count": 0,
-    "mean_company_share_pct": 22.4,
+    "mean_company_share_pct": 23.5,
     "tier_counts": {
       "S": 0,
-      "A": 7,
-      "B": 3,
+      "A": 8,
+      "B": 4,
       "C": 11,
       "D": 15,
       "F": 9
     },
     "confidence_counts": {
-      "official": 15,
+      "official": 17,
       "declared": 32,
       "reported": 5,
       "inferred": 20,
       "unknown": 6
     },
-    "published_pue_provider_count": 9,
+    "published_pue_provider_count": 10,
     "btm_gas_provider_count": 4,
     "hourly_cfe_provider_count": 2
   },
   "companies": [
+    {
+      "name": "Neuralwatt",
+      "role": "host",
+      "zones_key": "Neuralwatt",
+      "main_model": null,
+      "tier": "A",
+      "tier_label": "40% to under 75%",
+      "points": 25,
+      "max_points": 39,
+      "share_pct": 64.1,
+      "published_criteria": 3,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 33.9,
+      "spread_today": 14.97,
+      "spread_full": 6.4,
+      "grades": {
+        "location": {
+          "g": 3,
+          "src": "https://docs.neuralwatt.com/energy-methodology.md",
+          "quote": "The `grid_id` tells you which electricity grid zone the GPU was running in",
+          "checked": "2026-12-27",
+          "note": "In the energy object of each reply, once carbon tracking is switched on for the account. It lists six zones in the US, Finland, Germany and France. The caller cannot pick one: regional routing is switched off. Page undated."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-27",
+          "note": "No PUE figure found, and nothing says the energy figures include cooling.",
+          "reviewed": {
+            "Energy methodology": "https://docs.neuralwatt.com/energy-methodology.md",
+            "Models": "https://neuralwatt.com/models",
+            "Chat completions API": "https://docs.neuralwatt.com/api/chat-completions.md"
+          }
+        },
+        "hardware": {
+          "g": 0,
+          "checked": "2026-12-27",
+          "note": "It does not name the chips that run its service.",
+          "reviewed": {
+            "Energy methodology": "https://docs.neuralwatt.com/energy-methodology.md",
+            "Models": "https://neuralwatt.com/models",
+            "Chat completions API": "https://docs.neuralwatt.com/api/chat-completions.md"
+          }
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-27",
+          "note": "Hosts do not grade model_size."
+        },
+        "per_request_energy": {
+          "g": 3,
+          "src": "https://docs.neuralwatt.com/energy-methodology.md",
+          "quote": "We measure energy consumption directly from GPU hardware using NVIDIA's NVML (NVIDIA Management Library) interface.",
+          "checked": "2026-12-27",
+          "note": "Each reply returns joules and says how they were worked out. GPU energy only: the page does not mention processors, networking or cooling. Requests that run together share the reading by token count, up to a cap, so the split is an approximation. If the counters fail it returns an estimate and labels it. Not independently checked. Page undated."
+        },
+        "accounting": {
+          "g": 1,
+          "src": "https://docs.neuralwatt.com/energy-methodology.md",
+          "quote": "Some data centers we operate in are net-zero from a market-based perspective (using RECs)",
+          "checked": "2026-12-27",
+          "note": "Some sites only, with no share or year. Each reply can also carry location-based CO2e from Electricity Maps. No company emissions inventory found."
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-27",
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "Energy methodology": "https://docs.neuralwatt.com/energy-methodology.md",
+            "Models": "https://neuralwatt.com/models",
+            "Chat completions API": "https://docs.neuralwatt.com/api/chat-completions.md"
+          }
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-27",
+          "note": "Training belongs to the model's trainer; hosts do not grade training."
+        }
+      },
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "published_method",
+        "boundary_score": 1,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE."
+      },
+      "rank": 1,
+      "rank_low": 1,
+      "rank_high": 3
+    },
     {
       "name": "AWS (Bedrock)",
       "role": "host",
@@ -245,9 +337,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 1,
+      "rank": 2,
       "rank_low": 1,
-      "rank_high": 3
+      "rank_high": 5
     },
     {
       "name": "Azure",
@@ -331,9 +423,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 2,
-      "rank_low": 1,
-      "rank_high": 2
+      "rank": 3,
+      "rank_low": 2,
+      "rank_high": 3
     },
     {
       "name": "Crusoe",
@@ -430,9 +522,94 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE."
       },
-      "rank": 3,
-      "rank_low": 1,
-      "rank_high": 5
+      "rank": 4,
+      "rank_low": 2,
+      "rank_high": 7
+    },
+    {
+      "name": "GreenPT",
+      "role": "host",
+      "zones_key": "GreenPT",
+      "main_model": null,
+      "tier": "B",
+      "tier_label": "30% to under 40%",
+      "points": 13,
+      "max_points": 39,
+      "share_pct": 33.3,
+      "published_criteria": 5,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 33.9,
+      "spread_today": 13.68,
+      "spread_full": 6.4,
+      "grades": {
+        "location": {
+          "g": 1,
+          "src": "https://docs.greenpt.ai/regions",
+          "quote": "The base URL you call decides where your request is served.",
+          "checked": "2026-12-27",
+          "note": "The choice is the EU or the US, so country level at best. It names sites in Paris and Helsinki, but overflow partners in Germany and Finland can also run a request, and the reply does not say which did. Page undated."
+        },
+        "pue": {
+          "g": 2,
+          "src": "https://greenpt.com/sustainability/",
+          "quote": "PAR Paris, France Scaleway Sustainable energy 1.25",
+          "checked": "2026-12-27",
+          "note": "A table gives a PUE for each of four sites: 1.25 in Paris, and 1.2, 1.3 and 1.2 in Helsinki. The hosting partners publish them. Overflow sites are not covered, and no assurance is stated."
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://docs.greenpt.ai/sustainability/carbon-calculations",
+          "quote": "NVIDIA H100 PCIe",
+          "checked": "2026-12-27",
+          "note": "The chip behind its energy method. Nothing says which chip serves each model. Page undated."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-27",
+          "note": "Hosts do not grade model_size."
+        },
+        "per_request_energy": {
+          "g": 1,
+          "src": "https://docs.greenpt.ai/sustainability/carbon-calculations",
+          "quote": "We multiply measured inference runtime by three key factors",
+          "checked": "2026-12-27",
+          "note": "Every reply returns an energy figure, but it is the time taken multiplied by an assumed GPU power, a processor allowance and PUE. That is a modelled estimate, so 1. The page is marked as an alpha version. Page undated."
+        },
+        "accounting": {
+          "g": 1,
+          "src": "https://greenpt.com/sustainability/",
+          "quote": "Our data centers run on sustainable energy.",
+          "checked": "2026-12-27",
+          "note": "No matching basis or year, and no emissions inventory found. The CO2e in each reply uses hourly grid intensity, which is not an hourly carbon-free share."
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-27",
+          "note": "It gives water use per kWh (0.25 litres, from its hosting partner), but no total or per-request figure, and nothing on equipment.",
+          "reviewed": {
+            "Sustainability page": "https://greenpt.com/sustainability/",
+            "API page": "https://greenpt.com/api/"
+          }
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-27",
+          "note": "Training belongs to the model's trainer; hosts do not grade training."
+        }
+      },
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": true,
+        "per_request_boundary": "headline_only_unbounded",
+        "boundary_score": 1,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 5,
+      "rank_low": 4,
+      "rank_high": 7
     },
     {
       "name": "Google Cloud (Vertex)",
@@ -513,9 +690,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 4,
-      "rank_low": 3,
-      "rank_high": 4
+      "rank": 6,
+      "rank_low": 4,
+      "rank_high": 6
     },
     {
       "name": "Nebius",
@@ -600,9 +777,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 5,
-      "rank_low": 4,
-      "rank_high": 6
+      "rank": 7,
+      "rank_low": 5,
+      "rank_high": 8
     },
     {
       "name": "Cloudflare (Workers AI)",
@@ -683,9 +860,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 6,
-      "rank_low": 6,
-      "rank_high": 7
+      "rank": 8,
+      "rank_low": 8,
+      "rank_high": 9
     },
     {
       "name": "Cerebras",
@@ -772,9 +949,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 7,
-      "rank_low": 7,
-      "rank_high": 8
+      "rank": 9,
+      "rank_low": 9,
+      "rank_high": 10
     },
     {
       "name": "CoreWeave",
@@ -860,9 +1037,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 7,
-      "rank_low": 7,
-      "rank_high": 8
+      "rank": 9,
+      "rank_low": 9,
+      "rank_high": 10
     },
     {
       "name": "Nscale",
@@ -943,9 +1120,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 7,
-      "rank_low": 7,
-      "rank_high": 8
+      "rank": 9,
+      "rank_low": 9,
+      "rank_high": 10
     },
     {
       "name": "Baseten",
@@ -1027,9 +1204,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 10,
-      "rank_low": 10,
-      "rank_high": 11
+      "rank": 12,
+      "rank_low": 12,
+      "rank_high": 13
     },
     {
       "name": "Databricks (Mosaic AI)",
@@ -1111,9 +1288,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 10,
-      "rank_low": 10,
-      "rank_high": 11
+      "rank": 12,
+      "rank_low": 12,
+      "rank_high": 13
     },
     {
       "name": "DeepInfra",
@@ -1196,9 +1373,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 10,
-      "rank_low": 10,
-      "rank_high": 11
+      "rank": 12,
+      "rank_low": 12,
+      "rank_high": 13
     },
     {
       "name": "DigitalOcean (Gradient AI)",
@@ -1280,9 +1457,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 10,
-      "rank_low": 10,
-      "rank_high": 11
+      "rank": 12,
+      "rank_low": 12,
+      "rank_high": 13
     },
     {
       "name": "Fireworks",
@@ -1367,9 +1544,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 10,
-      "rank_low": 10,
-      "rank_high": 11
+      "rank": 12,
+      "rank_low": 12,
+      "rank_high": 13
     },
     {
       "name": "Groq",
@@ -1455,9 +1632,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 10,
-      "rank_low": 10,
-      "rank_high": 11
+      "rank": 12,
+      "rank_low": 12,
+      "rank_high": 13
     },
     {
       "name": "Modal",
@@ -1539,9 +1716,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 10,
-      "rank_low": 10,
-      "rank_high": 11
+      "rank": 12,
+      "rank_low": 12,
+      "rank_high": 13
     },
     {
       "name": "Novita AI",
@@ -1629,9 +1806,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 10,
-      "rank_low": 10,
-      "rank_high": 11
+      "rank": 12,
+      "rank_low": 12,
+      "rank_high": 13
     },
     {
       "name": "SambaNova",
@@ -1713,9 +1890,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 10,
-      "rank_low": 10,
-      "rank_high": 11
+      "rank": 12,
+      "rank_low": 12,
+      "rank_high": 13
     },
     {
       "name": "SiliconFlow",
@@ -1809,9 +1986,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 10,
-      "rank_low": 4,
-      "rank_high": 21
+      "rank": 12,
+      "rank_low": 6,
+      "rank_high": 23
     },
     {
       "name": "Together",
@@ -1898,9 +2075,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 10,
-      "rank_low": 10,
-      "rank_high": 11
+      "rank": 12,
+      "rank_low": 12,
+      "rank_high": 13
     },
     {
       "name": "Venice AI",
@@ -1979,9 +2156,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 21,
-      "rank_low": 20,
-      "rank_high": 25
+      "rank": 23,
+      "rank_low": 22,
+      "rank_high": 27
     },
     {
       "name": "Chutes",
@@ -2061,9 +2238,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 22,
-      "rank_low": 21,
-      "rank_high": 22
+      "rank": 24,
+      "rank_low": 23,
+      "rank_high": 24
     },
     {
       "name": "FriendliAI",
@@ -2143,9 +2320,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 22,
-      "rank_low": 21,
-      "rank_high": 22
+      "rank": 24,
+      "rank_low": 23,
+      "rank_high": 24
     },
     {
       "name": "Parasail",
@@ -2225,9 +2402,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 22,
-      "rank_low": 21,
-      "rank_high": 22
+      "rank": 24,
+      "rank_low": 23,
+      "rank_high": 24
     },
     {
       "name": "Tenstorrent",
@@ -2310,9 +2487,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 22,
-      "rank_low": 21,
-      "rank_high": 22
+      "rank": 24,
+      "rank_low": 23,
+      "rank_high": 24
     },
     {
       "name": "Mistral",
@@ -7061,6 +7238,49 @@
       "disclosure_tier": "C"
     },
     {
+      "name": "GreenPT",
+      "confidence": "official",
+      "zones_raw": [
+        "FR",
+        "FI",
+        "DE"
+      ],
+      "resolved_zones": [
+        "FR",
+        "FI",
+        "DE"
+      ],
+      "zone_count": 3,
+      "grid_intensity_g_per_kwh": {
+        "min": 41.4,
+        "mid": 142.9,
+        "max": 329.7
+      },
+      "pue_published": 1.25,
+      "pue_class": null,
+      "pue_band": [
+        1.2,
+        1.25,
+        1.3
+      ],
+      "pue_source": "https://greenpt.com/sustainability/",
+      "has_zone_pue": false,
+      "has_btm_gas": false,
+      "btm_zones": [],
+      "procurement_matching": null,
+      "procurement_claim": null,
+      "procurement_source": null,
+      "hardware_default_large_moe": null,
+      "hardware_default_dense": null,
+      "tags": [],
+      "has_served_catalog": false,
+      "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
+      "disclosure_company": "GreenPT",
+      "disclosure_tier": "B"
+    },
+    {
       "name": "Groq",
       "confidence": "official",
       "zones_raw": [
@@ -7984,6 +8204,55 @@
       "has_zone_dates": false,
       "disclosure_company": "Nebius",
       "disclosure_tier": "C"
+    },
+    {
+      "name": "Neuralwatt",
+      "confidence": "official",
+      "zones_raw": [
+        "US-CAL-CISO",
+        "US-CAR-DUK",
+        "US-NW-BPAT",
+        "FI",
+        "DE",
+        "FR"
+      ],
+      "resolved_zones": [
+        "US-CAL-CISO",
+        "US-CAR-DUK",
+        "US-NW-BPAT",
+        "FI",
+        "DE",
+        "FR"
+      ],
+      "zone_count": 6,
+      "grid_intensity_g_per_kwh": {
+        "min": 41.4,
+        "mid": 174.0,
+        "max": 329.7
+      },
+      "pue_published": null,
+      "pue_class": null,
+      "pue_band": [
+        1.1,
+        1.25,
+        1.54
+      ],
+      "pue_source": null,
+      "has_zone_pue": false,
+      "has_btm_gas": false,
+      "btm_zones": [],
+      "procurement_matching": null,
+      "procurement_claim": null,
+      "procurement_source": null,
+      "hardware_default_large_moe": null,
+      "hardware_default_dense": null,
+      "tags": [],
+      "has_served_catalog": false,
+      "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
+      "disclosure_company": "Neuralwatt",
+      "disclosure_tier": "A"
     },
     {
       "name": "Nex AGI",
@@ -9692,6 +9961,16 @@
       "source_name": "US EPA eGRID2023 Rev 2 + IPCC 2014 upstream lifecycle harmonisation",
       "basis": "lifecycle",
       "note": "eGRID CAMX 195.0 direct -> IPCC lifecycle (gas/solar/hydro/nuclear mix)"
+    },
+    {
+      "zone": "US-CAR-DUK",
+      "intensity_lifecycle_g_per_kwh": 282.5,
+      "direct_intensity_g_per_kwh": 220.6,
+      "year": 2023,
+      "source": "egrid2023_lc",
+      "source_name": "US EPA eGRID2023 Rev 2 + IPCC 2014 upstream lifecycle harmonisation",
+      "basis": "lifecycle",
+      "note": "eGRID balancing area DUK, Duke Energy Carolinas (220.6 direct -> IPCC lifecycle)"
     },
     {
       "zone": "US-CENT-SWPP",

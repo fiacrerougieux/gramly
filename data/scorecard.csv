@@ -1,7 +1,9 @@
 provider,role,published,applicable,points,max_points,location,pue,hardware,model_size,per_request_energy,accounting,water_embodied,training,name_only_lo_g,name_only_hi_g,today_lo_g,today_hi_g,full_lo_g,full_hi_g,name_only_energy_method,today_energy_method,full_energy_method
+Neuralwatt,host,3,6,25,39,3,0,0,na,3,1,0,na,0.00801,0.2715,0.0083,0.12429,0.00517,0.0331,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark
 AWS (Bedrock),host,5,6,19,39,3,2,1,na,0,2,1,na,0.00801,0.2715,0.03738,0.29198,0.04851,0.69879,Matched InferenceX benchmark,Hardware-scaled InferenceX benchmark,Hardware-scaled InferenceX benchmark
 Azure,host,6,6,18,39,2,1,1,na,1,2,1,na,0.00801,0.2715,0.0077,0.25073,0.0153,0.18057,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark
 Crusoe,host,4,6,16,39,1,0,1,na,2,2,0,na,0.00801,0.2715,0.00547,0.15296,0.01714,0.20745,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark
+GreenPT,host,5,6,13,39,1,2,1,na,1,1,0,na,0.00801,0.2715,0.00814,0.11139,0.00517,0.0331,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark
 Google Cloud (Vertex),host,5,6,12,39,1,2,1,na,0,3,1,na,0.00801,0.2715,0.02893,0.23258,0.01607,0.19186,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark
 Nebius,host,5,6,11,39,1,2,1,na,0,2,1,na,0.00801,0.2715,0.00538,0.13365,0.00509,0.0319,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark
 Cloudflare (Workers AI),host,3,6,8,39,1,0,1,na,0,2,0,na,0.00801,0.2715,0.01067,0.28397,0.01789,0.21832,Matched InferenceX benchmark,Matched InferenceX benchmark,Matched InferenceX benchmark

@@ -1067,6 +1067,7 @@ COMPANY_LOGOS = {
     "FriendliAI": "friendli",
     "Google (Gemini)": "google",
     "Google Cloud (Vertex)": "googlecloud",
+    "GreenPT": "greenpt",  # initial drawn for Gramly, not the company's logo
     "Groq": "groq",
     "Meta (Llama)": "meta",
     "MiniMax": "minimax",
@@ -1076,6 +1077,7 @@ COMPANY_LOGOS = {
     "NVIDIA (Nemotron / NIM)": "nvidia",
     "Nebius": "nebius",
     "Novita AI": "novita",
+    "Neuralwatt": "neuralwatt",  # initial drawn for Gramly, not the company's logo
     "Nscale": "nscale",
     "OpenAI": "openai",
     "Parasail": "parasail",

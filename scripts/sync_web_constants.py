@@ -814,7 +814,7 @@ def build_static_html_blocks() -> dict[str, str]:
             f"{where_n} of {len(rows)} companies disclose a region or grid zone. "
             f"{location_api} {'reports' if location_api == 1 else 'report'} the location of each request in the API or logs. "
             f"{len(meth)} of {len(makers)} model makers publish the "
-            f"energy per request and how they worked it out{meth_suffix}. {api_n or 'None'} {'gives' if api_n == 1 else 'give'} it through the API. "
+            f"energy per request and how they worked it out{meth_suffix}. {api_n or 'None'} of all {len(rows)} companies {'returns' if api_n == 1 else 'return'} measured energy through the API. "
             f"{trn_n or 'None'} of {len(makers)} {'publishes' if trn_n == 1 else 'publish'} the training emissions of their current main model."
         )
         blocks["SC_TIER"] = "".join(tier_html)
