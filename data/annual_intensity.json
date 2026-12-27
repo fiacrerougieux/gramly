@@ -41,6 +41,7 @@
     "NL": {"intensity": 253.6, "year": 2025, "source": "ember", "basis": "lifecycle"},
     "BE": {"intensity": 149.8, "year": 2025, "source": "ember", "basis": "lifecycle"},
     "ES": {"intensity": 153.6, "year": 2025, "source": "ember", "basis": "lifecycle"},
+    "PT": {"intensity": 127.9, "year": 2025, "source": "ember", "basis": "lifecycle"},
     "IS": {"intensity": 27.8, "year": 2024, "source": "ember", "basis": "lifecycle"},
     "NO": {"intensity": 28.1, "year": 2025, "source": "ember", "basis": "lifecycle"},
     "CZ": {"intensity": 401.5, "year": 2025, "source": "ember", "basis": "lifecycle"},

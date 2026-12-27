@@ -1,33 +1,33 @@
 {
-  "audit": "4ed4ae2ff2bfa803253a3182ca3b4e4ee235a047101b37e3f0d1b9a4f4c026d2",
+  "audit": "540d8f7b258a29c7d5ffe9ef768a6942b317a5df8c6ddbcb8e56735c5fed7a72",
   "draws": 10000,
   "seed": 20261222,
   "models": {
     "deepseek/deepseek-chat": {
       "endpoints": [
         {
-          "p_best": 0.4562,
-          "regret_mg": 78.9014947217,
+          "p_best": 0.4552,
+          "regret_mg": 79.859660928,
           "tag": "deepinfra/fp4/flex",
           "mean_mg": 277.7338221125,
           "usd": 0.00074
         },
         {
-          "p_best": 0.4748,
-          "regret_mg": 74.3475099245,
+          "p_best": 0.4697,
+          "regret_mg": 78.4894426865,
           "tag": "deepinfra/fp4",
           "mean_mg": 277.7338221125,
           "usd": 0.000925
         },
         {
-          "p_best": 0.069,
-          "regret_mg": 759.0345722808,
+          "p_best": 0.0751,
+          "regret_mg": 763.1288609112,
           "tag": "streamlake",
           "mean_mg": 964.2286513107,
           "usd": 0.00090045
         }
       ],
-      "sampled_pair": 0.4888,
+      "sampled_pair": 0.4926,
       "mean_ties": 2,
       "paired": 0.5,
       "pick": 0,
@@ -60,39 +60,39 @@
     "deepseek/deepseek-r1-0528": {
       "endpoints": [
         {
-          "p_best": 0.3589,
-          "regret_mg": 114.060125938,
+          "p_best": 0.3657,
+          "regret_mg": 118.8459978648,
           "tag": "deepinfra/fp4/flex",
           "mean_mg": 277.7338221125,
           "usd": 0.00146
         },
         {
-          "p_best": 0.3648,
-          "regret_mg": 113.7123209218,
+          "p_best": 0.3604,
+          "regret_mg": 120.5236904617,
           "tag": "deepinfra/fp4",
           "mean_mg": 277.7338221125,
           "usd": 0.001825
         },
         {
-          "p_best": 0.2396,
-          "regret_mg": 239.973380326,
+          "p_best": 0.2355,
+          "regret_mg": 245.6419428676,
           "tag": "siliconflow/fp8",
           "mean_mg": 410.3985968644,
           "usd": 0.00184
         },
         {
-          "p_best": 0.0367,
-          "regret_mg": 794.0828402553,
+          "p_best": 0.0384,
+          "regret_mg": 804.4901640477,
           "tag": "streamlake",
           "mean_mg": 964.2286513107,
           "usd": 0.0019995
         }
       ],
-      "sampled_pair": 0.5021,
+      "sampled_pair": 0.5015,
       "mean_ties": 2,
       "paired": 0.5,
       "pick": 0,
-      "likely": 1,
+      "likely": 0,
       "budget": 0,
       "fast": null,
       "premium_mg": 0.0,
@@ -141,35 +141,35 @@
     "google/gemma-3-12b-it": {
       "endpoints": [
         {
-          "p_best": 0.7049,
-          "regret_mg": 1.147599535,
+          "p_best": 0.708,
+          "regret_mg": 1.1595178643,
           "tag": "nextbit/int4",
           "mean_mg": 8.1616421974,
           "usd": 0.00075
         },
         {
-          "p_best": 0.0972,
-          "regret_mg": 18.0169456391,
+          "p_best": 0.0988,
+          "regret_mg": 18.0343512398,
           "tag": "deepinfra/bf16/flex",
           "mean_mg": 24.9407590788,
           "usd": 0.00012
         },
         {
-          "p_best": 0.0995,
-          "regret_mg": 18.147074631,
+          "p_best": 0.0937,
+          "regret_mg": 18.1981100857,
           "tag": "deepinfra/bf16",
           "mean_mg": 24.9407590788,
           "usd": 0.00015
         },
         {
-          "p_best": 0.0984,
-          "regret_mg": 18.047366364,
+          "p_best": 0.0995,
+          "regret_mg": 18.1740376221,
           "tag": "deepinfra/bf16/priority",
           "mean_mg": 24.9407590788,
           "usd": 0.000225
         }
       ],
-      "sampled_pair": 0.7355,
+      "sampled_pair": 0.7389,
       "mean_ties": 1,
       "paired": 0.882,
       "pick": 0,
@@ -202,49 +202,49 @@
     "google/gemma-3-27b-it": {
       "endpoints": [
         {
-          "p_best": 0.2627,
-          "regret_mg": 8.9557069854,
+          "p_best": 0.2661,
+          "regret_mg": 8.9775564801,
           "tag": "nextbit/fp8",
           "mean_mg": 17.5614169746,
           "usd": 0.000295
         },
         {
-          "p_best": 0.4799,
-          "regret_mg": 12.6966605751,
+          "p_best": 0.4831,
+          "regret_mg": 12.6471802447,
           "tag": "nebius/fp8",
           "mean_mg": 21.3331537791,
           "usd": 0.0003
         },
         {
-          "p_best": 0.0654,
-          "regret_mg": 26.8428854353,
+          "p_best": 0.0647,
+          "regret_mg": 26.7450291335,
           "tag": "deepinfra/fp8/flex",
           "mean_mg": 35.1689916331,
           "usd": 0.00016
         },
         {
-          "p_best": 0.0675,
-          "regret_mg": 26.7598113906,
+          "p_best": 0.0669,
+          "regret_mg": 26.7528248465,
           "tag": "deepinfra/fp8",
           "mean_mg": 35.1689916331,
           "usd": 0.0002
         },
         {
-          "p_best": 0.0682,
-          "regret_mg": 26.6881739545,
+          "p_best": 0.0671,
+          "regret_mg": 26.8219674811,
           "tag": "deepinfra/fp8/priority",
           "mean_mg": 35.1689916331,
           "usd": 0.0003
         },
         {
-          "p_best": 0.0563,
-          "regret_mg": 36.4915501082,
+          "p_best": 0.0521,
+          "regret_mg": 37.0533910625,
           "tag": "parasail/fp8",
           "mean_mg": 45.1532270455,
           "usd": 0.000345
         }
       ],
-      "sampled_pair": 0.4576,
+      "sampled_pair": 0.4522,
       "mean_ties": 1,
       "paired": 0.577,
       "pick": 0,
@@ -317,35 +317,35 @@
     "meta-llama/llama-3.1-8b-instruct": {
       "endpoints": [
         {
-          "p_best": 0.4906,
-          "regret_mg": 4.832690956,
+          "p_best": 0.4912,
+          "regret_mg": 4.8654957278,
           "tag": "deepinfra/fp8",
           "mean_mg": 11.6601676026,
           "usd": 5e-05
         },
         {
-          "p_best": 0.1721,
-          "regret_mg": 10.6939862049,
+          "p_best": 0.1707,
+          "regret_mg": 10.6413130786,
           "tag": "coreweave/bf16",
           "mean_mg": 17.5807334991,
           "usd": 0.00044
         },
         {
-          "p_best": 0.1142,
-          "regret_mg": 11.497288274,
+          "p_best": 0.1192,
+          "regret_mg": 11.3140099289,
           "tag": "amazon-bedrock/us-east-1",
           "mean_mg": 18.2799383574,
           "usd": 0.00044
         },
         {
-          "p_best": 0.2231,
-          "regret_mg": 42.982961215,
+          "p_best": 0.2189,
+          "regret_mg": 43.2988377538,
           "tag": "groq",
           "mean_mg": 49.2770825553,
           "usd": 0.000115
         }
       ],
-      "sampled_pair": 0.7021,
+      "sampled_pair": 0.7022,
       "mean_ties": 1,
       "paired": 0.632,
       "pick": 0,
@@ -408,56 +408,56 @@
     "meta-llama/llama-3.3-70b-instruct": {
       "endpoints": [
         {
-          "p_best": 0.3445,
-          "regret_mg": 46.5667317807,
+          "p_best": 0.3432,
+          "regret_mg": 46.7636878356,
           "tag": "deepinfra/turbo",
           "mean_mg": 82.0162235458,
           "usd": 0.00031
         },
         {
-          "p_best": 0.1326,
-          "regret_mg": 69.5259225918,
+          "p_best": 0.1362,
+          "regret_mg": 70.3208566184,
           "tag": "akashml/fp8",
           "mean_mg": 105.3000666558,
           "usd": 0.00056
         },
         {
-          "p_best": 0.1393,
-          "regret_mg": 68.3620393041,
+          "p_best": 0.1377,
+          "regret_mg": 70.188553357,
           "tag": "parasail/fp8",
           "mean_mg": 105.3000666558,
           "usd": 0.00058
         },
         {
-          "p_best": 0.0828,
-          "regret_mg": 74.8332663415,
+          "p_best": 0.0851,
+          "regret_mg": 76.4248035954,
           "tag": "cloudflare/fp8",
           "mean_mg": 110.8508128195,
           "usd": 0.001566
         },
         {
-          "p_best": 0.1021,
-          "regret_mg": 95.3773052716,
+          "p_best": 0.1032,
+          "regret_mg": 96.1399329677,
           "tag": "coreweave/fp16",
           "mean_mg": 131.8089510961,
           "usd": 0.00142
         },
         {
-          "p_best": 0.0342,
-          "regret_mg": 101.5218153604,
+          "p_best": 0.0355,
+          "regret_mg": 101.6616799612,
           "tag": "amazon-bedrock/us-east-1",
           "mean_mg": 137.051136183,
           "usd": 0.00144
         },
         {
-          "p_best": 0.1645,
-          "regret_mg": 334.5153675276,
+          "p_best": 0.1591,
+          "regret_mg": 337.6660609645,
           "tag": "groq",
           "mean_mg": 369.4476436379,
           "usd": 0.00128
         }
       ],
-      "sampled_pair": 0.6285,
+      "sampled_pair": 0.6347,
       "mean_ties": 1,
       "paired": 0.573,
       "pick": 0,
@@ -596,32 +596,32 @@
     "meta-llama/llama-4-scout": {
       "endpoints": [
         {
-          "p_best": 0.3364,
-          "regret_mg": 15.4898744327,
+          "p_best": 0.3309,
+          "regret_mg": 16.0715699985,
           "tag": "deepinfra/fp8/flex",
           "mean_mg": 75.8855164251,
           "usd": 0.00024
         },
         {
-          "p_best": 0.3291,
-          "regret_mg": 16.1786111104,
+          "p_best": 0.3347,
+          "regret_mg": 15.9957937327,
           "tag": "deepinfra/fp8",
           "mean_mg": 75.8855164251,
           "usd": 0.0003
         },
         {
-          "p_best": 0.3345,
-          "regret_mg": 15.4167662107,
+          "p_best": 0.3344,
+          "regret_mg": 15.6002393013,
           "tag": "deepinfra/fp8/priority",
           "mean_mg": 75.8855164251,
           "usd": 0.00045
         }
       ],
-      "sampled_pair": 0.5002,
+      "sampled_pair": 0.5003,
       "mean_ties": 3,
       "paired": 0.5,
       "pick": 0,
-      "likely": 0,
+      "likely": 1,
       "budget": 0,
       "fast": null,
       "premium_mg": 0.0,
@@ -643,49 +643,49 @@
     "mistralai/mistral-nemo": {
       "endpoints": [
         {
-          "p_best": 0.7587,
-          "regret_mg": 0.2960670206,
+          "p_best": 0.7605,
+          "regret_mg": 0.2966837955,
           "tag": "mistral/eu",
           "mean_mg": 3.2301320801,
           "usd": 0.0003
         },
         {
-          "p_best": 0.0041,
-          "regret_mg": 4.7321626519,
+          "p_best": 0.0032,
+          "regret_mg": 4.7401110097,
           "tag": "nextbit/int4",
           "mean_mg": 7.6918876096,
           "usd": 6e-05
         },
         {
-          "p_best": 0.0637,
-          "regret_mg": 14.1355688302,
+          "p_best": 0.0662,
+          "regret_mg": 14.0884550434,
           "tag": "deepinfra/fp8/flex",
           "mean_mg": 16.9968839903,
           "usd": 4.68e-05
         },
         {
-          "p_best": 0.0684,
-          "regret_mg": 14.1066280622,
+          "p_best": 0.0667,
+          "regret_mg": 14.0577071915,
           "tag": "deepinfra/fp8",
           "mean_mg": 16.9968839903,
           "usd": 5.85e-05
         },
         {
-          "p_best": 0.0546,
-          "regret_mg": 18.7909435042,
+          "p_best": 0.0547,
+          "regret_mg": 18.6646887104,
           "tag": "io-net/fp8",
           "mean_mg": 21.8221827309,
           "usd": 3.762e-05
         },
         {
-          "p_best": 0.0505,
-          "regret_mg": 18.6728407321,
+          "p_best": 0.0487,
+          "regret_mg": 19.0382241668,
           "tag": "parasail/fp8",
           "mean_mg": 21.8221827309,
           "usd": 6e-05
         }
       ],
-      "sampled_pair": 0.8777,
+      "sampled_pair": 0.8786,
       "mean_ties": 1,
       "paired": 0.96,
       "pick": 0,
@@ -781,21 +781,21 @@
     "moonshotai/kimi-k2.5": {
       "endpoints": [
         {
-          "p_best": 0.5732,
-          "regret_mg": 72.4057189787,
+          "p_best": 0.5726,
+          "regret_mg": 74.3919321442,
           "tag": "siliconflow/int4",
           "mean_mg": 299.2669997654,
           "usd": 0.002
         },
         {
-          "p_best": 0.4268,
-          "regret_mg": 148.7612448049,
+          "p_best": 0.4274,
+          "regret_mg": 154.1042636257,
           "tag": "amazon-bedrock/us-east-2",
           "mean_mg": 372.6013517431,
           "usd": 0.0024
         }
       ],
-      "sampled_pair": 0.5732,
+      "sampled_pair": 0.5726,
       "mean_ties": 1,
       "paired": 0.571,
       "pick": 0,
@@ -836,156 +836,156 @@
     "openai/gpt-oss-120b": {
       "endpoints": [
         {
-          "p_best": 0.3393,
-          "regret_mg": 18.1665115929,
+          "p_best": 0.33,
+          "regret_mg": 17.9824325278,
           "tag": "nebius/fp4",
           "mean_mg": 23.7916015399,
           "usd": 0.000525
         },
         {
-          "p_best": 0.2063,
-          "regret_mg": 42.3223286933,
+          "p_best": 0.1978,
+          "regret_mg": 42.468933017,
           "tag": "crusoe/bf16",
           "mean_mg": 47.5190137954,
           "usd": 0.0002
         },
         {
-          "p_best": 0.0612,
-          "regret_mg": 37.1334695228,
+          "p_best": 0.0588,
+          "regret_mg": 37.105989503,
           "tag": "coreweave/fp4",
           "mean_mg": 42.5706113745,
           "usd": 0.00013
         },
         {
-          "p_best": 0.0223,
-          "regret_mg": 44.8385819441,
+          "p_best": 0.0218,
+          "regret_mg": 45.8863160084,
           "tag": "siliconflow/fp8",
           "mean_mg": 51.1308718936,
           "usd": 0.000525
         },
         {
-          "p_best": 0.021,
-          "regret_mg": 42.3289677594,
+          "p_best": 0.0182,
+          "regret_mg": 43.6949951719,
           "tag": "baseten/fp4",
           "mean_mg": 48.7657152403,
           "usd": 0.0004
         },
         {
-          "p_best": 0.0204,
-          "regret_mg": 42.7247107479,
+          "p_best": 0.0197,
+          "regret_mg": 43.4070528595,
           "tag": "baseten/fp4/us",
           "mean_mg": 48.7657152403,
           "usd": 0.0004
         },
         {
-          "p_best": 0.0035,
-          "regret_mg": 53.7860400999,
+          "p_best": 0.0031,
+          "regret_mg": 54.2491061475,
           "tag": "amazon-bedrock/eu-west-1",
           "mean_mg": 59.5352161825,
           "usd": 0.00062
         },
         {
-          "p_best": 0.0219,
-          "regret_mg": 63.5066328159,
+          "p_best": 0.0217,
+          "regret_mg": 64.0409181184,
           "tag": "near-ai/fp4",
           "mean_mg": 69.4242571753,
           "usd": 0.00012
         },
         {
-          "p_best": 0.0213,
-          "regret_mg": 64.0135081144,
+          "p_best": 0.02,
+          "regret_mg": 64.1708860931,
           "tag": "akashml/fp4",
           "mean_mg": 69.4242571753,
           "usd": 0.0001385
         },
         {
-          "p_best": 0.0231,
-          "regret_mg": 63.8765143581,
+          "p_best": 0.0184,
+          "regret_mg": 63.7351181634,
           "tag": "primeintellect/fp4",
           "mean_mg": 69.4242571753,
           "usd": 0.00027
         },
         {
-          "p_best": 0.0132,
-          "regret_mg": 62.9376863677,
+          "p_best": 0.0116,
+          "regret_mg": 64.5680179737,
           "tag": "parasail/fp4",
           "mean_mg": 69.4242571753,
           "usd": 0.000525
         },
         {
-          "p_best": 0.0129,
-          "regret_mg": 63.0322848019,
+          "p_best": 0.0114,
+          "regret_mg": 64.4535607877,
           "tag": "parasail/fast",
           "mean_mg": 69.4242571753,
           "usd": 0.0006
         },
         {
-          "p_best": 0.0093,
-          "regret_mg": 67.4183851283,
+          "p_best": 0.0118,
+          "regret_mg": 66.9214193595,
           "tag": "venice/int4",
           "mean_mg": 73.0838600742,
           "usd": 0.00012
         },
         {
+          "p_best": 0.0849,
+          "regret_mg": 37.2372154884,
+          "tag": "together",
+          "mean_mg": 43.7624266868,
+          "usd": 0.000525
+        },
+        {
           "p_best": 0.0297,
-          "regret_mg": 54.49778605,
+          "regret_mg": 55.3910387669,
           "tag": "google-vertex/global",
           "mean_mg": 60.5379522569,
           "usd": 0.000315
         },
         {
-          "p_best": 0.0388,
-          "regret_mg": 42.829437995,
-          "tag": "together",
-          "mean_mg": 48.7657152403,
-          "usd": 0.000525
+          "p_best": 0.0195,
+          "regret_mg": 60.2651982818,
+          "tag": "digitalocean",
+          "mean_mg": 66.339113947,
+          "usd": 0.0003
         },
         {
-          "p_best": 0.0288,
-          "regret_mg": 71.5961251971,
+          "p_best": 0.0247,
+          "regret_mg": 73.1506369481,
           "tag": "deepinfra/bf16",
           "mean_mg": 77.8563233291,
           "usd": 0.0001405
         },
         {
-          "p_best": 0.0111,
-          "regret_mg": 68.5725401057,
-          "tag": "digitalocean",
-          "mean_mg": 73.0838600742,
-          "usd": 0.0003
-        },
-        {
           "p_best": 0.0008,
-          "regret_mg": 86.0586688993,
+          "regret_mg": 85.4672331414,
           "tag": "amazon-bedrock",
           "mean_mg": 91.1181344928,
           "usd": 0.000525
         },
         {
-          "p_best": 0.0175,
-          "regret_mg": 51.5249262305,
+          "p_best": 0.0082,
+          "regret_mg": 71.8372627341,
           "tag": "sambanova",
-          "mean_mg": 56.6469759194,
+          "mean_mg": 77.1278229892,
           "usd": 0.000685
         },
         {
-          "p_best": 0.0824,
-          "regret_mg": 121.7294824293,
+          "p_best": 0.0738,
+          "regret_mg": 121.2642781446,
           "tag": "groq",
           "mean_mg": 126.3053736543,
           "usd": 0.00085
         },
         {
-          "p_best": 0.0152,
-          "regret_mg": 344.8727728693,
+          "p_best": 0.0141,
+          "regret_mg": 344.9951146616,
           "tag": "cerebras/fp16",
           "mean_mg": 352.1013846272,
           "usd": 0.0009
         }
       ],
-      "sampled_pair": 0.6653,
+      "sampled_pair": 0.669,
       "mean_ties": 1,
-      "paired": 0.667,
+      "paired": 0.637,
       "pick": 0,
       "likely": 0,
       "budget": 2,
@@ -1209,6 +1209,27 @@
           "value_mg": 0.8228988507
         },
         {
+          "provider": "Together",
+          "zones": [
+            "SE-SE3",
+            "US-CAL-CISO",
+            "US-CENT-SWPP",
+            "US-MIDA-PJM",
+            "US-MIDW-MISO",
+            "US-NE-ISNE",
+            "US-NW-BPAT",
+            "US-NW-NEVP",
+            "US-NW-PACE",
+            "US-NW-PACW",
+            "US-NY-NYIS",
+            "US-SE-SOCO",
+            "US-SW-AZPS",
+            "US-TEN-TVA",
+            "US-TEX-ERCO"
+          ],
+          "value_mg": 2.458270726
+        },
+        {
           "provider": "Google",
           "zones": [
             "AU-NSW",
@@ -1237,8 +1258,9 @@
           "value_mg": 1.407343269
         },
         {
-          "provider": "Together",
+          "provider": "DigitalOcean",
           "zones": [
+            "CA-ON",
             "US-CAL-CISO",
             "US-CENT-SWPP",
             "US-MIDA-PJM",
@@ -1254,7 +1276,7 @@
             "US-TEN-TVA",
             "US-TEX-ERCO"
           ],
-          "value_mg": 1.0161578776
+          "value_mg": 1.3486994626
         },
         {
           "provider": "DeepInfra",
@@ -1269,26 +1291,6 @@
           "value_mg": 1.8923322267
         },
         {
-          "provider": "DigitalOcean",
-          "zones": [
-            "US-CAL-CISO",
-            "US-CENT-SWPP",
-            "US-MIDA-PJM",
-            "US-MIDW-MISO",
-            "US-NE-ISNE",
-            "US-NW-BPAT",
-            "US-NW-NEVP",
-            "US-NW-PACE",
-            "US-NW-PACW",
-            "US-NY-NYIS",
-            "US-SE-SOCO",
-            "US-SW-AZPS",
-            "US-TEN-TVA",
-            "US-TEX-ERCO"
-          ],
-          "value_mg": 0.8228988507
-        },
-        {
           "provider": "Amazon Bedrock",
           "zones": [
             "US-MIDA-PJM",
@@ -1299,6 +1301,7 @@
         {
           "provider": "SambaNova",
           "zones": [
+            "JP",
             "US-CAL-CISO"
           ],
           "value_mg": 0.0
@@ -1335,84 +1338,84 @@
     "openai/gpt-oss-20b": {
       "endpoints": [
         {
-          "p_best": 0.1618,
-          "regret_mg": 7.8740532322,
+          "p_best": 0.1737,
+          "regret_mg": 7.7050009808,
           "tag": "amazon-bedrock/eu-west-1",
           "mean_mg": 13.1786076561,
           "usd": 0.000295
         },
         {
-          "p_best": 0.1546,
-          "regret_mg": 11.5706542897,
+          "p_best": 0.1517,
+          "regret_mg": 11.5755880833,
           "tag": "coreweave/fp4",
           "mean_mg": 16.9508657277,
           "usd": 0.00011
         },
         {
-          "p_best": 0.0224,
-          "regret_mg": 14.8249535179,
+          "p_best": 0.0231,
+          "regret_mg": 14.746274427,
           "tag": "amazon-bedrock",
           "mean_mg": 20.1697452673,
           "usd": 0.000255
         },
         {
-          "p_best": 0.082,
-          "regret_mg": 18.9961753066,
+          "p_best": 0.077,
+          "regret_mg": 19.1290499103,
           "tag": "darkbloom/fp4",
           "mean_mg": 24.5020015414,
           "usd": 6.8e-05
         },
         {
-          "p_best": 0.0785,
-          "regret_mg": 19.2095515841,
+          "p_best": 0.0804,
+          "regret_mg": 19.2634641288,
           "tag": "akashml/fp4",
           "mean_mg": 24.5020015414,
           "usd": 7.2e-05
         },
         {
-          "p_best": 0.0782,
-          "regret_mg": 19.1074767789,
+          "p_best": 0.0751,
+          "regret_mg": 19.3935249639,
           "tag": "parasail/fp4",
           "mean_mg": 24.5020015414,
           "usd": 0.00012
         },
         {
-          "p_best": 0.0794,
-          "regret_mg": 19.1219201153,
+          "p_best": 0.0799,
+          "regret_mg": 19.1656564419,
           "tag": "primeintellect/fp4",
           "mean_mg": 24.5020015414,
           "usd": 0.00045
         },
         {
-          "p_best": 0.0359,
-          "regret_mg": 28.7147127217,
+          "p_best": 0.0346,
+          "regret_mg": 29.2180089525,
           "tag": "siliconflow/fp8",
           "mean_mg": 34.428012356,
           "usd": 0.00015
         },
         {
-          "p_best": 0.0711,
-          "regret_mg": 32.2340028336,
+          "p_best": 0.0722,
+          "regret_mg": 32.2765224021,
           "tag": "deepinfra/bf16/flex",
           "mean_mg": 37.3261728783,
           "usd": 9.2e-05
         },
         {
-          "p_best": 0.0756,
-          "regret_mg": 31.9812812354,
+          "p_best": 0.0723,
+          "regret_mg": 32.6227993147,
           "tag": "deepinfra/bf16",
           "mean_mg": 37.3261728783,
           "usd": 0.000115
         },
         {
-          "p_best": 0.1605,
-          "regret_mg": 56.9950462791,
+          "p_best": 0.16,
+          "regret_mg": 55.9883744453,
           "tag": "groq",
           "mean_mg": 60.2759416308,
           "usd": 0.000435
         }
       ],
-      "sampled_pair": 0.6192,
+      "sampled_pair": 0.6327,
       "mean_ties": 1,
       "paired": 0.592,
       "pick": 0,
@@ -1615,21 +1618,21 @@
     "qwen/qwen-2.5-72b-instruct": {
       "endpoints": [
         {
-          "p_best": 0.5,
-          "regret_mg": 8.4974726068,
+          "p_best": 0.5008,
+          "regret_mg": 8.3010862771,
           "tag": "deepinfra/fp8/flex",
           "mean_mg": 84.8752950903,
           "usd": 0.000592
         },
         {
-          "p_best": 0.5,
-          "regret_mg": 8.2599519819,
+          "p_best": 0.4992,
+          "regret_mg": 8.4069667877,
           "tag": "deepinfra/fp8",
           "mean_mg": 84.8752950903,
           "usd": 0.00074
         }
       ],
-      "sampled_pair": 0.5,
+      "sampled_pair": 0.5008,
       "mean_ties": 2,
       "paired": 0.5,
       "pick": 0,
@@ -1655,35 +1658,35 @@
     "qwen/qwen3-14b": {
       "endpoints": [
         {
-          "p_best": 0.6557,
-          "regret_mg": 1.6894864055,
+          "p_best": 0.6589,
+          "regret_mg": 1.6775252574,
           "tag": "nextbit/int4",
           "mean_mg": 8.9112109977,
           "usd": 0.000425
         },
         {
-          "p_best": 0.1149,
-          "regret_mg": 12.6693489843,
+          "p_best": 0.1124,
+          "regret_mg": 12.572280902,
           "tag": "deepinfra/fp8/flex",
           "mean_mg": 19.7782043158,
           "usd": 0.00024
         },
         {
-          "p_best": 0.1148,
-          "regret_mg": 12.6687608139,
+          "p_best": 0.1137,
+          "regret_mg": 12.6772731379,
           "tag": "deepinfra/fp8",
           "mean_mg": 19.7782043158,
           "usd": 0.0003
         },
         {
-          "p_best": 0.1146,
-          "regret_mg": 12.6927512555,
+          "p_best": 0.115,
+          "regret_mg": 12.5553393984,
           "tag": "deepinfra/fp8/priority",
           "mean_mg": 19.7782043158,
           "usd": 0.00045
         }
       ],
-      "sampled_pair": 0.678,
+      "sampled_pair": 0.6793,
       "mean_ties": 1,
       "paired": 0.807,
       "pick": 0,
@@ -1716,32 +1719,32 @@
     "qwen/qwen3-30b-a3b": {
       "endpoints": [
         {
-          "p_best": 0.3309,
-          "regret_mg": 4.9253084718,
+          "p_best": 0.3411,
+          "regret_mg": 4.8035519438,
           "tag": "deepinfra/fp8/flex",
           "mean_mg": 24.224404109,
           "usd": 0.000344
         },
         {
-          "p_best": 0.331,
-          "regret_mg": 4.8754178497,
+          "p_best": 0.3262,
+          "regret_mg": 4.906677533,
           "tag": "deepinfra/fp8",
           "mean_mg": 24.224404109,
           "usd": 0.00043
         },
         {
-          "p_best": 0.3381,
-          "regret_mg": 4.9101596004,
+          "p_best": 0.3327,
+          "regret_mg": 4.8869688011,
           "tag": "deepinfra/fp8/priority",
           "mean_mg": 24.224404109,
           "usd": 0.000645
         }
       ],
-      "sampled_pair": 0.4955,
+      "sampled_pair": 0.5048,
       "mean_ties": 3,
       "paired": 0.5,
       "pick": 0,
-      "likely": 2,
+      "likely": 0,
       "budget": 0,
       "fast": null,
       "premium_mg": 0.0,
@@ -1763,42 +1766,42 @@
     "qwen/qwen3-32b": {
       "endpoints": [
         {
-          "p_best": 0.2275,
-          "regret_mg": 14.1361893073,
+          "p_best": 0.2258,
+          "regret_mg": 13.9965636342,
           "tag": "deepinfra/fp8/flex",
           "mean_mg": 41.4011428163,
           "usd": 0.000208
         },
         {
-          "p_best": 0.2292,
-          "regret_mg": 14.1381283751,
+          "p_best": 0.2275,
+          "regret_mg": 13.8244512315,
           "tag": "deepinfra/fp8",
           "mean_mg": 41.4011428163,
           "usd": 0.00026
         },
         {
-          "p_best": 0.2285,
-          "regret_mg": 14.118592822,
+          "p_best": 0.2329,
+          "regret_mg": 13.8725715054,
           "tag": "deepinfra/fp8/priority",
           "mean_mg": 41.4011428163,
           "usd": 0.00039
         },
         {
-          "p_best": 0.257,
-          "regret_mg": 26.7938268802,
+          "p_best": 0.2571,
+          "regret_mg": 27.1873867831,
           "tag": "siliconflow/fp8",
           "mean_mg": 54.6136572888,
           "usd": 0.000495
         },
         {
-          "p_best": 0.0578,
-          "regret_mg": 95.0450808803,
+          "p_best": 0.0567,
+          "regret_mg": 93.3926459656,
           "tag": "tenstorrent/fp8",
           "mean_mg": 121.1182166117,
           "usd": 0.00041
         }
       ],
-      "sampled_pair": 0.502,
+      "sampled_pair": 0.4936,
       "mean_ties": 3,
       "paired": 0.5,
       "pick": 0,
@@ -1864,56 +1867,56 @@
     "qwen/qwen3.5-397b-a17b": {
       "endpoints": [
         {
-          "p_best": 0.1806,
-          "regret_mg": 72.0282486193,
+          "p_best": 0.1804,
+          "regret_mg": 75.1885383883,
           "tag": "deepinfra/fp8/flex",
           "mean_mg": 118.2960080898,
           "usd": 0.00174
         },
         {
-          "p_best": 0.1792,
-          "regret_mg": 71.9345326206,
+          "p_best": 0.1757,
+          "regret_mg": 74.5356914698,
           "tag": "deepinfra/fp8",
           "mean_mg": 118.2960080898,
           "usd": 0.002175
         },
         {
-          "p_best": 0.1779,
-          "regret_mg": 71.6632614269,
+          "p_best": 0.187,
+          "regret_mg": 74.529895856,
           "tag": "deepinfra/fp8/priority",
           "mean_mg": 118.2960080898,
           "usd": 0.0032625
         },
         {
-          "p_best": 0.2068,
-          "regret_mg": 92.030145884,
+          "p_best": 0.1962,
+          "regret_mg": 95.3776992241,
           "tag": "parasail/fp8",
           "mean_mg": 139.7159287157,
           "usd": 0.00255
         },
         {
-          "p_best": 0.1674,
-          "regret_mg": 98.4971079992,
+          "p_best": 0.1712,
+          "regret_mg": 100.9896874282,
           "tag": "venice",
           "mean_mg": 147.080859052,
           "usd": 0.003375
         },
         {
-          "p_best": 0.0546,
-          "regret_mg": 209.464792757,
+          "p_best": 0.0579,
+          "regret_mg": 211.5682683568,
           "tag": "alibaba",
           "mean_mg": 255.9278192461,
           "usd": 0.001755
         },
         {
-          "p_best": 0.0335,
-          "regret_mg": 276.1972114295,
+          "p_best": 0.0316,
+          "regret_mg": 278.8426759151,
           "tag": "streamlake",
           "mean_mg": 323.8878512136,
           "usd": 0.0027
         }
       ],
-      "sampled_pair": 0.498,
+      "sampled_pair": 0.4952,
       "mean_ties": 3,
       "paired": 0.5,
       "pick": 0,
@@ -2001,42 +2004,42 @@
     "z-ai/glm-5": {
       "endpoints": [
         {
-          "p_best": 0.3808,
-          "regret_mg": 180.7265057885,
+          "p_best": 0.3859,
+          "regret_mg": 183.0313419567,
           "tag": "siliconflow/fp8",
           "mean_mg": 473.8001141682,
           "usd": 0.0027
         },
         {
-          "p_best": 0.2174,
-          "regret_mg": 277.3308509905,
+          "p_best": 0.2133,
+          "regret_mg": 273.1882696256,
           "tag": "z-ai/fp8",
           "mean_mg": 566.5108515197,
           "usd": 0.0031
         },
         {
-          "p_best": 0.329,
-          "regret_mg": 258.0588810508,
+          "p_best": 0.3306,
+          "regret_mg": 257.2718651685,
           "tag": "amazon-bedrock",
           "mean_mg": 543.3367019663,
           "usd": 0.0031
         },
         {
-          "p_best": 0.0353,
-          "regret_mg": 774.5435517671,
+          "p_best": 0.0356,
+          "regret_mg": 779.4308769335,
           "tag": "streamlake/fp8",
           "mean_mg": 1069.0151101506,
           "usd": 0.00186
         },
         {
-          "p_best": 0.0375,
-          "regret_mg": 784.887282394,
+          "p_best": 0.0346,
+          "regret_mg": 785.6174924242,
           "tag": "baidu/fp8",
           "mean_mg": 1069.0151101506,
           "usd": 0.00217
         }
       ],
-      "sampled_pair": 0.5513,
+      "sampled_pair": 0.5507,
       "mean_ties": 1,
       "paired": 0.543,
       "pick": 0,
@@ -2098,188 +2101,188 @@
     }
   },
   "portfolio": {
-    "mean_mg": 1832.2288424546,
-    "p05_mg": 569.3826350035,
-    "p95_mg": 3926.3344043262
+    "mean_mg": 1862.5114082582,
+    "p05_mg": 572.5189152659,
+    "p95_mg": 4062.0624484598
   },
   "shuffled": {
-    "mean_mg": 1832.2288424546,
-    "p05_mg": 978.5519013336,
-    "p95_mg": 3049.700511222
+    "mean_mg": 1862.5114082582,
+    "p05_mg": 984.6783514813,
+    "p95_mg": 3160.3954729828
   },
   "sensitivity": {
     "equal_weights": {
       "deepseek/deepseek-chat": {
         "pick": 0,
-        "p_best": 0.4697,
-        "high_p_best": 0.4697
+        "p_best": 0.4651,
+        "high_p_best": 0.4651
       },
       "deepseek/deepseek-r1-0528": {
         "pick": 0,
-        "p_best": 0.3466,
-        "high_p_best": 0.3466
+        "p_best": 0.3386,
+        "high_p_best": 0.3386
       },
       "google/gemma-3-12b-it": {
         "pick": 0,
-        "p_best": 0.709,
-        "high_p_best": 0.709
+        "p_best": 0.7006,
+        "high_p_best": 0.7006
       },
       "google/gemma-3-27b-it": {
         "pick": 0,
-        "p_best": 0.239,
-        "high_p_best": 0.239
+        "p_best": 0.2282,
+        "high_p_best": 0.2282
       },
       "meta-llama/llama-3.1-8b-instruct": {
         "pick": 0,
-        "p_best": 0.4835,
-        "high_p_best": 0.4835
+        "p_best": 0.4999,
+        "high_p_best": 0.4999
       },
       "meta-llama/llama-3.3-70b-instruct": {
         "pick": 0,
-        "p_best": 0.2681,
-        "high_p_best": 0.2681
+        "p_best": 0.2854,
+        "high_p_best": 0.2854
       },
       "meta-llama/llama-4-scout": {
         "pick": 0,
-        "p_best": 0.3346,
-        "high_p_best": 0.3346
+        "p_best": 0.3428,
+        "high_p_best": 0.3428
       },
       "mistralai/mistral-nemo": {
         "pick": 0,
-        "p_best": 0.6644,
-        "high_p_best": 0.6644
+        "p_best": 0.6604,
+        "high_p_best": 0.6604
       },
       "moonshotai/kimi-k2.5": {
         "pick": 0,
-        "p_best": 0.6049,
-        "high_p_best": 0.6049
+        "p_best": 0.604,
+        "high_p_best": 0.604
       },
       "openai/gpt-oss-120b": {
         "pick": 0,
-        "p_best": 0.3071,
-        "high_p_best": 0.3071
+        "p_best": 0.3065,
+        "high_p_best": 0.3065
       },
       "openai/gpt-oss-20b": {
         "pick": 0,
-        "p_best": 0.1021,
-        "high_p_best": 0.1021
+        "p_best": 0.1054,
+        "high_p_best": 0.1054
       },
       "qwen/qwen-2.5-72b-instruct": {
         "pick": 0,
-        "p_best": 0.4969,
-        "high_p_best": 0.4969
+        "p_best": 0.4982,
+        "high_p_best": 0.4982
       },
       "qwen/qwen3-14b": {
         "pick": 0,
-        "p_best": 0.66,
-        "high_p_best": 0.66
+        "p_best": 0.6497,
+        "high_p_best": 0.6497
       },
       "qwen/qwen3-30b-a3b": {
         "pick": 0,
-        "p_best": 0.3285,
-        "high_p_best": 0.3285
+        "p_best": 0.3364,
+        "high_p_best": 0.3364
       },
       "qwen/qwen3-32b": {
         "pick": 0,
-        "p_best": 0.2138,
-        "high_p_best": 0.2138
+        "p_best": 0.2186,
+        "high_p_best": 0.2186
       },
       "qwen/qwen3.5-397b-a17b": {
         "pick": 0,
-        "p_best": 0.1563,
-        "high_p_best": 0.1563
+        "p_best": 0.1646,
+        "high_p_best": 0.1646
       },
       "z-ai/glm-5": {
         "pick": 0,
-        "p_best": 0.4259,
-        "high_p_best": 0.4259
+        "p_best": 0.4228,
+        "high_p_best": 0.4228
       }
     },
     "independent_locations": {
       "deepseek/deepseek-chat": {
         "pick": 0,
-        "p_best": 0.4851,
-        "high_p_best": 0.4851
+        "p_best": 0.4878,
+        "high_p_best": 0.4878
       },
       "deepseek/deepseek-r1-0528": {
         "pick": 0,
-        "p_best": 0.4128,
-        "high_p_best": 0.4128
+        "p_best": 0.4175,
+        "high_p_best": 0.4175
       },
       "google/gemma-3-12b-it": {
         "pick": 0,
-        "p_best": 0.4032,
-        "high_p_best": 0.4032
+        "p_best": 0.4181,
+        "high_p_best": 0.4181
       },
       "google/gemma-3-27b-it": {
         "pick": 0,
-        "p_best": 0.1278,
-        "high_p_best": 0.1278
+        "p_best": 0.1333,
+        "high_p_best": 0.1333
       },
       "meta-llama/llama-3.1-8b-instruct": {
         "pick": 0,
-        "p_best": 0.4805,
-        "high_p_best": 0.4805
+        "p_best": 0.482,
+        "high_p_best": 0.482
       },
       "meta-llama/llama-3.3-70b-instruct": {
         "pick": 0,
-        "p_best": 0.34,
-        "high_p_best": 0.34
+        "p_best": 0.3484,
+        "high_p_best": 0.3484
       },
       "meta-llama/llama-4-scout": {
         "pick": 0,
-        "p_best": 0.3349,
-        "high_p_best": 0.3349
+        "p_best": 0.3308,
+        "high_p_best": 0.3308
       },
       "mistralai/mistral-nemo": {
         "pick": 0,
-        "p_best": 0.7,
-        "high_p_best": 0.7
+        "p_best": 0.6958,
+        "high_p_best": 0.6958
       },
       "moonshotai/kimi-k2.5": {
         "pick": 0,
-        "p_best": 0.5663,
-        "high_p_best": 0.5663
+        "p_best": 0.5743,
+        "high_p_best": 0.5743
       },
       "openai/gpt-oss-120b": {
         "pick": 0,
-        "p_best": 0.3372,
-        "high_p_best": 0.3372
+        "p_best": 0.3241,
+        "high_p_best": 0.3241
       },
       "openai/gpt-oss-20b": {
         "pick": 0,
-        "p_best": 0.1369,
-        "high_p_best": 0.1369
+        "p_best": 0.143,
+        "high_p_best": 0.143
       },
       "qwen/qwen-2.5-72b-instruct": {
         "pick": 0,
-        "p_best": 0.5013,
-        "high_p_best": 0.5013
+        "p_best": 0.5076,
+        "high_p_best": 0.5076
       },
       "qwen/qwen3-14b": {
         "pick": 0,
-        "p_best": 0.3279,
-        "high_p_best": 0.3279
+        "p_best": 0.3204,
+        "high_p_best": 0.3204
       },
       "qwen/qwen3-30b-a3b": {
         "pick": 0,
-        "p_best": 0.3291,
-        "high_p_best": 0.3291
+        "p_best": 0.3259,
+        "high_p_best": 0.3259
       },
       "qwen/qwen3-32b": {
         "pick": 0,
-        "p_best": 0.291,
-        "high_p_best": 0.291
+        "p_best": 0.2982,
+        "high_p_best": 0.2982
       },
       "qwen/qwen3.5-397b-a17b": {
         "pick": 0,
-        "p_best": 0.2546,
-        "high_p_best": 0.2546
+        "p_best": 0.2473,
+        "high_p_best": 0.2473
       },
       "z-ai/glm-5": {
         "pick": 0,
-        "p_best": 0.3881,
-        "high_p_best": 0.3881
+        "p_best": 0.3765,
+        "high_p_best": 0.3765
       }
     }
   }

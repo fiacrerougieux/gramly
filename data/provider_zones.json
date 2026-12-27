@@ -993,7 +993,8 @@
     },
     "Together": {
       "zones": [
-        "@US"
+        "@US",
+        "SE-SE3"
       ],
       "tags": {
         "us": [
@@ -1002,11 +1003,13 @@
       },
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
-      "basis": "Subprocessor list names 14 compute hosts (AWS, Oracle, Crusoe, Applied Digital, IREN, ...) including Maryland (US-MIDA-PJM) and Sweden (Sept 2025) capacity; US-eligible on us.openrouter.ai.",
+      "basis": "Together says its Sweden region powers its shared API (September 2025). Its subprocessor list also names US compute hosts, including Maryland. It publishes no traffic shares. The us tag stays in the US.",
       "sources": [
+        "https://www.prnewswire.com/news-releases/together-ai-continues-european-expansion-infrastructure-now-live-and-operational-in-sweden-302545683.html",
         "https://sub-processors.com/company/trust.together.ai",
         "https://www.together.ai/blog"
-      ]
+      ],
+      "routing_reviewed": "2026-12-27"
     },
     "Fireworks": {
       "zones": [
@@ -1395,14 +1398,17 @@
     },
     "SambaNova": {
       "zones": [
-        "US-CAL-CISO"
+        "US-CAL-CISO",
+        "JP"
       ],
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
-      "basis": "Docs: 'in a SambaNova data center'; Santa Clara area guessed from job ads.",
+      "basis": "SambaNova says its cloud servers are in the US and Japan. The US site is our guess from job ads in Santa Clara. It publishes no traffic shares.",
       "sources": [
+        "https://sambanova.ai/blog/start-building-with-the-fastest-deepseek-v3.1-terminus",
         "https://docs.sambanova.ai/docs/en/sambastack/getting-started/introduction"
-      ]
+      ],
+      "routing_reviewed": "2026-12-27"
     },
     "Chutes": {
       "zones": [
@@ -1933,7 +1939,11 @@
         "source": "https://www.nscale.com/"
       },
       "zones": [
-        "NO"
+        "NO",
+        "GB",
+        "US-TEX-ERCO",
+        "PT",
+        "IS"
       ],
       "pue": 1.15,
       "pue_band": [
@@ -1942,12 +1952,14 @@
         1.25
       ],
       "pue_class": "ai_factory",
-      "pue_source": "https://www.nscale.com/",
+      "pue_source": "https://www.nscale.com/service-overview",
       "confidence": "official",
-      "basis": "Vertically integrated AI cloud operating named liquid-cooled sites in Glomfjord and Narvik, Northern Norway (NO) on hydroelectric power; design target PUE ~1.10-1.15.",
+      "basis": "Nscale reports six active data centres in five countries (October 2026), and its site lists Norway, the UK, the US, Portugal and Iceland. It does not say which of them run its shared API, so this is an unweighted mean of the five. Ward County, Texas is live. West Virginia (due 2028) and North Carolina (not confirmed live) are left out. The PUE is a company-wide design target of 1.1 to 1.15, not a measurement.",
       "sources": [
-        "https://www.nscale.com/"
-      ]
+        "https://www.nscale.com/press-releases/execution-at-scale",
+        "https://www.nscale.com/ai-infrastructure"
+      ],
+      "routing_reviewed": "2026-12-27"
     },
     "Databricks": {
       "zones": [
@@ -1962,14 +1974,16 @@
     },
     "DigitalOcean": {
       "zones": [
-        "@US"
+        "@US",
+        "CA-ON"
       ],
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
-      "basis": "DigitalOcean Gradient AI / GPU Droplets (ex-Paperspace) across named US/EU colocation regions; OpenRouter serverless default assumed US.",
+      "basis": "DigitalOcean says its shared models run in the United States or Canada, with no choice of region. Toronto is its only Canadian region. It publishes no traffic shares.",
       "sources": [
-        "https://www.digitalocean.com/products/gradient"
-      ]
+        "https://docs.digitalocean.com/products/inference/details/data-privacy/"
+      ],
+      "routing_reviewed": "2026-12-27"
     },
     "Modal": {
       "zones": [

@@ -60,7 +60,7 @@ The lowest paired score is rounded to three decimals. The decision uses the unro
 | `meta-llama/llama-4-scout` | 3 (0) | Abstain | 0.500 | `deepinfra/fp8/flex` | 75.9 / 255.2 | $0.240 | `deepinfra/fp8/flex` | 75.9 / 255.2 | $0.240 | 0.0% (same) | 0.0% |
 | `mistralai/mistral-nemo` | 6 (2) | Clears threshold | 0.960 | `mistral/eu` | 3.2 / 7.0 | $0.300 | `io-net/fp8` | 21.8 / 52.9 | $0.038 | **+85.2%** | +697% |
 | `moonshotai/kimi-k2.5` | 2 (1) | Abstain | 0.571 | `siliconflow/int4` | 299.3 / 967.2 | $2.000 | `siliconflow/int4` | 299.3 / 967.2 | $2.000 | 0.0% (same) | 0.0% |
-| `openai/gpt-oss-120b` | 21 (2) | Abstain | 0.667 | `nebius/fp4` | 23.8 / 105.9 | $0.525 | `near-ai/fp4` | 69.4 / 200.7 | $0.120 | **+65.7%** | +338% |
+| `openai/gpt-oss-120b` | 21 (1) | Abstain | 0.637 | `nebius/fp4` | 23.8 / 105.9 | $0.525 | `near-ai/fp4` | 69.4 / 200.7 | $0.120 | **+65.7%** | +338% |
 | `openai/gpt-oss-20b` | 11 (1) | Abstain | 0.592 | `amazon-bedrock/eu-west-1` | 13.2 / 37.4 | $0.295 | `darkbloom/fp4` | 24.5 / 73.7 | $0.068 | **+46.2%** | +334% |
 | `qwen/qwen-2.5-72b-instruct` | 2 (0) | Abstain | 0.500 | `deepinfra/fp8/flex` | 84.9 / 245.2 | $0.592 | `deepinfra/fp8/flex` | 84.9 / 245.2 | $0.592 | 0.0% (same) | 0.0% |
 | `qwen/qwen3-14b` | 4 (1) | Abstain | 0.807 | `nextbit/int4` | 8.9 / 15.7 | $0.425 | `deepinfra/fp8/flex` | 19.8 / 55.4 | $0.240 | **+54.9%** | +77% |

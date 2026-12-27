@@ -11,4 +11,4 @@ Gramly checks what AI companies publish about their energy use and tests energy 
 - [Usage guide](https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md) covers CLI options, import formats and integrations.
 - [Methodology](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md) explains assumptions and exclusions.
 - [Reports index](https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md) separates reproducible checks from historical notes.
-- [Disclosure data](https://github.com/fiacrerougieux/gramly/blob/main/data/disclosure_index.json) is a snapshot covering 47 companies, 80 inference providers, and 52 lifecycle grid zones.
+- [Disclosure data](https://github.com/fiacrerougieux/gramly/blob/main/data/disclosure_index.json) is a snapshot covering 47 companies, 80 inference providers, and 53 lifecycle grid zones.

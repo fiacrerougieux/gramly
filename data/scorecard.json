@@ -30,7 +30,7 @@
   "rubric": {
    "location": [
     "nothing",
-    "country",
+    "country, or a list of sites",
     "region or grid zone",
     "per request, in the API response or logs"
    ],
@@ -1410,11 +1410,10 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
-     "quote": "operating in six countries total",
-     "date": "2026-03-02",
-     "checked": "2026-12-24",
-     "note": "Availability-zone docs now behind an access code, so 1 rather than 2. Six countries, so no single country zone."
+     "src": "https://docs.coreweave.com/platform/regions/all-availability-zones.md",
+     "quote": "View all CoreWeave Availability Zones, grouped by Super Region",
+     "checked": "2026-12-27",
+     "note": "Lists zones in the US, Canada, Sweden, Norway, Denmark, Spain and the UK. Nothing says which one runs a request to its shared inference service. Page undated."
     },
     "pue": {
      "g": 0,
@@ -1558,10 +1557,11 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://www.nscale.com/",
-     "quote": "Nscale data centers Glomfjord Norway Narvik Norway Loughton United Kingdom",
+     "src": "https://www.nscale.com/press-releases/execution-at-scale",
+     "quote": "six active data centers in five countries",
+     "date": "2026-10-01",
      "checked": "2026-12-27",
-     "note": "Names its own sites. Does not say which one runs a request."
+     "note": "Its site names data centres in Norway, the UK, the US, Portugal and Iceland. Nothing says which one runs a request to the shared service."
     },
     "pue": {
      "g": 0,
@@ -1653,11 +1653,15 @@
     },
     "today": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.0049,
-     "mid": 0.00774,
-     "hi": 0.01987,
+     "lo": 0.00674,
+     "mid": 0.03058,
+     "hi": 0.13754,
      "zones": [
-      "NO"
+      "GB",
+      "IS",
+      "NO",
+      "PT",
+      "US-TEX-ERCO"
      ],
      "pue": [
       1.1,
@@ -1667,11 +1671,11 @@
     },
     "full": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00404,
-     "mid": 0.006,
-     "hi": 0.0166,
+     "lo": 0.00732,
+     "mid": 0.01624,
+     "hi": 0.06449,
      "zones": [
-      "NO"
+      "PT"
      ],
      "pue": [
       1.15,
@@ -1683,8 +1687,8 @@
    },
    "spread": {
     "name_only": 33.9,
-    "today": 4.06,
-    "full": 4.11
+    "today": 20.41,
+    "full": 8.81
    }
   },
   {
@@ -2233,10 +2237,11 @@
     },
     "today": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01067,
-     "mid": 0.07257,
-     "hi": 0.28397,
+     "lo": 0.0106,
+     "mid": 0.06615,
+     "hi": 0.26899,
      "zones": [
+      "CA-ON",
       "US-CAL-CISO",
       "US-CENT-SWPP",
       "US-MIDA-PJM",
@@ -2276,7 +2281,7 @@
    },
    "spread": {
     "name_only": 33.9,
-    "today": 26.61,
+    "today": 25.38,
     "full": 12.2
    }
   },
@@ -3224,11 +3229,11 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://www.together.ai/blog/together-ai-expands-in-europe",
-     "quote": "in France, the UK, Italy, and Portugal",
-     "date": "2025-06-12",
-     "checked": "2026-12-24",
-     "note": "Countries only, several of them, so no single country zone."
+     "src": "https://www.prnewswire.com/news-releases/together-ai-continues-european-expansion-infrastructure-now-live-and-operational-in-sweden-302545683.html",
+     "quote": "Sweden is the newest addition to Together AI's global AI infrastructure network, powering its serverless inference API",
+     "date": "2025-09-04",
+     "checked": "2026-12-27",
+     "note": "The caller can keep some models in the United States, which is country level. Otherwise nothing says where a shared request runs. Other regions can be picked only for dedicated servers."
     },
     "pue": {
      "g": 0,
@@ -3325,10 +3330,11 @@
     },
     "today": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00773,
-     "mid": 0.04951,
-     "hi": 0.2462,
+     "lo": 0.00614,
+     "mid": 0.04475,
+     "hi": 0.23019,
      "zones": [
+      "SE-SE3",
       "US-CAL-CISO",
       "US-CENT-SWPP",
       "US-MIDA-PJM",
@@ -3368,7 +3374,7 @@
    },
    "spread": {
     "name_only": 33.9,
-    "today": 31.85,
+    "today": 37.49,
     "full": 12.2
    }
   },

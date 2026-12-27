@@ -15,15 +15,15 @@
   "provenance": {
     "estimator_version": "0.13.0",
     "code": {
-      "commit": "efdaca6de85650f16b3f3cc296be3a51e90e4bbe",
+      "commit": "3e9bf12697e94a6e65e3827758401664de51c7c2",
       "dirty": true
     },
     "inputs": {
       "data/server_profiles.json": "86eb5bf79a1ecaf465e9c27b47cb543d7e4c95502bd1ed52346fa21ba6d93421",
-      "data/provider_zones.json": "7f7de16c614952c655d7b0b0912da47f7ebeaba649be143908686d7cb21b7a5d",
+      "data/provider_zones.json": "7c7fc070b12187f1106f9292487321fc5e9fcb54057b119036e0c925fb433028",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/opt_in_hardware.json": "1336a885651fee3d5c59e900e88d8b43ae7eedf14e3e9ee8d03bcf18ab9406d3",
-      "data/annual_intensity.json": "53168ea7fbbdba923c8fb89c39a1e8de88e874f2495509dcc3f4f3648d369a21",
+      "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
       "data/inferencex_power.json": "de2ccfc9ffe0ca2c3fff73f4643a497a38a1ef174c97d4e18cbf54ea44db30bc",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7",
       "data/training.json": "8901d25832dce83812228ad04084d88802bce902834b951b36d731944efa4aa2",
@@ -37,7 +37,7 @@
     "provenance.py": "3a562141a3c2ce224cda0897136e7118884467e660640febe71d59a5a0a526b1",
     "scripts/audit_router_baselines.py": "d65072b54faf0fe29c66f5788c35c95e551eb71c5e6c3815b15e6d0876f6a1b4"
   },
-  "result_digest": "4ed4ae2ff2bfa803253a3182ca3b4e4ee235a047101b37e3f0d1b9a4f4c026d2",
+  "result_digest": "540d8f7b258a29c7d5ffe9ef768a6942b317a5df8c6ddbcb8e56735c5fed7a72",
   "headline": {
     "strategy": "high",
     "n_models": 17,

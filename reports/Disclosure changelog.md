@@ -2,7 +2,7 @@
 
 *Index version:* `0.13.0-2026-12-27` (schema `1.4.0`, data as of `2026-12-27`).
 
-This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **47 graded companies**, **80 mapped endpoints**, and **52 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
+This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **47 graded companies**, **80 mapped endpoints**, and **53 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
 
 ## Current index snapshot
 
@@ -16,7 +16,7 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | Providers with published PUE | 10 |
 | Providers with documented on-site fossil gas (BTM) | 4 |
 | Providers with hourly CFE disclosures | 2 |
-| Harmonised lifecycle grid zones | 52 |
+| Harmonised lifecycle grid zones | 53 |
 
 ### Tier distribution
 
@@ -37,6 +37,10 @@ We apply today's weights and tier rules to the grades recorded at each review. E
 
 - Companies added (2): GreenPT, Neuralwatt
 - Providers added (2): GreenPT, Neuralwatt
+- Provider **DigitalOcean**: zones added: CA-ON
+- Provider **Nscale**: zones added: GB, IS, PT, US-TEX-ERCO
+- Provider **SambaNova**: zones added: JP
+- Provider **Together**: zones added: SE-SE3
 
 ### 2026-12-27 (`grading-rules`)
 

@@ -36,7 +36,7 @@ openai/gpt-oss-120b,Cerebras,0.0,0.0,0.0,0.0,False
 openai/gpt-oss-120b,CoreWeave,2.198856966,0.0,2.198856966,2.332793718,True
 openai/gpt-oss-120b,Crusoe,7.501840198,0.0,7.501840198,15.013444132,True
 openai/gpt-oss-120b,DeepInfra,1.892332227,0.0,1.892332227,8.152002172,True
-openai/gpt-oss-120b,DigitalOcean,0.822898851,0.0,0.996245582,0.0,False
+openai/gpt-oss-120b,DigitalOcean,1.348699463,0.0,1.348699463,0.0,False
 openai/gpt-oss-120b,Google,1.407343269,0.0,3.000504003,0.0,False
 openai/gpt-oss-120b,Groq,2.485066375,0.0,2.485066375,0.0,False
 openai/gpt-oss-120b,Near AI,1.313584082,0.0,2.805973107,3.146287066,True
@@ -45,7 +45,7 @@ openai/gpt-oss-120b,Parasail,1.313584082,0.0,2.805973107,0.0,False
 openai/gpt-oss-120b,PrimeIntellect,1.313584082,0.0,2.805973107,0.0,False
 openai/gpt-oss-120b,SambaNova,0.0,0.0,0.0,0.0,False
 openai/gpt-oss-120b,SiliconFlow,0.997361712,0.0,1.2074597,0.0,False
-openai/gpt-oss-120b,Together,1.016157878,0.0,1.230215348,0.0,False
+openai/gpt-oss-120b,Together,2.458270726,0.0,2.458270726,0.0,False
 openai/gpt-oss-120b,Venice,0.822898851,0.0,0.996245582,1.930860431,True
 openai/gpt-oss-20b,AkashML,0.874840235,0.0,1.859734974,1.422006311,True
 openai/gpt-oss-20b,Amazon Bedrock,0.0,0.0,0.0,0.0,False

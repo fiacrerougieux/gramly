@@ -9,18 +9,18 @@ Nebius,host,,Nebius,C,11,39,28.2,7,5,8,5,6,yes,33.9,24.84,6.27,1,undisclosed,und
 Cloudflare (Workers AI),host,,Cloudflare,C,8,39,20.5,8,8,9,3,6,yes,33.9,26.61,12.2,0,undisclosed,undisclosed,1,0,1,na,0,2,0,na
 Cerebras,host,,Cerebras,D,7,39,17.9,9,9,10,3,6,yes,33.9,33.05,12.25,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
 CoreWeave,host,,CoreWeave,D,7,39,17.9,9,9,10,3,6,yes,33.9,27.48,12.14,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
-Nscale,host,,Nscale,D,7,39,17.9,9,9,10,3,6,yes,33.9,4.06,4.11,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
+Nscale,host,,Nscale,D,7,39,17.9,9,9,10,3,6,yes,33.9,20.41,8.81,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
 Baseten,host,,BaseTen,D,6,39,15.4,12,12,13,2,6,yes,33.9,31.85,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 Databricks (Mosaic AI),host,,Databricks,D,6,39,15.4,12,12,13,2,6,yes,33.9,26.61,11.98,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 DeepInfra,host,,DeepInfra,D,6,39,15.4,12,12,13,2,6,yes,33.9,24.11,6.28,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-DigitalOcean (Gradient AI),host,,DigitalOcean,D,6,39,15.4,12,12,13,2,6,yes,33.9,26.61,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+DigitalOcean (Gradient AI),host,,DigitalOcean,D,6,39,15.4,12,12,13,2,6,yes,33.9,25.38,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 Fireworks,host,,Fireworks,D,6,39,15.4,12,12,13,2,6,yes,33.9,38.18,11.95,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 Groq,host,,Groq,D,6,39,15.4,12,12,13,2,6,yes,33.9,38.29,11.89,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 Modal,host,,Modal,D,6,39,15.4,12,12,13,2,6,yes,33.9,26.61,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 Novita AI,host,,Novita,D,6,39,15.4,12,12,13,2,6,yes,33.9,31.85,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 SambaNova,host,,SambaNova,D,6,39,15.4,12,12,13,2,6,yes,33.9,26.61,11.33,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 SiliconFlow,host,,SiliconFlow,D,6,39,15.4,12,6,23,2,6,yes,33.9,33.9,12.16,0,undisclosed,headline_only_unbounded,0,0,1,na,1,0,0,na
-Together,host,,Together,D,6,39,15.4,12,12,13,2,6,yes,33.9,31.85,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+Together,host,,Together,D,6,39,15.4,12,12,13,2,6,yes,33.9,37.49,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 Venice AI,host,,Venice,F,4,39,10.3,23,22,27,1,6,yes,33.9,26.61,12.2,0,undisclosed,undisclosed,1,0,0,na,0,0,0,na
 Chutes,host,,Chutes,F,2,39,5.1,24,23,24,1,6,yes,33.9,34.78,6.41,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
 FriendliAI,host,,Friendli,F,2,39,5.1,24,23,24,1,6,yes,33.9,33.9,11.95,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
