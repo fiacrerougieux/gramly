@@ -7213,7 +7213,15 @@
    "mix": [
     {
      "name": "Muse Ember 1.1",
-     "weight": 1.0,
+     "weight": 0.7942206754392744,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "Muse Spark 1.3",
+     "weight": 0.20577932456072556,
      "grades": {
       "model_size": 0,
       "training": 0

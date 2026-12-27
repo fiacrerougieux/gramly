@@ -15,12 +15,12 @@
   "provenance": {
     "estimator_version": "0.13.0",
     "code": {
-      "commit": "e6dbd9a410656a138dcb1d1a993da00076eee2ab",
+      "commit": "d2117cc3121ffdfa51bf3d59732aa552e20d8675",
       "dirty": true
     },
     "inputs": {
       "data/server_profiles.json": "86eb5bf79a1ecaf465e9c27b47cb543d7e4c95502bd1ed52346fa21ba6d93421",
-      "data/provider_zones.json": "5a90559852cdde93511256733413e8dc004081768296133eb53d029b5f3b0d61",
+      "data/provider_zones.json": "cbb8be785527186eb06b7ed41f8e1c7fb89d894a6c7c465f933a098a0a1f87a7",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/opt_in_hardware.json": "1336a885651fee3d5c59e900e88d8b43ae7eedf14e3e9ee8d03bcf18ab9406d3",
       "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",

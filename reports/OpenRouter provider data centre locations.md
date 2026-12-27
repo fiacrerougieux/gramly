@@ -53,7 +53,7 @@ The global catalogue shows mostly `google-vertex/global`, `amazon-bedrock/global
 | Azure, `us` | azure:eastus/eastus2 plausible | US-MIDA-PJM | Low |
 | Azure, `global` / bare | any | worldwide mix | Unknowable |
 | Google AI Studio | none published | Google fleet, unknown | Unknowable |
-| Claude Platform on AWS | not documented | treat as AWS US mix (us-east-1/us-east-2/us-west-2) | Low (inferred) |
+| Claude Platform on AWS | not documented; Anthropic runs requests in any available geography by default | global mix, weighted by data centre electricity use (updated 2026-12-28) | Low (inferred) |
 
 The first-party labs say even less. **OpenAI** has regional hosts `us.api.openai.com` and `eu.api.openai.com` (plus a Japan host). OpenRouter uses them only for regional projects, and plain keys go to the global `api.openai.com` ([In-Region Routing](https://openrouter.ai/docs/guides/features/in-region-routing); [OpenAI data residency guide](https://developers.openai.com/api/docs/guides/data-residency?site_locale=en)). No source maps OpenAI's global API traffic to sites. The only official serving clue is that Stargate's Abilene, Texas campus on OCI was running "early training and inference workloads" in mid-2025 ([OpenAI: Stargate advances with Oracle](https://openai.com/index/stargate-advances-with-partnership-with-oracle/)). That gives US-TEX-ERCO as a low-confidence candidate alongside Azure US regions. **Anthropic** offers only `inference_geo` `"global"` (default) or `"us"`, with no EU option. OpenRouter sends `"us"` for US-declared keys on Claude 4.6 and later ([Claude docs: data residency](https://platform.claude.com/docs/en/manage-claude/data-residency); [In-Region Routing](https://openrouter.ai/docs/guides/features/in-region-routing)). Anthropic's fleet spans AWS Trainium (Project Rainier, New Carlisle, Indiana, which maps to US-MIDA-PJM via AEP/I&M, inferred) and Google TPUs that will "train and serve" Claude. Fluidstack sites in Texas and New York are coming online through 2026 ([Anthropic: Google Cloud TPUs](https://anthropic.com/news/expanding-our-use-of-google-cloud-tpus-and-services); [Anthropic: $50B US infrastructure](https://www.anthropic.com/news/anthropic-invests-50-billion-in-american-ai-infrastructure?from_blog=true); [Converge Digest](https://convergedigest.com/what-we-know-about-anthropics-infrastructure-commitments-so-far/)). Model it as a US mix weighted to AWS regions, with low confidence.
 
@@ -133,7 +133,7 @@ The table covers the providers with live endpoints, ordered roughly by catalogue
 | Cloudflare (`cloudflare`) | Edge near OpenRouter egress (US likely) | Low | Edge inference |
 | Inceptron (`inceptron`), River (`river`) | FI; FI/IS | Declared country; EU-eligible (Inceptron) | Declared |
 | KT (`kt`), NextBit (`nextbit`), Xiaomi (`xiaomi`), Ant Digital (`antdigital`) | KR; ES; SG/NL; SG/MY-WM | Declared country | Declared |
-| Claude Platform on AWS (`claude-on-aws`) | AWS US mix | Low | Inferred from name |
+| Claude Platform on AWS (`claude-on-aws`) | Global mix (updated 2026-12-28) | Low | Anthropic data residency docs |
 | All other US-HQ providers with null/`[]` | US average | Very low | HQ proxy only |
 
 ## Conclusion

@@ -43,6 +43,7 @@ We apply today's weights and tier rules to the grades recorded at each review. E
 - Providers added (2): GreenPT, Neuralwatt
 - Provider **Alibaba**: confidence: official -> unknown; zones added: @GLOBAL; zones removed: SG
 - Provider **BaseTen**: zones added: @GLOBAL; zones removed: @US
+- Provider **Claude Platform on AWS**: zones added: @GLOBAL; zones removed: aws:us-east-1, aws:us-east-2, aws:us-west-2; per-zone PUE: True -> False
 - Provider **Cloudflare**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **Databricks**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **DeepInfra**: zones removed: CA-ON
