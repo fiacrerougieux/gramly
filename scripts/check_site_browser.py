@@ -127,8 +127,10 @@ def check_evidence(page):
     assert page.locator(".signals tbody tr").count() == 6
     page.locator("#assumption").select_option("")
     page.locator("#model").select_option("google/gemma-3-27b-it")
-    assert page.locator("#after").inner_text() == "9.02 mg"
-    assert page.locator("#providers tr[data-provider=Nebius] td:last-child span").inner_text() == "6.58"
+    gemma = next(m for m in payload["tables"]["models"] if m["model"] == "google/gemma-3-27b-it")
+    nebius = next(r for r in payload["tables"]["by_model"] if r["model"] == gemma["model"] and r["provider"] == "Nebius")
+    assert page.locator("#after").inner_text() == f'{gemma["known_mg"]:.2f} mg'
+    assert page.locator("#providers tr[data-provider=Nebius] td:last-child span").inner_text() == f'{nebius["reduction_mg"]:.2f}'
     page.locator("#model").select_option("")
     page.locator("#show-all").press("Enter")
     assert page.locator("#providers tr:visible").count() == len(payload["tables"]["providers"])
