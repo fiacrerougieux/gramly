@@ -12,7 +12,7 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | Companies reaching Tier S (>=75% of disclosure points) | 0 |
 | Mean company disclosure score | 23.9% |
 | Mapped inference providers / endpoints | 80 |
-| Providers with official location docs | 17 |
+| Providers with official location docs | 16 |
 | Providers with published PUE | 10 |
 | Providers with documented on-site fossil gas (BTM) | 4 |
 | Providers with hourly CFE disclosures | 2 |
@@ -38,9 +38,11 @@ We apply today's weights and tier rules to the grades recorded at each review. E
 - Companies added (2): GreenPT, Neuralwatt
 - Company **Groq**: tier D -> B, score 6/39 -> 14/39, location (1 -> 3)
 - Providers added (2): GreenPT, Neuralwatt
+- Provider **Alibaba**: confidence: official -> unknown; zones added: @GLOBAL; zones removed: SG
 - Provider **BaseTen**: zones added: @GLOBAL; zones removed: @US
 - Provider **Cloudflare**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **Databricks**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
+- Provider **DeepInfra**: zones removed: CA-ON
 - Provider **DigitalOcean**: zones added: CA-ON
 - Provider **Modal**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **Nebius**: zones added: IL
@@ -48,6 +50,7 @@ We apply today's weights and tier rules to the grades recorded at each review. E
 - Provider **Nscale**: zones added: GB, IS, PT, US-TEX-ERCO
 - Provider **SambaNova**: zones added: JP
 - Provider **Together**: zones added: SE-SE3
+- Provider **Venice**: confidence: declared -> unknown; zones added: @GLOBAL; zones removed: @US
 
 ### 2026-12-27 (`grading-rules`)
 

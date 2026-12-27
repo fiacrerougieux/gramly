@@ -913,10 +913,10 @@
       ],
       "tags": {
         "eu": [
-          "FR"
+          "@EU"
         ],
         "europe": [
-          "FR"
+          "@EU"
         ],
         "us": [
           "@US"
@@ -924,7 +924,7 @@
       },
       "data_region": {
         "europe": [
-          "FR"
+          "@EU"
         ],
         "us": [
           "@US"
@@ -932,11 +932,12 @@
       },
       "pue_class": "neocloud_colo",
       "confidence": "reported",
-      "basis": "Untagged api.mistral.ai serves globally; EU endpoint serves Paris/Essonne France (FR). EcoDataCenter Borlange Sweden is SE-SE2 and opens 2027 (excluded until live).",
+      "basis": "Untagged api.mistral.ai serves globally. The EU endpoint uses several data centres in EU and EFTA countries and does not name them, so we use an EU mix. EcoDataCenter Borlange Sweden is SE-SE2 and opens 2027 (excluded until live).",
       "sources": [
         "https://docs.mistral.ai/inference/regional-inference",
         "https://datacenterdynamics.com/en/news/mistral-ai-raises-830m-in-debt-financing-for-data-center-in-paris-france"
-      ]
+      ],
+      "routing_reviewed": "2026-12-28"
     },
     "Cohere": {
       "zones": [
@@ -981,15 +982,16 @@
         "US-NW-BPAT",
         "US-NW-PACW",
         "US-NW-PACE",
-        "US-SE-SOCO",
-        "CA-ON"
+        "US-SE-SOCO"
       ],
       "pue_class": "neocloud_colo",
       "confidence": "reported",
-      "basis": "Own GPUs in leased colo: 8 US sites (WA, OR, UT, GA, CA) + Toronto. Per-site split unknown; zone per state is our mapping.",
+      "basis": "DeepInfra says its shared API runs in US data centres. 8 US sites (WA, OR, UT, GA, CA). It also has GPUs in Toronto, left out for that reason. Per-site split unknown; zone per state is our mapping.",
       "sources": [
+        "https://deepinfra.com/",
         "https://openrouter.ai/provider/deepinfra"
-      ]
+      ],
+      "routing_reviewed": "2026-12-28"
     },
     "Together": {
       "zones": [
@@ -1309,12 +1311,15 @@
     },
     "Venice": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
       "pue_class": "neocloud_colo",
-      "confidence": "declared",
-      "basis": "Declared ['US']; own GPUs plus Baseten, DeepInfra, NEAR AI, Phala.",
-      "sources": []
+      "confidence": "unknown",
+      "basis": "Venice's supplier list names companies that run its models in North America, Europe and Asia, and some it marks Worldwide. It does not say which one ran a request, so we use a global mix.",
+      "sources": [
+        "https://venice.ai/subprocessors"
+      ],
+      "routing_reviewed": "2026-12-28"
     },
     "Mara": {
       "zones": [
@@ -1451,7 +1456,7 @@
     },
     "Alibaba": {
       "zones": [
-        "SG"
+        "@GLOBAL"
       ],
       "tags": {
         "us-east-1": [
@@ -1464,12 +1469,13 @@
         ]
       },
       "pue_class": "chinese_hyperscale",
-      "confidence": "official",
-      "basis": "International Model Studio: Singapore region, inference on nodes outside mainland China. Tagged alibaba/us-east-1 endpoints are Virginia (Alibaba us-east-1 -> PJM, our mapping). Chinese hyperscale PUE class (Alibaba FY25 1.187-1.253).",
+      "confidence": "unknown",
+      "basis": "Alibaba says requests to its Singapore address can run on global nodes outside mainland China, or on any node if the customer picks Global. It gives no shares, so we use a global mix. Tagged alibaba/us-east-1 endpoints stay in Virginia (PJM, our mapping). Chinese hyperscale PUE class (Alibaba FY25 1.187-1.253).",
       "sources": [
         "https://www.alibabacloud.com/help/en/model-studio/regions.md",
         "https://www.alibabacloud.com/help/en/model-studio/singapore-regional-access-information"
-      ]
+      ],
+      "routing_reviewed": "2026-12-28"
     },
     "Z.AI": {
       "zones": [

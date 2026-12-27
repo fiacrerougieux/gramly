@@ -7,9 +7,9 @@
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-27). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
-      "data/disclosure.json": "91d5feb2d23f71a2a6d9c96f00a1930cd69101c10d73692abce71e659b65b82c",
-      "data/scorecard.json": "19ae7a77e9e5ceb32fa2b184af891e36bf5fb749f891310cd9229cc57ffb214b",
-      "data/provider_zones.json": "457dc59c0d3cfce7a8eee63c39c846efb951441b916ef90582607f81bf1aad40",
+      "data/disclosure.json": "6ebbede5ccc14ce2f9d1c5ba58d3687dd93450fd0961c3ca6ab592a8bf7dae45",
+      "data/scorecard.json": "3d417fef37e77ff317e526e9223c2f048cefd6ad72f075100f6c4942336373cf",
+      "data/provider_zones.json": "063e614f2b4a74b21e3a3b453003f737e1e22a796e475686fc7927fde3c8bf54",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
@@ -152,11 +152,11 @@
       "F": 9
     },
     "confidence_counts": {
-      "official": 17,
-      "declared": 32,
+      "official": 16,
+      "declared": 31,
       "reported": 5,
       "inferred": 16,
-      "unknown": 10
+      "unknown": 12
     },
     "published_pue_provider_count": 10,
     "btm_gas_provider_count": 4,
@@ -1394,15 +1394,15 @@
       "applicable_criteria": 6,
       "own_models_estimable": true,
       "spread_name_only": 33.9,
-      "spread_today": 24.11,
-      "spread_full": 6.28,
+      "spread_today": 25.49,
+      "spread_full": 6.39,
       "grades": {
         "location": {
           "g": 1,
-          "src": "https://www.globenewswire.com/news-release/2026/07/08/3324125/0/en/deepinfra-expands-ai-inference-capacity-with-first-international-data-center-in-toronto.html",
-          "quote": "ninth data center location and its first outside the United States",
-          "checked": "2026-12-24",
-          "note": "Eight US sites and one in Toronto, so countries only. GlobeNewswire blocks scripts, so we read the archived copy."
+          "src": "https://deepinfra.com/",
+          "quote": "Serverless and dedicated inference on DeepInfra-hosted models runs in US data centers.",
+          "checked": "2026-12-27",
+          "note": "One country. It also has GPUs in Canada, but does not say the shared service uses them. Page undated."
         },
         "pue": {
           "g": 0,
@@ -2094,13 +2094,15 @@
       "own_models_estimable": true,
       "spread_name_only": 33.9,
       "spread_today": 26.61,
-      "spread_full": 12.2,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 1,
-          "src": "https://venice.ai/legal/privacy-policy",
-          "quote": "The Service is hosted in the United States",
-          "checked": "2026-12-24"
+          "src": "https://venice.ai/subprocessors",
+          "quote": "North America, EU, India",
+          "date": "2026-12-23",
+          "checked": "2026-12-27",
+          "note": "The quote is the entry for one supplier, NEAR.AI. The page lists each supplier with broad regions like this, or Worldwide. Its privacy policy says the service is hosted in the United States. Nothing says which supplier ran a request."
         },
         "pue": {
           "g": 0,
@@ -2613,8 +2615,8 @@
       "applicable_criteria": 8,
       "own_models_estimable": true,
       "spread_name_only": 33.9,
-      "spread_today": 7.1,
-      "spread_full": 6.51,
+      "spread_today": 35.69,
+      "spread_full": 6.4,
       "grades": {
         "location": {
           "g": 1,
@@ -5573,18 +5575,39 @@
     },
     {
       "name": "Alibaba",
-      "confidence": "official",
+      "confidence": "unknown",
       "zones_raw": [
-        "SG"
+        "@GLOBAL"
       ],
       "resolved_zones": [
-        "SG"
+        "US-MIDA-PJM",
+        "US-MIDW-MISO",
+        "US-TEX-ERCO",
+        "US-SE-SOCO",
+        "US-SW-AZPS",
+        "US-NW-BPAT",
+        "US-NW-PACW",
+        "US-CENT-SWPP",
+        "US-CAL-CISO",
+        "US-TEN-TVA",
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 1,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 497.1,
-        "mid": 497.1,
-        "max": 497.1
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "chinese_hyperscale",
@@ -5612,7 +5635,7 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
-      "grid_midpoint_weighted": false,
+      "grid_midpoint_weighted": true,
       "has_zone_dates": false,
       "disclosure_company": "Alibaba (Qwen)",
       "disclosure_tier": "A"
@@ -6647,21 +6670,19 @@
         "US-NW-BPAT",
         "US-NW-PACW",
         "US-NW-PACE",
-        "US-SE-SOCO",
-        "CA-ON"
+        "US-SE-SOCO"
       ],
       "resolved_zones": [
         "US-CAL-CISO",
         "US-NW-BPAT",
         "US-NW-PACW",
         "US-NW-PACE",
-        "US-SE-SOCO",
-        "CA-ON"
+        "US-SE-SOCO"
       ],
-      "zone_count": 6,
+      "zone_count": 5,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 334.4,
+        "mid": 381.3,
         "max": 733.1
       },
       "pue_published": null,
@@ -9473,9 +9494,9 @@
     },
     {
       "name": "Venice",
-      "confidence": "declared",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -9485,19 +9506,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",

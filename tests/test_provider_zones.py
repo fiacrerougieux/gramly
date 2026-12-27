@@ -122,7 +122,7 @@ class ProviderZones(unittest.TestCase):
                          (tc._DB["groups"]["GLOBAL"], "unknown (endpoint tag google-vertex/global/flex)"))
         self.assertEqual(tc.provider_zones("Google", "google-vertex/global/priority")[0], tc._DB["groups"]["GLOBAL"])
         self.assertEqual(tc.provider_zones("Alibaba", "alibaba/fp8/us-east-1")[0], ["US-MIDA-PJM"])
-        self.assertEqual(tc.provider_zones("Mistral", "mistral/nvfp4/eu")[0], ["FR"])
+        self.assertEqual(tc.provider_zones("Mistral", "mistral/nvfp4/eu")[0], tc._expand(["@EU"]))
         self.assertEqual(tc.provider_zones("Mistral")[0], tc._DB["groups"]["GLOBAL"])
         self.assertEqual(tc.provider_zones("Fireworks")[0], tc._DB["groups"]["GLOBAL"])
         self.assertEqual(tc.provider_zones("Fireworks", "fireworks/us")[0],

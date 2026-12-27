@@ -1,0 +1,48 @@
+provider,group,shared_api_evidence,shared_A_rows,site_records,service_source_ids,access_date
+AWS Bedrock,host,"A,B",4,0,w0,2026-12-27
+Azure,host,A,3,0,z0,2026-12-27
+Google Cloud Vertex,host,"A,B",2,0,v1,2026-12-27
+Nebius,host,"B,C",0,2,n0 ne2 nn2,2026-12-27
+Crusoe,host,C,0,2,ax1 crs0 crs2,2026-12-27
+CoreWeave,host,C,0,2,cw0 cx0,2026-12-27
+Together,host,A,1,0,t0 t1 txx,2026-12-27
+Fireworks,host,A,1,0,f1 fx,2026-12-27
+DeepInfra,host,A,1,0,d5 deepq2 di0,2026-12-27
+Groq,host,C,0,13,g2 g5 gbb0 gc0 gc2 gg0 gg1,2026-12-27
+Cerebras,host,C,0,6,c0 cb0 cc0 cc4,2026-12-27
+Nscale,host,C,0,2,ns0 ns1 nu1,2026-12-27
+Databricks,host,"A,B",3,0,db0 dbx dx2 dx3,2026-12-27
+DigitalOcean,host,not found,0,0,da0 de3 do1,2026-12-27
+Cloudflare Workers AI,host,not found,0,0,cf1 cfq4 cl0 clt2,2026-12-27
+SambaNova,host,A,1,0,sa0 sab0 saq2,2026-12-27
+Tenstorrent,host,not found,0,0,nt0 tr3,2026-12-27
+Baseten,host,A,1,0,ba0 ba2 baq2,2026-12-27
+Novita AI,host,not found,0,0,no0 no1,2026-12-27
+SiliconFlow,host,not found,0,0,si0,2026-12-27
+Modal,host,A,1,0,mod0 mod1,2026-12-27
+Venice AI,host,B,0,0,ve0,2026-12-27
+Parasail,host,not found,0,0,pa0 pa2,2026-12-27
+FriendliAI,host,not found,0,0,fr0 fr1,2026-12-27
+Chutes,host,not found,0,0,ch0 ch1,2026-12-27
+Neuralwatt,host,not found,0,0,gp0 nc1 nw0 nw4,2026-12-27
+GreenPT,host,A,4,1,gp0 gp1 gpq1,2026-12-27
+Google Gemini,model maker,not found,0,0,ge0 gx1 gxq3 terms,2026-12-27
+OpenAI,model maker,A,5,0,oa0,2026-12-27
+Anthropic,model maker,A,1,0,an1,2026-12-27
+xAI,model maker,skipped,0,0,,
+Mistral,model maker,"A,B",2,0,mi0,2026-12-27
+DeepSeek,model maker,not found,0,0,ds0 dsx0,2026-12-27
+Moonshot AI,model maker,skipped,0,0,,
+Z.AI,model maker,not found,0,0,za2,2026-12-27
+MiniMax,model maker,not found,0,0,mim0 mm1,2026-12-27
+Alibaba Qwen,model maker,"A,B",2,0,al1,2026-12-27
+Meta,model maker,skipped,0,0,,
+Tencent,model maker,skipped,0,0,,
+Baidu,model maker,skipped,0,0,,
+NVIDIA,model maker,skipped,0,0,,
+ByteDance,model maker,not found,0,0,by0,2026-12-27
+Cohere,model maker,not found,0,0,co0,2026-12-27
+StepFun,model maker,skipped,0,0,,
+AI21 Labs,model maker,skipped,0,0,,
+Amazon Nova,model maker,skipped,0,0,,
+Perplexity,model maker,not found,0,0,pe0 per0,2026-12-27

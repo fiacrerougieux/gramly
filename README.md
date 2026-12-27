@@ -23,7 +23,7 @@ We count only what a company says itself in a public document. A higher rank mea
 
 ## Can I pick the lowest-emission provider?
 
-Not yet. For [15 of 17 models](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md), the estimates are too uncertain to name one. For the other two, our estimates favour one provider, but no meter reading backs that up.
+Not yet. For [16 of 17 models](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md), the estimates are too uncertain to name one. For the other one, our estimates favour one provider, but no meter reading backs that up.
 
 Ask your supplier which region serves your requests. In [our disclosure study](https://fiacrerougieux.github.io/gramly/evidence.html), knowing the location changed the choice more than knowing how efficient the data centre is.
 
@@ -68,16 +68,16 @@ gen = {"model": "deepseek/deepseek-r1", "provider_name": "DeepInfra", "created_a
        "native_tokens_prompt": 1200, "native_tokens_completion": 400}
 f = tc.footprint(gen, offline=True)
 print(f"{f.usage_g_low:.2g} to {f.usage_g_high:.2g} g CO2e, mid {f.usage_g_mid:.2g}")
-# 0.036 to 1.4 g CO2e, mid 0.29
+# 0.036 to 1.5 g CO2e, mid 0.33
 
 for c in f.load_scenarios():   # what meters read on real servers, applied to this request
     print(f"{c['label']}: {c['usage_g_low']:.2g} to {c['usage_g_high']:.2g} g")
-# Busy benchmark servers: 0.025 to 0.18 g
-# 20 users on an H100 server: 0.24 to 0.54 g
-# Quiet H100 server: 0.72 to 3.9 g
+# Busy benchmark servers: 0.029 to 0.2 g
+# 20 users on an H100 server: 0.28 to 0.62 g
+# Quiet H100 server: 0.83 to 4.4 g
 ```
 
-The first range does not cover every server load, so the last three lines can fall outside it. If you don't know the load, use the full span, which is 0.025 to 3.9 g here.
+The first range does not cover every server load, so the last three lines can fall outside it. If you don't know the load, use the full span, which is 0.029 to 4.4 g here.
 
 Grams are gCO2e for the one request, from electricity use only.
 

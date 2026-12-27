@@ -2157,10 +2157,10 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://www.globenewswire.com/news-release/2026/07/08/3324125/0/en/deepinfra-expands-ai-inference-capacity-with-first-international-data-center-in-toronto.html",
-     "quote": "ninth data center location and its first outside the United States",
-     "checked": "2026-12-24",
-     "note": "Eight US sites and one in Toronto, so countries only. GlobeNewswire blocks scripts, so we read the archived copy."
+     "src": "https://deepinfra.com/",
+     "quote": "Serverless and dedicated inference on DeepInfra-hosted models runs in US data centers.",
+     "checked": "2026-12-27",
+     "note": "One country. It also has GPUs in Canada, but does not say the shared service uses them. Page undated."
     },
     "pue": {
      "g": 0,
@@ -2254,11 +2254,10 @@
     },
     "today": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.0105,
-     "mid": 0.05896,
-     "hi": 0.25319,
+     "lo": 0.01061,
+     "mid": 0.06682,
+     "hi": 0.2705,
      "zones": [
-      "CA-ON",
       "US-CAL-CISO",
       "US-NW-BPAT",
       "US-NW-PACE",
@@ -2273,11 +2272,11 @@
     },
     "full": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.02997,
-     "mid": 0.06471,
-     "hi": 0.18815,
+     "lo": 0.03748,
+     "mid": 0.08187,
+     "hi": 0.23963,
      "zones": [
-      "US-CAL-CISO"
+      "US-NW-PACW"
      ],
      "pue": [
       1.25,
@@ -2289,8 +2288,8 @@
    },
    "spread": {
     "name_only": 33.9,
-    "today": 24.11,
-    "full": 6.28
+    "today": 25.49,
+    "full": 6.39
    }
   },
   {
@@ -3394,9 +3393,11 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://venice.ai/legal/privacy-policy",
-     "quote": "The Service is hosted in the United States",
-     "checked": "2026-12-24"
+     "src": "https://venice.ai/subprocessors",
+     "quote": "North America, EU, India",
+     "date": "2026-12-23",
+     "checked": "2026-12-27",
+     "note": "The quote is the entry for one supplier, NEAR.AI. The page lists each supplier with broad regions like this, or Worldwide. Its privacy policy says the service is hosted in the United States. Nothing says which supplier ran a request."
     },
     "pue": {
      "g": 0,
@@ -3514,11 +3515,11 @@
     },
     "full": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01789,
-     "mid": 0.04916,
-     "hi": 0.21832,
+     "lo": 0.01613,
+     "mid": 0.04368,
+     "hi": 0.19271,
      "zones": [
-      "US-SW-AZPS"
+      "US-TEN-TVA"
      ],
      "pue": [
       1.25,
@@ -3531,7 +3532,7 @@
    "spread": {
     "name_only": 33.9,
     "today": 26.61,
-    "full": 12.2
+    "full": 11.95
    }
   },
   {
@@ -4431,11 +4432,32 @@
     },
     "today": {
      "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.06262,
-     "mid": 0.14094,
-     "hi": 0.44489,
+     "lo": 0.01137,
+     "mid": 0.11256,
+     "hi": 0.40574,
      "zones": [
-      "SG"
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
      ],
      "pue": [
       1.1,
@@ -4445,11 +4467,11 @@
     },
     "full": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.05027,
-     "mid": 0.11111,
-     "hi": 0.32732,
+     "lo": 0.03755,
+     "mid": 0.08204,
+     "hi": 0.24015,
      "zones": [
-      "SG"
+      "US-TEN-TVA"
      ],
      "pue": [
       1.22,
@@ -4461,8 +4483,8 @@
    },
    "spread": {
     "name_only": 33.9,
-    "today": 7.1,
-    "full": 6.51
+    "today": 35.69,
+    "full": 6.4
    }
   },
   {

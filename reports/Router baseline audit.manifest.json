@@ -1,6 +1,6 @@
 {
   "manifest_version": 2,
-  "generated": "2026-12-27",
+  "generated": "2026-12-28",
   "command": "python3 scripts/audit_router_baselines.py --offline --write-report",
   "workload": {
     "prompt_tokens": 1500,
@@ -15,12 +15,12 @@
   "provenance": {
     "estimator_version": "0.13.0",
     "code": {
-      "commit": "b7b1f47d203611239cb426098ad05f33fccc70dd",
+      "commit": "35bbf59a208b8b971b84193efa2bf1a56e751854",
       "dirty": true
     },
     "inputs": {
       "data/server_profiles.json": "86eb5bf79a1ecaf465e9c27b47cb543d7e4c95502bd1ed52346fa21ba6d93421",
-      "data/provider_zones.json": "457dc59c0d3cfce7a8eee63c39c846efb951441b916ef90582607f81bf1aad40",
+      "data/provider_zones.json": "063e614f2b4a74b21e3a3b453003f737e1e22a796e475686fc7927fde3c8bf54",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/opt_in_hardware.json": "1336a885651fee3d5c59e900e88d8b43ae7eedf14e3e9ee8d03bcf18ab9406d3",
       "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
@@ -37,11 +37,11 @@
     "provenance.py": "3a562141a3c2ce224cda0897136e7118884467e660640febe71d59a5a0a526b1",
     "scripts/audit_router_baselines.py": "d65072b54faf0fe29c66f5788c35c95e551eb71c5e6c3815b15e6d0876f6a1b4"
   },
-  "result_digest": "45c43cc3d942bb41674f4facdb237dcf53802a690e970ea9b4b2a49c02306ae5",
+  "result_digest": "101acc407a80ec654dfe76c595eebb4849a90631910f47ecaf0784d8a2ab1e8b",
   "headline": {
     "strategy": "high",
     "n_models": 17,
-    "n_abstain": 15,
+    "n_abstain": 16,
     "threshold": 0.85,
     "n_interval_overlaps_all": 17
   }
