@@ -116,6 +116,14 @@ We rank 25 inference hosts and 20 model makers separately. Each positive grade l
 
 The [shared scoring rule](./disclosure.py) multiplies each grade from 0 to 3 by its weight. Location, energy per request and model size carry weight 4. Hardware carries 2. Facility efficiency, carbon accounting, water and embodied impacts, and training carry 1 each. Only makers receive model size and training grades. This gives a maximum of 39 points for hosts and 54 for makers. Each maker’s main model determines its rank. Other models retain their own dated grades for size, request energy and training.
 
+Three kinds of evidence are easy to grade unevenly, so each has a fixed rule. All rules are in [`data/disclosure.json`](./data/disclosure.json).
+
+| Question | Rule | Examples |
+|---|---|---|
+| Where do requests run? | Grade 2 needs a region the caller can pick for the shared, pay-per-token service. A list of sites, a region choice only for dedicated servers, or a whole country earns 1. | Azure earns 2. Crusoe, Nebius and Databricks earn 1. |
+| Does a company's own benchmark count as request energy? | Yes, at grade 2, if it ran on the company's production setup and states what was measured and the prompt length. A modelled estimate earns at most 1. | Crusoe earns 2. Azure earns 1. |
+| Does a company-wide total count for water or equipment emissions? | Only if it covers data centres or states their share. | Nebius earns 1. Cloudflare and NVIDIA earn 0. |
+
 We rank by points within each group, with ties sharing a rank. To see how much our choice of weights matters, we halve, keep or double each weight in every combination. The reported range covers the middle 90% of those ranks. The [history](./reports/Disclosure%20changelog.md) uses the same weights for each review and includes only the criteria assessed at that time.
 
 Labels and procurement exports use tiers based on the unrounded share of possible points. S starts at 75%, A at 40%, B at 30%, C at 20%, D at 15% and F covers lower scores. A maker needs a model size grade of at least 2 or a request energy grade of 3 to rise above C. This cap leaves the point score and rank unchanged. The tiers describe disclosure. They do not measure emissions.

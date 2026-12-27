@@ -10,7 +10,7 @@ As of 24 December 2026, only 3 of 25 AI hosts publish any figure for the energy 
 |---|---:|---:|
 | Energy per request | 3 | 3 |
 | Data centre efficiency | 4 | 7 |
-| Water use or hardware manufacturing | 6 | 8 |
+| Water use or hardware manufacturing | 4 | 8 |
 | Carbon accounting | 9 | 9 |
 | Where requests run | 20 | 17 |
 | Chips used | 24 | 15 |
