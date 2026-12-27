@@ -15,6 +15,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from disclosure import grade_level  # noqa: E402
 from scripts import build_disclosure_index as index_builder, disclosure_value as value  # noqa: E402
 from scripts import measured_factors as meters, routing_study as study  # noqa: E402
 from scripts.reporting_page import render_page, render_note  # noqa: E402
@@ -55,7 +56,8 @@ def coverage(index):
         for key in index["_meta"]["criteria"]:
             cells = [c["grades"][key] for c in companies if c["grades"][key]["g"] != "na"]
             weight, cap = REFERENCE[key][0], REFERENCE[key][position]
-            grades = [c["g"] for c in cells]
+            # Makers can hold an averaged grade; count it at the whole grade it has reached.
+            grades = [grade_level(c["scored"][key]) for c in companies if c["scored"][key] != "na"]
             fields.append(dict(
                 role=role, field=key, label=index_builder.CRITERION_NAMES[key], applicable=len(cells),
                 published=sum(g > 0 for g in grades), full=grades.count(3),

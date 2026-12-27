@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from disclosure import TIERS, provider_scores, tier_for_share  # noqa: E402
+from disclosure import TIERS, USAGE_CRITERIA, grade_level, provider_scores, tier_for_share  # noqa: E402
 import label  # noqa: E402
 import report  # noqa: E402
 import router  # noqa: E402
@@ -685,14 +685,20 @@ def build_static_html_blocks() -> dict[str, str]:
         def x_pct(g_val: float) -> str:
             return f"{(math.log10(max(g_val * 1000.0, 1e-9)) - a_log) / (b_log - a_log) * 72:.2f}"
 
-        def sc_cell(c: str, g: dict) -> str:
+        def sc_cell(c: str, r: dict) -> str:
+            g, mix = r["grades"][c], r["mix"] if c in USAGE_CRITERIA else []
             if g["g"] == "na":
                 return f'<td class="na" aria-label="{_esc(lbl[c])}: not applicable">–</td>'
-            n = int(g["g"])
+            n = grade_level(r["scored"][c])
             lab = f"{lbl[c]}: {n} of 3, {rub[c][n]}"
+            if mix:
+                lab = f"{lbl[c]}: {r['scored'][c]} of 3, averaged over the models in use"
             squares = "".join('<i class="on"></i>' if i <= n else "<i></i>" for i in range(1, 4))
             m = f'<span class="m" aria-hidden="true">{squares}</span>'
             tip_parts = []
+            if mix:
+                g = {"src": "./index.html#company-" + re.sub("[^a-z0-9]+", "-", r["name"].lower()).strip("-") + f"-{c}",
+                     "note": ". ".join(f"{m['name']} {m['weight']:.0%} of use, {m['grades'][c]} of 3" for m in mix) + "."}
             if g.get("quote"):
                 tip_parts.append(f'“{g["quote"]}”')
             if g.get("date"):
@@ -751,7 +757,7 @@ def build_static_html_blocks() -> dict[str, str]:
                 if r["role"] != role:
                     continue
                 sub = "<small>own models: size unpublished</small>" if role == "maker" and not r["own_models_estimable"] else ""
-                cells = "".join(sc_cell(c, r["grades"][c]) for c in cols)
+                cells = "".join(sc_cell(c, r) for c in cols)
                 body_rows.append(
                     f'<tr id="sc-r-{idx}"><th scope="row">{_esc(r["name"])}{sub}</th>'
                     f'{cells}<td class="cnt">{r["published"]} of {r["applicable"]}</td>'
@@ -779,7 +785,7 @@ def build_static_html_blocks() -> dict[str, str]:
                 cell_parts = []
                 for idx, r in rs:
                     tip_lines = "\n".join(
-                        f"{lbl[c]}: {int(r['grades'][c]['g'])} of 3"
+                        f"{lbl[c]}: {r['scored'][c]} of 3"
                         for c in crit
                         if r["grades"][c]["g"] != "na"
                     )
@@ -822,7 +828,7 @@ def build_static_html_blocks() -> dict[str, str]:
             f"The tier is the share of points each company got, as of {_fmt_dmy(as_of)}. "
             "Model size, energy per request and location count 4x because they change the CO2e the most. "
             "Hardware counts 2x. PUE, Scope 2 accounting, water and manufacturing, and training count 1x. "
-            "If a maker publishes neither the size of its main model nor energy through the API, it can't get above Tier C. "
+            "Model size and training are averaged over a maker's most used models on OpenRouter. If size averages below 2 and there is no energy through the API, a maker can't get above Tier C. "
             "Hover a name for its grades, or click it for the detail."
         )
         pz_path = ROOT / "data" / "provider_zones.json"

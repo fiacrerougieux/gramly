@@ -1,0 +1,25 @@
+name: PR description
+
+# Kept apart from CI so that ticking a box in the description reruns this check alone, not every test.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-description-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ai-assistance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require an AI assistance declaration
+        run: python3 scripts/check_disclosure.py

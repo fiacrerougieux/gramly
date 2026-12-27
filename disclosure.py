@@ -6,7 +6,8 @@ from __future__ import annotations
 
 from typing import Any
 
-__all__ = ["CRITERIA_WEIGHTS", "TIERS", "grade_totals", "tier_for_share", "provider_scores"]
+__all__ = ["CRITERIA_WEIGHTS", "TIERS", "USAGE_CRITERIA", "company_grades", "grade_level", "grade_totals", "tier_for_share",
+           "provider_scores", "usage_mix"]
 
 # Impact weights reflecting each criterion's leverage on per-request CO2e uncertainty:
 # model_size / per_request_energy (10-30x) and location (5-15x) carry 4x; hardware (2-4x) carries 2x;
@@ -22,6 +23,12 @@ CRITERIA_WEIGHTS: dict[str, int] = {
     "training": 1,
 }
 
+# These two differ from model to model, so a maker's grade is averaged over the models people use.
+# Energy per request stays a company grade: the figures published so far cover a whole product.
+USAGE_CRITERIA = ("model_size", "training")
+# Below this share of graded use, the average would rest on too little, so the main model stands in.
+MIN_GRADED_SHARE = 0.5
+
 # A point threshold alone cannot imply disclosure of any particular field.
 TIERS = (
     ("S", "75% or more", 0.75),
@@ -33,7 +40,42 @@ TIERS = (
 )
 
 
-def grade_totals(role: str, grades: dict[str, int | str]) -> tuple[int, int, bool]:
+def usage_mix(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """The graded models that set a maker's average, with weights that sum to 1.
+
+    Empty when there is no usage data, or when under half of the listed use is graded.
+    """
+    used = company.get("usage", {}).get("models", [])
+    graded = {company["main_model"]["name"]: company["grades"]} if used else {}
+    graded |= {m["name"]: m["grades"] for m in company.get("other_models", [])}
+    rows = [(m["name"], m["tokens"], graded[m["name"]]) for m in used if m["name"] in graded]
+    known = sum(tokens for _, tokens, _ in rows)
+    if not known or known < MIN_GRADED_SHARE * sum(m["tokens"] for m in used):
+        return []
+    return [{"name": name, "weight": tokens / known, "grades": {c: grades[c]["g"] for c in USAGE_CRITERIA}}
+            for name, tokens, grades in rows]
+
+
+def company_grades(company: dict[str, Any]) -> dict[str, int | float | str]:
+    """The grades a company is scored on. A maker's model grades are averaged by use."""
+    grades = {key: item["g"] for key, item in company["grades"].items()}
+    mix = usage_mix(company)
+    for key in USAGE_CRITERIA if mix else ():
+        grades[key] = _whole(round(sum(m["weight"] * m["grades"][key] for m in mix), 2))
+    return grades
+
+
+def grade_level(grade: int | float) -> int:
+    """The whole grade a maker's average has reached. Any published size counts as at least 1."""
+    return max(1, int(grade)) if grade else 0
+
+
+def _whole(value: float) -> int | float:
+    """Drop the decimals of a whole number, so unweighted scores stay integers."""
+    return int(value) if value == int(value) else value
+
+
+def grade_totals(role: str, grades: dict[str, int | float | str]) -> tuple[int | float, int, bool]:
     """Weighted points, possible points and estimability for the criteria reviewed.
 
     Earlier snapshots predate the training criterion. Keep their original set
@@ -41,19 +83,22 @@ def grade_totals(role: str, grades: dict[str, int | str]) -> tuple[int, int, boo
     """
     if role not in ("host", "maker"):
         raise ValueError(f"Unknown disclosure role {role!r}")
-    points = possible = 0
+    points: int | float = 0
+    possible = 0
     for key, grade in grades.items():
         if role == "host" and key in ("model_size", "training"):
             if grade != "na":
                 raise ValueError(f"{key} must be na for hosts")
             continue
-        if type(grade) is not int or not 0 <= grade <= 3:
+        averaged = role == "maker" and key in USAGE_CRITERIA and type(grade) is float
+        if isinstance(grade, str) or not (type(grade) is int or averaged) or not 0 <= grade <= 3:
             raise ValueError(f"Invalid {key} grade for {role}: {grade!r}")
         points += grade * CRITERIA_WEIGHTS[key]
         possible += 3 * CRITERIA_WEIGHTS[key]
-    estimable = (role == "host" or grades.get("model_size") in (2, 3)
-                 or grades.get("per_request_energy") == 3)
-    return points, possible, estimable
+    size = grades.get("model_size", 0)
+    published = not isinstance(size, str) and size >= 2
+    estimable = role == "host" or published or grades.get("per_request_energy") == 3
+    return _whole(round(points, 1)), possible, estimable
 
 
 def tier_for_share(share: float, *, estimable: bool = True) -> tuple[str, str]:
@@ -70,7 +115,7 @@ def provider_scores(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Index current company scores by company name and the exact provider_zones key."""
     scores: dict[str, dict[str, Any]] = {}
     for name, company in data.get("providers", {}).items():
-        grades = {key: company["grades"][key]["g"] for key in CRITERIA_WEIGHTS}
+        grades = company_grades({**company, "grades": {key: company["grades"][key] for key in CRITERIA_WEIGHTS}})
         points, maximum, estimable = grade_totals(company["role"], grades)
         share = points / maximum
         tier, label = tier_for_share(share, estimable=estimable)

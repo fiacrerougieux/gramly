@@ -1,7 +1,7 @@
 {
   "method_version": "1.1.0",
-  "index_version": "0.13.0-2026-12-27",
-  "index_date": "2026-12-27",
+  "index_version": "0.13.0-2026-12-28",
+  "index_date": "2026-12-28",
   "snapshot": "2026-12-05",
   "audit_digest": "101acc407a80ec654dfe76c595eebb4849a90631910f47ecaf0784d8a2ab1e8b",
   "workload": {
@@ -15,7 +15,7 @@
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "af627ae60f481621af985018b3db94ff7d3aa576632d1a5dd4c842a1ae536514",
+      "sha256": "639a890288539b6020b57e47e8199811b958f8c2930e260c39f059fdc43e2274",
       "scope": "Company grades and provider links"
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "60a218995ebf141fd94a0639d9087a68af8b9079d8a40756aa0310794e9b0c99",
+      "sha256": "81f72ffb1aa085c6ba4104076659f7ad1b8ea2de5396e43d4cb00d1b4aea0750",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {
@@ -70,7 +70,7 @@
     },
     {
       "path": "scripts/build_reporting.py",
-      "sha256": "a75dcc17aec21dfdc2f6345d2277b01c97913ba6c2ed9824fb08a73ae209edf2",
+      "sha256": "33126fce3ab7d38880031530834af19f6b96b1a988c4b5006e22c5efacd4caba",
       "scope": "Frozen role references and export method"
     }
   ],
@@ -84,7 +84,7 @@
     "maker": {
       "companies": 20,
       "applicable_fields": 160,
-      "published_fields": 70,
+      "published_fields": 72,
       "api_energy": 0
     }
   },
@@ -3180,16 +3180,16 @@
         "published": 17,
         "full": 0,
         "grade_0": 3,
-        "grade_1": 15,
-        "grade_2": 2,
+        "grade_1": 16,
+        "grade_2": 1,
         "grade_3": 0,
         "earliest_check": "2026-12-24",
-        "latest_check": "2026-12-27",
+        "latest_check": "2026-12-28",
         "incomplete_rechecks": 0,
         "reference_date": "2026-12-26",
         "reference_weight": 4,
         "reference_cap": 2,
-        "points_at_cap": 76,
+        "points_at_cap": 72,
         "available_at_cap": 160,
         "routing_test": "advance zone"
       },
@@ -3222,11 +3222,11 @@
         "published": 15,
         "full": 0,
         "grade_0": 5,
-        "grade_1": 15,
-        "grade_2": 0,
+        "grade_1": 14,
+        "grade_2": 1,
         "grade_3": 0,
         "earliest_check": "2026-12-24",
-        "latest_check": "2026-12-24",
+        "latest_check": "2026-12-28",
         "incomplete_rechecks": 0,
         "reference_date": "2026-12-26",
         "reference_weight": 2,
@@ -3240,19 +3240,19 @@
         "field": "model_size",
         "label": "Model size",
         "applicable": 20,
-        "published": 11,
-        "full": 10,
-        "grade_0": 9,
-        "grade_1": 0,
+        "published": 13,
+        "full": 11,
+        "grade_0": 7,
+        "grade_1": 1,
         "grade_2": 1,
-        "grade_3": 10,
+        "grade_3": 11,
         "earliest_check": "2026-12-24",
-        "latest_check": "2026-12-24",
+        "latest_check": "2026-12-28",
         "incomplete_rechecks": 0,
         "reference_date": "2026-12-26",
         "reference_weight": 4,
         "reference_cap": 3,
-        "points_at_cap": 128,
+        "points_at_cap": 144,
         "available_at_cap": 240,
         "routing_test": "untested"
       },
@@ -3268,7 +3268,7 @@
         "grade_2": 2,
         "grade_3": 0,
         "earliest_check": "2026-12-10",
-        "latest_check": "2026-12-24",
+        "latest_check": "2026-12-28",
         "incomplete_rechecks": 0,
         "reference_date": "2026-12-26",
         "reference_weight": 4,
@@ -3331,7 +3331,7 @@
         "grade_2": 0,
         "grade_3": 0,
         "earliest_check": "2026-12-11",
-        "latest_check": "2026-12-24",
+        "latest_check": "2026-12-28",
         "incomplete_rechecks": 0,
         "reference_date": "2026-12-26",
         "reference_weight": 1,
@@ -4534,8 +4534,8 @@
         "host_published": 0,
         "host_full": 0,
         "maker_applicable": 20,
-        "maker_published": 11,
-        "maker_full": 10,
+        "maker_published": 13,
+        "maker_full": 11,
         "models": null,
         "helped": null,
         "before_mg": null,

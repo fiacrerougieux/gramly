@@ -45,9 +45,9 @@ import grid  # noqa: E402
 import token_carbon as tc  # noqa: E402
 from scripts.site_assets import versioned  # noqa: E402
 from scripts import scorecard  # noqa: E402
-from disclosure import CRITERIA_WEIGHTS, TIERS, grade_totals, tier_for_share  # noqa: E402
+from disclosure import CRITERIA_WEIGHTS, TIERS, USAGE_CRITERIA, company_grades, grade_level, grade_totals, tier_for_share  # noqa: E402
 
-SCHEMA_VERSION = "1.4.0"
+SCHEMA_VERSION = "1.5.0"
 REPO_URL = "https://github.com/fiacrerougieux/gramly"
 
 INPUT_FILES = [
@@ -169,15 +169,26 @@ def model_rows(maker: str, entry: dict[str, Any], criteria: list[str]) -> list[d
     return rows
 
 
-def rank_ranges(grades: list[list[int]], weights: list[int]) -> list[tuple[int, int, int]]:
+def _ungraded(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """Widely used models left out of a maker's average because we have not graded them."""
+    used = company.get("usage", {}).get("models", [])
+    total = sum(m["tokens"] for m in used)
+    known = {m["name"] for m in [company.get("main_model") or {"name": ""}, *company.get("other_models", [])]}
+    return [{"name": m["name"], "share": m["tokens"] / total} for m in used if m["name"] not in known]
+
+
+def rank_ranges(grades: list[list[int | float]], weights: list[int]) -> list[tuple[int, int, int]]:
     """Rank each row, then find how far its rank moves if our weights are wrong.
 
     Every weight is halved, kept or doubled, in every combination. The range covers the
     middle 90% of those combinations. Returns (rank, low, high) and ties share a rank.
     """
+    # Averaged grades have two decimals. Whole hundredths keep equal scores equal.
+    hundredths = [[round(g * 100) for g in row] for row in grades]
+
     def ranks(scale: tuple[int, ...]) -> list[int]:
         w = [a * b for a, b in zip(weights, scale)]
-        points = [sum(g * x for g, x in zip(row, w)) for row in grades]
+        points = [sum(g * x for g, x in zip(row, w)) for row in hundredths]
         ordered = sorted(points, reverse=True)
         return [ordered.index(p) + 1 for p in points]
 
@@ -195,13 +206,13 @@ def coverage_by_role(companies: list[dict[str, Any]]) -> dict[str, dict[str, int
     """Count applicable fields once, independent of points, weights and provider aliases."""
     result = {}
     for role in ("host", "maker"):
-        group = [c["grades"] for c in companies if c["role"] == role]
-        grades = [item["g"] for row in group for item in row.values() if item["g"] != "na"]
+        group = [c["scored"] for c in companies if c["role"] == role]
+        grades = [g for row in group for g in row.values() if g != "na"]
         result[role] = {
             "companies": len(group),
             "applicable_fields": len(grades),
             "published_fields": sum(g > 0 for g in grades),
-            "api_energy": sum(row["per_request_energy"]["g"] == 3 for row in group),
+            "api_energy": sum(row["per_request_energy"] == 3 for row in group),
         }
     return result
 
@@ -251,7 +262,7 @@ def build_index() -> dict[str, Any]:
             "main_model": raw_co.get("main_model"),
             "tier": t_code,
             "tier_label": t_label,
-            "points": int(row["points"]),
+            "points": row["points"],
             "max_points": int(row["max_points"]),
             "share_pct": round(share * 100.0, 1),
             "published_criteria": int(row["published"]),
@@ -261,6 +272,9 @@ def build_index() -> dict[str, Any]:
             "spread_today": row["spread"]["today"],
             "spread_full": row["spread"]["full"],
             "grades": row["grades"],
+            "scored": row["scored"],
+            "mix": row["mix"],
+            "ungraded": _ungraded(raw_co),
             "published_figures": row.get("published_figures", []),
             "boundary_transparency": bt,
         })
@@ -268,7 +282,7 @@ def build_index() -> dict[str, Any]:
     for role in ("host", "maker"):
         group = [c for c in companies if c["role"] == role]
         keys = [k for k in criteria if group[0]["grades"][k]["g"] != "na"]
-        ranges = rank_ranges([[int(c["grades"][k]["g"]) for k in keys] for c in group],
+        ranges = rank_ranges([[c["scored"][k] for k in keys] for c in group],
                              [CRITERIA_WEIGHTS[k] for k in keys])
         for company, (rank, low, high) in zip(group, ranges):
             company.update(rank=rank, rank_low=low, rank_high=high)
@@ -415,6 +429,7 @@ def build_index() -> dict[str, Any]:
             "weights": CRITERIA_WEIGHTS,
             "has_group_weights": bool(pz.get("group_weights")),
             "rubric": disc["_meta"]["rubric"],
+            "usage": disc["_meta"].get("usage"),
             "tiers": [{"code": code, "label": label, "min_share": lo} for code, label, lo in TIERS],
         },
         "summary": {
@@ -589,7 +604,7 @@ def render_companies_csv(index: dict[str, Any]) -> str:
             bt["boundary_score"],
             bt["pue_category"],
             bt["per_request_boundary"],
-            *[c["grades"].get(crit, {}).get("g", "") for crit in criteria],
+            *[c["scored"][crit] for crit in criteria],
         ])
     return buf.getvalue()
 
@@ -661,9 +676,14 @@ HISTORY_METHOD = (
 
 
 def _score_snapshot(company: dict[str, Any]) -> None:
-    points, maximum, estimable = grade_totals(company["role"], company["grades"])
+    points, maximum, estimable = grade_totals(company["role"], company["grades"] | company.get("averaged", {}))
     company.update(tier=tier_for_share(points / maximum, estimable=estimable)[0],
                    points=points, max_points=maximum)
+
+
+def _averaged(scored: dict[str, Any], main: dict[str, Any]) -> dict[str, int | float]:
+    """Grades averaged by use that differ from the main model's own grade."""
+    return {c: scored[c] for c in USAGE_CRITERIA if c in main and scored[c] != main[c]}
 
 
 def compact_snapshot(
@@ -683,6 +703,8 @@ def compact_snapshot(
             "main_model": (entry.get("main_model") or {}).get("name"),
             "grades": {c: entry["grades"][c]["g"] for c in criteria},
         }
+        if averaged := _averaged(company_grades(entry), companies[name]["grades"]):
+            companies[name]["averaged"] = averaged
         _score_snapshot(companies[name])
 
     providers: dict[str, dict[str, Any]] = {}
@@ -725,6 +747,8 @@ def snapshot_from_index(index: dict[str, Any], *, commit: str = "working-tree", 
             "max_points": c["max_points"],
             "grades": {crit: c["grades"][crit]["g"] for crit in criteria},
         }
+        if averaged := _averaged(c["scored"], companies[c["name"]]["grades"]):
+            companies[c["name"]]["averaged"] = averaged
     providers: dict[str, dict[str, Any]] = {}
     for p in index["providers"]:
         providers[p["name"]] = {
@@ -773,7 +797,7 @@ def diff_snapshots(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
         # metadata is not evidence that the company switched models.
         model_changed = bool(oc.get("main_model") and nc.get("main_model")
                              and oc["main_model"] != nc["main_model"])
-        if grade_diffs or model_changed or any(oc.get(k) != nc.get(k) for k in ("tier", "points", "max_points", "role")):
+        if grade_diffs or model_changed or any(oc.get(k) != nc.get(k) for k in ("tier", "points", "max_points", "role", "averaged")):
             company_changes.append({
                 "company": name,
                 "role_old": oc.get("role"),
@@ -787,6 +811,8 @@ def diff_snapshots(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
                 "max_points_old": oc.get("max_points"),
                 "max_points_new": nc.get("max_points"),
                 "grades": grade_diffs,
+                "averaged_old": oc.get("averaged", {}),
+                "averaged_new": nc.get("averaged", {}),
             })
 
     old_provs = old.get("providers", {})
@@ -884,6 +910,9 @@ def format_diff_markdown(diff: dict[str, Any]) -> list[str]:
         ]
         if gparts:
             parts.append("; ".join(gparts))
+        if ch["averaged_old"] != ch["averaged_new"]:
+            shown = ", ".join(f"{c} {g}" for c, g in ch["averaged_new"].items()) or "none"
+            parts.append(f"averaged over the models in use: {shown}")
         lines.append(f"- Company **{ch['company']}**: " + ", ".join(parts))
     if diff["providers_added"]:
         lines.append(f"- Providers added ({len(diff['providers_added'])}): {', '.join(diff['providers_added'])}")
@@ -1181,6 +1210,45 @@ def _review(company_id: str, key: str, item: dict[str, Any], rubric: list[str]) 
     )
 
 
+def _model_review(company_id: str, key: str, company: dict[str, Any], rubric: list[str],
+                  reviewed: dict[tuple[str, str], dict[str, Any]]) -> str:
+    """Show each model behind an average: its share of use, its grade and its own source."""
+    grade, weight = company["scored"][key], CRITERIA_WEIGHTS[key]
+    anchor = f"{company_id}-{key}"
+    title = escape(CRITERION_NAMES[key])
+    items = []
+    for model in company["mix"]:
+        item = reviewed[company["name"], model["name"]]["grades"][key]
+        source = ""
+        if item["g"]:
+            host = escape((urlsplit(item["src"]).hostname or "").removeprefix("www."))
+            source = f' <a href="{escape(item["src"])}">{host}</a><blockquote>{escape(item["quote"])}</blockquote>'
+        note = f' {escape(item["note"])}' if item.get("note") else ""
+        items.append(f'<li><b>{escape(model["name"])}</b> {model["weight"]:.0%} of use · {item["g"]}/3 · '
+                     f'{escape(rubric[item["g"]]) if item["g"] else "No qualifying evidence"}.{source}{note} '
+                     f'<span class="citation">Checked <time datetime="{item["checked"]}">'
+                     f'{_display_date(item["checked"])}</time></span></li>')
+    left_out = "".join(f'<p>Not graded yet, so left out: {escape(m["name"])}, {m["share"]:.0%} of use.</p>'
+                       for m in company["ungraded"])
+    return (
+        f'<details class="criterion" id="{anchor}" data-criterion="{key}">'
+        f'<summary><span>{title}</span><span>{grade}/3</span>'
+        f'<span>×{weight}</span><b>{round(grade * weight, 1):g}</b></summary>'
+        f'<div class="review"><b>Average of {len(items)} model{"" if len(items) == 1 else "s"}, weighted by use</b>'
+        f'<ul class="models">{"".join(items)}</ul>{left_out}'
+        f'<div class="citation"><a href="#{anchor}" aria-label="Permalink to {title} grade">Grade permalink</a>'
+        '</div></div></details>'
+    )
+
+
+def _usage_note(usage: dict[str, Any] | None) -> str:
+    if not usage:
+        return ""
+    return (f'Usage comes from <a href="{escape(usage["source"])}">OpenRouter\'s rankings</a> '
+            f'({_display_date(usage["start"])} to {_display_date(usage["end"])}, CC BY 4.0, totalled by us). '
+            'They list the 50 most used models a day and leave out each maker\'s own apps and API.')
+
+
 def render_rankings(index: dict[str, Any]) -> str:
     """Rank within roles by unrounded points. Each role has one denominator."""
     rubric = index["_meta"]["rubric"]
@@ -1192,16 +1260,16 @@ def render_rankings(index: dict[str, Any]) -> str:
         "per_request_energy": (3, "energy use in each API response"),
         "location": (3, "the location of each request in the API or logs"),
         "hardware": (2, "which chips run each model or endpoint"),
-        "model_size": (3, "the size of their main model, total and active"),
+        "model_size": (3, "the size of every model we count, total and active"),
         "pue": (2, "data centre efficiency (PUE) by region or site"),
         "accounting": (2, "emissions both with and without green contracts, or their hourly carbon-free share"),
         "water_embodied": (2, "water or manufacturing emissions per request"),
-        "training": (1, "compute, energy or emissions for training their main model"),
+        "training": (1, "compute, energy or emissions for training a model we count"),
     }
     buttons = []
     for key, name in CRITERION_NAMES.items():
         threshold, description = findings[key]
-        grades = [c["grades"][key]["g"] for c in companies if c["grades"][key]["g"] != "na"]
+        grades = [c["scored"][key] for c in companies if c["scored"][key] != "na"]
         count = sum(g >= threshold for g in grades)
         role = "companies" if len(grades) == len(companies) else "makers"
         verb = "reports" if count == 1 else "report"
@@ -1225,28 +1293,45 @@ def render_rankings(index: dict[str, Any]) -> str:
         "training": "Count the experiments, failed runs and post-training too.",
     }
 
+    reviewed = {(m["maker"], m["name"]): m for m in index["models"]}
+
     def row(company: dict[str, Any]) -> str:
         grades = company["grades"]
         company_id = "company-" + re.sub("[^a-z0-9]+", "-", company["name"].lower()).strip("-")
         bars, evidence = [], []
         for key, name in CRITERION_NAMES.items():
             item = grades[key]
-            grade = item["g"]
+            grade = company["scored"][key]
             status = "Not applicable" if grade == "na" else f"{grade}/3"
-            bars.append(f'<i class="g{grade}" data-grade="{grade}" title="{escape(name)} {status}"></i>')
+            level = grade if grade == "na" else grade_level(grade)
+            fill = f' style="--fill:{grade / 3:.2%}"' if isinstance(grade, float) else ""
+            bars.append(f'<i class="g{level}" data-grade="{grade}"{fill} title="{escape(name)} {status}"></i>')
             if grade == "na":
                 continue
+            if company["mix"] and key in USAGE_CRITERIA:
+                evidence.append(_model_review(company_id, key, company, rubric[key], reviewed))
+                continue
             evidence.append(_review(company_id, key, item, rubric[key]))
-        gaps = [k for k in CRITERION_NAMES if grades[k]["g"] not in ("na", 3)]
+        scored = company["scored"]
+        gaps = [k for k in CRITERION_NAMES if scored[k] not in ("na", 3)]
         improvement = ""
         if gaps:
-            key = max(gaps, key=lambda k: (3 - grades[k]["g"]) * CRITERIA_WEIGHTS[k])
+            key = max(gaps, key=lambda k: (3 - scored[k]) * CRITERIA_WEIGHTS[k])
             improvement = f'<p class="improvement"><b>Largest gap in the score</b> {improvements[key]}</p>'
         name = escape(company["name"])
         label, why = name, ""
         if main := company["main_model"]:
-            label = f'<span>{name}<small>{escape(main["name"])}</small></span>'
-            why = f'<p class="basis">Released {_display_date(main["released"])}. {escape(main["basis"])}</p>'
+            mix = company["mix"]
+            shown = mix[0]["name"] + (f" + {len(mix) - 1} more" if len(mix) > 1 else "") if mix else main["name"]
+            label = f'<span>{name}<small>{escape(shown)}</small></span>'
+            why = (f'<p class="basis">Main model: {escape(main["name"])}, released {_display_date(main["released"])}. '
+                   f'{escape(main["basis"])}</p>')
+            if mix:
+                alone = reviewed[company["name"], main["name"]]["points"]
+                why += (f'<p class="basis">Size and training are averaged over the models people use most on OpenRouter. '
+                        f'On its main model alone, this maker would get {alone} points.</p>')
+            else:
+                why += '<p class="basis">Too little graded use on OpenRouter to average, so we score the main model.</p>'
         logo = versioned("logos/" + COMPANY_LOGOS[company["name"]] + ".svg")
         score = company["points"] / company["max_points"]
         failed = [k for k in CRITERION_NAMES if grades[k].get("recheck_failed")]
@@ -1305,9 +1390,12 @@ def render_rankings(index: dict[str, Any]) -> str:
         rows = []
         for m in (m for m in index["models"] if not m["main"]):
             size = m["grades"]["model_size"]
+            size_text = escape(rubric["model_size"][size["g"]])
+            if size.get("src"):
+                size_text = f'<a href="{escape(size["src"])}">{size_text}</a>'
             rows.append(f'<tr><th scope="row">{escape(m["name"])}</th><td>{escape(m["maker"])}</td>'
                         f'<td>{escape(m["released"])}</td>'
-                        f'<td><a href="{escape(size["src"])}">{escape(rubric["model_size"][size["g"]])}</a></td>'
+                        f'<td>{size_text}</td>'
                         f'<td>{m["points"] / m["max_points"]:.0%}</td></tr>')
         return "\n".join(rows)
 
@@ -1320,6 +1408,7 @@ def render_rankings(index: dict[str, Any]) -> str:
             .replace("@THEME@", versioned("theme.css"))
             .replace("@STYLES@", versioned("rankings.css"))
             .replace("@SCRIPT@", versioned("rankings.js"))
+            .replace("@USAGE@", _usage_note(index["_meta"]["usage"]))
             .replace("@FINDING@", escape(initial_finding)).replace("@BUTTONS@", "\n".join(buttons))
             .replace("@HOSTS@", ranking("host", "Inference hosts"))
             .replace("@MAKERS@", ranking("maker", "Model makers"))
@@ -1454,7 +1543,7 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
   <h2 id="sec-summary">How many companies in each tier</h2>
   <div class="stats" id="stats"></div>
   <div class="tier-grid" id="tier-grid"></div>
-  <p class="note">We use eight criteria. Our editorial weights give location, model size and energy per request 4x. Hardware counts 2x. PUE, carbon accounting, water and manufacturing, and training count 1x. If a maker does not publish the size of its main model and does not give energy through the API, it can’t get above Tier C. Nobody has reached Tier S yet (75% or more). We only count documents the company has published itself and that we can link to.</p>
+  <p class="note">We use eight criteria. Our editorial weights give location, model size and energy per request 4x. Hardware counts 2x. PUE, carbon accounting, water and manufacturing, and training count 1x. If a maker's models score below 2 for size on average and it does not give energy through the API, it can’t get above Tier C. Nobody has reached Tier S yet (75% or more). We only count documents the company has published itself and that we can link to.</p>
 </section>
 
 <section aria-labelledby="sec-companies">
@@ -1558,8 +1647,9 @@ el('tier-grid').innerHTML = M.tiers.map(t =>
 function dots(g) {{
   if (g === 'na') return '<span class="note">n/a</span>';
   const n = Number(g) || 0;
+  const level = n && Math.max(1, Math.floor(n));
   return '<span class="dots" role="img" title="' + n + ' of 3" aria-label="' + n + ' of 3">' +
-    [1,2,3].map(i => '<i class="' + (i <= n ? 'on' : '') + '"></i>').join('') + '</span>';
+    [1,2,3].map(i => '<i class="' + (i <= level ? 'on' : '') + '"></i>').join('') + '</span>';
 }}
 
 function renderCompanies() {{
@@ -1600,7 +1690,7 @@ function renderCompanies() {{
       '<td><span class="badge t-' + esc(c.tier) + '">' + esc(c.tier) + '</span></td>' +
       '<td class="num">' + esc(c.points) + '/' + esc(c.max_points) + ' (' + esc(c.share_pct) + '%)</td>' +
       '<td><span class="badge ' + bCls + '" title="' + esc(bTitle) + '">' + esc(bScore) + '/3</span></td>' +
-      M.criteria.map(k => '<td>' + dots((c.grades[k] || {{}}).g) + '</td>').join('') +
+      M.criteria.map(k => '<td>' + dots(c.scored[k]) + '</td>').join('') +
       '<td class="num">' + esc(sp) + '</td></tr>';
   }}).join('');
   el('co-table').innerHTML = '<table><thead><tr>' +

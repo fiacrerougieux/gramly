@@ -107,7 +107,7 @@ The fit uses static batches of 1, 2, 4 and 8 sequences. A first-token run estima
 
 ## Review
 
-See [Governance](GOVERNANCE.md) for review, disputes and maintainer nominations. Required CI checks read one line in the PR description, for example `AI assistance: Codex drafted tests` or `AI assistance: none`. Editing the description reruns CI. Dependabot PRs are exempt from this field. Reviewers check accuracy and commit trailers.
+See [Governance](GOVERNANCE.md) for review, disputes and maintainer nominations. The `ai-assistance` check reads one line in the PR description, for example `AI assistance: Codex drafted tests` or `AI assistance: none`. Editing the description, such as ticking a box, reruns only that check. Dependabot PRs are exempt from this field. Reviewers check accuracy and commit trailers.
 
 ## Releases
 
@@ -140,6 +140,7 @@ Contributions are released under the [MIT License](./LICENSE); vendored data kee
 | `token_carbon.py`, `grid.py`, `provenance.py` | The estimator, grid backends and provenance records | By hand, with tests |
 | `disclosure.py` | Criterion weights, point totals, tier cutoffs and company aliases used by the rankings, history, labels and procurement reports | Edit the shared rule and test both roles, the maker cap and earlier reviews. |
 | `report.py`, `usage_import.py`, `advisor.py`, `router.py`, `statusline.py`, `otel.py`, `mcp_server.py`, `label.py` | The usage report (with `--procurement` Scope 3/ISO 14064-1 screening export), log parsers, reduction advisor, router, Claude Code status line, OpenTelemetry GenAI span enricher, read-only MCP server and Endpoint Carbon Label / RFP generator | By hand, with tests |
+| `scripts/refresh_model_usage.py` | The 30-day OpenRouter usage that weights each maker's models, and the list of models to grade | The weekly workflow runs it with `--update`. To grade a new model, add it to `other_models` in `data/disclosure.json` with its `openrouter` name, then run the script again and `python3 scripts/regenerate.py`. Never edit `usage` by hand. |
 | `scripts/site_assets.py` | After shared style changes, run `python3 scripts/site_assets.py` and rebuild the comparison, disclosure index, gallery, calibration and Copilot pages. The URLs include a digest of each asset so cached copies stay valid until the content changes. |
 | `docs/logos/` | Local company marks. Map each ranked company in `COMPANY_LOGOS` in `scripts/build_disclosure_index.py`, record the source in `DATA_LICENSES.md` and rebuild the index. |
 | `docs/evidence.html`, study CSVs and JSON in `docs/reporting/`, `research_notes/Disclosure value/` | The [decision table](docs/reporting/decisions.csv), role coverage, metered server factors and SHA-256 inventory. Edit `scripts/evidence.html.in`, `docs/evidence.css`, `docs/evidence.js` or the study sources. | Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --write` after updating the disclosure index, router manifest and meter studies. Keep the role reference fixed. A factor change needs a new edition and a note identifying affected rows, old and new values and why they changed. Keep earlier editions citable. |

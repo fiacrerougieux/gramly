@@ -1,12 +1,12 @@
 {
   "method_version": "1.1.0",
-  "index_version": "0.13.0-2026-12-27",
+  "index_version": "0.13.0-2026-12-28",
   "snapshot": "2026-12-05",
   "audit_digest": "101acc407a80ec654dfe76c595eebb4849a90631910f47ecaf0784d8a2ab1e8b",
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "af627ae60f481621af985018b3db94ff7d3aa576632d1a5dd4c842a1ae536514",
+      "sha256": "639a890288539b6020b57e47e8199811b958f8c2930e260c39f059fdc43e2274",
       "scope": "Company grades and provider links"
     },
     {
@@ -16,7 +16,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "60a218995ebf141fd94a0639d9087a68af8b9079d8a40756aa0310794e9b0c99",
+      "sha256": "81f72ffb1aa085c6ba4104076659f7ad1b8ea2de5396e43d4cb00d1b4aea0750",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {
@@ -61,7 +61,7 @@
     },
     {
       "path": "scripts/build_reporting.py",
-      "sha256": "a75dcc17aec21dfdc2f6345d2277b01c97913ba6c2ed9824fb08a73ae209edf2",
+      "sha256": "33126fce3ab7d38880031530834af19f6b96b1a988c4b5006e22c5efacd4caba",
       "scope": "Frozen role references and export method"
     }
   ],
@@ -71,9 +71,9 @@
     "placements.csv": "1185c56baacc0aebbdbf8db6b2ca0b23392513d2af99c2f8c0acf483700eb7b4",
     "providers.csv": "d03cf72b9b7d17b5aee3463c9076707140e50eda0ba5638682c6ad7e8373defd",
     "by_model.csv": "950735e66e0c1ecccac603ce7a022b27d1f4c1f7bdc4a9a50c49a1dedbfb8928",
-    "fields.csv": "de2693a523f035d224f6be794cf57552c35f680042da9250052d7a3d81e1a6cd",
+    "fields.csv": "fdb45f3b48eb45c8716cdbd81460b67161e8bbbe827d3df9df32212f8a39322c",
     "factors.csv": "b516c6b7a4cfc81d3c3ac1dad74f8e2372283386ec33362e99501a75aeef1eb7",
-    "decisions.csv": "92203d800c5f9f4575593c36e884e2b02712b512adf3435978b2b423e1ccdca0",
-    "evidence.json": "e742aa0e288c185a759e00df801048529b8ca4afa96649fa53b6fd705b066507"
+    "decisions.csv": "b96df4b092476aff10a76bd0c0745f627c4e191aec2884ce757c2527ddd1b7c8",
+    "evidence.json": "b903f2b0add24930ffaa02bb2eaa8ae00e1b8a1a9937239dfee7be10710a22ee"
   }
 }

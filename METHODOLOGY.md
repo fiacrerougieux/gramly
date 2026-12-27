@@ -114,7 +114,13 @@ Cloud regions (`aws:eu-west-1`, `azure:swedencentral`, `gcp:europe-west1`) resol
 
 We rank 27 inference hosts and 20 model makers separately. Each positive grade links to a source, the relevant quotation and the date checked. A zero records what the review could establish. A review note explains the gap and, where recorded, lists the pages checked. If a page is unavailable during a later review, the earlier grade and check date stand. The rankings flag these cases and show the date of the failed attempt.
 
-The [shared scoring rule](./disclosure.py) multiplies each grade from 0 to 3 by its weight. Location, energy per request and model size carry weight 4. Hardware carries 2. Facility efficiency, carbon accounting, water and embodied impacts, and training carry 1 each. Only makers receive model size and training grades. This gives a maximum of 39 points for hosts and 54 for makers. Each maker’s main model determines its rank. Other models retain their own dated grades for size, request energy and training.
+The [shared scoring rule](./disclosure.py) multiplies each grade from 0 to 3 by its weight. Location, energy per request and model size carry weight 4. Hardware carries 2. Facility efficiency, carbon accounting, water and embodied impacts, and training carry 1 each. Only makers receive model size and training grades. This gives a maximum of 39 points for hosts and 54 for makers. Every model keeps its own dated grades for size, request energy and training.
+
+A maker's size and training grades are averages over the models people use, because one flagship can hide what most requests run on. Each week [`scripts/refresh_model_usage.py`](./scripts/refresh_model_usage.py) reads the last 30 full days of [OpenRouter's rankings](https://openrouter.ai/rankings) (CC BY 4.0). It takes each maker's most used text models until they cover 80% of its listed tokens, up to five, and weights each grade by tokens. Request energy stays a company grade, because the figures published so far cover a whole product.
+
+- A model we have not graded is left out of the average and shown as ungraded. It does not count as zero.
+- A maker listed on fewer than five days, or with less than half of its counted use graded, is scored on its main model. The page says so.
+- OpenRouter lists the 50 most used models each day. It misses use through a maker's own apps and API, so its mix can differ from the maker's total traffic.
 
 Four kinds of evidence are easy to grade unevenly, so each has a fixed rule. All rules are in [`data/disclosure.json`](./data/disclosure.json).
 
@@ -234,7 +240,8 @@ As SCI requires, PPAs, renewable certificates and offsets never enter the estima
 
 ## Public data refreshes
 
-- Run `python3 scripts/refresh_openrouter_volumes.py --days 30` with `OPENROUTER_API_KEY` to write an attributed token-volume summary. Add `--dry-run` to print it. The weekly GitHub Actions workflow checks the refresh and attribution when the repository secret is configured.
+- Run `python3 scripts/refresh_openrouter_volumes.py --days 30` with `OPENROUTER_API_KEY` to write an attributed token-volume summary. Add `--dry-run` to print it.
+- Run `python3 scripts/refresh_model_usage.py --update` with the same key to slide the 30-day usage window behind the maker scores, then `python3 scripts/regenerate.py`. It also lists popular and new models we have not graded. A weekly GitHub Actions workflow does both and opens an issue with a link to the pull request.
 - Run `python3 scripts/refresh_epoch_priors.py` to build the fleet-vintage prior from Epoch's public CSVs. The campus export lists addresses. Supply verified coordinates before using it for a spatial check.
 - Run `python3 scripts/check_eia860_btm.py --eia generators.csv --sites campuses.json --json` to find nearby generators. Join the EIA generator export to the plant coordinates by plant ID first. A nearby generator is a candidate for follow-up on behind-the-meter supply.
 
