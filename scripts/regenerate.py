@@ -54,6 +54,7 @@ STEPS = (
     Step("validate_load_model"),
     Step("validate_load_scaling"),
     Step("validate_light_load"),
+    Step("validate_gpu_count"),
     Step("validate_mlperf_power"),
     Step("validate_inferencex_power"),
     Step("validate_sweetspot"),

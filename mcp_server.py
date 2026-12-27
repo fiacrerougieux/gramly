@@ -105,6 +105,8 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                     "description": "Serving concurrency regime",
                 },
                 "batch": {"type": "integer", "minimum": 1, "description": "Optional explicit serving concurrency override"},
+                "gpus": {"type": "integer", "enum": list(tc.GPU_COUNTS),
+                         "description": "Optional number of GPUs one copy of the model is split across"},
                 "speculative": {
                     "type": "string",
                     "enum": sorted(tc.SPECULATIVE_MODES),
@@ -321,7 +323,7 @@ def _estimate_cfg(args: dict[str, Any]) -> tuple[tc.Footprint, bool]:
     for k in ("hardware", "quantization", "serving_regime", "speculative"):
         if args.get(k) is not None:
             kw[k] = args[k]
-    for k in ("batch", "total_b", "active_b"):
+    for k in ("batch", "gpus", "total_b", "active_b"):
         if args.get(k) is not None:
             kw[k] = args[k]
 
