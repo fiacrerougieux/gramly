@@ -55,6 +55,11 @@ class TestPinnedActions(unittest.TestCase):
                     with self.subTest(workflow=wf.name, job=name):
                         self.assertRegex(body, r"(?m)^    timeout-minutes:\s*\d+$", "declare job timeout-minutes")
 
+    def test_editing_a_description_reruns_only_its_own_check(self):
+        edited = [wf.name for wf in WORKFLOWS.glob("*.yml") if re.search(r"types:.*\bedited\b", wf.read_text())]
+        self.assertEqual(edited, ["pr-description.yml"])
+        self.assertIn("scripts/check_disclosure.py", (WORKFLOWS / "pr-description.yml").read_text())
+
     def test_every_checkout_disables_persisted_credentials(self):
         for wf in sorted(WORKFLOWS.glob("*.yml")):
             text = wf.read_text()
