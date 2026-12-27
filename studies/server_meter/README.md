@@ -2,9 +2,9 @@
 
 This check complements the [serving experiment](../../reports/Serving%20experiment.md). **All example readings are synthetic.** The files illustrate what we can calculate from an existing export. An operator can provide their original export format.
 
-**Only have an afternoon?** Use the [short test](SHORT_TEST.md). It takes three readings and its predictions are already frozen.
-
 To compare your own server with our estimate and share the result, start with [Share a meter reading](SHARE_A_READING.md).
+
+**Only have an afternoon?** Use the [short test](SHORT_TEST.md). It takes three readings and its predictions are already frozen.
 
 ## Smallest useful trial
 
