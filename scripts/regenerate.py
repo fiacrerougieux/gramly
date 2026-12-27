@@ -62,6 +62,7 @@ STEPS = (
     Step("validate_gb300"),
     Step("hourly_grid"),
     Step("request_patterns"),
+    Step("validate_traffic"),
     Step("closed_sizing"),
     Step("closed_promotion"),
     Step("continuous_routing"),

@@ -10,6 +10,7 @@
 | [IggyBench GB300](../../data/iggybench_gb300.json) | 151 load tests of five open models on one NVIDIA GB300 | GPU sensors only (not whole-server AC) |
 | [Tsinghua GPU benchmark](../../data/tsinghua_gpu_energy.json) | 24 GPU-sensor runs across 12 open models on 8×H100 | GPU sensors only (not whole-server AC) |
 | [SweetSpot](../../data/sweetspot_h100.json) | 637 GPU-sensor readings of 13 small models on one busy H100, scored against [predictions frozen first](../../data/frozen_predictions.json) | GPU only, one server and engine, 49 settings per model |
+| [WattGPU+ load tests](../../data/wattgpu_load.json) | 61 load settings for two small models on one H100 NVL or H200 | GPU sensors only (not whole-server AC) |
 | [Small-machine wall power](../../data/small_machine_power.json) | 659 openly licensed wall-power rows for desktops and compact AI machines | Kept apart from data-centre results |
 | [ML.ENERGY v3](../../data/mlenergy_v3.json) | GPU measurements, checkpoint holdouts for concurrency | Throughput inferred from rounded quantities |
 | [Kestrel v2](../../studies/kestrel/README.md#reproduce-the-comparison) | External four-H100 transfer, throughput and CPU plus GPU energy | Download separately with licence and [verify hashes](../../studies/kestrel/inputs.sha256). Peak concurrency is a proxy |
@@ -37,6 +38,7 @@ A reading that shaped the estimate cannot also prove it. Update this table when 
 | [IggyBench](../../data/iggybench_gb300.json) | Seen | [GB300 comparison](../../reports/GB300%20validation.md) |
 | [Tsinghua](../../data/tsinghua_gpu_energy.json) | Seen | [GPU comparison](../../reports/Tsinghua%20GPU%20validation.md) |
 | [Small machines](../../data/small_machine_power.json) | Seen in part | [Load scaling check](../../reports/Load%20scaling%20validation.md), which marks the rows seen before the claim |
+| [WattGPU+](../../data/wattgpu_load.json) | Seen | [Traffic comparison](../../reports/Traffic%20validation.md) |
 | [Kestrel](../../studies/kestrel/README.md) | Seen | Transfer test. The data was inspected before the protocol was chosen |
 | [SweetSpot](../../data/sweetspot_h100.json), 7B and over | Blind | [Frozen test](../../reports/SweetSpot%20GPU%20validation.md). Now seen |
 | [SweetSpot](../../data/sweetspot_h100.json), under 7B | Blind, then used | The result led us to change the formula for these models. The new formula needs other data to test it |
