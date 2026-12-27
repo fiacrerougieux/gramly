@@ -194,6 +194,28 @@
    },
    "other_models": [
     {
+     "name": "Gemini Helium",
+     "released": "2026-12",
+     "openrouter": "google/gemini-helium",
+     "grades": {
+      "model_size": {
+       "g": 0,
+       "note": "No parameter count on the model's page in the Gemini API docs or on its model card.",
+       "checked": "2026-12-28"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No training compute, energy or CO2e on the model card for Gemini Helium."
+      }
+     }
+    },
+    {
      "name": "Gemma 4 31B",
      "released": "2026-04",
      "openrouter": "google/gemma-4-31b-it",
@@ -459,6 +481,28 @@
    },
    "other_models": [
     {
+     "name": "GPT-6.2 Cyber",
+     "released": "2026-12",
+     "openrouter": "openai/gpt-6.2-cyber",
+     "grades": {
+      "model_size": {
+       "g": 0,
+       "note": "No parameter count on the model's page in the OpenAI API docs, the launch post or the system card.",
+       "checked": "2026-12-28"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No training compute, energy or CO2e in the launch post or system card for GPT-6.2 Cyber."
+      }
+     }
+    },
+    {
      "name": "GPT-6 Luna",
      "released": "2026-09",
      "openrouter": "openai/gpt-6-luna",
@@ -679,6 +723,50 @@
     "openrouter": "anthropic/claude-fable-5.2"
    },
    "other_models": [
+    {
+     "name": "Claude Opus 5.6",
+     "released": "2026-12",
+     "openrouter": "anthropic/claude-opus-5.6",
+     "grades": {
+      "model_size": {
+       "g": 0,
+       "note": "No parameter count on the models overview in the Claude docs or in the system card.",
+       "checked": "2026-12-28"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No training compute, energy or CO2e in the system card for Claude Opus 5.6."
+      }
+     }
+    },
+    {
+     "name": "Claude Sonnet 5.6",
+     "released": "2026-12",
+     "openrouter": "anthropic/claude-sonnet-5.6",
+     "grades": {
+      "model_size": {
+       "g": 0,
+       "note": "No parameter count on the models overview in the Claude docs or in the system card.",
+       "checked": "2026-12-28"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No training compute, energy or CO2e in the system card for Claude Sonnet 5.6."
+      }
+     }
+    },
     {
      "name": "Claude Opus 5.5",
      "released": "2026-09",
@@ -1314,6 +1402,28 @@
     "openrouter": "moonshotai/kimi-k3.1-pro"
    },
    "other_models": [
+    {
+     "name": "Kimi K3.2 Flash",
+     "released": "2026-12",
+     "openrouter": "moonshotai/kimi-k3.2-flash",
+     "grades": {
+      "model_size": {
+       "g": 0,
+       "note": "No parameter count in Moonshot's launch post or API docs. OpenRouter's page gives one, but Moonshot does not. Moonshot says it will release the weights, so check again then.",
+       "checked": "2026-12-28"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No training compute, energy or CO2e in Moonshot's launch post for Kimi K3.2 Flash."
+      }
+     }
+    },
     {
      "name": "Kimi K3",
      "released": "2026-06",
@@ -2962,6 +3072,52 @@
    },
    "other_models": [
     {
+     "name": "Muse Spark 1.3",
+     "released": "2026-09",
+     "openrouter": "meta/muse-spark-1.3",
+     "grades": {
+      "model_size": {
+       "g": 0,
+       "note": "No parameter count on the models page of the Meta API docs. The 816B figure is for Muse Spark Open, a separate release.",
+       "checked": "2026-12-28"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No training compute, energy or CO2e on the models page of the Meta API docs."
+      }
+     }
+    },
+    {
+     "name": "Muse Glimmer 1.5",
+     "released": "2026-12",
+     "openrouter": "meta/muse-glimmer-1.5",
+     "grades": {
+      "model_size": {
+       "g": 3,
+       "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+       "quote": "29.6B (including vision encoder)",
+       "note": "The same table calls it a \"Dense Causal Transformer\", so every parameter is active.",
+       "checked": "2026-12-28"
+      },
+      "per_request_energy": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No energy figure per request that names this model."
+      },
+      "training": {
+       "g": 0,
+       "checked": "2026-12-28",
+       "note": "No training compute, energy or CO2e on the model card for Muse Glimmer 1.5."
+      }
+     }
+    },
+    {
      "name": "Muse Ember 1.1",
      "released": "2026-12",
      "openrouter": "meta/muse-ember-1.1",
@@ -3040,7 +3196,7 @@
       "tokens": 33346489165131
      },
      {
-      "name": "meta/muse-spark-1.3-contributor",
+      "name": "Muse Spark 1.3",
       "tokens": 8639938784113
      }
     ]

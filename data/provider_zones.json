@@ -781,40 +781,35 @@
         "source": "https://sustainability.aboutamazon.com/2025-renewable-energy-assurance.pdf"
       },
       "zones": [
-        "aws:us-east-1",
-        "aws:us-east-2",
-        "aws:us-west-2"
+        "@GLOBAL"
       ],
+      "tags": {
+        "us": [
+          "@US"
+        ],
+        "global": [
+          "@GLOBAL"
+        ]
+      },
+      "data_region": {
+        "us": [
+          "@US"
+        ]
+      },
       "pue": 1.14,
       "pue_band": [
         1.08,
         1.14,
         1.22
       ],
-      "pue_by_zone": {
-        "aws:us-east-1": [
-          1.1,
-          1.14,
-          1.18
-        ],
-        "aws:us-east-2": [
-          1.1,
-          1.14,
-          1.18
-        ],
-        "aws:us-west-2": [
-          1.08,
-          1.12,
-          1.16
-        ]
-      },
       "pue_class": "hyperscaler",
       "pue_source": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
       "confidence": "inferred",
-      "basis": "AWS says inference may route to Anthropic's primary cloud. Anthropic's default is global: inference may run in any available geography. We found no OpenRouter page saying it asks for the US. The three US regions and AWS PUE are scenario assumptions.",
+      "basis": "AWS says inference may route to Anthropic's primary cloud. Anthropic's default is global: inference may run in any available geography. Neither publishes a split between places, so the midpoint uses the global mix, weighted by data centre electricity use in each region (US 60%, Europe and UK 20%, Asia-Pacific 20%). This follows the energy-weighted fleet average Google uses for Gemini (arXiv:2508.15734). A request pinned to the US uses the US mix. The weights cover all commercial cloud, not Anthropic's own sites. The AWS PUE is an assumption.",
       "sources": [
         "https://docs.aws.amazon.com/claude-platform/latest/userguide/welcome.html",
-        "https://platform.claude.com/docs/en/manage-claude/data-residency"
+        "https://platform.claude.com/docs/en/manage-claude/data-residency",
+        "https://arxiv.org/abs/2508.15734"
       ],
       "routing_reviewed": "2026-12-28"
     },

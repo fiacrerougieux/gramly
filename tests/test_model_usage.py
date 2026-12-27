@@ -103,6 +103,10 @@ class RefreshUsage(unittest.TestCase):
         self.assertEqual(mix["models"], [{"name": "Small", "tokens": 180}])
         self.assertEqual((mix["days"], mix["covered"]), (6, 0.968))
 
+    def test_a_discount_for_sharing_data_is_not_another_model(self):
+        for slug in ("meta/muse-spark-1.3-contributor-20260902", "meta/muse-spark-1.3-20260902:batch"):
+            self.assertEqual(usage.base_slug(slug), "meta/muse-spark-1.3")
+
     def test_mix_stops_at_five_models(self):
         rows = [r for i in range(9) for r in daily(f"z-ai/m{i}", 10)]
         mix = usage.model_mix(raw(rows)["data"], self.providers())["Z.AI"]

@@ -56,8 +56,11 @@ NOT_TEXT = ("perplexity/pplx-decider",)
 
 
 def base_slug(slug: str) -> str:
-    """Drop the price variant and release date: a/b-20261217:free becomes a/b."""
-    return re.sub(r"-\d{8}$", "", slug.split(":")[0])
+    """Drop the price variant and release date: a/b-20261217:free becomes a/b.
+
+    "-contributor" was Meta's discount for letting it train on your data, not another model.
+    """
+    return re.sub(r"(-contributor)?(-\d{8})?$", "", slug.split(":")[0], count=1)
 
 
 def graded_slugs(company: dict[str, Any]) -> dict[str, str]:

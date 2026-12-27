@@ -61,6 +61,14 @@ class DataNoticesAgree(unittest.TestCase):
                 self.assertIn(row["confidence"], {"inferred", "unknown"})
         self.assertIn("primary cloud", providers["Claude Platform on AWS"]["basis"])
 
+    def test_claude_platform_uses_the_weighted_global_mix_unless_pinned(self):
+        name = "Claude Platform on AWS"
+        zones, _ = tc.provider_zones(name)
+        self.assertEqual(set(zones), set(tc.GROUP_WEIGHTS["GLOBAL"]))
+        self.assertEqual(tc.zone_weights(zones, name), tc.GROUP_WEIGHTS["GLOBAL"])
+        pinned, _ = tc.provider_zones(name, data_region="us")
+        self.assertTrue(all(z.startswith("US-") for z in pinned))
+
     def test_swebench_row_matches_the_file(self):
         path = ROOT / "data" / "swebench_pareto_sample.json.gz"
         meta = json.loads(gzip.open(path).read())["_meta"]
