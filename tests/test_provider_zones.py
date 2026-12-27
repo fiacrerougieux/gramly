@@ -38,6 +38,17 @@ class ProviderZones(unittest.TestCase):
         missing = [n for n in declared if n not in tc.PROVIDER_ZONES]
         self.assertEqual(missing, [])
 
+    def test_hosts_that_name_several_countries_are_not_placed_in_one(self):
+        # Each company's own page names these countries. Its location source is in data/disclosure.json.
+        for name, want in {"Nscale": {"NO", "GB", "US-TEX-ERCO", "PT", "IS"}, "Together": {"US-MIDA-PJM", "SE-SE3"},
+                           "DigitalOcean": {"US-MIDA-PJM", "CA-ON"}, "SambaNova": {"US-CAL-CISO", "JP"}}.items():
+            with self.subTest(name):
+                self.assertLessEqual(want, set(tc._expand(tc.candidate_zones(name)[0])))
+        self.assertNotIn("SE-SE3", tc._expand(tc.candidate_zones("Together", "together/us")[0]))
+        for name in ("Cloudflare", "Databricks", "Modal", "Novita", "BaseTen"):
+            self.assertEqual(tc.candidate_zones(name), (tc._expand(["@GLOBAL"]), "unknown"))
+        self.assertEqual(tc.candidate_zones("BaseTen", "baseten/fp4/us")[0], tc._expand(["@US"]))
+
     def test_entries_well_formed(self):
         for name, e in tc.PROVIDER_ZONES.items():
             with self.subTest(name):

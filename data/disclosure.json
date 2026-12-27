@@ -6,7 +6,7 @@
   "rubric": {
    "location": [
     "nothing",
-    "country",
+    "country, or a list of sites",
     "region or grid zone",
     "per request, in the API response or logs"
    ],
@@ -1745,11 +1745,10 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
-     "quote": "operating in six countries total",
-     "date": "2026-03-02",
-     "checked": "2026-12-24",
-     "note": "Availability-zone docs now behind an access code, so 1 rather than 2. Six countries, so no single country zone."
+     "src": "https://docs.coreweave.com/platform/regions/all-availability-zones.md",
+     "quote": "View all CoreWeave Availability Zones, grouped by Super Region",
+     "checked": "2026-12-27",
+     "note": "Lists zones in the US, Canada, Sweden, Norway, Denmark, Spain and the UK. Nothing says which one runs a request to its shared inference service. Page undated."
     },
     "pue": {
      "g": 0,
@@ -1824,11 +1823,11 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://www.together.ai/blog/together-ai-expands-in-europe",
-     "quote": "in France, the UK, Italy, and Portugal",
-     "date": "2025-06-12",
-     "checked": "2026-12-24",
-     "note": "Countries only, several of them, so no single country zone."
+     "src": "https://www.prnewswire.com/news-releases/together-ai-continues-european-expansion-infrastructure-now-live-and-operational-in-sweden-302545683.html",
+     "quote": "Sweden is the newest addition to Together AI's global AI infrastructure network, powering its serverless inference API",
+     "date": "2025-09-04",
+     "checked": "2026-12-27",
+     "note": "The caller can keep some models in the United States, which is country level. Otherwise nothing says where a shared request runs. Other regions can be picked only for dedicated servers."
     },
     "pue": {
      "g": 0,
@@ -3389,10 +3388,11 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://www.nscale.com/",
-     "quote": "Nscale data centers Glomfjord Norway Narvik Norway Loughton United Kingdom",
+     "src": "https://www.nscale.com/press-releases/execution-at-scale",
+     "quote": "six active data centers in five countries",
      "checked": "2026-12-27",
-     "note": "Names its own sites. Does not say which one runs a request."
+     "note": "Its site names data centres in Norway, the UK, the US, Portugal and Iceland. Nothing says which one runs a request to the shared service.",
+     "date": "2026-10-01"
     },
     "pue": {
      "g": 0,

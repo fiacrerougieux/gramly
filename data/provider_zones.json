@@ -993,7 +993,8 @@
     },
     "Together": {
       "zones": [
-        "@US"
+        "@US",
+        "SE-SE3"
       ],
       "tags": {
         "us": [
@@ -1002,11 +1003,13 @@
       },
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
-      "basis": "Subprocessor list names 14 compute hosts (AWS, Oracle, Crusoe, Applied Digital, IREN, ...) including Maryland (US-MIDA-PJM) and Sweden (Sept 2025) capacity; US-eligible on us.openrouter.ai.",
+      "basis": "Together says its Sweden region powers its shared API (September 2025). Its subprocessor list also names US compute hosts, including Maryland. It publishes no traffic shares. The us tag stays in the US.",
       "sources": [
+        "https://www.prnewswire.com/news-releases/together-ai-continues-european-expansion-infrastructure-now-live-and-operational-in-sweden-302545683.html",
         "https://sub-processors.com/company/trust.together.ai",
         "https://www.together.ai/blog"
-      ]
+      ],
+      "routing_reviewed": "2026-12-27"
     },
     "Fireworks": {
       "zones": [
@@ -1042,7 +1045,7 @@
     },
     "BaseTen": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
       "tags": {
         "us": [
@@ -1051,12 +1054,12 @@
       },
       "pue_class": "neocloud_colo",
       "confidence": "unknown",
-      "basis": "The OpenRouter catalogue included baseten/fp4/us. US regional routing constrains eligible endpoints. For untagged global traffic the US mix is an assumption.",
+      "basis": "Baseten says the regions serving a shared model can change, so untagged requests use a global mix. The us tag stays in the US.",
       "sources": [
-        "https://openrouter.ai/docs/guides/features/in-region-routing",
-        "https://us.openrouter.ai/api/v1/models"
+        "https://docs.baseten.co/inference/model-apis/overview",
+        "https://openrouter.ai/docs/guides/features/in-region-routing"
       ],
-      "routing_reviewed": "2026-12-23"
+      "routing_reviewed": "2026-12-27"
     },
     "Parasail": {
       "zones": [
@@ -1234,27 +1237,28 @@
     },
     "Cloudflare": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
       "pue_class": "neocloud_colo",
-      "confidence": "inferred",
-      "basis": "Workers AI runs on a global GPU network. The US mix assumes US OpenRouter egress. Neither the egress nor the serving GPU is known from user location.",
+      "confidence": "unknown",
+      "basis": "Cloudflare says every service runs in every data centre, in 348 cities. It does not say which one ran a request, so we use a global mix.",
       "sources": [
+        "https://www.cloudflare.com/network/",
         "https://developers.cloudflare.com/workers-ai/"
       ],
-      "routing_reviewed": "2026-12-23"
+      "routing_reviewed": "2026-12-27"
     },
     "Novita": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
       "pue_class": "neocloud_colo",
-      "confidence": "inferred",
-      "basis": "Novita lists GPU infrastructure in several countries. The US mix is a proxy for the shared model API, whose routing is unknown.",
+      "confidence": "unknown",
+      "basis": "Novita lists GPU zones on six continents for rental. It does not say where its shared API runs, so we use a global mix.",
       "sources": [
         "https://blogs.novita.ai/gpu-regions-zones/"
       ],
-      "routing_reviewed": "2026-12-23"
+      "routing_reviewed": "2026-12-27"
     },
     "Friendli": {
       "zones": [
@@ -1395,14 +1399,17 @@
     },
     "SambaNova": {
       "zones": [
-        "US-CAL-CISO"
+        "US-CAL-CISO",
+        "JP"
       ],
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
-      "basis": "Docs: 'in a SambaNova data center'; Santa Clara area guessed from job ads.",
+      "basis": "SambaNova says its cloud servers are in the US and Japan. The US site is our guess from job ads in Santa Clara. It publishes no traffic shares.",
       "sources": [
+        "https://sambanova.ai/blog/start-building-with-the-fastest-deepseek-v3.1-terminus",
         "https://docs.sambanova.ai/docs/en/sambastack/getting-started/introduction"
-      ]
+      ],
+      "routing_reviewed": "2026-12-27"
     },
     "Chutes": {
       "zones": [
@@ -1933,7 +1940,11 @@
         "source": "https://www.nscale.com/"
       },
       "zones": [
-        "NO"
+        "NO",
+        "GB",
+        "US-TEX-ERCO",
+        "PT",
+        "IS"
       ],
       "pue": 1.15,
       "pue_band": [
@@ -1942,45 +1953,51 @@
         1.25
       ],
       "pue_class": "ai_factory",
-      "pue_source": "https://www.nscale.com/",
+      "pue_source": "https://www.nscale.com/service-overview",
       "confidence": "official",
-      "basis": "Vertically integrated AI cloud operating named liquid-cooled sites in Glomfjord and Narvik, Northern Norway (NO) on hydroelectric power; design target PUE ~1.10-1.15.",
+      "basis": "Nscale reports six active data centres in five countries (October 2026), and its site lists Norway, the UK, the US, Portugal and Iceland. It does not say which of them run its shared API, so this is an unweighted mean of the five. Ward County, Texas is live. West Virginia (due 2028) and North Carolina (not confirmed live) are left out. The PUE is a company-wide design target of 1.1 to 1.15, not a measurement.",
       "sources": [
-        "https://www.nscale.com/"
-      ]
+        "https://www.nscale.com/press-releases/execution-at-scale",
+        "https://www.nscale.com/ai-infrastructure"
+      ],
+      "routing_reviewed": "2026-12-27"
     },
     "Databricks": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
       "pue_class": "hyperscaler",
-      "confidence": "inferred",
-      "basis": "Databricks Mosaic AI Model Serving runs on customer-selected AWS, Azure or GCP cloud regions; OpenRouter serverless default assumed US hyperscaler fleet.",
+      "confidence": "unknown",
+      "basis": "Databricks processes a shared request in the caller's area, such as the Americas, Europe or Asia. The area depends on the customer, so we use a global mix.",
       "sources": [
-        "https://docs.databricks.com/"
-      ]
+        "https://docs.databricks.com/aws/en/resources/designated-services"
+      ],
+      "routing_reviewed": "2026-12-27"
     },
     "DigitalOcean": {
       "zones": [
-        "@US"
+        "@US",
+        "CA-ON"
       ],
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
-      "basis": "DigitalOcean Gradient AI / GPU Droplets (ex-Paperspace) across named US/EU colocation regions; OpenRouter serverless default assumed US.",
+      "basis": "DigitalOcean says its shared models run in the United States or Canada, with no choice of region. Toronto is its only Canadian region. It publishes no traffic shares.",
       "sources": [
-        "https://www.digitalocean.com/products/gradient"
-      ]
+        "https://docs.digitalocean.com/products/inference/details/data-privacy/"
+      ],
+      "routing_reviewed": "2026-12-27"
     },
     "Modal": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
       "pue_class": "neocloud_colo",
-      "confidence": "inferred",
-      "basis": "Modal serverless GPU cloud orchestrating multi-cloud US NVIDIA fleets; no per-request region published.",
+      "confidence": "unknown",
+      "basis": "Modal says it runs containers globally across several clouds unless the customer picks a region. Its default entry point is in Virginia, but the work can run elsewhere, so we use a global mix.",
       "sources": [
-        "https://modal.com/"
-      ]
+        "https://modal.com/docs/guide/region-selection"
+      ],
+      "routing_reviewed": "2026-12-27"
     }
   }
 }

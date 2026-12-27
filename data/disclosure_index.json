@@ -7,11 +7,11 @@
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-27). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
-      "data/disclosure.json": "a5fc14e1e919b3f1a0d2ea74c8169c5754bb457f60ef27a8e6128c1b2c07fe2c",
-      "data/scorecard.json": "819da54542669f8dcaa8605e1807277ed60951f4b1cef24d3fe2513d0eff86ad",
-      "data/provider_zones.json": "7f7de16c614952c655d7b0b0912da47f7ebeaba649be143908686d7cb21b7a5d",
+      "data/disclosure.json": "8b5cb8ccf39dfce31d8d1dd34b74917eb87627af8ad21ca437b35915a551277e",
+      "data/scorecard.json": "544328c3846fdd72b25e51095da320e0a370ee400677597cab0639222bf072e0",
+      "data/provider_zones.json": "44c266161afeac1262f781ea228a8868f5e7e892ee4507430e507b5748f8f1f4",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
-      "data/annual_intensity.json": "53168ea7fbbdba923c8fb89c39a1e8de88e874f2495509dcc3f4f3648d369a21",
+      "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
     },
     "criteria": [
@@ -38,7 +38,7 @@
     "rubric": {
       "location": [
         "nothing",
-        "country",
+        "country, or a list of sites",
         "region or grid zone",
         "per request, in the API response or logs"
       ],
@@ -138,7 +138,7 @@
     "maker_count": 20,
     "host_count": 27,
     "provider_count": 80,
-    "zone_count": 52,
+    "zone_count": 53,
     "hardware_count": 21,
     "google_cfe_region_count": 47,
     "s_tier_count": 0,
@@ -155,8 +155,8 @@
       "official": 17,
       "declared": 32,
       "reported": 5,
-      "inferred": 20,
-      "unknown": 6
+      "inferred": 16,
+      "unknown": 10
     },
     "published_pue_provider_count": 10,
     "btm_gas_provider_count": 4,
@@ -796,7 +796,7 @@
       "own_models_estimable": true,
       "spread_name_only": 33.9,
       "spread_today": 26.61,
-      "spread_full": 12.2,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 1,
@@ -972,11 +972,10 @@
       "grades": {
         "location": {
           "g": 1,
-          "src": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
-          "quote": "operating in six countries total",
-          "date": "2026-03-02",
-          "checked": "2026-12-24",
-          "note": "Availability-zone docs now behind an access code, so 1 rather than 2. Six countries, so no single country zone."
+          "src": "https://docs.coreweave.com/platform/regions/all-availability-zones.md",
+          "quote": "View all CoreWeave Availability Zones, grouped by Super Region",
+          "checked": "2026-12-27",
+          "note": "Lists zones in the US, Canada, Sweden, Norway, Denmark, Spain and the UK. Nothing says which one runs a request to its shared inference service. Page undated."
         },
         "pue": {
           "g": 0,
@@ -1055,15 +1054,16 @@
       "applicable_criteria": 6,
       "own_models_estimable": true,
       "spread_name_only": 33.9,
-      "spread_today": 4.06,
-      "spread_full": 4.11,
+      "spread_today": 20.41,
+      "spread_full": 8.81,
       "grades": {
         "location": {
           "g": 1,
-          "src": "https://www.nscale.com/",
-          "quote": "Nscale data centers Glomfjord Norway Narvik Norway Loughton United Kingdom",
+          "src": "https://www.nscale.com/press-releases/execution-at-scale",
+          "quote": "six active data centers in five countries",
+          "date": "2026-10-01",
           "checked": "2026-12-27",
-          "note": "Names its own sites. Does not say which one runs a request."
+          "note": "Its site names data centres in Norway, the UK, the US, Portugal and Iceland. Nothing says which one runs a request to the shared service."
         },
         "pue": {
           "g": 0,
@@ -1139,7 +1139,7 @@
       "own_models_estimable": true,
       "spread_name_only": 33.9,
       "spread_today": 31.85,
-      "spread_full": 12.2,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 1,
@@ -1222,8 +1222,8 @@
       "applicable_criteria": 6,
       "own_models_estimable": true,
       "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 11.98,
+      "spread_today": 33.9,
+      "spread_full": 11.7,
       "grades": {
         "location": {
           "g": 1,
@@ -1391,7 +1391,7 @@
       "applicable_criteria": 6,
       "own_models_estimable": true,
       "spread_name_only": 33.9,
-      "spread_today": 26.61,
+      "spread_today": 25.38,
       "spread_full": 12.2,
       "grades": {
         "location": {
@@ -1651,7 +1651,7 @@
       "own_models_estimable": true,
       "spread_name_only": 33.9,
       "spread_today": 26.61,
-      "spread_full": 12.2,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 1,
@@ -1735,7 +1735,7 @@
       "own_models_estimable": true,
       "spread_name_only": 33.9,
       "spread_today": 31.85,
-      "spread_full": 12.2,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 1,
@@ -2004,16 +2004,16 @@
       "applicable_criteria": 6,
       "own_models_estimable": true,
       "spread_name_only": 33.9,
-      "spread_today": 31.85,
+      "spread_today": 37.49,
       "spread_full": 12.2,
       "grades": {
         "location": {
           "g": 1,
-          "src": "https://www.together.ai/blog/together-ai-expands-in-europe",
-          "quote": "in France, the UK, Italy, and Portugal",
-          "date": "2025-06-12",
-          "checked": "2026-12-24",
-          "note": "Countries only, several of them, so no single country zone."
+          "src": "https://www.prnewswire.com/news-releases/together-ai-continues-european-expansion-infrastructure-now-live-and-operational-in-sweden-302545683.html",
+          "quote": "Sweden is the newest addition to Together AI's global AI infrastructure network, powering its serverless inference API",
+          "date": "2025-09-04",
+          "checked": "2026-12-27",
+          "note": "The caller can keep some models in the United States, which is country level. Otherwise nothing says where a shared request runs. Other regions can be picked only for dedicated servers."
         },
         "pue": {
           "g": 0,
@@ -6034,7 +6034,7 @@
       "name": "BaseTen",
       "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -6044,19 +6044,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -6299,9 +6307,9 @@
     },
     {
       "name": "Cloudflare",
-      "confidence": "inferred",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -6311,19 +6319,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -6513,9 +6529,9 @@
     },
     {
       "name": "Databricks",
-      "confidence": "inferred",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -6525,19 +6541,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "hyperscaler",
@@ -6757,7 +6781,8 @@
       "name": "DigitalOcean",
       "confidence": "inferred",
       "zones_raw": [
-        "@US"
+        "@US",
+        "CA-ON"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -6773,12 +6798,13 @@
         "US-TEN-TVA",
         "US-NW-NEVP",
         "US-NY-NYIS",
-        "US-NE-ISNE"
+        "US-NE-ISNE",
+        "CA-ON"
       ],
-      "zone_count": 14,
+      "zone_count": 15,
       "grid_intensity_g_per_kwh": {
         "min": 56.0,
-        "mid": 415.7,
+        "mid": 377.4,
         "max": 733.1
       },
       "pue_published": null,
@@ -6800,7 +6826,7 @@
       "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
-      "grid_midpoint_weighted": true,
+      "grid_midpoint_weighted": false,
       "has_zone_dates": false,
       "disclosure_company": "DigitalOcean (Gradient AI)",
       "disclosure_tier": "D"
@@ -7898,9 +7924,9 @@
     },
     {
       "name": "Modal",
-      "confidence": "inferred",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -7910,19 +7936,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -8334,9 +8368,9 @@
     },
     {
       "name": "Novita",
-      "confidence": "inferred",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -8346,19 +8380,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -8392,16 +8434,24 @@
       "name": "Nscale",
       "confidence": "official",
       "zones_raw": [
-        "NO"
+        "NO",
+        "GB",
+        "US-TEX-ERCO",
+        "PT",
+        "IS"
       ],
       "resolved_zones": [
-        "NO"
+        "NO",
+        "GB",
+        "US-TEX-ERCO",
+        "PT",
+        "IS"
       ],
-      "zone_count": 1,
+      "zone_count": 5,
       "grid_intensity_g_per_kwh": {
-        "min": 28.1,
-        "mid": 28.1,
-        "max": 28.1
+        "min": 27.8,
+        "mid": 164.7,
+        "max": 422.3
       },
       "pue_published": 1.15,
       "pue_class": "ai_factory",
@@ -8410,7 +8460,7 @@
         1.15,
         1.25
       ],
-      "pue_source": "https://www.nscale.com/",
+      "pue_source": "https://www.nscale.com/service-overview",
       "has_zone_pue": false,
       "has_btm_gas": false,
       "btm_zones": [],
@@ -8999,16 +9049,18 @@
       "name": "SambaNova",
       "confidence": "inferred",
       "zones_raw": [
-        "US-CAL-CISO"
+        "US-CAL-CISO",
+        "JP"
       ],
       "resolved_zones": [
-        "US-CAL-CISO"
+        "US-CAL-CISO",
+        "JP"
       ],
-      "zone_count": 1,
+      "zone_count": 2,
       "grid_intensity_g_per_kwh": {
         "min": 277.0,
-        "mid": 277.0,
-        "max": 277.0
+        "mid": 377.1,
+        "max": 477.3
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -9361,7 +9413,8 @@
       "name": "Together",
       "confidence": "inferred",
       "zones_raw": [
-        "@US"
+        "@US",
+        "SE-SE3"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -9377,12 +9430,13 @@
         "US-TEN-TVA",
         "US-NW-NEVP",
         "US-NY-NYIS",
-        "US-NE-ISNE"
+        "US-NE-ISNE",
+        "SE-SE3"
       ],
-      "zone_count": 14,
+      "zone_count": 15,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
+        "min": 35.3,
+        "mid": 373.1,
         "max": 733.1
       },
       "pue_published": null,
@@ -9410,7 +9464,7 @@
       ],
       "has_served_catalog": false,
       "has_zone_weights": false,
-      "grid_midpoint_weighted": true,
+      "grid_midpoint_weighted": false,
       "has_zone_dates": false,
       "disclosure_company": "Together",
       "disclosure_tier": "D"
@@ -9895,6 +9949,16 @@
     {
       "zone": "PL",
       "intensity_lifecycle_g_per_kwh": 588.6,
+      "direct_intensity_g_per_kwh": null,
+      "year": 2025,
+      "source": "ember",
+      "source_name": "Ember Yearly Electricity Data (via Our World in Data, CC BY 4.0)",
+      "basis": "lifecycle",
+      "note": null
+    },
+    {
+      "zone": "PT",
+      "intensity_lifecycle_g_per_kwh": 127.9,
       "direct_intensity_g_per_kwh": null,
       "year": 2025,
       "source": "ember",

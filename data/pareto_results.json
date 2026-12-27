@@ -221,8 +221,8 @@
    "usageCov": 100.0
   },
   "glm-5": {
-   "act": 37.82,
-   "actG": 416,
+   "act": 35.92,
+   "actG": 395,
    "actProv": "Novita",
    "actShare": 40.3,
    "cProxy": false,
@@ -322,8 +322,8 @@
    "usageCov": 96.5
   },
   "minimax-m2": {
-   "act": 40.23,
-   "actG": 416,
+   "act": 38.22,
+   "actG": 395,
    "actProv": "Novita",
    "actShare": 25.0,
    "cProxy": false,
