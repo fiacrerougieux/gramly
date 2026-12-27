@@ -2,7 +2,11 @@
 
 This check complements the [serving experiment](../../reports/Serving%20experiment.md). **All example readings are synthetic.** The files illustrate what we can calculate from an existing export. An operator can provide their original export format.
 
+To compare your own server with our estimate and share the result, start with [Share a meter reading](SHARE_A_READING.md).
+
 **Only have an afternoon?** Use the [short test](SHORT_TEST.md). It takes three readings and its predictions are already frozen.
+
+To compare a supplier's energy claim with a reading, see the [sample check](SAMPLE_CHECK.md) and [what energy per token means](ENERGY_PER_TOKEN.md). Copy the fields of `SAMPLE_CLAIM` in [check_number.py](check_number.py) into a JSON file, then run `python3 -m studies.server_meter.check_number RUN_FOLDER CLAIM.json` from the repository root.
 
 ## Smallest useful trial
 
