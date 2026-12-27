@@ -18,12 +18,12 @@ The tables compare rankings even when the router abstains. Carbon differences us
 |---|---|---:|---:|---:|---:|---:|
 | Conservative (`high`) | Grid-only (`PUE x I`) | 17 | **9/17 (52.9%)** | +40.2% | +35.5% | -17.8% |
 | Conservative (`high`) | Static annual-mean placement | 17 | **0/17 (0.0%)** | +0.0% | +0.0% | - |
-| Conservative (`high`) | Carbon-blind default (equal-weight mean) | 17 | **14/17 (82.4%)** | +45.0% | +57.7% | -2.3% |
+| Conservative (`high`) | Carbon-blind default (equal-weight mean) | 17 | **14/17 (82.4%)** | +44.9% | +57.6% | -2.3% |
 | Conservative (`high`) | Cheapest (`:floor`) | 17 | **7/17 (41.2%)** | +55.7% | +64.6% | +333.8% |
 | Conservative (`high`) | Fastest (`:nitro`) | 0 | - | - | - | - |
 | Midpoint (`mid`) | Grid-only (`PUE x I`) | 17 | **2/17 (11.8%)** | +16.2% | +25.3% | -14.8% |
 | Midpoint (`mid`) | Static annual-mean placement | 17 | **0/17 (0.0%)** | +0.0% | +0.0% | - |
-| Midpoint (`mid`) | Carbon-blind default (equal-weight mean) | 17 | **14/17 (82.4%)** | +45.0% | +57.7% | -2.3% |
+| Midpoint (`mid`) | Carbon-blind default (equal-weight mean) | 17 | **14/17 (82.4%)** | +44.9% | +57.6% | -2.3% |
 | Midpoint (`mid`) | Cheapest (`:floor`) | 17 | **7/17 (41.2%)** | +55.7% | +64.6% | +333.8% |
 | Midpoint (`mid`) | Fastest (`:nitro`) | 0 | - | - | - | - |
 

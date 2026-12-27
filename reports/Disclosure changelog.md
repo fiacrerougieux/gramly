@@ -37,7 +37,12 @@ We apply today's weights and tier rules to the grades recorded at each review. E
 
 - Companies added (2): GreenPT, Neuralwatt
 - Providers added (2): GreenPT, Neuralwatt
+- Provider **BaseTen**: zones added: @GLOBAL; zones removed: @US
+- Provider **Cloudflare**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
+- Provider **Databricks**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **DigitalOcean**: zones added: CA-ON
+- Provider **Modal**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
+- Provider **Novita**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **Nscale**: zones added: GB, IS, PT, US-TEX-ERCO
 - Provider **SambaNova**: zones added: JP
 - Provider **Together**: zones added: SE-SE3

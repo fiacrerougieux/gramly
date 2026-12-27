@@ -173,10 +173,10 @@ class Release(unittest.TestCase):
         self.assertEqual(summary["endpoints"], sum(p["endpoints"] for p in tables["providers"]))
         self.assertEqual(summary["groups"], len(tables["placements"]))
         self.assertEqual(summary["abstentions"], json.loads(value.study.audit.DEFAULT_MANIFEST.read_text())["headline"]["n_abstain"])
-        self.assertAlmostEqual(summary["reduction_pct"], 10.430955, places=5)
-        self.assertAlmostEqual(summary["noisy_reduction_pct"], 2.5556463, places=5)
+        self.assertAlmostEqual(summary["reduction_pct"], 10.5373606, places=5)
+        self.assertAlmostEqual(summary["noisy_reduction_pct"], 2.6170807, places=5)
         self.assertAlmostEqual(summary["base_mg"] - summary["pue_only_mg"], 0.0292178, places=6)
-        self.assertAlmostEqual(summary["pue_after_zone_mg"], 1.97193432, places=6)
+        self.assertAlmostEqual(summary["pue_after_zone_mg"], 1.9383018, places=6)
         self.assertAlmostEqual(summary["zone_and_pue_mg"] + summary["pue_after_zone_mg"], summary["known_mg"])
         self.assertEqual((summary["noisy_helped"], summary["zone_and_pue_helped"]), (10, 13))
         decisions = tables["decisions"]
@@ -185,7 +185,7 @@ class Release(unittest.TestCase):
         self.assertIsNone(next(row for row in decisions if row["field"] == "location+pue")["host_full"])
         self.assertEqual(max(tables["providers"], key=lambda p: p["noisy_reduction_mg"])["provider"], "DeepInfra")
         self.assertEqual((summary["helped"], summary["pue_switch"], summary["wide_pue_switch"]), (13, 1, 2))
-        self.assertEqual((summary["recommend"], summary["withdraw"], summary["unchanged"]), (30, 4, 25))
+        self.assertEqual((summary["recommend"], summary["withdraw"], summary["unchanged"]), (32, 4, 24))
         for table in tables.values():
             for row in table:
                 if "location_grade" in row and row["linked_role"] != "host":

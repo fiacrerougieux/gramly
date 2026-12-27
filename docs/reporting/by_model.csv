@@ -16,7 +16,7 @@ meta-llama/llama-3.1-8b-instruct,DeepInfra,1.330491252,0.171865135,1.330491252,0
 meta-llama/llama-3.1-8b-instruct,Groq,1.682946248,0.0,1.682946248,0.0,False
 meta-llama/llama-3.3-70b-instruct,AkashML,7.924666718,1.989161339,15.34488773,7.924666718,True
 meta-llama/llama-3.3-70b-instruct,Amazon Bedrock,0.0,0.0,0.0,0.0,False
-meta-llama/llama-3.3-70b-instruct,Cloudflare,4.211346032,1.128386284,5.496588898,0.0,False
+meta-llama/llama-3.3-70b-instruct,Cloudflare,7.924666718,1.989161339,15.34488773,0.0,False
 meta-llama/llama-3.3-70b-instruct,CoreWeave,7.852151082,0.814030069,7.852151082,0.0,False
 meta-llama/llama-3.3-70b-instruct,DeepInfra,14.760511031,4.26899694,18.689121318,14.760511031,True
 meta-llama/llama-3.3-70b-instruct,Groq,10.996392839,0.0,10.996392839,0.0,False
@@ -31,7 +31,7 @@ moonshotai/kimi-k2.5,Amazon Bedrock,0.0,0.0,0.0,0.0,True
 moonshotai/kimi-k2.5,SiliconFlow,6.049049349,1.594504811,11.078844962,6.049049349,True
 openai/gpt-oss-120b,AkashML,1.313584082,0.0,2.805973107,3.146287066,True
 openai/gpt-oss-120b,Amazon Bedrock,0.0,0.0,0.0,0.0,False
-openai/gpt-oss-120b,BaseTen,1.016157878,0.0,1.230215348,0.0,False
+openai/gpt-oss-120b,BaseTen,2.486157201,0.0,4.31877793,0.0,False
 openai/gpt-oss-120b,Cerebras,0.0,0.0,0.0,0.0,False
 openai/gpt-oss-120b,CoreWeave,2.198856966,0.0,2.198856966,2.332793718,True
 openai/gpt-oss-120b,Crusoe,7.501840198,0.0,7.501840198,15.013444132,True
@@ -40,7 +40,7 @@ openai/gpt-oss-120b,DigitalOcean,1.348699463,0.0,1.348699463,0.0,False
 openai/gpt-oss-120b,Google,1.407343269,0.0,3.000504003,0.0,False
 openai/gpt-oss-120b,Groq,2.485066375,0.0,2.485066375,0.0,False
 openai/gpt-oss-120b,Near AI,1.313584082,0.0,2.805973107,3.146287066,True
-openai/gpt-oss-120b,Nebius,2.937425351,0.0,2.937425351,0.0,False
+openai/gpt-oss-120b,Nebius,2.937425351,0.0,3.414638149,0.0,False
 openai/gpt-oss-120b,Parasail,1.313584082,0.0,2.805973107,0.0,False
 openai/gpt-oss-120b,PrimeIntellect,1.313584082,0.0,2.805973107,0.0,False
 openai/gpt-oss-120b,SambaNova,0.0,0.0,0.0,0.0,False

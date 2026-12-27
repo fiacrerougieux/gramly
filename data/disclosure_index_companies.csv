@@ -6,18 +6,18 @@ Crusoe,host,,Crusoe,A,16,39,41.0,4,2,7,4,6,yes,33.9,27.96,12.1,1,undisclosed,pub
 GreenPT,host,,GreenPT,B,13,39,33.3,5,4,7,5,6,yes,33.9,13.68,6.4,1,undisclosed,headline_only_unbounded,1,2,1,na,1,1,0,na
 Google Cloud (Vertex),host,,Google,B,12,39,30.8,6,4,6,5,6,yes,33.9,8.04,11.94,1,undisclosed,undisclosed,1,2,1,na,0,3,1,na
 Nebius,host,,Nebius,C,11,39,28.2,7,5,8,5,6,yes,33.9,24.84,6.27,1,undisclosed,undisclosed,1,2,1,na,0,2,1,na
-Cloudflare (Workers AI),host,,Cloudflare,C,8,39,20.5,8,8,9,3,6,yes,33.9,26.61,12.2,0,undisclosed,undisclosed,1,0,1,na,0,2,0,na
+Cloudflare (Workers AI),host,,Cloudflare,C,8,39,20.5,8,8,9,3,6,yes,33.9,26.61,11.95,0,undisclosed,undisclosed,1,0,1,na,0,2,0,na
 Cerebras,host,,Cerebras,D,7,39,17.9,9,9,10,3,6,yes,33.9,33.05,12.25,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
 CoreWeave,host,,CoreWeave,D,7,39,17.9,9,9,10,3,6,yes,33.9,27.48,12.14,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
 Nscale,host,,Nscale,D,7,39,17.9,9,9,10,3,6,yes,33.9,20.41,8.81,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
-Baseten,host,,BaseTen,D,6,39,15.4,12,12,13,2,6,yes,33.9,31.85,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-Databricks (Mosaic AI),host,,Databricks,D,6,39,15.4,12,12,13,2,6,yes,33.9,26.61,11.98,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+Baseten,host,,BaseTen,D,6,39,15.4,12,12,13,2,6,yes,33.9,31.85,11.95,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+Databricks (Mosaic AI),host,,Databricks,D,6,39,15.4,12,12,13,2,6,yes,33.9,33.9,11.7,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 DeepInfra,host,,DeepInfra,D,6,39,15.4,12,12,13,2,6,yes,33.9,24.11,6.28,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 DigitalOcean (Gradient AI),host,,DigitalOcean,D,6,39,15.4,12,12,13,2,6,yes,33.9,25.38,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 Fireworks,host,,Fireworks,D,6,39,15.4,12,12,13,2,6,yes,33.9,38.18,11.95,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 Groq,host,,Groq,D,6,39,15.4,12,12,13,2,6,yes,33.9,38.29,11.89,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-Modal,host,,Modal,D,6,39,15.4,12,12,13,2,6,yes,33.9,26.61,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-Novita AI,host,,Novita,D,6,39,15.4,12,12,13,2,6,yes,33.9,31.85,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+Modal,host,,Modal,D,6,39,15.4,12,12,13,2,6,yes,33.9,26.61,11.95,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+Novita AI,host,,Novita,D,6,39,15.4,12,12,13,2,6,yes,33.9,31.85,11.95,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 SambaNova,host,,SambaNova,D,6,39,15.4,12,12,13,2,6,yes,33.9,26.61,11.33,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
 SiliconFlow,host,,SiliconFlow,D,6,39,15.4,12,6,23,2,6,yes,33.9,33.9,12.16,0,undisclosed,headline_only_unbounded,0,0,1,na,1,0,0,na
 Together,host,,Together,D,6,39,15.4,12,12,13,2,6,yes,33.9,37.49,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na

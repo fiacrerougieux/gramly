@@ -45,6 +45,9 @@ class ProviderZones(unittest.TestCase):
             with self.subTest(name):
                 self.assertLessEqual(want, set(tc._expand(tc.candidate_zones(name)[0])))
         self.assertNotIn("SE-SE3", tc._expand(tc.candidate_zones("Together", "together/us")[0]))
+        for name in ("Cloudflare", "Databricks", "Modal", "Novita", "BaseTen"):
+            self.assertEqual(tc.candidate_zones(name), (tc._expand(["@GLOBAL"]), "unknown"))
+        self.assertEqual(tc.candidate_zones("BaseTen", "baseten/fp4/us")[0], tc._expand(["@US"]))
 
     def test_entries_well_formed(self):
         for name, e in tc.PROVIDER_ZONES.items():

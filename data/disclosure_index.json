@@ -8,8 +8,8 @@
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-27). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
       "data/disclosure.json": "8b5cb8ccf39dfce31d8d1dd34b74917eb87627af8ad21ca437b35915a551277e",
-      "data/scorecard.json": "f60574a2d0263675f7b8e9a8f831b37105976d74936308c32c6005a9436264b1",
-      "data/provider_zones.json": "7c7fc070b12187f1106f9292487321fc5e9fcb54057b119036e0c925fb433028",
+      "data/scorecard.json": "544328c3846fdd72b25e51095da320e0a370ee400677597cab0639222bf072e0",
+      "data/provider_zones.json": "44c266161afeac1262f781ea228a8868f5e7e892ee4507430e507b5748f8f1f4",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
@@ -155,8 +155,8 @@
       "official": 17,
       "declared": 32,
       "reported": 5,
-      "inferred": 20,
-      "unknown": 6
+      "inferred": 16,
+      "unknown": 10
     },
     "published_pue_provider_count": 10,
     "btm_gas_provider_count": 4,
@@ -796,7 +796,7 @@
       "own_models_estimable": true,
       "spread_name_only": 33.9,
       "spread_today": 26.61,
-      "spread_full": 12.2,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 1,
@@ -1139,7 +1139,7 @@
       "own_models_estimable": true,
       "spread_name_only": 33.9,
       "spread_today": 31.85,
-      "spread_full": 12.2,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 1,
@@ -1222,8 +1222,8 @@
       "applicable_criteria": 6,
       "own_models_estimable": true,
       "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 11.98,
+      "spread_today": 33.9,
+      "spread_full": 11.7,
       "grades": {
         "location": {
           "g": 1,
@@ -1651,7 +1651,7 @@
       "own_models_estimable": true,
       "spread_name_only": 33.9,
       "spread_today": 26.61,
-      "spread_full": 12.2,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 1,
@@ -1735,7 +1735,7 @@
       "own_models_estimable": true,
       "spread_name_only": 33.9,
       "spread_today": 31.85,
-      "spread_full": 12.2,
+      "spread_full": 11.95,
       "grades": {
         "location": {
           "g": 1,
@@ -6034,7 +6034,7 @@
       "name": "BaseTen",
       "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -6044,19 +6044,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -6299,9 +6307,9 @@
     },
     {
       "name": "Cloudflare",
-      "confidence": "inferred",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -6311,19 +6319,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -6513,9 +6529,9 @@
     },
     {
       "name": "Databricks",
-      "confidence": "inferred",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -6525,19 +6541,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "hyperscaler",
@@ -7900,9 +7924,9 @@
     },
     {
       "name": "Modal",
-      "confidence": "inferred",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -7912,19 +7936,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",
@@ -8336,9 +8368,9 @@
     },
     {
       "name": "Novita",
-      "confidence": "inferred",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -8348,19 +8380,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "neocloud_colo",

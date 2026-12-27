@@ -3,7 +3,7 @@
   "index_version": "0.13.0-2026-12-27",
   "index_date": "2026-12-27",
   "snapshot": "2026-12-05",
-  "audit_digest": "540d8f7b258a29c7d5ffe9ef768a6942b317a5df8c6ddbcb8e56735c5fed7a72",
+  "audit_digest": "bb91087ed9757287bc059ce1bc07f830a61249e5c72e703760a88549f0cd87bd",
   "workload": {
     "prompt_tokens": 1500,
     "output_tokens": 500
@@ -15,7 +15,7 @@
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "2418f10dd7ebb169ba84afb5787770406a5fa9377ccf29bcbb50112b70713272",
+      "sha256": "b2ce7eda751d133045ae6c6ddb5f34b0f9e3ae2206c1c9c4f3827acbf9de813f",
       "scope": "Company grades and provider links"
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "f06cbc9310739903ca832d841855aee0fb4536c4399089af2c9e75d1747ecdd8",
+      "sha256": "833a00962455dea16c8746e38c06dccd7e6348ac957c7a64dbf80fbbb0c15ff7",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {
@@ -91,39 +91,39 @@
   "routing": {
     "models": 17,
     "endpoints": 97,
-    "groups": 76,
-    "multizone": 59,
+    "groups": 77,
+    "multizone": 60,
     "abstentions": 15,
     "pue_switch": 1,
     "wide_pue_switch": 2,
-    "recommend": 30,
+    "recommend": 32,
     "withdraw": 4,
     "reverse": 0,
-    "unchanged": 25,
+    "unchanged": 24,
     "host": 77,
     "maker": 4,
     "unlinked": 16,
     "base_mg": 1841.728127283,
-    "known_mg": 1649.61828932,
+    "known_mg": 1647.658593859,
     "helped": 13,
-    "reduction_pct": 10.430955314,
+    "reduction_pct": 10.537360566,
     "equal_base_mg": 1807.27780542,
-    "equal_known_mg": 1569.863435811,
+    "equal_known_mg": 1566.332641143,
     "equal_helped": 13,
-    "equal_reduction_pct": 13.136573077,
+    "equal_reduction_pct": 13.33193843,
     "capped_base_mg": 1885.5202676,
     "capped_known_mg": 1709.679298629,
     "capped_helped": 11,
     "capped_reduction_pct": 9.325859392,
     "noisy_base_mg": 1841.728127283,
-    "noisy_known_mg": 1794.66006986,
+    "noisy_known_mg": 1793.528616653,
     "noisy_helped": 10,
-    "noisy_reduction_pct": 2.555646337,
+    "noisy_reduction_pct": 2.61708066,
     "pue_only_mg": 1841.698909467,
     "pue_only_helped": 1,
-    "zone_and_pue_mg": 1647.646354996,
+    "zone_and_pue_mg": 1645.720292047,
     "zone_and_pue_helped": 13,
-    "pue_after_zone_mg": 1.971934324,
+    "pue_after_zone_mg": 1.938301812,
     "pue_after_zone_helped": 12
   },
   "allocation": {
@@ -260,10 +260,10 @@
         "model": "meta-llama/llama-3.3-70b-instruct",
         "endpoints": 7,
         "base_mg": 82.016223546,
-        "known_mg": 42.275595438,
-        "reduction_mg": 39.740628108,
+        "known_mg": 40.569242753,
+        "reduction_mg": 41.446980792,
         "equal_base_mg": 82.016223546,
-        "equal_known_mg": 34.651505922,
+        "equal_known_mg": 31.45093504,
         "capped_endpoints": 3,
         "capped_base_mg": 82.016223546,
         "capped_known_mg": 55.40952711,
@@ -271,10 +271,10 @@
         "wide_pue_switch": false,
         "initial_recommendation": null,
         "noisy_base_mg": 82.016223546,
-        "noisy_known_mg": 71.167969511,
+        "noisy_known_mg": 70.182095451,
         "pue_only_mg": 82.016223546,
-        "zone_and_pue_mg": 41.974659759,
-        "pue_after_zone_mg": 0.300935679
+        "zone_and_pue_mg": 40.302230221,
+        "pue_after_zone_mg": 0.267012532
       },
       {
         "model": "meta-llama/llama-4-scout",
@@ -340,10 +340,10 @@
         "model": "openai/gpt-oss-120b",
         "endpoints": 21,
         "base_mg": 23.79160154,
-        "known_mg": 7.292607468,
-        "reduction_mg": 16.498994072,
+        "known_mg": 7.039264691,
+        "reduction_mg": 16.752336849,
         "equal_base_mg": 23.79160154,
-        "equal_known_mg": 6.405492892,
+        "equal_known_mg": 6.075269106,
         "capped_endpoints": 6,
         "capped_base_mg": 42.570611375,
         "capped_known_mg": 18.652102743,
@@ -351,10 +351,10 @@
         "wide_pue_switch": false,
         "initial_recommendation": null,
         "noisy_base_mg": 23.79160154,
-        "noisy_known_mg": 21.353322215,
+        "noisy_known_mg": 21.207743068,
         "pue_only_mg": 23.79160154,
-        "zone_and_pue_mg": 7.276099781,
-        "pue_after_zone_mg": 0.016507687
+        "zone_and_pue_mg": 7.022466369,
+        "pue_after_zone_mg": 0.016798322
       },
       {
         "model": "openai/gpt-oss-20b",
@@ -788,6 +788,24 @@
       },
       {
         "model": "meta-llama/llama-3.3-70b-instruct",
+        "provider": "Cloudflare",
+        "company": "Cloudflare (Workers AI)",
+        "linked_role": "host",
+        "location_grade": 1,
+        "checked": "2026-12-24",
+        "recheck_failed": null,
+        "endpoints": "cloudflare/fp8",
+        "endpoint_count": 1,
+        "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
+        "zone_count": 22,
+        "reduction_mg": 7.924666718,
+        "p_recommend": 0.086,
+        "p_withdraw": 0,
+        "p_reverse": 0,
+        "p_unchanged": 0.914
+      },
+      {
+        "model": "meta-llama/llama-3.3-70b-instruct",
         "provider": "AkashML",
         "company": null,
         "linked_role": "unlinked",
@@ -821,24 +839,6 @@
         "p_withdraw": 0,
         "p_reverse": 0,
         "p_unchanged": 0.914
-      },
-      {
-        "model": "meta-llama/llama-3.3-70b-instruct",
-        "provider": "Cloudflare",
-        "company": "Cloudflare (Workers AI)",
-        "linked_role": "host",
-        "location_grade": 1,
-        "checked": "2026-12-24",
-        "recheck_failed": null,
-        "endpoints": "cloudflare/fp8",
-        "endpoint_count": 1,
-        "zones": "US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
-        "zone_count": 14,
-        "reduction_mg": 4.211346032,
-        "p_recommend": 0.059,
-        "p_withdraw": 0,
-        "p_reverse": 0,
-        "p_unchanged": 0.941
       },
       {
         "model": "meta-llama/llama-3.3-70b-instruct",
@@ -1118,15 +1118,33 @@
         "location_grade": 1,
         "checked": "2026-12-24",
         "recheck_failed": null,
-        "endpoints": "baseten/fp4|baseten/fp4/us",
-        "endpoint_count": 2,
+        "endpoints": "baseten/fp4",
+        "endpoint_count": 1,
+        "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
+        "zone_count": 22,
+        "reduction_mg": 1.557316236,
+        "p_recommend": 0.086,
+        "p_withdraw": 0,
+        "p_reverse": 0,
+        "p_unchanged": 0.914
+      },
+      {
+        "model": "openai/gpt-oss-120b",
+        "provider": "BaseTen",
+        "company": "Baseten",
+        "linked_role": "host",
+        "location_grade": 1,
+        "checked": "2026-12-24",
+        "recheck_failed": null,
+        "endpoints": "baseten/fp4/us",
+        "endpoint_count": 1,
         "zones": "US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 14,
         "reduction_mg": 1.016157878,
-        "p_recommend": 0,
+        "p_recommend": 0.059,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 1.0
+        "p_unchanged": 0.941
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1976,9 +1994,25 @@
         "helped": 2,
         "eligible_models": 1,
         "reduction_mg": 9.517962423,
-        "equal_reduction_mg": 9.517962423,
+        "equal_reduction_mg": 9.995175221,
         "capped_reduction_mg": 6.580537072,
         "noisy_reduction_mg": 2.347334335
+      },
+      {
+        "provider": "Cloudflare",
+        "company": "Cloudflare (Workers AI)",
+        "linked_role": "host",
+        "location_grade": 1,
+        "checked": "2026-12-24",
+        "recheck_failed": null,
+        "endpoints": 1,
+        "models": 1,
+        "helped": 1,
+        "eligible_models": 0,
+        "reduction_mg": 7.924666718,
+        "equal_reduction_mg": 15.34488773,
+        "capped_reduction_mg": 0.0,
+        "noisy_reduction_mg": 1.989161339
       },
       {
         "provider": "Crusoe",
@@ -2013,20 +2047,20 @@
         "noisy_reduction_mg": 2.056145086
       },
       {
-        "provider": "Cloudflare",
-        "company": "Cloudflare (Workers AI)",
+        "provider": "BaseTen",
+        "company": "Baseten",
         "linked_role": "host",
         "location_grade": 1,
         "checked": "2026-12-24",
         "recheck_failed": null,
-        "endpoints": 1,
+        "endpoints": 2,
         "models": 1,
         "helped": 1,
         "eligible_models": 0,
-        "reduction_mg": 4.211346032,
-        "equal_reduction_mg": 5.496588898,
+        "reduction_mg": 2.486157201,
+        "equal_reduction_mg": 4.31877793,
         "capped_reduction_mg": 0.0,
-        "noisy_reduction_mg": 1.128386284
+        "noisy_reduction_mg": 0.0
       },
       {
         "provider": "Together",
@@ -2122,22 +2156,6 @@
         "reduction_mg": 1.313584082,
         "equal_reduction_mg": 2.805973107,
         "capped_reduction_mg": 3.146287066,
-        "noisy_reduction_mg": 0.0
-      },
-      {
-        "provider": "BaseTen",
-        "company": "Baseten",
-        "linked_role": "host",
-        "location_grade": 1,
-        "checked": "2026-12-24",
-        "recheck_failed": null,
-        "endpoints": 2,
-        "models": 1,
-        "helped": 1,
-        "eligible_models": 0,
-        "reduction_mg": 1.016157878,
-        "equal_reduction_mg": 1.230215348,
-        "capped_reduction_mg": 0.0,
         "noisy_reduction_mg": 0.0
       },
       {
@@ -2474,9 +2492,9 @@
       {
         "model": "meta-llama/llama-3.3-70b-instruct",
         "provider": "Cloudflare",
-        "reduction_mg": 4.211346032,
-        "noisy_reduction_mg": 1.128386284,
-        "equal_reduction_mg": 5.496588898,
+        "reduction_mg": 7.924666718,
+        "noisy_reduction_mg": 1.989161339,
+        "equal_reduction_mg": 15.34488773,
         "capped_reduction_mg": 0.0,
         "eligible": false
       },
@@ -2609,9 +2627,9 @@
       {
         "model": "openai/gpt-oss-120b",
         "provider": "BaseTen",
-        "reduction_mg": 1.016157878,
+        "reduction_mg": 2.486157201,
         "noisy_reduction_mg": 0.0,
-        "equal_reduction_mg": 1.230215348,
+        "equal_reduction_mg": 4.31877793,
         "capped_reduction_mg": 0.0,
         "eligible": false
       },
@@ -2692,7 +2710,7 @@
         "provider": "Nebius",
         "reduction_mg": 2.937425351,
         "noisy_reduction_mg": 0.0,
-        "equal_reduction_mg": 2.937425351,
+        "equal_reduction_mg": 3.414638149,
         "capped_reduction_mg": 0.0,
         "eligible": false
       },
@@ -4395,9 +4413,9 @@
         "models": 17,
         "helped": 13,
         "before_mg": 1841.728127283,
-        "after_mg": 1649.61828932,
-        "reduction_mg": 192.109837963,
-        "reduction_pct": 10.430955314,
+        "after_mg": 1647.658593859,
+        "reduction_mg": 194.069533424,
+        "reduction_pct": 10.537360566,
         "reporting_use": "Check actual zones and failover before matching grid factors."
       },
       {
@@ -4413,9 +4431,9 @@
         "models": 17,
         "helped": 10,
         "before_mg": 1841.728127283,
-        "after_mg": 1794.66006986,
-        "reduction_mg": 47.068057423,
-        "reduction_pct": 2.555646337,
+        "after_mg": 1793.528616653,
+        "reduction_mg": 48.19951063,
+        "reduction_pct": 2.61708066,
         "reporting_use": "Test a fallible message before using it as placement evidence."
       },
       {
@@ -4449,9 +4467,9 @@
         "models": 17,
         "helped": 13,
         "before_mg": 1841.728127283,
-        "after_mg": 1647.646354996,
-        "reduction_mg": 194.081772287,
-        "reduction_pct": 10.538025098,
+        "after_mg": 1645.720292047,
+        "reduction_mg": 196.007835236,
+        "reduction_pct": 10.642604211,
         "reporting_use": "Match facility overhead to the actual sites and hours."
       },
       {
@@ -4466,10 +4484,10 @@
         "maker_full": 0,
         "models": 17,
         "helped": 12,
-        "before_mg": 1649.61828932,
-        "after_mg": 1647.646354996,
-        "reduction_mg": 1.971934324,
-        "reduction_pct": 0.119538825,
+        "before_mg": 1647.658593859,
+        "after_mg": 1645.720292047,
+        "reduction_mg": 1.938301812,
+        "reduction_pct": 0.117639772,
         "reporting_use": "Use the same facility boundary across statements."
       },
       {

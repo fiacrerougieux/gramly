@@ -1045,7 +1045,7 @@
     },
     "BaseTen": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
       "tags": {
         "us": [
@@ -1054,12 +1054,12 @@
       },
       "pue_class": "neocloud_colo",
       "confidence": "unknown",
-      "basis": "The OpenRouter catalogue included baseten/fp4/us. US regional routing constrains eligible endpoints. For untagged global traffic the US mix is an assumption.",
+      "basis": "Baseten says the regions serving a shared model can change, so untagged requests use a global mix. The us tag stays in the US.",
       "sources": [
-        "https://openrouter.ai/docs/guides/features/in-region-routing",
-        "https://us.openrouter.ai/api/v1/models"
+        "https://docs.baseten.co/inference/model-apis/overview",
+        "https://openrouter.ai/docs/guides/features/in-region-routing"
       ],
-      "routing_reviewed": "2026-12-23"
+      "routing_reviewed": "2026-12-27"
     },
     "Parasail": {
       "zones": [
@@ -1237,27 +1237,28 @@
     },
     "Cloudflare": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
       "pue_class": "neocloud_colo",
-      "confidence": "inferred",
-      "basis": "Workers AI runs on a global GPU network. The US mix assumes US OpenRouter egress. Neither the egress nor the serving GPU is known from user location.",
+      "confidence": "unknown",
+      "basis": "Cloudflare says every service runs in every data centre, in 348 cities. It does not say which one ran a request, so we use a global mix.",
       "sources": [
+        "https://www.cloudflare.com/network/",
         "https://developers.cloudflare.com/workers-ai/"
       ],
-      "routing_reviewed": "2026-12-23"
+      "routing_reviewed": "2026-12-27"
     },
     "Novita": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
       "pue_class": "neocloud_colo",
-      "confidence": "inferred",
-      "basis": "Novita lists GPU infrastructure in several countries. The US mix is a proxy for the shared model API, whose routing is unknown.",
+      "confidence": "unknown",
+      "basis": "Novita lists GPU zones on six continents for rental. It does not say where its shared API runs, so we use a global mix.",
       "sources": [
         "https://blogs.novita.ai/gpu-regions-zones/"
       ],
-      "routing_reviewed": "2026-12-23"
+      "routing_reviewed": "2026-12-27"
     },
     "Friendli": {
       "zones": [
@@ -1963,14 +1964,15 @@
     },
     "Databricks": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
       "pue_class": "hyperscaler",
-      "confidence": "inferred",
-      "basis": "Databricks Mosaic AI Model Serving runs on customer-selected AWS, Azure or GCP cloud regions; OpenRouter serverless default assumed US hyperscaler fleet.",
+      "confidence": "unknown",
+      "basis": "Databricks processes a shared request in the caller's area, such as the Americas, Europe or Asia. The area depends on the customer, so we use a global mix.",
       "sources": [
-        "https://docs.databricks.com/"
-      ]
+        "https://docs.databricks.com/aws/en/resources/designated-services"
+      ],
+      "routing_reviewed": "2026-12-27"
     },
     "DigitalOcean": {
       "zones": [
@@ -1987,14 +1989,15 @@
     },
     "Modal": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
       "pue_class": "neocloud_colo",
-      "confidence": "inferred",
-      "basis": "Modal serverless GPU cloud orchestrating multi-cloud US NVIDIA fleets; no per-request region published.",
+      "confidence": "unknown",
+      "basis": "Modal says it runs containers globally across several clouds unless the customer picks a region. Its default entry point is in Virginia, but the work can run elsewhere, so we use a global mix.",
       "sources": [
-        "https://modal.com/"
-      ]
+        "https://modal.com/docs/guide/region-selection"
+      ],
+      "routing_reviewed": "2026-12-27"
     }
   }
 }
