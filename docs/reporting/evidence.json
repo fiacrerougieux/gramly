@@ -15,7 +15,7 @@
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "37f97afa3412040931c209ff53d228310934127e0e40acc33062aa9ee2ca9535",
+      "sha256": "af627ae60f481621af985018b3db94ff7d3aa576632d1a5dd4c842a1ae536514",
       "scope": "Company grades and provider links"
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "81f72ffb1aa085c6ba4104076659f7ad1b8ea2de5396e43d4cb00d1b4aea0750",
+      "sha256": "60a218995ebf141fd94a0639d9087a68af8b9079d8a40756aa0310794e9b0c99",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {

@@ -148,9 +148,23 @@
    "class": "mid",
    "evidence": "weak",
    "basis": "Memorisation floor 405B; based on Gemini 3 Pro; about 185 tok/s, 0.3-0.7x Pro's active parameters."
+  },
+  "grok-4.7": {
+   "low": [2100, 65], "mid": [2100, 105], "high": [2100, 210],
+   "class": "flagship",
+   "evidence": "moderate total, weak active",
+   "basis": "Total stated by Elon Musk on X on 2 September 2026 ('Grok 4.7 has 2.1T parameters') and reported at launch (https://finance.biggo.com/news/cdeb763e-3e82-4f0b-82bd-4f473881bf08, https://tech.yahoo.com/ai/gemini/articles/xai-launches-grok-4-7-171603280.html). xAI's launch page gives no count. No active count is published, so the pairs use 3%, 5% and 10% of the total, the range in recent open-weight models of 0.5T or more (Kimi K2 3%, Amazon Ergo 5%, Nemotron 3 Ultra 10%)."
+  },
+  "grok-4.5": {
+   "low": [1500, 45], "mid": [1500, 75], "high": [1500, 150],
+   "class": "flagship",
+   "evidence": "moderate total, weak active",
+   "basis": "The Grok 4.7 launch report gives 1.5T for Grok 4.6 and calls it a refinement of Grok 4.5 (https://tech.yahoo.com/ai/gemini/articles/xai-launches-grok-4-7-171603280.html). xAI's launch page gives no count. No active count is published, so the pairs use 3%, 5% and 10% of the total, the range in recent open-weight models of 0.5T or more (Kimi K2 3%, Amazon Ergo 5%, Nemotron 3 Ultra 10%)."
   }
  },
  "families": [
+  {"pattern": "^x-ai/grok-4\\.7(?![0-9])", "tier": "grok-4.7", "why": "2.1T total, stated by Musk. Earlier Grok models have no usable figure and keep their price class."},
+  {"pattern": "^x-ai/grok-4\\.[56](?![0-9])", "tier": "grok-4.5", "why": "Grok 4.6 is a refinement of Grok 4.5, reported at 1.5T total."},
   {"pattern": "^openai/codex-auto-review$", "before": "2026-08-05", "tier": "gpt-terra", "why": "Calls before 2026-08-05: the alias ran GPT-5.4 at low effort."},
   {"pattern": "^openai/codex-auto-review$", "tier": "codex-auto-review", "why": "Alias for GPT-5.6 Luna from about 2026-08-05."},
   {"pattern": "^openai/gpt-6(\\.\\d)?-astra", "tier": "gpt-astra", "why": "Largest GPT-6 tier; priced and paced above Sol."},

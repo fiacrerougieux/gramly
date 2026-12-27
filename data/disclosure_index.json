@@ -9,7 +9,7 @@
     "input_hashes": {
       "data/disclosure.json": "6ebbede5ccc14ce2f9d1c5ba58d3687dd93450fd0961c3ca6ab592a8bf7dae45",
       "data/scorecard.json": "3d417fef37e77ff317e526e9223c2f048cefd6ad72f075100f6c4942336373cf",
-      "data/provider_zones.json": "063e614f2b4a74b21e3a3b453003f737e1e22a796e475686fc7927fde3c8bf54",
+      "data/provider_zones.json": "5a90559852cdde93511256733413e8dc004081768296133eb53d029b5f3b0d61",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
@@ -5670,8 +5670,8 @@
       "has_btm_gas": false,
       "btm_zones": [],
       "procurement_matching": "annual",
-      "procurement_claim": "100% annual renewable match (PPAs plus unbundled certificates)",
-      "procurement_source": "https://www.esgdive.com/news/amazon-2025-emissions-jump-as-ai-brings-momentum-and-complexity-report/825667/",
+      "procurement_claim": "100% annual renewable match across Amazon (own projects, grid renewables, and unbundled certificates when projects fall short)",
+      "procurement_source": "https://sustainability.aboutamazon.com/2025-renewable-energy-assurance.pdf",
       "hardware_default_large_moe": {
         "b200": 0.15,
         "h200": 0.15,
@@ -5730,8 +5730,8 @@
       "has_btm_gas": false,
       "btm_zones": [],
       "procurement_matching": "annual",
-      "procurement_claim": "100% annual renewable match (PPAs plus unbundled certificates)",
-      "procurement_source": "https://www.esgdive.com/news/amazon-2025-emissions-jump-as-ai-brings-momentum-and-complexity-report/825667/",
+      "procurement_claim": "100% annual renewable match across Amazon (own projects, grid renewables, and unbundled certificates when projects fall short)",
+      "procurement_source": "https://sustainability.aboutamazon.com/2025-renewable-energy-assurance.pdf",
       "hardware_default_large_moe": null,
       "hardware_default_dense": null,
       "tags": [],
@@ -5987,8 +5987,8 @@
       "has_btm_gas": false,
       "btm_zones": [],
       "procurement_matching": "annual",
-      "procurement_claim": "100% annual renewable match (PPAs; stopped buying unbundled certificates in FY25)",
-      "procurement_source": "https://www.esgdive.com/news/microsofts-data-center-expansion-drove-25-emissions-spike-2025-environmental-sustainability-report/825082/",
+      "procurement_claim": "100% annual renewable match across Microsoft (PPAs and other long-term contracts; stopped spot purchases of unbundled certificates in February 2025)",
+      "procurement_source": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/2026-Microsoft-Environmental-Data-Fact-Sheet-PDF.pdf",
       "hardware_default_large_moe": {
         "b200": 0.5,
         "h200": 0.5
@@ -6316,8 +6316,8 @@
       "has_btm_gas": false,
       "btm_zones": [],
       "procurement_matching": "annual",
-      "procurement_claim": "100% annual renewable match (PPAs plus unbundled certificates)",
-      "procurement_source": "https://www.esgdive.com/news/amazon-2025-emissions-jump-as-ai-brings-momentum-and-complexity-report/825667/",
+      "procurement_claim": "100% annual renewable match across Amazon (own projects, grid renewables, and unbundled certificates when projects fall short). Covers AWS sites only; Claude requests may run elsewhere",
+      "procurement_source": "https://sustainability.aboutamazon.com/2025-renewable-energy-assurance.pdf",
       "hardware_default_large_moe": null,
       "hardware_default_dense": null,
       "tags": [],

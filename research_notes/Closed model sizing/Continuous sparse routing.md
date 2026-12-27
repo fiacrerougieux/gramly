@@ -74,9 +74,9 @@ threshold. All 36 ratios per method must be within 0.00001 of one.
 
 | Shared | Covered | Largest absolute ratio deviation | Failed gates | Decision |
 |---|---:|---:|---|---|
-| 25% | 360 | 1.26e-07 | bias, families, robustness | hold |
-| 50% | 360 | 1.11e-07 | bias, families, robustness | hold |
-| 75% | 360 | 7.64e-08 | families, robustness | hold |
+| 25% | 396 | 1.26e-07 | bias, families, robustness | hold |
+| 50% | 396 | 1.11e-07 | bias, families, robustness | hold |
+| 75% | 396 | 7.64e-08 | families, robustness | hold |
 
 ## External comparison, GPU joules per output token
 

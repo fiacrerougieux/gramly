@@ -36,7 +36,7 @@ class ContinuousTests(unittest.TestCase):
 
     def test_continuity(self):
         for review in self.data["reviews"].values():
-            self.assertEqual(review["covered"], 360)
+            self.assertEqual(review["covered"], 396)
             self.assertEqual(review["fallback"], 0)
             self.assertEqual(len(review["probes"]), 36)
             for p in review["probes"]:

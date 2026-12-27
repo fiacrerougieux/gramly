@@ -38,10 +38,10 @@ class PromotionTests(unittest.TestCase):
                 self.assertAlmostEqual(omitted["qwen"]["bias"], 1.317, places=3)
 
     def test_fallback_and_switch(self):
-        for m, count in (("E256", 24), ("E512", 0)):
+        for m, count in (("E256", 36), ("E512", 0)):
             result = self.data["candidates"][m]
             self.assertEqual(result["fallback"], count)
-            self.assertEqual(result["covered"], 360)
+            self.assertEqual(result["covered"], 396)
             self.assertEqual(len(result["probes"]), 30)
             self.assertTrue(
                 any(

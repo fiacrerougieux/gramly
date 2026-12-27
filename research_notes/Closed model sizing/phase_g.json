@@ -1,9 +1,9 @@
 {
   "candidates": {
     "E256": {
-      "covered": 360,
+      "covered": 396,
       "decision": "hold",
-      "fallback": 24,
+      "fallback": 36,
       "gates": {
         "accuracy": true,
         "bias": true,
@@ -227,7 +227,7 @@
       ]
     },
     "E512": {
-      "covered": 360,
+      "covered": 396,
       "decision": "hold",
       "fallback": 0,
       "gates": {
@@ -454,10 +454,10 @@
     }
   },
   "inputs": {
-    "data/closed_model_sizes.json": "4a0e5e77913fcc1f29fc60d1538d197c532eb5ea3e030ac81017748e952c1b7f",
+    "data/closed_model_sizes.json": "525ce9b656055edb575acbce6d6ce28128544415c7e8fe022554bf6fbd52f91a",
     "data/mlenergy_v3.json": "bb4f8796ccb9a107c7d16a76a9db579cb52433433fbbc6bc633ac64d44dc1666"
   },
-  "scenarios": 360,
+  "scenarios": 396,
   "scores": [
     {
       "bias": 0.6156465599,
