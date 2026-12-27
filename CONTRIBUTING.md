@@ -107,7 +107,7 @@ The fit uses static batches of 1, 2, 4 and 8 sequences. A first-token run estima
 
 ## Review
 
-See [Governance](GOVERNANCE.md) for review, disputes and maintainer nominations. Required CI checks read one line in the PR description, for example `AI assistance: Codex drafted tests` or `AI assistance: none`. Editing the description reruns CI. Dependabot PRs are exempt from this field. Reviewers check accuracy and commit trailers.
+See [Governance](GOVERNANCE.md) for review, disputes and maintainer nominations. The `ai-assistance` check reads one line in the PR description, for example `AI assistance: Codex drafted tests` or `AI assistance: none`. Editing the description, such as ticking a box, reruns only that check. Dependabot PRs are exempt from this field. Reviewers check accuracy and commit trailers.
 
 ## Releases
 
