@@ -8,8 +8,8 @@
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-28). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
       "data/disclosure.json": "75cea962b027048ab8f5b3456dacb7a8b00df804e58bd1ddf7267940d7154e2d",
-      "data/scorecard.json": "4e72042f883f9ece40558e3947826473cace0648041a14c540f1f466b60d72f6",
-      "data/provider_zones.json": "cbb8be785527186eb06b7ed41f8e1c7fb89d894a6c7c465f933a098a0a1f87a7",
+      "data/scorecard.json": "e3ee03da759beb202e4c965ad978e7ccbe1321d942a24a05c06fa4c36a600932",
+      "data/provider_zones.json": "40711e5627ad436081a2cea058ed04db6bfb210bcace28ae8b51acf8c1f9f9c2",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
@@ -4773,7 +4773,7 @@
       "own_models_estimable": false,
       "spread_name_only": 33.9,
       "spread_today": 26.61,
-      "spread_full": 11.99,
+      "spread_full": 11.7,
       "grades": {
         "location": {
           "g": 1,
@@ -7524,27 +7524,37 @@
       "name": "Anthropic",
       "confidence": "inferred",
       "zones_raw": [
-        "aws:us-east-1",
-        "US-MIDA-PJM",
-        "US-MIDW-MISO",
-        "gcp:us-central1",
-        "US-TEX-ERCO",
-        "US-NY-NYIS",
-        "US-TEN-TVA"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
         "US-MIDW-MISO",
-        "US-CENT-SWPP",
         "US-TEX-ERCO",
-        "US-NY-NYIS",
-        "US-TEN-TVA"
+        "US-SE-SOCO",
+        "US-SW-AZPS",
+        "US-NW-BPAT",
+        "US-NW-PACW",
+        "US-CENT-SWPP",
+        "US-CAL-CISO",
+        "US-TEN-TVA",
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 6,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 301.2,
-        "mid": 411.9,
-        "max": 500.0
+        "min": 35.3,
+        "mid": 394.9,
+        "max": 706.6
       },
       "pue_published": null,
       "pue_class": "hyperscaler",
@@ -7564,10 +7574,13 @@
       "procurement_source": "https://fortune.com/2026/08/12/ai-giants-are-quiet-on-climate-in-sign-of-post-esg-wall-street/",
       "hardware_default_large_moe": null,
       "hardware_default_dense": null,
-      "tags": [],
+      "tags": [
+        "global",
+        "us"
+      ],
       "has_served_catalog": false,
       "has_zone_weights": false,
-      "grid_midpoint_weighted": false,
+      "grid_midpoint_weighted": true,
       "has_zone_dates": true,
       "disclosure_company": "Anthropic",
       "disclosure_tier": "F"

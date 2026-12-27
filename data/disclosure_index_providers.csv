@@ -4,7 +4,7 @@ Alibaba,unknown,Alibaba (Qwen),A,22,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-S
 Amazon Bedrock,official,AWS (Bedrock),A,2,US-MIDA-PJM;US-NW-PACW,354.0,384.5,415.0,1.14,hyperscaler,1.08,1.14,1.22,yes,no,,annual,no,yes,no,no
 Amazon Nova,official,Amazon Nova,A,2,US-MIDA-PJM;US-NW-PACW,354.0,384.5,415.0,1.14,hyperscaler,1.08,1.14,1.22,yes,no,,annual,no,no,no,no
 Ant Digital,declared,,,2,SG;MY-WM,497.1,549.5,602.0,,,1.1,1.25,1.54,no,no,,,no,no,no,no
-Anthropic,inferred,Anthropic,F,6,US-MIDA-PJM;US-MIDW-MISO;US-CENT-SWPP;US-TEX-ERCO;US-NY-NYIS;US-TEN-TVA,301.2,411.9,500.0,,hyperscaler,1.06,1.12,1.2,no,yes,US-TEN-TVA,none,no,no,no,yes
+Anthropic,inferred,Anthropic,F,22,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;GB;DE;FR;IE;NL;SE-SE3;FI;JP;SG;AU-NSW;IN;KR,35.3,394.9,706.6,,hyperscaler,1.06,1.12,1.2,no,yes,US-TEN-TVA,none,no,no,yes,yes
 Arcee AI,declared,,,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,415.7,733.1,,,1.1,1.25,1.54,no,no,,,no,no,yes,no
 AssemblyAI,declared,,,14,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-NW-PACE;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;US-NW-NEVP;US-NY-NYIS;US-NE-ISNE,56.0,415.7,733.1,,,1.1,1.25,1.54,no,no,,,no,no,yes,no
 Azure,official,Azure,A,22,US-MIDA-PJM;US-MIDW-MISO;US-TEX-ERCO;US-SE-SOCO;US-SW-AZPS;US-NW-BPAT;US-NW-PACW;US-CENT-SWPP;US-CAL-CISO;US-TEN-TVA;GB;DE;FR;IE;NL;SE-SE3;FI;JP;SG;AU-NSW;IN;KR,35.3,394.9,706.6,1.17,hyperscaler,1.12,1.17,1.24,yes,no,,annual,yes,yes,yes,no

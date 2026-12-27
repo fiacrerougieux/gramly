@@ -7487,11 +7487,11 @@
     },
     "full": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01643,
-     "mid": 0.04461,
-     "hi": 0.19706,
+     "lo": 0.01478,
+     "mid": 0.03946,
+     "hi": 0.17299,
      "zones": [
-      "US-MIDA-PJM"
+      "US-TEN-TVA"
      ],
      "pue": [
       1.12,
@@ -7504,7 +7504,7 @@
    "spread": {
     "name_only": 33.9,
     "today": 26.61,
-    "full": 11.99
+    "full": 11.7
    }
   },
   {

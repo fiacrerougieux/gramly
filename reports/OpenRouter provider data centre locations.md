@@ -117,7 +117,7 @@ The table covers the providers with live endpoints, ordered roughly by catalogue
 | PrimeIntellect (`primeintellect`) | US-HQ default | Very low | No evidence |
 | CoreWeave (`coreweave`) | US average (PJM, ERCOT likely) | Declared country | Declared `["US"]` |
 | InferenceNet (`inference-net`) | US average | Low | US-eligible |
-| Anthropic (`anthropic`) | US mix: US-MIDA-PJM (AWS, Rainier), US-NW-BPAT, GCP US, US-TEX-ERCO/US-NY-NYIS | Low | Infra announcements |
+| Anthropic (`anthropic`) | Global mix by default; known and likely US sites when pinned to the US (updated 2026-12-28) | Low | Anthropic data residency docs; infra announcements |
 | Nebius (`nebius`) | FI (primary); FR; US-CENT-SWPP | Medium / low | Nebius default host eu-north1 |
 | Z.AI (`z-ai`) | SG (HK, CN low) | Official | Z.ai DPA; declared `["SG"]` |
 | Crusoe (`crusoe`) | US-TEX-ERCO, US-MIDA-PJM, US-NW-NEVP, IS, NO-? | Medium (sites); unknown split | Crusoe official locations |

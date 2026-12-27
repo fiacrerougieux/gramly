@@ -3244,7 +3244,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         blended_lows.append(z_lo)
         blended_mids.append(z_mid)
         blended_highs.append(z_hi)
-        if g["zone"] in btm_zones_set:
+        if g["zone"] in btm_zones_set and _dated_btm_f_range(btm_spec or {}, g["zone"], at)[1] > 0:
             btm_applied_zones.append(g["zone"])
 
     live_n = sum(1 for g in valid_grid if not g["source"].startswith("fallback"))

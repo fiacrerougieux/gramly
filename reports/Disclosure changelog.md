@@ -42,6 +42,7 @@ We apply today's weights and tier rules to the grades recorded at each review. E
 - Company **Z.AI**: score 12/54 -> 15.1/54, averaged over the models in use: model_size 2.78
 - Providers added (2): GreenPT, Neuralwatt
 - Provider **Alibaba**: confidence: official -> unknown; zones added: @GLOBAL; zones removed: SG
+- Provider **Anthropic**: zones added: @GLOBAL; zones removed: US-MIDA-PJM, US-MIDW-MISO, US-NY-NYIS, US-TEN-TVA, US-TEX-ERCO, aws:us-east-1, gcp:us-central1
 - Provider **BaseTen**: zones added: @GLOBAL; zones removed: @US
 - Provider **Claude Platform on AWS**: zones added: @GLOBAL; zones removed: aws:us-east-1, aws:us-east-2, aws:us-west-2; per-zone PUE: True -> False
 - Provider **Cloudflare**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
