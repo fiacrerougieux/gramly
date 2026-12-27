@@ -35,8 +35,8 @@ class ClosedSizingTest(unittest.TestCase):
         self.assertIn("E256", study.estimates(2560, 80, 8, 64)[1])
         self.assertNotIn("E256", study.estimates(2561, 80, 8, 64)[1])
         rows = list(study.scenarios())
-        self.assertEqual(len(rows), 360)
-        self.assertEqual(sum(r["E256_gpu_wh"] is None for r in rows), 24)
+        self.assertEqual(len(rows), 396)
+        self.assertEqual(sum(r["E256_gpu_wh"] is None for r in rows), 36)
 
     def test_phase_a_control(self):
         predict = baseline.predictor([], "legacy")

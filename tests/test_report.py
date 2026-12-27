@@ -62,6 +62,11 @@ class ModelNames(unittest.TestCase):
                 "openai/codex-auto-review": ("codex-auto-review", "small"),
                 "google/gemini-4-neon": ("gemini-4-neon", "flagship"),
                 "google/gemini-3-pro-preview": ("gemini-3-pro", "flagship"),
+                "x-ai/grok-4.7": ("grok-4.7", "flagship"),
+                "x-ai/grok-4.6": ("grok-4.5", "flagship"),
+                "x-ai/grok-4.5": ("grok-4.5", "flagship"),
+                # No usable size for earlier releases, and 4.20 is not a 4.2x of the newer line.
+                "x-ai/grok-4.20": ("small", "small"),
                 "someone/never-heard-of-it": ("unknown", "unknown")}
         for model, (row, cls) in rows.items():
             self.assertEqual((report.size_tier(model), report.size_class(model)), (row, cls), model)

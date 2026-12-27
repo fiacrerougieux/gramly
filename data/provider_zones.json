@@ -124,9 +124,9 @@
           "unbundled REC"
         ],
         "unbundled_recs": true,
-        "claim": "100% annual renewable match (PPAs plus unbundled certificates)",
+        "claim": "100% annual renewable match across Amazon (own projects, grid renewables, and unbundled certificates when projects fall short)",
         "report_year": 2025,
-        "source": "https://www.esgdive.com/news/amazon-2025-emissions-jump-as-ai-brings-momentum-and-complexity-report/825667/"
+        "source": "https://sustainability.aboutamazon.com/2025-renewable-energy-assurance.pdf"
       },
       "zones": [
         "aws:us-east-1",
@@ -392,9 +392,9 @@
           "PPA"
         ],
         "unbundled_recs": false,
-        "claim": "100% annual renewable match (PPAs; stopped buying unbundled certificates in FY25)",
+        "claim": "100% annual renewable match across Microsoft (PPAs and other long-term contracts; stopped spot purchases of unbundled certificates in February 2025)",
         "report_year": 2025,
-        "source": "https://www.esgdive.com/news/microsofts-data-center-expansion-drove-25-emissions-spike-2025-environmental-sustainability-report/825082/"
+        "source": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/2026-Microsoft-Environmental-Data-Fact-Sheet-PDF.pdf"
       },
       "zones": [
         "@GLOBAL"
@@ -776,9 +776,9 @@
           "unbundled REC"
         ],
         "unbundled_recs": true,
-        "claim": "100% annual renewable match (PPAs plus unbundled certificates)",
+        "claim": "100% annual renewable match across Amazon (own projects, grid renewables, and unbundled certificates when projects fall short). Covers AWS sites only; Claude requests may run elsewhere",
         "report_year": 2025,
-        "source": "https://www.esgdive.com/news/amazon-2025-emissions-jump-as-ai-brings-momentum-and-complexity-report/825667/"
+        "source": "https://sustainability.aboutamazon.com/2025-renewable-energy-assurance.pdf"
       },
       "zones": [
         "aws:us-east-1",
@@ -811,11 +811,12 @@
       "pue_class": "hyperscaler",
       "pue_source": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
       "confidence": "inferred",
-      "basis": "AWS says inference can route to Anthropic’s primary cloud. The three US regions and AWS PUE are scenario assumptions. The endpoint does not establish the serving cloud or region.",
+      "basis": "AWS says inference may route to Anthropic's primary cloud. Anthropic's default is global: inference may run in any available geography. We found no OpenRouter page saying it asks for the US. The three US regions and AWS PUE are scenario assumptions.",
       "sources": [
-        "https://docs.aws.amazon.com/claude-platform/latest/userguide/welcome.html"
+        "https://docs.aws.amazon.com/claude-platform/latest/userguide/welcome.html",
+        "https://platform.claude.com/docs/en/manage-claude/data-residency"
       ],
-      "routing_reviewed": "2026-12-23"
+      "routing_reviewed": "2026-12-28"
     },
     "xAI": {
       "procurement": {
@@ -945,11 +946,11 @@
       ],
       "pue_class": "neocloud_colo",
       "confidence": "inferred",
-      "basis": "Cohere distinguishes its public SaaS API from partner deployments. OCI regions do not establish the API route. The US mix is an assumption.",
+      "basis": "Cohere says its public API runs on Cohere infrastructure, apart from cloud partner deployments. It does not say where. The US mix is an assumption.",
       "sources": [
         "https://docs.cohere.com/v2/docs/deployment-options-overview"
       ],
-      "routing_reviewed": "2026-12-23"
+      "routing_reviewed": "2026-12-28"
     },
     "Perplexity": {
       "zones": [
@@ -1271,11 +1272,11 @@
       ],
       "pue_class": "neocloud_colo",
       "confidence": "unknown",
-      "basis": "Friendli lists custom regions for enterprise deployments. This leaves shared serverless routing unknown. We use a global mix.",
+      "basis": "Friendli offers custom regions only for enterprise deployments. It does not say where its shared API runs, so we use a global mix.",
       "sources": [
         "https://friendli.ai/pricing?product=serverless-endpoints"
       ],
-      "routing_reviewed": "2026-12-23"
+      "routing_reviewed": "2026-12-28"
     },
     "GMICloud": {
       "zones": [
@@ -1626,9 +1627,9 @@
           "unbundled REC"
         ],
         "unbundled_recs": true,
-        "claim": "100% annual renewable match (PPAs plus unbundled certificates)",
+        "claim": "100% annual renewable match across Amazon (own projects, grid renewables, and unbundled certificates when projects fall short)",
         "report_year": 2025,
-        "source": "https://www.esgdive.com/news/amazon-2025-emissions-jump-as-ai-brings-momentum-and-complexity-report/825667/"
+        "source": "https://sustainability.aboutamazon.com/2025-renewable-energy-assurance.pdf"
       },
       "zones": [
         "aws:us-east-1",

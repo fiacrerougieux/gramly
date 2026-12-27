@@ -68,8 +68,8 @@ stress the fallback even outside the listed tier assumptions.
 
 | Method | Covered | Legacy uses | Largest GPU boundary ratio | Largest switch ratio |
 |---|---:|---:|---:|---:|
-| E256 | 360/360 | 24 | 1.996579× | 1.484× |
-| E512 | 360/360 | 0 | 1.000000× | 2.326× |
+| E256 | 396/396 | 36 | 1.996579× | 1.484× |
+| E512 | 396/396 | 0 | 1.000000× | 2.326× |
 
 E512 stays continuous at the tested GPU boundaries. Its switch at 5120B
 total is a stress case. No listed scenario needs that fallback.

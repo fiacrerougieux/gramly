@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Grok 4.5, 4.6 and 4.7 estimates use the sizes Elon Musk and launch reports gave** (1.5T and 2.1T parameters in total) instead of a guess from price. A request with 2,000 tokens in and 500 out rises from about 1.5 to 5.1 Wh for Grok 4.7, and to 4.2 Wh for the other two. xAI's own launch pages give no count, and nobody has published how many parameters are active, so the range stays wide. Earlier Grok models keep the price-based guess.
+- The renewable claims for Amazon and Microsoft now cite the companies' own documents, not press articles. Amazon still buys unbundled certificates when its projects fall short. Microsoft stopped spot purchases of them in February 2025. No estimate changes.
 - **Model makers are now scored on the models people use, not only their flagship, and Amazon takes first place** (15 to 25 of 54 points). Size and training grades are averaged over each maker's most used models on OpenRouter, weighted by tokens over the last 30 days. Amazon rises because Ergo, its new main model, has a published size. Z.AI goes from 12 to 15.1 points and Google from 21 to 22.2. Other makers keep their points. We graded 24 more models, including Mistral 5 Flash and Nano.
 - A weekly check now slides the usage window and lists popular or new models we have not graded, so a release like Mistral 5 is no longer missed. It needs an `OPENROUTER_API_KEY` repository secret and fails visibly without one.
 - Disclosure index schema 1.5.0: `points` can have one decimal for makers, and each company gains `scored`, `mix` and `ungraded`. `grades` still holds the main model's own grades.

@@ -67,7 +67,7 @@ weight memory divided by 80 GB (1.2 overhead, minimum one GPU). Prefill and KV r
 unchanged. This isolates rounding and can understate actual provisioning. E methods
 use the calibrated routed branch with top-8 and the indicated number of experts.
 They change both decode and server conversion. They require active/total ≥ 8/E
-to avoid negative shared weights. Missing entries are infeasible. E256 excludes gpt-6-sol high, gpt-terra high, gpt-sol-5 high, gemini-3-flash low.
+to avoid negative shared weights. Missing entries are infeasible. E256 excludes gpt-6-sol high, gpt-terra high, gpt-sol-5 high, gemini-3-flash low, grok-4.7 low, grok-4.5 low.
 
 ## Closed tier midpoints at 8 bits
 
@@ -96,6 +96,8 @@ No proprietary measurement establishes the sign of the error.
 | gemini-4-neon | 2000 / 100 | 2.2919 | 0.939 | 1.204 |
 | gemini-3-pro | 2000 / 90 | 2.1658 | 0.938 | 1.246 |
 | gemini-3-flash | 900 / 30 | 0.7137 | 0.848 | 1.615 |
+| grok-4.7 | 2100 / 105 | 2.3549 | 0.985 | 1.230 |
+| grok-4.5 | 1500 / 75 | 1.9766 | 0.708 | 1.048 |
 
 Rebuild with `python3 scripts/no_network.py -- python3 scripts/closed_sizing.py --write`.
 See the [sizing investigation](./closed_model_sizing_investigation.md)
