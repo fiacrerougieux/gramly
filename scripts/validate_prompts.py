@@ -170,6 +170,7 @@ def report() -> str:
         *(f"| {k} | {average(before[k]):.2f}× | {average(after[k]):.2f}× |" for k in before), "",
         "A fair fix has to change the prompt and reply parts together. We have used all these readings now, so it also needs new ones to test it: "
         "one mixture-of-experts model on a metered server, at several prompt lengths with the reply length fixed.", "",
+        "**Later test:** the [GB300 report](GB300%20validation.md) tries this correction on new GPU readings. It helps the formula but not the default estimate, so it is still not applied.", "",
         "## Who this affects", "",
         "Models of this type that have no InferenceX readings and use the expert-routing formula, on requests with long prompts that are not cached. "
         "Their prompt energy is probably too low. Models with their own readings already follow them. For dense models the evidence is mixed: about right on one H100, too low across eight.", "",
