@@ -232,7 +232,24 @@ class ContributorFiles(unittest.TestCase):
         self.assertIn("1/21", page)
         self.assertIn("Python 3.11 or later", page)
         self.assertIn("estimateIT(FP_MODEL", page)
-        self.assertIn("1/21 measurements inside the reported energy band", README)
+        self.assertIn("contained 1 of the 21 readings", README)
+
+    def test_readme_counts_who_publishes_what(self):
+        rows = {"Chips used": "hardware", "Where requests run": "location", "Carbon accounting": "accounting",
+                "Water use or hardware manufacturing": "water_embodied", "Data centre efficiency": "pue",
+                "Energy per request": "per_request_energy"}
+        companies = json.loads((ROOT / "data/disclosure_index.json").read_text(encoding="utf-8"))["companies"]
+        hosts, makers = ([c for c in companies if c["role"] == role] for role in ("host", "maker"))
+        self.assertIn(f"| Hosts (of {len(hosts)}) | Model makers (of {len(makers)}) |", README)
+        host_names, maker_names = (sorted(c["name"].split(" (")[0] for c in group if c["grades"]["per_request_energy"]["g"] not in ("na", 0))
+                                   for group in (hosts, makers))
+        self.assertIn(f"only {len(host_names)} of {len(hosts)} AI hosts", README)
+        self.assertIn(": " + ", ".join(host_names[:-1]) + f" and {host_names[-1]}.", README)
+        self.assertIn(f"So do {len(maker_names)} of {len(makers)} model makers: " + "{}, {} and {}.".format(*maker_names), README)
+        for label, key in rows.items():
+            with self.subTest(label):
+                n, m = (sum(c["grades"][key]["g"] not in ("na", 0) for c in group) for group in (hosts, makers))
+                self.assertIn(f"| {label} | {n} | {m} |", README)
 
 
 class ReleaseCheck(unittest.TestCase):

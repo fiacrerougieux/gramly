@@ -1,36 +1,40 @@
 # Gramly
 
-**What do AI providers disclose about the energy behind a request?**
+**AI providers publish very little about the energy behind a request.** Gramly ranks AI hosts and model makers on what they disclose, and tests energy estimates against real meter readings.
 
-Gramly is an open research project. We review what AI companies publish about inference infrastructure and test how accurately we can estimate energy use from those disclosures.
+**[See the full rankings](https://fiacrerougieux.github.io/gramly/)**, with a dated source for every grade.
 
-[Provider rankings](https://fiacrerougieux.github.io/gramly/) · [Research](https://fiacrerougieux.github.io/gramly/research.html) · [Calculator](https://fiacrerougieux.github.io/gramly/calculator.html) · [Tools](https://fiacrerougieux.github.io/gramly/tools.html) · [Data](https://fiacrerougieux.github.io/gramly/disclosure-index.html)
+As of 27 December 2026, only 5 of 27 AI hosts publish any figure for the energy a request uses: Azure, Crusoe, GreenPT, Neuralwatt and SiliconFlow. So do 3 of 20 model makers: Google, Mistral and OpenAI. Only Neuralwatt returns measured energy with each request, and its figure covers GPUs only.
 
-## What we found
+| Companies that publish something about | Hosts (of 27) | Model makers (of 20) |
+|---|---:|---:|
+| Energy per request | 5 | 3 |
+| Data centre efficiency | 5 | 7 |
+| Water use or hardware manufacturing | 4 | 8 |
+| Carbon accounting | 11 | 9 |
+| Where requests run | 22 | 17 |
+| Chips used | 25 | 15 |
 
-- **Disclosure.** In our [27 December 2026 review](https://github.com/fiacrerougieux/gramly/blob/main/data/disclosure.json) of 27 inference hosts and 20 model makers, only one, Neuralwatt, earned full credit for returning measured energy with each request. Its figure covers GPUs only. We rank the two groups separately. A higher score means better public documentation. It tells you nothing about which company emits less.
-- **Decisions.** For [15 of 17 models](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md), the leading endpoint scored below our 0.85 decision threshold against at least one alternative. The other two clear it, and their leads are just large enough to survive moderate changes in server load. The full ranges still overlap for all 17, and we have no paired meter readings to verify either choice.
-- **Measurement.** On [21 busy whole-server runs across six systems](https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md), defaults averaged 3.8 times the measured energy, weighting each system equally (95% interval 2.4 to 6.0), with 1/21 measurements inside the reported energy band. We take most of those runs to use about 500 tokens in and 290 out. Real requests often read more and write less, and only two of the runs come close to an average real request. [GPU readings on small models](https://github.com/fiacrerougieux/gramly/blob/main/reports/Request%20patterns.md) suggest the error changes little with size when the GPU is busy. On [one lightly loaded research server](https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md) they were about 30 times too low over a month (439 of 645 hours had no requests, and it drew 2.5 kW even when idle; about 11 times too low in active hours). Additional checks cover [24 Tsinghua GPU runs](https://github.com/fiacrerougieux/gramly/blob/main/reports/Tsinghua%20GPU%20validation.md) (1.75× typical error), [load scaling on small machines](https://github.com/fiacrerougieux/gramly/blob/main/reports/Load%20scaling%20validation.md) (failed its 1.5× pass mark), and a [20-user H100 server and liquid-cooled B200 rack](https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md). Avoid using these estimates for formal emissions reporting.
+We count only what a company says itself in a public document. A higher rank means better disclosure, not lower emissions.
 
-### How to check a rank
+- [Estimate a request](https://fiacrerougieux.github.io/gramly/calculator.html) in your browser. You get a rough range.
+- [Check a supplier's report](https://fiacrerougieux.github.io/gramly/reporting.html) to see whether its total already includes your AI use.
+- [Download the data](https://fiacrerougieux.github.io/gramly/disclosure-index.html) behind the rankings.
 
-Choose a criterion in the [rankings](https://fiacrerougieux.github.io/gramly/) and open a company. Each row shows how the grade and weight contribute to the total. For example, [Crusoe’s location grade](https://fiacrerougieux.github.io/gramly/#company-crusoe-location) links to the source and the date we checked it. An asterisk marks a company whose latest review was incomplete. We keep the earlier grade and show what we could check.
+## Can I pick the lowest-emission provider?
 
-The [meter chart](https://fiacrerougieux.github.io/gramly/research.html#coverage) preserves an earlier comparison. Only 1 of 18 meter readings fell inside the estimated range. Those runs are part of the 21 above.
+Not yet. For [15 of 17 models](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md), the estimates are too uncertain to name one. For the other two, our estimates favour one provider, but no meter reading backs that up.
 
-### Which disclosures would change a choice?
+Ask your supplier which region serves your requests. In [our disclosure study](https://fiacrerougieux.github.io/gramly/evidence.html), knowing the location changed the choice more than knowing how efficient the data centre is.
 
-In our [decision study](https://fiacrerougieux.github.io/gramly/evidence.html), change the model, price limit or placement assumptions. Compare the effect of knowing one supplier’s serving zone with knowing all of them before dispatch. These are modelled decisions. The [measured catalogue](https://fiacrerougieux.github.io/gramly/evidence.html#factors) gives server Wh per 1,000 output tokens at specific loads and shows where idle electricity goes. No row bounds an unknown API.
+## The estimates can be far off
 
-The [decision table](docs/reporting/decisions.csv) shows how timing and reliability affect the answer. Under the study assumptions, perfect advance location information matters more for dispatch than precise facility overhead. A receipt that arrives later can still help reconcile the bill.
+**Do not use them for formal emissions reporting.** The error depends mostly on how busy the server is, and providers do not publish that.
 
-### What does my supplier already count?
+- **Busy servers: we estimate too much.** In a [test on 21 busy whole-server runs](https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md), our central estimate averaged 3.8 times the measured energy (95% interval 2.4 to 6.0). Our range contained 1 of the 21 readings.
+- **Quiet servers: we estimate too little.** In a [month of readings from one lightly used server](https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md), our central estimate was about 30 times too low. The server kept drawing power between requests.
 
-Try the [buyer worksheet](https://fiacrerougieux.github.io/gramly/reporting.html). If a supplier already allocated 60 kg CO2e to a service, an 8 kg estimate for the same work leaves the subtotal at 60 kg. See how much uncovered use would change the decision. For your own figures, run `grams-report --procurement` and open `procurement_review.html` offline. [Billing, receipt and allocation guide](REPORTING.md)
-
-### Server load changes the answer
-
-Energy per token depends heavily on how busy a server is, and providers do not publish that. Gramly shows three reference cases. Each is the range of meter readings divided by our default estimate, after removing its 11% allowance for idle servers. To apply a ratio to a published figure, divide that figure by 1.11 first. We can't say how likely each case is for a provider, and together they are not an uncertainty range.
+The table shows what the meter read compared with our default, which is the central estimate. Here, 0.5 means the meter read half our estimate, and 2 means it read double. "Without idle" means before we add 11% for idle servers.
 
 | Server load | Measured ÷ default without idle | Where it was measured |
 |---|---:|---|
@@ -38,30 +42,24 @@ Energy per token depends heavily on how busy a server is, and providers do not p
 | 20 users on an H100 server | 0.94 to 2.1 | One 8-GPU H100 server with 20 steady users, 8 runs |
 | Quiet H100 server | 2.8 to 15 | The same server at 30 or more output tokens/s, 117 hours |
 
-These cases are illustrative. They come from a few NVIDIA servers and cover electricity only. The default numbers have not changed.
+The quiet row counts only hours with real traffic. Over the whole month, including near-empty hours, the gap was about 30 times. All of this comes from a few NVIDIA servers, and we do not know which row fits a given provider.
 
-[Reproduce a result](research/experiments/README.md) · [Review the evidence](reports/README.md) · [Correct a provider record](https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml)
+[All validation reports](https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md) · [Share a meter reading](https://github.com/fiacrerougieux/gramly/issues/new?template=meter-reading.yml) from your own AI server
 
-## Quick start
+## Estimate your coding tool's energy use
 
-[Open the calculator](https://fiacrerougieux.github.io/gramly/calculator.html) to try one request without installing anything. Start with your input and output token counts, then change one setting at a time. The default assumes a shared server processing 64 sequences together, with a range of 16 to 256.
-
-## Offline usage report
-
-With Python 3.11 or later, install the CLI and run the report.
+If you use Claude Code, Codex CLI or another [supported tool](https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md), Gramly can read its logs. With Python 3.11 or later:
 
 ```sh
 python3 -m pip install grams-per-token
 grams-report
 ```
 
-Review the files it finds before confirming. The parser reads whole log lines in memory and discards message text. Open `grams-per-token-report/report.html` to see which sessions contributed most. Check for skipped calls and missing cache counts before comparing projects. The accompanying JSON keeps the underlying values.
+It runs on your computer and does not keep message text. It lists the logs it finds and asks before importing them. Open `grams-per-token-report/report.html` to see which sessions used the most energy.
 
-For a single export, use `grams-report --no-discovery --cursor-csv local/usage.csv`. See the [usage guide](https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md) for supported logs, privacy settings and integrations.
+### Use it as a Python library
 
-## One request
-
-To estimate a request offline from a checkout, run this example.
+To estimate a request offline:
 
 ```python
 import token_carbon as tc   # from a checkout; installed: from grams_per_token import token_carbon as tc
@@ -79,9 +77,11 @@ for c in f.load_scenarios():   # what meters read on real servers, applied to th
 # Quiet H100 server: 0.72 to 3.9 g
 ```
 
-Grams are gCO2e for the one request. The example shows operational emissions. The calculator also includes a share of hardware manufacturing (`embodied_g`). Offline estimates use annual grid averages.
+The first range does not cover every server load, so the last three lines can fall outside it. If you don't know the load, use the full span, which is 0.025 to 3.9 g here.
 
-For models without published sizes, the Python API requires explicit `total_b` and `active_b` assumptions. The report tries a range of sizes. See the [methodology](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md) and [18-run comparison](https://github.com/fiacrerougieux/gramly/blob/main/reports/Candidate%20validation.md).
+Grams are gCO2e for the one request, from electricity use only.
+
+If a model's size isn't published, you must supply one. The [methodology](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md) shows how.
 
 ## Citation
 
@@ -104,6 +104,6 @@ See [METHODOLOGY.md](https://github.com/fiacrerougieux/gramly/blob/main/METHODOL
 
 ## Project
 
-[Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changes](CHANGELOG.md) · [MIT licence](LICENSE) · [Data licences](DATA_LICENSES.md)
+[Contribute](CONTRIBUTING.md) · [Correct a provider record](https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml) · [Changes](CHANGELOG.md) · [Security](SECURITY.md) · [MIT licence](LICENSE) · [Data licences](DATA_LICENSES.md)
 
 The maintainer uses AI assistance for code, research and reviews. See [independence and AI use](GOVERNANCE.md#independence-and-ai-use) and [no warranty](GOVERNANCE.md#no-warranty).
