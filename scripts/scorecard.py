@@ -42,7 +42,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import token_carbon as tc  # noqa: E402
-from disclosure import CRITERIA_WEIGHTS, grade_totals  # noqa: E402
+from disclosure import CRITERIA_WEIGHTS, company_grades, grade_totals, usage_mix  # noqa: E402
 
 DISCLOSURE = ROOT / "data" / "disclosure.json"
 OUT_JSON = ROOT / "data" / "scorecard.json"
@@ -167,13 +167,15 @@ def build() -> dict:
             grades[c] = {k: g[k] for k in fields if g.get(k) is not None}
         for review in e.get("reviews", []):
             _attach_review(name, grades, review)
-        points, possible, estimable = grade_totals(e["role"], {c: g.get("g") for c, g in grades.items()})
+        scored = company_grades(e)
+        points, possible, estimable = grade_totals(e["role"], {c: scored.get(c) for c in CRITERIA})
         applicable = [c for c in CRITERIA if grades[c]["g"] != "na"]
-        published = [c for c in applicable if grades[c]["g"] >= 1]
+        published = [c for c in applicable if scored[c] > 0]
         b = bars(name, e)
         spread = lambda x: round(x["hi"] / x["lo"], 2) if x["lo"] > 0 else None  # noqa: E731
         rows.append({
             "name": name, "role": e["role"], "main_model": e.get("main_model", {}).get("name"), "grades": grades,
+            "scored": {c: scored[c] for c in CRITERIA}, "mix": usage_mix(e),
             "published": len(published), "applicable": len(applicable),
             "points": points,
             "max_points": possible,
@@ -197,7 +199,7 @@ def to_csv(sc: dict) -> str:
                + [k + "_energy_method" for k in ("name_only", "today", "full")])
     for r in sc["rows"]:
         w.writerow([r["name"], r["role"], r["published"], r["applicable"], r["points"], r["max_points"]]
-                   + [r["grades"][c].get("g", "") for c in CRITERIA]
+                   + [r["scored"][c] for c in CRITERIA]
                    + [r["bars"][k][x] for k in ("name_only", "today", "full") for x in ("lo", "hi")]
                    + [r["bars"][k]["energy_method"] for k in ("name_only", "today", "full")])
     return buf.getvalue()

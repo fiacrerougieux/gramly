@@ -169,7 +169,7 @@ class DisclosureIndexTests(unittest.TestCase):
         google = next(c for c in index["companies"] if c["name"] == "Google (Gemini)")
         deepseek = next(c for c in index["companies"] if c["name"] == "DeepSeek")
         mistral = next(c for c in index["companies"] if c["name"] == "Mistral")
-        self.assertEqual(google["tier"], "C")  # capped: flagship model size & per-request energy undisclosed
+        self.assertEqual(google["tier"], "C")  # capped: most models in use have no published size
         self.assertEqual(deepseek["tier"], "B")
         self.assertEqual(mistral["tier"], "A")
         meta = next(c for c in index["companies"] if c["name"] == "Meta (Llama)")
@@ -177,8 +177,8 @@ class DisclosureIndexTests(unittest.TestCase):
         nscale = next(c for c in index["companies"] if c["name"] == "Nscale")
         chutes = next(c for c in index["companies"] if c["name"] == "Chutes")
         self.assertEqual(meta["tier"], "D")
-        self.assertEqual(nova["tier"], "C")
-        self.assertFalse(nova["own_models_estimable"])
+        self.assertEqual(nova["tier"], "A")
+        self.assertTrue(nova["own_models_estimable"])
         self.assertEqual(nscale["tier"], "D")
         self.assertEqual(chutes["tier"], "F")
         self.assertEqual(google["boundary_transparency"]["per_request_boundary"], "point_a_incl_idle")
@@ -267,17 +267,17 @@ class DisclosureIndexTests(unittest.TestCase):
             counts = index["summary"]["coverage_by_role"][role]
             public = sum(c["published_criteria"] for c in rows)
             total = sum(c["applicable_criteria"] for c in rows)
-            frontier = sum(c["grades"]["per_request_energy"]["g"] == 3 for c in rows)
+            frontier = sum(c["scored"]["per_request_energy"] == 3 for c in rows)
             self.assertEqual(counts, dict(published_fields=public, applicable_fields=total,
                                           companies=len(rows), api_energy=frontier))
             section = page.split(f'id="{role}s">')[1].split("</section>")[0]
             self.assertIn(f"Evidence on {public}/{total} fields", section)
             self.assertIn(f"API energy {frontier}/{len(rows)}", section)
-        grades = {"per_request_energy": {"g": 2}, "hardware": {"g": 0}, "training": {"g": "na"}}
-        data = [{"role": "host", "grades": grades}]
+        grades = {"per_request_energy": 2, "hardware": 0, "training": "na"}
+        data = [{"role": "host", "scored": grades}]
         self.assertEqual(bdi.coverage_by_role(data)["host"],
                          dict(published_fields=1, applicable_fields=2, api_energy=0, companies=1))
-        grades["per_request_energy"]["g"] = 3
+        grades["per_request_energy"] = 3
         self.assertEqual(bdi.coverage_by_role(data)["host"]["api_energy"], 1)
 
     def test_latest_recorded_change_matches_the_current_grade(self):
@@ -289,6 +289,7 @@ class DisclosureIndexTests(unittest.TestCase):
     def test_rankings_follow_weighted_scores_and_ties(self):
         index = json.loads(bdi.OUT_JSON.read_text())
         page = bdi.render_rankings(index)
+        models = {(m["maker"], m["name"]): m for m in index["models"]}
         self.assertEqual(page, (ROOT / "docs/index.html").read_text())
         self.assertNotIn('src="estimator.js"', page)
         self.assertNotIn("Tier ", page)
@@ -309,14 +310,17 @@ class DisclosureIndexTests(unittest.TestCase):
                 self.assertIn(f'</small></span><strong><img src="./{url}"', row)
                 label = company["name"]
                 if role == "maker":
-                    label = f'<span>{label}<small>{company["main_model"]["name"]}</small></span>'
+                    mix = company["mix"]
+                    model = mix[0]["name"] if mix else company["main_model"]["name"]
+                    more = f" + {len(mix) - 1} more" if len(mix) > 1 else ""
+                    label = f'<span>{label}<small>{model}{more}</small></span>'
                 self.assertIn(f'alt="">{label}</strong>', row)
                 self.assertIn(f'>{company["points"] / company["max_points"]:.0%}</b>', row)
                 failed = sum("recheck_failed" in item for item in company["grades"].values())
                 self.assertEqual('class="pending"' in row, bool(failed))
                 self.assertEqual('class="retained"' in row, bool(failed))
                 self.assertIn("Tell us if we got it wrong", row)
-                grades = [str(company["grades"][k]["g"]) for k in bdi.CRITERION_NAMES]
+                grades = [str(company["scored"][k]) for k in bdi.CRITERION_NAMES]
                 self.assertEqual(re.findall(r'data-grade="([^"]+)"', row), grades)
                 earned = 0
                 for key, item in company["grades"].items():
@@ -325,9 +329,18 @@ class DisclosureIndexTests(unittest.TestCase):
                         continue
                     review = row.split(f'data-criterion="{key}"')[1].split('</details>')[0]
                     weight = index["_meta"]["weights"][key]
-                    points = item["g"] * weight
+                    points = company["scored"][key] * weight
                     earned += points
-                    self.assertIn(f'<span>×{weight}</span><b>{points}</b>', review)
+                    self.assertIn(f'<span>×{weight}</span><b>{round(points, 1):g}</b>', review)
+                    if company["mix"] and key in bdi.USAGE_CRITERIA:
+                        # Every model behind an average shows its share of use, its grade and its own source.
+                        self.assertEqual(review.count("<li>"), len(company["mix"]))
+                        for m in company["mix"]:
+                            own = models[company["name"], m["name"]]["grades"][key]
+                            self.assertIn(f'<b>{m["name"]}</b> {m["weight"]:.0%} of use · {own["g"]}/3', review)
+                            if own["g"]:
+                                self.assertIn(escape(own["src"]), review)
+                        continue
                     self.assertIn(f'datetime="{item["checked"]}"', review)
                     self.assertEqual("Recheck incomplete" in review, "recheck_failed" in item)
                     if "recheck_failed" in item:
@@ -348,7 +361,7 @@ class DisclosureIndexTests(unittest.TestCase):
                         if "unreadable" in item:
                             self.assertIn("Unavailable during recheck", review)
                             self.assertIn(f'href="{escape(item["unreadable"])}"', review)
-                self.assertEqual(earned, company["points"])
+                self.assertEqual(round(earned, 1), company["points"])
         targets = re.findall(r' id="(company-[^"]+)"', page)
         self.assertEqual(len(targets), len(set(targets)))
         self.assertEqual(set(targets), set(re.findall(r'href="#(company-[^"]+)"', page)))
@@ -371,6 +384,8 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertEqual(set(mains), set(makers))
         self.assertEqual(index["summary"]["model_count"], len(index["models"]))
         for maker, m in mains.items():
+            if makers[maker]["mix"]:
+                continue  # Scored on the average of the models in use, not on the main model.
             for k in ("points", "max_points", "tier", "share_pct"):
                 self.assertEqual(m[k], makers[maker][k], maker)
         llama = next(m for m in index["models"] if m["name"] == "Llama 4 Maverick")

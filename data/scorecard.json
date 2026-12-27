@@ -1,7 +1,7 @@
 {
  "_meta": {
   "version": "1.0",
-  "as_of": "2026-12-27",
+  "as_of": "2026-12-28",
   "reference_request": {
    "model": "openai/gpt-oss-120b",
    "tokens_prompt": 500,
@@ -147,6 +147,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 3,
+    "pue": 0,
+    "hardware": 0,
+    "model_size": "na",
+    "per_request_energy": 3,
+    "accounting": 1,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 3,
    "applicable": 6,
    "points": 25,
@@ -291,6 +302,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 3,
+    "pue": 2,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 2,
+    "water_embodied": 1,
+    "training": "na"
+   },
+   "mix": [],
    "published": 5,
    "applicable": 6,
    "points": 19,
@@ -431,6 +453,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 2,
+    "pue": 1,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 1,
+    "accounting": 2,
+    "water_embodied": 1,
+    "training": "na"
+   },
+   "mix": [],
    "published": 6,
    "applicable": 6,
    "points": 18,
@@ -594,6 +627,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 2,
+    "accounting": 2,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 4,
    "applicable": 6,
    "points": 16,
@@ -749,6 +793,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 3,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 2,
    "applicable": 6,
    "points": 14,
@@ -896,6 +951,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 2,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 1,
+    "accounting": 1,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 5,
    "applicable": 6,
    "points": 13,
@@ -1034,6 +1100,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 2,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 3,
+    "water_embodied": 1,
+    "training": "na"
+   },
+   "mix": [],
    "published": 5,
    "applicable": 6,
    "points": 12,
@@ -1175,6 +1252,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 2,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 2,
+    "water_embodied": 1,
+    "training": "na"
+   },
+   "mix": [],
    "published": 5,
    "applicable": 6,
    "points": 11,
@@ -1317,6 +1405,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 2,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 3,
    "applicable": 6,
    "points": 8,
@@ -1472,6 +1571,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 1,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 3,
    "applicable": 6,
    "points": 7,
@@ -1616,6 +1726,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 1,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 3,
    "applicable": 6,
    "points": 7,
@@ -1760,6 +1881,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 1,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 3,
    "applicable": 6,
    "points": 7,
@@ -1901,6 +2033,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 2,
    "applicable": 6,
    "points": 6,
@@ -2051,6 +2194,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 2,
    "applicable": 6,
    "points": 6,
@@ -2210,6 +2364,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 2,
    "applicable": 6,
    "points": 6,
@@ -2351,6 +2516,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 2,
    "applicable": 6,
    "points": 6,
@@ -2505,6 +2681,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 2,
    "applicable": 6,
    "points": 6,
@@ -2663,6 +2850,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 2,
    "applicable": 6,
    "points": 6,
@@ -2819,6 +3017,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 2,
    "applicable": 6,
    "points": 6,
@@ -2969,6 +3178,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 2,
    "applicable": 6,
    "points": 6,
@@ -3121,6 +3341,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 0,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 1,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 2,
    "applicable": 6,
    "points": 6,
@@ -3294,6 +3525,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 2,
    "applicable": 6,
    "points": 6,
@@ -3444,6 +3686,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 0,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 1,
    "applicable": 6,
    "points": 4,
@@ -3592,6 +3845,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 0,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 1,
    "applicable": 6,
    "points": 2,
@@ -3748,6 +4012,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 0,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 1,
    "applicable": 6,
    "points": 2,
@@ -3904,6 +4179,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 0,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 1,
    "applicable": 6,
    "points": 2,
@@ -4063,6 +4349,17 @@
      "note": "Training belongs to the model's trainer; hosts do not grade training."
     }
    },
+   "scored": {
+    "location": 0,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": "na",
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": "na"
+   },
+   "mix": [],
    "published": 1,
    "applicable": 6,
    "points": 2,
@@ -4163,6 +4460,174 @@
    }
   },
   {
+   "name": "Amazon Nova",
+   "role": "maker",
+   "main_model": "Amazon Ergo",
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html",
+     "quote": "In-Region inference is not supported.",
+     "checked": "2026-12-28",
+     "note": "Callers can keep Ergo requests within the US or let them run worldwide, but cannot pick one region. A choice that spans a country earns 1. Nova models can still be called in one region."
+    },
+    "pue": {
+     "g": 2,
+     "src": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
+     "quote": "average PUE and WUE ratings for data center regions operated by AWS",
+     "checked": "2026-12-24",
+     "note": "The table gives PUE for each AWS region. The global figure is 1.14 for 2025."
+    },
+    "hardware": {
+     "g": 2,
+     "src": "https://www.aboutamazon.com/amazon-ergo",
+     "quote": "it is served on AWS Trainium3",
+     "checked": "2026-12-28",
+     "note": "Said of Ergo on Amazon Bedrock. A faster mode can also use Trainium3SR."
+    },
+    "model_size": {
+     "g": 3,
+     "src": "https://www.aboutamazon.com/amazon-ergo",
+     "quote": "the model has 1.1 trillion parameters in total but uses only 55 billion",
+     "checked": "2026-12-28"
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-28",
+     "note": "No per-request inference energy figure or method published."
+    },
+    "accounting": {
+     "g": 2,
+     "src": "https://aws.amazon.com/about-aws/whats-new/2025/06/customer-carbon-footprint-tool-location-based-emissions",
+     "quote": "The Customer Carbon Footprint Tool (CCFT) and Data Exports now show emissions calculated using the location-based method (LBM), alongside emissions calculated using the market-based method (MBM) which were already present.",
+     "checked": "2026-12-24",
+     "note": "Both methods in the AWS customer tool. No hourly carbon-free share."
+    },
+    "water_embodied": {
+     "g": 1,
+     "src": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
+     "quote": "a global data center WUE of 0.12 liters of water withdrawn per kilowatt-hour",
+     "checked": "2026-12-24",
+     "note": "For 2025, with a table by region. Nothing per request."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-28",
+     "note": "Amazon's launch page describes the training but gives no compute, energy or CO2e."
+    }
+   },
+   "scored": {
+    "location": 1,
+    "pue": 2,
+    "hardware": 2,
+    "model_size": 3,
+    "per_request_energy": 0,
+    "accounting": 2,
+    "water_embodied": 1,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "Amazon Ergo",
+     "weight": 1.0,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    }
+   ],
+   "published": 6,
+   "applicable": 8,
+   "points": 25,
+   "max_points": 54,
+   "own_models_estimable": true,
+   "published_figures": [],
+   "bars": {
+    "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00801,
+     "mid": 0.06909,
+     "hi": 0.2715,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "today": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.01002,
+     "mid": 0.06645,
+     "hi": 0.25568,
+     "zones": [
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NE-ISNE",
+      "US-NW-BPAT",
+      "US-NW-NEVP",
+      "US-NW-PACE",
+      "US-NW-PACW",
+      "US-NY-NYIS",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.08,
+      1.14,
+      1.22
+     ]
+    },
+    "full": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.01667,
+     "mid": 0.04535,
+     "hi": 0.20052,
+     "zones": [
+      "US-MIDA-PJM"
+     ],
+     "pue": [
+      1.14,
+      1.14,
+      1.14
+     ],
+     "chip": "b200"
+    }
+   },
+   "spread": {
+    "name_only": 33.9,
+    "today": 25.52,
+    "full": 12.03
+   }
+  },
+  {
    "name": "Mistral",
    "role": "maker",
    "main_model": "Mistral Large 4",
@@ -4227,6 +4692,34 @@
      "note": "Mistral Large 4 card names '3,800 NVIDIA Grace Blackwell GPUs' but no hours, energy or CO2e. The Large 2 LCA (Jul 2025, 20.4 ktCO2e) bundles training with 18 months of use, with no split. Noted, not graded."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": 3,
+    "per_request_energy": 1,
+    "accounting": 0,
+    "water_embodied": 2,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "Mistral 5 Flash",
+     "weight": 0.6477316405832979,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    },
+    {
+     "name": "Mistral 5 Nano",
+     "weight": 0.35226835941670215,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    }
+   ],
    "published": 5,
    "applicable": 8,
    "points": 24,
@@ -4322,6 +4815,240 @@
    }
   },
   {
+   "name": "Google (Gemini)",
+   "role": "maker",
+   "main_model": "Gemini 4 Carbon",
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/data-residency",
+     "quote": "These endpoints (like us-central1, europe-west1) ensure that ML processing remains entirely within the broader multi-regional or country jurisdiction associated with that region…",
+     "date": "2026-12-09",
+     "checked": "2026-12-24",
+     "note": "Lowered from 2: for Gemini models a regional endpoint only keeps ML processing within the country or US/EU multi-region, and the locations page says \"Endpoints don't guarantee data residency or in-region ML processing.\" Regional processing outside the US and EU needs Single Zone Provisioned Throughput. The Gemini app and consumer API give no location."
+    },
+    "pue": {
+     "g": 2,
+     "src": "https://datacenters.google/efficiency/",
+     "quote": "We report individual campus TTM PUE only for campuses with at least twelve months of data",
+     "checked": "2026-12-24",
+     "note": "Fleet 1.09 (2025) plus per-campus quarterly/TTM PUE; assurance of PUE not confirmed, so not 3."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://sustainability.google/files/google-2026-environmental-report.pdf",
+     "quote": "Ironwood, our seventh-generation TPU",
+     "date": "2026-06",
+     "checked": "2026-12-24",
+     "note": "TPUs at fleet level only; no per-model or per-endpoint serving hardware."
+    },
+    "model_size": {
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "No parameter count published for Gemini 4 Carbon or any other Gemini model."
+    },
+    "per_request_energy": {
+     "g": 2,
+     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
+     "source_label": "Gemini Apps energy study",
+     "quote": "the median Gemini Apps text prompt uses 0.24 watt-hours (Wh) of energy, emits 0.03 grams of carbon dioxide equivalent (gCO2e), and consumes 0.26 milliliters",
+     "date": "2025-08",
+     "checked": "2026-12-24",
+     "note": "Method paper (arXiv 2508.15734) with boundary; prompt length not given in tokens, so a strict reading gives 1. May 2025 data, older than 12 months, not updated in the 2026 report."
+    },
+    "accounting": {
+     "g": 3,
+     "src": "https://sustainability.google/files/google-2026-environmental-report.pdf",
+     "quote": "at least 80% CFE across 9 out of 22 grid regions",
+     "date": "2026-06",
+     "checked": "2026-12-24",
+     "note": "Hourly CFE (~65% global, 2025) by grid region, plus location- and market-based scope 2."
+    },
+    "water_embodied": {
+     "g": 2,
+     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
+     "quote": "consumes 0.26 milliliters (or about five drops) of water",
+     "date": "2025-08",
+     "checked": "2026-12-24",
+     "note": "Per-prompt water and embodied emissions included in CO2e; per-prompt figures are not assured (EY assures fleet metrics only)."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Gemini 4 Carbon."
+    }
+   },
+   "scored": {
+    "location": 1,
+    "pue": 2,
+    "hardware": 1,
+    "model_size": 0.29,
+    "per_request_energy": 2,
+    "accounting": 3,
+    "water_embodied": 2,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "Gemini 4 Neon",
+     "weight": 0.4980181422458883,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "Gemini 3.8 Flash",
+     "weight": 0.22718735686003694,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "Gemma 4 31B",
+     "weight": 0.09639670913516836,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    },
+    {
+     "name": "Gemini 3 Flash Preview",
+     "weight": 0.0959121585310855,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "Gemini 4 Hydrogen",
+     "weight": 0.08248563322782092,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    }
+   ],
+   "published": 7,
+   "applicable": 8,
+   "points": 22.2,
+   "max_points": 54,
+   "own_models_estimable": false,
+   "published_figures": [
+    {
+     "what": "Median Gemini Apps text prompt, full boundary",
+     "wh": 0.24,
+     "g_co2e": 0.03,
+     "ml_water": 0.26,
+     "basis": "median Gemini Apps text prompt, May 2025, market-based; includes idle machines, host CPU/RAM and data-centre overhead",
+     "date": "2025-08-21",
+     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"
+    },
+    {
+     "what": "Median Gemini Apps text prompt, active accelerator only",
+     "wh": 0.1,
+     "g_co2e": 0.02,
+     "ml_water": 0.12,
+     "basis": "median Gemini Apps text prompt, May 2025, narrower accelerator-only boundary",
+     "date": "2025-08-21",
+     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"
+    }
+   ],
+   "bars": {
+    "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00801,
+     "mid": 0.06909,
+     "hi": 0.2715,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "today": {
+     "energy_method": "Hardware-scaled InferenceX benchmark",
+     "lo": 0.00663,
+     "mid": 0.04257,
+     "hi": 0.22859,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.06,
+      1.09,
+      1.14
+     ]
+    },
+    "full": {
+     "energy_method": "Hardware-scaled InferenceX benchmark",
+     "lo": 0.0124,
+     "mid": 0.05439,
+     "hi": 0.41596,
+     "zones": [
+      "US-TEN-TVA"
+     ],
+     "pue": [
+      1.09,
+      1.09,
+      1.09
+     ],
+     "chip": "tpu_v6e"
+    }
+   },
+   "spread": {
+    "name_only": 33.9,
+    "today": 34.48,
+    "full": 33.55
+   }
+  },
+  {
    "name": "Alibaba (Qwen)",
    "role": "maker",
    "main_model": "Qwen4-Max",
@@ -4388,6 +5115,42 @@
      "note": "No training compute, energy or CO2e found for Qwen4-Max."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 1,
+    "hardware": 1,
+    "model_size": 3,
+    "per_request_energy": 0,
+    "accounting": 2,
+    "water_embodied": 1,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "Qwen4-35B-A3B",
+     "weight": 0.6054718166309958,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    },
+    {
+     "name": "Qwen3.8-Flash",
+     "weight": 0.22468912978072839,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    },
+    {
+     "name": "Qwen3.8-27B",
+     "weight": 0.1698390535882758,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    }
+   ],
    "published": 6,
    "applicable": 8,
    "points": 22,
@@ -4545,6 +5308,26 @@
      "note": "No training compute, energy or CO2e found for ERNIE 5.5 Flash Preview."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 1,
+    "hardware": 1,
+    "model_size": 3,
+    "per_request_energy": 0,
+    "accounting": 2,
+    "water_embodied": 1,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "ERNIE 5.5 Flash Preview",
+     "weight": 1.0,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    }
+   ],
    "published": 6,
    "applicable": 8,
    "points": 22,
@@ -4680,6 +5463,34 @@
      "note": "No training compute, energy or CO2e found for Hy4."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 1,
+    "hardware": 1,
+    "model_size": 3,
+    "per_request_energy": 0,
+    "accounting": 2,
+    "water_embodied": 1,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "Hy4 flash",
+     "weight": 0.7993813077253862,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    },
+    {
+     "name": "Hy4.1 flash",
+     "weight": 0.20061869227461385,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    }
+   ],
    "published": 6,
    "applicable": 8,
    "points": 22,
@@ -4759,188 +5570,6 @@
    }
   },
   {
-   "name": "Google (Gemini)",
-   "role": "maker",
-   "main_model": "Gemini 4 Carbon",
-   "grades": {
-    "location": {
-     "g": 1,
-     "src": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/data-residency",
-     "quote": "These endpoints (like us-central1, europe-west1) ensure that ML processing remains entirely within the broader multi-regional or country jurisdiction associated with that region…",
-     "date": "2026-12-09",
-     "checked": "2026-12-24",
-     "note": "Lowered from 2: for Gemini models a regional endpoint only keeps ML processing within the country or US/EU multi-region, and the locations page says \"Endpoints don't guarantee data residency or in-region ML processing.\" Regional processing outside the US and EU needs Single Zone Provisioned Throughput. The Gemini app and consumer API give no location."
-    },
-    "pue": {
-     "g": 2,
-     "src": "https://datacenters.google/efficiency/",
-     "quote": "We report individual campus TTM PUE only for campuses with at least twelve months of data",
-     "checked": "2026-12-24",
-     "note": "Fleet 1.09 (2025) plus per-campus quarterly/TTM PUE; assurance of PUE not confirmed, so not 3."
-    },
-    "hardware": {
-     "g": 1,
-     "src": "https://sustainability.google/files/google-2026-environmental-report.pdf",
-     "quote": "Ironwood, our seventh-generation TPU",
-     "date": "2026-06",
-     "checked": "2026-12-24",
-     "note": "TPUs at fleet level only; no per-model or per-endpoint serving hardware."
-    },
-    "model_size": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "No parameter count published for Gemini 4 Carbon or any other Gemini model."
-    },
-    "per_request_energy": {
-     "g": 2,
-     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
-     "source_label": "Gemini Apps energy study",
-     "quote": "the median Gemini Apps text prompt uses 0.24 watt-hours (Wh) of energy, emits 0.03 grams of carbon dioxide equivalent (gCO2e), and consumes 0.26 milliliters",
-     "date": "2025-08",
-     "checked": "2026-12-24",
-     "note": "Method paper (arXiv 2508.15734) with boundary; prompt length not given in tokens, so a strict reading gives 1. May 2025 data, older than 12 months, not updated in the 2026 report."
-    },
-    "accounting": {
-     "g": 3,
-     "src": "https://sustainability.google/files/google-2026-environmental-report.pdf",
-     "quote": "at least 80% CFE across 9 out of 22 grid regions",
-     "date": "2026-06",
-     "checked": "2026-12-24",
-     "note": "Hourly CFE (~65% global, 2025) by grid region, plus location- and market-based scope 2."
-    },
-    "water_embodied": {
-     "g": 2,
-     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
-     "quote": "consumes 0.26 milliliters (or about five drops) of water",
-     "date": "2025-08",
-     "checked": "2026-12-24",
-     "note": "Per-prompt water and embodied emissions included in CO2e; per-prompt figures are not assured (EY assures fleet metrics only)."
-    },
-    "training": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "No training compute, energy or CO2e found for Gemini 4 Carbon."
-    }
-   },
-   "published": 6,
-   "applicable": 8,
-   "points": 21,
-   "max_points": 54,
-   "own_models_estimable": false,
-   "published_figures": [
-    {
-     "what": "Median Gemini Apps text prompt, full boundary",
-     "wh": 0.24,
-     "g_co2e": 0.03,
-     "ml_water": 0.26,
-     "basis": "median Gemini Apps text prompt, May 2025, market-based; includes idle machines, host CPU/RAM and data-centre overhead",
-     "date": "2025-08-21",
-     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"
-    },
-    {
-     "what": "Median Gemini Apps text prompt, active accelerator only",
-     "wh": 0.1,
-     "g_co2e": 0.02,
-     "ml_water": 0.12,
-     "basis": "median Gemini Apps text prompt, May 2025, narrower accelerator-only boundary",
-     "date": "2025-08-21",
-     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"
-    }
-   ],
-   "bars": {
-    "name_only": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00801,
-     "mid": 0.06909,
-     "hi": 0.2715,
-     "zones": [
-      "AU-NSW",
-      "DE",
-      "FI",
-      "FR",
-      "GB",
-      "IE",
-      "IN",
-      "JP",
-      "KR",
-      "NL",
-      "SE-SE3",
-      "SG",
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-PACW",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "today": {
-     "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.00663,
-     "mid": 0.04257,
-     "hi": 0.22859,
-     "zones": [
-      "AU-NSW",
-      "DE",
-      "FI",
-      "FR",
-      "GB",
-      "IE",
-      "IN",
-      "JP",
-      "KR",
-      "NL",
-      "SE-SE3",
-      "SG",
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-PACW",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.06,
-      1.09,
-      1.14
-     ]
-    },
-    "full": {
-     "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.0124,
-     "mid": 0.05439,
-     "hi": 0.41596,
-     "zones": [
-      "US-TEN-TVA"
-     ],
-     "pue": [
-      1.09,
-      1.09,
-      1.09
-     ],
-     "chip": "tpu_v6e"
-    }
-   },
-   "spread": {
-    "name_only": 33.9,
-    "today": 34.48,
-    "full": 33.55
-   }
-  },
-  {
    "name": "DeepSeek",
    "role": "maker",
    "main_model": "DeepSeek-V4-Pro",
@@ -5002,6 +5631,26 @@
      "note": "V4 technical report (arXiv 2606.19348) and V4.1-Flash card give tokens but no GPU-hours. V3 (Dec 2024) gave 2.788M H800-hours by stage, excluding ablations, and R1 its RL hours (would be a 1). Noted, not graded."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": 3,
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "DeepSeek-V4.1-Flash",
+     "weight": 1.0,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    }
+   ],
    "published": 3,
    "applicable": 8,
    "points": 18,
@@ -5142,6 +5791,34 @@
      "note": "No training compute, energy or CO2e found for MiniMax-M4."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": 3,
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "MiniMax-M3.1-Flash",
+     "weight": 0.7989775331421753,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    },
+    {
+     "name": "MiniMax-M4",
+     "weight": 0.20102246685782463,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    }
+   ],
    "published": 3,
    "applicable": 8,
    "points": 18,
@@ -5297,6 +5974,50 @@
      "note": "No training compute, energy or CO2e found for GPT-6.3 Astra."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": 0,
+    "per_request_energy": 2,
+    "accounting": 1,
+    "water_embodied": 2,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "GPT-6 Luna",
+     "weight": 0.5961766115183053,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "GPT-6.2 Sol",
+     "weight": 0.18050999229242995,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "GPT-6.1 Sol",
+     "weight": 0.13707334788428105,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "GPT-6.1 Terra",
+     "weight": 0.08624004830498375,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    }
+   ],
    "published": 5,
    "applicable": 8,
    "points": 17,
@@ -5474,6 +6195,17 @@
      "note": "No training compute, energy or CO2e found for Command A+."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 0,
+    "model_size": 3,
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": 0
+   },
+   "mix": [],
    "published": 2,
    "applicable": 8,
    "points": 16,
@@ -5566,66 +6298,98 @@
    }
   },
   {
-   "name": "Amazon Nova",
+   "name": "Z.AI",
    "role": "maker",
-   "main_model": "Nova Pro",
+   "main_model": "GLM-5.4",
    "grades": {
     "location": {
-     "g": 2,
-     "src": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html",
-     "quote": "us-east-1 (N. Virginia)",
+     "g": 1,
+     "src": "https://docs.z.ai/legal-agreement/privacy-policy",
+     "quote": "Business User Data is generally processed in Singapore.",
+     "date": "2026-12-05",
      "checked": "2026-12-24",
-     "note": "Table of the Bedrock regions for each Nova model. Cross-region profiles can send a request to another region."
+     "note": "Singapore is one grid zone, which could justify 2; \"generally\" allows exceptions and no facility is named, so the lower grade."
     },
     "pue": {
-     "g": 2,
-     "src": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
-     "quote": "average PUE and WUE ratings for data center regions operated by AWS",
-     "checked": "2026-12-24",
-     "note": "The table gives PUE for each AWS region. The global figure is 1.14 for 2025."
-    },
-    "hardware": {
-     "g": 1,
-     "src": "https://www.aboutamazon.com/news/aws/amazon-ai-chips-business-history",
-     "quote": "runs most of its inference on Trainium",
-     "checked": "2026-12-24",
-     "note": "Said of Amazon Bedrock, which serves Nova. Nothing for each model."
-    },
-    "model_size": {
      "g": 0,
      "checked": "2026-12-24",
-     "note": "No parameter count published for any Nova model."
+     "note": "FY2025 ESG report covers office energy only; no PUE.",
+     "reviewed": {
+      "2025 ESG report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0419/2026041900087.pdf"
+     }
+    },
+    "hardware": {
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "The GLM-5.3-Flash post says it was served on \"Chinese AI chips\" but names no chip, and says nothing about GLM-5.4."
+    },
+    "model_size": {
+     "g": 2,
+     "src": "https://huggingface.co/api/models/zai-org/GLM-5.4",
+     "quote": "\"total\":753985860610",
+     "checked": "2026-12-24",
+     "note": "Total counted from the weights Z.AI published. Neither the card nor the docs give an active count for this model."
     },
     "per_request_energy": {
      "g": 0,
-     "checked": "2026-12-22",
-     "note": "No per-request inference energy figure or method published."
+     "checked": "2026-12-10",
+     "note": "No per-request energy figure or method found."
     },
     "accounting": {
-     "g": 2,
-     "src": "https://aws.amazon.com/about-aws/whats-new/2025/06/customer-carbon-footprint-tool-location-based-emissions",
-     "quote": "The Customer Carbon Footprint Tool (CCFT) and Data Exports now show emissions calculated using the location-based method (LBM), alongside emissions calculated using the market-based method (MBM) which were already present.",
+     "g": 0,
      "checked": "2026-12-24",
-     "note": "Both methods in the AWS customer tool. No hourly carbon-free share."
+     "note": "FY2025 ESG Scope 2 (596.41 t) is office-only and location-based with no renewable claim; \"prefer renewable-powered suppliers\" is a procurement policy, not a claim.",
+     "reviewed": {
+      "2025 ESG report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0419/2026041900087.pdf"
+     }
     },
     "water_embodied": {
-     "g": 1,
-     "src": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
-     "quote": "a global data center WUE of 0.12 liters of water withdrawn per kilowatt-hour",
+     "g": 0,
      "checked": "2026-12-24",
-     "note": "For 2025, with a table by region. Nothing per request."
+     "note": "Water reported is office-level only (20,035.5 t); nothing for compute.",
+     "reviewed": {
+      "2025 ESG report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0419/2026041900087.pdf"
+     }
     },
     "training": {
      "g": 0,
      "checked": "2026-12-24",
-     "note": "No training compute, energy or CO2e found for Nova Pro."
+     "note": "No training compute, energy or CO2e found for GLM-5.4."
     }
    },
-   "published": 5,
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 0,
+    "model_size": 2.78,
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "GLM-5.3-Flash",
+     "weight": 0.7785985812857608,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    },
+    {
+     "name": "GLM-5.3",
+     "weight": 0.22140141871423924,
+     "grades": {
+      "model_size": 2,
+      "training": 0
+     }
+    }
+   ],
+   "published": 2,
    "applicable": 8,
-   "points": 15,
+   "points": 15.1,
    "max_points": 54,
-   "own_models_estimable": false,
+   "own_models_estimable": true,
    "published_figures": [],
    "bars": {
     "name_only": {
@@ -5665,39 +6429,38 @@
     },
     "today": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.02617,
-     "mid": 0.06134,
-     "hi": 0.20893,
+     "lo": 0.0359,
+     "mid": 0.08618,
+     "hi": 0.30084,
      "zones": [
-      "US-MIDA-PJM",
-      "US-NW-PACW"
+      "SG"
      ],
      "pue": [
-      1.08,
-      1.133,
-      1.18
+      1.1,
+      1.25,
+      1.54
      ]
     },
     "full": {
      "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01667,
-     "mid": 0.04535,
-     "hi": 0.20052,
+     "lo": 0.02049,
+     "mid": 0.05725,
+     "hi": 0.25617,
      "zones": [
-      "US-MIDA-PJM"
+      "SG"
      ],
      "pue": [
-      1.14,
-      1.14,
-      1.14
+      1.22,
+      1.22,
+      1.22
      ],
      "chip": "b200"
     }
    },
    "spread": {
     "name_only": 33.9,
-    "today": 7.98,
-    "full": 12.03
+    "today": 8.38,
+    "full": 12.5
    }
   },
   {
@@ -5760,6 +6523,26 @@
      "note": "No training compute, energy or CO2e found for Kimi K3.1 Pro."
     }
    },
+   "scored": {
+    "location": 0,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": 3,
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "Kimi K3.1 Pro",
+     "weight": 1.0,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    }
+   ],
    "published": 2,
    "applicable": 8,
    "points": 14,
@@ -5914,6 +6697,34 @@
      "note": "No training compute, energy or CO2e found for Nemotron 3 Ultra."
     }
    },
+   "scored": {
+    "location": 0,
+    "pue": 0,
+    "hardware": 0,
+    "model_size": 3,
+    "per_request_energy": 0,
+    "accounting": 2,
+    "water_embodied": 0,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "Nemotron 3 Ultra",
+     "weight": 0.5134598997486856,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    },
+    {
+     "name": "Nemotron 3.5 Super VL",
+     "weight": 0.4865401002513145,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    }
+   ],
    "published": 2,
    "applicable": 8,
    "points": 14,
@@ -6072,6 +6883,17 @@
      "note": "No training compute, energy or CO2e found for Jamba Large 1.7."
     }
    },
+   "scored": {
+    "location": 0,
+    "pue": 0,
+    "hardware": 0,
+    "model_size": 3,
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": 0
+   },
+   "mix": [],
    "published": 1,
    "applicable": 8,
    "points": 12,
@@ -6231,6 +7053,17 @@
      "note": "No training compute, energy or CO2e found for Seed2.1 Pro."
     }
    },
+   "scored": {
+    "location": 2,
+    "pue": 1,
+    "hardware": 1,
+    "model_size": 0,
+    "per_request_energy": 0,
+    "accounting": 1,
+    "water_embodied": 0,
+    "training": 0
+   },
+   "mix": [],
    "published": 4,
    "applicable": 8,
    "points": 12,
@@ -6311,144 +7144,6 @@
    }
   },
   {
-   "name": "Z.AI",
-   "role": "maker",
-   "main_model": "GLM-5.4",
-   "grades": {
-    "location": {
-     "g": 1,
-     "src": "https://docs.z.ai/legal-agreement/privacy-policy",
-     "quote": "Business User Data is generally processed in Singapore.",
-     "date": "2026-12-05",
-     "checked": "2026-12-24",
-     "note": "Singapore is one grid zone, which could justify 2; \"generally\" allows exceptions and no facility is named, so the lower grade."
-    },
-    "pue": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "FY2025 ESG report covers office energy only; no PUE.",
-     "reviewed": {
-      "2025 ESG report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0419/2026041900087.pdf"
-     }
-    },
-    "hardware": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "The GLM-5.3-Flash post says it was served on \"Chinese AI chips\" but names no chip, and says nothing about GLM-5.4."
-    },
-    "model_size": {
-     "g": 2,
-     "src": "https://huggingface.co/api/models/zai-org/GLM-5.4",
-     "quote": "\"total\":753985860610",
-     "checked": "2026-12-24",
-     "note": "Total counted from the weights Z.AI published. Neither the card nor the docs give an active count for this model."
-    },
-    "per_request_energy": {
-     "g": 0,
-     "checked": "2026-12-10",
-     "note": "No per-request energy figure or method found."
-    },
-    "accounting": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "FY2025 ESG Scope 2 (596.41 t) is office-only and location-based with no renewable claim; \"prefer renewable-powered suppliers\" is a procurement policy, not a claim.",
-     "reviewed": {
-      "2025 ESG report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0419/2026041900087.pdf"
-     }
-    },
-    "water_embodied": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "Water reported is office-level only (20,035.5 t); nothing for compute.",
-     "reviewed": {
-      "2025 ESG report": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0419/2026041900087.pdf"
-     }
-    },
-    "training": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "No training compute, energy or CO2e found for GLM-5.4."
-    }
-   },
-   "published": 2,
-   "applicable": 8,
-   "points": 12,
-   "max_points": 54,
-   "own_models_estimable": true,
-   "published_figures": [],
-   "bars": {
-    "name_only": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00801,
-     "mid": 0.06909,
-     "hi": 0.2715,
-     "zones": [
-      "AU-NSW",
-      "DE",
-      "FI",
-      "FR",
-      "GB",
-      "IE",
-      "IN",
-      "JP",
-      "KR",
-      "NL",
-      "SE-SE3",
-      "SG",
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-PACW",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "today": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.0359,
-     "mid": 0.08618,
-     "hi": 0.30084,
-     "zones": [
-      "SG"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "full": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.02049,
-     "mid": 0.05725,
-     "hi": 0.25617,
-     "zones": [
-      "SG"
-     ],
-     "pue": [
-      1.22,
-      1.22,
-      1.22
-     ],
-     "chip": "b200"
-    }
-   },
-   "spread": {
-    "name_only": 33.9,
-    "today": 8.38,
-    "full": 12.5
-   }
-  },
-  {
    "name": "Meta (Llama)",
    "role": "maker",
    "main_model": "Muse Wonder",
@@ -6505,6 +7200,26 @@
      "note": "No training compute, energy or CO2e found for Muse Wonder."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 1,
+    "hardware": 1,
+    "model_size": 0,
+    "per_request_energy": 0,
+    "accounting": 2,
+    "water_embodied": 1,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "Muse Ember 1.1",
+     "weight": 1.0,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    }
+   ],
    "published": 5,
    "applicable": 8,
    "points": 10,
@@ -6657,6 +7372,42 @@
      "note": "No training compute, energy or CO2e found for Claude Fable 5.2."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": 0,
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "Claude Opus 5.5",
+     "weight": 0.582004055632967,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "Claude Haiku 5.5",
+     "weight": 0.22105405614015228,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "Claude Sonnet 5.5",
+     "weight": 0.19694188822688077,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    }
+   ],
    "published": 2,
    "applicable": 8,
    "points": 6,
@@ -6814,6 +7565,17 @@
      "note": "No training compute, energy or CO2e found for Sonar Pro."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": 0,
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": 0
+   },
+   "mix": [],
    "published": 2,
    "applicable": 8,
    "points": 6,
@@ -6972,6 +7734,17 @@
      "note": "No training compute, energy or CO2e found for Grok 4.7."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": 0,
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": 0
+   },
+   "mix": [],
    "published": 2,
    "applicable": 8,
    "points": 6,
@@ -7125,6 +7898,17 @@
      "note": "No training compute, energy or CO2e found for Step 5."
     }
    },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 0,
+    "model_size": 0,
+    "per_request_energy": 0,
+    "accounting": 0,
+    "water_embodied": 0,
+    "training": 0
+   },
+   "mix": [],
    "published": 1,
    "applicable": 8,
    "points": 4,
