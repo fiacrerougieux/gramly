@@ -1,12 +1,12 @@
 {
   "method_version": "1.1.0",
-  "index_version": "0.13.0-2026-12-26",
+  "index_version": "0.13.0-2026-12-27",
   "snapshot": "2026-12-05",
   "audit_digest": "4ed4ae2ff2bfa803253a3182ca3b4e4ee235a047101b37e3f0d1b9a4f4c026d2",
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "89dff509cd42ac4e77d82016ed360870fd61aef4e60ce17df182e6a9b6c44e93",
+      "sha256": "c3c69ad43fea8be3512afb488247549c76b0075e29702d3e8c1a8e436cd91e4a",
       "scope": "Company grades and provider links"
     },
     {
@@ -68,12 +68,12 @@
   "factor_edition": "2026.1-preview",
   "files": {
     "models.csv": "d5c378e63e7a77a1450138f1e3bf7e60b57e1b258ff2dc5cef575056b8023105",
-    "placements.csv": "92251a04767f41f27a3b960cba5a99cae16d6d5e0051bba1772469ebe5a711f0",
-    "providers.csv": "1aee99ead24571e79e64216c36a9c2f575bd3167d1e707b3f6c244ad66ed6c28",
+    "placements.csv": "c2ec19049b6434fb0302b20b8734f411f14022ea51646a6d25d3328daf69a4e0",
+    "providers.csv": "2424982bc57b4200dfa1f280de49f5f736227fb0bf5b7f41f1edc5df998e4a44",
     "by_model.csv": "be471e58e29f3f7e76a32eac801ea250c23d3335a1fd7a6dd284eb65f74a8589",
-    "fields.csv": "e95836aee0babe1db31a8add6e4dd4aefe3cbc7f7e07e75639162843cad57934",
+    "fields.csv": "de00f39e571be36b2c0a58ca88a91d36b740ecf52add0430105056d8ea3fb6d2",
     "factors.csv": "b516c6b7a4cfc81d3c3ac1dad74f8e2372283386ec33362e99501a75aeef1eb7",
-    "decisions.csv": "b46d647159a1e714fe39636fb0b868398329c8a2f66cf59cca07dcbd1bf47f34",
-    "evidence.json": "bc2ecd076f09dd98ebcd16fa266531faf951c48d6928b286d2da895d2d80b201"
+    "decisions.csv": "34f6662fcb46b8726c92620139b7e31f8571465133930a1d7c8be311a7db663b",
+    "evidence.json": "5b67697ace6dd200dcfc6c32d753c279b3d2d735160976903dd80f5679102116"
   }
 }

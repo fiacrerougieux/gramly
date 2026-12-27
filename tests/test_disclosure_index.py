@@ -179,7 +179,7 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertEqual(meta["tier"], "D")
         self.assertEqual(nova["tier"], "C")
         self.assertFalse(nova["own_models_estimable"])
-        self.assertEqual(nscale["tier"], "C")
+        self.assertEqual(nscale["tier"], "D")
         self.assertEqual(chutes["tier"], "F")
         self.assertEqual(google["boundary_transparency"]["per_request_boundary"], "point_a_incl_idle")
         self.assertEqual(google["boundary_transparency"]["boundary_score"], 2)
@@ -279,6 +279,12 @@ class DisclosureIndexTests(unittest.TestCase):
                          dict(published_fields=1, applicable_fields=2, api_energy=0, companies=1))
         grades["per_request_energy"]["g"] = 3
         self.assertEqual(bdi.coverage_by_role(data)["host"]["api_energy"], 1)
+
+    def test_latest_recorded_change_matches_the_current_grade(self):
+        for name, company in json.loads((ROOT / "data/disclosure.json").read_text(encoding="utf-8"))["providers"].items():
+            latest = {h["criterion"]: h["to"] for h in company["history"] if h["criterion"] in company["grades"]}
+            for key, to in latest.items():
+                self.assertEqual(company["grades"][key]["g"], to, (name, key))
 
     def test_rankings_follow_weighted_scores_and_ties(self):
         index = json.loads(bdi.OUT_JSON.read_text())

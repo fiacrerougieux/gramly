@@ -1,7 +1,7 @@
 {
  "_meta": {
   "version": "1.0",
-  "as_of": "2026-12-26",
+  "as_of": "2026-12-27",
   "scope": "Public, linkable documents by the company itself. Third-party estimates and press reports do not earn grades.",
   "rubric": {
    "location": [
@@ -55,6 +55,10 @@
   },
   "rules": [
    "When unsure between two grades, the lower.",
+   "Location counts where requests to the shared, pay-per-token service run. A list of sites that is not tied to that service, or a region choice only for dedicated servers, earns 1. A region the caller can pick for the shared service earns 2. Example: Azure's regional deployments earn 2; Crusoe's list of data centres earns 1.",
+   "A place that spans a country or several countries earns 1, even when the caller can pick it. Where data is stored does not count if requests can run elsewhere. Example: Databricks keeps requests within an area such as Europe, so it earns 1.",
+   "A company's own benchmark counts as published request energy at grade 2 if it ran on the company's production setup and states what was measured and the prompt length. Say in the note that it is not live traffic. A modelled estimate or a study of other hardware earns at most 1. Example: Crusoe's GPU-only benchmark earns 2; Azure's research estimate earns 1.",
+   "A water or equipment-emissions total counts only if it covers data centres, or states their share. A company-wide total without that share earns 0. Example: Nebius's data-centre water total earns 1; Cloudflare's and NVIDIA's company-wide totals earn 0.",
    "Makers are ranked by their main model: the one the maker's own site or docs put forward as its flagship. When a new one ships, the old one moves to other_models.",
    "Hosts do not grade model_size or training (\"na\").",
    "checked is the last completed review. A later unreadable page is recorded as recheck_failed until a reviewer can check it again. It does not change the grade.",
@@ -1163,12 +1167,11 @@
    "zones_key": "Alibaba",
    "grades": {
     "location": {
-     "g": 2,
+     "g": 1,
      "src": "https://www.alibabacloud.com/help/en/model-studio/regions/",
-     "quote": "user static data always remains in the selected region",
-     "date": "2026-12-10",
-     "checked": "2026-12-24",
-     "note": "Model Studio regions and deployment scopes are customer-selectable; no per-request field, and the Global scope can route anywhere."
+     "quote": "Service deployment scope: determines where inference is executed",
+     "checked": "2026-12-27",
+     "note": "The service deployment scope decides where a request runs. Scopes are mostly a country, the European Union or global. The region decides only where data is stored."
     },
     "pue": {
      "g": 1,
@@ -1233,6 +1236,13 @@
      "from": null,
      "to": 7,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-27",
+     "criterion": "location",
+     "from": 2,
+     "to": 1,
+     "note": "We now count where requests run, not where data is stored."
     }
    ],
    "main_model": {
@@ -1517,11 +1527,11 @@
    "role": "host",
    "grades": {
     "location": {
-     "g": 2,
-     "src": "https://nebius.com/services/token-factory/enterprise-grade-inference",
-     "quote": "located in Finland and France and US",
-     "checked": "2026-12-24",
-     "note": "Region base URLs (eu-north1 default, eu-west1, us-central1) let the caller pin a region, but nothing is reported per request, so 2 not 3."
+     "g": 1,
+     "src": "https://docs.tokenfactory.nebius.com/ai-models-inference/dedicated-endpoints/overview",
+     "quote": "Region may change based on available capacity",
+     "checked": "2026-12-27",
+     "note": "Said of its shared endpoints. A fixed region needs a dedicated endpoint. Nebius names its data centres in Finland, France and the US. Page undated."
     },
     "pue": {
      "g": 2,
@@ -1588,6 +1598,13 @@
      "from": 1,
      "to": 0,
      "note": "A comparison without a figure no longer counts."
+    },
+    {
+     "date": "2026-12-27",
+     "criterion": "location",
+     "from": 2,
+     "to": 1,
+     "note": "We now count only places tied to the shared service."
     }
    ],
    "reviews": [
@@ -1605,11 +1622,11 @@
    "role": "host",
    "grades": {
     "location": {
-     "g": 2,
+     "g": 1,
      "src": "https://docs.crusoe.ai/locations/index.html",
      "quote": "Houston, TX | us-southcentral1-a",
-     "checked": "2026-12-24",
-     "note": "Seven named data centres with region IDs; managed inference not tied to a region. Page undated (© 2026)."
+     "checked": "2026-12-27",
+     "note": "Lists its data centres with region IDs. Nothing says which ones run its shared inference service. Page undated (© 2026)."
     },
     "pue": {
      "g": 0,
@@ -1647,12 +1664,9 @@
      "note": "Market-based 0 mtCO2e with 100% annual matching by PPAs/RECs/GOs; no hourly CFE."
     },
     "water_embodied": {
-     "g": 1,
-     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
-     "quote": "In 2025, our emissions include the embodied carbon of the first two buildings at our Abilene Stargate campus.",
-     "date": "2026-05",
-     "checked": "2026-12-24",
-     "note": "Scope 3 total 579,400 mtCO2e incl. embodied; water is design-level (closed-loop), nothing per request."
+     "g": 0,
+     "checked": "2026-12-27",
+     "note": "The 2025 report gives 579,400 tonnes of Scope 3 CO2e for the whole company. It says data-centre buildings are included but not how much they add. Its water figures are estimates for a typical site."
     },
     "training": {
      "g": "na",
@@ -1690,6 +1704,20 @@
      "from": 0,
      "to": 2,
      "note": "Crusoe published joules per output token with the boundary and prompt length in October 2026. We had missed it."
+    },
+    {
+     "date": "2026-12-27",
+     "criterion": "location",
+     "from": 2,
+     "to": 1,
+     "note": "We now count only places tied to the shared service."
+    },
+    {
+     "date": "2026-12-27",
+     "criterion": "water_embodied",
+     "from": 1,
+     "to": 0,
+     "note": "A company-wide total no longer counts without the data-centre share."
     }
    ],
    "reviews": [
@@ -1699,6 +1727,14 @@
      ],
      "sources": {
       "2025 Climate Risk Report, p. 11": "https://cdn.prod.website-files.com/6855c1aa175582ee23e0aa19/6a10e919bc459cb90c97b0b6_Crusoe_2025%20Climate%20Risk%20Report.pdf"
+     }
+    },
+    {
+     "criteria": [
+      "water_embodied"
+     ],
+     "sources": {
+      "2025 Impact Report, p. 24": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf"
      }
     }
    ]
@@ -1863,11 +1899,11 @@
    "role": "host",
    "grades": {
     "location": {
-     "g": 2,
-     "src": "https://docs.fireworks.ai/deployments/regions",
-     "quote": "Single regions are concrete locations (e.g. `US_IOWA_1`, `EU_FRANKFURT_1`)",
-     "checked": "2026-12-24",
-     "note": "Region catalogue covers dedicated deployments; serverless is described as US-only, which argues for 1. Kept at 2 per notes. Page undated."
+     "g": 1,
+     "src": "https://docs.fireworks.ai/serverless/us-only-serverless",
+     "quote": "US-only Serverless serves inference exclusively from the US",
+     "checked": "2026-12-27",
+     "note": "The shared service offers a US-only address, so country level. Choosing a single region needs a dedicated deployment. Page undated."
     },
     "pue": {
      "g": 0,
@@ -1918,6 +1954,13 @@
      "from": null,
      "to": 3,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-27",
+     "criterion": "location",
+     "from": 2,
+     "to": 1,
+     "note": "We now count only places tied to the shared service."
     }
    ],
    "reviews": [
@@ -2020,11 +2063,11 @@
    "role": "host",
    "grades": {
     "location": {
-     "g": 2,
+     "g": 1,
      "src": "https://groq.com/products",
      "quote": "About 54 MW live across 13 data centers on four continents",
-     "checked": "2026-12-24",
-     "note": "Lists 11 named sites (e.g. US-1 Liberty Lake); Saudi site conflicts (Riyadh vs Dammam). Page undated, mentions Q3 2026."
+     "checked": "2026-12-27",
+     "note": "Lists named sites (e.g. US-1 Liberty Lake). Does not say which one runs a request. Page undated."
     },
     "pue": {
      "g": 0,
@@ -2084,6 +2127,13 @@
      "from": 1,
      "to": 0,
      "note": "A comparison without a figure no longer counts."
+    },
+    {
+     "date": "2026-12-27",
+     "criterion": "location",
+     "from": 2,
+     "to": 1,
+     "note": "We now count only places tied to the shared service."
     }
    ],
    "reviews": [
@@ -2111,12 +2161,12 @@
    "role": "host",
    "grades": {
     "location": {
-     "g": 2,
+     "g": 1,
      "src": "https://www.cerebras.ai/blog/okc",
      "quote": "Today in Oklahoma City, I stood with our team and cut the ribbon on Cerebras’ newest AI datacenter",
      "date": "2025-09-22",
-     "checked": "2026-12-24",
-     "note": "Named sites: Oklahoma City, plus \"early deployments in California to high-capacity builds in Dallas and Minneapolis\". 2025 press release lists six new sites."
+     "checked": "2026-12-27",
+     "note": "Names its sites, such as Oklahoma City. Does not say which one runs a request."
     },
     "pue": {
      "g": 0,
@@ -2178,6 +2228,13 @@
      "from": 1,
      "to": 0,
      "note": "A comparison without a figure no longer counts."
+    },
+    {
+     "date": "2026-12-27",
+     "criterion": "location",
+     "from": 2,
+     "to": 1,
+     "note": "We now count only places tied to the shared service."
     }
    ],
    "reviews": [
@@ -3330,11 +3387,11 @@
    "role": "host",
    "grades": {
     "location": {
-     "g": 2,
+     "g": 1,
      "src": "https://www.nscale.com/",
      "quote": "Nscale data centers Glomfjord Norway Narvik Norway Loughton United Kingdom",
-     "checked": "2026-12-24",
-     "note": "Names its own sites. Does not say which one ran a request."
+     "checked": "2026-12-27",
+     "note": "Names its own sites. Does not say which one runs a request."
     },
     "pue": {
      "g": 0,
@@ -3387,6 +3444,13 @@
      "from": null,
      "to": 5,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-27",
+     "criterion": "location",
+     "from": 2,
+     "to": 1,
+     "note": "We now count only places tied to the shared service."
     }
    ],
    "reviews": [
@@ -3406,11 +3470,11 @@
    "zones_key": "Databricks",
    "grades": {
     "location": {
-     "g": 2,
-     "src": "https://docs.databricks.com/aws/en/resources/supported-regions",
-     "quote": "us-east-1 US East (Northern Virginia)",
-     "checked": "2026-12-24",
-     "note": "The customer picks the region of the workspace."
+     "g": 1,
+     "src": "https://docs.databricks.com/aws/en/resources/designated-services",
+     "quote": "then your content is processed in that Geo",
+     "checked": "2026-12-27",
+     "note": "The shared model service keeps a request in a Geo, such as Americas or Europe. Some countries keep it at home. No single region is promised."
     },
     "pue": {
      "g": 0,
@@ -3461,6 +3525,13 @@
      "from": null,
      "to": 3,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-27",
+     "criterion": "location",
+     "from": 2,
+     "to": 1,
+     "note": "We now count where the shared service runs, not where the workspace is."
     }
    ],
    "reviews": [
@@ -3481,10 +3552,11 @@
    "zones_key": "DigitalOcean",
    "grades": {
     "location": {
-     "g": 2,
-     "src": "https://docs.digitalocean.com/products/inference/details/availability/",
-     "quote": "Dedicated Inference NYC2: Available TOR1: Available ATL1: Available RIC1: Available",
-     "checked": "2026-12-24"
+     "g": 1,
+     "src": "https://docs.digitalocean.com/products/inference/details/data-privacy/",
+     "quote": "DigitalOcean-hosted models are served from DigitalOcean data centers in the United States or Canada.",
+     "checked": "2026-12-27",
+     "note": "Two countries, with no choice of region for the shared service. Regions can be chosen only for dedicated servers. Page undated."
     },
     "pue": {
      "g": 0,
@@ -3535,6 +3607,13 @@
      "from": null,
      "to": 3,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-27",
+     "criterion": "location",
+     "from": 2,
+     "to": 1,
+     "note": "We now count only places tied to the shared service."
     }
    ],
    "reviews": [
@@ -3594,11 +3673,9 @@
      "note": "Both methods for 2024, in tonnes of CO2e. Its 2025 inventory leaves out cooling and other facility energy at data centres it doesn't own."
     },
     "water_embodied": {
-     "g": 1,
-     "src": "https://cf-assets.www.cloudflare.com/slt3lc6tev37/2lg914L21Lyfpcya6weavX/1f239ca65b697e5b3b1ce89bb7141c41/Cloudflare_2024_Emissions_Inventory.pdf",
-     "quote": "Scope 3 2 43,071",
-     "checked": "2026-12-24",
-     "note": "Part of Scope 3 for 2024, including bought equipment. Nothing per request."
+     "g": 0,
+     "checked": "2026-12-27",
+     "note": "Its 2024 inventory gives 43,071 tonnes of Scope 3 CO2e, including bought equipment, for the whole company. It does not say how much is for data centres. No water figure."
     },
     "training": {
      "g": "na",
@@ -3618,6 +3695,13 @@
      "from": null,
      "to": 5,
      "note": "First graded."
+    },
+    {
+     "date": "2026-12-27",
+     "criterion": "water_embodied",
+     "from": 1,
+     "to": 0,
+     "note": "A company-wide total no longer counts without the data-centre share."
     }
    ],
    "reviews": [
@@ -3627,6 +3711,14 @@
      ],
      "sources": {
       "2026 Impact Report": "https://cfl.re/impact-report-2026"
+     }
+    },
+    {
+     "criteria": [
+      "water_embodied"
+     ],
+     "sources": {
+      "2024 Emissions Inventory": "https://cf-assets.www.cloudflare.com/slt3lc6tev37/2lg914L21Lyfpcya6weavX/1f239ca65b697e5b3b1ce89bb7141c41/Cloudflare_2024_Emissions_Inventory.pdf"
      }
     }
    ]

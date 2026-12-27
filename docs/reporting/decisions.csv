@@ -9,5 +9,5 @@ hardware,Endpoint hardware and precision,untested,25,24,0,20,15,0,,,,,,,Check wh
 model_size,Served revision and active parameters,untested,0,0,0,20,11,10,,,,,,,Identify the checkpoint and uncertainty in any compute estimate.
 per_request_energy,Allocated Wh and boundary,untested,25,3,0,20,3,0,,,,,,,"Reconcile meter windows, idle pools and account totals."
 accounting,Electricity supply and matching interval,untested,25,9,1,20,9,1,,,,,,,Separate market-based claims from location-based figures.
-water_embodied,Water and manufacturing evidence,untested,25,6,0,20,8,0,,,,,,,Use separate components and their own allocation rules.
+water_embodied,Water and manufacturing evidence,untested,25,4,0,20,8,0,,,,,,,Use separate components and their own allocation rules.
 training,Development energy and allocation horizon,untested,0,0,0,20,0,0,,,,,,,Avoid adding training twice to an existing service footprint.
