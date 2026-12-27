@@ -202,9 +202,10 @@ def report(frozen: dict, readings: dict) -> str:
         "**One benchmark disagrees.** The [Tsinghua benchmark](Tsinghua%20GPU%20validation.md) ran a 3B model across eight GPUs. The new estimate is 0.26 to 0.29 times those two readings, "
         "and the old one was 0.79 to 1.34 times. A small model spread over many GPUs wastes energy, and the estimate assumes one GPU.", "",
         "## Longer prompts and replies", "",
-        "| Change | Measured energy per output token | Estimate |", "|---|---:|---:|",
-        *(f"| {label} | {scaling(rows, 'read', v):.2f}× | {scaling(rows, 'mid', v):.2f}× |" for label, v in
+        "| Change | Measured energy per output token | Frozen prediction | Current estimate |", "|---|---:|---:|---:|",
+        *(f"| {label} | {scaling(rows, 'read', v):.2f}× | {scaling(rows, 'mid', v):.2f}× | {scaling(current, 'mid', v):.2f}× |" for label, v in
           (("Prompt from 64 to 4,096 tokens, 256 out", "input"), ("Reply from 64 to 4,096 tokens, 256 in", "output"))), "",
+        "The current estimate is not a test, because these readings were known by then. [Long prompts](Long%20prompts.md) looks at the energy each extra prompt token adds.", "",
         "## Rules fixed in advance", "", *(f"- {r}" for r in frozen["sweetspot"]["rules"]), "",
         "## Limits", "",
         "- One H100 and one serving engine (TensorRT-LLM 0.18). How many requests really ran at once is not reported.",
