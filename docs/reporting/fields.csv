@@ -1,5 +1,5 @@
 role,field,label,applicable,published,full,grade_0,grade_1,grade_2,grade_3,earliest_check,latest_check,incomplete_rechecks,reference_date,reference_weight,reference_cap,points_at_cap,available_at_cap,routing_test
-host,location,Location,27,22,2,5,19,1,2,2026-12-22,2026-12-27,0,2026-12-26,4,3,108,324,advance zone
+host,location,Location,27,22,3,5,18,1,3,2026-12-22,2026-12-27,0,2026-12-26,4,3,116,324,advance zone
 host,pue,Facility efficiency,27,5,0,22,1,4,0,2026-12-24,2026-12-27,0,2026-12-26,1,2,9,54,range sensitivity
 host,hardware,Hardware,27,25,0,2,25,0,0,2026-12-24,2026-12-27,0,2026-12-26,2,1,50,54,untested
 host,model_size,Model size,0,0,0,0,0,0,0,,,0,2026-12-26,4,,,,untested

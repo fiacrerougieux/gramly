@@ -10,7 +10,7 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | :--- | ---: |
 | Graded companies (makers / hosts) | 47 (20 / 27) |
 | Companies reaching Tier S (>=75% of disclosure points) | 0 |
-| Mean company disclosure score | 23.5% |
+| Mean company disclosure score | 23.9% |
 | Mapped inference providers / endpoints | 80 |
 | Providers with official location docs | 17 |
 | Providers with published PUE | 10 |
@@ -24,9 +24,9 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | :--- | :--- | :--- | ---: |
 | **S** | >= 75% | 75% or more | 0 |
 | **A** | >= 40% | 40% to under 75% | 8 |
-| **B** | >= 30% | 30% to under 40% | 4 |
+| **B** | >= 30% | 30% to under 40% | 5 |
 | **C** | >= 20% | 20% to under 30%, or capped | 11 |
-| **D** | >= 15% | 15% to under 20% | 15 |
+| **D** | >= 15% | 15% to under 20% | 14 |
 | **F** | < 15% | Under 15% | 9 |
 
 ## Longitudinal changelog
@@ -36,12 +36,14 @@ We apply today's weights and tier rules to the grades recorded at each review. E
 ### 2026-12-27 (`current index`)
 
 - Companies added (2): GreenPT, Neuralwatt
+- Company **Groq**: tier D -> B, score 6/39 -> 14/39, location (1 -> 3)
 - Providers added (2): GreenPT, Neuralwatt
 - Provider **BaseTen**: zones added: @GLOBAL; zones removed: @US
 - Provider **Cloudflare**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **Databricks**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **DigitalOcean**: zones added: CA-ON
 - Provider **Modal**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
+- Provider **Nebius**: zones added: IL
 - Provider **Novita**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **Nscale**: zones added: GB, IS, PT, US-TEX-ERCO
 - Provider **SambaNova**: zones added: JP

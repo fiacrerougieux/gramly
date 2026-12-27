@@ -1126,7 +1126,8 @@
         "US-CENT-SWPP",
         "US-MIDA-PJM",
         "IS",
-        "GB"
+        "GB",
+        "IL"
       ],
       "tags": {
         "eu-north1": [
@@ -1188,12 +1189,14 @@
       "pue_class": "ai_factory",
       "pue_source": "https://nebius.com/sustainability",
       "confidence": "official",
-      "basis": "Nebius Token Factory official locations: Mantsala Finland (eu-north1, default host, published PUE 1.20), Equinix PA10 Paris (eu-west1, published PUE 1.23), Kansas City (us-central1, US-CENT-SWPP), Vineland NJ (US-MIDA-PJM; Bloom fuel cell watchlist, not yet blended), Iceland (IS), UK (GB). Self-reported 2025 fleet PUE 1.25 (band 1.18-1.32); the 2025 Sustainability Report says colocation-site PUEs have not been independently audited.",
+      "basis": "Nebius Token Factory official locations: Mantsala Finland (eu-north1, default host, published PUE 1.20), Equinix PA10 Paris (eu-west1, published PUE 1.23), Kansas City (us-central1, US-CENT-SWPP), Vineland NJ (US-MIDA-PJM; Bloom fuel cell watchlist, not yet blended), Iceland (IS), UK (GB). Self-reported 2025 fleet PUE 1.25 (band 1.18-1.32); the 2025 Sustainability Report says colocation-site PUEs have not been independently audited. Its supplier list of 23 September 2026 also names Israel and Canada for shared model processing. Israel is included. Canada is not, because the province is not given.",
       "sources": [
         "https://docs.tokenfactory.nebius.com/ai-models-inference/dedicated-endpoints/control-data-plane",
         "https://nebius.com/services/token-factory/enterprise-grade-inference",
-        "https://nebius.com/sustainability"
-      ]
+        "https://nebius.com/sustainability",
+        "https://docs.nebius.com/legal/sub-processors_tofa"
+      ],
+      "routing_reviewed": "2026-12-27"
     },
     "CoreWeave": {
       "procurement": {

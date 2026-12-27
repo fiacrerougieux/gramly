@@ -12,10 +12,10 @@ For each model, compare the lowest current mean with the expected minimum condit
 
 | Scenario | Before, mg | With signal, mg | Reduction | Models with lower expected emissions |
 |---|---:|---:|---:|---:|
-| Base | 1841.73 | 1647.66 | 10.54% | 13 |
-| Uniform zones | 1807.28 | 1566.33 | 13.33% | 13 |
-| Price ≤ 2× cheapest per model | 1885.52 | 1709.68 | 9.33% | 11 |
-| Half the messages independently redrawn | 1841.73 | 1793.53 | 2.62% | 10 |
+| Base | 1846.55 | 1648.72 | 10.71% | 13 |
+| Uniform zones | 1812.10 | 1567.18 | 13.52% | 13 |
+| Price ≤ 2× cheapest per model | 1885.52 | 1710.40 | 9.29% | 11 |
+| Half the messages independently redrawn | 1846.55 | 1797.58 | 2.65% | 10 |
 
 Select the lowest conditional mean even if the router would decline to choose. Price limits use the original weights, excluding unknown prices. Actual workload, feasible regions, latency and paired meter winners remain unknown. These scenarios give no observed savings.
 
@@ -23,7 +23,7 @@ Select the lowest conditional mean even if the router would decline to choose. P
 
 In the noisy scenario, a message reports the true zone with probability one half and otherwise draws independently from the same prior. A redraw can coincide with the true zone. The buyer cannot tell which mechanism produced a given message. The posterior mean is halfway between the reported zone's value and the original mean. This is a sensitivity test. No operator accuracy was measured.
 
-With the original zone weights, revealing PUE alone gives 1841.70 mg. Revealing both location and PUE gives 1645.72 mg. Learning PUE after location adds 1.94 mg of improvement across 12 models, compared with 194.07 mg for location alone. Values are conditional. Neither coverage nor a threshold crossing estimates the value of information.
+With the original zone weights, revealing PUE alone gives 1846.52 mg. Revealing both location and PUE gives 1646.78 mg. Learning PUE after location adds 1.94 mg of improvement across 12 models, compared with 197.83 mg for location alone. Values are conditional. Neither coverage nor a threshold crossing estimates the value of information.
 
 Integrate the joint study’s symmetric uniform PUE shock shared within each supplier. For each supplier, enumerate its placement assignments. Between crossings of the linear endpoint estimates the lowest value varies uniformly or stays constant. Weight each piece by its probability. Multiply the suppliers’ survival probabilities, then integrate that product to obtain the expected minimum. With the PUE variation disabled this must reproduce the placement calculation for every model.
 
@@ -35,29 +35,29 @@ Each row reveals just that supplier’s groups across all offered models. Do not
 
 | Supplier | Helped / offered | Base mg reduction | Uniform zones mg | With price cap mg | Noisy message mg |
 |---|---:|---:|---:|---:|---:|
-| DeepInfra | 11/15 | 90.29 | 105.49 | 89.90 | 20.94 |
-| SiliconFlow | 6/6 | 38.39 | 55.57 | 34.72 | 9.20 |
-| Parasail | 6/6 | 23.70 | 46.21 | 22.28 | 6.06 |
-| Groq | 4/4 | 16.90 | 16.90 | 0.00 | 0.00 |
-| CoreWeave | 4/4 | 12.53 | 12.53 | 2.33 | 1.45 |
-| AkashML | 3/3 | 10.11 | 20.01 | 12.49 | 1.99 |
-| Nebius | 2/2 | 9.52 | 10.00 | 6.58 | 2.35 |
+| DeepInfra | 11/15 | 91.89 | 107.10 | 89.90 | 20.94 |
+| SiliconFlow | 6/6 | 38.67 | 55.92 | 34.72 | 9.20 |
+| Parasail | 6/6 | 24.11 | 47.08 | 22.28 | 6.06 |
+| Groq | 4/4 | 18.34 | 18.34 | 0.00 | 0.00 |
+| CoreWeave | 4/4 | 13.13 | 13.13 | 2.33 | 1.97 |
+| AkashML | 3/3 | 10.53 | 20.89 | 12.49 | 1.99 |
+| Nebius | 2/2 | 10.28 | 10.90 | 5.64 | 1.14 |
+| Crusoe | 1/1 | 9.43 | 9.43 | 15.01 | 0.93 |
 | Cloudflare | 1/1 | 7.92 | 15.34 | 0.00 | 1.99 |
-| Crusoe | 1/1 | 7.50 | 7.50 | 15.01 | 0.00 |
-| Venice | 2/2 | 7.30 | 10.32 | 8.41 | 2.06 |
-| BaseTen | 1/1 | 2.49 | 4.32 | 0.00 | 0.00 |
-| Together | 1/1 | 2.46 | 2.46 | 0.00 | 0.00 |
-| PrimeIntellect | 2/2 | 2.19 | 4.67 | 0.00 | 0.00 |
+| Venice | 2/2 | 7.59 | 10.66 | 8.41 | 2.06 |
+| BaseTen | 1/1 | 3.31 | 5.61 | 0.00 | 0.28 |
+| Together | 1/1 | 3.10 | 3.10 | 0.00 | 0.54 |
+| PrimeIntellect | 2/2 | 2.60 | 5.54 | 0.00 | 0.00 |
+| DigitalOcean | 1/1 | 1.99 | 1.99 | 0.00 | 0.00 |
+| Google | 1/1 | 1.82 | 3.88 | 0.00 | 0.00 |
+| Near AI | 1/1 | 1.73 | 3.68 | 3.15 | 0.00 |
 | Tenstorrent | 1/1 | 1.48 | 1.79 | 1.48 | 0.00 |
-| Google | 1/1 | 1.41 | 3.00 | 0.00 | 0.00 |
-| DigitalOcean | 1/1 | 1.35 | 1.35 | 0.00 | 0.00 |
-| Near AI | 1/1 | 1.31 | 2.81 | 3.15 | 0.00 |
 | Darkbloom | 1/1 | 0.87 | 1.86 | 1.42 | 0.00 |
+| Cerebras | 1/1 | 0.52 | 0.52 | 0.00 | 0.00 |
 | Io Net | 1/1 | 0.05 | 0.11 | 0.43 | 0.00 |
 | Alibaba | 0/1 | 0.00 | 0.00 | 0.00 | 0.00 |
 | Amazon Bedrock | 0/6 | 0.00 | 0.00 | 0.00 | 0.00 |
 | Baidu | 0/1 | 0.00 | 0.00 | 0.00 | 0.00 |
-| Cerebras | 0/1 | 0.00 | 0.00 | 0.00 | 0.00 |
 | Mistral | 0/1 | 0.00 | 0.00 | 0.00 | 0.00 |
 | NextBit | 0/4 | 0.00 | 0.00 | 0.00 | 0.00 |
 | SambaNova | 0/1 | 0.00 | 0.00 | 0.00 | 0.00 |
@@ -66,9 +66,9 @@ Each row reveals just that supplier’s groups across all offered models. Do not
 
 ## Two other questions
 
-**Facility efficiency.** Compare every alternative’s lowest expected emissions to the incumbent’s highest as PUE varies. Use a shared normalised shock within a provider and independent shocks across providers. The difference is linear on each side of the midpoint. Check both extremes. The symmetric ranges stop at the nearer edge and allow a strict improvement for 1/17 models. The full bands allow 2/17. A possible switch is not an expected saving.
+**Facility efficiency.** Compare every alternative’s lowest expected emissions to the incumbent’s highest as PUE varies. Use a shared normalised shock within a provider and independent shocks across providers. The difference is linear on each side of the midpoint. Check both extremes. The symmetric ranges stop at the nearer edge and allow a strict improvement for 1/17 models. The full bands allow 1/17. A possible switch is not an expected saving.
 
-**Recommendation.** For the router’s actual high strategy, 15/17 models start with abstention. Reveal a single placement group and recompute upper estimates, the 0.85 paired rule and applicable load check. Keep original energy and PUE distributions. Among 60 uncertain groups out of 77, 32 could gain a recommendation, 4 could lose one, 0 could reverse and 24 never change. Events can overlap for a given group. The p_ columns are conditional scenario probabilities. Single-zone rows have blank probabilities. A threshold crossing does not measure emissions avoided.
+**Recommendation.** For the router’s actual high strategy, 15/17 models start with abstention. Reveal a single placement group and recompute upper estimates, the 0.85 paired rule and applicable load check. Keep original energy and PUE distributions. Among 60 uncertain groups out of 77, 33 could gain a recommendation, 4 could lose one, 0 could reverse and 23 never change. Events can overlap for a given group. The p_ columns are conditional scenario probabilities. Single-zone rows have blank probabilities. A threshold crossing does not measure emissions avoided.
 
 **Disclosure coverage.** Any positive grade counts once in its role. Only a 3/3 request energy grade counts for API energy. The optional peer reference freezes the highest published grade per field and role, and its weight, on 2026-12-26. Cap later grades at that reference and exclude zero or inapplicable caps. The official scale and scoring weights stay unchanged. No result establishes what anyone holds privately.
 
@@ -82,4 +82,4 @@ Use these data only for the indicated workload and boundary. Rows overlap. There
 
 ## Reproduce
 
-Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` from a checkout. Replace `--check` with `--write` to regenerate. File hashes use UTF-8 with LF newlines. The audit result digest is `bb91087ed9757287bc059ce1bc07f830a61249e5c72e703760a88549f0cd87bd`.
+Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` from a checkout. Replace `--check` with `--write` to regenerate. File hashes use UTF-8 with LF newlines. The audit result digest is `45c43cc3d942bb41674f4facdb237dcf53802a690e970ea9b4b2a49c02306ae5`.

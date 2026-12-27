@@ -7,9 +7,9 @@
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-27). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
-      "data/disclosure.json": "8b5cb8ccf39dfce31d8d1dd34b74917eb87627af8ad21ca437b35915a551277e",
-      "data/scorecard.json": "544328c3846fdd72b25e51095da320e0a370ee400677597cab0639222bf072e0",
-      "data/provider_zones.json": "44c266161afeac1262f781ea228a8868f5e7e892ee4507430e507b5748f8f1f4",
+      "data/disclosure.json": "91d5feb2d23f71a2a6d9c96f00a1930cd69101c10d73692abce71e659b65b82c",
+      "data/scorecard.json": "19ae7a77e9e5ceb32fa2b184af891e36bf5fb749f891310cd9229cc57ffb214b",
+      "data/provider_zones.json": "457dc59c0d3cfce7a8eee63c39c846efb951441b916ef90582607f81bf1aad40",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
@@ -142,13 +142,13 @@
     "hardware_count": 21,
     "google_cfe_region_count": 47,
     "s_tier_count": 0,
-    "mean_company_share_pct": 23.5,
+    "mean_company_share_pct": 23.9,
     "tier_counts": {
       "S": 0,
       "A": 8,
-      "B": 4,
+      "B": 5,
       "C": 11,
-      "D": 15,
+      "D": 14,
       "F": 9
     },
     "confidence_counts": {
@@ -425,7 +425,7 @@
       },
       "rank": 3,
       "rank_low": 2,
-      "rank_high": 3
+      "rank_high": 4
     },
     {
       "name": "Crusoe",
@@ -446,10 +446,10 @@
       "grades": {
         "location": {
           "g": 1,
-          "src": "https://docs.crusoe.ai/locations/index.html",
-          "quote": "Houston, TX | us-southcentral1-a",
+          "src": "https://docs.crusoe.ai/quickstart/getting-started-with-serverless-inference/",
+          "quote": "Serverless Inference traffic may be served from any Crusoe Cloud location based on current capacity and availability.",
           "checked": "2026-12-27",
-          "note": "Lists its data centres with region IDs. Nothing says which ones run its shared inference service. Page undated (© 2026)."
+          "note": "It lists those locations in Texas, Ohio, Nevada, Iceland and Norway. Nothing says which one ran a request. Page undated."
         },
         "pue": {
           "g": 0,
@@ -525,6 +525,94 @@
       "rank": 4,
       "rank_low": 2,
       "rank_high": 7
+    },
+    {
+      "name": "Groq",
+      "role": "host",
+      "zones_key": "Groq",
+      "main_model": null,
+      "tier": "B",
+      "tier_label": "30% to under 40%",
+      "points": 14,
+      "max_points": 39,
+      "share_pct": 35.9,
+      "published_criteria": 2,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 33.9,
+      "spread_today": 38.29,
+      "spread_full": 11.89,
+      "grades": {
+        "location": {
+          "g": 3,
+          "src": "https://console.groq.com/docs/production-readiness/optimizing-latency",
+          "quote": "The x-groq-region header confirms which datacenter processed your request",
+          "checked": "2026-12-27",
+          "note": "A header on each reply to its shared service. On the standard plan the caller cannot pick the region. Its product page lists 11 sites by name and says 13 are live. Page undated."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No PUE, renewable, water or emissions disclosure found.",
+          "reviewed": {
+            "Company profile": "https://groq.com/about/"
+          }
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://groq.com/blog/the-groq-lpu-explained",
+          "quote": "is powered by the Language Processing Unit (LPU)",
+          "date": "2025-03-07",
+          "checked": "2026-12-24",
+          "note": "Said of GroqCloud. It is adding NVIDIA Groq 3 LPX and Vera Rubin systems, and nothing says which one serves each model."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-10",
+          "note": "Hosts do not grade model_size."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "Only a comparison: \"up to 10x more efficiently\" than GPUs. No energy per token or per request.",
+          "reviewed": {
+            "LPU overview": "https://groq.com/lpu/"
+          }
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No renewable claim or inventory found.",
+          "reviewed": {
+            "Company profile": "https://groq.com/about/"
+          }
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-24",
+          "note": "No water or embodied figures found.",
+          "reviewed": {
+            "Company profile": "https://groq.com/about/"
+          }
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-11",
+          "note": "Training belongs to the model's trainer; hosts do not grade training."
+        }
+      },
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 5,
+      "rank_low": 3,
+      "rank_high": 9
     },
     {
       "name": "GreenPT",
@@ -607,9 +695,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 5,
+      "rank": 6,
       "rank_low": 4,
-      "rank_high": 7
+      "rank_high": 8
     },
     {
       "name": "Google Cloud (Vertex)",
@@ -690,9 +778,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 6,
+      "rank": 7,
       "rank_low": 4,
-      "rank_high": 6
+      "rank_high": 7
     },
     {
       "name": "Nebius",
@@ -708,15 +796,15 @@
       "applicable_criteria": 6,
       "own_models_estimable": true,
       "spread_name_only": 33.9,
-      "spread_today": 24.84,
-      "spread_full": 6.27,
+      "spread_today": 27.76,
+      "spread_full": 10.69,
       "grades": {
         "location": {
           "g": 1,
-          "src": "https://docs.tokenfactory.nebius.com/ai-models-inference/dedicated-endpoints/overview",
-          "quote": "Region may change based on available capacity",
+          "src": "https://docs.tokenfactory.nebius.com/public-serverless",
+          "quote": "A regional URL does not guarantee where your requests are processed.",
           "checked": "2026-12-27",
-          "note": "Said of its shared endpoints. A fixed region needs a dedicated endpoint. Nebius names its data centres in Finland, France and the US. Page undated."
+          "note": "Nebius shows the region each shared endpoint uses today, but says it can change, and the caller cannot pick. We take the lower grade. Its supplier list names the US, France, Iceland, Finland, the UK, Israel and Canada. Page undated."
         },
         "pue": {
           "g": 2,
@@ -777,7 +865,7 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 7,
+      "rank": 8,
       "rank_low": 5,
       "rank_high": 8
     },
@@ -860,9 +948,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 8,
+      "rank": 9,
       "rank_low": 8,
-      "rank_high": 9
+      "rank_high": 10
     },
     {
       "name": "Cerebras",
@@ -949,9 +1037,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 9,
-      "rank_low": 9,
-      "rank_high": 10
+      "rank": 10,
+      "rank_low": 10,
+      "rank_high": 11
     },
     {
       "name": "CoreWeave",
@@ -1036,9 +1124,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 9,
-      "rank_low": 9,
-      "rank_high": 10
+      "rank": 10,
+      "rank_low": 10,
+      "rank_high": 11
     },
     {
       "name": "Nscale",
@@ -1120,9 +1208,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 9,
-      "rank_low": 9,
-      "rank_high": 10
+      "rank": 10,
+      "rank_low": 10,
+      "rank_high": 11
     },
     {
       "name": "Baseten",
@@ -1204,9 +1292,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 12,
-      "rank_low": 12,
-      "rank_high": 13
+      "rank": 13,
+      "rank_low": 13,
+      "rank_high": 14
     },
     {
       "name": "Databricks (Mosaic AI)",
@@ -1288,9 +1376,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 12,
-      "rank_low": 12,
-      "rank_high": 13
+      "rank": 13,
+      "rank_low": 13,
+      "rank_high": 14
     },
     {
       "name": "DeepInfra",
@@ -1373,9 +1461,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 12,
-      "rank_low": 12,
-      "rank_high": 13
+      "rank": 13,
+      "rank_low": 13,
+      "rank_high": 14
     },
     {
       "name": "DigitalOcean (Gradient AI)",
@@ -1457,9 +1545,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 12,
-      "rank_low": 12,
-      "rank_high": 13
+      "rank": 13,
+      "rank_low": 13,
+      "rank_high": 14
     },
     {
       "name": "Fireworks",
@@ -1544,97 +1632,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 12,
-      "rank_low": 12,
-      "rank_high": 13
-    },
-    {
-      "name": "Groq",
-      "role": "host",
-      "zones_key": "Groq",
-      "main_model": null,
-      "tier": "D",
-      "tier_label": "15% to under 20%",
-      "points": 6,
-      "max_points": 39,
-      "share_pct": 15.4,
-      "published_criteria": 2,
-      "applicable_criteria": 6,
-      "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 38.29,
-      "spread_full": 11.89,
-      "grades": {
-        "location": {
-          "g": 1,
-          "src": "https://groq.com/products",
-          "quote": "About 54 MW live across 13 data centers on four continents",
-          "checked": "2026-12-27",
-          "note": "Lists named sites (e.g. US-1 Liberty Lake). Does not say which one runs a request. Page undated."
-        },
-        "pue": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "No PUE, renewable, water or emissions disclosure found.",
-          "reviewed": {
-            "Company profile": "https://groq.com/about/"
-          }
-        },
-        "hardware": {
-          "g": 1,
-          "src": "https://groq.com/blog/the-groq-lpu-explained",
-          "quote": "is powered by the Language Processing Unit (LPU)",
-          "date": "2025-03-07",
-          "checked": "2026-12-24",
-          "note": "Said of GroqCloud. It is adding NVIDIA Groq 3 LPX and Vera Rubin systems, and nothing says which one serves each model."
-        },
-        "model_size": {
-          "g": "na",
-          "checked": "2026-12-10",
-          "note": "Hosts do not grade model_size."
-        },
-        "per_request_energy": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "Only a comparison: \"up to 10x more efficiently\" than GPUs. No energy per token or per request.",
-          "reviewed": {
-            "LPU overview": "https://groq.com/lpu/"
-          }
-        },
-        "accounting": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "No renewable claim or inventory found.",
-          "reviewed": {
-            "Company profile": "https://groq.com/about/"
-          }
-        },
-        "water_embodied": {
-          "g": 0,
-          "checked": "2026-12-24",
-          "note": "No water or embodied figures found.",
-          "reviewed": {
-            "Company profile": "https://groq.com/about/"
-          }
-        },
-        "training": {
-          "g": "na",
-          "checked": "2026-12-11",
-          "note": "Training belongs to the model's trainer; hosts do not grade training."
-        }
-      },
-      "published_figures": [],
-      "boundary_transparency": {
-        "pue_category": "undisclosed",
-        "pue_boundary_disclosed": false,
-        "per_request_boundary": "undisclosed",
-        "boundary_score": 0,
-        "max_boundary_score": 3,
-        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
-      },
-      "rank": 12,
-      "rank_low": 12,
-      "rank_high": 13
+      "rank": 13,
+      "rank_low": 13,
+      "rank_high": 14
     },
     {
       "name": "Modal",
@@ -1716,9 +1716,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 12,
-      "rank_low": 12,
-      "rank_high": 13
+      "rank": 13,
+      "rank_low": 13,
+      "rank_high": 14
     },
     {
       "name": "Novita AI",
@@ -1806,9 +1806,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 12,
-      "rank_low": 12,
-      "rank_high": 13
+      "rank": 13,
+      "rank_low": 13,
+      "rank_high": 14
     },
     {
       "name": "SambaNova",
@@ -1890,9 +1890,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 12,
-      "rank_low": 12,
-      "rank_high": 13
+      "rank": 13,
+      "rank_low": 13,
+      "rank_high": 14
     },
     {
       "name": "SiliconFlow",
@@ -1986,8 +1986,8 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 12,
-      "rank_low": 6,
+      "rank": 13,
+      "rank_low": 7,
       "rank_high": 23
     },
     {
@@ -2075,9 +2075,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 12,
-      "rank_low": 12,
-      "rank_high": 13
+      "rank": 13,
+      "rank_low": 13,
+      "rank_high": 14
     },
     {
       "name": "Venice AI",
@@ -7361,7 +7361,7 @@
       "grid_midpoint_weighted": false,
       "has_zone_dates": false,
       "disclosure_company": "Groq",
-      "disclosure_tier": "D"
+      "disclosure_tier": "B"
     },
     {
       "name": "Inception",
@@ -8188,7 +8188,8 @@
         "US-CENT-SWPP",
         "US-MIDA-PJM",
         "IS",
-        "GB"
+        "GB",
+        "IL"
       ],
       "resolved_zones": [
         "FI",
@@ -8196,13 +8197,14 @@
         "US-CENT-SWPP",
         "US-MIDA-PJM",
         "IS",
-        "GB"
+        "GB",
+        "IL"
       ],
-      "zone_count": 6,
+      "zone_count": 7,
       "grid_intensity_g_per_kwh": {
         "min": 27.8,
-        "mid": 204.8,
-        "max": 469.4
+        "mid": 245.9,
+        "max": 492.7
       },
       "pue_published": 1.25,
       "pue_class": "ai_factory",

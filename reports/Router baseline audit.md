@@ -18,12 +18,12 @@ The tables compare rankings even when the router abstains. Carbon differences us
 |---|---|---:|---:|---:|---:|---:|
 | Conservative (`high`) | Grid-only (`PUE x I`) | 17 | **9/17 (52.9%)** | +40.2% | +35.5% | -17.8% |
 | Conservative (`high`) | Static annual-mean placement | 17 | **0/17 (0.0%)** | +0.0% | +0.0% | - |
-| Conservative (`high`) | Carbon-blind default (equal-weight mean) | 17 | **14/17 (82.4%)** | +44.9% | +57.6% | -2.3% |
+| Conservative (`high`) | Carbon-blind default (equal-weight mean) | 17 | **14/17 (82.4%)** | +45.4% | +57.9% | -2.3% |
 | Conservative (`high`) | Cheapest (`:floor`) | 17 | **7/17 (41.2%)** | +55.7% | +64.6% | +333.8% |
 | Conservative (`high`) | Fastest (`:nitro`) | 0 | - | - | - | - |
-| Midpoint (`mid`) | Grid-only (`PUE x I`) | 17 | **2/17 (11.8%)** | +16.2% | +25.3% | -14.8% |
+| Midpoint (`mid`) | Grid-only (`PUE x I`) | 17 | **3/17 (17.6%)** | +19.7% | +35.5% | -15.3% |
 | Midpoint (`mid`) | Static annual-mean placement | 17 | **0/17 (0.0%)** | +0.0% | +0.0% | - |
-| Midpoint (`mid`) | Carbon-blind default (equal-weight mean) | 17 | **14/17 (82.4%)** | +44.9% | +57.6% | -2.3% |
+| Midpoint (`mid`) | Carbon-blind default (equal-weight mean) | 17 | **14/17 (82.4%)** | +45.4% | +57.9% | -2.3% |
 | Midpoint (`mid`) | Cheapest (`:floor`) | 17 | **7/17 (41.2%)** | +55.7% | +64.6% | +333.8% |
 | Midpoint (`mid`) | Fastest (`:nitro`) | 0 | - | - | - | - |
 
@@ -39,7 +39,8 @@ The full estimate multiplies IT energy by facility overhead (PUE) and grid inten
 | meta-llama/llama-3.3-70b-instruct | high | `deepinfra/turbo` (h200, 418 g/kWh, 82.0 mg) | `amazon-bedrock/us-east-1` (mix:h100+h200+trainium2+trainium3, 473 g/kWh, 137.1 mg) | +40.2% | +27.8% |
 | moonshotai/kimi-k2.5 | high | `siliconflow/int4` (mix:b200+h200, 507 g/kWh, 299.3 mg) | `amazon-bedrock/us-east-2` (mix:b200+h200+trainium2+trainium3, 473 g/kWh, 372.6 mg) | +19.7% | +35.5% |
 | moonshotai/kimi-k2.5 | mid | `siliconflow/int4` (mix:b200+h200, 507 g/kWh, 299.3 mg) | `amazon-bedrock/us-east-2` (mix:b200+h200+trainium2+trainium3, 473 g/kWh, 372.6 mg) | +19.7% | +35.5% |
-| openai/gpt-oss-120b | high | `nebius/fp4` (b200, 254 g/kWh, 23.8 mg) | `amazon-bedrock/eu-west-1` (mix:b200+h200+trainium2+trainium3, 285 g/kWh, 59.5 mg) | +60.0% | +46.5% |
+| openai/gpt-oss-120b | high | `nebius/fp4` (b200, 305 g/kWh, 28.6 mg) | `amazon-bedrock/eu-west-1` (mix:b200+h200+trainium2+trainium3, 285 g/kWh, 59.5 mg) | +51.9% | +40.0% |
+| openai/gpt-oss-120b | mid | `nebius/fp4` (b200, 305 g/kWh, 28.6 mg) | `amazon-bedrock/eu-west-1` (mix:b200+h200+trainium2+trainium3, 285 g/kWh, 59.5 mg) | +51.9% | +40.0% |
 | qwen/qwen3-32b | high | `deepinfra/fp8/flex` (h200, 418 g/kWh, 41.4 mg) | `siliconflow/fp8` (mix:b200+h100, 507 g/kWh, 54.6 mg) | +24.2% | +10.6% |
 | qwen/qwen3.5-397b-a17b | high | `deepinfra/fp8/flex` (mix:b200+h200, 418 g/kWh, 118.3 mg) | `alibaba` (mix:h100+h200, 606 g/kWh, 255.9 mg) | +53.8% | +47.7% |
 | z-ai/glm-5 | high | `siliconflow/fp8` (mix:b200+h200, 507 g/kWh, 473.8 mg) | `amazon-bedrock` (mix:b200+h200+trainium2+trainium3, 436 g/kWh, 543.3 mg) | +12.8% | +15.2% |
@@ -54,13 +55,13 @@ The lowest paired score is rounded to three decimals. The decision uses the unro
 | `deepseek/deepseek-chat` | 3 (1) | Abstain | 0.500 | `deepinfra/fp4/flex` | 277.7 / 1366.7 | $0.740 | `deepinfra/fp4/flex` | 277.7 / 1366.7 | $0.740 | 0.0% (same) | 0.0% |
 | `deepseek/deepseek-r1-0528` | 4 (1) | Abstain | 0.500 | `deepinfra/fp4/flex` | 277.7 / 1366.7 | $1.460 | `deepinfra/fp4/flex` | 277.7 / 1366.7 | $1.460 | 0.0% (same) | 0.0% |
 | `google/gemma-3-12b-it` | 4 (1) | Clears threshold | 0.882 | `nextbit/int4` | 8.2 / 14.1 | $0.750 | `deepinfra/bf16/flex` | 24.9 / 74.8 | $0.120 | **+67.3%** | +525% |
-| `google/gemma-3-27b-it` | 6 (1) | Abstain | 0.577 | `nextbit/fp8` | 17.6 / 35.1 | $0.295 | `deepinfra/fp8/flex` | 35.2 / 99.3 | $0.160 | **+50.1%** | +84% |
+| `google/gemma-3-27b-it` | 6 (1) | Abstain | 0.644 | `nextbit/fp8` | 17.6 / 35.1 | $0.295 | `deepinfra/fp8/flex` | 35.2 / 99.3 | $0.160 | **+50.1%** | +84% |
 | `meta-llama/llama-3.1-8b-instruct` | 4 (1) | Abstain | 0.632 | `deepinfra/fp8` | 11.7 / 32.1 | $0.050 | `deepinfra/fp8` | 11.7 / 32.1 | $0.050 | 0.0% (same) | 0.0% |
 | `meta-llama/llama-3.3-70b-instruct` | 7 (1) | Abstain | 0.573 | `deepinfra/turbo` | 82.0 / 236.8 | $0.310 | `deepinfra/turbo` | 82.0 / 236.8 | $0.310 | 0.0% (same) | 0.0% |
 | `meta-llama/llama-4-scout` | 3 (0) | Abstain | 0.500 | `deepinfra/fp8/flex` | 75.9 / 255.2 | $0.240 | `deepinfra/fp8/flex` | 75.9 / 255.2 | $0.240 | 0.0% (same) | 0.0% |
 | `mistralai/mistral-nemo` | 6 (2) | Clears threshold | 0.960 | `mistral/eu` | 3.2 / 7.0 | $0.300 | `io-net/fp8` | 21.8 / 52.9 | $0.038 | **+85.2%** | +697% |
 | `moonshotai/kimi-k2.5` | 2 (1) | Abstain | 0.571 | `siliconflow/int4` | 299.3 / 967.2 | $2.000 | `siliconflow/int4` | 299.3 / 967.2 | $2.000 | 0.0% (same) | 0.0% |
-| `openai/gpt-oss-120b` | 21 (1) | Abstain | 0.637 | `nebius/fp4` | 23.8 / 105.9 | $0.525 | `near-ai/fp4` | 69.4 / 200.7 | $0.120 | **+65.7%** | +338% |
+| `openai/gpt-oss-120b` | 21 (1) | Abstain | 0.595 | `nebius/fp4` | 28.6 / 118.7 | $0.525 | `near-ai/fp4` | 69.4 / 200.7 | $0.120 | **+58.8%** | +338% |
 | `openai/gpt-oss-20b` | 11 (1) | Abstain | 0.592 | `amazon-bedrock/eu-west-1` | 13.2 / 37.4 | $0.295 | `darkbloom/fp4` | 24.5 / 73.7 | $0.068 | **+46.2%** | +334% |
 | `qwen/qwen-2.5-72b-instruct` | 2 (0) | Abstain | 0.500 | `deepinfra/fp8/flex` | 84.9 / 245.2 | $0.592 | `deepinfra/fp8/flex` | 84.9 / 245.2 | $0.592 | 0.0% (same) | 0.0% |
 | `qwen/qwen3-14b` | 4 (1) | Abstain | 0.807 | `nextbit/int4` | 8.9 / 15.7 | $0.425 | `deepinfra/fp8/flex` | 19.8 / 55.4 | $0.240 | **+54.9%** | +77% |
