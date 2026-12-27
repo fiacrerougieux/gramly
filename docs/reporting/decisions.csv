@@ -1,10 +1,10 @@
 field,signal,timing,host_applicable,host_published,host_full,maker_applicable,maker_published,maker_full,models,helped,before_mg,after_mg,reduction_mg,reduction_pct,reporting_use
-location,Exact serving zone,before dispatch,27,22,3,20,17,0,17,13,1846.547251657,1648.721335142,197.825916516,10.713287534,Check actual zones and failover before matching grid factors.
-location,"Zone message, half drawn independently",before dispatch,27,22,3,20,17,0,17,10,1846.547251657,1797.58247004,48.964781617,2.651693942,Test a fallible message before using it as placement evidence.
-pue,PUE alone,before dispatch,27,5,0,20,7,0,17,1,1846.547251657,1846.518033841,0.029217816,0.001582295,Convert matched IT to facility electricity once.
-location+pue,Serving zone and PUE together,before dispatch,,,,,,,17,13,1846.547251657,1646.78178324,199.765468417,10.818324212,Match facility overhead to the actual sites and hours.
-pue,PUE after learning the zone,before dispatch,27,5,0,20,7,0,17,12,1648.721335142,1646.78178324,1.939551902,0.117639765,Use the same facility boundary across statements.
-location,Serving zone in a receipt,after dispatch,27,22,3,20,17,0,17,0,1846.547251657,1846.547251657,0.0,0.0,Reconcile the completed call with the actual grid zone.
+location,Exact serving zone,before dispatch,27,22,3,20,17,0,17,13,1990.56971619,1754.533612876,236.036103313,11.857715979,Check actual zones and failover before matching grid factors.
+location,"Zone message, half drawn independently",before dispatch,27,22,3,20,17,0,17,10,1990.56971619,1918.369302555,72.200413635,3.627123082,Test a fallible message before using it as placement evidence.
+pue,PUE alone,before dispatch,27,5,0,20,7,0,17,2,1990.56971619,1986.352746858,4.216969332,0.211847357,Convert matched IT to facility electricity once.
+location+pue,Serving zone and PUE together,before dispatch,,,,,,,17,13,1990.56971619,1752.526116074,238.043600116,11.958566343,Match facility overhead to the actual sites and hours.
+pue,PUE after learning the zone,before dispatch,27,5,0,20,7,0,17,11,1754.533612876,1752.526116074,2.007496803,0.114417688,Use the same facility boundary across statements.
+location,Serving zone in a receipt,after dispatch,27,22,3,20,17,0,17,0,1990.56971619,1990.56971619,0.0,0.0,Reconcile the completed call with the actual grid zone.
 hardware,Endpoint hardware and precision,untested,27,25,0,20,15,0,,,,,,,Check which measured workloads are comparable.
 model_size,Served revision and active parameters,untested,0,0,0,20,11,10,,,,,,,Identify the checkpoint and uncertainty in any compute estimate.
 per_request_energy,Allocated Wh and boundary,untested,27,5,1,20,3,0,,,,,,,"Reconcile meter windows, idle pools and account totals."

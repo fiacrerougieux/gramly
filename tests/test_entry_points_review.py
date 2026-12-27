@@ -31,17 +31,18 @@ def _openrouter_records(**extra):
 
 
 class RegionalEvidenceReachesTheAdvisor(unittest.TestCase):
-    """A Mistral call marked Europe: the advisor must resolve France, as footprint() does."""
+    """A Mistral call marked Europe: the advisor must resolve the EU mix, as footprint() does."""
 
     GEN = {"model": MISTRAL, "provider_name": "Mistral", "data_region": "europe",
            "created_at": "2026-12-01T12:00:00+00:00", "native_tokens_prompt": 2000,
            "native_tokens_completion": 500}
+    EU = sorted(tc._expand(["@EU"]))
 
     def test_advisor_and_footprint_resolve_the_same_zone_and_carbon(self):
         fp = tc.footprint(dict(self.GEN), offline=True)
         with grid.offline_mode(True):
             rep = advisor.analyze_logs([dict(self.GEN)], task="coding")
-        self.assertEqual(sorted({g["zone"] for g in fp.zones}), ["FR"])
+        self.assertEqual(sorted({g["zone"] for g in fp.zones}), self.EU)
         self.assertAlmostEqual(rep.total_energy_wh, fp.energy_wh, places=9)
         self.assertAlmostEqual(rep.total_g_mid, fp.usage_g_mid, places=9)
 
@@ -56,7 +57,7 @@ class RegionalEvidenceReachesTheAdvisor(unittest.TestCase):
             calls, _ = ui.parse_openrouter(path)
         self.assertEqual(calls[0].data_region, "europe")
         est = report.estimate_call(calls[0], offline=True)
-        self.assertEqual(est["zones"], ["FR"])
+        self.assertEqual(sorted(est["zones"]), self.EU)
 
 
 class MissingObservationsStayMissing(unittest.TestCase):

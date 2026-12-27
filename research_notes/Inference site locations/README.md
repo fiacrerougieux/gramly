@@ -6,7 +6,7 @@ Where 12 AI hosts say they run their services, and whether they tie a place to t
 - `services.csv`: 31 rows linking a service to a place
 - `sources.csv`: 67 sources
 
-Hosts covered: AWS Bedrock, Azure, Google Cloud Vertex, Nebius, Crusoe, CoreWeave, Together, Fireworks, DeepInfra, Groq, Cerebras and Cloudflare. The other 15 hosts and all 20 model makers are not covered yet.
+Hosts covered: AWS Bedrock, Azure, Google Cloud Vertex, Nebius, Crusoe, CoreWeave, Together, Fireworks, DeepInfra, Groq, Cerebras and Cloudflare. The second run below covers the other hosts and some model makers.
 
 `link_strength` says how firmly a source ties the place to the service:
 
@@ -34,3 +34,25 @@ We also removed stray markers that the research tool had left inside some quotes
 - Nebius and Crusoe have clearer sources for the same grade.
 
 No rows were copied from the data centre maps listed in `sources.csv`. They were only checked for their licences.
+
+## Second run
+
+The `second run` folder holds a later, wider search from the same day, checked on 28 December 2026. It covers all 27 hosts and 11 of the 20 model makers. The nine it skipped are xAI, Moonshot AI, Meta, Tencent, Baidu, NVIDIA, StepFun, AI21 Labs and Amazon Nova.
+
+- `services.csv` (109 rows) and `sites.csv` (59 rows), with the same columns as the first run
+- `coverage.csv`: what was found for each company
+- `counterexamples.csv`: common assumptions about location that turn out to be wrong
+- `sources.csv`, `licences.csv` and `verification.csv` (the research tool's own recheck)
+
+All 121 quotes were on their source pages. The other 47 rows have no quote, mostly because nothing was found. "Not found" means the search did not find a location, and Gramly sometimes has a better source: DigitalOcean, Cloudflare and Neuralwatt all publish one.
+
+It changed where Gramly assumes four companies run:
+
+| Company | Before | Now | Why |
+|---|---|---|---|
+| Venice AI | United States | Global mix | Its supplier list names regions in North America, Europe and Asia, and some suppliers marked Worldwide |
+| Alibaba, Singapore address | Singapore | Global mix | Requests can run on global nodes outside mainland China |
+| Mistral, EU address | France | EU mix | Its docs say several data centres in EU and EFTA countries |
+| DeepInfra | US and Toronto | United States | Its site says the shared service runs in US data centres |
+
+No score changed. The EU mix does not include EFTA countries such as Norway or Switzerland.

@@ -1989,10 +1989,10 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://www.globenewswire.com/news-release/2026/07/08/3324125/0/en/deepinfra-expands-ai-inference-capacity-with-first-international-data-center-in-toronto.html",
-     "quote": "ninth data center location and its first outside the United States",
-     "checked": "2026-12-24",
-     "note": "Eight US sites and one in Toronto, so countries only. GlobeNewswire blocks scripts, so we read the archived copy."
+     "src": "https://deepinfra.com/",
+     "quote": "Serverless and dedicated inference on DeepInfra-hosted models runs in US data centers.",
+     "checked": "2026-12-27",
+     "note": "One country. It also has GPUs in Canada, but does not say the shared service uses them. Page undated."
     },
     "pue": {
      "g": 0,
@@ -4240,9 +4240,11 @@
    "grades": {
     "location": {
      "g": 1,
-     "src": "https://venice.ai/legal/privacy-policy",
-     "quote": "The Service is hosted in the United States",
-     "checked": "2026-12-24"
+     "src": "https://venice.ai/subprocessors",
+     "quote": "North America, EU, India",
+     "date": "2026-12-23",
+     "checked": "2026-12-27",
+     "note": "The quote is the entry for one supplier, NEAR.AI. The page lists each supplier with broad regions like this, or Worldwide. Its privacy policy says the service is hosted in the United States. Nothing says which supplier ran a request."
     },
     "pue": {
      "g": 0,

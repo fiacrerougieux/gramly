@@ -35,7 +35,7 @@ class HeadlineResults(unittest.TestCase):
 
     def test_frozen_comparison_and_paired_rule(self):
         good = ("<span>1 of 18</span> meter readings. The leader overlaps every alternative for 17 models. "
-                "15 of 17 models fall below the 0.85 decision threshold.")
+                "16 of 17 models fall below the 0.85 decision threshold.")
         self.assertFalse(headline.problems("page", good, self.data))
         for before, after in (("1 of 18", "1 of 21"), ("1 of 18", "3 of 18"), ("0.85", "0.80"),
                               ("for 17", "for 15")):
@@ -44,10 +44,10 @@ class HeadlineResults(unittest.TestCase):
 
     def test_wrong_claims_are_caught(self):
         good = ("On 21 busy server runs defaults averaged 3.8 times the reading (95% interval 2.4 to 6.0), 1/21 in band. "
-                "About 439 of 645 hours had no requests, so it was about 30 times too low. 15 of 17 models fell short.")
+                "About 439 of 645 hours had no requests, so it was about 30 times too low. 16 of 17 models fell short.")
         self.assertEqual(headline.problems("page", good, self.data), [])
         for old, new in (("3.8", "3.9"), ("2.4 to", "2.1 to"), ("21 busy", "18 busy"), ("1/21", "2/21"), ("439", "440"),
-                         ("30 times", "20 times"), ("1/21 in band", "our range contained 2 of the 21 readings"), ("15 of 17", "14 of 17"), ("fell short", "are confident picks")):
+                         ("30 times", "20 times"), ("1/21 in band", "our range contained 2 of the 21 readings"), ("16 of 17", "14 of 17"), ("fell short", "are confident picks")):
             with self.subTest(new):
                 self.assertTrue(headline.problems("page", good.replace(old, new), self.data))
 
