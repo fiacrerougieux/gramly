@@ -60,6 +60,11 @@ class TestPinnedActions(unittest.TestCase):
         self.assertEqual(edited, ["pr-description.yml"])
         self.assertIn("scripts/check_disclosure.py", (WORKFLOWS / "pr-description.yml").read_text())
 
+    def test_usage_refresh_saves_only_when_something_changed(self):
+        jobs = _jobs((WORKFLOWS / "refresh-volumes.yml").read_text())
+        self.assertIn("if git diff --quiet; then", jobs["refresh"])
+        self.assertRegex(jobs["record"], r"if: env\.CHANGED == 'true'\n        run: \|\n          git apply")
+
     def test_every_checkout_disables_persisted_credentials(self):
         for wf in sorted(WORKFLOWS.glob("*.yml")):
             text = wf.read_text()

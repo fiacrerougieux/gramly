@@ -29,6 +29,7 @@ jobs:
       contents: read
     outputs:
       refreshed: ${{ steps.usage.outputs.refreshed }}
+      changed: ${{ steps.rebuild.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,10 +52,17 @@ jobs:
           fi
 
       - name: Rebuild the scores and pages
+        id: rebuild
         if: steps.usage.outputs.refreshed == 'true'
         run: |
           python3 scripts/regenerate.py --quick
-          git diff --binary > "$RUNNER_TEMP/usage/usage.patch"
+          # A second run in one day reads the same window, so there may be nothing to save.
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --binary > "$RUNNER_TEMP/usage/usage.patch"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -75,6 +83,7 @@ jobs:
       BRANCH: model-usage
       TITLE: "data(disclosure): refresh 30-day model usage"
       REFRESHED: ${{ needs.refresh.outputs.refreshed }}
+      CHANGED: ${{ needs.refresh.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,7 +96,7 @@ jobs:
           path: ${{ runner.temp }}/usage
 
       - name: Save the refreshed scores to their branch
-        if: env.REFRESHED == 'true'
+        if: env.CHANGED == 'true'
         run: |
           git apply --index "$RUNNER_TEMP/usage/usage.patch"
           git config user.name "github-actions[bot]"
@@ -104,8 +113,11 @@ jobs:
         run: |
           link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$DEFAULT_BRANCH...$BRANCH?expand=1&title=$(jq -rn --arg t "$TITLE" '$t|@uri')"
           {
-            if [ "$REFRESHED" = "true" ]; then
+            if [ "$CHANGED" = "true" ]; then
               echo "**[Open the pull request]($link)** to publish this week's scores. No grade has changed, only how much each model counts."
+              echo
+            elif [ "$REFRESHED" = "true" ]; then
+              echo "The scores on \`main\` are already up to date, so there is no pull request to open."
               echo
             fi
             head -c 55000 "$RUNNER_TEMP/usage/usage.md" | iconv -c -f utf-8 -t utf-8 | sed 's/@/@\xE2\x80\x8B/g'
