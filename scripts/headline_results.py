@@ -115,6 +115,7 @@ def problems(name: str, text: str, d: dict) -> list[str]:
             found.append(f"{name}: the 95% interval belongs with the system average, {busy['system_mean']:.1f}")
     expect(r"(\d+) busy (?:8-GPU |chat |whole-server |server )*(?:MLPerf )?runs", str(busy["runs"]))
     expect(r"(\d+)/21\b", str(busy["in_band"]))
+    expect(r"contained (\d+) of the (\d+) readings", str(busy["in_band"]), str(busy["runs"]))
     expect(r"(\d+) of (\d+) meter readings", str(d["frozen_18"]["in_band"]), str(d["frozen_18"]["runs"]))
     expect(r"(\d+) of (\d+) hours had no requests", str(load["hours_without_requests"]), str(load["hours"]))
     expect(r"(\d+) of (\d+) models", str(router["below_threshold"]), str(router["models"]))
