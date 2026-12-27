@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Model makers are now scored on the models people use, not only their flagship, and Amazon takes first place** (15 to 25 of 54 points). Size and training grades are averaged over each maker's most used models on OpenRouter, weighted by tokens over the last 30 days. Amazon rises because Ergo, its new main model, has a published size. Z.AI goes from 12 to 15.1 points and Google from 21 to 22.2. Other makers keep their points. We graded 24 more models, including Mistral 5 Flash and Nano.
+- A weekly check now slides the usage window and lists popular or new models we have not graded, so a release like Mistral 5 is no longer missed. It needs an `OPENROUTER_API_KEY` repository secret and fails visibly without one.
+- Disclosure index schema 1.5.0: `points` can have one decimal for makers, and each company gains `scored`, `mix` and `ungraded`. `grades` still holds the main model's own grades.
 - Editing a pull request's description, such as ticking a box, no longer restarts the full test run. A separate `ai-assistance` check reads the description.
 - The README is shorter and leads with what we found: 5 of 27 hosts and 3 of 20 model makers publish any energy figure for a request. The table of who publishes what is checked against the index.
 - **Neuralwatt and GreenPT join the host rankings, and Neuralwatt takes first place** (25 of 39 points; AWS is now 2nd with 19). It is the first company to earn full marks for request energy, because each reply returns a GPU reading, and it can also name the grid zone. It publishes nothing on cooling, chips or water. GreenPT enters 5th. It also returns energy with each reply, but works it out from an assumed power, so it earns 1. A new written rule separates the two cases. The estimator now knows both companies' grids, including a figure for the Carolinas. No existing estimate changes.

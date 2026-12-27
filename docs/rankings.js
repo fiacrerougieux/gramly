@@ -22,6 +22,8 @@
     summary.focus({preventScroll: true});
   }
 
+  // An average such as 0.3 sits at 1/3: something is published, but not for every model.
+  const levelOf = grade => grade > 0 ? Math.max(1, Math.floor(grade)) : grade;
   const companies = [...document.querySelectorAll('.company')].map(row => {
     const model = row.querySelector('strong small')?.textContent;
     const name = row.dataset.name + (model ? ', ' + model : '');
@@ -96,7 +98,7 @@
     let visible = 0;
     for (const {row, name, grades, dot, pending} of companies) {
       const gradeMatch = filter === 'incomplete' ? pending
-        : filter === null || grades[current] === filter;
+        : filter === null || levelOf(grades[current]) === filter;
       row.hidden = !gradeMatch || !name.toLowerCase().includes(query);
       dot.classList.toggle('dim', row.hidden);
       if (!row.hidden) visible++;
@@ -115,7 +117,7 @@
       document.querySelector('.jump a[href="#' + section.id + '"]').hidden = !count;
     }
 
-    // Never substitute an older model's grade for the one used in a maker's rank.
+    // Never substitute one model's grade for the average used in a maker's rank.
     if (!archive.hidden && !archive.hasAttribute('data-filtered')) archiveWasOpen = archive.open;
     archive.toggleAttribute('data-filtered', !!filtering);
     let older = 0;
@@ -209,7 +211,7 @@
     }
     for (const chartRow of levels) {
       const {level, button, logos, more} = chartRow;
-      const group = companies.filter(c => c.grades[index] === level);
+      const group = companies.filter(c => levelOf(c.grades[index]) === level);
       chartRow.members = group;
       const total = document.createElement('b');
       const grade = document.createElement('span');

@@ -102,6 +102,8 @@ class DisclosureValue(unittest.TestCase):
             {"role": "maker", "grades": {"per_request_energy": {"g": 1, "checked": "2026-12-26"},
                                          "training": {"g": 2, "checked": "2026-12-26"}}},
         ]}
+        for company in index["companies"]:
+            company["scored"] = {k: v["g"] for k, v in company["grades"].items()}
         energy, na, _, training = build.coverage(index)
         self.assertEqual((energy["points_at_cap"], energy["available_at_cap"], energy["full"]), (8, 8, 1))
         self.assertEqual((na["applicable"], na["reference_cap"]), (0, None))

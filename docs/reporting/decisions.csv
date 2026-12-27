@@ -6,7 +6,7 @@ location+pue,Serving zone and PUE together,before dispatch,,,,,,,17,13,1990.5697
 pue,PUE after learning the zone,before dispatch,27,5,0,20,7,0,17,11,1754.533612876,1752.526116074,2.007496803,0.114417688,Use the same facility boundary across statements.
 location,Serving zone in a receipt,after dispatch,27,22,3,20,17,0,17,0,1990.56971619,1990.56971619,0.0,0.0,Reconcile the completed call with the actual grid zone.
 hardware,Endpoint hardware and precision,untested,27,25,0,20,15,0,,,,,,,Check which measured workloads are comparable.
-model_size,Served revision and active parameters,untested,0,0,0,20,11,10,,,,,,,Identify the checkpoint and uncertainty in any compute estimate.
+model_size,Served revision and active parameters,untested,0,0,0,20,13,11,,,,,,,Identify the checkpoint and uncertainty in any compute estimate.
 per_request_energy,Allocated Wh and boundary,untested,27,5,1,20,3,0,,,,,,,"Reconcile meter windows, idle pools and account totals."
 accounting,Electricity supply and matching interval,untested,27,11,1,20,9,1,,,,,,,Separate market-based claims from location-based figures.
 water_embodied,Water and manufacturing evidence,untested,27,4,0,20,8,0,,,,,,,Use separate components and their own allocation rules.
