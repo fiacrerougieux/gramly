@@ -17,12 +17,18 @@ Two metrics per batching regime, groups weighted equally:
     Reported as evidence only. The measured value is busy energy (idle power subtracted), so it is
     not the same boundary as the estimator's GPU term.
 
+The same subsets show what skipping a request saves: the energy of the full group minus the energy of
+the group without it, against the share it is charged. The authors' calibration runs, batches of
+identical requests, show how that changes from 1 to 256 requests at once.
+
 This is a single-model, single-GPU stress test. It does not justify a fleet-wide correction and
 must not be used to retune the production batch default.
 
 Run:
     python3 scripts/validate_stepsplit.py            # score from the vendored data (offline)
     python3 scripts/validate_stepsplit.py --json
+    python3 scripts/validate_stepsplit.py --check    # is reports/Shared batch check.md current?
+    python3 scripts/validate_stepsplit.py --write
     python3 scripts/validate_stepsplit.py --refresh  # re-download the pinned files and re-vendor
 """
 from __future__ import annotations
@@ -45,7 +51,10 @@ import token_carbon as tc  # noqa: E402
 DATA_PATH = ROOT / "data" / "stepsplit_h100_qwen2.5-7b.json"
 REPO = "rocky-lq/LLM-Energy-Attribution"
 COMMIT = "70cf9043bd57daef76b59c47148a5e8fd584e09b"
-RAW = f"https://raw.githubusercontent.com/{REPO}/{COMMIT}/stepsplit/data/groups/h100_qwen2.5-7b"
+FILES = f"https://raw.githubusercontent.com/{REPO}/{COMMIT}/stepsplit/data"
+RAW = f"{FILES}/groups/h100_qwen2.5-7b"
+CALIBRATION = "calibration/h100_qwen2.5-7b.jsonl"
+REPORT = ROOT / "reports" / "Shared batch check.md"
 REGIMES = ("static", "continuous")
 TRACES = ("azure_code", "azure_conv", "burstgpt_conv", "mooncake_tool")
 GROUPS_PER_TRACE = 4
@@ -87,6 +96,15 @@ def refresh(path: Path = DATA_PATH) -> dict:
                     # index i holds the subset whose bit mask is i + 1 (bit k = request k)
                     "subset_busy_energy_j": [sub[str(m)] for m in range(1, 2 ** N)],
                 })
+    from scripts.validate_scheduler import CALIBRATION_SHA, calibration_energy  # it imports this module
+    with urllib.request.urlopen(f"{FILES}/{CALIBRATION}", timeout=60) as r:
+        raw = r.read()
+    files[CALIBRATION] = hashlib.sha256(raw).hexdigest()
+    if files[CALIBRATION] != CALIBRATION_SHA:
+        raise ValueError(f"{CALIBRATION}: unexpected SHA-256")
+    runs = [json.loads(line) for line in raw.splitlines()]
+    identical = [[q["p"][0], q["d"][0], q["m"], round(e, 4)]
+                 for q, e in zip(runs, calibration_energy(runs), strict=True)]
     out = {
         "_meta": {
             "source": f"https://github.com/{REPO}/tree/{COMMIT}/stepsplit/data",
@@ -99,10 +117,13 @@ def refresh(path: Path = DATA_PATH) -> dict:
             "fields": {
                 "requests": "[input_tokens, output_tokens, arrival_s] per request",
                 "subset_busy_energy_j": "measured busy GPU energy (J) of subset mask i+1, bit k = request k",
+                "identical_batches": "[input_tokens, output_tokens, requests at once, busy GPU energy (J)] per static "
+                                     "run of identical requests, with idle and host stalls removed as in the study",
             },
             "upstream_sha256": files,
         },
         "groups": groups,
+        "identical_batches": identical,
     }
     path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     return out
@@ -135,10 +156,46 @@ def share_error(pred: list[float], ref: list[float]) -> float:
     return sum(abs(p / sp - r / sr) for p, r in zip(pred, ref))
 
 
+# --- what skipping saves --------------------------------------------------------------------------
+
+def skipped_saving(subset_energy: list[float], k: int = 1, n: int = N) -> float:
+    """Energy saved by leaving out k of n requests, over their Shapley share, across every choice of k.
+
+    Each request is in comb(n - 1, k - 1) of those choices, so the shares sum to that many full groups.
+    """
+    full = subset_energy[-1]
+    saved = sum(full - (subset_energy[(2 ** n - 1 ^ m) - 1] if k < n else 0.0)
+                for m in range(1, 2 ** n) if m.bit_count() == k)
+    return saved / (math.comb(n - 1, k - 1) * full)
+
+
+def halving_saving(data: dict, output: int = 256) -> dict[int, list[float]]:
+    """For each batch of identical requests: energy saved by halving it, over half its energy.
+
+    One value per prompt length, using only the lengths run at every batch size. Identical requests have identical shares, so half the batch is charged half.
+    """
+    runs: dict[tuple[int, int], list[float]] = {}
+    for p, d, m, e in data["identical_batches"]:
+        if d == output:
+            runs.setdefault((p, m), []).append(e)
+    mean = {key: statistics.fmean(v) for key, v in runs.items()}
+    sizes = {m for _, m in mean}
+    lengths = {p for p, _ in mean if all((p, m) in mean for m in sizes)}
+    out: dict[int, list[float]] = {}
+    for (p, m), e in sorted(mean.items()):
+        if m > 1 and p in lengths:
+            out.setdefault(m, []).append((e - mean[p, m // 2]) / (e / 2))
+    return out
+
+
 # --- candidate rules ------------------------------------------------------------------------------
 
 def token_baseline(requests: list[list[float]]) -> list[float]:
     return [i + TOKEN_BASELINE_OUTPUT_WEIGHT * o for i, o, _ in requests]
+
+
+def plain_tokens(requests: list[list[float]]) -> list[float]:
+    return [i + o for i, o, _ in requests]
 
 
 def local_dense_j(requests: list[list[float]], batch: int) -> list[float]:
@@ -151,6 +208,7 @@ def local_dense_j(requests: list[list[float]], batch: int) -> list[float]:
 
 def rules() -> dict:
     return {
+        "plain_tokens": ("Plain token count, input + output", plain_tokens),
         "token_baseline": ("Upstream token baseline, input + 5 x output", token_baseline),
         "local_b1": ("Local dense GPU estimate, assumed batch 1", lambda r: local_dense_j(r, 1)),
         "local_b8": ("Local dense GPU estimate, assumed batch 8", lambda r: local_dense_j(r, 8)),
@@ -174,7 +232,7 @@ def score(data: dict | None = None) -> dict:
                 e = share_error(pred, ref)
                 errs.append(e)
                 by_trace.setdefault(g["trace"], []).append(e)
-                if key != "token_baseline":
+                if key.startswith("local"):
                     ratios.append(sum(pred) / g["subset_busy_energy_j"][-1])
             per_rule[key] = {
                 "label": label,
@@ -184,8 +242,81 @@ def score(data: dict | None = None) -> dict:
                 "total_ratio_median": statistics.median(ratios) if ratios else None,
                 "total_ratio_range": [min(ratios), max(ratios)] if ratios else None,
             }
-        out["regimes"][regime] = {"n_groups": len(groups), "rules": per_rule}
+        single = [skipped_saving(g["subset_busy_energy_j"]) for g in groups]
+        out["regimes"][regime] = {
+            "n_groups": len(groups), "rules": per_rule,
+            "skip_one": {"mean": statistics.fmean(single), "range": [min(single), max(single)],
+                         "by_trace": {t: statistics.fmean(x for x, g in zip(single, groups) if g["trace"] == t) for t in TRACES}},
+            "skip_k": {k: statistics.fmean(skipped_saving(g["subset_busy_energy_j"], k) for g in groups)
+                       for k in range(1, N + 1)},
+        }
+    out["halving"] = halving_saving(data)
     return out
+
+
+TRACE_NAMES = {"azure_code": "Azure code", "azure_conv": "Azure chat", "burstgpt_conv": "BurstGPT chat", "mooncake_tool": "Mooncake tools and agents"}
+
+
+def report(res: dict) -> str:
+    s, c = res["regimes"]["static"], res["regimes"]["continuous"]
+    half = res["halving"]
+    pct = "{:.0%}".format
+    names = {"plain_tokens": "Plain token count (input + output)", "token_baseline": "Output tokens count five times",
+             "local_b8": "Our formula, told eight at once", "local_b64": "Our formula, usual batch of 64"}
+    out = [
+        "# Shared batch check", "",
+        "Generated by `scripts/validate_stepsplit.py --write`.", "",
+        "When requests share a GPU, two questions have different answers. What share of the energy is each request charged? "
+        "And how much would skipping it save?", "",
+        f"**Skipping one request saves less than its share.** With eight requests at once on one H100, leaving one out saved on average "
+        f"{pct(s['skip_one']['mean'])} of its share when all started together, and {pct(c['skip_one']['mean'])} when they arrived half a second apart. "
+        "The GPU reads the model's weights at every step, whoever else is there. Shares are right for dividing a total. "
+        "They overstate what one skipped request saves.", "",
+        "## What skipping one request saves", "",
+        "Energy saved, as a percentage of the share charged. Each row averages four groups of eight real request sizes.", "",
+        "| Requests from | Start together | Arrive 0.5 s apart |", "|---|---:|---:|",
+    ]
+    out += [f"| {TRACE_NAMES[t]} | {pct(s['skip_one']['by_trace'][t])} | {pct(c['skip_one']['by_trace'][t])} |" for t in TRACES]
+    out += [
+        f"| **All 16 groups** | **{pct(s['skip_one']['mean'])}** | **{pct(c['skip_one']['mean'])}** |",
+        f"| Lowest and highest group | {pct(s['skip_one']['range'][0])} to {pct(s['skip_one']['range'][1])} | "
+        f"{pct(c['skip_one']['range'][0])} to {pct(c['skip_one']['range'][1])} |", "",
+        "Short code replies barely overlap when they arrive apart, so skipping one saves nearly all of its share.", "",
+        "## Skipping more requests saves more", "",
+        "| Skipped, out of eight | " + " | ".join(str(k) for k in (1, 2, 4, 6, 8)) + " |",
+        "|---|" + "---:|" * 5,
+    ]
+    out += [f"| {label} | " + " | ".join(pct(x["skip_k"][k]) for k in (1, 2, 4, 6, 8)) + " |"
+            for label, x in (("Start together", s), ("Arrive 0.5 s apart", c))]
+    out += [
+        "", "## Busier servers", "",
+        "The same study ran batches of identical requests with 256 output tokens. This is what halving the batch saves, "
+        "as a percentage of the half that is dropped. It averages the two prompt lengths run at every size, 128 and 512 tokens.", "",
+        "| Requests at once | " + " | ".join(str(m) for m in half) + " |", "|---|" + "---:|" * len(half),
+        "| Saved | " + " | ".join(pct(statistics.fmean(v)) for v in half.values()) + " |", "",
+        "On fuller servers the fixed work is spread thin, so savings move back towards the share. Our default assumes 64 requests at once. "
+        "Identical requests all finish together, so dropping some never shortens the run. Real mixes behave differently.", "",
+        "## How well we split a batch", "",
+        "The reference is the Shapley value: a request's average added energy over every order the eight could join in. "
+        "It is an accounting choice, not a reading of one request. The table shows how much of the energy each rule gives to the wrong requests.", "",
+        "| Rule | Start together | Arrive 0.5 s apart |", "|---|---:|---:|",
+    ]
+    out += [f"| {label} | {pct(s['rules'][k]['energy_moved'])} | {pct(c['rules'][k]['energy_moved'])} |" for k, label in names.items()]
+    out += [
+        "", "Told how many requests run at once, our formula splits better than either token rule. At its usual batch of 64 it does slightly worse than "
+        "counting output tokens five times, but only eight requests ran here.", "",
+        "## Limits", "",
+        "- One 7.6B dense model on one H100. A mixture-of-experts model shares its weight reads differently.",
+        "- GPU energy only. The host's power hardly changes when one request is skipped, so whole-server savings are probably smaller.",
+        "- Idle power is counted while the GPU works and left out otherwise. A server that stays on keeps drawing it, so real savings are smaller again.",
+        "- Over months, less demand can mean fewer servers. These short runs cannot show that.",
+        "- Differences between two runs are noisy. A few single requests appear to save less than nothing, so we report group averages.",
+        "- Prefix caching was off.",
+        "- We had used the eight-request readings before, so this is not a blind test. No estimate changed.", "",
+        f"Source: [StepSplit](https://arxiv.org/abs/2611.13802) by Luo et al., the follow-up to [JouleShare](https://arxiv.org/abs/2608.00026). "
+        f"[Data](https://github.com/{REPO}/tree/{COMMIT}/stepsplit/data), MIT licence. [Our copy](../data/{DATA_PATH.name}).",
+    ]
+    return "\n".join(out) + "\n"
 
 
 def format_table(res: dict) -> str:
@@ -200,17 +331,29 @@ def format_table(res: dict) -> str:
                f"   {s['total_ratio_median']:.2f}x | {c['total_ratio_median']:.2f}x")
         lines.append(f"{s['label']:<46} {s['share_error']:>8.3f} {c['share_error']:>8.3f}{tot}")
     lines.append("")
+    lines.append("Skipping one of eight saves, over its share: " + ", ".join(
+        f"{x['skip_one']['mean']:.0%} {name}" for name, x in res["regimes"].items()))
     lines.append("Single model, single GPU: a stress test, not a calibration. Do not retune the batch default from it.")
     return "\n".join(lines)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--refresh", action="store_true", help="re-download the pinned upstream files")
     ap.add_argument("--json", action="store_true", help="print the scores as JSON")
-    args = ap.parse_args()
+    ap.add_argument("--write", action="store_true", help="write the report")
+    ap.add_argument("--check", action="store_true", help="fail if the report is stale")
+    args = ap.parse_args(argv)
     data = refresh() if args.refresh else load()
     res = score(data)
+    if args.write:
+        REPORT.write_text(report(res), encoding="utf-8")
+        return 0
+    if args.check:
+        if REPORT.read_text(encoding="utf-8") != report(res):
+            print("Shared batch check report is stale", file=sys.stderr)
+            return 1
+        return 0
     print(json.dumps(res, indent=2) if args.json else format_table(res))
     return 0
 

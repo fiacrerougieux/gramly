@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Skipping one request saves less than the share we charge it.** With eight requests at once on one H100, leaving one out saved 54% to 60% of its share of GPU energy on average. Fuller servers get closer to the full share. The reduction advisor and usage report now say that their savings are shares of a server. No estimates change. See the [shared batch check](reports/Shared%20batch%20check.md).
+- Corrected the router count in the usage guide and report list: it abstains for all 17 models in the frozen audit.
 - We tested our GPU-to-server power conversion on [new readings](reports/Light%20load%20validation.md#the-same-conversion-on-matched-air--and-liquid-cooled-servers) from matched air- and liquid-cooled H100 servers. With air cooling it gives 0.97 to 1.00 times the sensor on all eight jobs. With liquid cooling it reads 5% to 9% high on six of eight, and expects too small a saving on language models. No estimates change.
 - One fixed multiplier from GPU to server power is typically within 1.07 times on busy servers and off by 1.63 times on quiet ones. The methodology now says so, and explains why PUE cannot rank air against liquid cooling.
 - The router now abstains for all 17 models in the frozen audit. It checks both sides of asymmetric ranges and withholds decisions on unsupported bounds, load, placement, precision and accounting. Streamed time to first token has its own occupancy cap. An explicit GPU count must fit the weights and modeled KV cache.

@@ -494,7 +494,7 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-tertiary); }
   ], R.sessions));
 
   // --- advice ---
-  var s6 = section("advice", "What would reduce it", "The three changes with the largest estimated saving. Each is a what-if on your own calls, run through the same method.");
+  var s6 = section("advice", "What would reduce it", "The three changes with the largest estimated saving. Each is a what-if on your own calls, run through the same method. Savings are your share of the servers. Cutting a few calls saves less at first, because a shared GPU does much of its work whether or not your call is there.");
   if (!R.advice.length) s6.appendChild(el("p", { text: "No reduction found that the logs can support." }));
   var adv = el("div", { cls: "advice" });
   R.advice.forEach(function (a) {
