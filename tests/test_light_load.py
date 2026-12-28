@@ -64,6 +64,33 @@ class LightLoad(unittest.TestCase):
         self.assertGreater(scores["20 steady users"]["constant"][0], 1.3)
         self.assertGreater(scores["20 steady users"]["idle_plus"][0], scores["20 steady users"]["constant"][0])
 
+    def test_profile_conversion_matches_the_estimator_constants(self):
+        self.assertAlmostEqual(light.server_from_gpu(4000), light.tc.SERVER_NON_GPU_W + light.tc.SERVER_GPU_SLOPE * 4000)
+        self.assertAlmostEqual(light.server_from_gpu(4000, 8, "liquid_orv3"), 130 * 8 + 1.25 * 4000)
+
+    def test_air_conversion_predicts_servers_it_never_saw(self):
+        rows = light.cooling_check()
+        self.assertEqual(len(rows), 8)
+        for r in rows:
+            self.assertTrue(r["air_inside"], r["model"])
+            self.assertAlmostEqual(r["air_ratio"], 1, delta=0.04)
+
+    def test_liquid_conversion_misses_are_kept_visible(self):
+        rows = {r["model"]: r for r in light.cooling_check()}
+        self.assertEqual([m for m, r in rows.items() if not r["liquid_inside"]], ["X-CLIP"])
+        self.assertEqual(sum(r["liquid_ratio"] > 1.04 for r in rows.values()), 6)
+        for r in rows.values():
+            if r["kind"] == "language":
+                self.assertLess(r["predicted_saving"], r["saving"])
+
+    def test_one_multiplier_fails_on_quiet_servers(self):
+        scores = {label: (one[0], base[0]) for label, _, one, base in light.multiplier_check(light.usable(light.load()))}
+        self.assertLess(scores["8x H100, air, training"][0], 1.08)
+        self.assertGreater(scores["8x H100, quiet hours"][0], 1.6)
+        self.assertLess(scores["8x H100, quiet hours"][1], 1.03)
+        # Cold plates are the one group where the base plus slope is no better.
+        self.assertEqual([k for k, (one, base) in scores.items() if base >= one], ["8x H100, liquid, training"])
+
     def test_source_data_is_consistent_and_anonymous(self):
         data = light.load()
         self.assertEqual(data["_meta"]["license"], "CC-BY-4.0")

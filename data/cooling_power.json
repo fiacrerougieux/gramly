@@ -1,0 +1,30 @@
+{
+ "_meta": {
+  "description": "GPU and whole-server watts for eight training jobs, each run on an air-cooled and a liquid-cooled H100 server.",
+  "checked": "2026-12-28",
+  "source": "Latif, Shafique, Ullah, Newkirk, Yu and Munir, Cooling Matters, IEEE Transactions on Cloud Computing, 2026. Figures from Tables I and II and Section V-A of the preprint, version 1",
+  "url": "https://arxiv.org/abs/2507.16781",
+  "doi": "10.1109/TCC.2026.3700971",
+  "license": "Figures cited from the paper (arXiv non-exclusive licence). No text or tables reproduced.",
+  "server": "8x H100 80 GB in both. EPYC 9534 (64 cores) and 8 fans with air cooling, EPYC 9474F (48 cores) and 4 fans with cold plates.",
+  "n_gpus": 8,
+  "meter": "IPMI for the server, every 20 s. CodeCarbon for the average power of all eight GPUs together.",
+  "idle_server_w": {"air": 2170, "liquid": 1780},
+  "caveats": [
+   "Training and fine-tuning, not inference.",
+   "The server's own sensor, not an external meter. The paper does not say how accurate it is.",
+   "The two servers have different CPUs, so not all of the gap is cooling.",
+   "Power for the pumps and chillers outside the server is not included."
+  ]
+ },
+ "rows": [
+  {"model": "Mistral 7B v0.3", "kind": "language", "air_gpu_w": 3658, "air_server_w": 6135, "liquid_gpu_w": 3503, "liquid_server_w": 5051},
+  {"model": "Llama 3.1 8B", "kind": "language", "air_gpu_w": 3653, "air_server_w": 6193, "liquid_gpu_w": 3505, "liquid_server_w": 4975},
+  {"model": "Mistral Nemo 12B", "kind": "language", "air_gpu_w": 3717, "air_server_w": 6296, "liquid_gpu_w": 3556, "liquid_server_w": 5052},
+  {"model": "Gemma 2 27B", "kind": "language", "air_gpu_w": 3912, "air_server_w": 6550, "liquid_gpu_w": 3742, "liquid_server_w": 5333},
+  {"model": "Qwen2.5 32B", "kind": "language", "air_gpu_w": 3844, "air_server_w": 6440, "liquid_gpu_w": 3671, "liquid_server_w": 5344},
+  {"model": "X-CLIP", "kind": "video", "air_gpu_w": 3383, "air_server_w": 5975, "liquid_gpu_w": 3268, "liquid_server_w": 5890},
+  {"model": "EVL", "kind": "video", "air_gpu_w": 2351, "air_server_w": 4444, "liquid_gpu_w": 2320, "liquid_server_w": 4053},
+  {"model": "ViTA-CLIP", "kind": "video", "air_gpu_w": 4529, "air_server_w": 7375, "liquid_gpu_w": 4295, "liquid_server_w": 5867}
+ ]
+}
