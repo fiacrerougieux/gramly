@@ -134,6 +134,14 @@ SPECULATIVE_MODES: frozenset[str] = frozenset({"none", "mtp", "eagle", "draft_mo
 # with separate P_tau*tau) and SIMPLE Table 7 (arXiv:2611.03330: ~0.258 J/GB, from how its decode energy
 # grows with output length for the 8B model, with no separate time term).
 KV_BETA_J_PER_GB = 0.22
+# GPU energy per token when tensor parallelism spreads one model over twice the GPUs at the same batch (low, mid, high).
+# From ML.ENERGY v3 runs at 256 requests or fewer: reports/GPU count validation.md. The mixture-of-experts band is the
+# spread of the runs. The two dense models showed no clear change, so their high edge borrows the MoE mid.
+GPU_DOUBLING_MOE = (1.00, 1.22, 1.47)
+GPU_DOUBLING_DENSE = (0.89, 1.00, 1.22)
+GPU_COUNTS = (1, 2, 4, 8)
+GPU_COUNT_MAX_BATCH = 256
+GPU_CHIP_PREFIXES = ("h1", "h2", "h8", "b2", "b3", "gb", "vr", "mi3", "mi4", "a100", "l4", "rtx")
 # Token-Energy Law (arXiv:2610.28576) dense BF16 decode reference parameters: (c_J, alpha_J_GB, beta_J_GB, P_tau_W)
 TOKEN_ENERGY_LAW_HOPPER = (0.013, 0.118, 0.182, 139.0)
 TOKEN_ENERGY_LAW_BLACKWELL = (0.013, 0.116, 0.191, 200.0)
@@ -1821,6 +1829,31 @@ def _embodied_profile_detailed(
 
 
 @functools.lru_cache(maxsize=512)
+def _check_gpu_count(gpus: int, model: str, total_b: float, active_b: float, serving_regime: str,
+                     batch: int | None) -> None:
+    """Reject GPU counts the measurements cannot speak to. Needs no provider, so chat() can call it before paying."""
+    if isinstance(gpus, bool) or gpus not in GPU_COUNTS:
+        raise ValueError(f"gpus must be one of {GPU_COUNTS}, the GPUs one copy of the model is split across, got {gpus!r}")
+    if serving_regime == "large_ep" or (batch or 1) > GPU_COUNT_MAX_BATCH:
+        raise ValueError(f"gpus was only tested up to {GPU_COUNT_MAX_BATCH} requests at once")
+    canon = _canonical_ix_model(model)
+    if canon and any(r["basis"] != "gpu_tdp_provisioned" for r in INFERENCEX_POWER[canon]["rows"]):
+        raise ValueError(f"gpus is not available for {model}: its InferenceX readings do not record how many GPUs were used")
+    if active_b < 0.99 * total_b and model not in MOE_ROUTING:
+        raise ValueError(f"gpus is not available for {model}: its expert layout is not in the estimator")
+
+
+def gpu_count_band(is_moe: bool, gpus: int, smallest: float) -> tuple[float, float, float]:
+    """Energy multiplier (low, mid, high) for splitting over `gpus` rather than the fewest that hold the model."""
+    if smallest not in GPU_COUNTS:
+        raise ValueError("gpus needs one GPU type and a model that fits in one eight-GPU server; pass hardware=")
+    if gpus < smallest:
+        raise ValueError(f"the model needs at least {smallest:.0f} of these GPUs at this precision, got gpus={gpus}")
+    doublings = math.log2(gpus / smallest)
+    lo, mid, hi = GPU_DOUBLING_MOE if is_moe else GPU_DOUBLING_DENSE
+    return lo ** doublings, mid ** doublings, hi ** doublings
+
+
 def implied_gpu_power(total_b: float, active_b: float, quant_bits: int, batch: int,
                       l_star: float, l_kv: float, kv_bytes_per_tok: float | None,
                       routing: tuple | None) -> tuple[float, float]:
@@ -2065,7 +2098,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
                        speculative: str | None = None,
                        server_profile: str | None = None, aggregate_tps: float | None = None,
                        ac_w: float | None = None,
-                       tool_wait_share: float | None = None) -> dict:
+                       tool_wait_share: float | None = None, gpus: int | None = None) -> dict:
     """Explicit loaded server profile, otherwise the 5-tier empirical-to-parametric IT energy estimator (Wh, excl. PUE) with log-RSS uncertainty.
 
     serving_regime:
@@ -2080,6 +2113,9 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
     batch: optional explicit integer concurrency override (overrides serving_regime's default B).
     speculative: strictly opt-in speculative decoding mode ('none', 'mtp', 'eagle', 'draft_model'; arXiv:2610.40287, arXiv:2602.09113).
     tool_wait_share: optional share of wall-clock time an agent spends in tools (agentic_single_stream only).
+    gpus: optional number of GPUs one copy of the model is split across with tensor parallelism. Scales energy from
+        the fewest GPUs that hold the model (reports/GPU count validation.md). Hardware emissions scale with the
+        count at the same request time, so they run high if the extra GPUs also made the reply faster.
     """
     if serving_regime not in SERVING_REGIME_BATCH:
         raise ValueError(
@@ -2089,6 +2125,10 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         raise ValueError(f"batch must be >= 1, got {batch!r}")
     if tool_wait_share is not None and serving_regime != "agentic_single_stream":
         raise ValueError("tool_wait_share requires serving_regime='agentic_single_stream'")
+    if gpus is not None:
+        if server_profile is not None:
+            raise ValueError("Request conflicts with the selected eight-GPU server profile")
+        _check_gpu_count(gpus, model, total_b, active_b, serving_regime, batch)
     spec_mode = (speculative or "none").lower().strip()
     if spec_mode not in SPECULATIVE_MODES:
         raise ValueError(f"Unknown speculative mode {speculative!r}; expected one of {sorted(SPECULATIVE_MODES)}")
@@ -2196,6 +2236,15 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
     emb_hi_idle = (gen_s / (b_mid * LIFETIME_S_HIGH)) * emb_prof["emb_kg_high"] * 1000.0 * idle_hi_f
     emb_hi_16 = ((gen_s / (b_mid * LIFETIME_S_HIGH)) * emb_prof_16["emb_kg_high"] * 1000.0 * idle_mid_f) if widen_quant else 0.0
     emb_hi = max(emb_hi_batch, emb_hi_idle, emb_hi_16)
+    count_band = None
+    if gpus is not None:
+        if hw["is_non_gpu"] or not all(g.startswith(GPU_CHIP_PREFIXES) for g in weights):
+            raise ValueError("gpus applies to GPUs only")
+        count_band = gpu_count_band(is_moe, gpus, hw_gpus)
+        extra_chips = gpus / hw_gpus
+        emb_lo, emb_mid, emb_hi, hw_emb_kg = (x * extra_chips for x in (emb_lo, emb_mid, emb_hi, hw_emb_kg))
+        emb_prof = {**emb_prof, "infra_kg_mid": emb_prof["infra_kg_mid"] * extra_chips}
+        hw_gpus = float(gpus)
 
     strict_prec = quant_source in {"user", "openrouter", "endpoint_tag"}
 
@@ -2410,6 +2459,11 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         prefill_it_mid *= ag_band[1]
         rss_factors.append(ag_band)
 
+    if count_band:
+        it_mid *= count_band[1]
+        prefill_it_mid *= count_band[1]
+        rss_factors.append(count_band)
+
     # Strictly opt-in speculative decoding multiplier (applies to decode energy only; arXiv:2610.40287)
     spec_band = speculative_decode_band(spec_mode, b_mid, is_moe)
     spec_mult_mid = 1.0
@@ -2430,7 +2484,8 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
     it_hi = max(it_hi, it_mid)
 
     power_share = None
-    if use_parametric_eval and use_routing_moe and routing is not None and serving_regime != "large_ep":
+    # The speed behind this check assumes the fewest GPUs, so it says nothing about a chosen count.
+    if use_parametric_eval and use_routing_moe and routing is not None and serving_regime != "large_ep" and gpus is None:
         watts, limit = implied_gpu_power(total_b, active_b, q_bits, b_mid, l_star, l_kv, kv_bytes, tuple(routing))
         power_share = round(watts / limit, 3)
 
@@ -2450,6 +2505,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         "embodied_g_mid": emb_mid,
         "embodied_g_high": emb_hi,
         "hw_gpus": round(hw_gpus, 2),
+        "gpu_count_mult": round(count_band[1], 4) if count_band else 1.0,
         "embodied_kg": round(hw_emb_kg, 1),
         "embodied_infra_kg": round(emb_prof.get("infra_kg_mid", 0.0), 1),
         "embodied_basis": emb_prof["embodied_basis"],
@@ -3059,7 +3115,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
               batch: int | None = None,
               speculative: str | None = None, server_profile: str | None = None,
               aggregate_tps: float | None = None, ac_w: float | None = None,
-              *, size_scenario: bool = False, tool_wait_share: float | None = None) -> Footprint:
+              *, size_scenario: bool = False, tool_wait_share: float | None = None,
+              gpus: int | None = None) -> Footprint:
     """Build a footprint from an OpenRouter /generation record."""
     raw_model = gen["model"]
     model = resolve_model_id(raw_model)
@@ -3200,7 +3257,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         streamed_tps=streamed_tps, is_unlisted_model=is_unlisted_model, size_scenario=size_scenario,
         serving_regime=serving_regime, batch=batch, speculative=speculative,
         server_profile=server_profile, aggregate_tps=aggregate_tps, ac_w=ac_w,
-        tool_wait_share=tool_wait_share,
+        tool_wait_share=tool_wait_share, gpus=gpus,
     )
 
     # Combine IT energy band and PUE band in log space via root-sum-square (prevents worst-corner stacking)
@@ -3335,6 +3392,9 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
             )
     elif (active_b < 0.99 * total_b) and total_b >= 200.0:
         notes.append("single-node/benchmark MoE concurrency (B=16-256 / InferenceX p50); large disaggregated EP fleets (e.g. DeepSeek EP144) can be ~3-7x lower (use serving_regime='large_ep')")
+    if gpus is not None:
+        notes.append(f"split across {gpus} GPUs: {est['gpu_count_mult']:.2f}x the energy of the fewest that hold the model "
+                     "(reports/GPU count validation.md)")
     if est["speculative_mode"] != "none":
         notes.append(
             f"opt-in speculative decoding ({est['speculative_mode']}): {est['speculative_mult']:.2f}x decode multiplier at B={est['batch']} (arXiv:2610.40287)"
@@ -3405,6 +3465,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         "hardware_source": est["hardware_source"],
         "hardware_multiplier": est["hardware_multiplier"],
         "hw_gpus": est["hw_gpus"],
+        "gpu_count_mult": est.get("gpu_count_mult", 1.0),
         "non_gpu_idle_floor_pct": pb.get("non_gpu_idle_floor_pct"),
         "embodied_kg": est["embodied_kg"],
         "embodied_basis": est["embodied_basis"],
@@ -3539,7 +3600,7 @@ class CarbonOpenRouter:
              total_b: float | None = None, active_b: float | None = None,
              quantization: str | None = None, hardware: str | None = None,
              serving_regime: str = "single_node", batch: int | None = None,
-             speculative: str | None = None, **kw):
+             speculative: str | None = None, gpus: int | None = None, **kw):
         """Send one chat completion and estimate its footprint.
 
         Inputs the estimator can check locally are validated before the paid call. If estimation
@@ -3569,6 +3630,8 @@ class CarbonOpenRouter:
         if act is None:
             act = tot
         _check_physical(total_b=tot, active_b=act, pue=self.pue, batch=batch)
+        if gpus is not None:
+            _check_gpu_count(gpus, canon, tot, act, serving_regime, batch)
         resp = _http(f"{OPENROUTER}/chat/completions", self._h(), {"model": model, "messages": messages, **kw})
         try:
             gen = self.generation(resp["id"])
@@ -3577,7 +3640,7 @@ class CarbonOpenRouter:
                            endpoint_tag=tag, quantization=quantization,
                            usage=resp.get("usage"), hardware=hardware,
                            serving_regime=serving_regime, batch=batch,
-                           speculative=speculative)
+                           speculative=speculative, gpus=gpus)
         except Exception as e:
             raise FootprintError(f"request succeeded but the footprint could not be estimated: {e}", resp) from e
         return resp, fp
@@ -3601,6 +3664,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--regime", choices=sorted(SERVING_REGIME_BATCH), default="single_node",
                    help="Serving concurrency regime: single_node (B=64), interactive (B=8), single_stream (B=1), agentic_single_stream (B=1 + host/idle), or large_ep (B=4096)")
     p.add_argument("--batch", type=int, default=None, help="Explicit serving concurrency batch size override (e.g. 1, 8, 64)")
+    p.add_argument("--gpus", type=int, choices=GPU_COUNTS,
+                   help="GPUs one copy of the model is split across (default: no adjustment)")
     p.add_argument("--speculative", choices=sorted(SPECULATIVE_MODES), default="none",
                    help="Opt-in speculative decoding mode (default: none; mtp/eagle per arXiv:2610.40287)")
     p.add_argument("--provider", help="pin a single OpenRouter provider/region tag, e.g. amazon-bedrock/eu-west-1")
@@ -3612,7 +3677,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="also print the provider's renewable-contract claim (accounting overlay; headline unchanged)")
     a = p.parse_args(argv)
     if a.server_profile:
-        if (a.prompt is not None or a.model or a.hardware or a.quantization or a.batch is not None
+        if (a.prompt is not None or a.model or a.hardware or a.quantization or a.batch is not None or a.gpus
                 or a.provider or a.regime != "single_node" or a.speculative != "none"):
             p.error("The server profile fixes the workload and hardware. Use --zones and --pue for the site.")
         try:
@@ -3638,7 +3703,7 @@ def main(argv: list[str] | None = None) -> int:
                                                zones=a.zones.split(",") if a.zones else None,
                                                quantization=a.quantization, hardware=a.hardware,
                                                serving_regime=a.regime, batch=a.batch,
-                                               speculative=a.speculative, **kw)
+                                               speculative=a.speculative, gpus=a.gpus, **kw)
         except KeyboardInterrupt:
             return 130
         except (ValueError, RuntimeError, OSError, FootprintError) as e:
