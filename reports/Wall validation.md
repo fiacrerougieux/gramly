@@ -1,6 +1,6 @@
 # Gramly against whole-server electricity measurements
 
-On six power-limited eight-GPU runs, the default estimate was **3.05–7.14 times** measured AC joules per output token. The reported energy range contained **0/6** measurements. These are optimised benchmark systems. Applying a single correction to interactive use would go beyond the evidence.
+On six power-limited eight-GPU runs, the estimate before fleet idle was **3.05–7.14 times** measured AC joules per output token. The reported energy range contained **0/6** measurements. These are optimised benchmark systems. Applying a single correction to interactive use would go beyond the evidence.
 
 ## What the meters recorded
 

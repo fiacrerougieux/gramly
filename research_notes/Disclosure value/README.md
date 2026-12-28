@@ -68,7 +68,7 @@ Each row reveals just that supplier’s groups across all offered models. Do not
 
 **Facility efficiency.** Compare every alternative’s lowest expected emissions to the incumbent’s highest as PUE varies. Use a shared normalised shock within a provider and independent shocks across providers. The difference is linear on each side of the midpoint. Check both extremes. The symmetric ranges stop at the nearer edge and allow a strict improvement for 2/17 models. The full bands allow 3/17. A possible switch is not an expected saving.
 
-**Recommendation.** For the router’s actual high strategy, 16/17 models start with abstention. Reveal a single placement group and recompute upper estimates, the 0.85 paired rule and applicable load check. Keep original energy and PUE distributions. Among 62 uncertain groups out of 77, 40 could gain a recommendation, 1 could lose one, 0 could reverse and 21 never change. Events can overlap for a given group. The p_ columns are conditional scenario probabilities. Single-zone rows have blank probabilities. A threshold crossing does not measure emissions avoided.
+**Recommendation.** For the router’s actual high strategy, 17/17 models start with abstention. Reveal a single placement group and recompute upper estimates, the 0.85 paired rule and checks for load, placement, precision and accounting. Keep original energy and PUE distributions. Among 62 uncertain groups out of 77, 1 could gain a recommendation, 0 could lose one, 0 could reverse and 61 never change. Events can overlap for a given group. The p_ columns are conditional scenario probabilities. Single-zone rows have blank probabilities. A threshold crossing does not measure emissions avoided.
 
 **Disclosure coverage.** Any positive grade counts once in its role. Only a 3/3 request energy grade counts for API energy. The optional peer reference freezes the highest published grade per field and role, and its weight, on 2026-12-26. Cap later grades at that reference and exclude zero or inapplicable caps. The official scale and scoring weights stay unchanged. No result establishes what anyone holds privately.
 
@@ -82,4 +82,4 @@ Use these data only for the indicated workload and boundary. Rows overlap. There
 
 ## Reproduce
 
-Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` from a checkout. Replace `--check` with `--write` to regenerate. File hashes use UTF-8 with LF newlines. The audit result digest is `101acc407a80ec654dfe76c595eebb4849a90631910f47ecaf0784d8a2ab1e8b`.
+Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` from a checkout. Replace `--check` with `--write` to regenerate. File hashes use UTF-8 with LF newlines. The audit result digest is `3fa7b1982ff34b7e85ef66ec75cd24ee48a6e0b6bccf6d11cf87d4a8b8a841d4`.

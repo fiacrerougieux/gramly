@@ -8,13 +8,13 @@ via token_carbon.py, and ranks them alongside price, grid-only, and speed
 baselines.
 
 Accounting & abstention note: rankings use location-based average grid intensity
-(Scope 2 attribution, not guaranteed physical/consequential abatement). When the
+(including upstream emissions for lifecycle factors, with no established abatement). When the
 top-ranked endpoint's paired uncertainty band overlaps alternatives (score P < 0.85),
 the router flags an abstention tie-set rather than claiming a confident winner. It also abstains
-when moderate server load alone could reverse the pick (see token_carbon.load_check).
+when placement or moderate server load could reverse the pick, or load evidence is missing.
 
-P here is a model-based decision score: it treats each estimate's low-high band as a 90%
-log-normal interval with independent factors. The bands are not calibrated probabilities
+P here is a model-based decision score: it scales the larger log distance from the midpoint
+by 1.645, a nominal 90% normal reference, retaining both sides of asymmetric scenarios. The bands are not calibrated probabilities
 (validation coverage and bias vary by hardware and model class), so P >= 0.85 means "clear of
 the overlap under the model's assumptions", not an 85% chance of picking the cleaner provider.
 """
@@ -160,6 +160,8 @@ class EndpointScore:
     # Billing variants such as :free must survive canonicalisation for energy lookup.
     requested_model: str | None = None
     grid_accounting: list[str] = field(default_factory=list)
+    includes_embodied: bool = False
+    power_limit_exceeded: bool = False
 
     def provider_preference(self, allow_fallbacks: bool = False) -> dict:
         """OpenRouter `provider` request dict pinning this endpoint."""
@@ -495,6 +497,8 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
         energy_tier=e_tier,
         energy_source=e_src,
         energy_method=core["est"]["energy_method"] if core else None,
+        includes_embodied=include_embodied,
+        power_limit_exceeded=bool(core and (core["est"].get("implied_gpu_power_share") or 0) > 1),
         grid_accounting=sorted({g["accounting"] for g in unique_valid if g.get("accounting")}),
         it_wh_low=it_lo,
         it_wh_mid=it_mid,
@@ -771,12 +775,19 @@ def _paired_log_sigma(a: EndpointScore, b: EndpointScore, use_carbon: bool) -> t
     """Return (mid_a, mid_b, combined_log_sigma), cancelling shared model/HW terms but keeping unshared load."""
     same_it = (
         use_carbon
+        and not (a.includes_embodied or b.includes_embodied)
         and a.model == b.model
+        and a.it_wh_mid is not None
+        and a.batch == b.batch
+        and a.serving_regime == b.serving_regime
         and a.hardware_class == b.hardware_class
         and a.energy_tier == b.energy_tier
         and a.quantization == b.quantization
         and a.cache_warm == b.cache_warm
-        and a.it_wh_mid == b.it_wh_mid
+        and b.it_wh_mid is not None
+        and math.isclose(a.it_wh_mid, b.it_wh_mid, rel_tol=1e-12)
+        and all(x is not None and y is not None and math.isclose(x, y, rel_tol=1e-12)
+                for x, y in ((a.it_wh_low, b.it_wh_low), (a.it_wh_high, b.it_wh_high)))
     )
     if use_carbon and not same_it:
         lo_a, mid_a, hi_a = a.carbon_g_low, a.carbon_g_mid, a.carbon_g_high
@@ -788,18 +799,29 @@ def _paired_log_sigma(a: EndpointScore, b: EndpointScore, use_carbon: bool) -> t
         lo_b, mid_b, hi_b = b.intensity_low * b.pue_low, b.intensity_mid * b.pue, b.intensity_high * b.pue_high
         # In carbon mode, cancelling shared model/HW error must still retain unshared serving-load uncertainty.
         sig_load = _unshared_load_sigma_pair(a, b) if (use_carbon and same_it) else 0.0
-    sig_a = math.log(hi_a / lo_a) / (2.0 * 1.645) if (lo_a and hi_a and hi_a > lo_a > 0) else 0.0
-    sig_b = math.log(hi_b / lo_b) / (2.0 * 1.645) if (lo_b and hi_b and hi_b > lo_b > 0) else 0.0
-    return float(mid_a or 0.0), float(mid_b or 0.0), math.sqrt(sig_a * sig_a + sig_b * sig_b + sig_load * sig_load)
+
+    def spread(lo, mid, hi):
+        # An open or nonpositive bound cannot support a log-scale comparison.
+        if lo is None or mid is None or hi is None or not 0 < lo <= mid <= hi < math.inf:
+            return math.inf
+        return max(math.log(mid) - math.log(lo), math.log(hi) - math.log(mid)) / 1.645
+
+    return float(mid_a or 0.0), float(mid_b or 0.0), math.hypot(spread(lo_a, mid_a, hi_a), spread(lo_b, mid_b, hi_b), sig_load)
 
 
 def paired_prob_lower(a: EndpointScore, b: EndpointScore) -> float:
     """Uncalibrated comparison score under a lognormal approximation to scenario ranges."""
     use_carbon = a.carbon_g_mid is not None and b.carbon_g_mid is not None
-    mid_a, mid_b, sigma = _paired_log_sigma(a, b, use_carbon)
-    if mid_a <= 0 or mid_b <= 0:
+    if (a.carbon_g_mid is None) != (b.carbon_g_mid is None):
         return 0.5
-    diff = math.log(mid_b / mid_a)
+    if use_carbon and any(s.carbon_g_low is None or s.carbon_g_high is None
+                          or not 0 < s.carbon_g_low <= (s.carbon_g_mid or 0) <= s.carbon_g_high < math.inf
+                          for s in (a, b)):
+        return 0.5
+    mid_a, mid_b, sigma = _paired_log_sigma(a, b, use_carbon)
+    if not math.isfinite(sigma) or mid_a <= 0 or mid_b <= 0:
+        return 0.5
+    diff = math.log(mid_b) - math.log(mid_a)
     if sigma < 1e-9:
         return 1.0 if diff > 1e-9 else (0.0 if diff < -1e-9 else 0.5)
     return 0.5 * (1.0 + math.erf(diff / (sigma * math.sqrt(2.0))))
@@ -807,7 +829,40 @@ def paired_prob_lower(a: EndpointScore, b: EndpointScore) -> float:
 
 def _load_known(a: EndpointScore, b: EndpointScore) -> bool:
     """Our load readings cover GPU servers with no fixed serving regime."""
-    return all(s.carbon_g_mid is not None and s.hardware_class != "non_gpu" and s.serving_regime == "single_node" for s in (a, b))
+    return all(s.carbon_g_mid is not None and all(
+                   chip.startswith(tc.GPU_CHIP_PREFIXES)
+                   for chip in (s.hardware_class or "").removeprefix("mix:").split("+"))
+               and s.serving_regime == "single_node" and s.batch == tc.DENSE_DEFAULT_BATCH for s in (a, b))
+
+
+def _comparison_limits(a: EndpointScore, b: EndpointScore) -> list[str]:
+    """Reasons a large model score alone cannot establish a robust ordering."""
+    reasons = []
+    if not _load_known(a, b):
+        reasons.append("unsupported load")
+    if a.power_limit_exceeded or b.power_limit_exceeded:
+        reasons.append("reference power exceeds limit")
+    if a.missing_zones or b.missing_zones:
+        reasons.append("missing grid data")
+    bases = {str(zone["basis"]).split()[0] for score in (a, b) for zone in score.zones if zone.get("basis")}
+    if len(bases) > 1:
+        reasons.append("mixed grid factor boundaries")
+    if len(set(a.grid_accounting + b.grid_accounting)) > 1:
+        reasons.append("mixed grid accounting")
+    if a.includes_embodied != b.includes_embodied:
+        reasons.append("different carbon boundaries")
+    if a.quantization != b.quantization:
+        reasons.append("different precision")
+    if a.energy_wh_mid is not None and b.energy_wh_mid is not None and (a.intensity_high > a.intensity_low or b.intensity_high > b.intensity_low):
+        worst = a.energy_wh_mid * a.intensity_high / 1000
+        best = b.energy_wh_mid * b.intensity_low / 1000
+        if a.includes_embodied:
+            worst += a.embodied_g or 0
+        if b.includes_embodied:
+            best += b.embodied_g or 0
+        if worst >= best:
+            reasons.append("placement can erase lead")
+    return reasons
 
 
 def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) -> dict:
@@ -831,21 +886,22 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
         (see token_carbon.load_check). None without carbon
         estimates, with non-GPU hardware, or when scores[0] does not have the lowest midpoint.
       - load_ties: alternatives that clear the score but that moderate load could reverse. Also in tie_tags. Pairs
-        with non-GPU hardware or a fixed serving regime are not checked, because we have no load readings for them.
+        without applicable load evidence cannot pass. comparison_limits records additional vetoes by tag.
     """
     if not scores:
         return {"abstain": False, "threshold": threshold, "best_tag": None,
                 "min_prob_lower": None, "tie_tags": [], "defeated_by": [],
-                "single_candidate": False, "interval_overlaps_all": False, "load_check": None, "load_ties": []}
+                "single_candidate": False, "interval_overlaps_all": False, "load_check": None, "load_ties": [], "comparison_limits": {}}
     best = scores[0]
     if len(scores) == 1:
         return {"abstain": False, "threshold": threshold, "best_tag": best.tag,
                 "min_prob_lower": None, "tie_tags": [best.tag], "defeated_by": [],
-                "single_candidate": True, "interval_overlaps_all": False, "load_check": None, "load_ties": []}
+                "single_candidate": True, "interval_overlaps_all": False, "load_check": None, "load_ties": [], "comparison_limits": {}}
     use_carbon = all(s.carbon_g_mid is not None for s in scores)
     tie_tags = [best.tag]
     defeated_by: list[str] = []
     load_ties: list[str] = []
+    limits: dict[str, list[str]] = {}
     min_p = 1.0
     overlaps_all = True
     for alt in scores[1:]:
@@ -855,6 +911,9 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
         if p <= 1.0 - threshold:
             defeated_by.append(alt.tag)
         elif p < threshold:
+            tie_tags.append(alt.tag)
+        elif use_carbon and (reasons := _comparison_limits(best, alt)):
+            limits[alt.tag] = reasons
             tie_tags.append(alt.tag)
         elif _load_known(best, alt) and (c := tc.load_check(best.carbon_g_mid or 0.0, alt.carbon_g_mid or 0.0)) and not c["holds_at_moderate_load"]:
             tie_tags.append(alt.tag)
@@ -883,13 +942,14 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
         "interval_overlaps_all": overlaps_all,
         "load_check": load,
         "load_ties": load_ties,
+        "comparison_limits": limits,
     }
 
 
 def compare_policies(scores: list[EndpointScore], *, strategy: str = "high") -> dict:
     """Compare the winning endpoint under full-carbon, grid-only, price, and speed baselines.
 
-    Differences are location-based attributed Scope 2 CO2e deltas, not physical abatement claims.
+    Differences use the selected grid factors, which may include upstream emissions. No physical abatement is inferred.
     """
     if not scores:
         return {}
@@ -1128,7 +1188,9 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
             f"is lower at model score P>={tie['threshold']:.2f}. Re-rank by carbon for a carbon recommendation."
         )
     elif tie["abstain"]:
-        by_score = len(tie["tie_tags"]) - len(tie["load_ties"])
+        by_score = len(tie["tie_tags"]) - len(tie["load_ties"]) - len(tie["comparison_limits"])
+        for tag, reasons in tie["comparison_limits"].items():
+            lines.append(f"Cannot establish a lead over {tag}: {', '.join(reasons)}.")
         by_load = f" Moderate server load could reverse {len(tie['load_ties'])} more." if tie["load_ties"] else ""
         shown = ", ".join(tie["tie_tags"][:4]) + (f", +{len(tie['tie_tags']) - 4} more" if len(tie["tie_tags"]) > 4 else "")
         lines.append(
@@ -2480,7 +2542,7 @@ def format_settlement(rep: dict) -> str:
         f"  Chosen total CO2e        : {rep['settled_chosen_g']:.4f} g settled vs {rep['dispatch_chosen_g']:.4f} g at dispatch (drift {rep['forecast_drift_g']:+.4f} g / {rep['forecast_drift_pct']:+.1f}%)",
         f"  Baseline total CO2e      : {rep['settled_baseline_g']:.4f} g settled vs {rep['dispatch_baseline_g']:.4f} g at dispatch",
         f"  Physical load difference : {rep['settled_physical_saved_g']:+.4f} g ({rep['settled_physical_saved_pct']:+.1f}%, {rep['settled_physical_saved_wh']:+.3f} Wh) {energy_tag}",
-        f"  Attributional grid shift : {rep['settled_attributional_grid_g']:+.4f} g ({rep['settled_attributional_grid_pct']:+.1f}%) [Scope 2 demand signal; subject to capacity backfill]",
+        f"  Attributional grid shift : {rep['settled_attributional_grid_g']:+.4f} g ({rep['settled_attributional_grid_pct']:+.1f}%) [attributed emissions, subject to capacity backfill]",
     ]
     if rep.get("settled_embodied_g"):
         lines.append(f"  Embodied difference      : {rep['settled_embodied_g']:+.4f} g")

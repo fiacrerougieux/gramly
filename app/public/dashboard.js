@@ -336,13 +336,13 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       ${header}
       <p>Electricity emissions depend on how busy the servers were, which providers do not publish:</p>
       <ul>${LOAD_SCENARIOS.map(([label,lo,hi])=>`<li><strong>${label}:</strong> ${fmt("carbon",shownMid/IDLE_ALLOWANCE*lo)} to ${fmt("carbon",shownMid/IDLE_ALLOWANCE*hi)} CO₂e</li>`).join("")}</ul>
-      <p class="small">Illustrative: ranges of meter readings on a few NVIDIA servers, applied to your estimate. Nearly idle servers use far more per token.</p>
+      <p class="small">Illustrative: ranges of meter readings on a few NVIDIA servers, applied to your estimate. The quiet range pools hours into three rate bins. Individual hours can fall outside it. Nearly idle servers use far more per token.</p>
       <h3>Default scenario: ${fmt("carbon",shownMid)} CO₂e</h3>
       ${sizeBasis(rows, mid)}
       ${tierNote}
       <div>Roughly the emissions from driving <strong>${drivingDistance(shownMid)}</strong> in an average US petrol vehicle.</div>
       <p>Full quadrature range of ${fmt("carbon",low)} to ${fmt("carbon",high)} CO₂e · about ${drivingDistance(low)} to ${drivingDistance(high)}</p>
-      <p class="regime-caveat"><strong>Assumed serving regime:</strong> single-node B=16–256 (default B=64). Uncalibrated against whole-server AC wall power (defaults averaged about 4× the measured energy on 21 busy 8-GPU server runs across 6 systems, 1/21 in band, and were about 30× too low over a month on one lightly loaded server — 439 of 645 hours had no requests, ~11× in active hours; large EP fleets can be ~3–7× lower). <a href="https://fiacrerougieux.github.io/gramly/calibration.html#sec-roadmap" target="_blank" rel="noopener noreferrer">Observed vs Predicted &amp; wall-power roadmap</a></p>
+      <p class="regime-caveat"><strong>Assumed serving regime:</strong> single-node B=16–256 (default B=64). Uncalibrated against whole-server AC wall power (estimates before fleet idle averaged about 4× the measured energy on 21 busy 8-GPU server runs across 6 systems, 1/21 in band, and were about 30× too low over a month on one lightly loaded server — 439 of 645 hours had no requests, ~11× in active hours; large EP fleets can be ~3–7× lower). <a href="https://fiacrerougieux.github.io/gramly/calibration.html#sec-roadmap" target="_blank" rel="noopener noreferrer">Observed vs Predicted &amp; wall-power roadmap</a></p>
       ${comparison ? `<p>${comparison}</p>` : ""}
       <details><summary>What does this mean?</summary>
         <p>CO₂e means carbon dioxide equivalent. It expresses the warming effect of different gases as the amount of CO₂ with the same effect.</p>

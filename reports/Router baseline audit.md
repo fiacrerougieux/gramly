@@ -6,23 +6,25 @@
 
 ## 1. When can we choose an endpoint?
 
-The router abstained on **16/17 models (94.1%)**. We compared 97 endpoints in total, ranking them within each model by their upper CO2e estimate. The leader needs a paired score of at least 0.85 against every alternative, and a lead that moderate server load alone could not reverse. We have no load readings for non-GPU chips, so those pairs use the score only.
+The router abstained on **17/17 models (100.0%)**. We compared 97 endpoints in total, ranking them within each model by their upper CO2e estimate. The leader needs a paired score of at least 0.85 against every alternative, and a lead that moderate server load alone could not reverse. Unsupported load, incompatible precision or accounting, missing zones, a failed reference power check or a possible loss of the lead across the candidate grid intensities also block a pick.
 
 For **17 of 17 models**, the leader’s full range overlaps every alternative. The paired score can still distinguish endpoints because it cancels shared model and hardware assumptions when both have the same IT energy estimate, while retaining uncertainty about serving load. We have no paired meter readings to calibrate these scores or verify a reduction in emissions.
 
-**Server load can reverse these rankings.** We could check 12 models, using the lowest middle estimate as the leader. In the median case it loses its lead if load makes its server use 1.07 times the energy per token of the closest alternative. 2 of 12 leads are larger than the spread in our readings at moderate load, and 0 are larger than the spread between busy and quiet servers. Providers do not publish their load.
+**Server load can reverse these rankings.** We could check 10 models, using the lowest middle estimate as the leader. In the median case it loses its lead if load makes its server use 1.0 times the energy per token of the closest alternative. 2 of 10 leads are larger than the spread in our readings at moderate load, and 0 are larger than the spread between busy and quiet servers. Providers do not publish their load.
+
+For each endpoint the score uses the larger log distance from its midpoint to either bound, divided by 1.645. This is a scale assumption. Pairwise scores give no simultaneous guarantee across providers.
+
+The offline annual baseline is identical by construction and omitted from the comparisons.
 
 The tables compare rankings even when the router abstains. Carbon differences use the baseline as the denominator. A positive difference means the carbon ranking gives a lower estimate. A positive cost delta means it costs more.
 
 | Strategy | Baseline compared | Applicable models | Disagreement rate | Median attributed mid CO2e diff (when disagree) | Median attributed high CO2e diff (when disagree) | Median cost delta (when disagree) |
 |---|---|---:|---:|---:|---:|---:|
 | Conservative (`high`) | Grid-only (`PUE x I`) | 17 | **9/17 (52.9%)** | +31.8% | +35.5% | -27.0% |
-| Conservative (`high`) | Static annual-mean placement | 17 | **0/17 (0.0%)** | +0.0% | +0.0% | - |
 | Conservative (`high`) | Carbon-blind default (equal-weight mean) | 17 | **14/17 (82.4%)** | +43.2% | +57.5% | -11.3% |
 | Conservative (`high`) | Cheapest (`:floor`) | 17 | **7/17 (41.2%)** | +58.8% | +65.9% | +84.4% |
 | Conservative (`high`) | Fastest (`:nitro`) | 0 | - | - | - | - |
 | Midpoint (`mid`) | Grid-only (`PUE x I`) | 17 | **5/17 (29.4%)** | +51.9% | +40.0% | -16.7% |
-| Midpoint (`mid`) | Static annual-mean placement | 17 | **0/17 (0.0%)** | +0.0% | +0.0% | - |
 | Midpoint (`mid`) | Carbon-blind default (equal-weight mean) | 17 | **14/17 (82.4%)** | +43.2% | +57.5% | -11.3% |
 | Midpoint (`mid`) | Cheapest (`:floor`) | 17 | **7/17 (41.2%)** | +58.8% | +65.9% | +84.4% |
 | Midpoint (`mid`) | Fastest (`:nitro`) | 0 | - | - | - | - |
@@ -56,21 +58,21 @@ The lowest paired score is rounded to three decimals. The decision uses the unro
 |---|---:|---|---:|---|---:|---:|---|---:|---:|---:|---:|
 | `deepseek/deepseek-chat` | 3 (1) | Abstain | 0.500 | `deepinfra/fp4/flex` | 316.7 / 1467.1 | $0.740 | `deepinfra/fp4/flex` | 316.7 / 1467.1 | $0.740 | 0.0% (same) | 0.0% |
 | `deepseek/deepseek-r1-0528` | 4 (1) | Abstain | 0.500 | `deepinfra/fp4/flex` | 316.7 / 1467.1 | $1.460 | `deepinfra/fp4/flex` | 316.7 / 1467.1 | $1.460 | 0.0% (same) | 0.0% |
-| `google/gemma-3-12b-it` | 4 (1) | Clears threshold | 0.905 | `nextbit/int4` | 8.2 / 14.1 | $0.750 | `deepinfra/bf16/flex` | 28.4 / 78.0 | $0.120 | **+71.3%** | +525% |
-| `google/gemma-3-27b-it` | 6 (1) | Abstain | 0.644 | `nextbit/fp8` | 17.6 / 35.1 | $0.295 | `deepinfra/fp8/flex` | 40.1 / 102.9 | $0.160 | **+56.2%** | +84% |
-| `meta-llama/llama-3.1-8b-instruct` | 4 (1) | Abstain | 0.591 | `deepinfra/fp8` | 13.3 / 33.1 | $0.050 | `deepinfra/fp8` | 13.3 / 33.1 | $0.050 | 0.0% (same) | 0.0% |
-| `meta-llama/llama-3.3-70b-instruct` | 7 (1) | Abstain | 0.535 | `deepinfra/turbo` | 93.5 / 246.0 | $0.310 | `deepinfra/turbo` | 93.5 / 246.0 | $0.310 | 0.0% (same) | 0.0% |
+| `google/gemma-3-12b-it` | 4 (1) | Abstain | 0.842 | `nextbit/int4` | 8.2 / 14.1 | $0.750 | `deepinfra/bf16/flex` | 28.4 / 78.0 | $0.120 | **+71.3%** | +525% |
+| `google/gemma-3-27b-it` | 6 (1) | Abstain | 0.606 | `nextbit/fp8` | 17.6 / 35.1 | $0.295 | `deepinfra/fp8/flex` | 40.1 / 102.9 | $0.160 | **+56.2%** | +84% |
+| `meta-llama/llama-3.1-8b-instruct` | 4 (1) | Abstain | 0.565 | `deepinfra/fp8` | 13.3 / 33.1 | $0.050 | `deepinfra/fp8` | 13.3 / 33.1 | $0.050 | 0.0% (same) | 0.0% |
+| `meta-llama/llama-3.3-70b-instruct` | 7 (1) | Abstain | 0.525 | `deepinfra/turbo` | 93.5 / 246.0 | $0.310 | `deepinfra/turbo` | 93.5 / 246.0 | $0.310 | 0.0% (same) | 0.0% |
 | `meta-llama/llama-4-scout` | 3 (0) | Abstain | 0.500 | `deepinfra/fp8/flex` | 86.5 / 268.5 | $0.240 | `deepinfra/fp8/flex` | 86.5 / 268.5 | $0.240 | 0.0% (same) | 0.0% |
-| `mistralai/mistral-nemo` | 6 (1) | Abstain | 0.808 | `nextbit/int4` | 7.7 / 13.4 | $0.060 | `io-net/fp8` | 21.8 / 52.9 | $0.038 | **+64.8%** | +59% |
-| `moonshotai/kimi-k2.5` | 2 (1) | Abstain | 0.571 | `siliconflow/int4` | 299.3 / 967.2 | $2.000 | `siliconflow/int4` | 299.3 / 967.2 | $2.000 | 0.0% (same) | 0.0% |
-| `openai/gpt-oss-120b` | 21 (1) | Abstain | 0.595 | `nebius/fp4` | 28.6 / 118.7 | $0.525 | `near-ai/fp4` | 69.4 / 200.7 | $0.120 | **+58.8%** | +338% |
-| `openai/gpt-oss-20b` | 11 (1) | Abstain | 0.592 | `amazon-bedrock/eu-west-1` | 13.2 / 37.4 | $0.295 | `darkbloom/fp4` | 24.5 / 73.7 | $0.068 | **+46.2%** | +334% |
+| `mistralai/mistral-nemo` | 6 (1) | Abstain | 0.743 | `nextbit/int4` | 7.7 / 13.4 | $0.060 | `io-net/fp8` | 21.8 / 52.9 | $0.038 | **+64.8%** | +59% |
+| `moonshotai/kimi-k2.5` | 2 (1) | Abstain | 0.556 | `siliconflow/int4` | 299.3 / 967.2 | $2.000 | `siliconflow/int4` | 299.3 / 967.2 | $2.000 | 0.0% (same) | 0.0% |
+| `openai/gpt-oss-120b` | 21 (1) | Abstain | 0.577 | `nebius/fp4` | 28.6 / 118.7 | $0.525 | `near-ai/fp4` | 69.4 / 200.7 | $0.120 | **+58.8%** | +338% |
+| `openai/gpt-oss-20b` | 11 (1) | Abstain | 0.571 | `amazon-bedrock/eu-west-1` | 13.2 / 37.4 | $0.295 | `darkbloom/fp4` | 24.5 / 73.7 | $0.068 | **+46.2%** | +334% |
 | `qwen/qwen-2.5-72b-instruct` | 2 (0) | Abstain | 0.500 | `deepinfra/fp8/flex` | 96.8 / 254.8 | $0.592 | `deepinfra/fp8/flex` | 96.8 / 254.8 | $0.592 | 0.0% (same) | 0.0% |
-| `qwen/qwen3-14b` | 4 (1) | Abstain | 0.841 | `nextbit/int4` | 8.9 / 15.7 | $0.425 | `deepinfra/fp8/flex` | 22.6 / 57.4 | $0.240 | **+60.5%** | +77% |
+| `qwen/qwen3-14b` | 4 (1) | Abstain | 0.772 | `nextbit/int4` | 8.9 / 15.7 | $0.425 | `deepinfra/fp8/flex` | 22.6 / 57.4 | $0.240 | **+60.5%** | +77% |
 | `qwen/qwen3-30b-a3b` | 3 (0) | Abstain | 0.500 | `deepinfra/fp8/flex` | 27.6 / 83.8 | $0.344 | `deepinfra/fp8/flex` | 27.6 / 83.8 | $0.344 | 0.0% (same) | 0.0% |
 | `qwen/qwen3-32b` | 5 (0) | Abstain | 0.500 | `deepinfra/fp8/flex` | 47.2 / 121.9 | $0.208 | `deepinfra/fp8/flex` | 47.2 / 121.9 | $0.208 | 0.0% (same) | 0.0% |
 | `qwen/qwen3.5-397b-a17b` | 7 (1) | Abstain | 0.500 | `deepinfra/fp8/flex` | 134.9 / 608.3 | $1.740 | `deepinfra/fp8/flex` | 134.9 / 608.3 | $1.740 | 0.0% (same) | 0.0% |
-| `z-ai/glm-5` | 5 (3) | Abstain | 0.543 | `siliconflow/fp8` | 473.8 / 1771.6 | $2.700 | `streamlake/fp8` | 1069.0 / 3389.4 | $1.860 | **+55.7%** | +45% |
+| `z-ai/glm-5` | 5 (3) | Abstain | 0.535 | `siliconflow/fp8` | 473.8 / 1771.6 | $2.700 | `streamlake/fp8` | 1069.0 / 3389.4 | $1.860 | **+55.7%** | +45% |
 
 ## 4. What the comparisons can tell us
 

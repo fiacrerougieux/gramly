@@ -256,7 +256,7 @@ def report(rows):
     ratios = [p[1] / m for p, m in zip(bands, measured)]
     hits = sum(p[0] <= m <= p[2] for p, m in zip(bands, measured))
     add(
-        f"On six power-limited eight-GPU runs, the default estimate was **{min(ratios):.2f}–{max(ratios):.2f} times** measured AC joules per output token. "
+        f"On six power-limited eight-GPU runs, the estimate before fleet idle was **{min(ratios):.2f}–{max(ratios):.2f} times** measured AC joules per output token. "
         f"The reported energy range contained **{hits}/{len(rows)}** measurements. "
         "These are optimised benchmark systems. Applying a single correction to interactive use would go beyond the evidence."
     )

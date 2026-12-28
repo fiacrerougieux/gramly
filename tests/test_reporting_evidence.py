@@ -187,7 +187,7 @@ class Release(unittest.TestCase):
         self.assertIsNone(next(row for row in decisions if row["field"] == "location+pue")["host_full"])
         self.assertEqual(max(tables["providers"], key=lambda p: p["noisy_reduction_mg"])["provider"], "DeepInfra")
         self.assertEqual((summary["helped"], summary["pue_switch"], summary["wide_pue_switch"]), (13, 2, 3))
-        self.assertEqual((summary["recommend"], summary["withdraw"], summary["unchanged"]), (40, 1, 21))
+        self.assertEqual((summary["recommend"], summary["withdraw"], summary["unchanged"]), (1, 0, 61))
         for table in tables.values():
             for row in table:
                 if "location_grade" in row and row["linked_role"] != "host":

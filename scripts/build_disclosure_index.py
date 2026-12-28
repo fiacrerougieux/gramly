@@ -47,7 +47,7 @@ from scripts.site_assets import versioned  # noqa: E402
 from scripts import scorecard  # noqa: E402
 from disclosure import CRITERIA_WEIGHTS, TIERS, USAGE_CRITERIA, company_grades, grade_level, grade_totals, tier_for_share  # noqa: E402
 
-SCHEMA_VERSION = "1.5.0"
+SCHEMA_VERSION = "1.6.0"
 REPO_URL = "https://github.com/fiacrerougieux/gramly"
 
 INPUT_FILES = [
@@ -1193,6 +1193,8 @@ def _review(company_id: str, key: str, item: dict[str, Any], rubric: list[str]) 
         links += (f'<p class="citation">Unavailable during recheck · <a href="{escape(missing)}">'
                   f'{escape(urlsplit(missing).hostname or missing)}</a></p>')
     note = f'<p>{escape(item["note"])}</p>' if item.get("note") else ""
+    if kind := item.get("evidence_kind"):
+        note = f"<p><strong>{escape(scorecard.ENERGY_KINDS[kind])}</strong></p>" + note
     status = f'Last checked {date}'
     if failed:
         status += f'<br>Recheck failed <time datetime="{failed}">{_display_date(failed)}</time>'
@@ -1257,7 +1259,7 @@ def render_rankings(index: dict[str, Any]) -> str:
     meters, router = results["frozen_18"], results["router"]
     # Each statement counts companies at or above the specified rubric level.
     findings = {
-        "per_request_energy": (3, "energy use in each API response"),
+        "per_request_energy": (3, "how it allocates GPU energy to API requests"),
         "location": (3, "the location of each request in the API or logs"),
         "hardware": (2, "which chips run each model or endpoint"),
         "model_size": (3, "the size of every model we count, total and active"),
@@ -1403,7 +1405,7 @@ def render_rankings(index: dict[str, Any]) -> str:
     return (page.replace("@DATE@", escape(index["_meta"]["as_of"]))
             .replace("@DISPLAY_DATE@", _display_date(index["_meta"]["as_of"]))
             .replace("@METER@", f'{meters["in_band"]} of {meters["runs"]}')
-            .replace("@ROUTER@", f'{router["below_threshold"]} of {router["models"]}')
+            .replace("@ROUTER@", f'{router["abstained"]} of {router["models"]}')
             .replace("@THRESHOLD@", f'{router["threshold"]:.2f}')
             .replace("@THEME@", versioned("theme.css"))
             .replace("@STYLES@", versioned("rankings.css"))
@@ -1574,7 +1576,7 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
 <section aria-labelledby="sec-models">
   <h2 id="sec-models">Model by model</h2>
   <div class="wrap" id="mo-table" role="region" aria-label="Other models" tabindex="0"></div>
-  <p class="note">A maker is scored on its main model, and its other models get their own row. The other five grades (location, PUE, hardware, accounting, water) belong to the company, so all its models share them.</p>
+  <p class="note">Maker size and training grades use listed token shares where available, with the main model as fallback. The other five grades (location, PUE, hardware, accounting, water) belong to the company, so all its models share them.</p>
 </section>
 
 <section aria-labelledby="sec-providers">

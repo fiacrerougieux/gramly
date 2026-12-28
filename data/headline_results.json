@@ -9,6 +9,8 @@
   "interval": "t interval on system means. It belongs with system_mean, not run_mean."
  },
  "busy": {
+  "fleet_idle": false,
+  "system_mean_with_idle": 4.18,
   "runs": 21,
   "systems": 6,
   "in_band": 1,
@@ -27,6 +29,8 @@
   "run_mean": 3.9
  },
  "light_load": {
+  "fleet_idle": false,
+  "pooled_bins": 3,
   "hours": 645,
   "hours_without_requests": 439,
   "month_times_low": 32.3,
@@ -58,7 +62,7 @@
  },
  "router": {
   "models": 17,
-  "below_threshold": 16,
+  "abstained": 17,
   "threshold": 0.85,
   "overlap_all": 17
  }

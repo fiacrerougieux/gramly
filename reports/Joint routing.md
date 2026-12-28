@@ -1,6 +1,6 @@
 # How often does a carbon routing choice win jointly?
 
-**Keep the production router unchanged.** At an illustrative 85% cutoff, the existing high strategy falls below threshold on 16/17 models using its weakest pair score. The same endpoint falls below on 17/17 using simulated pair scores and 17/17 using joint wins. The simulation has no metered winners. These counts measure sensitivity to assumptions, not calibration or emissions avoided.
+**Keep the production router unchanged.** At an illustrative 85% cutoff, the existing high strategy falls below threshold on 17/17 models using its weakest pair score. The same endpoint falls below on 17/17 using simulated pair scores and 17/17 using joint wins. The simulation has no metered winners. These counts measure sensitivity to assumptions, not calibration or emissions avoided.
 
 The [baseline audit](Router%20baseline%20audit.md) supplies 97 endpoints, 1,500 prompt and 500 output tokens per request, with annual electricity intensities. The simulation preserves each midpoint in expectation. Minimising expected regret therefore selects a minimum midpoint by construction. This agrees with the high pick on 17/17 models, including 7 tied minima resolved in audit order.
 
@@ -12,21 +12,21 @@ Pair is the production score. Sim pair is the weakest head-to-head win frequency
 |---|---|---:|---:|---:|---:|---:|---|
 | deepseek/deepseek-chat | deepinfra/fp4/flex | 50.0% | 50.2% | 46.2% | 316.74 | 88.00 | deepinfra/fp4/flex |
 | deepseek/deepseek-r1-0528 | deepinfra/fp4/flex | 50.0% | 49.6% | 33.9% | 316.74 | 134.19 | deepinfra/fp4 |
-| google/gemma-3-12b-it | nextbit/int4 | 90.5% | 80.7% | 79.7% | 8.16 | 0.93 | nextbit/int4 |
-| google/gemma-3-27b-it | nextbit/fp8 | 64.4% | 53.0% | 36.3% | 17.56 | 7.81 | nebius/fp8 |
-| meta-llama/llama-3.1-8b-instruct | deepinfra/fp8 | 59.1% | 66.4% | 42.9% | 13.30 | 5.72 | deepinfra/fp8 |
-| meta-llama/llama-3.3-70b-instruct | deepinfra/turbo | 53.5% | 57.1% | 27.1% | 93.53 | 56.50 | deepinfra/turbo |
+| google/gemma-3-12b-it | nextbit/int4 | 84.2% | 80.7% | 79.7% | 8.16 | 0.93 | nextbit/int4 |
+| google/gemma-3-27b-it | nextbit/fp8 | 60.6% | 53.0% | 36.3% | 17.56 | 7.81 | nebius/fp8 |
+| meta-llama/llama-3.1-8b-instruct | deepinfra/fp8 | 56.5% | 66.4% | 42.9% | 13.30 | 5.72 | deepinfra/fp8 |
+| meta-llama/llama-3.3-70b-instruct | deepinfra/turbo | 52.5% | 57.1% | 27.1% | 93.53 | 56.50 | deepinfra/turbo |
 | meta-llama/llama-4-scout | deepinfra/fp8/flex | 50.0% | 49.4% | 33.0% | 86.54 | 18.14 | deepinfra/fp8/priority |
-| mistralai/mistral-nemo | nextbit/int4 | 80.8% | 69.0% | 44.1% | 7.69 | 2.67 | nextbit/int4 |
-| moonshotai/kimi-k2.5 | siliconflow/int4 | 57.1% | 57.3% | 57.3% | 299.27 | 76.81 | siliconflow/int4 |
-| openai/gpt-oss-120b | nebius/fp4 | 59.5% | 62.3% | 27.5% | 28.61 | 23.94 | nebius/fp4 |
-| openai/gpt-oss-20b | amazon-bedrock/eu-west-1 | 59.2% | 61.8% | 17.5% | 13.18 | 7.63 | amazon-bedrock/eu-west-1 |
+| mistralai/mistral-nemo | nextbit/int4 | 74.3% | 69.0% | 44.1% | 7.69 | 2.67 | nextbit/int4 |
+| moonshotai/kimi-k2.5 | siliconflow/int4 | 55.6% | 57.3% | 57.3% | 299.27 | 76.81 | siliconflow/int4 |
+| openai/gpt-oss-120b | nebius/fp4 | 57.7% | 62.3% | 27.5% | 28.61 | 23.94 | nebius/fp4 |
+| openai/gpt-oss-20b | amazon-bedrock/eu-west-1 | 57.1% | 61.8% | 17.5% | 13.18 | 7.63 | amazon-bedrock/eu-west-1 |
 | qwen/qwen-2.5-72b-instruct | deepinfra/fp8/flex | 50.0% | 49.8% | 49.8% | 96.79 | 9.58 | deepinfra/fp8 |
-| qwen/qwen3-14b | nextbit/int4 | 84.1% | 78.7% | 77.3% | 8.91 | 1.26 | nextbit/int4 |
+| qwen/qwen3-14b | nextbit/int4 | 77.2% | 78.7% | 77.3% | 8.91 | 1.26 | nextbit/int4 |
 | qwen/qwen3-30b-a3b | deepinfra/fp8/flex | 50.0% | 49.5% | 33.1% | 27.63 | 5.68 | deepinfra/fp8/priority |
 | qwen/qwen3-32b | deepinfra/fp8/flex | 50.0% | 49.6% | 21.0% | 47.22 | 16.47 | siliconflow/fp8 |
 | qwen/qwen3.5-397b-a17b | deepinfra/fp8/flex | 50.0% | 50.1% | 14.2% | 134.91 | 89.44 | venice |
-| z-ai/glm-5 | siliconflow/fp8 | 54.3% | 54.9% | 37.9% | 473.80 | 188.84 | siliconflow/fp8 |
+| z-ai/glm-5 | siliconflow/fp8 | 53.5% | 54.9% | 37.9% | 473.80 | 188.84 | siliconflow/fp8 |
 
 ## Price and latency constraints
 
@@ -70,4 +70,4 @@ One request per model at the fixed minimum-mean picks, regardless of abstention.
 
 Each scenario uses 10,000 draws with seed 20261222. The maximum Monte Carlo standard error for a single win share is 0.50 percentage points. This excludes uncertainty about the assumptions. Validate against future paired meter readings with recorded locations, prices and latency before changing thresholds.
 
-Run `python3 scripts/no_network.py -- python3 scripts/routing_study.py --check` to replay the audit and simulations. Use `--write` for the report and JSON/CSV under `research_notes/Joint routing/`. Audit result digest is `101acc407a80ec654dfe76c595eebb4849a90631910f47ecaf0784d8a2ab1e8b`.
+Run `python3 scripts/no_network.py -- python3 scripts/routing_study.py --check` to replay the audit and simulations. Use `--write` for the report and JSON/CSV under `research_notes/Joint routing/`. Audit result digest is `3fa7b1982ff34b7e85ef66ec75cd24ee48a6e0b6bccf6d11cf87d4a8b8a841d4`.

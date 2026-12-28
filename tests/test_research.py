@@ -35,8 +35,8 @@ class ResearchTests(unittest.TestCase):
         self.assertIn(f"<span>{hits} of {len(runs)}</span> meter readings", PAGE)
         misses = [r["estimate"] / r["measured_j"] for r in runs]
         self.assertIn(f"ran {min(misses):.1f} to {max(misses):.1f} times", PAGE)
-        self.assertIn("For 16 of 17 models", PAGE)
-        self.assertEqual((PAGE.count("<i class=on></i>"), PAGE.count("<i></i>")), (1, 16))
+        self.assertIn("For 17 of 17 models", PAGE)
+        self.assertEqual((PAGE.count("<i class=on></i>"), PAGE.count("<i></i>")), (0, 17))
 
     def test_shared_navigation(self):
         self.assertTrue((ROOT / "docs/navigation.js").is_file())
