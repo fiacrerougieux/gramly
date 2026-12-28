@@ -51,8 +51,8 @@ import token_carbon as tc  # noqa: E402
 DATA_PATH = ROOT / "data" / "stepsplit_h100_qwen2.5-7b.json"
 REPO = "rocky-lq/LLM-Energy-Attribution"
 COMMIT = "70cf9043bd57daef76b59c47148a5e8fd584e09b"
-FILES = f"https://raw.githubusercontent.com/{REPO}/{COMMIT}/stepsplit/data"
-RAW = f"{FILES}/groups/h100_qwen2.5-7b"
+RAW = f"https://raw.githubusercontent.com/{REPO}/{COMMIT}/stepsplit/data/groups/h100_qwen2.5-7b"
+FILES = RAW.removesuffix("/groups/h100_qwen2.5-7b")
 CALIBRATION = "calibration/h100_qwen2.5-7b.jsonl"
 REPORT = ROOT / "reports" / "Shared batch check.md"
 REGIMES = ("static", "continuous")
