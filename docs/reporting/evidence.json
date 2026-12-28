@@ -3,7 +3,7 @@
   "index_version": "0.13.0-2026-12-28",
   "index_date": "2026-12-28",
   "snapshot": "2026-12-05",
-  "audit_digest": "3fa7b1982ff34b7e85ef66ec75cd24ee48a6e0b6bccf6d11cf87d4a8b8a841d4",
+  "audit_digest": "1ec5c2005eacb970a1f7516ee5c40b847029a6e0c5bdea016b261191d426b754",
   "workload": {
     "prompt_tokens": 1500,
     "output_tokens": 500
@@ -25,7 +25,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "0cb4a230b2d7d23b862a4e5c219c1610ea615330b16bff3e94741af906a5aba7",
+      "sha256": "5bee7d8de0b0f2f2db24be1b7277f18c7e7364fbdb4c90f316da34a3af9a5ef6",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {

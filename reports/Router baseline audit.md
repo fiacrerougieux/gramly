@@ -8,7 +8,9 @@
 
 The router abstained on **17/17 models (100.0%)**. We compared 97 endpoints in total, ranking them within each model by their upper CO2e estimate. The leader needs a paired score of at least 0.85 against every alternative, and a lead that moderate server load alone could not reverse. Unsupported load, incompatible precision or accounting, missing zones, a failed reference power check or a possible loss of the lead across the candidate grid intensities also block a pick.
 
-For **17 of 17 models**, the leader’s full range overlaps every alternative. The paired score can still distinguish endpoints because it cancels shared model and hardware assumptions when both have the same IT energy estimate, while retaining uncertainty about serving load. We have no paired meter readings to calibrate these scores or verify a reduction in emissions.
+For 3 of these models only one host was listed, at several prices with the same estimate, so there was no host to choose. The other 14 had a real choice.
+
+For **17 of 17 models**, the leader’s full range overlaps every alternative. The paired score can still distinguish endpoints because it cancels shared model and hardware assumptions when both have the same IT energy estimate, while retaining uncertainty about serving load. We have no paired meter readings of two hosts to calibrate these scores or verify a reduction in emissions. On public readings of one model on two GPUs, we [measured how much error is shared](Same%20model%20on%20two%20GPUs.md).
 
 **Server load can reverse these rankings.** We could check 10 models, using the lowest middle estimate as the leader. In the median case it loses its lead if load makes its server use 1.0 times the energy per token of the closest alternative. 2 of 10 leads are larger than the spread in our readings at moderate load, and 0 are larger than the spread between busy and quiet servers. Providers do not publish their load.
 

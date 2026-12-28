@@ -15,7 +15,7 @@
   "provenance": {
     "estimator_version": "0.13.0",
     "code": {
-      "commit": "371c007fc415126008c88239f9ac9ea594623b84",
+      "commit": "cebc0cd79bc0b02c19c5277a3d8b53771cb4e78e",
       "dirty": true
     },
     "inputs": {
@@ -33,11 +33,11 @@
   "sources": {
     "token_carbon.py": "e7ca10eb0da2b771fd4f7446ef1b6d34990494921bba09a8a5bfcfaf445bd3af",
     "grid.py": "0b27bce9c3dcb327930fe7cc10ae98b7728226b5a24947f74ddbdabe116a7d5a",
-    "router.py": "24d964b9a275311160c61d68ad3a833b0d272686dc5a6fdf43483dd9b733187c",
+    "router.py": "102c4ebe23ea25715f0fe57907ee673896a51fecd6289ff4d4e2fdde37c2a01d",
     "provenance.py": "3a562141a3c2ce224cda0897136e7118884467e660640febe71d59a5a0a526b1",
-    "scripts/audit_router_baselines.py": "ef62e093c487de3eae829b4b9168ce96a4abd24a001251fe2942d2e07a597908"
+    "scripts/audit_router_baselines.py": "f70fb070745e594614b1cf3f47de21a522dcdc7ed152dbcb53cab2778fe75d81"
   },
-  "result_digest": "3fa7b1982ff34b7e85ef66ec75cd24ee48a6e0b6bccf6d11cf87d4a8b8a841d4",
+  "result_digest": "1ec5c2005eacb970a1f7516ee5c40b847029a6e0c5bdea016b261191d426b754",
   "headline": {
     "strategy": "high",
     "n_models": 17,

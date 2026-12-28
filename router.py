@@ -865,6 +865,13 @@ def _comparison_limits(a: EndpointScore, b: EndpointScore) -> list[str]:
     return reasons
 
 
+def same_listing(a: EndpointScore, b: EndpointScore) -> bool:
+    """Two listings of one host with the same estimate, such as price tiers. Choosing between them changes nothing here."""
+    return a.provider_name == b.provider_name and (
+        a.carbon_g_low, a.carbon_g_mid, a.carbon_g_high, a.intensity_low, a.intensity_mid, a.intensity_high, a.pue_low, a.pue, a.pue_high,
+    ) == (b.carbon_g_low, b.carbon_g_mid, b.carbon_g_high, b.intensity_low, b.intensity_mid, b.intensity_high, b.pue_low, b.pue, b.pue_high)
+
+
 def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) -> dict:
     """Assess whether scores[0] is clearly lower-carbon than all alternatives under the model.
 
@@ -881,6 +888,7 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
       - defeated_by: alternatives confidently lower than scores[0] (P(best < alt) <= 1 - threshold)
       - single_candidate: True when only one endpoint survived (no comparison was made;
         min_prob_lower is then None)
+      - one_host: True when every alternative is another listing of the same host with the same estimate
       - interval_overlaps_all: True if scores[0]'s full [low, high] band overlaps every alternative
       - load_check: how much load alone would have to differ to reverse scores[0] and its closest alternative
         (see token_carbon.load_check). None without carbon
@@ -891,12 +899,12 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
     if not scores:
         return {"abstain": False, "threshold": threshold, "best_tag": None,
                 "min_prob_lower": None, "tie_tags": [], "defeated_by": [],
-                "single_candidate": False, "interval_overlaps_all": False, "load_check": None, "load_ties": [], "comparison_limits": {}}
+                "single_candidate": False, "one_host": False, "interval_overlaps_all": False, "load_check": None, "load_ties": [], "comparison_limits": {}}
     best = scores[0]
     if len(scores) == 1:
         return {"abstain": False, "threshold": threshold, "best_tag": best.tag,
                 "min_prob_lower": None, "tie_tags": [best.tag], "defeated_by": [],
-                "single_candidate": True, "interval_overlaps_all": False, "load_check": None, "load_ties": [], "comparison_limits": {}}
+                "single_candidate": True, "one_host": False, "interval_overlaps_all": False, "load_check": None, "load_ties": [], "comparison_limits": {}}
     use_carbon = all(s.carbon_g_mid is not None for s in scores)
     tie_tags = [best.tag]
     defeated_by: list[str] = []
@@ -939,6 +947,7 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
         "tie_tags": tie_tags,
         "defeated_by": defeated_by,
         "single_candidate": False,
+        "one_host": all(same_listing(best, alt) for alt in scores[1:]),
         "interval_overlaps_all": overlaps_all,
         "load_check": load,
         "load_ties": load_ties,
@@ -1182,6 +1191,9 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
     tie = confidence_tie_set(scores)
     if tie["single_candidate"]:
         lines.append(f"Only one candidate survived the filters; no comparison was made. Provider filter: {json.dumps(best.provider_preference())}")
+    elif tie["one_host"]:
+        lines.append(f"Only one host serves this model here ({best.provider_name}, {len(scores)} listings with the same estimate), "
+                     f"so there is nothing to choose on carbon. Provider filter: {json.dumps(best.provider_preference())}")
     elif tie["defeated_by"]:
         lines.append(
             f"First-listed endpoint is not the carbon winner under this sort: {', '.join(tie['defeated_by'][:4])} "
