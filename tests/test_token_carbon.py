@@ -755,6 +755,7 @@ class StandardsReportingTests(unittest.TestCase):
         self.assertEqual(dq["grid"], 3)         # all annual fallback
         self.assertEqual(dq["model_size"], 1)   # published parameters
         self.assertIn("78–95%", fp.summary())
+        self.assertIn("63% of other GPU readings", fp.summary())
         unknown = tc.data_quality({"grid_live_share": 0.0}, "unknown – range over default candidates")
         self.assertEqual(unknown["grid"], 5)
         # Audit 61: live data for every possible zone of an unlocated provider is not a measurement.
