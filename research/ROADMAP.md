@@ -18,7 +18,11 @@ Fit on ML.ENERGY limit sweeps with checkpoint holdouts. Test the frozen curve us
 
 **When does a site average misstate the electricity drawn from the grid?** We expect aligned site and supply measurements to reduce error against grid import meters compared with a fixed overhead multiplier.
 
-Compare [facility ratings](../studies/facilities/README.md) with [provider assumptions](../data/provider_zones.json). The ratings span a wider range than some model scenarios. Sites lack request-level matches. Next, reconcile simultaneous IT, facility, on-site generation, storage and grid import records over an agreed interval.
+Compare [facility ratings](../studies/facilities/README.md) with [provider assumptions](../data/provider_zones.json). The ratings span a wider range than some model scenarios. Sites lack request-level matches.
+
+The first step, from GPU to server, has [paired readings](../reports/Light%20load%20validation.md#when-one-fixed-multiplier-fails). One fixed multiplier is typically within 1.07 times on busy eight-GPU servers and off by 1.63 times on quiet hours. These are few servers, and most use their own sensors. The steps after the server still lack paired readings.
+
+Next, reconcile simultaneous IT, facility, on-site generation, storage and grid import records over an agreed interval.
 
 ## GR-04 · How wide should our ranges be? · Planned
 

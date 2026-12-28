@@ -23,6 +23,7 @@ DATA = ROOT / "data/orfeo_llm_server.json"
 SENSOR_DATA = ROOT / "data/server_sensor_power.json"
 ENGINE_DATA = ROOT / "data/engine_sensor_power.json"
 CHECKS_DATA = ROOT / "data/server_power_checks.json"
+COOLING_DATA = ROOT / "data/cooling_power.json"
 REPORT = ROOT / "reports/Light load validation.md"
 MIN_COVERAGE = 0.9
 EDGES = (0, 1, 3, 10, 30, 100, 300, math.inf)
@@ -114,9 +115,10 @@ def sensor_sweep() -> list[tuple[dict, dict[str, tuple[float, float, float]]]]:
     return result
 
 
-def server_from_gpu(gpu_w: float, n_gpus: int = 8) -> float:
-    """The estimator's conversion from the power of all GPUs to whole-server power."""
-    return tc.SERVER_NON_GPU_W * n_gpus / 8 + tc.SERVER_GPU_SLOPE * gpu_w
+def server_from_gpu(gpu_w: float, n_gpus: int = 8, profile: str = "air_node", band: int = 1) -> float:
+    """The estimator's conversion from the power of all GPUs to whole-server power. Band 0, 1, 2 is low, mid, high."""
+    rack = tc.RACK_PROFILES[profile]
+    return rack["base_w_band"][band] * n_gpus + rack["slope_band"][band] * gpu_w
 
 
 def load_test() -> list[dict]:
@@ -140,11 +142,7 @@ def load_test() -> list[dict]:
 def rack_check() -> dict:
     """One liquid-cooled B200 rack: server watts from GPU watts under each cooling profile."""
     r = json.loads(CHECKS_DATA.read_text(encoding="utf-8"))["rack"]
-    watts = {}
-    for name in ("air_node", "liquid_orv3"):
-        profile = tc.RACK_PROFILES[name]
-        watts[name] = profile["base_w_band"][1] * r["n_gpus"] + profile["slope_band"][1] * r["gpu_w"]
-    return {**r, "predicted": watts}
+    return {**r, "predicted": {name: server_from_gpu(r["gpu_w"], r["n_gpus"], name) for name in ("air_node", "liquid_orv3")}}
 
 
 def engine_check() -> list[dict]:
@@ -152,6 +150,45 @@ def engine_check() -> list[dict]:
     data = json.loads(ENGINE_DATA.read_text(encoding="utf-8"))
     return [{**r, "predicted_w": server_from_gpu(r["gpu_w"], data["_meta"]["n_gpus"]),
              "implied_tokens": r["published_j_per_response"] / r["published_j_per_token"]} for r in data["rows"]]
+
+
+def cooling_check() -> list[dict]:
+    """Eight training jobs on matched air- and liquid-cooled servers: predicted against sensed server watts."""
+    data = json.loads(COOLING_DATA.read_text(encoding="utf-8"))
+    n = data["_meta"]["n_gpus"]
+    result = []
+    for r in data["rows"]:
+        row = {**r, "saving": r["air_server_w"] - r["liquid_server_w"]}
+        for side, profile in (("air", "air_node"), ("liquid", "liquid_orv3")):
+            low, mid, high = (server_from_gpu(r[f"{side}_gpu_w"], n, profile, i) for i in range(3))
+            sensed = r[f"{side}_server_w"]
+            row |= {f"{side}_ratio": mid / sensed, f"{side}_inside": low <= sensed <= high, f"{side}_mid": mid}
+        result.append({**row, "predicted_saving": row["air_mid"] - row["liquid_mid"]})
+    return result
+
+
+def multiplier_check(hours: list[dict]) -> list[tuple[str, list[float], tuple[float, float], tuple[float, float]]]:
+    """One fixed server-to-GPU ratio against a fixed base plus a slope, on every pair of readings we hold.
+
+    The fixed ratio is the estimator's own value for a well-loaded 700 W GPU with the same cooling.
+    """
+    n_sensor = json.loads(SENSOR_DATA.read_text(encoding="utf-8"))["_meta"]["n_gpus"]
+    n_engine = json.loads(ENGINE_DATA.read_text(encoding="utf-8"))["_meta"]["n_gpus"]
+    cooling = json.loads(COOLING_DATA.read_text(encoding="utf-8"))["rows"]
+    groups = [
+        ("8x H100, air, training", "air_node", 8, [(r["air_gpu_w"], r["air_server_w"]) for r in cooling]),
+        ("8x H100, liquid, training", "liquid_orv3", 8, [(r["liquid_gpu_w"], r["liquid_server_w"]) for r in cooling]),
+        ("2x H100, four engines", "air_node", n_engine, [(r["gpu_w"], r["server_w"]) for r in engine_check()]),
+        ("8x H100, 20 users", "air_node", 8, [(r["gpu_w"], r["server_w"]) for r in load_test()]),
+        ("2x RTX PRO 6000, 1 to 16 requests/s", "air_node", n_sensor, [(r["gpu_w"], r["server_w"]) for r, _ in sensor_sweep()]),
+        ("8x H100, quiet hours", "air_node", 8, [(h["gpu_w"], h["server_w"]) for h in hours if h["gpu_w"]]),
+    ]
+    result = []
+    for label, profile, n, pairs in groups:
+        fixed = tc.it_to_gpu_band(700.0, profile)[1]
+        result.append((label, [s / g for g, s in pairs], errors([fixed * g / s for g, s in pairs]),
+                       errors([server_from_gpu(g, n, profile) / s for g, s in pairs])))
+    return result
 
 
 def errors(ratios: list[float]) -> tuple[float, float]:
@@ -228,6 +265,11 @@ def report(data: dict) -> str:
     hourly = [h["server_w"] * 3600 / predict(h["tokens"])[1] for h in active if output(h) >= MIN_EXTRA_RATE * 3600]
     outside = sum(not float(f"{min(quiet):.2g}") <= v <= float(f"{max(quiet):.2g}") for v in hourly)
     odd = [r for r in engines if r["implied_tokens"] > 2000]
+    cool = cooling_check()
+    language = [r for r in cool if r["kind"] == "language"]
+    over = [r["liquid_ratio"] - 1 for r in cool if r["liquid_ratio"] > 1]
+    pairs = multiplier_check(hours)
+    fixed = {k: tc.it_to_gpu_band(700.0, k)[1] for k in ("air_node", "liquid_orv3")}
 
     def num(v):
         return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
@@ -336,6 +378,30 @@ def report(data: dict) -> str:
         f"Its energy counters give {rack['rack_kwh'] * 3.6e6 / rack['output_tokens']:.2f} J per output token, "
         f"but average power implies {rack['rack_w'] * rack['minutes'] / 60000 / rack['rack_kwh'] - 1:.1%} more. "
         "We do not score energy per token because the report does not state the model's precision.", "",
+        "### The same conversion on matched air- and liquid-cooled servers", "",
+        "[Latif et al.](https://arxiv.org/abs/2507.16781) ran eight training jobs on two servers with eight H100s each, one air cooled and one with cold plates. "
+        "None of these readings were used to set the conversion.", "",
+        "| Job | Air: server W, sensor | Air: estimator ÷ sensor | Liquid: server W, sensor | Liquid: estimator ÷ sensor | Saving, sensor | Saving, estimator |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+        *(f"| {r['model']} | {r['air_server_w']:,} | {r['air_ratio']:.2f} | {r['liquid_server_w']:,} | {r['liquid_ratio']:.2f} | {r['saving']:,} W | {r['predicted_saving']:,.0f} W |" for r in cool), "",
+        f"**Air:** the conversion gives {min(r['air_ratio'] for r in cool):.2f} to {max(r['air_ratio'] for r in cool):.2f} times the sensor, "
+        f"and all {len(cool)} readings fall inside its range.", "",
+        f"**Liquid:** it reads {min(over):.0%} to {max(over):.0%} high on {len(over)} of {len(cool)} jobs, and "
+        f"{sum(r['liquid_inside'] for r in cool)} of {len(cool)} readings fall inside its range. On the five language models the liquid-cooled server drew "
+        f"{min(r['saving'] for r in language):,} to {max(r['saving'] for r in language):,} W less. The estimator expects {min(r['predicted_saving'] for r in language):,.0f} to "
+        f"{max(r['predicted_saving'] for r in language):,.0f} W. The gap varies a lot by job, from {min(r['saving'] for r in cool)} W to {max(r['saving'] for r in cool):,} W.", "",
+        "We have not changed the liquid profile. It describes racks with shared 48 V power shelves, such as GB200, and this is an ordinary server with cold plates. "
+        "The two servers also have different CPUs, so not all of the gap is cooling. These are training jobs, read by the server's own sensor. "
+        "Pumps and chillers outside the server are not counted, so this is not the saving for the whole site.", "",
+        "### When one fixed multiplier fails", "",
+        "A common shortcut multiplies GPU power by one number. Here is that shortcut against a fixed base plus a slope, on every pair of GPU and server readings in this report except the single rack. "
+        f"The number is our own value for a well-loaded H100: {fixed['air_node']:.2f} with air cooling and {fixed['liquid_orv3']:.2f} with liquid.", "",
+        "Each error cell is the typical error, then the average ratio of estimate to reading.", "",
+        "| Readings | Pairs | Server ÷ GPU power | One multiplier | Base plus slope |", "|---|---:|---:|---:|---:|",
+        *(f"| {label} | {len(r)} | {min(r):.2f} to {max(r):.2f} | {a[0]:.2f}×, {a[1]:.2f} | {b[0]:.2f}×, {b[1]:.2f} |" for label, r, a, b in pairs), "",
+        "The shortcut is close on busy servers and fails on quiet ones, because the rest of the server keeps drawing power when the GPUs do little. "
+        "On the liquid-cooled server the base plus slope is no better than one multiplier. "
+        "Rows are not equally independent: the 20-user test and the quiet hours are the same server, and an earlier version of the RTX PRO 6000 readings helped set the slope.", "",
         "## Can a server's own sensor stand in for a meter?", "",
         f"On these servers, yes. Across {len(sensor)} server-hours, the built-in sensor (BMC) read "
         f"{min(sensor):.3f} to {max(sensor):.3f} times the PDU.", "",

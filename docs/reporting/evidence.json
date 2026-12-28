@@ -45,7 +45,7 @@
     },
     {
       "path": "scripts/validate_light_load.py",
-      "sha256": "4cd96f8d3c0d3fc6ce6b6cbe585f9b1b1e61dd83e5945d742fa443e2ddceb899",
+      "sha256": "c1f68834fdd4bb600aa74161ef3fe473be200c5ad796596da91a5ee54be26ed1",
       "scope": "Meter filter and measured idle baseline"
     },
     {

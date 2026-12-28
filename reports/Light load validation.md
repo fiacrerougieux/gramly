@@ -136,6 +136,44 @@ This is one server, so it counts once. The paper does not say whether its sensor
 
 The liquid profile fits. The estimator treats B200 servers as air cooled, which reads high here. This is one rack at one load. Its energy counters give 0.87 J per output token, but average power implies 1.9% more. We do not score energy per token because the report does not state the model's precision.
 
+### The same conversion on matched air- and liquid-cooled servers
+
+[Latif et al.](https://arxiv.org/abs/2507.16781) ran eight training jobs on two servers with eight H100s each, one air cooled and one with cold plates. None of these readings were used to set the conversion.
+
+| Job | Air: server W, sensor | Air: estimator ÷ sensor | Liquid: server W, sensor | Liquid: estimator ÷ sensor | Saving, sensor | Saving, estimator |
+|---|---:|---:|---:|---:|---:|---:|
+| Mistral 7B v0.3 | 6,135 | 1.00 | 5,051 | 1.07 | 1,084 W | 720 W |
+| Llama 3.1 8B | 6,193 | 0.99 | 4,975 | 1.09 | 1,218 W | 710 W |
+| Mistral Nemo 12B | 6,296 | 0.99 | 5,052 | 1.09 | 1,244 W | 733 W |
+| Gemma 2 27B | 6,550 | 0.99 | 5,333 | 1.07 | 1,217 W | 764 W |
+| Qwen2.5 32B | 6,440 | 0.99 | 5,344 | 1.05 | 1,096 W | 761 W |
+| X-CLIP | 5,975 | 0.97 | 5,890 | 0.87 | 85 W | 642 W |
+| EVL | 4,444 | 0.98 | 4,053 | 0.97 | 391 W | 434 W |
+| ViTA-CLIP | 7,375 | 0.99 | 5,867 | 1.09 | 1,508 W | 905 W |
+
+**Air:** the conversion gives 0.97 to 1.00 times the sensor, and all 8 readings fall inside its range.
+
+**Liquid:** it reads 5% to 9% high on 6 of 8 jobs, and 7 of 8 readings fall inside its range. On the five language models the liquid-cooled server drew 1,084 to 1,244 W less. The estimator expects 710 to 764 W. The gap varies a lot by job, from 85 W to 1,508 W.
+
+We have not changed the liquid profile. It describes racks with shared 48 V power shelves, such as GB200, and this is an ordinary server with cold plates. The two servers also have different CPUs, so not all of the gap is cooling. These are training jobs, read by the server's own sensor. Pumps and chillers outside the server are not counted, so this is not the saving for the whole site.
+
+### When one fixed multiplier fails
+
+A common shortcut multiplies GPU power by one number. Here is that shortcut against a fixed base plus a slope, on every pair of GPU and server readings in this report except the single rack. The number is our own value for a well-loaded H100: 1.60 with air cooling and 1.47 with liquid.
+
+Each error cell is the typical error, then the average ratio of estimate to reading.
+
+| Readings | Pairs | Server ÷ GPU power | One multiplier | Base plus slope |
+|---|---:|---:|---:|---:|
+| 8x H100, air, training | 8 | 1.63 to 1.89 | 1.07×, 0.93 | 1.01×, 0.99 |
+| 8x H100, liquid, training | 8 | 1.37 to 1.80 | 1.07×, 0.98 | 1.08×, 1.04 |
+| 2x H100, four engines | 4 | 1.76 to 2.20 | 1.19×, 0.84 | 1.04×, 0.98 |
+| 8x H100, 20 users | 8 | 1.72 to 2.26 | 1.24×, 0.81 | 1.02×, 1.02 |
+| 2x RTX PRO 6000, 1 to 16 requests/s | 10 | 1.81 to 3.01 | 1.35×, 0.74 | 1.10×, 0.91 |
+| 8x H100, quiet hours | 645 | 1.89 to 2.98 | 1.63×, 0.61 | 1.02×, 0.98 |
+
+The shortcut is close on busy servers and fails on quiet ones, because the rest of the server keeps drawing power when the GPUs do little. On the liquid-cooled server the base plus slope is no better than one multiplier. Rows are not equally independent: the 20-user test and the quiet hours are the same server, and an earlier version of the RTX PRO 6000 readings helped set the slope.
+
 ## Can a server's own sensor stand in for a meter?
 
 On these servers, yes. Across 213 server-hours, the built-in sensor (BMC) read 0.988 to 1.009 times the PDU.
