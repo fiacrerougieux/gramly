@@ -134,6 +134,8 @@ def evaluate(rows: list[dict]) -> dict:
     return {
         "chat": chat, "gptj": gptj, "references": len(refs),
         "headline": summarise(chat),
+        "with_idle": summarise([(r, board.gramly_wall_band(
+            Case(r["gpu"], r["workload"], r["scenario"], r["cap_w"]), apply_idle=True)) for r, _ in chat]),
         "frozen_18": summarise([(r, b) for r, b in chat if r["in_frozen_18"]]),
         "gptj_credited": summarise([(r, b) for r, b, _ in gptj]),
         "gptj_beams": summarise([(r, b) for r, _, b in gptj]),
@@ -144,6 +146,8 @@ def evaluate(rows: list[dict]) -> dict:
 def report(rows: list[dict]) -> str:
     ev = evaluate(rows)
     h = ev["headline"]
+    deletion = [stats.geometric_mean(v[1] for name, v in h["by_system"].items() if name != omitted)
+                for omitted in h["by_system"]]
 
     def line(label, s):
         return (f"| {label} | {s['runs']} | {s['systems']} | {s['mean']:.2f}× | {s['min']:.2f} to {s['max']:.2f} | "
@@ -151,7 +155,7 @@ def report(rows: list[dict]) -> str:
 
     out = [
         "# Gramly against every public MLPerf LLM power run", "",
-        f"On {h['runs']} saturated whole-server runs across {h['systems']} systems, the default estimate averaged "
+        f"On {h['runs']} saturated whole-server runs across {h['systems']} systems, the estimate before fleet idle averaged "
         f"**{h['system_mean']:.2f} times** the measured energy per output token, weighting each system equally "
         f"(95% interval {h['low']:.1f} to {h['high']:.1f}). Weighting each run equally gives {h['mean']:.2f} times. "
         f"Single runs ranged from {h['min']:.2f} to {h['max']:.1f} times. "
@@ -160,10 +164,13 @@ def report(rows: list[dict]) -> str:
         "On a [lightly loaded server](Light%20load%20validation.md) the error runs the other way.", "",
         "| Set | Runs | Systems | Mean ratio | Range | In band | System mean (95% interval) |",
         "|---|---:|---:|---:|---|---:|---|",
-        line("**Chat models**", h), line("Of which the frozen 18-run suite", ev["frozen_18"]),
+        line("**Chat models**", h), line("Same runs with fleet idle (sensitivity only)", ev["with_idle"]), line("Of which the frozen 18-run suite", ev["frozen_18"]),
         line("GPT-J, tokens as credited", ev["gptj_credited"]), line("GPT-J, counting four beams", ev["gptj_beams"]), "",
-        "Ratios divide the default midpoint (batch 64) by measured AC joules per output token. Means are geometric. "
-        "The interval is a t interval on system means, because runs on one server are not independent.", "",
+        "Except for the sensitivity row, ratios divide the midpoint before fleet idle (batch 64) by measured AC joules per output token. Means are geometric. "
+        "The nominal t interval assumes independent system log means. Shared workloads and software limit transfer to other servers. "
+        f"Leaving one system out at a time gives {min(deletion):.2f}× to {max(deletion):.2f}×. "
+        f"The {len(ev['chat'])} runs use {len(set(b for _, b in ev['chat']))} distinct prediction triples. "
+        "The benchmark supplies hardware and precision. Adding idle tests the allowance but cannot validate it on a busy run.", "",
         "## By system", "", "| System | Runs | Mean ratio |", "|---|---:|---:|",
         *(f"| {k} | {n} | {m:.2f}× |" for k, (n, m) in h["by_system"].items()), "",
         "Dell and NVIDIA ran the same GPU, model and power cap in v4.0, so their meters can be compared:", "",

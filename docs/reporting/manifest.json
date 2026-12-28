@@ -2,11 +2,11 @@
   "method_version": "1.1.0",
   "index_version": "0.13.0-2026-12-28",
   "snapshot": "2026-12-05",
-  "audit_digest": "101acc407a80ec654dfe76c595eebb4849a90631910f47ecaf0784d8a2ab1e8b",
+  "audit_digest": "3fa7b1982ff34b7e85ef66ec75cd24ee48a6e0b6bccf6d11cf87d4a8b8a841d4",
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "bf31cbbaca8c2562a30679d4b28e8f1c8174813eebfaf01c4dafb99d0a1f935b",
+      "sha256": "029267e4f78e3c9d9cf9a0abb885c19ae75bf15b852042a2be02d1bd5a73db1a",
       "scope": "Company grades and provider links"
     },
     {
@@ -16,7 +16,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "d31b114d9d1103f0975478002b244fc7864405030eae1508a3d309aa06359bda",
+      "sha256": "36af18178e94bf0c091e178e5b520de0b2421acce8cfc773487f4c804ea0b21f",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {
@@ -36,12 +36,12 @@
     },
     {
       "path": "scripts/validate_light_load.py",
-      "sha256": "a3b8923f6578dda977f5129ffa4a01554d149d46c50fbdfb6a1a25e3c07efd58",
+      "sha256": "4cd96f8d3c0d3fc6ce6b6cbe585f9b1b1e61dd83e5945d742fa443e2ddceb899",
       "scope": "Meter filter and measured idle baseline"
     },
     {
       "path": "scripts/validate_mlperf_power.py",
-      "sha256": "e2535344439e49b43ab157b09df5b120565a4de6bdc9f66765e57555feeff99a",
+      "sha256": "74e785483a50221dbbe49aa5fb74f606027d401066dafe7018fe582ed65351bf",
       "scope": "Eligible chat workloads"
     },
     {
@@ -67,13 +67,13 @@
   ],
   "factor_edition": "2026.1-preview",
   "files": {
-    "models.csv": "7276eff17e560518be6e7667b3e78bd0c33c0a52f4575c4e4b176a00f2a7136b",
-    "placements.csv": "1185c56baacc0aebbdbf8db6b2ca0b23392513d2af99c2f8c0acf483700eb7b4",
+    "models.csv": "faea308e2bba64f00e6de84f069c403a3e18d5289c3d0aa344feece8c7f57c05",
+    "placements.csv": "0e00575fa5c0305eebacbcdb01735d7842b743e87dde5639a9c7eaa17f14b20c",
     "providers.csv": "d03cf72b9b7d17b5aee3463c9076707140e50eda0ba5638682c6ad7e8373defd",
     "by_model.csv": "950735e66e0c1ecccac603ce7a022b27d1f4c1f7bdc4a9a50c49a1dedbfb8928",
     "fields.csv": "fdb45f3b48eb45c8716cdbd81460b67161e8bbbe827d3df9df32212f8a39322c",
     "factors.csv": "b516c6b7a4cfc81d3c3ac1dad74f8e2372283386ec33362e99501a75aeef1eb7",
     "decisions.csv": "b96df4b092476aff10a76bd0c0745f627c4e191aec2884ce757c2527ddd1b7c8",
-    "evidence.json": "1e3fe71b137b762652dedb69bc0885c78512837f5468ca74f4eef1a449abba9a"
+    "evidence.json": "8aa73ad422d63cd86c0c6ce7afa71e34ac99a0f4cc70baf77d9799121857bf17"
   }
 }

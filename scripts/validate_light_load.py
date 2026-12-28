@@ -62,14 +62,14 @@ def idle_watts(hours: list[dict]) -> list[float]:
             if quiet[i] and all(quiet[max(0, i - 1):i + 2])]
 
 
-def predict(tokens: dict[str, list[int]], idle: bool = False) -> tuple[float, float, float]:
+def predict(tokens: dict[str, list[int]], idle: bool = False, *, reply: int = 500) -> tuple[float, float, float]:
     """Default low, mid and high server joules for one hour of traffic."""
     total = [0.0, 0.0, 0.0]
     for key, (prompt, out) in tokens.items():
         name, params, active, bits = SHAPES[key]
         ls, _ = tc.model_context_profile(name, params, active)
-        # Requests are pooled per hour, so score a 500-token reply at the hour's prompt ratio.
-        reply, ask = 500, 500 * prompt / out
+        # Requests are pooled per hour, so impute a reply length at the hour's prompt ratio.
+        ask = reply * prompt / out
         est = tc.estimate_it_energy(name, None, params, active, reply, ask, 0, tc._pred_duration_s(active, reply, ask, 0, bits, ls),
                                     bits, "user", False, hardware="h100", apply_idle=idle)
         for i, q in enumerate(("low", "mid", "high")):
@@ -224,6 +224,9 @@ def report(data: dict) -> str:
     steady = scored["20 steady users"][1]
     cutoffs = [dict((label, e) for label, _, e in baselines(hours, d)["groups"])["All later hours"]["constant"][0] for d in (3, 7, 10, 14)]
     quiet = [1 / s["ratio"] for _, s in top if s["rate"] >= MIN_EXTRA_RATE]
+    sensitivity = [sum(predict(h["tokens"], reply=n)[1] for h in active) / month["tokens"] for n in (100, 500, 1500)]
+    hourly = [h["server_w"] * 3600 / predict(h["tokens"])[1] for h in active if output(h) >= MIN_EXTRA_RATE * 3600]
+    outside = sum(not float(f"{min(quiet):.2g}") <= v <= float(f"{max(quiet):.2g}") for v in hourly)
     odd = [r for r in engines if r["implied_tokens"] > 2000]
 
     def num(v):
@@ -240,19 +243,26 @@ def report(data: dict) -> str:
     out = [
         "# Gramly against a lightly loaded LLM server", "",
         f"One research server with eight H100s used **{month['measured']:.0f} joules per output token** over {len(hours)} metered hours. "
-        f"The default estimate for the same traffic is {month['mid']:.1f}, or {month['ratio']:.0%} of the reading. "
+        f"The default estimate before fleet idle for the same traffic is {month['mid']:.1f}, or {month['ratio']:.0%} of the reading. "
         f"The server had no requests in {len(hours) - len(active)} of those hours and still drew about {base:,.0f} W.", "",
         "This is the reverse of the [benchmark result](MLPerf%20power%20validation.md), where busy servers used about a quarter of the default. "
-        "Load decides the direction of the error.", "",
+        "Workload, hardware, software and allocation period also differ. The comparison cannot isolate load.", "",
         "**This is one server at one research centre.** It kept three large models loaded for a few users. Do not read it as typical of commercial APIs.", "",
         "## Energy per token against load", "",
         *table(top), "",
+        f"The quiet scenario pools {len(hourly)} hours into {len(quiet)} rate bins. Individual hourly meter/estimate ratios "
+        f"span {min(hourly):.2f} to {max(hourly):.2f} (median {stats.median(hourly):.2f}). "
+        f"{outside} fall outside the rounded range of pooled ratios.", "",
         f"From the lightest to the busiest group, server power rises by {top[-1][1]['watts'] / top[0][1]['watts'] - 1:.0%}. "
         "Energy per token falls because the same power is shared among more tokens.", "",
         "Whole-server energy includes GPUs holding the other models. Energy above idle removes the "
-        f"{base:,.0f} W idle draw, so it shows only what the requests added. "
+        f"{base:,.0f} W estimated baseline. Other changes in server activity can enter the residual. "
         f"It is omitted below {MIN_EXTRA_RATE} tokens/s, where it is smaller than the variation in idle power "
         f"({min(idle):,.0f} to {max(idle):,.0f} W).", "",
+        "Imputing 100, 500 or 1,500 reply tokens while preserving each hourly prompt ratio gives "
+        + ", ".join(f"{v:.2f}" for v in sensitivity) + " predicted J/token respectively. "
+        f"A 20 W baseline shift changes the monthly residual by {20 * len(hours) * 3600 / month['tokens']:.2f} J/token. "
+        "The log cannot identify request-level errors.", "",
         "## gpt-oss-120B alone", "",
         "These hours have at least 99% of output from one model. The other two models are loaded but nearly idle.", "",
         *table(bins(hours, base, "gpt_oss_120b")), "",
@@ -306,7 +316,7 @@ def report(data: dict) -> str:
         f"The estimator converts GPU power to server power as {tc.SERVER_NON_GPU_W:,.0f} W plus {tc.SERVER_GPU_SLOPE} times GPU power. "
         f"Applied to the logged GPU readings, it gives **{stats.median(host):.3f} times** the meter at the median hour "
         f"(range {min(host):.2f} to {max(host):.2f}). These readings were not used to fit it. "
-        "So the shortfall above comes from how idle time and load are shared among tokens, not from this conversion.", "",
+        "This checks conversion given observed GPU watts. It cannot validate predicted GPU watts, throughput or idle allocation.", "",
         "### The same conversion on a two-GPU server", "",
         "[Niu et al., HotCarbon 2025](https://hotcarbon.org/assets/2025/paper-11.pdf) ran Llama 3.1 8B on two H100s with four serving engines. "
         f"From GPU power alone, the conversion gives {min(fit):.2f} to {max(fit):.2f} times the server's own sensor.", "",

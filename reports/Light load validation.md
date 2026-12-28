@@ -1,8 +1,8 @@
 # Gramly against a lightly loaded LLM server
 
-One research server with eight H100s used **88 joules per output token** over 645 metered hours. The default estimate for the same traffic is 2.7, or 3% of the reading. The server had no requests in 439 of those hours and still drew about 2,526 W.
+One research server with eight H100s used **88 joules per output token** over 645 metered hours. The default estimate before fleet idle for the same traffic is 2.7, or 3% of the reading. The server had no requests in 439 of those hours and still drew about 2,526 W.
 
-This is the reverse of the [benchmark result](MLPerf%20power%20validation.md), where busy servers used about a quarter of the default. Load decides the direction of the error.
+This is the reverse of the [benchmark result](MLPerf%20power%20validation.md), where busy servers used about a quarter of the default. Workload, hardware, software and allocation period also differ. The comparison cannot isolate load.
 
 **This is one server at one research centre.** It kept three large models loaded for a few users. Do not read it as typical of commercial APIs.
 
@@ -18,9 +18,13 @@ This is the reverse of the [benchmark result](MLPerf%20power%20validation.md), w
 | 100 to 300 | 70 | 2,851 | 19.4 | 2.2 | 1.0 / 2.8 / 7.6 | 0.15 |
 | over 300 | 13 | 3,218 | 6.9 | 1.5 | 0.9 / 2.5 / 6.9 | 0.36 |
 
+The quiet scenario pools 117 hours into 3 rate bins. Individual hourly meter/estimate ratios span 1.69 to 33.55 (median 10.07). 20 fall outside the rounded range of pooled ratios.
+
 From the lightest to the busiest group, server power rises by 27%. Energy per token falls because the same power is shared among more tokens.
 
-Whole-server energy includes GPUs holding the other models. Energy above idle removes the 2,526 W idle draw, so it shows only what the requests added. It is omitted below 30 tokens/s, where it is smaller than the variation in idle power (2,502 to 2,560 W).
+Whole-server energy includes GPUs holding the other models. Energy above idle removes the 2,526 W estimated baseline. Other changes in server activity can enter the residual. It is omitted below 30 tokens/s, where it is smaller than the variation in idle power (2,502 to 2,560 W).
+
+Imputing 100, 500 or 1,500 reply tokens while preserving each hourly prompt ratio gives 2.55, 2.71, 3.04 predicted J/token respectively. A 20 W baseline shift changes the monthly residual by 0.68 J/token. The log cannot identify request-level errors.
 
 ## gpt-oss-120B alone
 
@@ -104,7 +108,7 @@ So a low error on quiet hours is weak evidence for a detailed model. The [measur
 
 ## Server power from GPU power
 
-The estimator converts GPU power to server power as 1,200 W plus 1.35 times GPU power. Applied to the logged GPU readings, it gives **0.983 times** the meter at the median hour (range 0.97 to 1.03). These readings were not used to fit it. So the shortfall above comes from how idle time and load are shared among tokens, not from this conversion.
+The estimator converts GPU power to server power as 1,200 W plus 1.35 times GPU power. Applied to the logged GPU readings, it gives **0.983 times** the meter at the median hour (range 0.97 to 1.03). These readings were not used to fit it. This checks conversion given observed GPU watts. It cannot validate predicted GPU watts, throughput or idle allocation.
 
 ### The same conversion on a two-GPU server
 

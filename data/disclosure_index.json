@@ -1,14 +1,14 @@
 {
   "_meta": {
-    "schema_version": "1.5.0",
+    "schema_version": "1.6.0",
     "index_version": "0.13.0-2026-12-28",
     "as_of": "2026-12-28",
     "repository": "https://github.com/fiacrerougieux/gramly",
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-28). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
-      "data/disclosure.json": "75cea962b027048ab8f5b3456dacb7a8b00df804e58bd1ddf7267940d7154e2d",
-      "data/scorecard.json": "e3ee03da759beb202e4c965ad978e7ccbe1321d942a24a05c06fa4c36a600932",
+      "data/disclosure.json": "b07f222ba133964111a5e0d464514e2f18b2ea397dbd32bacd3a506054da6f9d",
+      "data/scorecard.json": "2512454c6b25f138d9c6348a8c9e0ab26d05867a778ce95860f11558e31525bb",
       "data/provider_zones.json": "40711e5627ad436081a2cea058ed04db6bfb210bcace28ae8b51acf8c1f9f9c2",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
@@ -224,7 +224,8 @@
           "src": "https://docs.neuralwatt.com/energy-methodology.md",
           "quote": "We measure energy consumption directly from GPU hardware using NVIDIA's NVML (NVIDIA Management Library) interface.",
           "checked": "2026-12-27",
-          "note": "Each reply returns joules and says how they were worked out. GPU energy only: the page does not mention processors, networking or cooling. Requests that run together share the reading by token count, up to a cap, so the split is an approximation. If the counters fail it returns an estimate and labels it. Not independently checked. Page undated."
+          "note": "Each reply returns joules and says how they were worked out. GPU energy only: the page does not mention processors, networking or cooling. Requests that run together share the reading by token count, up to a cap, so the split is an approximation. If the counters fail it returns an estimate and labels it. Not independently checked. Page undated.",
+          "evidence_kind": "allocated_gpu_reading"
         },
         "accounting": {
           "g": 1,
@@ -423,7 +424,8 @@
           "source_label": "Microsoft Research inference study",
           "quote": "we estimate a median energy per query of 0.34 Wh (IQR: 0.18–0.67) for frontier-scale models (>200 billion parameters)",
           "checked": "2026-12-24",
-          "note": "Microsoft Research modelled estimate on an H100 node, not Azure-measured serving; has a method but not for Azure's fleet, so 1. 2025, exact date not verified."
+          "note": "Microsoft Research modelled estimate on an H100 node, not Azure-measured serving; has a method but not for Azure's fleet, so 1. 2025, exact date not verified.",
+          "evidence_kind": "modelled_request"
         },
         "accounting": {
           "g": 2,
@@ -522,7 +524,8 @@
           "quote": "26.9% less energy per output token (1.686 → 1.232 J/tok)",
           "date": "2026-10-09",
           "checked": "2026-12-24",
-          "note": "GPU board power only, for GLM-5.2 on eight B200s, with 1,024 tokens in, 256 out and 256 requests at once. A benchmark on their production setup, not live traffic. Host, cooling and power losses are left out."
+          "note": "GPU board power only, for GLM-5.2 on eight B200s, with 1,024 tokens in, 256 out and 256 requests at once. A benchmark on their production setup, not live traffic. Host, cooling and power losses are left out.",
+          "evidence_kind": "benchmark_per_output_token"
         },
         "accounting": {
           "g": 2,
@@ -729,7 +732,8 @@
           "src": "https://docs.greenpt.ai/sustainability/carbon-calculations",
           "quote": "We multiply measured inference runtime by three key factors",
           "checked": "2026-12-27",
-          "note": "Every reply returns an energy figure, but it is the time taken multiplied by an assumed GPU power, a processor allowance and PUE. That is a modelled estimate, so 1. The page is marked as an alpha version. Page undated."
+          "note": "Every reply returns an energy figure, but it is the time taken multiplied by an assumed GPU power, a processor allowance and PUE. That is a modelled estimate, so 1. The page is marked as an alpha version. Page undated.",
+          "evidence_kind": "modelled_request"
         },
         "accounting": {
           "g": 1,
@@ -2190,7 +2194,8 @@
           "quote": "MiniMax-M2.5 registers a per-token energy footprint of 49.2 Wh per million tokens",
           "date": "2026-06-30",
           "checked": "2026-12-24",
-          "note": "From its Hong Kong listing filing (p. 160), for the whole data centre at a PUE of 1.3. No prompt length or batch size, so 1."
+          "note": "From its Hong Kong listing filing (p. 160), for the whole data centre at a PUE of 1.3. No prompt length or batch size, so 1.",
+          "evidence_kind": "per_million_tokens"
         },
         "accounting": {
           "g": 0,
@@ -2990,7 +2995,8 @@
           "quote": "the marginal impacts of inference, more precisely the use of our AI assistant Le Chat for a 400-token response",
           "date": "2025-07-22",
           "checked": "2026-12-24",
-          "note": "CO2e per 400-token Le Chat response, over the whole life cycle. It is for the product, so it is graded on the main model. No energy (Wh) is given and the full study is unpublished, so 1."
+          "note": "CO2e per 400-token Le Chat response, over the whole life cycle. It is for the product, so it is graded on the main model. No energy (Wh) is given and the full study is unpublished, so 1.",
+          "evidence_kind": "emissions_only"
         },
         "accounting": {
           "g": 0,
@@ -3123,7 +3129,8 @@
           "quote": "the median Gemini Apps text prompt uses 0.24 watt-hours (Wh) of energy, emits 0.03 grams of carbon dioxide equivalent (gCO2e), and consumes 0.26 milliliters",
           "date": "2025-08",
           "checked": "2026-12-24",
-          "note": "Method paper (arXiv 2508.15734) with boundary; prompt length not given in tokens, so a strict reading gives 1. May 2025 data, older than 12 months, not updated in the 2026 report."
+          "note": "Method paper (arXiv 2508.15734) with boundary; prompt length not given in tokens, so a strict reading gives 1. May 2025 data, older than 12 months, not updated in the 2026 report.",
+          "evidence_kind": "product_statistic"
         },
         "accounting": {
           "g": 3,
@@ -3882,7 +3889,8 @@
           "quote": "In July 2026, median electricity use was 0.33 watt-hours per query, and median onsite water consumption was 0.002 milliliters per query.",
           "date": "2026-12-09",
           "checked": "2026-12-24",
-          "note": "Full method and boundary (all IT energy at a site allocated to requests, then PUE); a distribution of queries rather than a fixed prompt length. API traffic excluded."
+          "note": "Full method and boundary (all IT energy at a site allocated to requests, then PUE); a distribution of queries rather than a fixed prompt length. API traffic excluded.",
+          "evidence_kind": "product_statistic"
         },
         "accounting": {
           "g": 1,
@@ -5287,7 +5295,8 @@
           "date": "2025-07-22",
           "checked": "2026-12-24",
           "note": "CO2e per 400-token Le Chat response, over the whole life cycle. It is for the product, so it is graded on the main model. No energy (Wh) is given and the full study is unpublished, so 1.",
-          "source_label": "Le Chat life cycle study"
+          "source_label": "Le Chat life cycle study",
+          "evidence_kind": "emissions_only"
         },
         "training": {
           "g": 0,
@@ -5793,7 +5802,8 @@
           "date": "2025-08",
           "checked": "2026-12-24",
           "note": "Method paper (arXiv 2508.15734) with boundary; prompt length not given in tokens, so a strict reading gives 1. May 2025 data, older than 12 months, not updated in the 2026 report.",
-          "source_label": "Gemini Apps energy study"
+          "source_label": "Gemini Apps energy study",
+          "evidence_kind": "product_statistic"
         },
         "training": {
           "g": 0,
@@ -6089,7 +6099,8 @@
           "date": "2026-12-09",
           "checked": "2026-12-24",
           "note": "Full method and boundary (all IT energy at a site allocated to requests, then PUE); a distribution of queries rather than a fixed prompt length. API traffic excluded.",
-          "source_label": "Inference energy and water report"
+          "source_label": "Inference energy and water report",
+          "evidence_kind": "product_statistic"
         },
         "training": {
           "g": 0,

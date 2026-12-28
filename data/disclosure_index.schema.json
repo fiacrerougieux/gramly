@@ -23,6 +23,7 @@
       "properties": {
         "g": { "type": ["integer", "string"], "enum": [0, 1, 2, 3, "na"] },
         "checked": { "$ref": "#/$defs/day" },
+        "evidence_kind": { "enum": ["allocated_gpu_reading", "benchmark_per_output_token", "emissions_only", "modelled_request", "per_million_tokens", "product_statistic"] },
         "note": { "type": "string", "minLength": 1 },
         "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$" },
         "src": { "$ref": "#/$defs/source" },
@@ -76,7 +77,7 @@
         "tiers"
       ],
       "properties": {
-        "schema_version": { "type": "string", "const": "1.5.0" },
+        "schema_version": { "type": "string", "const": "1.6.0" },
         "index_version": { "type": "string", "minLength": 1 },
         "as_of": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
         "repository": { "type": "string", "format": "uri" },

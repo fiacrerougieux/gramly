@@ -76,6 +76,7 @@ STEPS = (
     Step("headline_results"),
     Step("build_disclosure_index", ()),
     Step("build_reporting"),
+    Step("scientific_checks"),
 )
 # Scripts with a --check that this command does not run, and why.
 EXCLUDED = {"refresh_orfeo": "needs the raw download, which is not in the repository"}

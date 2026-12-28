@@ -3,7 +3,7 @@
   "index_version": "0.13.0-2026-12-28",
   "index_date": "2026-12-28",
   "snapshot": "2026-12-05",
-  "audit_digest": "101acc407a80ec654dfe76c595eebb4849a90631910f47ecaf0784d8a2ab1e8b",
+  "audit_digest": "3fa7b1982ff34b7e85ef66ec75cd24ee48a6e0b6bccf6d11cf87d4a8b8a841d4",
   "workload": {
     "prompt_tokens": 1500,
     "output_tokens": 500
@@ -15,7 +15,7 @@
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "bf31cbbaca8c2562a30679d4b28e8f1c8174813eebfaf01c4dafb99d0a1f935b",
+      "sha256": "029267e4f78e3c9d9cf9a0abb885c19ae75bf15b852042a2be02d1bd5a73db1a",
       "scope": "Company grades and provider links"
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "d31b114d9d1103f0975478002b244fc7864405030eae1508a3d309aa06359bda",
+      "sha256": "36af18178e94bf0c091e178e5b520de0b2421acce8cfc773487f4c804ea0b21f",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {
@@ -45,12 +45,12 @@
     },
     {
       "path": "scripts/validate_light_load.py",
-      "sha256": "a3b8923f6578dda977f5129ffa4a01554d149d46c50fbdfb6a1a25e3c07efd58",
+      "sha256": "4cd96f8d3c0d3fc6ce6b6cbe585f9b1b1e61dd83e5945d742fa443e2ddceb899",
       "scope": "Meter filter and measured idle baseline"
     },
     {
       "path": "scripts/validate_mlperf_power.py",
-      "sha256": "e2535344439e49b43ab157b09df5b120565a4de6bdc9f66765e57555feeff99a",
+      "sha256": "74e785483a50221dbbe49aa5fb74f606027d401066dafe7018fe582ed65351bf",
       "scope": "Eligible chat workloads"
     },
     {
@@ -93,13 +93,13 @@
     "endpoints": 97,
     "groups": 77,
     "multizone": 62,
-    "abstentions": 16,
+    "abstentions": 17,
     "pue_switch": 2,
     "wide_pue_switch": 3,
-    "recommend": 40,
-    "withdraw": 1,
+    "recommend": 1,
+    "withdraw": 0,
     "reverse": 0,
-    "unchanged": 21,
+    "unchanged": 61,
     "host": 77,
     "maker": 4,
     "unlinked": 16,
@@ -209,7 +209,7 @@
         "capped_known_mg": 28.443131338,
         "pue_switch": false,
         "wide_pue_switch": false,
-        "initial_recommendation": "nextbit/int4",
+        "initial_recommendation": null,
         "noisy_base_mg": 8.161642197,
         "noisy_known_mg": 8.161642197,
         "pue_only_mg": 8.161642197,
@@ -565,10 +565,10 @@
         "zones": "US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 14,
         "reduction_mg": 16.821950886,
-        "p_recommend": 0.059,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.941
+        "p_unchanged": 1.0
       },
       {
         "model": "deepseek/deepseek-r1-0528",
@@ -620,9 +620,9 @@
         "zone_count": 5,
         "reduction_mg": 0.796950375,
         "p_recommend": 0,
-        "p_withdraw": 0.2,
+        "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.8
+        "p_unchanged": 1.0
       },
       {
         "model": "google/gemma-3-27b-it",
@@ -655,10 +655,10 @@
         "zones": "FI|FR|GB|IL|IS|US-CENT-SWPP|US-MIDA-PJM",
         "zone_count": 7,
         "reduction_mg": 5.637871343,
-        "p_recommend": 0.428571429,
+        "p_recommend": 0.142857143,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.571428571
+        "p_unchanged": 0.857142857
       },
       {
         "model": "google/gemma-3-27b-it",
@@ -691,10 +691,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 1.033871258,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "meta-llama/llama-3.1-8b-instruct",
@@ -709,10 +709,10 @@
         "zones": "US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO",
         "zone_count": 5,
         "reduction_mg": 1.596589503,
-        "p_recommend": 0.2,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.8
+        "p_unchanged": 1.0
       },
       {
         "model": "meta-llama/llama-3.1-8b-instruct",
@@ -727,10 +727,10 @@
         "zones": "US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-NEVP|US-NY-NYIS|US-SE-SOCO|US-TEX-ERCO",
         "zone_count": 8,
         "reduction_mg": 1.342100608,
-        "p_recommend": 0.125,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.875
+        "p_unchanged": 1.0
       },
       {
         "model": "meta-llama/llama-3.1-8b-instruct",
@@ -763,10 +763,10 @@
         "zones": "AU-NSW|CA-AB|CA-BC|CA-QC|FI|GB|SA|US-MIDW-MISO|US-NW-AVA|US-TEX-ERCO",
         "zone_count": 10,
         "reduction_mg": 2.174169239,
-        "p_recommend": 0.1,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.9
+        "p_unchanged": 1.0
       },
       {
         "model": "meta-llama/llama-3.3-70b-instruct",
@@ -781,10 +781,10 @@
         "zones": "US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO",
         "zone_count": 5,
         "reduction_mg": 17.712613237,
-        "p_recommend": 0.2,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.8
+        "p_unchanged": 1.0
       },
       {
         "model": "meta-llama/llama-3.3-70b-instruct",
@@ -799,10 +799,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 10.554433702,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "meta-llama/llama-3.3-70b-instruct",
@@ -817,10 +817,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 10.554433702,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "meta-llama/llama-3.3-70b-instruct",
@@ -835,10 +835,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 10.554433702,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "meta-llama/llama-3.3-70b-instruct",
@@ -853,10 +853,10 @@
         "zones": "US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-NEVP|US-NY-NYIS|US-SE-SOCO|US-TEX-ERCO",
         "zone_count": 8,
         "reduction_mg": 9.291819304,
-        "p_recommend": 0.125,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.875
+        "p_unchanged": 1.0
       },
       {
         "model": "meta-llama/llama-3.3-70b-instruct",
@@ -943,10 +943,10 @@
         "zones": "BE|DE|FI|FR|IE|NL|SE-SE3",
         "zone_count": 7,
         "reduction_mg": 1.3168364,
-        "p_recommend": 0.26,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.74
+        "p_unchanged": 1.0
       },
       {
         "model": "mistralai/mistral-nemo",
@@ -979,10 +979,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 0.431257015,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "mistralai/mistral-nemo",
@@ -997,10 +997,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 0.431257015,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "moonshotai/kimi-k2.5",
@@ -1015,10 +1015,10 @@
         "zones": "US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 14,
         "reduction_mg": 6.049049349,
-        "p_recommend": 0.059,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.941
+        "p_unchanged": 1.0
       },
       {
         "model": "moonshotai/kimi-k2.5",
@@ -1051,10 +1051,10 @@
         "zones": "FI|FR|GB|IL|IS|US-CENT-SWPP|US-MIDA-PJM",
         "zone_count": 7,
         "reduction_mg": 4.646360156,
-        "p_recommend": 0.428571429,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.571428571
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1069,10 +1069,10 @@
         "zones": "IS|NO|US-MIDA-PJM|US-NW-NEVP|US-TEX-ERCO",
         "zone_count": 5,
         "reduction_mg": 9.429489948,
-        "p_recommend": 0.4,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.6
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1087,10 +1087,10 @@
         "zones": "US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-NEVP|US-NY-NYIS|US-SE-SOCO|US-TEX-ERCO",
         "zone_count": 8,
         "reduction_mg": 2.801247513,
-        "p_recommend": 0.125,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.875
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1105,10 +1105,10 @@
         "zones": "US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 14,
         "reduction_mg": 1.28169005,
-        "p_recommend": 0.059,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.941
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1123,10 +1123,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 2.127287638,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1141,10 +1141,10 @@
         "zones": "US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 14,
         "reduction_mg": 1.300486216,
-        "p_recommend": 0.059,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.941
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1159,10 +1159,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 1.728028778,
-        "p_recommend": 0.041,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.959
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1195,10 +1195,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 1.728028778,
-        "p_recommend": 0.041,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.959
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1213,10 +1213,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 1.728028778,
-        "p_recommend": 0.041,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.959
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1231,10 +1231,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 1.728028778,
-        "p_recommend": 0.041,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.959
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1267,10 +1267,10 @@
         "zones": "SE-SE3|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 15,
         "reduction_mg": 3.100820643,
-        "p_recommend": 0.066666667,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.933333333
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1285,10 +1285,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 1.821787965,
-        "p_recommend": 0.041,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.959
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-120b",
@@ -1429,10 +1429,10 @@
         "zones": "US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-NEVP|US-NY-NYIS|US-SE-SOCO|US-TEX-ERCO",
         "zone_count": 8,
         "reduction_mg": 1.338697521,
-        "p_recommend": 0.125,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.875
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-20b",
@@ -1465,10 +1465,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 0.874840235,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-20b",
@@ -1483,10 +1483,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 0.874840235,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-20b",
@@ -1501,10 +1501,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 0.874840235,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-20b",
@@ -1519,10 +1519,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 0.874840235,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-20b",
@@ -1537,10 +1537,10 @@
         "zones": "US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 14,
         "reduction_mg": 0.503934573,
-        "p_recommend": 0.059,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.941
+        "p_unchanged": 1.0
       },
       {
         "model": "openai/gpt-oss-20b",
@@ -1627,10 +1627,10 @@
         "zones": "US-CAL-CISO|US-NW-BPAT|US-NW-PACE|US-NW-PACW|US-SE-SOCO",
         "zone_count": 5,
         "reduction_mg": 1.119781286,
-        "p_recommend": 0.6,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.4
+        "p_unchanged": 1.0
       },
       {
         "model": "qwen/qwen3-30b-a3b",
@@ -1681,10 +1681,10 @@
         "zones": "US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 14,
         "reduction_mg": 2.749568035,
-        "p_recommend": 0.059,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.941
+        "p_unchanged": 1.0
       },
       {
         "model": "qwen/qwen3-32b",
@@ -1699,10 +1699,10 @@
         "zones": "US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 14,
         "reduction_mg": 1.823145416,
-        "p_recommend": 0.059,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.941
+        "p_unchanged": 1.0
       },
       {
         "model": "qwen/qwen3.5-397b-a17b",
@@ -1735,10 +1735,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 17.162910561,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "qwen/qwen3.5-397b-a17b",
@@ -1753,10 +1753,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 17.162910561,
-        "p_recommend": 0.086,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.914
+        "p_unchanged": 1.0
       },
       {
         "model": "qwen/qwen3.5-397b-a17b",
@@ -1771,10 +1771,10 @@
         "zones": "AU-NSW|DE|FI|FR|GB|IE|IN|JP|KR|NL|SE-SE3|SG|US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NW-BPAT|US-NW-PACW|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 22,
         "reduction_mg": 10.764166771,
-        "p_recommend": 0.041,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.959
+        "p_unchanged": 1.0
       },
       {
         "model": "qwen/qwen3.5-397b-a17b",
@@ -1807,10 +1807,10 @@
         "zones": "US-CAL-CISO|US-CENT-SWPP|US-MIDA-PJM|US-MIDW-MISO|US-NE-ISNE|US-NW-BPAT|US-NW-NEVP|US-NW-PACE|US-NW-PACW|US-NY-NYIS|US-SE-SOCO|US-SW-AZPS|US-TEN-TVA|US-TEX-ERCO",
         "zone_count": 14,
         "reduction_mg": 15.414133785,
-        "p_recommend": 0.059,
+        "p_recommend": 0,
         "p_withdraw": 0,
         "p_reverse": 0,
-        "p_unchanged": 0.941
+        "p_unchanged": 1.0
       },
       {
         "model": "z-ai/glm-5",

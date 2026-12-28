@@ -4,11 +4,15 @@
 
 **[See the full rankings](https://fiacrerougieux.github.io/gramly/)**, with a dated source for every grade.
 
-As of 27 December 2026, only 5 of 27 AI hosts publish any figure for the energy a request uses: Azure, Crusoe, GreenPT, Neuralwatt and SiliconFlow. So do 3 of 20 model makers: Google, Mistral and OpenAI. Only Neuralwatt returns measured energy with each request, and its figure covers GPUs only.
+As of 28 December 2026, Google and OpenAI published product-level electricity statistics per request. Mistral published emissions for a response without an electricity figure. Its disclosure still earns one point under the current rubric.
+
+Among the 27 hosts, Neuralwatt describes how it allocates GPU readings across requests when tracking is enabled, with an estimated fallback. Azure and GreenPT give modelled estimates. Crusoe reports benchmark energy per output token and SiliconFlow reports energy per million tokens.
 
 | Companies that publish something about | Hosts (of 27) | Model makers (of 20) |
 |---|---:|---:|
-| Energy per request | 5 | 3 |
+| Request electricity (allocated, modelled or product statistic) | 3 | 2 |
+| Energy reported only per token | 2 | 0 |
+| Response emissions without electricity | 0 | 1 |
 | Data centre efficiency | 5 | 7 |
 | Water use or hardware manufacturing | 4 | 8 |
 | Carbon accounting | 11 | 9 |
@@ -23,16 +27,16 @@ We count only what a company says itself in a public document. A higher rank mea
 
 ## Can I pick the lowest-emission provider?
 
-Not yet. For [16 of 17 models](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md), the estimates are too uncertain to name one. For the other one, our estimates favour one provider, but no meter reading backs that up.
+No. The router withheld a pick for [17 of 17 models](https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md). No paired meter readings establish a lower-emission provider.
 
-Ask your supplier which region serves your requests. In [our disclosure study](https://fiacrerougieux.github.io/gramly/evidence.html), knowing the location changed the choice more than knowing how efficient the data centre is.
+Ask your supplier which region serves your requests. In [our disclosure study](https://fiacrerougieux.github.io/gramly/evidence.html), perfect advance knowledge of placement reduced expected attributed emissions more than knowing facility efficiency. That simulation always makes a choice, even where the router abstains.
 
 ## The estimates can be far off
 
-**Do not use them for formal emissions reporting.** The error depends mostly on how busy the server is, and providers do not publish that.
+**Do not use them for formal emissions reporting.** We see large errors at different server loads. Hardware, software and workload also differ between these tests.
 
-- **Busy servers: we estimate too much.** In a [test on 21 busy whole-server runs](https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md), our central estimate averaged 3.8 times the measured energy (95% interval 2.4 to 6.0). Our range contained 1 of the 21 readings.
-- **Quiet servers: we estimate too little.** In a [month of readings from one lightly used server](https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md), our central estimate was about 30 times too low. The server kept drawing power between requests.
+- **Busy servers: we estimate too much.** In a [test on 21 busy whole-server runs](https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md), our central estimate before fleet idle averaged 3.8 times the measured energy (95% interval 2.4 to 6.0). Our range contained 1 of the 21 readings.
+- **Quiet servers: we estimate too little.** In a [month of readings from one lightly used server](https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md), our central estimate before fleet idle was about 30 times too low. The server kept drawing power between requests.
 
 The table shows what the meter read compared with our default, which is the central estimate. Here, 0.5 means the meter read half our estimate, and 2 means it read double. "Without idle" means before we add 11% for idle servers.
 
@@ -40,9 +44,9 @@ The table shows what the meter read compared with our default, which is the cent
 |---|---:|---|
 | Busy benchmark servers | 0.098 to 0.69 | 21 benchmark runs at full load, 6 systems |
 | 20 users on an H100 server | 0.94 to 2.1 | One 8-GPU H100 server with 20 steady users, 8 runs |
-| Quiet H100 server | 2.8 to 15 | The same server at 30 or more output tokens/s, 117 hours |
+| Quiet H100 server | 2.8 to 15 | Three pooled bins at 30 or more output tokens/s, 117 hours on the same server |
 
-The quiet row counts only hours with real traffic. Over the whole month, including near-empty hours, the gap was about 30 times. All of this comes from a few NVIDIA servers, and we do not know which row fits a given provider.
+The quiet row compares pooled totals within each bin. Individual hours can fall outside this range. Over the whole month, including near-empty hours, the gap was about 30 times. All of this comes from a few NVIDIA servers, and we do not know which row fits a given provider.
 
 [All validation reports](https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md) · [Share a meter reading](https://github.com/fiacrerougieux/gramly/issues/new?template=meter-reading.yml) from your own AI server
 

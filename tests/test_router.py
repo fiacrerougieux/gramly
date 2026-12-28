@@ -184,8 +184,10 @@ class RouterTests(unittest.TestCase):
         self.assertIn("First-listed endpoint under this sort, not a carbon pick", by_price)
         self.assertNotIn("upper-bound pick", by_price)
         self.assertFalse(router.confidence_tie_set([best, endpoint("far", 3.0)])["abstain"])
-        # We have no load readings for non-GPU chips, so the score decides alone.
-        self.assertFalse(router.confidence_tie_set([best, endpoint("chip", 2.0, hardware_class="non_gpu")])["abstain"])
+        # Missing load evidence must not relax the decision.
+        unsupported = router.confidence_tie_set([best, endpoint("chip", 2.0, hardware_class="non_gpu")])
+        self.assertTrue(unsupported["abstain"])
+        self.assertEqual(unsupported["comparison_limits"], {"chip": ["unsupported load"]})
 
     def test_load_check_says_when_load_could_reverse_a_pick(self):
         self.assertIsNone(tc.load_check(0.0, 1.0))

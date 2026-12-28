@@ -75,7 +75,7 @@
     const misses = shown.map(r => r.mid / r.meter);
     const count = hits + ' of ' + shown.length;
     if (coverage.firstElementChild.textContent !== count) coverage.firstElementChild.textContent = count;
-    $('#miss').textContent = 'Our default estimates ran ' + Math.min(...misses).toFixed(1) + ' to ' +
+    $('#miss').textContent = 'Our estimates before fleet idle ran ' + Math.min(...misses).toFixed(1) + ' to ' +
       Math.max(...misses).toFixed(1) + ' times the measured energy.';
     cohorts.forEach(b => b.setAttribute('aria-pressed', (b.value === 'limited') === limitedOnly));
   }

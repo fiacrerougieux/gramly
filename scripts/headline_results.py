@@ -27,7 +27,7 @@ from scripts import validate_mlperf_power as power  # noqa: E402
 DATA = ROOT / "data/headline_results.json"
 PAGES = ("README.md", "METHODOLOGY.md", "docs/index.html", "docs/research.html", "docs/tools.html", "docs/calculator.html",
          "docs/llms.txt", "app/public/dashboard.js", "data/report_template.html", "token_carbon.py",
-         "reports/Calibration leaderboard.md")
+         "reports/Calibration leaderboard.md", "reports/Light load validation.md")
 
 
 def two(x: float) -> float:
@@ -81,17 +81,19 @@ def build() -> dict:
             "interval": "t interval on system means. It belongs with system_mean, not run_mean.",
         },
         "busy": {
+            "fleet_idle": False, "system_mean_with_idle": round(ev["with_idle"]["system_mean"], 2),
             "runs": h["runs"], "systems": h["systems"], "in_band": h["in_band"],
             "system_mean": round(h["system_mean"], 2), "interval_95": [round(h["low"], 1), round(h["high"], 1)],
             "run_mean": round(h["mean"], 2), "min": round(h["min"], 2), "max": round(h["max"], 2),
         },
         "frozen_18": {"runs": frozen["runs"], "in_band": frozen["in_band"], "run_mean": round(frozen["mean"], 2)},
         "light_load": {
+            "fleet_idle": False, "pooled_bins": sum(s["rate"] >= light.MIN_EXTRA_RATE for _, s in light.bins(hours, idle)),
             "hours": month["hours"], "hours_without_requests": month["hours"] - active["hours"],
             "month_times_low": round(1 / month["ratio"], 1), "active_times_low": round(1 / active["ratio"], 1),
         },
         "load_scenarios": scenarios(ev, hours, idle),
-        "router": {"models": router["n_models"], "below_threshold": router["n_abstain"],
+        "router": {"models": router["n_models"], "abstained": router["n_abstain"],
                    "threshold": router["threshold"], "overlap_all": router["n_interval_overlaps_all"]},
     }
 
@@ -109,6 +111,12 @@ def problems(name: str, text: str, d: dict) -> list[str]:
                 found.append(f"{name}: {m[0]!r} should give {', '.join(want)}")
 
     expect(r"95% interval (\d+\.\d) to (\d+\.\d)", f"{lo:.1f}", f"{hi:.1f}")
+    # The absolute number can be right while the stated baseline is wrong.
+    for m in re.finditer(r"average[ds]? (?:about )?(?:3[.]8|4)(?:×|x| times) the (?:measured energy|meter|reading)", text):
+        if not busy["fleet_idle"] and "before fleet idle" not in text[max(0, m.start() - 120):m.start()]:
+            found.append(f"{name}: identify the busy comparison as before fleet idle")
+    if "Load decides the direction" in text or "only what the requests added" in text:
+        found.append(f"{name}: the observational comparison cannot establish causality")
     # An interval on system means must sit beside the system mean, never the run mean.
     for m in re.finditer(r"95% interval \d", text):
         if f"{busy['system_mean']:.1f}" not in text[max(0, m.start() - 160):m.start()]:
@@ -118,7 +126,7 @@ def problems(name: str, text: str, d: dict) -> list[str]:
     expect(r"contained (\d+) of the (\d+) readings", str(busy["in_band"]), str(busy["runs"]))
     expect(r"(\d+) of (\d+) meter readings", str(d["frozen_18"]["in_band"]), str(d["frozen_18"]["runs"]))
     expect(r"(\d+) of (\d+) hours had no requests", str(load["hours_without_requests"]), str(load["hours"]))
-    expect(r"(\d+) of (\d+) models", str(router["below_threshold"]), str(router["models"]))
+    expect(r"(\d+) of (\d+) models", str(router["abstained"]), str(router["models"]))
     expect(r"([01]\.\d+) (?:decision )?threshold", f"{router['threshold']:.2f}")
     expect(r"overlaps every alternative for (\d+) models", str(router["overlap_all"]))
     for m in re.finditer(r"about (\d+)(?: times|×|x) too low", text):

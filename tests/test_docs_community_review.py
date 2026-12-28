@@ -244,16 +244,24 @@ class ContributorFiles(unittest.TestCase):
 
     def test_readme_counts_who_publishes_what(self):
         rows = {"Chips used": "hardware", "Where requests run": "location", "Carbon accounting": "accounting",
-                "Water use or hardware manufacturing": "water_embodied", "Data centre efficiency": "pue",
-                "Energy per request": "per_request_energy"}
+                "Water use or hardware manufacturing": "water_embodied", "Data centre efficiency": "pue"}
         companies = json.loads((ROOT / "data/disclosure_index.json").read_text(encoding="utf-8"))["companies"]
         hosts, makers = ([c for c in companies if c["role"] == role] for role in ("host", "maker"))
         self.assertIn(f"| Hosts (of {len(hosts)}) | Model makers (of {len(makers)}) |", README)
-        host_names, maker_names = (sorted(c["name"].split(" (")[0] for c in group if c["grades"]["per_request_energy"]["g"] not in ("na", 0))
-                                   for group in (hosts, makers))
-        self.assertIn(f"only {len(host_names)} of {len(hosts)} AI hosts", README)
-        self.assertIn(": " + ", ".join(host_names[:-1]) + f" and {host_names[-1]}.", README)
-        self.assertIn(f"So do {len(maker_names)} of {len(makers)} model makers: " + "{}, {} and {}.".format(*maker_names), README)
+        kinds = {
+            "Request electricity (allocated, modelled or product statistic)": {"allocated_gpu_reading", "modelled_request", "product_statistic"},
+            "Energy reported only per token": {"benchmark_per_output_token", "per_million_tokens"},
+            "Response emissions without electricity": {"emissions_only"},
+        }
+        for label, allowed in kinds.items():
+            counts = [sum(c["grades"]["per_request_energy"].get("evidence_kind") in allowed for c in group)
+                      for group in (hosts, makers)]
+            self.assertIn(f"| {label} | {counts[0]} | {counts[1]} |", README)
+        for c in companies:
+            grade = c["grades"]["per_request_energy"]
+            if grade["g"]:
+                self.assertIn(c["name"].split(" (")[0], README.split("## Can I")[0])
+                self.assertEqual(sum(grade["evidence_kind"] in values for values in kinds.values()), 1)
         for label, key in rows.items():
             with self.subTest(label):
                 n, m = (sum(c["grades"][key]["g"] not in ("na", 0) for c in group) for group in (hosts, makers))

@@ -1,17 +1,18 @@
 # Gramly against every public MLPerf LLM power run
 
-On 21 saturated whole-server runs across 6 systems, the default estimate averaged **3.77 times** the measured energy per output token, weighting each system equally (95% interval 2.4 to 6.0). Weighting each run equally gives 3.90 times. Single runs ranged from 1.45 to 10.2 times. The reported energy range contained **1/21** measurements.
+On 21 saturated whole-server runs across 6 systems, the estimate before fleet idle averaged **3.77 times** the measured energy per output token, weighting each system equally (95% interval 2.4 to 6.0). Weighting each run equally gives 3.90 times. Single runs ranged from 1.45 to 10.2 times. The reported energy range contained **1/21** measurements.
 
 Every scored run is a busy eight-GPU NVIDIA server running TensorRT-LLM. On a [lightly loaded server](Light%20load%20validation.md) the error runs the other way.
 
 | Set | Runs | Systems | Mean ratio | Range | In band | System mean (95% interval) |
 |---|---:|---:|---:|---|---:|---|
 | **Chat models** | 21 | 6 | 3.90× | 1.45 to 10.17 | 1/21 | 3.77× (2.4 to 6.0) |
+| Same runs with fleet idle (sensitivity only) | 21 | 6 | 4.33× | 1.61 to 11.29 | 1/21 | 4.18× (2.6 to 6.7) |
 | Of which the frozen 18-run suite | 18 | 5 | 3.90× | 1.45 to 10.17 | 1/18 | 3.90× (2.1 to 7.2) |
 | GPT-J, tokens as credited | 12 | 5 | 0.46× | 0.21 to 0.71 | 5/12 | 0.48× (0.3 to 0.7) |
 | GPT-J, counting four beams | 12 | 5 | 0.99× | 0.45 to 1.51 | 11/12 | 1.03× (0.7 to 1.5) |
 
-Ratios divide the default midpoint (batch 64) by measured AC joules per output token. Means are geometric. The interval is a t interval on system means, because runs on one server are not independent.
+Except for the sensitivity row, ratios divide the midpoint before fleet idle (batch 64) by measured AC joules per output token. Means are geometric. The nominal t interval assumes independent system log means. Shared workloads and software limit transfer to other servers. Leaving one system out at a time gives 3.44× to 4.38×. The 21 runs use 7 distinct prediction triples. The benchmark supplies hardware and precision. Adding idle tests the allowance but cannot validate it on a busy run.
 
 ## By system
 

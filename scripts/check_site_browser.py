@@ -414,7 +414,7 @@ def check(browser):
     logo.press("Enter")
     assert rows.count() == total
     row = page.locator(".company[open]")
-    assert row.locator("strong").inner_text() == name
+    assert row.locator(":scope > summary strong").inner_text() == name
     assert row.locator(".evidence .selected").get_attribute("data-criterion") == "location"
     assert row.locator(":scope > summary").evaluate("el => el === document.activeElement")
     top = row.locator(":scope > summary").bounding_box()["y"]

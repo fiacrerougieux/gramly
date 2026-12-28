@@ -156,14 +156,41 @@ def _attach_review(name: str, grades: dict, review: dict) -> None:
             grades[key]["unreadable"] = review["unreadable"]
 
 
+# The reviewed rubric also awards a headline point for CO2e without Wh.
+# Keep physical quantities independent of the ordinal disclosure grade.
+ENERGY_KINDS = {
+    "product_statistic": "Product energy statistic per request",
+    "modelled_request": "Modelled energy per request",
+    "allocated_gpu_reading": "Allocated GPU energy per request, with possible fallback",
+    "benchmark_per_output_token": "Benchmark energy per output token",
+    "per_million_tokens": "Energy per million tokens",
+    "emissions_only": "Emissions per response without electricity data",
+}
+
+
+def check_energy_kind(name: str, grade: dict) -> None:
+    kind, value = grade.get("evidence_kind"), grade["g"]
+    if not value and kind is None:
+        return
+    if not value or kind not in ENERGY_KINDS:
+        raise ValueError(f"{name}: specify the physical basis of the request energy grade")
+    if (value == 3) != (kind == "allocated_gpu_reading"):
+        raise ValueError(f"{name}: API telemetry must be distinguished from estimates")
+    if kind in ("emissions_only", "modelled_request") and value != 1:
+        raise ValueError(f"{name}: emissions alone or modelled energy can earn at most one point")
+
+
 def build() -> dict:
     disc = json.loads(DISCLOSURE.read_text())
     rows = []
     for name, e in disc["providers"].items():
+        check_energy_kind(name, e["grades"]["per_request_energy"])
+        for model in e.get("other_models", []):
+            check_energy_kind(model["name"], model["grades"]["per_request_energy"])
         grades = {}
         for c in CRITERIA:
             g = e.get("grades", {}).get(c, {})
-            fields = ("g", "src", "source_label", "quote", "date", "checked", "recheck_failed", "note")
+            fields = ("g", "src", "source_label", "quote", "date", "checked", "recheck_failed", "note", "evidence_kind")
             grades[c] = {k: g[k] for k in fields if g.get(k) is not None}
         for review in e.get("reviews", []):
             _attach_review(name, grades, review)

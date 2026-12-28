@@ -213,7 +213,7 @@ def green_ai_server_j_per_tok(
     return base * (1.0 + alpha * (float(prompt_tokens) / max(float(output_tokens), 1.0)))
 
 
-def gramly_wall_band(case: Case) -> tuple[float, float, float]:
+def gramly_wall_band(case: Case, *, apply_idle: bool = False) -> tuple[float, float, float]:
     """Gramly default (low, mid, high) server IT J/output token on a wall-power case."""
     x = WORK[case.workload]
     device = DEVICES[case.gpu]
@@ -233,7 +233,7 @@ def gramly_wall_band(case: Case) -> tuple[float, float, float]:
         "user",
         False,
         hardware=hw_key,
-        apply_idle=False,
+        apply_idle=apply_idle,
     )
     return (
         est["it_wh_low"] * 3600.0 / x.output,
@@ -791,7 +791,7 @@ def render_markdown(board: dict[str, Any]) -> str:
         "## We need more meters",
         "",
         f"Gramly's default estimator assumes **{standing['default_serving_regime_label']}** (`--regime single_node`). "
-        "On [21 busy server runs across six systems](MLPerf%20power%20validation.md) defaults averaged about 4 times the measured energy, with 1/21 in band. "
+        "On [21 busy server runs across six systems](MLPerf%20power%20validation.md) estimates before fleet idle averaged about 4 times the measured energy, with 1/21 in band. "
         "On [one lightly loaded server](Light%20load%20validation.md) they were about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours). "
         f"Across all **{standing['n_total']}** standing whole-server AC/IT rows ({standing['n_mlperf']} MLPerf + {standing['n_operator_wall']} operator paired exports), "
         f"the default sits at **{st_sum['typical_error_x']:.2g}x typical error** ({st_sum['geometric_bias']:.2g}x geometric bias, **{st_sum['in_band']}/{st_sum['n']}** in band). "
@@ -1005,7 +1005,7 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
       3. Run <code>python3 scripts/no_network.py -- python3 scripts/calibration_leaderboard.py</code> and open a PR. The table below will update.
     </div>
   </div>
-  <h3>Meter against our default (whole server, AC / IT)</h3>
+  <h3>Meter against our default before fleet idle (whole server, AC / IT)</h3>
   <div class="wrap" id="standing-table" role="region" aria-label="Estimator standings" tabindex="0" aria-live="polite"></div>
 </section>
 

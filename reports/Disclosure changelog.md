@@ -1,6 +1,6 @@
 # AI Inference Disclosure Changelog
 
-*Index version:* `0.13.0-2026-12-28` (schema `1.5.0`, data as of `2026-12-28`).
+*Index version:* `0.13.0-2026-12-28` (schema `1.6.0`, data as of `2026-12-28`).
 
 This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **47 graded companies**, **80 mapped endpoints**, and **53 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
 

@@ -53,7 +53,9 @@ Don't add a dependency to the estimator, report or router: they run on the Pytho
 
 ### Updating a disclosure review
 
-Edit `data/disclosure.json`. Record the last successful check in `checked`. A positive grade needs a source URL and quotation. Use `source_label` for a short description of the source. For a zero, explain the gap in `note`. A company's `reviews` list can link several zero grades in `criteria` to the same labelled `sources` map.
+Edit `data/disclosure.json`. For a positive request energy grade, set `evidence_kind` using `ENERGY_KINDS` in `scripts/scorecard.py`. Identify the reported quantity, denominator, measurement boundary and fallback in the note. Keep token rates and CO2e separate from request electricity. A human reviewer should resolve ambiguous cases before changing a grade. Check the generated [sensitivity report](reports/Scientific%20checks.md) after changing an assumption. For validation, freeze the predictor and test set before examining residuals, hold out operators and time periods, publish the independent group count, and compare against simple baselines at the same meter boundary.
+
+Record the last successful check in `checked`. A positive grade needs a source URL and quotation. Use `source_label` for a short description of the source. For a zero, explain the gap in `note`. A company's `reviews` list can link several zero grades in `criteria` to the same labelled `sources` map.
 
 If a page is unavailable, keep the previous grade and check date. Record the attempted date in `recheck_failed` on each affected grade and the unavailable URL in the review’s `unreadable` field. Remove those flags after a successful check. Move a criterion out of its zero-grade review if it earns points.
 

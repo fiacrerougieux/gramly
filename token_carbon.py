@@ -318,7 +318,7 @@ INFRA_EMBODIED_UPLIFT_BAND = (1.25, 1.325, 1.40)
 # (reports/Model validation.md §5: ML.ENERGY dense B200 78.4%, H100 92.2%, InferenceX MoE 95.0%).
 RANGE_COVERAGE = (0.78, 0.95)
 # Default against whole-server AC meters (reports/MLPerf power validation.md, reports/Light load validation.md).
-WALL_CHECK = ("on 21 busy 8-GPU server runs across 6 systems, defaults averaged 3.8x the measured energy, "
+WALL_CHECK = ("on 21 busy 8-GPU server runs across 6 systems, estimates before fleet idle averaged 3.8x the measured energy, "
               "weighting systems equally (95% interval 2.4 to 6.0x, 1/21 in band); on one lightly loaded server they were about 30x too low "
               "over a month (439 of 645 hours had no requests; about 11x in active hours)")
 # Metered whole-server energy divided by the default estimate (without its idle allowance) at three loads:
@@ -327,7 +327,7 @@ WALL_CHECK = ("on 21 busy 8-GPU server runs across 6 systems, defaults averaged 
 LOAD_SCENARIOS = (
     ("busy", "Busy benchmark servers", 0.098, 0.69, "21 benchmark runs at full load, 6 systems"),
     ("moderate", "20 users on an H100 server", 0.94, 2.1, "one 8-GPU H100 server with 20 steady users, 8 runs"),
-    ("light", "Quiet H100 server", 2.8, 15.0, "the same server at 30 or more output tokens/s, 117 hours"),
+    ("light", "Quiet H100 server", 2.8, 15.0, "three pooled bins at 30 or more output tokens/s, 117 hours on the same server"),
 )
 LOAD_SCENARIO_NOTE = ("Illustrative: ranges of meter readings on a few NVIDIA servers, applied to this estimate. "
                       "We can't say how likely each one is, and together they are not an uncertainty range. "
@@ -2240,7 +2240,17 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
     if gpus is not None:
         if hw["is_non_gpu"] or not all(g.startswith(GPU_CHIP_PREFIXES) for g in weights):
             raise ValueError("gpus applies to GPUs only")
+        if len(weights) != 1:
+            raise ValueError("gpus needs one GPU type, not a fleet average. Pass hardware=")
         count_band = gpu_count_band(is_moe, gpus, hw_gpus)
+        # A necessary condition only. Even without workspace, unshared resident
+        # contexts and weights must fit. Count cached prefixes and windowed KV.
+        capacity = gpus * float(PROVIDER_HARDWARE["hardware"][next(iter(weights))]["mem_gb"])
+        peak_kv = kv_attended_bytes(kv_bytes, t_in_uncached + t_cached + t_out, 0, *kv_local) / 1e9
+        required = total_b * q_bits / 8 + b_mid * peak_kv
+        if required > capacity:
+            raise ValueError(f"Weights and unshared KV cache need {required:.1f} GB at batch {b_mid}, "
+                             f"exceeding {capacity:g} GB. Reduce batch or context, or increase gpus.")
         extra_chips = gpus / hw_gpus
         emb_lo, emb_mid, emb_hi, hw_emb_kg = (x * extra_chips for x in (emb_lo, emb_mid, emb_hi, hw_emb_kg))
         emb_prof = {**emb_prof, "infra_kg_mid": emb_prof["infra_kg_mid"] * extra_chips}
@@ -3207,7 +3217,12 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     gen_ms = max(0, gen.get("generation_time") or 0)
     is_streamed = gen.get("streamed") is True
     if is_streamed and lat_ms and gen_ms:
-        gen_s = (lat_ms + gen_ms) / 1000
+        # Bound TTFT separately: unused decode budget must not absorb a long queue.
+        first_token_s = _pred_duration_s(active_b, 1, t_in_uncached, t_cached, q_bits, l_star)
+        if server_profile is None and lat_ms / 1000 > first_token_s:
+            notes.append(f"Time to first token capped at EcoLogits bound ({first_token_s:.3f} s) for occupancy. "
+                         "This assumes prefill plus one token and can clip slow service.")
+        gen_s = min(lat_ms / 1000, first_token_s) + gen_ms / 1000
     else:
         gen_s = max(gen_ms, lat_ms) / 1000 if (gen_ms or lat_ms) else 0
     pred_s = _pred_duration_s(active_b, t_out, t_in_uncached, t_cached, q_bits, l_star)
@@ -3224,6 +3239,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         gen_s = pred_s
     elif is_streamed and gen_ms > 0 and t_out >= 16:
         streamed_tps = t_out / (gen_ms / 1000.0)
+    if server_profile is None and (gen_ms or lat_ms):
+        notes.append("Response time is a proxy for hardware occupancy. Queuing and network delay can inflate embodied emissions.")
     raw_reason = gen.get("native_tokens_reasoning")
     if raw_reason is None:
         raw_reason = c_det.get("reasoning_tokens")
@@ -3364,7 +3381,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         )
     power_share = est.get("implied_gpu_power_share")
     if power_share and power_share > 1:
-        notes.append(f"Check this estimate: its modelled energy and speed imply {power_share:.0%} of the GPUs' power limit "
+        notes.append(f"Reference check (500 in, 500 out on H100): modelled energy and speed imply {power_share:.0%} of the GPUs' power limit "
                      f"at batch {est['batch']}, which a server cannot sustain. The energy is probably too high.")
     if active_b > 200 and est["energy_tier"] >= 4:
         notes.append("active params >200B: outside EcoLogits fit range")
@@ -3411,8 +3428,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     else:
         notes.append(
             f"Tier-{est['energy_tier']} ({est['energy_source']}, hw {est['hardware_class']}) operational + amortized embodied (GPUs, host, "
-            f"{infra_s}; {est['embodied_lifetime_years']:g}-year life; excludes water, and training, which is a separate line); idle headroom 1.00–1.11x "
-            f"(high never stacks 1.25x on low-batch), PUE {pue_source}"
+            f"{infra_s}; {est['embodied_lifetime_years']:g}-year life; excludes water, and training, which is a separate line); fleet idle factor 1.00–1.25x "
+            f"(midpoint 1.11x, spread combined in log space), PUE {pue_source}"
         )
 
     cviews = None if conf == "user-specified" else contract_views(

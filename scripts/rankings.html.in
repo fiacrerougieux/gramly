@@ -86,6 +86,7 @@
 <div class="notes">
 <section id="methodology">
 <h2>How do we score them?</h2>
+<p>Request energy grades include benchmarks per token and modelled estimates. A CO2e figure alone can earn one disclosure point even when electricity use is unknown. Open a grade to see the quantity and method. A zone returned after a request can help verify a bill but cannot change that request’s route.</p>
 <p id="coverage"><b>Evidence coverage</b> counts each applicable company and criterion once. Any positive grade counts, even a fleet average. <b>API energy</b> counts only companies with 3/3 for reporting energy per request. Both counts cover the full group regardless of filters. Neither changes the ranking.</p>
 <p>We score what each company has <a href="./disclosure-index.html">published</a> from 0 to 3 on each criterion. A zero means the last completed review found no qualifying evidence. If we couldn’t read a page on a later visit, we flag the incomplete recheck and keep the earlier grade and date.</p>
 <p>Multiply each grade by its weight and add the points. The overall score is the share of available points, rounded for display. Companies with equal points share a rank within their group.</p>
@@ -95,7 +96,7 @@
 </section>
 <section><h2>So which provider emits less?</h2>
 <p>In the <a href="./research.html#coverage">frozen comparison of busy servers</a>, only @METER@ meter readings fell inside our estimated range. On a lightly loaded server we underestimated energy use.</p>
-<p>In the <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md">routing audit</a>, the leading provider missed our @THRESHOLD@ decision threshold for @ROUTER@ models. The other choices still need checking against measurements.</p>
+<p>In the <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Router%20baseline%20audit.md">routing audit</a>, we withheld a pick for @ROUTER@ models. The @THRESHOLD@ decision threshold is one of several checks. We have no paired meter readings to validate a pick.</p>
 <a href="./research.html">See what we found and run it yourself</a></section>
 </div>
 <footer>Gramly · <a href="https://github.com/fiacrerougieux/gramly">GitHub</a> · <a href="https://github.com/fiacrerougieux/gramly#citation">Cite the data</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/GOVERNANCE.md#independence-and-ai-use">Independence and warranty</a></footer>
