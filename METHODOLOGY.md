@@ -57,6 +57,21 @@ Providers do not publish how busy their servers are, so each GPU estimate on the
 
 The ranges are illustrative. They show what meters read on a few NVIDIA servers, not a forecast for a provider, and the last two come from a single machine. The span from the lowest to the highest is not an uncertainty range. When we fit the busy case on five systems and test it on the sixth, it [misses one system entirely](reports/Load%20model.md#does-a-busy-server-correction-transfer). They leave out manufacturing. They do not appear when the caller sets a different batch or serving regime, or for non-GPU chips. Two providers can run at different loads, so a comparison that assumes equal load can flip.
 
+**Why the idle allowance is 11%.** Google reports that idle machines took [10% of the energy](https://arxiv.org/abs/2508.15734) of a median Gemini text prompt, which gives 1.11 times. The 1.25 limit inside our range is an assumption. Smaller or quieter services can be far higher. [A 2026 study](https://arxiv.org/abs/2604.04745) looked at GPUs waiting with a model loaded:
+
+| Workload | Waiting share of GPU energy | Multiplier it implies |
+|---|---:|---:|
+| Qwen chat, replayed | 7% | 1.08 |
+| Qwen reasoning, replayed | 8% | 1.09 |
+| Azure chat, replayed | 17% | 1.20 |
+| University cluster, live serving jobs | 48% | 1.92 |
+| BurstGPT chat, replayed | 52% | 2.08 |
+| Azure code, replayed | 65% | 2.86 |
+
+We did not change the allowance. The replays used one 13B model on one GPU type, with a fixed number of GPUs, so they cannot give a typical share for commercial providers. They also count GPU energy only, while Google counts whole machines. Raising the midpoint would widen our error on busy servers, where defaults are already too high.
+
+The default range usually has room for these shares, because it also allows for smaller batches. It does not always: in a check on 28 December 2026, the 65% case alone went past the high end for about a fifth of our open model and request size combinations. A quiet service can therefore exceed our range, and the light load case is the better guide.
+
 These terms are used for a server's electricity:
 
 | Term | Meaning | In the estimate |
