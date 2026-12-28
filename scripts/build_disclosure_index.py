@@ -44,7 +44,7 @@ if str(ROOT) not in sys.path:
 import grid  # noqa: E402
 import token_carbon as tc  # noqa: E402
 from scripts.site_assets import versioned  # noqa: E402
-from scripts import scorecard  # noqa: E402
+from scripts import scorecard, validate_rankings  # noqa: E402
 from disclosure import CRITERIA_WEIGHTS, TIERS, USAGE_CRITERIA, company_grades, grade_level, grade_totals, tier_for_share  # noqa: E402
 
 SCHEMA_VERSION = "1.6.0"
@@ -183,14 +183,8 @@ def rank_ranges(grades: list[list[int | float]], weights: list[int]) -> list[tup
     Every weight is halved, kept or doubled, in every combination. The range covers the
     middle 90% of those combinations. Returns (rank, low, high) and ties share a rank.
     """
-    # Averaged grades have two decimals. Whole hundredths keep equal scores equal.
-    hundredths = [[round(g * 100) for g in row] for row in grades]
-
     def ranks(scale: tuple[int, ...]) -> list[int]:
-        w = [a * b for a, b in zip(weights, scale)]
-        points = [sum(g * x for g, x in zip(row, w)) for row in hundredths]
-        ordered = sorted(points, reverse=True)
-        return [ordered.index(p) + 1 for p in points]
+        return validate_rankings.place(validate_rankings.points(grades, [a * b for a, b in zip(weights, scale)]))
 
     # 1, 2 and 4 stand for half, the same and double, so the sums stay whole numbers.
     trials = [ranks(scale) for scale in itertools.product((1, 2, 4), repeat=len(weights))]
@@ -1411,6 +1405,7 @@ def render_rankings(index: dict[str, Any]) -> str:
             .replace("@STYLES@", versioned("rankings.css"))
             .replace("@SCRIPT@", versioned("rankings.js"))
             .replace("@USAGE@", _usage_note(index["_meta"]["usage"]))
+            .replace("@MISREAD@", escape(validate_rankings.page_note(index["companies"])))
             .replace("@FINDING@", escape(initial_finding)).replace("@BUTTONS@", "\n".join(buttons))
             .replace("@HOSTS@", ranking("host", "Inference hosts"))
             .replace("@MAKERS@", ranking("maker", "Model makers"))

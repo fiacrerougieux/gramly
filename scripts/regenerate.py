@@ -78,6 +78,7 @@ STEPS = (
     Step("build_energy_gallery", ()),
     Step("headline_results"),
     Step("build_disclosure_index", ()),
+    Step("validate_rankings"),
     Step("build_reporting"),
     Step("scientific_checks"),
 )
