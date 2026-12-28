@@ -6,7 +6,7 @@
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "029267e4f78e3c9d9cf9a0abb885c19ae75bf15b852042a2be02d1bd5a73db1a",
+      "sha256": "2013819e700459707f2762c51f8bbee5f203b31f2a333b12cfb649e3451f34fc",
       "scope": "Company grades and provider links"
     },
     {
@@ -74,6 +74,6 @@
     "fields.csv": "fdb45f3b48eb45c8716cdbd81460b67161e8bbbe827d3df9df32212f8a39322c",
     "factors.csv": "b516c6b7a4cfc81d3c3ac1dad74f8e2372283386ec33362e99501a75aeef1eb7",
     "decisions.csv": "b96df4b092476aff10a76bd0c0745f627c4e191aec2884ce757c2527ddd1b7c8",
-    "evidence.json": "22626400fa3c1bce7b6dc309fdcae289cc872ecbc13b37186722ac28d79a741c"
+    "evidence.json": "35dd41ba9c88b6359396dec236909503d103aa520dfd31eb9b491ca97d254a83"
   }
 }

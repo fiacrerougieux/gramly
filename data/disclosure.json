@@ -77,8 +77,8 @@
   "usage": {
    "source": "https://openrouter.ai/rankings",
    "license": "CC BY 4.0, OpenRouter. Modified: totalled by model over the window.",
-   "start": "2026-11-27",
-   "end": "2026-12-26",
+   "start": "2026-11-28",
+   "end": "2026-12-27",
    "limit": "Only the 50 most used models on OpenRouter each day. It leaves out use through a maker's own apps and API."
   }
  },
@@ -331,27 +331,27 @@
    ],
    "usage": {
     "days": 30,
-    "covered": 0.841,
+    "covered": 0.845,
     "models": [
      {
       "name": "Gemini 4 Neon",
-      "tokens": 14689195099289
+      "tokens": 14615562247503
      },
      {
       "name": "Gemini 3.8 Flash",
-      "tokens": 6700959515168
+      "tokens": 6654890818460
      },
      {
       "name": "Gemma 4 31B",
-      "tokens": 2843249968827
+      "tokens": 2850222624078
      },
      {
       "name": "Gemini 3 Flash Preview",
-      "tokens": 2828958002822
+      "tokens": 2826090563573
      },
      {
       "name": "Gemini 4 Hydrogen",
-      "tokens": 2432938595184
+      "tokens": 2349496757530
      }
     ]
    }
@@ -630,23 +630,23 @@
    ],
    "usage": {
     "days": 30,
-    "covered": 0.838,
+    "covered": 0.839,
     "models": [
      {
       "name": "GPT-6 Luna",
-      "tokens": 33303771228572
+      "tokens": 33369678169340
      },
      {
       "name": "GPT-6.2 Sol",
-      "tokens": 10083695622457
+      "tokens": 9989721009415
      },
      {
       "name": "GPT-6.1 Sol",
-      "tokens": 7657226619217
+      "tokens": 7518549681442
      },
      {
       "name": "GPT-6.1 Terra",
-      "tokens": 4817563762147
+      "tokens": 4711114551150
      }
     ]
    }
@@ -850,19 +850,19 @@
    ],
    "usage": {
     "days": 30,
-    "covered": 0.882,
+    "covered": 0.879,
     "models": [
      {
       "name": "Claude Opus 5.5",
-      "tokens": 36403371664587
+      "tokens": 36000425670488
      },
      {
       "name": "Claude Haiku 5.5",
-      "tokens": 13826558227129
+      "tokens": 13736093571120
      },
      {
       "name": "Claude Sonnet 5.5",
-      "tokens": 12318382808607
+      "tokens": 12114661891241
      }
     ]
    }
@@ -1173,16 +1173,16 @@
     }
    ],
    "usage": {
-    "days": 12,
-    "covered": 0.955,
+    "days": 13,
+    "covered": 0.958,
     "models": [
      {
       "name": "Mistral 5 Flash",
-      "tokens": 3728275547783
+      "tokens": 4032289362510
      },
      {
       "name": "Mistral 5 Nano",
-      "tokens": 2027619817195
+      "tokens": 2139221151223
      }
     ]
    }
@@ -1326,11 +1326,11 @@
    ],
    "usage": {
     "days": 30,
-    "covered": 0.966,
+    "covered": 0.967,
     "models": [
      {
       "name": "DeepSeek-V4.1-Flash",
-      "tokens": 556108665511480
+      "tokens": 563207800148964
      }
     ]
    }
@@ -1466,11 +1466,11 @@
    ],
    "usage": {
     "days": 30,
-    "covered": 0.917,
+    "covered": 0.903,
     "models": [
      {
       "name": "Kimi K3.1 Pro",
-      "tokens": 24308685888151
+      "tokens": 24408273435686
      }
     ]
    }
@@ -1641,15 +1641,15 @@
    ],
    "usage": {
     "days": 30,
-    "covered": 0.852,
+    "covered": 0.85,
     "models": [
      {
       "name": "GLM-5.3-Flash",
-      "tokens": 45650124526132
+      "tokens": 45151409600652
      },
      {
       "name": "GLM-5.3",
-      "tokens": 12981018174830
+      "tokens": 12660069977047
      }
     ]
    }
@@ -1798,15 +1798,15 @@
    ],
    "usage": {
     "days": 30,
-    "covered": 0.902,
+    "covered": 0.9,
     "models": [
      {
       "name": "MiniMax-M3.1-Flash",
-      "tokens": 16336192388513
+      "tokens": 15953418751452
      },
      {
       "name": "MiniMax-M4",
-      "tokens": 4110180270136
+      "tokens": 4427522577228
      }
     ]
    }
@@ -1986,19 +1986,15 @@
    ],
    "usage": {
     "days": 30,
-    "covered": 0.953,
+    "covered": 0.802,
     "models": [
      {
       "name": "Qwen4-35B-A3B",
-      "tokens": 6070232763402
+      "tokens": 6328908109086
      },
      {
       "name": "Qwen3.8-Flash",
-      "tokens": 2252648727342
-     },
-     {
-      "name": "Qwen3.8-27B",
-      "tokens": 1702742488219
+      "tokens": 2113139809799
      }
     ]
    }
@@ -3194,15 +3190,15 @@
    ],
    "usage": {
     "days": 30,
-    "covered": 0.885,
+    "covered": 0.89,
     "models": [
      {
       "name": "Muse Ember 1.1",
-      "tokens": 33346489165131
+      "tokens": 34228867366132
      },
      {
       "name": "Muse Spark 1.3",
-      "tokens": 8639938784113
+      "tokens": 8140331963320
      }
     ]
    }
@@ -3387,11 +3383,11 @@
     "models": [
      {
       "name": "Hy4 flash",
-      "tokens": 40332721275726
+      "tokens": 35800687151767
      },
      {
       "name": "Hy4.1 flash",
-      "tokens": 10122200406758
+      "tokens": 14378499091645
      }
     ]
    }
@@ -3523,12 +3519,12 @@
     }
    ],
    "usage": {
-    "days": 10,
+    "days": 9,
     "covered": 1.0,
     "models": [
      {
       "name": "ERNIE 5.5 Flash Preview",
-      "tokens": 4247146181664
+      "tokens": 3836388455564
      }
     ]
    }
@@ -3671,15 +3667,15 @@
    ],
    "usage": {
     "days": 30,
-    "covered": 0.981,
+    "covered": 0.978,
     "models": [
      {
       "name": "Nemotron 3 Ultra",
-      "tokens": 13756879783647
+      "tokens": 13206784092947
      },
      {
       "name": "Nemotron 3.5 Super VL",
-      "tokens": 13035630771472
+      "tokens": 13148726164375
      }
     ]
    }
