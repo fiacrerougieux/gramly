@@ -114,6 +114,9 @@ class AdvisorTests(unittest.TestCase):
 
         txt = advisor.format_report(rep)
         self.assertIn("stacking-safe physical waterfall", txt)
+        self.assertEqual(txt.count(advisor.SHARE_NOTE), 1)
+        rep.levers = []
+        self.assertNotIn(advisor.SHARE_NOTE, advisor.format_report(rep))  # nothing claimed, nothing to qualify
         self.assertIn("attributional", txt)
 
     def test_agentic_single_stream_regime_flags_parallelisation_savings(self):

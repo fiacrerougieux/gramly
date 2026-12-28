@@ -185,6 +185,10 @@ QUALITY_BENCHMARKS: dict[str, dict[str, Any]] = {
     },
 }
 
+# Measured in reports/Shared batch check.md: eight requests at once on one H100.
+SHARE_NOTE = ("Savings are your calls' share of the servers. Cutting a few calls saves less at first: "
+              "with eight requests on one GPU, skipping one saved a little over half its share.")
+
 DEFAULT_MIN_QUALITY: dict[str, float] = {
     "coding": 0.70,
     "reasoning": 0.68,
@@ -1536,6 +1540,8 @@ def format_report(rep: AdvisorReport) -> str:
         )
         lines.append(f"      -> {lv.summary}")
         lines.append(f"         Action: {lv.recommendation}")
+    if rep.levers:
+        lines += ["", f"  note: {SHARE_NOTE}"]
     if rep.notes:
         lines.append("")
         for n in rep.notes:
