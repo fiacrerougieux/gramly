@@ -82,4 +82,4 @@ Use these data only for the indicated workload and boundary. Rows overlap. There
 
 ## Reproduce
 
-Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` from a checkout. Replace `--check` with `--write` to regenerate. File hashes use UTF-8 with LF newlines. The audit result digest is `3fa7b1982ff34b7e85ef66ec75cd24ee48a6e0b6bccf6d11cf87d4a8b8a841d4`.
+Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` from a checkout. Replace `--check` with `--write` to regenerate. File hashes use UTF-8 with LF newlines. The audit result digest is `1ec5c2005eacb970a1f7516ee5c40b847029a6e0c5bdea016b261191d426b754`.

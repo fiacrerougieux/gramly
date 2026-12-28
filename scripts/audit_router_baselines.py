@@ -292,6 +292,7 @@ def run_audit(endpoints_by_model: dict[str, list[dict]], *,
             "total_endpoints": sum(r["n_endpoints"] for r in rows),
             "n_abstain": abstain_n,
             "abstain_pct": round(abstain_n / n * 100.0, 1),
+            "n_one_host": sum(1 for r in rows if r[strat_key].get("abstention", {}).get("one_host")),
             "n_interval_overlaps_all": overlap_all_n,
             "n_load_checked": len(checks),
             "n_holds_moderate_load": sum(c["holds_at_moderate_load"] for c in checks),
@@ -336,10 +337,14 @@ def render_markdown(audit: dict, source_note: str, *, version: str = tc.__versio
         "could not reverse. Unsupported load, incompatible precision or accounting, missing zones, a failed reference power check "
         "or a possible loss of the lead across the candidate grid intensities also block a pick.",
         "",
+        f"For {sh['n_one_host']} of these models only one host was listed, at several prices with the same estimate, so there was no host to choose. "
+        f"The other {sh['n_models'] - sh['n_one_host']} had a real choice.",
+        "",
         f"For **{sh['n_interval_overlaps_all']} of {sh['n_models']} models**, the leader’s full range overlaps every alternative. "
         "The paired score can still distinguish endpoints because it cancels shared model and hardware assumptions "
         "when both have the same IT energy estimate, while retaining uncertainty about serving load. "
-        "We have no paired meter readings to calibrate these scores or verify a reduction in emissions.",
+        "We have no paired meter readings of two hosts to calibrate these scores or verify a reduction in emissions. "
+        "On public readings of one model on two GPUs, we [measured how much error is shared](Same%20model%20on%20two%20GPUs.md).",
         "",
         f"**Server load can reverse these rankings.** We could check {sm['n_load_checked']} models, using the lowest middle estimate as the leader. "
         f"In the median case it loses its lead if load makes its server use {sm['median_flip_ratio']} times the energy per token of the closest alternative. "

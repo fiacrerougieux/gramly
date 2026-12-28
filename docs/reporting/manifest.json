@@ -2,7 +2,7 @@
   "method_version": "1.1.0",
   "index_version": "0.13.0-2026-12-28",
   "snapshot": "2026-12-05",
-  "audit_digest": "3fa7b1982ff34b7e85ef66ec75cd24ee48a6e0b6bccf6d11cf87d4a8b8a841d4",
+  "audit_digest": "1ec5c2005eacb970a1f7516ee5c40b847029a6e0c5bdea016b261191d426b754",
   "sources": [
     {
       "path": "data/disclosure_index.json",
@@ -16,7 +16,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "0cb4a230b2d7d23b862a4e5c219c1610ea615330b16bff3e94741af906a5aba7",
+      "sha256": "5bee7d8de0b0f2f2db24be1b7277f18c7e7364fbdb4c90f316da34a3af9a5ef6",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {
@@ -74,6 +74,6 @@
     "fields.csv": "fdb45f3b48eb45c8716cdbd81460b67161e8bbbe827d3df9df32212f8a39322c",
     "factors.csv": "b516c6b7a4cfc81d3c3ac1dad74f8e2372283386ec33362e99501a75aeef1eb7",
     "decisions.csv": "b96df4b092476aff10a76bd0c0745f627c4e191aec2884ce757c2527ddd1b7c8",
-    "evidence.json": "320491c4868db05807c52e11b35892db66871fb3ddfe2a7f900cdd3de658e66a"
+    "evidence.json": "22626400fa3c1bce7b6dc309fdcae289cc872ecbc13b37186722ac28d79a741c"
   }
 }
