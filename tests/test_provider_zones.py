@@ -213,15 +213,15 @@ class ServedModelsTests(unittest.TestCase):
                 self.assertTrue(d.get("basis"), f"{name} {z}: no basis")
 
     def test_anthropic_zones_follow_call_date(self):
-        zones = lambda at: tc.provider_zones("Anthropic", at_iso=at)[0]
+        zones = lambda at: tc.provider_zones("Anthropic", data_region="us", at_iso=at)[0]
         self.assertNotIn("US-TEN-TVA", zones("2026-05-05T23:00:00+00:00"))      # before the Colossus rental
         self.assertIn("US-TEN-TVA", zones("2026-05-06T00:00:00+00:00"))
         self.assertNotIn("US-NY-NYIS", zones("2026-06-30T12:00:00+00:00"))
         self.assertIn("US-MIDW-MISO", zones("2026-01-01T00:00:00+00:00"))
-        self.assertEqual(len(zones(None)), len(tc.PROVIDER_ZONES["Anthropic"]["zones"]))   # no date: every zone
+        self.assertEqual(len(zones(None)), len(tc.PROVIDER_ZONES["Anthropic"]["data_region"]["us"]))   # no date: every zone
         # Nothing in service yet: the location is unknown, not every later site.
-        self.assertIsNone(tc.provider_zones("Anthropic", at_iso="2020-01-01T00:00:00+00:00"))
-        f = tc.footprint({"model": "openai/gpt-oss-120b", "provider_name": "Anthropic",
+        self.assertIsNone(tc.provider_zones("Anthropic", data_region="us", at_iso="2020-01-01T00:00:00+00:00"))
+        f = tc.footprint({"model": "openai/gpt-oss-120b", "provider_name": "Anthropic", "data_region": "us",
                           "created_at": "2020-01-01T00:00:00+00:00", "native_tokens_prompt": 100,
                           "native_tokens_completion": 100}, offline=True)
         self.assertIn("unknown", f.location_confidence)
@@ -229,6 +229,17 @@ class ServedModelsTests(unittest.TestCase):
         spec = tc.provider_btm_spec("Anthropic")
         self.assertEqual(tc._dated_btm_f_range(spec, "US-TEN-TVA", "2026-07-01T00:00:00Z"), (0.40, 0.85))
         self.assertEqual(tc._dated_btm_f_range(spec, "US-TEN-TVA", "2026-12-01T00:00:00Z"), (0.10, 0.60))
+        self.assertEqual(tc._dated_btm_f_range(spec, "US-TEN-TVA", "2026-05-05T00:00:00Z"), (0.0, 0.0))
+
+    def test_anthropic_defaults_to_the_weighted_global_mix(self):
+        zones, _ = tc.provider_zones("Anthropic", at_iso="2026-01-15T00:00:00Z")
+        self.assertEqual(tc.zone_weights(zones, "Anthropic"), tc.GROUP_WEIGHTS["GLOBAL"])
+        # Colossus gas counts only from the day Anthropic rented it.
+        for day, blended in (("2026-01-15", False), ("2026-07-15", True)):
+            f = tc.footprint({"model": "openai/gpt-oss-120b", "provider_name": "Anthropic",
+                              "created_at": day + "T00:00:00+00:00", "native_tokens_prompt": 100,
+                              "native_tokens_completion": 100}, offline=True)
+            self.assertEqual(any("BTM intensity on US-TEN-TVA" in n for n in f.notes), blended, day)
 
     def test_group_and_provider_zone_weights_well_formed(self):
         groups = tc._DB["groups"]

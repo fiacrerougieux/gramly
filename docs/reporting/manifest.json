@@ -6,7 +6,7 @@
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "c93850118e2b5d21e76b2c52bd11df93b9eb12459082dcb0a889c35c27bef1a5",
+      "sha256": "bf31cbbaca8c2562a30679d4b28e8f1c8174813eebfaf01c4dafb99d0a1f935b",
       "scope": "Company grades and provider links"
     },
     {
@@ -16,7 +16,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "3ff4197b7d01b5a3973c4bab1990c2f5af1b97b0262a23f46f7a19835abeb535",
+      "sha256": "e4f4c9552bdb7a9eac23cbd626eb10d2e8df7112f5089f380586b2b1ac3eb130",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {
@@ -74,6 +74,6 @@
     "fields.csv": "fdb45f3b48eb45c8716cdbd81460b67161e8bbbe827d3df9df32212f8a39322c",
     "factors.csv": "b516c6b7a4cfc81d3c3ac1dad74f8e2372283386ec33362e99501a75aeef1eb7",
     "decisions.csv": "b96df4b092476aff10a76bd0c0745f627c4e191aec2884ce757c2527ddd1b7c8",
-    "evidence.json": "988154884aa1d3f68638eca82517994565aecf0e89009c78f8a98dfe713e8f93"
+    "evidence.json": "c26eec8924af988815462c09e24a7ca3d6f476e6f185f7c7adc4bb5afb00404c"
   }
 }

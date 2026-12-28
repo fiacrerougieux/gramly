@@ -42,7 +42,7 @@ NVIDIA (Nemotron / NIM),maker,Nemotron 3 Ultra,Nvidia,C,14,54,25.9,12,8,18,2,8,y
 AI21 Labs (Jamba),maker,Jamba Large 1.7,AI21,C,12,54,22.2,14,12,20,1,8,yes,33.9,33.9,11.99,0,undisclosed,undisclosed,0,0,0,3,0,0,0,0
 ByteDance (Seed),maker,Seed2.1 Pro,Seed,C,12,54,22.2,14,6,16,4,8,no,33.9,9.75,11.07,0,undisclosed,undisclosed,2,1,1,0,0,1,0,0
 Meta (Llama),maker,Muse Wonder,Meta,D,10,54,18.5,16,9,16,5,8,no,33.9,25.06,11.9,0,undisclosed,undisclosed,1,1,1,0,0,2,1,0
-Anthropic,maker,Claude Fable 5.2,Anthropic,F,6,54,11.1,17,14,17,2,8,no,33.9,26.61,11.99,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
+Anthropic,maker,Claude Fable 5.2,Anthropic,F,6,54,11.1,17,14,17,2,8,no,33.9,26.61,11.7,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
 Perplexity,maker,Sonar Pro,Perplexity,F,6,54,11.1,17,14,17,2,8,no,33.9,26.61,11.33,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
 xAI,maker,Grok 4.7,xAI,F,6,54,11.1,17,14,17,2,8,no,33.9,26.61,11.82,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
 StepFun,maker,Step 5,StepFun,F,4,54,7.4,20,18,20,1,8,no,33.9,26.61,12.17,0,undisclosed,undisclosed,1,0,0,0,0,0,0,0

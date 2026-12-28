@@ -663,14 +663,33 @@
         "via_host": "Amazon Bedrock"
       },
       "zones": [
-        "aws:us-east-1",
-        "US-MIDA-PJM",
-        "US-MIDW-MISO",
-        "gcp:us-central1",
-        "US-TEX-ERCO",
-        "US-NY-NYIS",
-        "US-TEN-TVA"
+        "@GLOBAL"
       ],
+      "tags": {
+        "us": [
+          "aws:us-east-1",
+          "US-MIDA-PJM",
+          "US-MIDW-MISO",
+          "gcp:us-central1",
+          "US-TEX-ERCO",
+          "US-NY-NYIS",
+          "US-TEN-TVA"
+        ],
+        "global": [
+          "@GLOBAL"
+        ]
+      },
+      "data_region": {
+        "us": [
+          "aws:us-east-1",
+          "US-MIDA-PJM",
+          "US-MIDW-MISO",
+          "gcp:us-central1",
+          "US-TEX-ERCO",
+          "US-NY-NYIS",
+          "US-TEN-TVA"
+        ]
+      },
       "zone_dates": {
         "aws:us-east-1": {
           "start_date": "2023-09-25",
@@ -730,6 +749,15 @@
             "as_of": "2026-12-12",
             "phases": [
               {
+                "start_date": null,
+                "end_date": "2026-05-05",
+                "f_btm": [
+                  0.0,
+                  0.0
+                ],
+                "role": "not_yet_rented_by_anthropic"
+              },
+              {
                 "start_date": "2026-05-06",
                 "end_date": "2026-10-31",
                 "f_btm": [
@@ -758,15 +786,17 @@
       "pue_class": "hyperscaler",
       "confidence": "inferred",
       "evidence_date": "2026-12-12",
-      "basis": "One global API host; inference_geo 'global' (default) or 'us'. No per-site traffic split is published, so every zone in service at the call's date is a candidate. AWS: Project Rainier, New Carlisle IN (PJM) and the Mississippi sites (MISO). Google TPUs: Google Cloud plus Fluidstack Lake Mariner NY (from Jul 2026) and Barber Lake TX (from about Sep 2026). SpaceX/xAI Colossus 1, Memphis (TVA) from May 2026, with xAI's on-site gas phases. Azure (from Nov 2026) and CoreWeave sites are unnamed and not listed. Watchlist: Caterpillar on-site gas generators planned 2026-2028 (not yet blended). See reports/AI lab compute contracts.md.",
+      "basis": "One global API host. Requests run in any available geography by default (inference_geo 'global'), so the default is the global mix, weighted by data centre electricity use in each region, not by Anthropic's own sites. A request pinned to the US (inference_geo 'us') uses the known and likely US sites in service at the call's date, equally weighted because no split is published. US sites: AWS: Project Rainier, New Carlisle IN (PJM) and the Mississippi sites (MISO). Google TPUs: Google Cloud plus Fluidstack Lake Mariner NY (from Jul 2026) and Barber Lake TX (from about Sep 2026). SpaceX/xAI Colossus 1, Memphis (TVA) from May 2026, with xAI's on-site gas phases. Azure (from Nov 2026) and CoreWeave sites are unnamed and not listed. Watchlist: Caterpillar on-site gas generators planned 2026-2028 (not yet blended). See reports/AI lab compute contracts.md.",
       "sources": [
+        "https://platform.claude.com/docs/en/manage-claude/data-residency",
         "https://anthropic.com/news/expanding-our-use-of-google-cloud-tpus-and-services",
         "https://convergedigest.com/what-we-know-about-anthropics-infrastructure-commitments-so-far/",
         "https://www.aboutamazon.com/news/aws/aws-project-rainier-ai-trainium-chips-compute-cluster",
         "https://epoch.ai/data/ai-data-centers/directory/amazon-ridgeland",
         "https://measuredai.substack.com/p/anthropic-data-centers",
         "https://www.anthropic.com/news/higher-limits-spacex"
-      ]
+      ],
+      "routing_reviewed": "2026-12-28"
     },
     "Claude Platform on AWS": {
       "procurement": {
