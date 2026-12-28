@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **We tested how much the disclosure rankings depend on any single grade.** Moving each grade one step at a time never changes who is first among hosts. Among makers, 22 of 220 such changes do. Hosts in the middle have almost the same score, so one grade can move one by up to 14 places. The rankings page now says so. No grades, weights or ranks change. See the [ranking check](reports/Ranking%20check.md).
+- The calculator page now covers experiments that showed people the energy use of AI models. It also says that UK firms' supply chain emissions may have cancelled the 8% cut that followed mandatory reporting.
 - **We rank two GPUs running the same model correctly 78% to 95% of the time at the same load, but only 55% to 59% when their load differs.** The router still makes no pick for 17 of 17 models. Even if all our energy error cancelled between hosts, it would make none, because their locations are too uncertain. See [Same model on two GPUs](reports/Same%20model%20on%20two%20GPUs.md).
 - The router now says when only one host serves a model at several prices, as for 3 of the 17 models in the audit. `confidence_tie_set` gains `one_host`. No estimates or picks change.
 - **Our GPU energy ranges held 63% of the readings we did not fit, against 78% to 95% of those we did.** The estimate summary, usage report, calculator and methodology now show both. The new [range check](reports/Range%20check.md) counts each model or server once and tests a simple range that suits few servers. No estimates change.
