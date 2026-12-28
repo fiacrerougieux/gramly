@@ -487,23 +487,8 @@ def run_gpqa_vs_chat_context(ml_rows: list[dict]) -> dict:
     }
 
 
-def run_boundary_checks(ml_rows: list[dict], ix_models: dict, wall_rows: list[dict], hw_db: dict) -> dict:
-    """Section 5. Score each source at its recorded meter boundary."""
-    def audit_bucket(items: list[tuple[float, float, float, float]]) -> dict:
-        # each item: (meas, lo, mid, hi)
-        hits = sum(1 for m, lo, _, hi in items if lo <= m <= hi)
-        widths = [hi / lo for _, lo, _, hi in items if lo > 0]
-        ratios = [mid / m for m, _, mid, _ in items if m > 0]
-        center_bias = [math.log(mid / math.sqrt(lo * hi)) for _, lo, mid, hi in items if lo > 0 and hi > 0]
-        return {
-            "n": len(items),
-            "coverage_pct": round(100.0 * hits / max(len(items), 1), 1),
-            "hits": hits,
-            "gmean_mid_over_true": round(_gmean(ratios), 2) if ratios else None,
-            "gmean_hi_over_lo": round(_gmean(widths), 2) if widths else None,
-            "mean_center_offset_log": round(statistics.mean(center_bias), 2) if center_bias else 0.0,
-        }
-
+def boundary_points(ml_rows: list[dict], ix_models: dict, hw_db: dict) -> dict[str, list[tuple]]:
+    """(model, measured, low, mid, high) GPU joules per output token for the three in-sample sets."""
     # Dense H100 & B200 coverage across serving batches B in [16, 256]
     dense_h100_pts, dense_b200_pts = [], []
     for r in ml_rows:
@@ -516,7 +501,7 @@ def run_boundary_checks(ml_rows: list[dict], ix_models: dict, wall_rows: list[di
         if r["gpu_model"] not in {"H100", "B200"}:
             continue
         band = gpu_band_j(or_id, p_b, p_b, out_len, 300, qb, r["gpu_model"].lower())
-        tup = (float(r["energy_per_token_joules"]), *band)
+        tup = (or_id, float(r["energy_per_token_joules"]), *band)
         (dense_h100_pts if r["gpu_model"] == "H100" else dense_b200_pts).append(tup)
 
     # InferenceX Tier-4 parametric coverage (bypassing Tier 1/2!) across all 60 non-CDNA3-FP4 p50 rows
@@ -534,15 +519,32 @@ def run_boundary_checks(ml_rows: list[dict], ix_models: dict, wall_rows: list[di
             qb = tc.QUANT_TO_BITS[r["precision"]]
             u = 1000 if r["scenario"] == "1k/1k" else 8000
             band = gpu_band_j(m, tot_b, act_b, 1000, u, qb, g)
-            ix_t4_pts.append((r["gpu_j_p50"], *band))
+            ix_t4_pts.append((m, r["gpu_j_p50"], *band))
+    return {"dense_h100_B16_256": dense_h100_pts, "dense_b200_B16_256": dense_b200_pts, "inferencex_moe_tier4_p50": ix_t4_pts}
+
+
+def run_boundary_checks(ml_rows: list[dict], ix_models: dict, wall_rows: list[dict], hw_db: dict) -> dict:
+    """Section 5. Score each source at its recorded meter boundary."""
+    def audit_bucket(items: list[tuple[float, float, float, float]]) -> dict:
+        # each item: (meas, lo, mid, hi)
+        hits = sum(1 for m, lo, _, hi in items if lo <= m <= hi)
+        widths = [hi / lo for _, lo, _, hi in items if lo > 0]
+        ratios = [mid / m for m, _, mid, _ in items if m > 0]
+        center_bias = [math.log(mid / math.sqrt(lo * hi)) for _, lo, mid, hi in items if lo > 0 and hi > 0]
+        return {
+            "n": len(items),
+            "coverage_pct": round(100.0 * hits / max(len(items), 1), 1),
+            "hits": hits,
+            "gmean_mid_over_true": round(_gmean(ratios), 2) if ratios else None,
+            "gmean_hi_over_lo": round(_gmean(widths), 2) if widths else None,
+            "mean_center_offset_log": round(statistics.mean(center_bias), 2) if center_bias else 0.0,
+        }
 
     wall = [(r["mean_w"] / r["tokens_s"], *validate_wall.predict(r)) for r in wall_rows]
     return {
         "server_ac": audit_bucket(wall),
         "facility": {"n": 0, "coverage_pct": None},
-        "dense_h100_B16_256": audit_bucket(dense_h100_pts),
-        "dense_b200_B16_256": audit_bucket(dense_b200_pts),
-        "inferencex_moe_tier4_p50": audit_bucket(ix_t4_pts),
+        **{k: audit_bucket([p[1:] for p in v]) for k, v in boundary_points(ml_rows, ix_models, hw_db).items()},
     }
 
 

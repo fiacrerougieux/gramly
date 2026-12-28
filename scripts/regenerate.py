@@ -49,6 +49,7 @@ STEPS = (
     Step("validate_candidate"),
     Step("build_comparison", ()),
     Step("validate_hybrid"),
+    Step("validate_ranges"),
     Step("validate_load"),
     Step("sparse_decision"),
     Step("validate_load_model"),

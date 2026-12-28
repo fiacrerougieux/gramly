@@ -317,6 +317,9 @@ INFRA_EMBODIED_UPLIFT_BAND = (1.25, 1.325, 1.40)
 # Share of validation cases whose measured energy fell inside the modelled low-high energy range
 # (reports/Model validation.md §5: ML.ENERGY dense B200 78.4%, H100 92.2%, InferenceX MoE 95.0%).
 RANGE_COVERAGE = (0.78, 0.95)
+# The same share on GPU readings that set none of the numbers: SweetSpot models of 7B and over, and the
+# Tsinghua benchmark (170 of 269, reports/Range check.md).
+OUTSIDE_RANGE_COVERAGE = 0.63
 # Default against whole-server AC meters (reports/MLPerf power validation.md, reports/Light load validation.md).
 WALL_CHECK = ("on 21 busy 8-GPU server runs across 6 systems, estimates before fleet idle averaged 3.8x the measured energy, "
               "weighting systems equally (95% interval 2.4 to 6.0x, 1/21 in band); on one lightly loaded server they were about 30x too low "
@@ -2727,7 +2730,7 @@ class Footprint:
                 f"    {c['label']:<26} {_sig3(c['usage_g_low']*1000)}–{_sig3(c['usage_g_high']*1000)} mg CO2e "
                 f"(based on {c['measured_on']})\n" for c in cases)
         cov = (f"  [regime: {regime_label}; energy range held the measured value in {RANGE_COVERAGE[0]*100:.0f}–{RANGE_COVERAGE[1]*100:.0f}% "
-               f"of in-sample GPU cases by group, 1/21 in separate AC wall tests]")
+               f"of in-sample GPU cases by group, {OUTSIDE_RANGE_COVERAGE*100:.0f}% of other GPU readings, 1/21 in separate AC wall tests]")
         if self.provenance.get("server"):
             cov = "  [server sensitivity only, no calibrated coverage or meter error model]"
         elif self.provenance.get("range_coverage") is None:

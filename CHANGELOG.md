@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Our GPU energy ranges held 63% of the readings we did not fit, against 78% to 95% of those we did.** The estimate summary, usage report, calculator and methodology now show both. The new [range check](reports/Range%20check.md) counts each model or server once and tests a simple range that suits few servers. No estimates change.
 - **Skipping one request saves less than the share we charge it.** With eight requests at once on one H100, leaving one out saved 54% to 60% of its share of GPU energy on average. Fuller servers get closer to the full share. The reduction advisor and usage report now say that their savings are shares of a server. No estimates change. See the [shared batch check](reports/Shared%20batch%20check.md).
 - Corrected the router count in the usage guide and report list: it abstains for all 17 models in the frozen audit.
 - We tested our GPU-to-server power conversion on [new readings](reports/Light%20load%20validation.md#the-same-conversion-on-matched-air--and-liquid-cooled-servers) from matched air- and liquid-cooled H100 servers. With air cooling it gives 0.97 to 1.00 times the sensor on all eight jobs. With liquid cooling it reads 5% to 9% high on six of eight, and expects too small a saving on language models. No estimates change.

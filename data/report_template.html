@@ -358,7 +358,7 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-tertiary); }
     ". Uncalibrated against whole-server AC wall power (estimates before fleet idle averaged about 4× the measured energy on 21 busy 8-GPU server runs across 6 systems, 1/21 in band, and were about 30× too low over a month on one lightly loaded server — 439 of 645 hours had no requests, ~11× in active hours; large EP fleets can be ~3–7× lower). "
   ]));
   left.appendChild(el("p", { cls: "note", text: "Totals sum per-call scenarios. Open-weight GPU calibration groups had energy band coverage of " + Math.round(R.coverage[0] * 100) + "–" + Math.round(R.coverage[1] * 100) +
-    "%. This does not establish coverage for closed models or portfolio totals." }));
+    "%. On GPU readings we did not fit it was " + Math.round(R.coverage_outside * 100) + "%. This does not establish coverage for closed models or portfolio totals." }));
   hero.appendChild(left);
   var costLabel = (R.cost_basis.billed ? "billed + list-price estimate" : "API-equivalent at list price");
   var stats = el("div", { cls: "stats" }, [

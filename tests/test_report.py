@@ -573,6 +573,7 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(models["anthropic/claude-opus-5.5"]["kind"], "estimated")
         self.assertIn("warm_cache", {a["key"] for a in rep["advice"] + rep["advice_other"]})
         self.assertEqual(rep["coverage"], list(tc.RANGE_COVERAGE))
+        self.assertEqual(rep["coverage_outside"], tc.OUTSIDE_RANGE_COVERAGE)
 
     def test_html_is_inert_and_self_contained(self):
         html, rep = self._run()
