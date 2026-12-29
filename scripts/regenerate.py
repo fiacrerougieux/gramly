@@ -78,6 +78,8 @@ STEPS = (
     Step("build_energy_gallery", ()),
     Step("headline_results"),
     Step("build_disclosure_index", ()),
+    Step("host_facts", ()),
+    Step("build_notes", ()),
     Step("validate_rankings"),
     Step("build_reporting"),
     Step("scientific_checks"),

@@ -65,6 +65,7 @@
   <button type="button" data-order="score" aria-pressed="true">Overall score</button>
   <button type="button" data-order="criterion" aria-pressed="false"></button>
  </div>
+ @TYPES@
  <label hidden id="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" placeholder="Find a company or model" aria-label="Find a company or model"></label>
 </div>
 <div class="filters"><span id="matches" role="status"></span><button id="reset" hidden type="button">Clear filters</button></div>
@@ -74,6 +75,12 @@
 @HOSTS@
 @MAKERS@
 </div>
+<details class="others" id="how-hosts-run">
+<summary>How each host runs</summary>
+<p>Compare hosts of the same type. A host that rents its servers may never see the building’s power or water meters. “Not found” means we looked and found nothing that fits. Select a host for its sources. See also <a href="./questions.html">who can get an answer about AI energy</a> and <a href="./losses.html">where the electricity goes</a>.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="How each host runs">@FACTS@</div>
+<p>PUE is total facility energy divided by IT energy. WUE is litres of water per kWh of IT energy. A figure read at the GPU leaves out processors, fans, power supplies and cooling, so don’t compare it with one for the whole data centre. These labels don’t change the score. <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/host_facts.json">Labels, rules and quotes</a></p>
+</details>
 <details class="others" id="other-models">
 <summary>Older and other models</summary>
 <p>Every other model we have checked, with what its maker published. Widely used ones count towards the maker's score.</p>

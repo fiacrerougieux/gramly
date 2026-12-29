@@ -44,7 +44,7 @@ if str(ROOT) not in sys.path:
 import grid  # noqa: E402
 import token_carbon as tc  # noqa: E402
 from scripts.site_assets import versioned  # noqa: E402
-from scripts import scorecard, validate_rankings  # noqa: E402
+from scripts import host_facts, scorecard, validate_rankings  # noqa: E402
 from disclosure import CRITERIA_WEIGHTS, TIERS, USAGE_CRITERIA, company_grades, grade_level, grade_totals, tier_for_share  # noqa: E402
 
 SCHEMA_VERSION = "1.6.0"
@@ -1290,10 +1290,16 @@ def render_rankings(index: dict[str, Any]) -> str:
     }
 
     reviewed = {(m["maker"], m["name"]): m for m in index["models"]}
+    facts_doc = host_facts.load()
+    facts = host_facts.resolve(facts_doc, companies)
+    facts_date = facts_doc["_meta"]["checked"]
+
+    def anchor_of(company_name: str) -> str:
+        return "company-" + re.sub("[^a-z0-9]+", "-", company_name.lower()).strip("-")
 
     def row(company: dict[str, Any]) -> str:
         grades = company["grades"]
-        company_id = "company-" + re.sub("[^a-z0-9]+", "-", company["name"].lower()).strip("-")
+        company_id = anchor_of(company["name"])
         bars, evidence = [], []
         for key, name in CRITERION_NAMES.items():
             item = grades[key]
@@ -1316,6 +1322,11 @@ def render_rankings(index: dict[str, Any]) -> str:
             improvement = f'<p class="improvement"><b>Largest gap in the score</b> {improvements[key]}</p>'
         name = escape(company["name"])
         label, why = name, ""
+        kind = runs = ""
+        if fact := facts.get(company["name"]):
+            kind = f' data-type="{fact["type"]}"'
+            label = f'<span>{name}<small>{host_facts.TYPES[fact["type"]]}</small></span>'
+            runs = host_facts.company_html(fact, facts_date, _display_date(facts_date))
         if main := company["main_model"]:
             mix = company["mix"]
             shown = mix[0]["name"] + (f" + {len(mix) - 1} more" if len(mix) > 1 else "") if mix else main["name"]
@@ -1341,7 +1352,7 @@ def render_rankings(index: dict[str, Any]) -> str:
         low, high = company["rank_low"], company["rank_high"]
         spread = f"{low}" if low == high else f"{low}–{high}"
         return (
-            f'<details class="company" data-name="{name}" id="{company_id}"><summary><span>{company["rank"]}<small title="Rank range when our weights change">{spread}</small></span><strong>'
+            f'<details class="company" data-name="{name}"{kind} id="{company_id}"><summary><span>{company["rank"]}<small title="Rank range when our weights change">{spread}</small></span><strong>'
             f'<img src="./{logo}" width="24" height="24" alt="">{label}</strong>'
             f'<span class="strip" aria-hidden="true">{"".join(bars)}</span>'
             f'<span class="grade" aria-label="Request energy {grades["per_request_energy"]["g"]} of 3">'
@@ -1351,7 +1362,7 @@ def render_rankings(index: dict[str, Any]) -> str:
             f'<a href="#{company_id}">Company permalink</a></div>{alert}{why}'
             '<div class="grade-head"><span>Criterion</span><span>Grade</span><span>Weight</span><span>Points</span></div>'
             f'<div class="checks">{"".join(evidence)}</div>'
-            f'<p>Public evidence on {company["published_criteria"]} of {company["applicable_criteria"]} criteria.</p>{improvement}'
+            f'<p>Public evidence on {company["published_criteria"]} of {company["applicable_criteria"]} criteria.</p>{improvement}{runs}'
             f'<a href="{REPO_URL}/issues/new?template=provider-data-correction.yml">Tell us if we got it wrong</a>'
             '</div></details>'
         )
@@ -1410,6 +1421,8 @@ def render_rankings(index: dict[str, Any]) -> str:
             .replace("@HOSTS@", ranking("host", "Inference hosts"))
             .replace("@MAKERS@", ranking("maker", "Model makers"))
             .replace("@OTHERS@", other_models())
+            .replace("@TYPES@", host_facts.filter_html(facts))
+            .replace("@FACTS@", host_facts.table_html(facts, {name: anchor_of(name) for name in facts}))
             .replace("@RUBRIC@", json.dumps(rubric).replace("<", r"\u003c"))
             .replace("\u2014", "&#8212;"))
 

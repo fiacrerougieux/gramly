@@ -1,0 +1,53 @@
+<header>
+<p class="kicker">Gramly notes</p>
+<h1>Who can get an answer about AI energy?</h1>
+<p>It depends on who is asking. A buyer wants the energy for one request, a neighbour wants to know about the water. We took five people with five different questions and counted how many of the @HOSTS@ hosts we rank publish something they could use. No question gets more than @BEST@.</p>
+<p class="date">Disclosure data from <time datetime="@AS_OF@">@AS_OF_TEXT@</time>. How hosts run, checked <time datetime="@CHECKED@">@CHECKED_TEXT@</time>.</p>
+</header>
+<main>
+<h2>Five people, five questions</h2>
+<figure>
+<h3>How many hosts can answer?</h3>
+<p>Each square is one of the @HOSTS@ hosts.</p>
+@FIG_ASK@
+<figcaption>We count hosts that publish at least that much. We don’t judge how good the answer is. Google Cloud gives litres for each site but not per kWh, so it is not in the last row.</figcaption>
+</figure>
+
+<h2>Are you comparing like with like?</h2>
+<p>Say you are a buyer with three hosts on your list. One owns data centres, one rents out GPUs and one runs an API on top of someone else’s cloud. They don’t have the same information to give you, so compare each one with its own kind first. The kind of business is no excuse though. The top score, @TOP_POINTS@ points, belongs to @TOP_NAME@, which is @TOP_KIND@.</p>
+<figure>
+<h3>Disclosure points by type of host</h3>
+<p>Out of @MAX@.</p>
+@FIG_KIND@
+<figcaption>The types are our judgement, with <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/host_facts.json">written rules</a>. A higher score means the host publishes more. It does not mean it emits less.</figcaption>
+</figure>
+
+<h2>Why can’t my host just tell me?</h2>
+<p>Because it may not know. If you report emissions for a living you have probably had this email chain. Your host rents its servers from a cloud, the cloud rents the building, and the meter belongs to the landlord. @RENTS@ of the @HOSTS@ hosts rent their servers from someone else. So ask for the figure, and ask who measured it.</p>
+<figure>
+<h3>Count the hand-offs between the meter and you</h3>
+<p>How the host gets its computers, and who may have to pass on the building’s figures.</p>
+@FIG_HAND@
+<figcaption>From filings, supplier lists and company pages. Many clouds own some of their buildings, so the chain can be shorter. When a host in the first row rents, add a landlord. <a href="./index.html#how-hosts-run">Sources for each host</a>.</figcaption>
+</figure>
+
+<h2>What should a host publish next?</h2>
+<p>The most common starting point is @START@ points: the host names its chips and lists where it operates. @START_COUNT@ hosts have exactly that. If you run one of them, returning the measured energy with each reply is worth more than everything you publish today.</p>
+<figure>
+<h3>From @START@ points to @MAX@</h3>
+<p>Points added by each step, largest first.</p>
+@FIG_NEXT@
+<figcaption>These use our current weights: energy and location count four times, the chip twice, the rest once.</figcaption>
+</figure>
+
+<h2>Where does the whole industry stop?</h2>
+<p>If you write rules or stories about this, one company matters less than the pattern. Read down a column. Most hosts name a chip and a country, and after that it is mostly empty boxes.</p>
+<figure>
+<h3>All @HOSTS@ hosts, six things they could publish</h3>
+<p>Most disclosure at the top. Select a host to see its sources.</p>
+<div class="keys"><span><i class="s0"></i>Nothing found</span><span><i class="s1"></i>Something broad</span><span><i class="s2"></i>More specific</span><span><i class="s3"></i>Full marks</span></div>
+@FIG_WALL@
+<figcaption>Empty means our last review found no evidence that meets our rules. The company may still have it.</figcaption>
+</figure>
+<p>Wondering what the missing numbers would tell you? We followed <a href="./losses.html">1,000 Wh from the meter to the chip</a>.</p>
+</main>

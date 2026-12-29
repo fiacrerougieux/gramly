@@ -4,6 +4,8 @@ Gramly checks what AI companies publish about their energy use and tests energy 
 
 - [Rankings](https://fiacrerougieux.github.io/gramly/) list inference hosts and model makers separately, with dated sources.
 - [Research](https://fiacrerougieux.github.io/gramly/research.html) compares our estimates with meters and links to studies you can rerun. On 21 busy server runs across six systems estimates before fleet idle averaged about 4 times the measured energy. On one lightly loaded server they were about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours).
+- [Where the electricity goes](https://fiacrerougieux.github.io/gramly/losses.html) follows 1,000 Wh from the utility meter to the chip in a modelled data centre and shows what each meter misses.
+- [Who can get an answer](https://fiacrerougieux.github.io/gramly/questions.html) counts the hosts that publish what a buyer, a developer, a regulator, a neighbour and someone who reports emissions would ask for.
 - [Disclosure decisions](https://fiacrerougieux.github.io/gramly/evidence.html) replays serving zones and publishes workload-specific server Wh per 1,000 output tokens. Savings are hypothetical. No factor bounds commercial inference.
 - [Calculator](https://fiacrerougieux.github.io/gramly/calculator.html) compares two configurations in the browser.
 - [Offline report](https://github.com/fiacrerougieux/gramly#offline-usage-report) reads local usage records with `grams-report`.

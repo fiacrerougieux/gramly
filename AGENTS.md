@@ -96,6 +96,7 @@ Add any new generator to `STEPS` in that script. `disclosure_study.py --write-re
    - `GENERATED CONSTANTS` block in `docs/estimator.js` and pre-rendered `GENERATED` static HTML tables (`SC_*`, `PARETO_TBODY`, `RANK_ROWS`) in `docs/calculator.html` (`scripts/sync_web_constants.py`)
    - `data/scorecard.json`, `data/scorecard.csv` (`scripts/scorecard.py`)
    - `data/disclosure_index.json`, `data/disclosure_index_*.csv`, `reports/Disclosure changelog.md`, `docs/disclosure-index.html`, `docs/index.html` from `scripts/rankings.html.in` (`scripts/build_disclosure_index.py`)
+   - `data/host_facts.csv` from the hand-edited `data/host_facts.json` (`scripts/host_facts.py`), and `docs/losses.html`, `docs/questions.html` from the templates in `scripts/` (`scripts/build_notes.py`)
    - `data/calibration_leaderboard.json`, `reports/Calibration leaderboard.md`, `docs/lab/calibration.html`, `docs/meter-runs.js` (`scripts/calibration_leaderboard.py`)
    - `data/energy_gallery.json`, `data/energy_gallery.csv`, `docs/lab/gallery.html` (`scripts/build_energy_gallery.py`)
    - `docs/evidence.html`, the CSV files, `evidence.json` and `manifest.json` under `docs/reporting/`, and `research_notes/Disclosure value/` (`scripts/build_reporting.py --write`). Keep its peer reference fixed across refreshes.
