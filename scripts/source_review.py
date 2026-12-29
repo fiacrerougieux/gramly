@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check the sources behind disclosure grades, one decision at a time.
+"""Check the sources behind disclosure grades and host labels, one decision at a time.
 
     python3 scripts/source_review.py list  --base origin/main   # Markdown for the pull request description
     python3 scripts/source_review.py check --base origin/main   # look for each quote on its page (uses the network)
     python3 scripts/source_review.py serve --base origin/main --reviewer NAME   # review page on this computer
-    python3 scripts/source_review.py status                     # how many grades a person has checked
+    python3 scripts/source_review.py status                     # how many grades and labels a person has checked
 
 --base limits the work to grades and links added or changed since that commit. Leave it out for every grade.
 
@@ -41,10 +41,12 @@ from urllib.parse import quote as urlquote
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host_facts import LABELS  # noqa: E402
 from watch_disclosure import UA, page_text  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 GRADES = "data/disclosure.json"
+FACTS = "data/host_facts.json"
 DECISIONS = ROOT / "data" / "source_reviews.json"
 CHECKS = ROOT / "local" / "source_checks.json"   # gitignored: what the quote check last saw
 VERDICTS = {"supports": "Supports it", "does_not_support": "Doesn't support it", "unsure": "Can't tell"}
@@ -54,7 +56,7 @@ FOUND = {"found": "quote found", "table": "every word is on the page, in another
 URL = re.compile(r"https?://[^\s\"'<>)\]\\|`]+")
 # Links in these files are generated from the curated ones, invented for tests, or not evidence.
 SKIP = re.compile(r"^(?:docs/|tests/|fixtures/|app/|\.github/|CHANGELOG\.md$|scripts/source_review\.py$|"
-                  r"data/(?:disclosure|scorecard|source_reviews|energy_gallery|calibration_leaderboard))")
+                  r"data/(?:disclosure|host_facts|scorecard|source_reviews|energy_gallery|calibration_leaderboard))")
 OWN = re.compile(r"^https?://(?:localhost|127\.|\[|\$|\{|[^/]*example\.|[^/]*\.test\b|fiacrerougieux\.github\.io|"
                  r"github\.com/fiacrerougieux/)")
 MAX_BYTES = 60_000_000
@@ -94,6 +96,28 @@ def grade_items(disc: dict) -> dict[str, dict]:
     return out
 
 
+def fact_items(doc: dict) -> dict[str, dict]:
+    """One item per host label with its own source. Labels that share a grade's source are reviewed there."""
+    out = {}
+    for company, entry in doc["hosts"].items():
+        for name, fact in entry["facts"].items():
+            if fact.get("src"):
+                key, text = f"{company} | label | {name}", LABELS[name][2][fact["value"]]
+                out[key] = {
+                    "key": key, "company": company, "model": None, "criterion": f"{name}_label", "grade": text,
+                    "meaning": LABELS[name][1], "url": fact["src"], "quote": fact["quote"],
+                    "note": fact.get("note", ""), "pages": {},
+                    "fingerprint": fingerprint(fact["value"], fact["src"], fact["quote"]),
+                }
+    return out
+
+
+def at_commit(ref: str, path: str) -> dict:
+    """A JSON file as it was in a commit, or an empty dict if it did not exist yet."""
+    shown = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True, text=True)
+    return json.loads(shown.stdout) if shown.returncode == 0 else {}
+
+
 def linked_urls(ref: str | None) -> dict[str, tuple[str, str]]:
     """url -> (file, line) for links in hand-written files, in a commit or (None) the working tree."""
     cmd = ["git", "grep", "-I", "-z", "-E", "https?://", *([ref] if ref else []), "--"]
@@ -112,11 +136,12 @@ def linked_urls(ref: str | None) -> dict[str, tuple[str, str]]:
 
 
 def items_since(base: str | None) -> list[dict]:
-    now = grade_items(json.loads((ROOT / GRADES).read_text(encoding="utf-8")))
+    now = (grade_items(json.loads((ROOT / GRADES).read_text(encoding="utf-8")))
+           | fact_items(json.loads((ROOT / FACTS).read_text(encoding="utf-8"))))
     if not base:
         return list(now.values())
     base = git("merge-base", base, "HEAD").strip()
-    before = grade_items(json.loads(git("show", f"{base}:{GRADES}")))
+    before = grade_items(json.loads(git("show", f"{base}:{GRADES}"))) | fact_items(at_commit(base, FACTS) or {"hosts": {}})
     changed = []
     for key, item in now.items():
         old = before.get(key)
@@ -350,6 +375,8 @@ def page_rows(items: list[dict], decisions: list[dict], checks: dict) -> list[di
 def question(i: dict) -> str:
     if i["criterion"] == "link":
         return "Does this source support the text it is cited for?"
+    if i["criterion"].endswith("_label"):
+        return f"Does this quote support the label “{i['grade']}”?"
     if i["url"]:
         return f"Does this quote support a grade of {i['grade']}?"
     return "Do these pages support a grade of 0?" if i["pages"] else "Is a grade of 0 right?"

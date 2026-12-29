@@ -46,6 +46,22 @@ class ItemTests(unittest.TestCase):
             "reviews": [{"criteria": ["pue"], "sources": {"Report": "https://a.test/r"}}]}}}
         self.assertEqual(sr.grade_items(disc)["Acme | pue"]["pages"], {"Report": "https://a.test/r"})
 
+    def test_labels_with_their_own_source_are_listed(self):
+        doc = {"hosts": {"Acme": {"facts": {
+            "water": {"value": "site", "src": "https://a.test/w", "quote": "WUE 0.1"},
+            "pue": {"value": "site", "grade": "pue"}, "power": {"value": "not_found"}}}}}
+        items = sr.fact_items(doc)
+        self.assertEqual(list(items), ["Acme | label | water"])
+        item = items["Acme | label | water"]
+        self.assertEqual(sr.title(item), "Acme, water label: By site or region")
+        self.assertIn("By site or region", sr.question(item))
+        before = item["fingerprint"]
+        doc["hosts"]["Acme"]["facts"]["water"]["quote"] = "WUE 0.2"
+        self.assertNotEqual(sr.fact_items(doc)["Acme | label | water"]["fingerprint"], before)
+
+    def test_a_file_missing_from_a_commit_is_empty(self):
+        self.assertEqual(sr.at_commit("HEAD", "data/no-such-file.json"), {})
+
     def test_saved_decisions_are_well_formed(self):
         for d in sr.load_decisions()["decisions"]:
             self.assertIn(d["verdict"], sr.VERDICTS)
