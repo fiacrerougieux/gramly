@@ -38,6 +38,7 @@ STEPS = (
     Step("task_study", slow=True),
     Step("routing_study", slow=True),
     Step("site_assets"),
+    Step("site_nav"),
     Step("build_review"),
     Step("scorecard", ()),
     Step("sync_web_constants", ()),

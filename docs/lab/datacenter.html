@@ -13,7 +13,7 @@
 <meta property="og:description" content="Follow the electricity through an AI data centre, from the 34.5 kV substation to the 0.8 V chip. There are 8 layers.">
 <meta property="og:image" content="https://fiacrerougieux.github.io/gramly/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../theme.css?v=1b680e7b61ca">
+<link rel="stylesheet" href="../theme.css?v=de5af904c464">
 <link rel="stylesheet" href="../dc-power-viz.css">
 <style>
 :root{--paper:var(--bg);--ink2:var(--ink);--mute:var(--secondary);--claret:var(--wine)}
@@ -45,21 +45,50 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
 </style>
 </head>
 <body>
+<!-- Menu: edit scripts/site_nav.py -->
+<a class="skip-link" href="#main-content">Skip to content</a>
 <div class="site-bar">
  <a class="brand" href="../index.html" aria-label="Gramly home">Gramly</a>
  <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
  <nav id="site-links" aria-label="Site">
-  <a href="../index.html">Rankings</a>
-  <a href="../research.html">Research</a>
-  <a href="../calculator.html">Calculator</a>
-  <a href="../tools.html">Tools</a>
-  <a href="../disclosure-index.html">Data</a>
+  <details open><summary>Rankings</summary>
+   <ul>
+    <li><a href="../index.html">Hosts and model makers</a></li>
+    <li><a href="../evidence.html">What changes a choice</a></li>
+    <li><a href="../disclosure-index.html">All the data</a></li>
+   </ul>
+  </details>
+  <details open><summary>Explainers</summary>
+   <ul>
+    <li><a href="../losses.html">Where the electricity goes</a></li>
+    <li><a href="../questions.html">Who can get an answer</a></li>
+    <li><a href="../lab/datacenter.html" aria-current="page">Power map of a data centre</a><ul><li><a href="#sankey">From the grid to the chip</a></li><li><a href="#icicle">Inside each layer</a></li><li><a href="#meter">What your meter misses</a></li><li><a href="#workload">Quiet servers</a></li><li><a href="#physics">Inside the chip</a></li></ul></li>
+    <li><a href="../copilot.html">Cache in coding sessions</a></li>
+   </ul>
+  </details>
+  <details open><summary>Tools</summary>
+   <ul>
+    <li><a href="../calculator.html">Request calculator</a></li>
+    <li><a href="../lab/gallery.html">Compare two models</a></li>
+    <li><a href="../lab/label.html">Compare providers</a></li>
+    <li><a href="../reporting.html">Monthly electricity review</a></li>
+    <li><a href="../tools.html">Command line and dashboard</a></li>
+   </ul>
+  </details>
+  <details open><summary>How accurate are we?</summary>
+   <ul>
+    <li><a href="../research.html">Our estimates against meters</a></li>
+    <li><a href="../lab/calibration.html">Estimators, run by run</a></li>
+    <li><a href="../compare.html">Estimators side by side</a></li>
+   </ul>
+  </details>
+  <p><a href="../pages.html">All pages</a><a href="https://github.com/fiacrerougieux/gramly">GitHub</a></p>
  </nav>
 </div>
-<script src="../navigation.js"></script>
+<script src="../navigation.js?v=d04844dfb1f6"></script>
 
 <div class="wrap">
-  <nav class="jump" aria-label="Tour sections">
+  <nav class="jump on-page" aria-label="Tour sections">
     <a href="#sankey">01 Flow</a>
     <a href="#icicle">02 Layers</a>
     <a href="#meter">03 Meter</a>
@@ -68,7 +97,7 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
   </nav>
 </div>
 
-<main>
+<main id="main-content" tabindex="-1">
   <section class="hero-head" id="sankey">
     <div class="wrap">
       <span class="beat-num">01 / FROM THE GRID TO THE CHIP</span>

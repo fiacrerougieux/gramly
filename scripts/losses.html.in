@@ -1,11 +1,11 @@
-<header>
+<header id="main-content" tabindex="-1">
 <p class="kicker">Gramly notes</p>
 <h1>Where does the electricity go before it reaches the chip?</h1>
 <p>Solar people have a chart for this. You start with the sunlight on the panels, take off each loss in turn, and what is left at the bottom is what you can sell. We drew the same chart for an AI data centre. In our example @SILICON@ of every 1,000 Wh at the meter reach the chip.</p>
 <p class="date">Disclosure data from <time datetime="@AS_OF@">@AS_OF_TEXT@</time></p>
 </header>
 <main>
-<h2>From the meter to the chip</h2>
+<h2 id="chip">From the meter to the chip</h2>
 <p>Say 1,000 Wh comes in at the utility meter of a rented hall full of air-cooled H100 servers. Cooling takes the biggest bite before the power even gets to a server. Then the fans, the power supplies and the processors take their share, and the GPU’s own voltage regulators take one more.</p>
 <figure>
 <h3>Of 1,000 Wh at the meter, @SILICON@ reach the chip</h3>
@@ -16,7 +16,7 @@
 </figure>
 <p>Is the grey part wasted? Not really. A GPU can’t do much without a processor, memory and a network. But it is real electricity, and an estimate that only counts the GPU leaves it out.</p>
 
-<h2>Does liquid cooling fix it?</h2>
+<h2 id="cooling">Does liquid cooling fix it?</h2>
 <p>It helps. In our two examples the cooling plant goes from @AIR_COOL@ to @LIQ_COOL@ Wh and the fans from @AIR_FANS@ to @LIQ_FANS@. Not everything shrinks though. The voltage regulators take more in the liquid-cooled hall, because the chip gets more of the power and they sit right in front of it.</p>
 <figure>
 <h3>Two halls, 1,000 Wh each</h3>
@@ -26,7 +26,7 @@
 <figcaption>Both are modelled examples. The chips are different too, so don’t put the whole gap down to cooling.</figcaption>
 </figure>
 
-<h2>Where is the meter?</h2>
+<h2 id="meter">Where is the meter?</h2>
 <p>This is the one that catches people out. Two companies can publish energy per request, both be right, and still not compare, because one read the GPU and the other counted the whole building. In our example the building uses @RATIO@ times what the GPU counter shows.</p>
 <figure>
 <h3>What each meter sees of the same 1,000 Wh</h3>
@@ -36,7 +36,7 @@
 </figure>
 <p>So when someone gives you a number, ask where the meter was. If it was at the GPU, don’t put it next to a figure for the whole data centre.</p>
 
-<h2>What does that look like for a real prompt?</h2>
+<h2 id="prompt">What does that look like for a real prompt?</h2>
 <p>Google published the split for a median Gemini Apps text prompt, which came to 0.24 Wh in May 2025. The TPU itself is only a bit more than half of it. The rest is the processors and memory next to it, the machines sitting ready in case more people turn up, and the building.</p>
 <figure>
 <h3>One prompt, four ways to count it</h3>
@@ -45,7 +45,7 @@
 <figcaption>Google’s own figures, <a href="https://arxiv.org/abs/2508.15734">August 2025</a>. They are rounded, so they add up to 101%.</figcaption>
 </figure>
 
-<h2>The evidence leaks too</h2>
+<h2 id="evidence">The evidence leaks too</h2>
 <p>We can draw the same chart for what companies tell us. Start with a host that publishes everything we look for, @MAX@ points. Then take off what the average host leaves out. What remains is @AVERAGE@ points.</p>
 <figure>
 <h3>The average host publishes @AVERAGE_SHARE@ of the evidence</h3>

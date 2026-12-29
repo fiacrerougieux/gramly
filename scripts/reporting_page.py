@@ -6,6 +6,7 @@ import re
 from string import Template
 
 from scripts.site_assets import versioned
+from scripts.site_nav import menu
 
 REPO = "https://github.com/fiacrerougieux/gramly/blob/main"
 
@@ -88,7 +89,7 @@ def render_page(data):
                 f'{r["wide_pue_switch"]} of {r["models"]} to change.')
     page = Template(Path(__file__).with_name("evidence.html.in").read_text(encoding="utf-8"))
     return page.substitute(
-        theme=versioned("theme.css"), styles=versioned("evidence.css"), script=versioned("evidence.js"),
+        menu=menu("evidence"), theme=versioned("theme.css"), styles=versioned("evidence.css"), script=versioned("evidence.js"),
         repo=REPO, date=data["index_date"], snapshot=data["snapshot"], model_count=r["models"],
         model_options=models, prompt=f'{data["workload"]["prompt_tokens"]:,}', output=data["workload"]["output_tokens"],
         endpoint_count=r["endpoints"], cap=data["price_multiple"], helped=r["helped"], gain=f'{r["reduction_pct"]:.2f}',

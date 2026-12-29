@@ -51,8 +51,8 @@ def template(page: str | None = None) -> str:
     replace(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">',
             '<meta http-equiv="Content-Security-Policy" content="__CSP__">')
     replace(r'<link rel="canonical"[^>]*>\n<link rel="icon"[^>]*>\n', '')
-    replace(r'<div class="site-bar">.*?<script src="\./navigation\.js"></script>',
-            '<div class="site-bar"><span class="brand">Gramly</span><span>Offline worksheet</span></div>')
+    replace(r'<!-- Menu: .*?<script src="\./navigation\.js[^"]*"></script>',
+            '<a class="skip-link" href="#main-content">Skip to content</a>\n<div class="site-bar"><span class="brand">Gramly</span><span>Offline worksheet</span></div>')
     replace(r'href="\./evidence.html#factors"', 'href="https://fiacrerougieux.github.io/gramly/evidence.html#factors"')
     styles = "\n".join((DOCS / name).read_text(encoding="utf-8") for name in ("theme.css", "review.css"))
     code = "\n".join((DOCS / name).read_text(encoding="utf-8") for name in ("reconciliation.js", "review.js"))

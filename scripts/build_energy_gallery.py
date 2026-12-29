@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from scripts.site_assets import versioned  # noqa: E402
+from scripts.site_nav import menu  # noqa: E402
 import token_carbon as tc  # noqa: E402
 
 DATA_DIR = ROOT / "data"
@@ -827,19 +828,8 @@ h1 span{{color:var(--accent)}}
 </style>
 </head>
 <body class="tool-page">
-<div class="site-bar">
- <a class="brand" href="../index.html" aria-label="Gramly home">Gramly</a>
- <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
- <nav id="site-links" aria-label="Site">
-  <a href="../index.html">Rankings</a>
-  <a href="../research.html">Research</a>
-  <a href="../calculator.html">Calculator</a>
-  <a href="../tools.html">Tools</a>
-  <a href="../disclosure-index.html">Data</a>
- </nav>
-</div>
-<script src="../navigation.js"></script>
-<main>
+{menu("lab/gallery")}
+<main id="main-content" tabindex="-1">
 <section class="gallery" aria-label="Energy gallery">
 <header>
   <p class="topic">Energy gallery: {summ['total_models']} models, one request of 1,000 tokens in and 1,000 out</p>

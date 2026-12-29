@@ -44,6 +44,7 @@ if str(ROOT) not in sys.path:
 import grid  # noqa: E402
 import token_carbon as tc  # noqa: E402
 from scripts.site_assets import versioned  # noqa: E402
+from scripts.site_nav import menu  # noqa: E402
 from scripts import host_facts, scorecard, validate_rankings  # noqa: E402
 from disclosure import CRITERIA_WEIGHTS, TIERS, USAGE_CRITERIA, company_grades, grade_level, grade_totals, tier_for_share  # noqa: E402
 
@@ -1412,6 +1413,7 @@ def render_rankings(index: dict[str, Any]) -> str:
             .replace("@METER@", f'{meters["in_band"]} of {meters["runs"]}')
             .replace("@ROUTER@", f'{router["abstained"]} of {router["models"]}')
             .replace("@THRESHOLD@", f'{router["threshold"]:.2f}')
+            .replace("@MENU@", menu("index"))
             .replace("@THEME@", versioned("theme.css"))
             .replace("@STYLES@", versioned("rankings.css"))
             .replace("@SCRIPT@", versioned("rankings.js"))
@@ -1514,19 +1516,8 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
 </style>
 </head>
 <body class="tool-page">
-<div class="site-bar">
- <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
- <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
- <nav id="site-links" aria-label="Site">
-  <a href="./index.html">Rankings</a>
-  <a href="./research.html">Research</a>
-  <a href="./calculator.html">Calculator</a>
-  <a href="./tools.html">Tools</a>
-  <a href="./disclosure-index.html" aria-current="page">Data</a>
- </nav>
-</div>
-<script>{(ROOT / "docs/navigation.js").read_text(encoding="utf-8")}</script>
-<main>
+{menu("disclosure-index", inline=True)}
+<main id="main-content" tabindex="-1">
 <header>
   <div class="eyebrow">Gramly &nbsp; / &nbsp; Provider data &nbsp; / &nbsp; {as_of}</div>
   <h1>The data behind the rankings</h1>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Compare energy estimators | Gramly</title>
-<link rel="stylesheet" href="./theme.css?v=1b680e7b61ca">
+<link rel="stylesheet" href="./theme.css?v=de5af904c464">
 <link rel="icon" href="./favicon.svg">
 <style>
 .field,.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -27,19 +27,48 @@ tr:first-child td{color:var(--accent);font-weight:bold}
 </style>
 </head>
 <body class="tool-page">
+<!-- Menu: edit scripts/site_nav.py -->
+<a class="skip-link" href="#main-content">Skip to content</a>
 <div class="site-bar">
  <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
  <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
  <nav id="site-links" aria-label="Site">
-  <a href="./index.html">Rankings</a>
-  <a href="./research.html">Research</a>
-  <a href="./calculator.html">Calculator</a>
-  <a href="./tools.html">Tools</a>
-  <a href="./disclosure-index.html">Data</a>
+  <details open><summary>Rankings</summary>
+   <ul>
+    <li><a href="./index.html">Hosts and model makers</a></li>
+    <li><a href="./evidence.html">What changes a choice</a></li>
+    <li><a href="./disclosure-index.html">All the data</a></li>
+   </ul>
+  </details>
+  <details open><summary>Explainers</summary>
+   <ul>
+    <li><a href="./losses.html">Where the electricity goes</a></li>
+    <li><a href="./questions.html">Who can get an answer</a></li>
+    <li><a href="./lab/datacenter.html">Power map of a data centre</a></li>
+    <li><a href="./copilot.html">Cache in coding sessions</a></li>
+   </ul>
+  </details>
+  <details open><summary>Tools</summary>
+   <ul>
+    <li><a href="./calculator.html">Request calculator</a></li>
+    <li><a href="./lab/gallery.html">Compare two models</a></li>
+    <li><a href="./lab/label.html">Compare providers</a></li>
+    <li><a href="./reporting.html">Monthly electricity review</a></li>
+    <li><a href="./tools.html">Command line and dashboard</a></li>
+   </ul>
+  </details>
+  <details open><summary>How accurate are we?</summary>
+   <ul>
+    <li><a href="./research.html">Our estimates against meters</a></li>
+    <li><a href="./lab/calibration.html">Estimators, run by run</a></li>
+    <li><a href="./compare.html" aria-current="page">Estimators side by side</a><ul><li><a href="#summary">Against a meter</a></li><li><a href="#synthetic">Why they differ</a></li><li><a href="#run">Run it yourself</a></li></ul></li>
+   </ul>
+  </details>
+  <p><a href="./pages.html">All pages</a><a href="https://github.com/fiacrerougieux/gramly">GitHub</a></p>
  </nav>
 </div>
-<script src="./navigation.js"></script>
-<main>
+<script src="./navigation.js?v=d04844dfb1f6"></script>
+<main id="main-content" tabindex="-1">
 <header>
 <div class="eyebrow">Estimates against a meter, and against each other</div>
 <h1>Which estimate comes closest?</h1>
@@ -85,7 +114,7 @@ tr:first-child td{color:var(--accent);font-weight:bold}
 <section id="decode" hidden><h2>Decode only · active IT</h2><p id="law"></p>
 <p class="note">We rewrote the Token-Energy Law equation for dense models, with 50 output tokens/s per sequence on one H100. For Gramly we share the host power in proportion and take out idle and PUE. Neither number is a measurement.</p></section>
 <section>
-<h2>Run it yourself</h2>
+<h2 id="run">Run it yourself</h2>
 <code id="command"></code>
 <p><a id="permalink">Link to this case</a> · <a id="json" download="comparison.json">Download JSON</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/estimator_comparison.csv">All pairs (CSV)</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/studies/comparison/README.md">How it works</a></p>
 <details><summary>Inputs, raw outputs and version hashes</summary><pre id="raw"></pre></details>

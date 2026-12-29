@@ -1,8 +1,6 @@
 .evidence {font-variant-numeric:tabular-nums}
 .evidence main {max-width:1020px;padding-top:36px}
 .evidence h1 {max-width:none}
-.evidence .skip {position:absolute;left:-100vw;padding:12px;background:var(--bg);color:var(--accent)}
-.evidence .skip:focus {left:1em}
 .evidence main [hidden] {display:none}
 .evidence header {padding-bottom:10px}
 .evidence h2 {font-size:clamp(28px,3vw,40px);margin-top:8px}

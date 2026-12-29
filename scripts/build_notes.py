@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts import host_facts, site_assets  # noqa: E402
+from scripts import host_facts, site_assets, site_nav  # noqa: E402
 from scripts.build_disclosure_index import _display_date  # noqa: E402
 
 CRITERIA = {
@@ -319,7 +319,7 @@ def render() -> dict[Path, str]:
     for name, title, description in pages:
         body = fill((ROOT / f"scripts/{name}.html.in").read_text(encoding="utf-8"), values)
         out[ROOT / f"docs/{name}.html"] = fill(shell, values | {
-            "TITLE": title, "DESCRIPTION": description, "FILE": f"{name}.html", "BODY": body.strip()})
+            "MENU": site_nav.menu(name), "TITLE": title, "DESCRIPTION": description, "FILE": f"{name}.html", "BODY": body.strip()})
     return out
 
 
