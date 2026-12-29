@@ -2,8 +2,6 @@
 body{margin:0;overflow-wrap:anywhere}
 main{width:90%;max-width:1240px;margin:auto}
 a{color:var(--accent);text-underline-offset:3px}
-.skip-link{position:absolute;left:-9999px}
-.skip-link:focus{left:5%;background:var(--surface);padding:12px;z-index:2}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .symbols{position:absolute}
 h1,h2,h3{font:620 2.6rem/1.07 var(--sans);letter-spacing:-.038em;text-wrap:balance;margin:0}
@@ -40,7 +38,7 @@ details{border-top:1px solid var(--rule)}
 .evidence{font-size:.91rem;padding:14px 16px 22px;background:var(--surface);border-radius:8px;margin-bottom:12px}
 time{color:var(--secondary);font-size:.78rem;white-space:nowrap}
 [hidden]{display:none!important}
-@media(max-width:68rem){
+@media(max-width:68rem) or ((min-width:76.01rem) and (max-width:84rem)){
  #criteria{grid-template-columns:repeat(4,minmax(0,1fr))}
  #criteria button{padding:12px 4px;gap:6px}
 }
@@ -170,7 +168,7 @@ summary img{flex:none}
 .bar-key>div svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.7}
 .list-head .strip span{display:grid;justify-content:center;padding-bottom:3px;border-bottom:2px solid transparent;color:var(--secondary)}
 .list-head .strip svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-@media(min-width:67rem) and (max-width:84rem){
+@media((min-width:67rem) and (max-width:76rem)) or ((min-width:92rem) and (max-width:100rem)){
  #makers .list-head .strip span:nth-last-child(-n+4) svg{width:12px}
 }
 .list-head .strip .chosen{color:var(--accent);border-color:currentColor}
@@ -213,7 +211,8 @@ div.citation{margin-top:10px;gap:6px 12px}
 .others table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .others th,.others td{padding:8px 12px 8px 0;text-align:left;font-weight:400;border-top:1px solid var(--rule)}
 .others td:last-child,.others thead th:last-child{text-align:right;padding-right:0}
-@media(max-width:72rem){
+/* The sidebar takes 16rem from 76.01rem up, so these widths have a second range. */
+@media(max-width:72rem) or ((min-width:76.01rem) and (max-width:88rem)){
  .company>summary,.list-head{gap:7px 6px;grid-template-columns:2.1rem minmax(0,1fr) 36% 3rem 2.8rem 14px}
  .list-head h3{font-size:1.2rem}
  summary strong{font-size:.92rem;gap:6px}
@@ -271,7 +270,7 @@ div.citation{margin-top:10px;gap:6px 12px}
  .review{padding:10px}
  .others th,.others td{font-size:.86rem;min-width:6rem}
 }
-@media(min-width:60.01rem) and (max-width:67rem){
+@media((min-width:60.01rem) and (max-width:67rem)) or ((min-width:76.01rem) and (max-width:92rem)){
  .company>summary,.list-head{grid-template-columns:2.1rem minmax(0,1fr) 3rem 2.8rem 14px}
  .company>summary .strip{grid-row:2;grid-column:2/-1}
  .list-head .bar-key{grid-row:3;grid-column:2/-1}

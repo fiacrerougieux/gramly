@@ -20,33 +20,22 @@ tr:last-child td{border:0}
 .plot{grid-template-columns:91px 1fr 56px;gap:6px}table{font-size:13px}th,td{padding:8px 4px}}
 </style>
 <body class="tool-page">
-<div class="site-bar">
- <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
- <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
- <nav id="site-links" aria-label="Site">
-  <a href="./index.html">Rankings</a>
-  <a href="./research.html">Research</a>
-  <a href="./calculator.html">Calculator</a>
-  <a href="./tools.html">Tools</a>
-  <a href="./disclosure-index.html">Data</a>
- </nav>
-</div>
-<script>/*navigation.js*/</script>
-<main>
+<!--menu-->
+<main id="main-content" tabindex="-1">
 <header><div class="eyebrow">Gramly &nbsp; / &nbsp; Coding agents &nbsp; / &nbsp; 1–7 June 2026</div>
 <h1>How much of a coding session comes from cache?</h1>
 <p id="lede"></p>
 <p class="note">Microsoft published a sample of GitHub Copilot agent sessions, without the enterprise ones. One message from the user can trigger several model calls. We get the token counts, but we don’t know how much electricity the servers used or where they were.</p></header>
-<section><h2>How big is a session?</h2>
+<section><h2 id="size">How big is a session?</h2>
 <label for="scope">Show sessions with</label>
 <select id="scope"><option value="all">Any token counts</option><option value="complete">Token counts on every call</option><option value="complete_40_calls">Token counts on every call, and exactly 40 calls</option><option value="matched">The ones closest to our example</option></select>
 <div aria-live="polite" id="report"></div>
 <p class="note">Our example has 40 calls, 800,000 tokens in and 12,000 out, with 90% of the input cached. The closest sessions have exactly 40 calls and are within ±25% on each token total. Each percentile is worked out on its own, so a row is not one session.</p></section>
-<section><h2>Which sessions use the cache the most?</h2>
+<section><h2 id="cache">Which sessions use the cache the most?</h2>
 <p>This uses every session with token counts. You can see how much of the prompt came from cache, and how much of the total input each group makes up.</p>
 <select id="measure" aria-label="Measure"><option value="cache_share">Share of the prompt from cache</option><option value="session_median_cache">Cache share of the median session</option><option value="volume">Share of all prompt tokens</option><option value="sessions">Share of all sessions</option><option value="gap">Cache share by time between calls</option></select>
 <div id="chart" aria-live="polite"></div><p id="axis" class="note"></p></section>
-<section><h2>Can you just assume a cache share?</h2>
+<section><h2 id="assume">Can you just assume a cache share?</h2>
 <p>We worked out the cache shares on 1–5 June and tested them on 6–7 June. Every method knows the size of the prompt. The call-count one also knows how many calls the session ended up with.</p>
 <select aria-label="Holdout sample" id="hold"><option value="observed">All sessions with some input</option><option value="complete">Only those with token counts on every call</option></select>
 <div id="score" aria-live="polite"></div>

@@ -3,8 +3,13 @@ import argparse
 import csv
 import json
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parents[1]))
+
+from scripts.site_nav import menu  # noqa: E402
+
 DEST = ROOT.parents[1] / "docs" / "copilot.html"
 
 
@@ -22,8 +27,8 @@ def render(source=ROOT / "results"):
     }
     page = (ROOT / "viewer.html.in").read_text(encoding="utf-8")
     # Keep the viewer usable when copied away from the rest of the site.
-    for name in ("theme.css", "navigation.js"):
-        page = page.replace(f"/*{name}*/", (DEST.parent / name).read_text(encoding="utf-8"))
+    page = page.replace("/*theme.css*/", (DEST.parent / "theme.css").read_text(encoding="utf-8"))
+    page = page.replace("<!--menu-->", menu("copilot", inline=True))
     return page.replace("/*DATA*/", json.dumps(payload).replace("<", r"\u003c"))
 
 

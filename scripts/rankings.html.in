@@ -12,19 +12,7 @@
 <meta property="og:title" content="Which AI companies publish their energy use? | Gramly">
 </head>
 <body class="rankings">
-<a href="#main-content" class="skip-link">Skip to content</a>
-<div class="site-bar">
- <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
- <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
- <nav id="site-links" aria-label="Site">
-  <a href="./index.html" aria-current="page">Rankings</a>
-  <a href="./research.html">Research</a>
-  <a href="./calculator.html">Calculator</a>
-  <a href="./tools.html">Tools</a>
-  <a href="./disclosure-index.html">Data</a>
- </nav>
-</div>
-<script src="./navigation.js"></script>
+@MENU@
 <main id="main-content" tabindex="-1">
 <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
  <symbol id="per_request_energy" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></symbol>

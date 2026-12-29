@@ -1,5 +1,3 @@
-.review .skip { position: absolute; top: -10em; left: 5%; padding: 12px; background: var(--bg); color: var(--accent); z-index: 2 }
-.review .skip:focus { top: 10px }
 .review [hidden] { display: none !important }
 .review main { font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 .review :is(header, .section-head, .actions, .notice, .gauge-labels) { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between }

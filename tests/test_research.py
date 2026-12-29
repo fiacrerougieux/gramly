@@ -6,6 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 from urllib.parse import unquote
+from scripts import site_nav
 from scripts.site_assets import versioned
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,30 +45,32 @@ class ResearchTests(unittest.TestCase):
             if path.parent.name == "docs" and path.stem in {"gallery", "label", "datacenter", "calibration"}:
                 continue
             page = path.read_text()
+            self.assertIn(site_nav.menu(path.relative_to(ROOT / "docs").with_suffix("").as_posix(),
+                                        inline=path.stem in {"disclosure-index", "calibration", "copilot"}), page)
             if path.stem in {"disclosure-index", "calibration", "copilot"}:
                 for asset in ("theme.css", "navigation.js"):
                     self.assertIn((ROOT / "docs" / asset).read_text(), page)
             else:
                 prefix = "../" if path.parent.name == "lab" else "./"
                 self.assertIn(f'<link rel="stylesheet" href="{prefix}{versioned("theme.css")}">', page)
-                self.assertIn(f'<script src="{prefix}navigation.js"></script>', page)
+                self.assertIn(f'<script src="{prefix}{versioned("navigation.js")}"></script>', page)
             self.assertIn('aria-label="Gramly home">Gramly</a>', page)
             self.assertIn('hidden aria-expanded="false" aria-controls="site-links"', page)
             self.assertEqual(page.count('id="site-links"'), 1)
             nav = page.split('<nav id="site-links"', 1)[1].split("</nav>", 1)[0]
-            self.assertEqual(re.findall(r'>([^<]+)</a>', nav),
-                             ["Rankings", "Research", "Calculator", "Tools", "Data"], path)
-            for link in re.findall('href="([^"]+)"', nav):
+            self.assertEqual(nav.count('aria-current="page"'), 1, path)
+            self.assertEqual(page.count('>Skip to '), 1, path)
+            for link in re.findall('href="([^"#:]+)"', nav):
                 self.assertTrue((path.parent / link).is_file(), link)
-            for target in re.findall('href="#([^"]+)"', nav):
-                self.assertIn(f'id="{target}"', page)
+            for target in ["main-content", *re.findall('href="#([^"]+)"', nav)]:
+                self.assertEqual(len(re.findall(f'id="?{target}[" >]', page)), 1, (path, target))
 
     def test_calculator_and_lab_redirects(self):
         page = (ROOT / "docs/calculator.html").read_text()
         self.assertEqual(page.count("<h1>"), 1)
         self.assertLess(page.index('id="tools"'), page.index('id="why"'))
         for name in ("gallery", "label", "datacenter", "calibration"):
-            self.assertNotIn(name + ".html", page)
+            self.assertNotIn(name + ".html", page.split("</nav>", 1)[1])  # below the site menu
             old = ROOT / "docs" / (name + ".html")
             self.assertIn(f'"./lab/{old.name}" + location.search + location.hash', old.read_text())
             target = old.parent / "lab" / old.name

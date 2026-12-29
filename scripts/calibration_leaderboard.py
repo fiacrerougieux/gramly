@@ -45,6 +45,7 @@ from scripts.serving_candidate import (  # noqa: E402
     estimate as gramly_wall_candidate,
     with_rate as gramly_wall_measured_tps,
 )
+from scripts.site_nav import menu  # noqa: E402
 from scripts.validate_candidate import references as load_mlperf_references, wall_rows  # noqa: E402
 
 INPUT_FILES = [
@@ -956,19 +957,8 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
 </style>
 </head>
 <body class="tool-page">
-<div class="site-bar">
- <a class="brand" href="../index.html" aria-label="Gramly home">Gramly</a>
- <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
- <nav id="site-links" aria-label="Site">
-  <a href="../index.html">Rankings</a>
-  <a href="../research.html">Research</a>
-  <a href="../calculator.html">Calculator</a>
-  <a href="../tools.html">Tools</a>
-  <a href="../disclosure-index.html">Data</a>
- </nav>
-</div>
-<script>{(ROOT / "docs/navigation.js").read_text(encoding="utf-8")}</script>
-<main>
+{menu("lab/calibration", inline=True)}
+<main id="main-content" tabindex="-1">
 <header>
   <div class="eyebrow">Gramly &nbsp; / &nbsp; Estimates against meters &nbsp; / &nbsp; v{ver}</div>
   <h1>Which estimator is closest to the meter?</h1>

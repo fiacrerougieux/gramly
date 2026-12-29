@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 BASE = "http://localhost/gramly/"
-PAGES = ("index", "calculator", "tools", "research", "losses", "questions", "evidence", "reporting", "copilot", "compare", "disclosure-index",
+PAGES = ("index", "pages", "calculator", "tools", "research", "losses", "questions", "evidence", "reporting", "copilot", "compare", "disclosure-index",
          "lab/gallery", "lab/calibration", "lab/datacenter", "lab/label")
 WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 sys.path.insert(0, str(DOCS.parent))
@@ -341,35 +341,54 @@ def check(browser):
     page.set_default_timeout(5000)
     menu = page.locator(".site-bar button")
     nav = page.locator("#site-links")
-    for name in ("index", "calculator", "tools", "gallery", "research", "losses", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
-        for width in (320, 390, 768, 1088, 1089, 1440):
+    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
+        for width in (320, 390, 768, 1216, 1217, 1440):
             page.set_viewport_size({"width": width, "height": 800})
             page.emulate_media(color_scheme="dark" if width % 3 else "light")
             page.goto(BASE + name + ".html")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (name, width)
-            if width <= 1088:
+            phone = width <= 1216
+            if phone:
                 assert not nav.is_visible()
                 menu.tap()
+                assert nav.locator("details[open]").count() == (name != "pages"), (name, width)
+            else:
+                assert not menu.is_visible() and nav.locator("details:not([open])").count() == 0
+                bar = page.locator(".site-bar").bounding_box()
+                assert bar["x"] == bar["y"] == 0 and page.locator("main").bounding_box()["x"] >= bar["width"], (name, width)
+                assert nav.locator("[aria-current]").evaluate(
+                    "a => a.getBoundingClientRect().bottom <= innerHeight"), (name, width)
             assert nav.is_visible()
-            assert nav.evaluate("""nav => [...nav.children].every(a => {
+            assert nav.evaluate("""(nav, height) => [...nav.querySelectorAll('a, summary')].filter(a => a.checkVisibility()).every((a, _, all) => {
               const r = a.getBoundingClientRect();
-              return r.height >= 44 && r.left >= 0 && r.right <= innerWidth &&
+              return r.height >= height && r.left >= 0 && r.right <= innerWidth && a.scrollWidth <= a.clientWidth &&
                 (a.pathname !== location.pathname || !a.hash || document.getElementById(a.hash.slice(1))) &&
-                [...nav.children].every(b => {
+                all.every(b => {
                   const s = b.getBoundingClientRect();
                   return a === b || r.right <= s.left || r.left >= s.right ||
-                         r.top >= s.bottom || r.bottom <= s.top;
+                         r.top >= s.bottom || r.bottom <= s.top ||
+                         (height < 44 && (a.closest('p') || b.closest('p')));  // stays put while the list scrolls
                 });
-            })"""), (name, width)
-            if width <= 1088:
-                nav.locator("a").first.focus()
+            })""", 44 if phone else 28), (name, width)
+            if phone:
+                nav.locator("summary").first.focus()
                 page.keyboard.press("Escape")
                 assert not nav.is_visible() and menu.evaluate("b => b === document.activeElement")
         if name != "calculator":
-            nav.get_by_text("Calculator", exact=True).click()
+            nav.get_by_text("Request calculator", exact=True).click()
             page.wait_for_url(BASE + "calculator.html")
             assert page.locator("#big").inner_text()
         print(name, "layout OK", flush=True)
+
+    # A folded group stays folded on the next page, unless it holds that page.
+    page.goto(BASE + "pages.html")
+    for group in ("Rankings", "Tools"):
+        nav.locator("summary", has_text=group).press("Enter")
+    page.goto(BASE + "calculator.html")
+    assert nav.locator("details:not([open]) summary").all_text_contents() == ["Rankings"]
+    page.keyboard.press("Tab")
+    assert page.locator(".skip-link").evaluate("a => a === document.activeElement && a.getBoundingClientRect().left >= 0")
+    page.evaluate("localStorage.clear()")
 
     page.set_viewport_size({"width": 360, "height": 740})
     check_evidence(page)
@@ -520,14 +539,15 @@ def check(browser):
     assert page.locator("#estimator-plot .dots i").count() == 4 * 18
     assert "1 of 18" in page.locator("#coverage").inner_text()
     assert runs.locator("strong").first.inner_text().endswith(" J")
-    for summary in page.locator("summary").all():
+    for summary in page.locator("main summary").all():
         summary.focus()
         page.keyboard.press("Enter")
         assert summary.evaluate("s => s.parentElement.open")
     page.goto(BASE)
     menu.focus()
     page.keyboard.press("Enter")
-    nav.get_by_text("Calculator", exact=True).click()
+    nav.locator("summary", has_text="Tools").press("Enter")
+    nav.get_by_text("Request calculator", exact=True).click()
     page.wait_for_url(BASE + "calculator.html")
     assert not nav.is_visible()
     output = page.locator("#big")
@@ -608,7 +628,7 @@ def check(browser):
         menu.click()
         assert nav.is_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
-        for link in nav.locator("a").all():
+        for link in nav.locator("a:visible, summary").all():
             assert link.evaluate("a => a.scrollWidth <= a.clientWidth")
         # A company name squeezed into a sliver breaks one letter per line without widening the page.
         assert page.locator(".company > summary strong").evaluate_all("names => names.every(n => n.clientWidth >= 150)"), name
@@ -616,7 +636,7 @@ def check(browser):
     page.close()
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
     static.route("**/*", serve)
-    for name in ("index", "calculator", "tools", "gallery", "research", "losses", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot"):
+    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
         static.goto(BASE + ("lab/" if name in {"gallery", "label", "calibration", "datacenter"} else "") + name + ".html")
         assert static.locator("#site-links").is_visible()
         assert not static.locator(".site-bar button").is_visible()

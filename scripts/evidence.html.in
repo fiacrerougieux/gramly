@@ -11,24 +11,12 @@
 <link rel="stylesheet" href="./$styles">
 </head>
 <body class="tool-page evidence">
-<a class="skip" href="#main-content">Skip to content</a>
-<div class="site-bar">
- <a class="brand" href="./index.html" aria-label="Gramly home">Gramly</a>
- <button type="button" hidden aria-expanded="false" aria-controls="site-links">Menu</button>
- <nav id="site-links" aria-label="Site">
-  <a href="./index.html">Rankings</a>
-  <a href="./research.html">Research</a>
-  <a href="./calculator.html">Calculator</a>
-  <a href="./tools.html">Tools</a>
-  <a href="./disclosure-index.html">Data</a>
- </nav>
-</div>
-<script src="./navigation.js"></script>
+$menu
 <main id="main-content" tabindex="-1">
 <header>
  <div class="eyebrow">Gramly research · Inference</div>
  <h1>Which disclosures change a choice?</h1>
- <nav class="section-links" aria-label="Study sections">
+ <nav class="section-links on-page" aria-label="Study sections">
   <a href="#routing">Routing</a><a href="#fields">Evidence</a><a href="#factors">Factors</a><a href="#downloads">Files</a>
  </nav>
 </header>

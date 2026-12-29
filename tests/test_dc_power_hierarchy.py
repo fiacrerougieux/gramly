@@ -134,7 +134,7 @@ class TestDataCentrePowerHierarchy(unittest.TestCase):
             self.assertIn(marker, html)
         index_text = INDEX_HTML.read_text(encoding="utf-8")
         self.assertNotIn('id="dc-compact"', index_text)
-        self.assertNotIn("datacenter.html", index_text)
+        self.assertNotIn("datacenter.html", index_text.split("</nav>", 1)[1])  # below the site menu
         self.assertTrue(VENDOR_D3.exists() and VENDOR_D3.stat().st_size > 100_000)
         self.assertTrue(VENDOR_SANKEY.exists() and VENDOR_SANKEY.stat().st_size > 2_000)
 

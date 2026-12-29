@@ -95,6 +95,17 @@ figcaption{margin-top:16px;padding-top:10px;border-top:1px solid var(--rule);fon
 .wall tfoot :is(th,td){font-weight:600;height:auto;padding-top:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 footer{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:56px;padding:20px 0 40px;border-top:1px solid var(--rule);font-size:.9rem}
+.all-pages section{display:grid;grid-template-columns:1fr 2.2fr;gap:8px 32px;border-top:2px solid var(--ink);padding:18px 0 28px}
+.all-pages h2{margin:0;font-size:1.4rem;line-height:1.2}
+.all-pages main ul{margin:0;padding:0;list-style:none}
+.all-pages main li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 20px;align-items:center;border-top:1px solid var(--rule)}
+.all-pages main li:first-child{border-top:0}
+.all-pages main li a{display:flex;align-items:center;min-height:44px;font-weight:600}
+.all-pages main li span{padding:10px 0;font-size:.95rem;line-height:1.4;color:var(--secondary)}
+@media(max-width:52rem){
+ .all-pages section,.all-pages main li{grid-template-columns:minmax(0,1fr)}
+ .all-pages main li span{padding:0 0 12px}
+}
 @media(max-width:40rem){
  .loss{height:var(--hn)}.loss svg.wide{display:none}.loss svg.narrow{display:block}
  .loss li{top:var(--yn);left:158px;font-size:.9rem}.loss li b{font-size:.96rem}
