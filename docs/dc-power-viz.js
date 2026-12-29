@@ -927,6 +927,7 @@
         .join("g")
         .attr("tabindex", 0)
         .attr("role", "button")
+        .attr("aria-label", (d) => `${d.data.label} (${d.data.tier}, ${(d.value * 100).toFixed(1)}%)`)
         .style("cursor", "pointer");
 
       const rectSel = cell
