@@ -319,7 +319,8 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
                    cache_warm: bool = True,
                    speculative: str | None = None) -> EndpointScore | None:
     """Resolve an OpenRouter endpoint object into a scored carbon candidate."""
-    provider = ep.get("provider_name") or ""
+    provider = tc.provider_key(ep.get("provider_name")) or ""
+    tc.require_text(model or ep.get("model_id") or "", provider, ep.get("workload"))
     tag = ep.get("tag") or provider.lower().replace(" ", "-")
     raw_q = ep.get("quantization")
     ep_q = None if (not raw_q or str(raw_q).lower() == "unknown") else str(raw_q).lower()
@@ -329,7 +330,8 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
     raw_model = model or ep.get("model_id")
     resolved_model = tc.resolve_model_id(raw_model) if raw_model else None
 
-    cand_zones, conf = tc.candidate_zones(provider, tag, data_region, at_iso)
+    cand_zones, conf = tc.candidate_zones(provider, tag, data_region or ep.get("data_region"), at_iso,
+                                           endpoint_region=ep.get("endpoint_region"))
     conf = conf or "unknown"
 
     grid_vals = [tc.grid_intensity(z, at_iso) for z in cand_zones]

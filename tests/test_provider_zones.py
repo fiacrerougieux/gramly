@@ -13,10 +13,10 @@ CODES = json.loads((HERE / "zone_codes.json").read_text())
 # Zones with data without paid or extra keys: EIA (US), NESO (GB), or a sourced annual fallback value.
 KNOWN = {z for z in CODES["eia"] if z.startswith("US-")} | set(tc.FALLBACK_INTENSITY) | {"GB"}
 SNAPSHOT = HERE / "data" / "openrouter_snapshot_2026-12-04" / "providers.json"
-# Providers added to live OpenRouter /api/v1/providers after the 2026-12-04 snapshot (verified 2026-12-22).
-POST_SNAPSHOT_PROVIDERS = {"Nscale"}
-# Ranked hosts that sell through their own API and are not on OpenRouter.
-DIRECT_HOSTS = {"Neuralwatt", "GreenPT"}
+# Providers added to live OpenRouter /api/v1/providers after the 2026-12-04 snapshot (checked through 2026-12-29).
+POST_SNAPSHOT_PROVIDERS = {"Nscale", "Inworld", "Hyperbolic", "Celeris"}
+# Direct hosts that sell through their own API and are not on OpenRouter.
+DIRECT_HOSTS = {"Neuralwatt", "GreenPT", "Scaleway Serverless"}
 CONFIDENCE = {"official", "declared", "reported", "inferred", "unknown"}
 
 

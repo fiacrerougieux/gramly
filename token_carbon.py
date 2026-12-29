@@ -56,6 +56,8 @@ __all__ = [
     "NON_GPU_IDLE_FLOORS",
     "power_breakdown",
     "grid_intensity",
+    "provider_key",
+    "unsupported_workload",
     "provider_zones",
     "candidate_zones",
     "provider_pue",
@@ -580,6 +582,30 @@ NON_GPU_PROVIDERS: dict[str, str] = {
 }
 
 # --- External JSON reference tables -----------------------------------------
+CATALOGUE = json.loads((DATA / "provider_catalogue.json").read_text(encoding="utf-8"))
+
+
+def _provider_aliases(services: dict) -> dict[str, str]:
+    aliases: dict[str, str] = {}
+    for key, service in services.items():
+        for alias in (key, service["label"], service.get("slug", key)):
+            if aliases.setdefault(alias.casefold(), key) != key:
+                raise ValueError(f"Ambiguous provider alias {alias!r}")
+    return aliases
+
+
+PROVIDER_ALIASES = _provider_aliases(CATALOGUE["services"])
+SPECIALIST_PROVIDERS = {
+    key: ", ".join(service["outputs"]) for key, service in CATALOGUE["services"].items()
+    if service["outputs"] and "text" not in service["outputs"]
+}
+
+
+def provider_key(provider: str | None) -> str | None:
+    """Resolve a service label or registry slug. Never infer a host from its parent."""
+    return PROVIDER_ALIASES.get((provider or "").strip().casefold(), provider)
+
+
 _DB = json.loads((DATA / "provider_zones.json").read_text())
 PROVIDER_ZONES: dict[str, dict] = _DB["providers"]
 GROUP_WEIGHTS: dict[str, dict[str, float]] = _DB.get("group_weights", {})
@@ -711,7 +737,7 @@ def _rack_profile_for_hardware(hardware_class: str | None) -> str:
 
 def pue_meter_boundary(provider: str | None, pue_source: str | None = None) -> dict[str, str | bool]:
     """Return ISO/IEC 30134-2 PUE category metadata for a provider/source."""
-    p_entry = PROVIDER_ZONES.get(provider or "") or {}
+    p_entry = PROVIDER_ZONES.get(provider_key(provider) or "") or {}
     raw_cat = p_entry.get("pue_category")
     if pue_source == "user":
         cat = "user_supplied"
@@ -920,6 +946,22 @@ def resolve_model_id(model: str) -> str:
             low = low[:-len(suffix)]
             break
     return _MODEL_ALIASES.get(low, low)
+
+
+def unsupported_workload(model: str, provider: str | None = None,
+                         workload: str | None = None) -> str | None:
+    """Return a reason for withholding a text estimate, including for custom sizes."""
+    if workload and workload not in ("text", "autoregressive_text"):
+        return workload
+    models = CATALOGUE["specialist_models"]
+    return (models.get(model.strip().lower()) or models.get(resolve_model_id(model))
+            or SPECIALIST_PROVIDERS.get(provider_key(provider) or ""))
+
+
+def require_text(model: str, provider: str | None, workload: str | None = None) -> None:
+    reason = unsupported_workload(model, provider, workload)
+    if reason:
+        raise ValueError(f"Unsupported workload: {reason}. The estimator covers text generation only.")
 
 
 def model_arch(model: str, total_b: float, active_b: float) -> str:
@@ -1142,7 +1184,7 @@ def provider_pue_band(provider: str | None, zones: list[str] | None = None) -> t
     Published fleet PUEs carry a non-zero empirical band rather than zero-width points;
     per-region/campus overrides (pue_by_zone) apply when matching candidate zones are supplied.
     """
-    e = PROVIDER_ZONES.get(provider or "")
+    e = PROVIDER_ZONES.get(provider_key(provider) or "")
     if not e:
         return DEFAULT_PUE_BAND, "default_band"
 
@@ -1191,7 +1233,7 @@ def provider_pue(provider: str | None, zones: list[str] | None = None) -> float:
 
 def provider_btm_spec(provider: str | None) -> dict | None:
     """Return structured zone-scoped behind-the-meter gas blend config if reported."""
-    e = PROVIDER_ZONES.get(provider or "")
+    e = PROVIDER_ZONES.get(provider_key(provider) or "")
     if not e:
         return None
     if e.get("btm"):
@@ -1201,7 +1243,7 @@ def provider_btm_spec(provider: str | None) -> dict | None:
 
 def provider_btm(provider: str | None) -> bool:
     """True if behind-the-meter fossil power is reported for this provider."""
-    e = PROVIDER_ZONES.get(provider or "")
+    e = PROVIDER_ZONES.get(provider_key(provider) or "")
     return bool(e and (e.get("btm") or e.get("btm_power")))
 
 
@@ -1245,7 +1287,7 @@ def blend_zone_intensity(grid_entry: dict, btm_spec: dict | None,
 # --- Provider renewable contracts (accounting overlay; never the headline) ---
 def provider_procurement(provider: str | None) -> dict | None:
     """Renewable-contract disclosure block from provider_zones.json, if any."""
-    e = PROVIDER_ZONES.get(provider or "")
+    e = PROVIDER_ZONES.get(provider_key(provider) or "")
     return (e or {}).get("procurement")
 
 
@@ -1255,7 +1297,7 @@ def provider_serves(provider: str | None, endpoint_tag: str | None,
 
     served is None when the provider or tag has no checked catalogue.
     """
-    sv = (PROVIDER_ZONES.get(provider or "") or {}).get("serves")
+    sv = (PROVIDER_ZONES.get(provider_key(provider) or "") or {}).get("serves")
     if not sv or not endpoint_tag or "/" not in endpoint_tag:
         return None, None, None
     for seg in (s.lower() for s in endpoint_tag.split("/")[1:]):
@@ -1363,7 +1405,7 @@ def zone_weights(resolved_zones: list[str], provider: str | None = None) -> dict
     if len(resolved_zones) <= 1:
         return None
     zset = set(resolved_zones)
-    e = PROVIDER_ZONES.get(provider or "")
+    e = PROVIDER_ZONES.get(provider_key(provider) or "")
     pw = e.get("zone_weights") if e else None
     if pw and all((z in pw and pw[z] > 0) for z in zset):
         return {z: float(pw[z]) for z in zset}
@@ -1418,7 +1460,7 @@ def provider_zones(provider: str | None, endpoint_tag: str | None = None,
 
     None when the provider is not listed, or when none of its listed sites was serving at at_iso.
     """
-    e = PROVIDER_ZONES.get(provider or "")
+    e = PROVIDER_ZONES.get(provider_key(provider) or "")
     if not e:
         return None
     tags = e.get("tags", {})
@@ -1493,6 +1535,7 @@ def _weights_from_spec(spec: str | dict[str, float]) -> dict[str, float]:
 def resolve_hardware(provider: str | None, model: str, total_b: float, active_b: float,
                      hardware: str | None = None, quant_bits: int = QUANT_BITS) -> dict:
     """Resolve target GPU family (or weighted fleet mix) and H100-relative multiplier band."""
+    provider = provider_key(provider)
     is_moe = active_b < 0.99 * total_b
     is_large_moe = is_moe and total_b >= 100.0
     hw_specs = PROVIDER_HARDWARE.get("hardware", {})
@@ -2120,6 +2163,8 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         the fewest GPUs that hold the model (reports/GPU count validation.md). Hardware emissions scale with the
         count at the same request time, so they run high if the extra GPUs also made the reply faster.
     """
+    require_text(model, provider)
+    provider = provider_key(provider)
     if serving_regime not in SERVING_REGIME_BATCH:
         raise ValueError(
             f"Unknown serving_regime {serving_regime!r}; expected one of {sorted(SERVING_REGIME_BATCH)}"
@@ -2828,15 +2873,35 @@ def _grid_factor_provenance(valid_grid: list[dict]) -> dict:
 
 
 def candidate_zones(provider: str | None, endpoint_tag: str | None = None,
-                    data_region: str | None = None, at_iso: str | None = None
+                    data_region: str | None = None, at_iso: str | None = None,
+                    *, endpoint_region: str | None = None
                     ) -> tuple[list[str], str | None]:
     """The one location resolver every entry point uses: (zones, provider-table confidence).
 
-    The endpoint tag, then the data region, then the provider's listed sites, each filtered to the
+    A recognised endpoint region, then the tag, data region and provider's listed sites, each filtered to the
     sites serving at at_iso. With no match the zones are DEFAULT_CANDIDATES and the confidence is None.
     footprint(), the router and the advisor all call this, so one call resolves to one place.
     """
     hit = provider_zones(provider, endpoint_tag, data_region, at_iso)
+    # Accept only exact cloud region codes already documented for this provider.
+    # A broad routing boundary cannot establish a specific execution region.
+    if endpoint_region:
+        tags = PROVIDER_ZONES.get(provider_key(provider) or "", {}).get("tags", {})
+        for code, sites in tags.items():
+            if len(sites) != 1 or not sites[0].endswith(":" + code):
+                continue
+            if endpoint_region not in (code, sites[0]):
+                continue
+            observed = provider_zones(provider, "observed/" + code, None, at_iso)
+            if observed and observed[0] == sites:
+                constraints = [tags[s] for s in (endpoint_tag or "").lower().split("/")[1:]
+                               if s in tags and s != "global"]
+                boundary = {"us": "us", "europe": "eu", "eu": "eu"}.get(data_region or "")
+                # A provider default (e.g. Ireland) is not the full European boundary.
+                area = "us" if code.startswith("us-") else "eu" if code.startswith(("eu-", "europe-")) or code == "swedencentral" else None
+                if (boundary and area and area != boundary) or any(sites[0] not in allowed for allowed in constraints):
+                    raise ValueError("Conflicting endpoint_region and routing metadata")
+                return list(sites), f"reported endpoint_region {code}"
     if hit:
         return list(hit[0]), hit[1]
     return list(DEFAULT_CANDIDATES), None
@@ -2942,6 +3007,8 @@ def normalize_response(response, *, provider: str | None = None, model: str | No
     if not isinstance(d, dict):
         raise ValueError("response must be a dict or SDK response object")
 
+    require_text(str(model or d.get("model") or ""), provider or d.get("provider_name")
+                 or d.get("provider"), d.get("workload"))
     # OpenRouter /generation record passed straight through.
     if any(k in d for k in ("native_tokens_prompt", "tokens_prompt", "native_tokens_completion", "tokens_completion")):
         gen = dict(d)
@@ -3057,6 +3124,9 @@ def normalize_response(response, *, provider: str | None = None, model: str | No
     }
     if ts:
         gen["created_at"] = ts
+    for region_key in ("endpoint_region", "data_region"):
+        if d.get(region_key):
+            gen[region_key] = d[region_key]
     usage_extra = {"prompt_tokens_details": {"cache_write_tokens": cache_write}} if cache_write else {}
     return gen, usage_extra
 
@@ -3133,7 +3203,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     """Build a footprint from an OpenRouter /generation record."""
     raw_model = gen["model"]
     model = resolve_model_id(raw_model)
-    provider = gen.get("provider_name")
+    provider = provider_key(gen.get("provider_name"))
+    require_text(model, provider, gen.get("workload"))
     notes = []
     if raw_model != model:
         notes.append(f"normalized OpenRouter model slug {raw_model!r} -> {model!r}")
@@ -3253,7 +3324,8 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
 
     if zones:
         conf = "user-specified"
-    elif (hit := candidate_zones(provider, endpoint_tag, gen.get("data_region"), gen.get("created_at")))[1]:
+    elif (hit := candidate_zones(provider, endpoint_tag, gen.get("data_region"), gen.get("created_at"),
+                                 endpoint_region=gen.get("endpoint_region")))[1]:
         zones, hit_conf = hit
         conf = f"provider table: {hit_conf}"
         served, s_note, s_asof = provider_serves(provider, endpoint_tag, model)
@@ -3438,7 +3510,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     cviews = None if conf == "user-specified" else contract_views(
         provider, list(zip(zones, raw_grid_vals)), (e_req_low, e_req, e_req_high), btm_spec, at)
 
-    p_entry = PROVIDER_ZONES.get(provider or "") or {}
+    p_entry = PROVIDER_ZONES.get(provider_key(provider) or "") or {}
     rack_prof = _rack_profile_for_hardware(est["hardware_class"])
     used_idle = 1.0 if server_profile else IDLE_OVERHEAD_MID
     pb = power_breakdown(

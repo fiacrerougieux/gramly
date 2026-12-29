@@ -6,7 +6,7 @@ Checks three things and writes a Markdown report:
      Only sentences that mention energy, emissions, location or efficiency terms are compared,
      so layout, cookie-banner and navigation changes do not raise an alert. State keeps hashes
      of those sentences, never page text.
-  2. OpenRouter's public provider list: the self-declared `datacenters` field per provider.
+  2. OpenRouter's public provider list: registry changes, mapping gaps and declared data centres.
   3. Review gaps: grades older than --max-age-days or awaiting a failed recheck.
 
 It never changes a grade. With --update it rewrites data/disclosure_watch.json so the next run
@@ -177,7 +177,40 @@ def check_pages(disc: dict, state: dict, fetcher=fetch) -> tuple[dict, list[dict
     return new_pages, events
 
 
-def check_openrouter(disc: dict, state: dict, fetcher=fetch) -> tuple[dict, list[dict]]:
+def registry_changes(rows: list[dict], previous: dict, services: dict, mapped: set[str]) -> tuple[dict, list[dict]]:
+    """Compare stable registry slugs. Retain absent keys even on a truncated fetch."""
+    known = {s["slug"]: name for name, s in services.items() if s.get("slug")}
+    prior = previous.get("names", known)
+    current = {}
+    for row in rows:
+        slug, name = row.get("slug"), row.get("name")
+        if (not isinstance(slug, str) or not slug.strip() or slug in current
+                or not isinstance(name, str) or not name.strip()):
+            return previous, [{"kind": "unreachable", "url": OPENROUTER_PROVIDERS,
+                               "status": "invalid registry identity", "providers": []}]
+        current[slug] = name
+    if not current:
+        return previous, []
+    changes = []
+    aliases = {s["label"].casefold(): k for k, s in services.items()}
+    for slug, name in sorted(current.items()):
+        if slug not in prior:
+            alias = aliases.get(name.casefold())
+            changes.append(f"New slug {slug} for {name}" + (f", possible alias of {alias}" if alias else ""))
+        elif name != prior[slug]:
+            changes.append(f"Name changed for {slug} from {prior[slug]} to {name}")
+    missing = sorted(prior.keys() - current.keys())
+    if missing and missing != previous.get("missing"):
+        changes.append("Absent from response, check for truncation or inactivity: " + ", ".join(missing))
+    gaps = sorted(name for name in current.values() if name not in mapped and
+                  services.get(name, {}).get("status") != "registry only")
+    if gaps != previous.get("unmapped", []) and gaps:
+        changes.append("Without location mappings, including specialist services: " + ", ".join(gaps))
+    events = [{"kind": "catalogue", "providers": [], "detail": change} for change in changes]
+    return {"names": {**prior, **current}, "missing": missing, "unmapped": gaps}, events
+
+
+def check_openrouter(disc: dict, state: dict, fetcher=fetch, *, registry: dict | None = None) -> tuple[dict, list[dict]]:
     status, _, raw = fetcher(OPENROUTER_PROVIDERS)
     prev = state.get("openrouter", {})
     def unavailable(reason: str | int) -> tuple[dict, list[dict]]:
@@ -199,6 +232,8 @@ def check_openrouter(disc: dict, state: dict, fetcher=fetch) -> tuple[dict, list
         if not isinstance(row, dict) or not isinstance(row.get("name"), str):
             return unavailable("invalid provider")
         name = names.get(row["name"].casefold())
+        if registry is not None and not name:
+            name = row["name"]
         if not name or "datacenters" not in row:
             continue
         sites = row["datacenters"]
@@ -207,12 +242,20 @@ def check_openrouter(disc: dict, state: dict, fetcher=fetch) -> tuple[dict, list
         if not isinstance(sites, list) or not all(isinstance(site, str) for site in sites):
             return unavailable("invalid data centre list")
         current[name] = sorted(sites)
-    if not current:
+    if not current and (registry is None or not payload["data"]):
         return unavailable("no matching data centre lists")
     events = []
     for n, dcs in sorted(current.items()):
         if n in prev and prev[n] != dcs:
             events.append({"kind": "openrouter", "providers": [n], "before": prev[n], "after": dcs})
+    if registry is not None:
+        services = json.loads((ROOT / "data/provider_catalogue.json").read_text(encoding="utf-8"))["services"]
+        mapped = json.loads((ROOT / "data/provider_zones.json").read_text())["providers"]
+        snapshot, changes = registry_changes(payload["data"], registry, services, set(mapped))
+        if any(change["kind"] == "unreachable" for change in changes):
+            return prev, changes
+        registry.update(snapshot)
+        events.extend(changes)
     return {**prev, **current}, events
 
 
@@ -235,6 +278,12 @@ def render(events: list[dict], today: dt.date) -> str:
     lines = [f"# Disclosure watch, {today.isoformat()}", ""]
     if not events:
         lines.append("No disclosure-relevant changes.")
+    catalogue = [e for e in events if e["kind"] == "catalogue"]
+    if catalogue:
+        lines += ["## Service catalogue review", ""]
+        for event in catalogue:
+            lines.append("    " + " ".join(event["detail"].split()))
+        lines.append("")
     if by["incomplete"]:
         lines += ["## Recheck incomplete", "", "Open the source again before updating the last successful check.", ""]
         for e in by["incomplete"]:
@@ -280,7 +329,8 @@ def main(argv: list[str] | None = None) -> int:
     disc = json.loads(DISCLOSURE.read_text())
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     pages, ev_p = check_pages(disc, state)
-    orr, ev_o = check_openrouter(disc, state)
+    registry = dict(state.get("registry", {}))
+    orr, ev_o = check_openrouter(disc, state, registry=registry)
     events = ev_p + ev_o + check_stale(disc, today, a.max_age_days)
     report = render(events, today)
     if a.report:
@@ -288,10 +338,10 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(report)
     if a.update:
-        STATE.write_text(json.dumps({"checked": today.isoformat(), "pages": pages, "openrouter": orr},
+        STATE.write_text(json.dumps({"checked": today.isoformat(), "pages": pages, "openrouter": orr, "registry": registry},
                                     indent=1, sort_keys=True) + "\n")
     # New baselines count too, so the first run (and any newly cited page) gets committed.
-    actionable = any(e["kind"] in ("changed", "openrouter", "incomplete", "stale", "new") for e in events)
+    actionable = any(e["kind"] in ("catalogue", "changed", "openrouter", "incomplete", "stale", "new") for e in events)
     flag = f"actionable={'true' if actionable else 'false'}"
     print(flag, file=sys.stderr)
     if os.environ.get("GITHUB_OUTPUT"):

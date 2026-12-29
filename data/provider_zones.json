@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "checked": "2026-12-22",
-    "key": "OpenRouter provider_name, exactly as /api/v1/providers 'name' and /api/v1/generation 'provider_name' (snapshot in data/openrouter_snapshot_2026-12-04/providers.json)",
+    "checked": "2026-12-30",
+    "key": "Direct products use their service key. For OpenRouter use provider_name, exactly as /api/v1/providers 'name' and /api/v1/generation 'provider_name' (snapshot in data/openrouter_snapshot_2026-12-04/providers.json)",
     "zones": "Electricity Maps zone keys (US-MIDA-PJM, FI) or cloud regions (aws:us-east-1), resolved by grid.resolve_zone. '@NAME' expands to a group below.",
     "confidence": "official = provider's own docs name the sites; declared = OpenRouter 'datacenters' field (country only); reported = trade press / third-party trackers; inferred = our guess from HQ, DNS or partners; unknown = location not knowable, range over a broad mix.",
     "lookup": "tags[endpoint tag qualifier] first, then data_region[gen.data_region], then zones. Optional zone_dates {zone: {start_date, end_date?, basis}} drop a zone for calls made before its start or after its end (no call time keeps every zone). Macro groups (@US, @EU, @GLOBAL) and providers with metered per-location disclosures (optional zone_weights) use operating-capacity/energy priors for the midpoint while preserving the full [min, max] candidate envelope; other multi-zone providers use an unweighted mean.",
@@ -1641,8 +1641,10 @@
         "ES"
       ],
       "confidence": "declared",
-      "basis": "Declared ['ES'].",
-      "sources": []
+      "basis": "OpenRouter providers API, 2026-12-29. The datacenters field lists ES. No serving site was independently confirmed.",
+      "sources": [
+        "https://openrouter.ai/api/v1/providers"
+      ]
     },
     "Amazon Nova": {
       "procurement": {
@@ -2033,6 +2035,66 @@
         "https://modal.com/docs/guide/region-selection"
       ],
       "routing_reviewed": "2026-12-27"
+    },
+    "Scaleway Serverless": {
+      "zones": [
+        "FR"
+      ],
+      "tags": {
+        "paris": [
+          "FR"
+        ]
+      },
+      "confidence": "official",
+      "basis": "Scaleway Generative APIs FAQ, Where are the inference servers located? Serverless models run in Paris as of 2026-12-30. Recheck before extending to another region. Dedicated deployments excluded.",
+      "sources": [
+        "https://www.scaleway.com/en/docs/generative-apis/faq/"
+      ],
+      "routing_reviewed": "2026-12-30",
+      "serves": {
+        "as_of": "2026-12-30",
+        "sources": [
+          "https://www.scaleway.com/en/pricing/model-as-a-service/"
+        ],
+        "paris": {
+          "models": [
+            "google/gemma-4-26b-a4b-it",
+            "meta-llama/llama-3.3-70b-instruct",
+            "qwen/qwen3.5-397b-a17b",
+            "openai/gpt-oss-120b"
+          ]
+        }
+      }
+    },
+    "Celeris": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "OpenRouter providers API, 2026-12-29. The datacenters field lists US. This is a country prior with no facility or per-request guarantee.",
+      "sources": [
+        "https://openrouter.ai/api/v1/providers"
+      ]
+    },
+    "Hyperbolic": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "OpenRouter providers API, 2026-12-29. The datacenters field lists US. This is a country prior with no facility or per-request guarantee.",
+      "sources": [
+        "https://openrouter.ai/api/v1/providers"
+      ]
+    },
+    "Inworld": {
+      "zones": [
+        "@US"
+      ],
+      "confidence": "declared",
+      "basis": "OpenRouter providers API, 2026-12-29. The datacenters field lists US. This is a country prior with no facility or per-request guarantee.",
+      "sources": [
+        "https://openrouter.ai/api/v1/providers"
+      ]
     }
   }
 }

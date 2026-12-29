@@ -158,6 +158,22 @@ def run_checks() -> list[str]:
                     if len(broken_local) > broken_before:
                         issues.append(f"broken local assets: {broken_local[broken_before:]}")
 
+                    if rel == "disclosure-index.html":
+                        rows = page.locator("#cat-rows")
+                        page.locator("#cat-next").click()
+                        if page.locator("#cat-prev").is_disabled():
+                            issues.append("service catalogue pagination did not advance")
+                        page.locator("#cat-search").fill("SpaceXSI")
+                        if "xAI" not in rows.inner_text():
+                            issues.append("service alias search failed")
+                        page.locator("#cat-search").fill("TypeSafe")
+                        page.locator("#cat-filter").select_option(label="Specialist")
+                        if "decisions" not in rows.inner_text():
+                            issues.append("specialist filter lost the workload")
+                        page.locator("#cat-filter").select_option(label="Ranked")
+                        if rows.inner_text().strip():
+                            issues.append("unranked decision service displayed as ranked")
+
                     # Dark-mode initial badge guard on disclosure-index.html
                     if label == "desktop-dark" and rel == "disclosure-index.html":
                         bad_initials = page.evaluate("""() => {

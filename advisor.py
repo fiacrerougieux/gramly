@@ -233,6 +233,8 @@ class NormalizedCall:
     # the requested data region ("us", "europe"). Both go to the shared location resolver.
     endpoint_tag: str | None = None
     data_region: str | None = None
+    endpoint_region: str | None = None
+    workload: str | None = None
 
 
 @dataclass
@@ -482,6 +484,8 @@ def normalize_record(rec: dict[str, Any], idx: int = 0) -> NormalizedCall:
         accepted=accepted,
         failed=failed,
         endpoint_tag=str(tag).strip() if tag else None,
+        workload=str(rec.get("workload") or "").strip().lower() or None,
+        endpoint_region=str(rec.get("endpoint_region") or "").strip().lower() or None,
         data_region=str(region).strip().lower() if region else None,
     )
 
@@ -573,14 +577,14 @@ def _offline_grid_intensity(zone: str) -> dict[str, Any]:
 
 def _resolve_provider_grid(provider: str | None, at_iso: str | None, *,
                            live_grid: bool = False, endpoint_tag: str | None = None,
-                           data_region: str | None = None,
+                           data_region: str | None = None, endpoint_region: str | None = None,
                            ) -> tuple[float, float, float, tuple[float, float, float], list[str]]:
     """Return (intensity_low, intensity_mid, intensity_high, pue_band, resolved_zones).
 
     Zones come from tc.candidate_zones, the resolver footprint() uses, so a call tagged with a
     region or endpoint resolves to the same place on both paths.
     """
-    zones, conf = tc.candidate_zones(provider, endpoint_tag, data_region, at_iso)
+    zones, conf = tc.candidate_zones(provider, endpoint_tag, data_region, at_iso, endpoint_region=endpoint_region)
     hit = conf is not None
     pue_band, _ = tc.provider_pue_band(provider, zones=zones)
     btm_spec = tc.provider_btm_spec(provider)
@@ -680,12 +684,13 @@ def _score_call_variant(
         tag = call.endpoint_tag if prov == call.provider else None
         # Offline, the date still matters: dated sites enter and leave service.
         when = call.created_at if live_grid else (call.created_at or "")[:10] or None
-        cache_key = (prov, tag, call.data_region, when)
+        region = call.endpoint_region if prov == call.provider else None
+        cache_key = (prov, tag, call.data_region, region, when)
         if grid_cache is not None and cache_key in grid_cache:
             i_lo, i_mid, i_hi, pue_band, zones = grid_cache[cache_key]
         else:
             res = _resolve_provider_grid(prov, call.created_at, live_grid=live_grid,
-                                         endpoint_tag=tag, data_region=call.data_region)
+                                         endpoint_tag=tag, data_region=call.data_region, endpoint_region=region)
             if grid_cache is not None:
                 grid_cache[cache_key] = res
             i_lo, i_mid, i_hi, pue_band, zones = res
@@ -858,7 +863,7 @@ def analyze_logs(
     scored: list[ScoredCall] = []
     excluded_closed: dict[str, int] = defaultdict(int)
     for c in norm_calls:
-        if not c.model or c.model not in tc.MODELS:
+        if not c.model or c.model not in tc.MODELS or tc.unsupported_workload(c.model, c.provider, c.workload):
             key = c.raw_model or "<missing_model>"
             excluded_closed[key] += 1
             continue

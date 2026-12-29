@@ -47,7 +47,9 @@ from .token_carbon import (
     footprint_from_response,
     grid_intensity,
     normalize_response,
+    provider_key,
     provider_zones,
+    unsupported_workload,
 )
 
 __all__ = [
@@ -81,7 +83,9 @@ __all__ = [
     "server_footprint",
     "SERVER_PROFILES",
     "grid_intensity",
+    "provider_key",
     "provider_zones",
+    "unsupported_workload",
     "candidate_zones",
     "data_quality",
     "offline_mode",

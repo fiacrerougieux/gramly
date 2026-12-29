@@ -23,6 +23,7 @@ We count only what a company says itself in a public document. A higher rank mea
 
 - [Estimate a request](https://fiacrerougieux.github.io/gramly/calculator.html) in your browser. You get a rough range.
 - [Check a supplier's report](https://fiacrerougieux.github.io/gramly/reporting.html) to see whether its total already includes your AI use.
+- [Browse the service catalogue](https://fiacrerougieux.github.io/gramly/disclosure-index.html#sec-catalogue) to check names, output types, location evidence and ranking coverage.
 - [Download the data](https://fiacrerougieux.github.io/gramly/disclosure-index.html) behind the rankings.
 
 ## Can I pick the lowest-emission provider?

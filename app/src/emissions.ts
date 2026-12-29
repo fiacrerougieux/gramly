@@ -7,6 +7,7 @@ export interface EmissionRequest {
   agent?: string;
   model: string;
   provider?: string | null;
+  workload?: string;
   input_tokens: number;
   output_tokens: number;
   cache_read_tokens?: number;

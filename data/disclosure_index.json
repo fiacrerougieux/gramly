@@ -1,15 +1,16 @@
 {
   "_meta": {
     "schema_version": "1.6.0",
-    "index_version": "0.13.0-2026-12-28",
-    "as_of": "2026-12-28",
+    "index_version": "0.13.0-2026-12-30",
+    "as_of": "2026-12-30",
     "repository": "https://github.com/fiacrerougieux/gramly",
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
-    "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-28). https://github.com/fiacrerougieux/gramly",
+    "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-30). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
       "data/disclosure.json": "b07f222ba133964111a5e0d464514e2f18b2ea397dbd32bacd3a506054da6f9d",
       "data/scorecard.json": "2512454c6b25f138d9c6348a8c9e0ab26d05867a778ce95860f11558e31525bb",
-      "data/provider_zones.json": "40711e5627ad436081a2cea058ed04db6bfb210bcace28ae8b51acf8c1f9f9c2",
+      "data/provider_catalogue.json": "51781b1ea271a92bef255dde1bde15aeb8eca85e8494d326bf99f62097cbbbcf",
+      "data/provider_zones.json": "bfa853c3093346d2810f575352746571284329429bda717a3d6b4d880c04af2a",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
@@ -144,7 +145,7 @@
     "model_count": 71,
     "maker_count": 20,
     "host_count": 27,
-    "provider_count": 80,
+    "provider_count": 84,
     "zone_count": 53,
     "hardware_count": 21,
     "google_cfe_region_count": 47,
@@ -159,8 +160,8 @@
       "F": 9
     },
     "confidence_counts": {
-      "official": 16,
-      "declared": 31,
+      "official": 17,
+      "declared": 34,
       "reported": 5,
       "inferred": 16,
       "unknown": 12
@@ -7881,6 +7882,58 @@
       "disclosure_tier": "D"
     },
     {
+      "name": "Celeris",
+      "confidence": "declared",
+      "zones_raw": [
+        "@US"
+      ],
+      "resolved_zones": [
+        "US-MIDA-PJM",
+        "US-MIDW-MISO",
+        "US-TEX-ERCO",
+        "US-SE-SOCO",
+        "US-SW-AZPS",
+        "US-NW-BPAT",
+        "US-NW-PACW",
+        "US-NW-PACE",
+        "US-CENT-SWPP",
+        "US-CAL-CISO",
+        "US-TEN-TVA",
+        "US-NW-NEVP",
+        "US-NY-NYIS",
+        "US-NE-ISNE"
+      ],
+      "zone_count": 14,
+      "grid_intensity_g_per_kwh": {
+        "min": 56.0,
+        "mid": 415.7,
+        "max": 733.1
+      },
+      "pue_published": null,
+      "pue_class": null,
+      "pue_band": [
+        1.1,
+        1.25,
+        1.54
+      ],
+      "pue_source": null,
+      "has_zone_pue": false,
+      "has_btm_gas": false,
+      "btm_zones": [],
+      "procurement_matching": null,
+      "procurement_claim": null,
+      "procurement_source": null,
+      "hardware_default_large_moe": null,
+      "hardware_default_dense": null,
+      "tags": [],
+      "has_served_catalog": false,
+      "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
+      "disclosure_company": null,
+      "disclosure_tier": null
+    },
+    {
       "name": "Cerebras",
       "confidence": "official",
       "zones_raw": [
@@ -9167,6 +9220,58 @@
       "disclosure_tier": "B"
     },
     {
+      "name": "Hyperbolic",
+      "confidence": "declared",
+      "zones_raw": [
+        "@US"
+      ],
+      "resolved_zones": [
+        "US-MIDA-PJM",
+        "US-MIDW-MISO",
+        "US-TEX-ERCO",
+        "US-SE-SOCO",
+        "US-SW-AZPS",
+        "US-NW-BPAT",
+        "US-NW-PACW",
+        "US-NW-PACE",
+        "US-CENT-SWPP",
+        "US-CAL-CISO",
+        "US-TEN-TVA",
+        "US-NW-NEVP",
+        "US-NY-NYIS",
+        "US-NE-ISNE"
+      ],
+      "zone_count": 14,
+      "grid_intensity_g_per_kwh": {
+        "min": 56.0,
+        "mid": 415.7,
+        "max": 733.1
+      },
+      "pue_published": null,
+      "pue_class": null,
+      "pue_band": [
+        1.1,
+        1.25,
+        1.54
+      ],
+      "pue_source": null,
+      "has_zone_pue": false,
+      "has_btm_gas": false,
+      "btm_zones": [],
+      "procurement_matching": null,
+      "procurement_claim": null,
+      "procurement_source": null,
+      "hardware_default_large_moe": null,
+      "hardware_default_dense": null,
+      "tags": [],
+      "has_served_catalog": false,
+      "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
+      "disclosure_company": null,
+      "disclosure_tier": null
+    },
+    {
       "name": "Inception",
       "confidence": "inferred",
       "zones_raw": [
@@ -9358,6 +9463,58 @@
       "tags": [
         "us"
       ],
+      "has_served_catalog": false,
+      "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
+      "disclosure_company": null,
+      "disclosure_tier": null
+    },
+    {
+      "name": "Inworld",
+      "confidence": "declared",
+      "zones_raw": [
+        "@US"
+      ],
+      "resolved_zones": [
+        "US-MIDA-PJM",
+        "US-MIDW-MISO",
+        "US-TEX-ERCO",
+        "US-SE-SOCO",
+        "US-SW-AZPS",
+        "US-NW-BPAT",
+        "US-NW-PACW",
+        "US-NW-PACE",
+        "US-CENT-SWPP",
+        "US-CAL-CISO",
+        "US-TEN-TVA",
+        "US-NW-NEVP",
+        "US-NY-NYIS",
+        "US-NE-ISNE"
+      ],
+      "zone_count": 14,
+      "grid_intensity_g_per_kwh": {
+        "min": 56.0,
+        "mid": 415.7,
+        "max": 733.1
+      },
+      "pue_published": null,
+      "pue_class": null,
+      "pue_band": [
+        1.1,
+        1.25,
+        1.54
+      ],
+      "pue_source": null,
+      "has_zone_pue": false,
+      "has_btm_gas": false,
+      "btm_zones": [],
+      "procurement_matching": null,
+      "procurement_claim": null,
+      "procurement_source": null,
+      "hardware_default_large_moe": null,
+      "hardware_default_dense": null,
+      "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
       "grid_midpoint_weighted": true,
@@ -10890,6 +11047,47 @@
       "has_zone_dates": false,
       "disclosure_company": "SambaNova",
       "disclosure_tier": "D"
+    },
+    {
+      "name": "Scaleway Serverless",
+      "confidence": "official",
+      "zones_raw": [
+        "FR"
+      ],
+      "resolved_zones": [
+        "FR"
+      ],
+      "zone_count": 1,
+      "grid_intensity_g_per_kwh": {
+        "min": 41.4,
+        "mid": 41.4,
+        "max": 41.4
+      },
+      "pue_published": null,
+      "pue_class": null,
+      "pue_band": [
+        1.1,
+        1.25,
+        1.54
+      ],
+      "pue_source": null,
+      "has_zone_pue": false,
+      "has_btm_gas": false,
+      "btm_zones": [],
+      "procurement_matching": null,
+      "procurement_claim": null,
+      "procurement_source": null,
+      "hardware_default_large_moe": null,
+      "hardware_default_dense": null,
+      "tags": [
+        "paris"
+      ],
+      "has_served_catalog": true,
+      "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
+      "disclosure_company": null,
+      "disclosure_tier": null
     },
     {
       "name": "Seed",

@@ -362,6 +362,8 @@ def endpoint_label(
 ) -> EndpointLabel:
     """Compute a complete, provenance-pinned Endpoint Carbon Label."""
     canon_model = tc.resolve_model_id(model)
+    provider = tc.provider_key(provider) or provider
+    tc.require_text(canon_model, provider)
     if regime not in tc.SERVING_REGIME_BATCH:
         raise ValueError(f"Unknown serving regime {regime!r}; choose from {sorted(tc.SERVING_REGIME_BATCH)}")
     if endpoint_tag:

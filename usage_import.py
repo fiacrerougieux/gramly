@@ -130,6 +130,8 @@ class Call:
     endpoint_tag: str | None = None   # provider endpoint tag, e.g. "mistral/eu" (OpenRouter records)
     data_region: str | None = None    # requested data region, "us" or "europe" (OpenRouter records)
     request_hash: str | None = None   # optional telemetry reconciliation key
+    endpoint_region: str | None = None
+    workload: str | None = None
 
 
 @dataclass
@@ -1030,7 +1032,7 @@ def parse_openrouter(path: Path, *, file_key: str = "",
             project_hash=p_hash, session_hash=short_hash(f"openrouter:{n.session_id}") if n.session_id else "",
             logged_cost_usd=n.cost_usd, quantization=n.quantization, hardware=_known_hardware(n.hardware),
             file_key=file_key, cache_observed=n.cache_observed, endpoint_tag=n.endpoint_tag,
-            data_region=n.data_region,
+            data_region=n.data_region, endpoint_region=n.endpoint_region, workload=n.workload,
         )
     st.calls = len(calls)
     return list(calls.values()), st
@@ -1105,8 +1107,10 @@ class UsageStore:
             CREATE TABLE IF NOT EXISTS estimates (call_id TEXT, method TEXT, variant TEXT, call_hash TEXT,
                                                   payload TEXT, PRIMARY KEY (call_id, method, variant));
         """)
-        if "request_hash" not in {col[1] for col in self.db.execute("PRAGMA table_info(calls)")}:
-            self.db.execute("ALTER TABLE calls ADD COLUMN request_hash TEXT")
+        existing = {col[1] for col in self.db.execute("PRAGMA table_info(calls)")}
+        for column in ("request_hash", "endpoint_region", "workload"):
+            if column not in existing:
+                self.db.execute(f"ALTER TABLE calls ADD COLUMN {column} TEXT")
         self.db.execute("INSERT OR REPLACE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
         self.db.commit()
 
@@ -1269,6 +1273,8 @@ def call_hash(c: Call) -> str:
 def parse_settings(agent: str, claude_provider: str) -> str:
     """The parser settings a file's cached calls depend on; a change forces a re-read."""
     d: dict = {"parser": agent, "schema": SCHEMA_VERSION, "cache_presence": 1}
+    if agent == "openrouter":
+        d["usage_revision"] = 2
     if agent == "claude-code":
         d["provider"] = claude_provider
         d["usage_revision"] = 2
