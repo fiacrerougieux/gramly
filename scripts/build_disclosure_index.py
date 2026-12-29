@@ -1470,6 +1470,7 @@ def render_html(index: dict[str, Any], history: dict[str, Any]) -> str:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The data behind the rankings | Gramly</title>
 <meta name="description" content="Download what AI companies publish about energy, location and chips, with the grid and PUE numbers we use and where they come from.">
+<link rel="canonical" href="https://fiacrerougieux.github.io/gramly/disclosure-index.html">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <style>{(ROOT / "docs/theme.css").read_text(encoding="utf-8")}</style>
 <style>
@@ -1501,8 +1502,8 @@ th.num,td.num{{text-align:right}}
 th{{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);background:var(--faint)}}
 tr:last-child td{{border-bottom:0}}
 .company-logo{{vertical-align:middle;margin-right:8px}}
-.initial{{display:inline-block;box-sizing:border-box;width:22px;height:22px;border:1px solid #666;border-radius:5px;color:#111;font:600 12px/20px system-ui,sans-serif;text-align:center}}
-@media(prefers-color-scheme:dark){{.company-logo{{filter:invert(1)}}}}
+.initial{{display:inline-block;box-sizing:border-box;width:22px;height:22px;border:1px solid var(--secondary);border-radius:5px;color:var(--ink);font:600 12px/20px system-ui,sans-serif;text-align:center}}
+@media(prefers-color-scheme:dark){{img.company-logo{{filter:invert(1)}}}}
 .dots{{display:inline-flex;gap:3px;vertical-align:middle}}
 .dots i{{width:8px;height:8px;border-radius:50%;background:var(--rule);display:inline-block}}
 .dots i.on{{background:var(--accent)}}
@@ -1706,7 +1707,9 @@ el('mo-table').innerHTML = '<table><thead><tr>' +
     '<td><span class="badge t-' + esc(m.tier) + '">' + esc(m.tier) + '</span></td><td class="num">' + esc(m.points) + '/' + esc(m.max_points) + ' (' + esc(m.share_pct) + '%)</td>' +
     ['model_size', 'per_request_energy', 'training'].map(k => {{
       const g = m.grades[k];
-      return '<td title="' + esc(g.quote || g.note || '') + '">' + (g.src ? '<a href="' + esc(g.src) + '" target="_blank" rel="noopener">' + dots(g.g) + '</a>' : dots(g.g)) + '</td>';
+      const critLabel = k === 'model_size' ? 'model size' : k === 'per_request_energy' ? 'request energy' : 'training';
+      const aria = esc(m.name + ' ' + critLabel + ': ' + g.g + '/3 (source)');
+      return '<td title="' + esc(g.quote || g.note || '') + '">' + (g.src ? '<a href="' + esc(g.src) + '" target="_blank" rel="noopener" aria-label="' + aria + '">' + dots(g.g) + '</a>' : dots(g.g)) + '</td>';
     }}).join('') + '</tr>').join('') + '</tbody></table>';
 
 function renderProviders() {{

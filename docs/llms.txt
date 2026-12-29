@@ -4,11 +4,19 @@ Gramly checks what AI companies publish about their energy use and tests energy 
 
 - [All pages](https://fiacrerougieux.github.io/gramly/pages.html) lists every page by the question it answers.
 - [Rankings](https://fiacrerougieux.github.io/gramly/) list inference hosts and model makers separately, with dated sources.
+- [Disclosure index](https://fiacrerougieux.github.io/gramly/disclosure-index.html) shows every company grade, model score, provider region, changelog entry and downloadable table.
 - [Research](https://fiacrerougieux.github.io/gramly/research.html) compares our estimates with meters and links to studies you can rerun. On 21 busy server runs across six systems estimates before fleet idle averaged about 4 times the measured energy. On one lightly loaded server they were about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours).
+- [Calibration leaderboard](https://fiacrerougieux.github.io/gramly/lab/calibration.html) scores Gramly, EcoLogits, green-ai and Token-Energy Law run by run against 470 measured wall and GPU runs.
+- [Compare estimators](https://fiacrerougieux.github.io/gramly/compare.html) breaks down why different AI energy calculators disagree on wall-metered and synthetic requests.
 - [Where the electricity goes](https://fiacrerougieux.github.io/gramly/losses.html) follows 1,000 Wh from the utility meter to the chip in a modelled data centre and shows what each meter misses.
+- [Power map of a data centre](https://fiacrerougieux.github.io/gramly/lab/datacenter.html) traces 1,000 W interactively across 8 electrical and cooling layers from the substation to the chip.
 - [Who can get an answer](https://fiacrerougieux.github.io/gramly/questions.html) counts the hosts that publish what a buyer, a developer, a regulator, a neighbour and someone who reports emissions would ask for.
+- [Copilot cache study](https://fiacrerougieux.github.io/gramly/copilot.html) explores prompt-cache shares in Microsoft's public June 2026 GitHub Copilot coding agent trace sample.
 - [Disclosure decisions](https://fiacrerougieux.github.io/gramly/evidence.html) replays serving zones and publishes workload-specific server Wh per 1,000 output tokens. Savings are hypothetical. No factor bounds commercial inference.
 - [Calculator](https://fiacrerougieux.github.io/gramly/calculator.html) compares two configurations in the browser.
+- [Model energy gallery](https://fiacrerougieux.github.io/gramly/lab/gallery.html) compares energy and carbon ranges across open and closed models side by side.
+- [Carbon label](https://fiacrerougieux.github.io/gramly/lab/label.html) generates a downloadable carbon label for an AI endpoint and compares providers side by side.
+- [Tools](https://fiacrerougieux.github.io/gramly/tools.html) helps readers choose between the browser calculator, CLI usage reports, local dashboard, purchasing worksheet and lab studies.
 - [Offline report](https://github.com/fiacrerougieux/gramly#offline-usage-report) reads local usage records with `grams-report`.
 - [Buyer worksheet](https://fiacrerougieux.github.io/gramly/reporting.html) checks a month of supplier allocations against an internal trigger. Use `grams-report --procurement` for a standalone copy. Break-even intensities are specific to a buyer’s gaps and threshold.
 - [Usage guide](https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md) covers CLI options, import formats and integrations.

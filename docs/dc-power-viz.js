@@ -400,9 +400,17 @@
         .attr("fill", (d) => kindColor(d.kind, pal))
         .attr("opacity", (d) => (isUpstreamNode(d) ? 0.28 : 0.95));
 
-      nodeG
+      const labelG = svg
+        .append("g")
+        .attr("class", "dcp-labels")
+        .attr("pointer-events", "none")
+        .selectAll("g")
+        .data(graph.nodes)
+        .join("g");
+
+      labelG
         .append("text")
-        .attr("x", (d) => (d.x0 < width * 0.58 ? d.x1 + 7 : d.x1 + 7))
+        .attr("x", (d) => d.x1 + 7)
         .attr("y", (d) => (d.y0 + d.y1) / 2)
         .attr("dy", "-0.12em")
         .attr("text-anchor", "start")
@@ -419,7 +427,7 @@
           return d.label;
         });
 
-      nodeG
+      labelG
         .append("text")
         .attr("x", (d) => d.x1 + 7)
         .attr("y", (d) => (d.y0 + d.y1) / 2)
@@ -992,7 +1000,7 @@
         const span = Math.max(1e-6, p.x1 - p.x0);
         const depthOffset = Math.max(0, p.depth);
         const remaining = root.height - depthOffset + 1;
-        const visibleCols = Math.max(2, Math.min(5, remaining));
+        const visibleCols = Math.max(2, Math.min(width < 600 ? 2 : 5, remaining));
         const dynColW = width / visibleCols;
 
         allNodes.forEach((d) => {
@@ -1022,8 +1030,15 @@
           .attr("width", (d) => Math.max(0, d.target.y1 - d.target.y0 - 4))
           .attr("height", (d) => Math.max(0, d.target.x1 - d.target.x0 - 2));
 
-        tTitle.transition(t).attr("opacity", (d) => (d.target.x1 - d.target.x0 > 20 ? 1 : 0));
-        tSub.transition(t).attr("opacity", (d) => (d.target.x1 - d.target.x0 > 38 ? 1 : 0));
+        const inView = (d) => d.target.y1 > 1 && d.target.y0 < width - 1 && d.target.x1 > 1 && d.target.x0 < height - 1;
+        tTitle
+          .attr("visibility", (d) => (inView(d) && d.target.x1 - d.target.x0 > 20 ? "visible" : "hidden"))
+          .transition(t)
+          .attr("opacity", (d) => (inView(d) && d.target.x1 - d.target.x0 > 20 ? 1 : 0));
+        tSub
+          .attr("visibility", (d) => (inView(d) && d.target.x1 - d.target.x0 > 38 ? "visible" : "hidden"))
+          .transition(t)
+          .attr("opacity", (d) => (inView(d) && d.target.x1 - d.target.x0 > 38 ? 1 : 0));
       }
 
       cell.on("click", (_evt, p) => {
@@ -1297,7 +1312,7 @@
       const { buckets, total } = computePhaseBuckets(arch, activePhase);
 
       const rect = phaseStage.getBoundingClientRect();
-      const width = Math.max(280, Math.floor(rect.width || 460));
+      const width = Math.max(460, Math.floor(rect.width || 460));
       const height = 270;
       const mL = 138;
       const mR = 72;
@@ -1311,6 +1326,8 @@
         .attr("viewBox", `0 0 ${width} ${height}`)
         .attr("width", width)
         .attr("height", height)
+        .style("max-width", "100%")
+        .style("height", "auto")
         .attr("role", "img")
         .attr("aria-label", "Power breakdown by inference workload phase");
 
@@ -1526,10 +1543,10 @@
       }
 
       const rect = physStage.getBoundingClientRect();
-      const width = Math.max(320, Math.floor(rect.width || 960));
+      const width = Math.max(580, Math.floor(rect.width || 960));
       const height = 270;
-      const mL = width < 560 ? 116 : 168;
-      const mR = width < 560 ? 86 : 178;
+      const mL = 168;
+      const mR = 178;
       const mT = 26;
       const mB = 22;
 
@@ -1540,6 +1557,8 @@
         .attr("viewBox", `0 0 ${width} ${height}`)
         .attr("width", width)
         .attr("height", height)
+        .style("max-width", "100%")
+        .style("height", "auto")
         .attr("role", "img")
         .attr("aria-label", "Log-scale energy per operation and byte across silicon to optical data paths");
 

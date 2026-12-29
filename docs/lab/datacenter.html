@@ -13,27 +13,27 @@
 <meta property="og:description" content="Follow the electricity through an AI data centre, from the 34.5 kV substation to the 0.8 V chip. There are 8 layers.">
 <meta property="og:image" content="https://fiacrerougieux.github.io/gramly/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../theme.css?v=de5af904c464">
+<link rel="stylesheet" href="../theme.css?v=9f6c49abc551">
 <link rel="stylesheet" href="../dc-power-viz.css">
 <style>
 :root{--paper:var(--bg);--ink2:var(--ink);--mute:var(--secondary);--claret:var(--wine)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--mute)}
-a:hover{color:var(--claret)}
-:focus-visible{outline:2px solid var(--claret);outline-offset:3px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .wrap{max-width:1200px;margin:0 auto;padding-inline:max(4.5vw,16px)}
 .jump{display:flex;flex-wrap:wrap;gap:6px 18px;padding-block:10px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--mute)}
 .jump a{text-decoration:none;color:var(--ink2)}
-.jump a:hover{color:var(--claret)}
+.jump a:hover{color:var(--accent)}
 .hero-head{padding:32px 0 12px}
-h1,h2{font-family:var(--serif);font-weight:600;letter-spacing:-.018em;margin:0;text-wrap:balance}
+h1,h2{font-family:var(--sans);font-weight:650;letter-spacing:-.028em;margin:0;text-wrap:balance}
 h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;max-width:18em}
 h2{font-size:clamp(24px,2.7vw,34px);line-height:1.1}
 .cap{margin:6px 0 0;font-size:15px;color:var(--mute);max-width:62ch}
 .beat{padding:44px 0 8px}
 .beat>.wrap{border-top:1px solid var(--ink);padding-top:20px}
-.beat-num{font:600 12px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--claret);letter-spacing:.04em;margin-bottom:4px;display:block}
+.beat-num{font:600 12px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--accent);letter-spacing:.04em;margin-bottom:4px;display:block}
 .tier-rail{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:14px 0 10px}
 .tier-pill{border-top:2px solid var(--rule);padding:6px 0 0;font-size:11.5px}
 .tier-pill b{display:block;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11.5px;color:var(--ink)}
@@ -69,9 +69,9 @@ footer.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
   <details open><summary>Tools</summary>
    <ul>
     <li><a href="../calculator.html">Request calculator</a></li>
-    <li><a href="../lab/gallery.html">Compare two models</a></li>
-    <li><a href="../lab/label.html">Compare providers</a></li>
-    <li><a href="../reporting.html">Monthly electricity review</a></li>
+    <li><a href="../lab/gallery.html">Model energy gallery</a></li>
+    <li><a href="../lab/label.html">Carbon label</a></li>
+    <li><a href="../reporting.html">Inference electricity review</a></li>
     <li><a href="../tools.html">Command line and dashboard</a></li>
    </ul>
   </details>

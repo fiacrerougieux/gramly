@@ -918,8 +918,8 @@ def render_html(board: dict[str, Any]) -> str:
     reports = "https://github.com/fiacrerougieux/gramly/blob/main/reports/"
     external_rows = "".join(
         f'<tr><td><a href="{reports}{t["report"].replace(" ", "%20")}">{t["name"]}</a></td><td>{t["boundary"]}</td><td>{t["status"]}</td>'
-        f'<td class="num">{t["n_runs"]}</td><td class="num"><b>{t["typical_error_x"]:.2f}x</b></td>'
-        f'<td class="num">{t["average_ratio"]:.2f}x</td><td class="num">{t["in_band"]}/{t["n_runs"]}</td></tr>'
+        f'<td class="num">{t["n_runs"]}</td><td class="num"><b>{t["typical_error_x"]:.2f}\u00d7</b></td>'
+        f'<td class="num">{t["average_ratio"]:.2f}\u00d7</td><td class="num">{t["in_band"]}/{t["n_runs"]}</td></tr>'
         for t in board["external_tests"]["tests"])
     return f"""<!doctype html>
 <html lang="en">
@@ -928,6 +928,7 @@ def render_html(board: dict[str, Any]) -> str:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calibration | Gramly</title>
 <meta name="description" content="How close are Gramly, EcoLogits, green-ai and Token-Energy Law to 470 runs where someone measured the energy?">
+<link rel="canonical" href="https://fiacrerougieux.github.io/gramly/lab/calibration.html">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <style>{(ROOT / "docs/theme.css").read_text(encoding="utf-8")}</style>
 <style>
@@ -974,7 +975,7 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
 <section aria-labelledby="sec-overview">
   <h2 id="sec-overview">The short version</h2>
   <div class="stats" id="stats"></div>
-  <p class="note">1x is perfect. If an estimate is half or double the meter, we call that a 2.00x error (exp(mean(|log(pred/measured)|))). Some rows get to use the measured speed or latency of the run, so they are not real forecasts. Those are shaded.</p>
+  <p class="note">1\u00d7 is perfect. If an estimate is half or double the meter, we call that a 2.00\u00d7 error (exp(mean(|log(pred/measured)|))). Some rows get to use the measured speed or latency of the run, so they are not real forecasts. Those are shaded.</p>
 </section>
 
 <section aria-labelledby="sec-external">
@@ -1026,7 +1027,7 @@ tr.diag td{{color:var(--secondary);font-style:italic;background:var(--faint)}}
     <select id="method-sel"></select>
   </div>
   <div id="wall-bars" aria-live="polite"></div>
-  <p class="note">The line in the middle is a perfect match (1.0x). Bars to the right are too high (terracotta) and bars to the left are too low (teal). The scale is logarithmic, from 0.1x to 10x.</p>
+  <p class="note">The line in the middle is a perfect match (1.0\u00d7). Bars to the right are too high (terracotta) and bars to the left are too low (teal). The scale is logarithmic, from 0.1\u00d7 to 10\u00d7.</p>
 </section>
 
 <section aria-labelledby="sec-methods">
@@ -1053,9 +1054,9 @@ const bestDense = dense.leaderboard.find(r => r.category !== 'diagnostic');
 
 el('stats').innerHTML = [
   [DATA._meta.total_measured_runs, 'Measured runs (wall and GPU)'],
-  [standing.summary_default_vs_observed.in_band + '/' + standing.summary_default_vs_observed.n, 'Whole-server runs inside our default range at B=64 (' + standing.summary_default_vs_observed.typical_error_x.toPrecision(2) + 'x typical error)'],
+  [standing.summary_default_vs_observed.in_band + '/' + standing.summary_default_vs_observed.n, 'Whole-server runs inside our default range at B=64 (' + standing.summary_default_vs_observed.typical_error_x.toPrecision(2) + '\u00d7 typical error)'],
   [standing.n_operator_wall + '/' + standing.roadmap.target_operator_windows, 'Meter exports from people running servers (AC or IT)'],
-  [bestWall.typical_error_x.toPrecision(2) + 'x', 'Best real forecast on the 18 wall runs (' + bestWall.name.split(' (')[0] + ')'],
+  [bestWall.typical_error_x.toPrecision(2) + '\u00d7', 'Best real forecast on the 18 wall runs (' + bestWall.name.split(' (')[0] + ')'],
 ].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');
 
 const stSum = standing.summary_default_vs_observed;
@@ -1063,7 +1064,7 @@ el('roadmap-lede').textContent =
   'By default we assume ' + standing.default_serving_regime_label +
   '. Over the ' + standing.n_total + ' whole-server runs (' +
   standing.n_mlperf + ' MLPerf + ' + standing.n_operator_wall + ' from operators) we are typically off by ' +
-  stSum.typical_error_x.toPrecision(2) + 'x, with ' + stSum.in_band + '/' + stSum.n +
+  stSum.typical_error_x.toPrecision(2) + '\u00d7, with ' + stSum.in_band + '/' + stSum.n +
   ' inside our range. These are benchmarks running flat out, so we need readings at other loads before we can fix the default.';
 
 el('roadmap-stages').innerHTML = standing.roadmap.milestones.map(ms => {{
@@ -1085,7 +1086,7 @@ el('standing-table').innerHTML = '<table><thead><tr>' +
     '<td class="num">' + r.observed_j.toFixed(4) + '</td>' +
     '<td class="num">' + r.predicted_default_j.toFixed(4) + '</td>' +
     '<td>' + r.predicted_band_j[0].toFixed(3) + ' to ' + r.predicted_band_j[1].toFixed(3) + '</td>' +
-    '<td class="num"><b>' + r.ratio_pred_to_obs.toFixed(2) + 'x</b></td>' +
+    '<td class="num"><b>' + r.ratio_pred_to_obs.toFixed(2) + '\u00d7</b></td>' +
     '<td class="num">' + (r.in_band ? '<span class="pill p-oos">yes</span>' : '<span class="pill p-diag">no</span>') + '</td>' +
     '</tr>').join('') +
   '</tbody></table>';
@@ -1103,17 +1104,17 @@ function renderSuite() {{
   const rows = sliceKey ? suite.slices[sliceKey].leaderboard : suite.leaderboard;
   const showBand = sid === 'wall_ac_18';
   el('suite-desc').textContent = (sliceKey ? suite.slices[sliceKey].label + ' (' + suite.slices[sliceKey].n_rows + ' rows). ' : '') + suite.description;
-  const head = ['Method', 'Status', 'Typical error', 'Median error', 'Geom. bias', 'Within 2x', 'Worst', 'Underest.'];
+  const head = ['Method', 'Status', 'Typical error', 'Median error', 'Geom. bias', 'Within 2\u00d7', 'Worst', 'Underest.'];
   if (showBand) head.push('In band');
   const body = rows.map(r => {{
     const cls = r.category === 'diagnostic' ? ' class="diag"' : '';
     let tds = '<td><b>' + esc(r.name) + '</b></td>' +
       '<td>' + statusPill(r.calibration_status) + '</td>' +
-      '<td class="num"><b>' + r.typical_error_x.toFixed(3) + 'x</b></td>' +
-      '<td class="num">' + r.median_error_x.toFixed(3) + 'x</td>' +
-      '<td class="num">' + r.geometric_bias.toFixed(3) + 'x</td>' +
+      '<td class="num"><b>' + r.typical_error_x.toFixed(3) + '\u00d7</b></td>' +
+      '<td class="num">' + r.median_error_x.toFixed(3) + '\u00d7</td>' +
+      '<td class="num">' + r.geometric_bias.toFixed(3) + '\u00d7</td>' +
       '<td class="num">' + r.within_2x + '/' + r.n + ' (' + r.within_2x_pct.toFixed(0) + '%)</td>' +
-      '<td class="num">' + r.worst_error_x.toFixed(2) + 'x</td>' +
+      '<td class="num">' + r.worst_error_x.toFixed(2) + '\u00d7</td>' +
       '<td class="num">' + r.underestimates + '/' + r.n + '</td>';
     if (showBand) tds += '<td class="num">' + (r.in_band !== null ? r.in_band + '/' + r.n : 'n/a') + '</td>';
     return '<tr' + cls + '>' + tds + '</tr>';
@@ -1127,7 +1128,7 @@ function renderSuite() {{
 wall.leaderboard.forEach(r => {{
   const opt = document.createElement('option');
   opt.value = r.method_id;
-  opt.textContent = r.name + ' (typical ' + r.typical_error_x.toPrecision(2) + 'x)';
+  opt.textContent = r.name + ' (typical ' + r.typical_error_x.toPrecision(2) + '\u00d7)';
   el('method-sel').appendChild(opt);
 }});
 
@@ -1141,7 +1142,7 @@ function renderWallBars() {{
     const cls = log10 >= 0 ? 'bar-hi' : 'bar-lo';
     return '<div class="bar-row"><span><code>' + esc(row.id) + '</code></span>' +
       '<div class="bar-rail"><div class="bar-zero"></div><div class="bar-fill ' + cls + '" style="left:' + left.toFixed(1) + '%;width:' + Math.max(pct, 0.8).toFixed(1) + '%"></div></div>' +
-      '<b style="text-align:right">' + ratio.toFixed(2) + 'x</b></div>';
+      '<b style="text-align:right">' + ratio.toFixed(2) + '\u00d7</b></div>';
   }}).join('');
 }}
 

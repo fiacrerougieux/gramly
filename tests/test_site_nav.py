@@ -21,7 +21,7 @@ class SiteNav(unittest.TestCase):
 
     def test_only_the_open_page_lists_its_sections(self):
         menu = site_nav.menu("lab/label")
-        self.assertIn('<a href="../lab/label.html" aria-current="page">Compare providers</a><ul><li><a href="#sec-gen">', menu)
+        self.assertIn('<a href="../lab/label.html" aria-current="page">Carbon label</a><ul><li><a href="#sec-gen">', menu)
         self.assertEqual(menu.count('href="#'), 1 + len(site_nav.PAGES["lab/label"].sections))
         self.assertIn('<a href="./pages.html" aria-current="page">All pages</a>', site_nav.menu("pages"))
         with self.assertRaises(KeyError):

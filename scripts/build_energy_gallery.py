@@ -578,7 +578,7 @@ def _transparency_gap_svg(cards: list[dict]) -> tuple[str, str]:
             f'fill="currentColor">{med:.1f}x ({cnt})</text>'
         )
     parts.append(
-        f'<text x="{pad_l}" y="{h - 6}" font-size="10.5" fill="currentColor" fill-opacity="0.65">'
+        f'<text x="{w / 2:.0f}" y="{h - 6}" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity="0.65">'
         f'Median 90% energy band width (Wh high / low, excl. grid spread) and model count</text>'
     )
     svg = (
@@ -727,6 +727,7 @@ def render_html(data: dict) -> str:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Energy gallery | Gramly</title>
 <meta name="description" content="How much energy and carbon each AI model uses for the same request, how wide the range is and where the electricity goes.">
+<link rel="canonical" href="https://fiacrerougieux.github.io/gramly/lab/gallery.html">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="../{versioned("theme.css")}">
 <style>

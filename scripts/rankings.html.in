@@ -9,7 +9,13 @@
 <link rel="stylesheet" href="./@THEME@">
 <link rel="stylesheet" href="./@STYLES@">
 <meta name="description" content="Compare what inference hosts and model makers publish about AI energy use. Inspect dated evidence, missing information and disclosure scores.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gramly">
 <meta property="og:title" content="Which AI companies publish their energy use? | Gramly">
+<meta property="og:description" content="Compare what inference hosts and model makers publish about AI energy use. Inspect dated evidence, missing information and disclosure scores.">
+<meta property="og:url" content="https://fiacrerougieux.github.io/gramly/">
+<meta property="og:image" content="https://fiacrerougieux.github.io/gramly/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="rankings">
 @MENU@
