@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Compare energy estimators | Gramly</title>
-<link rel="stylesheet" href="./theme.css?v=de5af904c464">
+<meta name="description" content="Compare Gramly, EcoLogits, green-ai and Token-Energy Law on 18 wall-metered MLPerf runs and 50 synthetic requests to see why calculators disagree.">
+<link rel="canonical" href="https://fiacrerougieux.github.io/gramly/compare.html">
+<link rel="stylesheet" href="./theme.css?v=a32dc71a6aae">
 <link rel="icon" href="./favicon.svg">
 <style>
 .field,.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -51,9 +53,9 @@ tr:first-child td{color:var(--accent);font-weight:bold}
   <details open><summary>Tools</summary>
    <ul>
     <li><a href="./calculator.html">Request calculator</a></li>
-    <li><a href="./lab/gallery.html">Compare two models</a></li>
-    <li><a href="./lab/label.html">Compare providers</a></li>
-    <li><a href="./reporting.html">Monthly electricity review</a></li>
+    <li><a href="./lab/gallery.html">Model energy gallery</a></li>
+    <li><a href="./lab/label.html">Carbon label</a></li>
+    <li><a href="./reporting.html">Inference electricity review</a></li>
     <li><a href="./tools.html">Command line and dashboard</a></li>
    </ul>
   </details>
@@ -71,8 +73,8 @@ tr:first-child td{color:var(--accent);font-weight:bold}
 <main id="main-content" tabindex="-1">
 <header>
 <div class="eyebrow">Estimates against a meter, and against each other</div>
-<h1>Which estimate comes closest?</h1>
-<p>We ran each estimator on 18 MLPerf runs where someone measured the power. Further down there are 50 made-up requests to see <a href="#synthetic">why the estimates differ</a>.</p>
+<h1>Why do AI energy calculators disagree?</h1>
+<p>We ran each estimator on 18 MLPerf runs where someone measured the power, and on 50 made-up requests to <a href="#synthetic">break down why the estimates differ</a>.</p>
 </header>
 <section>
 <div class="eyebrow">Against a meter · 8-GPU server at the wall</div>
@@ -88,7 +90,7 @@ tr:first-child td{color:var(--accent);font-weight:bold}
 <tbody id="forecasts"></tbody></table>
 </div>
 <p class="note">The meter value is the AC power of the server divided by its output tokens per second. For the estimates we used typical token counts, an assumed precision and batch 64. Gramly uses the GPU family, with an H100 standing in for the NVL. The others use their own 80 GB GPU curves. Cooling, idle servers and manufacturing are left out. Token-Energy Law only covers decode, so it has no score for the whole server.</p>
-<p class="note"><a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20measurements.json">The first six readings</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/mlperf_power.json">The other twelve</a> · <a href="./calibration.html">More methods, checked against meters</a></p>
+<p class="note"><a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Wall%20measurements.json">The first six readings</a> · <a href="https://github.com/fiacrerougieux/gramly/blob/main/data/mlperf_power.json">The other twelve</a> · <a href="./lab/calibration.html">More methods, checked against meters</a></p>
 </section>
 <section id="synthetic">
 <div class="eyebrow">Made-up requests · No meter</div>

@@ -50,9 +50,9 @@
   // The grade filter always covers every company, including the hidden logos.
   function fitLogos({logos, more, members, level}) {
     const width = logos.clientWidth;
-    const named = members.length <= 3 && width >= 265;
+    const named = members.length <= 4 && width >= 265;
     logos.classList.toggle('named', named);
-    const fits = Math.max(1, Math.floor((width + 4) / 36));
+    const fits = named ? members.length : Math.max(1, Math.floor((width + 4) / 36));
     const limit = level === 0 ? 0 : members.length <= fits ? fits : Math.max(0, Math.floor((width - 50) / 36));
     const expanded = more.getAttribute('aria-expanded') === 'true';
     members.forEach(({dot}, i) => { dot.hidden = !expanded && i >= limit; });

@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Copilot sessions | Gramly research</title>
+<meta name="description" content="Explore how much of a GitHub Copilot coding agent session comes from prompt cache, using Microsoft's public June 2026 trace sample.">
+<link rel="canonical" href="https://fiacrerougieux.github.io/gramly/copilot.html">
 <style>/*theme.css*/</style>
 <style>
 

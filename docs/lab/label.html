@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Compare providers | Gramly</title>
 <meta name="description" content="Compare the emissions of AI providers for the same coding session, and make a carbon label for one of them.">
+<link rel="canonical" href="https://fiacrerougieux.github.io/gramly/lab/label.html">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="stylesheet" href="../theme.css?v=de5af904c464">
+<link rel="stylesheet" href="../theme.css?v=a32dc71a6aae">
 <style>
 .grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:24px;align-items:start}
 .panel{background:var(--surface);border:1px solid var(--rule);padding:18px;border-radius:6px}
@@ -57,9 +58,9 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)
   <details open><summary>Tools</summary>
    <ul>
     <li><a href="../calculator.html">Request calculator</a></li>
-    <li><a href="../lab/gallery.html">Compare two models</a></li>
-    <li><a href="../lab/label.html" aria-current="page">Compare providers</a><ul><li><a href="#sec-gen">Make a label</a></li><li><a href="#sec-rfp">Providers side by side</a></li></ul></li>
-    <li><a href="../reporting.html">Monthly electricity review</a></li>
+    <li><a href="../lab/gallery.html">Model energy gallery</a></li>
+    <li><a href="../lab/label.html" aria-current="page">Carbon label</a><ul><li><a href="#sec-gen">Make a label</a></li><li><a href="#sec-rfp">Providers side by side</a></li></ul></li>
+    <li><a href="../reporting.html">Inference electricity review</a></li>
     <li><a href="../tools.html">Command line and dashboard</a></li>
    </ul>
   </details>
@@ -230,15 +231,15 @@ function loadLine(r) {
 }
 
 function buildSvg(r) {
-  const tierColors = { S:'#0d5c54', A:'#1c7c71', B:'#3f9188', C:'#c5dad3', D:'#dfc3a0', F:'#d9a598' };
-  const tierText = { S:'#ffffff', A:'#ffffff', B:'#ffffff', C:'#183a3a', D:'#4e2e0f', F:'#5e1c0e' };
+  const tierColors = { S:'#0d5c54', A:'#1c7c71', B:'#2b7a71', C:'#c5dad3', D:'#dfc3a0', F:'#d9a598' };
+  const tierText = { S:'#ffffff', A:'#ffffff', B:'#ffffff', C:'#102a2a', D:'#3d2108', F:'#4a1308' };
   const active = r.disc.tier;
   const boxes = DISCLOSURE_TIERS.map((code, i) => {
     const x = 24 + i * 82;
     const on = code === active;
-    return '<g opacity="' + (on || !active ? '1' : '0.38') + '">' +
-      '<rect x="' + x + '" y="148" width="74" height="34" rx="4" fill="' + tierColors[code] + '" stroke="' + (on ? '#183a3a' : '#cfd9d4') + '" stroke-width="' + (on ? '2.5' : '1') + '"/>' +
-      '<text x="' + (x + 37) + '" y="170" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="' + tierText[code] + '">' + code + '</text></g>';
+    return '<g opacity="' + (on || !active ? '1' : '0.55') + '">' +
+      '<rect x="' + x + '" y="162" width="74" height="34" rx="4" fill="' + tierColors[code] + '" stroke="' + (on ? '#183a3a' : '#cfd9d4') + '" stroke-width="' + (on ? '2.5' : '1') + '"/>' +
+      '<text x="' + (x + 37) + '" y="184" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="' + tierText[code] + '">' + code + '</text></g>';
   }).join('');
   const dqKeys = [['energy','Energy'],['grid','Grid'],['location','Loc'],['PUE','PUE'],['hardware','HW'],['model_size','Size'],['embodied','Embodied']];
   const dqItems = dqKeys.map(([k, lab], i) => {
@@ -254,22 +255,23 @@ function buildSvg(r) {
   const tierCap = active ? 'Disclosure tier ' + active + ' (' + r.disc.pts + '/' + r.disc.max + ' pts, ' + r.disc.pct + '%)' : 'Disclosure tier: Ungraded';
   const costTxt = r.costSess !== null ? '$' + r.costSess.toFixed(3) : 'n/a';
   const pbLine = 'L0-L7 split: Silicon ' + Math.round(r.pbShares.active_silicon * 100) + '% | Rack/Host ' + Math.round(r.pbShares.rack_host * 100) + '% | Facility ' + Math.round(r.pbShares.facility * 100) + '% | Idle ' + Math.round(r.pbShares.fleet_idle * 100) + '% | VRM/Fabric ' + Math.round((r.pbShares.vrm_pdn + r.pbShares.cluster_fabric) * 100) + '%';
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 550" width="540" height="550" role="img" aria-label="AI Endpoint Carbon Label">' +
-    '<rect x="1" y="1" width="538" height="548" rx="10" fill="#f7f6f1" stroke="#204e49" stroke-width="2"/>' +
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 564" width="540" height="564" role="img" aria-label="AI Endpoint Carbon Label">' +
+    '<rect x="1" y="1" width="538" height="562" rx="10" fill="#f7f6f1" stroke="#204e49" stroke-width="2"/>' +
     '<rect x="2" y="2" width="536" height="54" rx="8" fill="#183a3a"/>' +
     '<text x="24" y="27" font-family="system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#a8d5ce">AI ENDPOINT CARBON LABEL</text>' +
     '<text x="24" y="45" font-family="Georgia,serif" font-size="17" fill="#ffffff">' + esc(r.m[1]) + '</text>' +
     '<rect x="372" y="15" width="144" height="24" rx="4" fill="#00766c"/>' +
     '<text x="444" y="31" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">MODELLED SCENARIO</text>' +
     '<text x="24" y="80" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#183a3a">Endpoint: ' + esc(r.p.name) + '</text>' +
-    '<text x="24" y="100" font-family="system-ui,sans-serif" font-size="12" fill="#425b59">Zones: ' + esc(zPrev) + ' | Grid: ' + esc(gridStr) + '</text>' +
-    '<text x="24" y="118" font-family="system-ui,sans-serif" font-size="12" fill="#425b59">Hardware: ' + esc(r.sess.hwCls) + ' (' + esc(r.rackProfile) + ') | PUE: ' + r.pue[1].toFixed(2) + ' (' + r.pue[0].toFixed(2) + '-' + r.pue[2].toFixed(2) + ') | Regime: ' + esc(r.reg) + '</text>' +
-    '<line x1="24" y1="132" x2="516" y2="132" stroke="#cfd9d4"/>' + boxes +
-    '<text x="24" y="198" font-family="system-ui,sans-serif" font-size="11.5" fill="#425b59">' + esc(tierCap) + '</text>' +
-    '<rect x="24" y="210" width="492" height="42" rx="6" fill="#ffffff" stroke="#00766c" stroke-width="1.5"/>' +
-    '<text x="36" y="227" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#355956">SESSION ELECTRICITY CO2e BY SERVER LOAD (LOAD NOT PUBLISHED)</text>' +
-    '<text x="36" y="244" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#00665d">' + esc(loadLine(r)) + '</text>' +
-    '<g transform="translate(0,50)">' +
+    '<text x="24" y="100" font-family="system-ui,sans-serif" font-size="11.5" fill="#425b59">Zones: ' + esc(zPrev) + ' | Grid: ' + esc(gridStr) + '</text>' +
+    '<text x="24" y="117" font-family="system-ui,sans-serif" font-size="11.5" fill="#425b59">Hardware: ' + esc(r.sess.hwCls) + ' (' + esc(r.rackProfile) + ')</text>' +
+    '<text x="24" y="134" font-family="system-ui,sans-serif" font-size="11.5" fill="#425b59">PUE: ' + r.pue[1].toFixed(2) + ' (' + r.pue[0].toFixed(2) + '-' + r.pue[2].toFixed(2) + ') | Regime: ' + esc(r.reg) + '</text>' +
+    '<line x1="24" y1="146" x2="516" y2="146" stroke="#cfd9d4"/>' + boxes +
+    '<text x="24" y="212" font-family="system-ui,sans-serif" font-size="11.5" fill="#425b59">' + esc(tierCap) + '</text>' +
+    '<rect x="24" y="224" width="492" height="42" rx="6" fill="#ffffff" stroke="#00766c" stroke-width="1.5"/>' +
+    '<text x="36" y="241" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#355956">SESSION ELECTRICITY CO2e BY SERVER LOAD (LOAD NOT PUBLISHED)</text>' +
+    '<text x="36" y="258" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#00665d">' + esc(loadLine(r)) + '</text>' +
+    '<g transform="translate(0,64)">' +
     '<rect x="24" y="210" width="240" height="82" rx="6" fill="#ffffff" stroke="#cfd9d4"/>' +
     '<text x="36" y="229" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#355956">40-CALL SESSION, DEFAULT SCENARIO</text>' +
     '<text x="36" y="259" font-family="Georgia,serif" font-size="26" font-weight="700" fill="#00665d">' + esc(fmtG(r.sess.mid)) + ' CO2e</text>' +
@@ -280,8 +282,8 @@ function buildSvg(r) {
     '<text x="288" y="279" font-family="system-ui,sans-serif" font-size="11.5" fill="#425b59">Range: ' + esc(fmtG(r.m1.lo)) + ' to ' + esc(fmtG(r.m1.hi)) + '</text>' +
     '<text x="24" y="304" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#355956">DATA QUALITY (1=MEASURED, 5=DEFAULT) | MEAN ' + r.dqMean.toFixed(1) + ' | WORST ' + r.dqWorst + '/5</text>' + dqItems +
     '<rect x="24" y="356" width="492" height="40" rx="5" fill="#eef3f0" stroke="#cfd9d4"/>' +
-    '<text x="34" y="372" font-family="monospace" font-size="10.5" font-weight="700" fill="#183a3a">ISO 30134-2 BOUNDARY: ' + esc(r.meterBnd) + ' -&gt; Point A | PUE cat: ' + esc(r.pueCat) + '</text>' +
-    '<text x="34" y="388" font-family="system-ui,sans-serif" font-size="10.5" fill="#355956">' + esc(pbLine) + '</text>' +
+    '<text x="34" y="372" font-family="monospace" font-size="9.6" font-weight="700" fill="#183a3a">ISO 30134-2 BOUNDARY: ' + esc(r.meterBnd) + ' -&gt; Point A | PUE cat: ' + esc(r.pueCat) + '</text>' +
+    '<text x="34" y="388" font-family="system-ui,sans-serif" font-size="10.2" fill="#355956">' + esc(pbLine) + '</text>' +
     '<line x1="24" y1="408" x2="516" y2="408" stroke="#cfd9d4"/>' +
     '<text x="24" y="426" font-family="system-ui,sans-serif" font-size="11" fill="#183a3a">Location-based lifecycle electricity + embodied hardware. Renewable claims not subtracted.</text>' +
     '<text x="24" y="444" font-family="system-ui,sans-serif" font-size="11" fill="#425b59">Not a metered GHG certificate. Ranges are conditional sensitivity bands, not confidence intervals.</text>' +

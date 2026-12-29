@@ -19,7 +19,9 @@
   color: var(--mute, #5d636b);
   background: none;
   border: 0;
-  padding: 6px 0;
+  min-width: 32px;
+  min-height: 36px;
+  padding: 6px 6px;
   cursor: pointer;
   border-bottom: 2px solid transparent;
   transition: color 0.15s, border-color 0.15s;
@@ -36,16 +38,16 @@
 .dcp-seg button[aria-pressed="true"] {
   color: var(--ink, #111316);
   font-weight: 600;
-  border-bottom-color: var(--claret, #d9381e);
+  border-bottom-color: var(--accent, #00634a);
 }
 .dcp-seg button:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 .dcp-replay {
-  color: var(--claret, #d9381e);
+  color: var(--accent, #00634a);
   font-weight: 600;
-  border-bottom: 1px dashed var(--claret, #d9381e);
+  border-bottom: 1px dashed var(--accent, #00634a);
   margin-left: 6px;
 }
 .dcp-kpis {
@@ -74,7 +76,7 @@
 }
 .dcp-kpi b {
   display: block;
-  font: 500 clamp(22px, 2.5vw, 32px)/1.1 "Newsreader", Georgia, serif;
+  font: 650 clamp(22px, 2.5vw, 32px)/1.1 var(--sans, system-ui, sans-serif);
   color: var(--ink, #111316);
   font-variant-numeric: tabular-nums;
   margin: 2px 0;
