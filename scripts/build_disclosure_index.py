@@ -54,6 +54,7 @@ REPO_URL = "https://github.com/fiacrerougieux/gramly"
 INPUT_FILES = [
     "data/disclosure.json",
     "data/scorecard.json",
+    "data/provider_catalogue.json",
     "data/provider_zones.json",
     "data/provider_hardware.json",
     "data/annual_intensity.json",
@@ -1429,6 +1430,29 @@ def render_rankings(index: dict[str, Any]) -> str:
             .replace("\u2014", "&#8212;"))
 
 
+def catalogue_rows(index: dict[str, Any]) -> list[dict]:
+    """Keep directory activity, disclosures and supported outputs independent."""
+    scores = {c["zones_key"]: c for c in index["companies"]}
+    locations = {p["name"]: p["confidence"] for p in index["providers"]}
+    rows = []
+    for key, service in tc.CATALOGUE["services"].items():
+        score = scores.get(key)
+        specialist = key in tc.SPECIALIST_PROVIDERS
+        outputs = service["outputs"]
+        role = service.get("role", "API")
+        if score:
+            role = "Model maker" if score["role"] == "maker" else "Inference host"
+        rows.append({
+            "key": key, "label": service["label"], "slug": service.get("slug", ""),
+            "group": service.get("operator_group", ""), "status": service["status"],
+            "role": role, "outputs": outputs, "company": score["name"] if score else "",
+            "confidence": locations.get(key, "Unmapped"),
+            "estimate": "Specialist" if specialist else "Text only" if "text" in outputs else "Unconfirmed",
+            "url": service.get("source") or "https://openrouter.ai/provider/" + service["slug"],
+        })
+    return sorted(rows, key=lambda r: r["label"].casefold())
+
+
 def render_html(index: dict[str, Any], history: dict[str, Any]) -> str:
     """Render docs/disclosure-index.html (zero external requests, zero em-dashes)."""
     snaps = history.get("snapshots", [])
@@ -1458,6 +1482,7 @@ def render_html(index: dict[str, Any], history: dict[str, Any]) -> str:
         "providers": index["providers"],
         "zones": index["zones"],
         "changelog": changelog_items,
+        "catalogue": catalogue_rows(index),
     }
     embedded_json = json.dumps(payload, separators=(",", ":"), ensure_ascii=True).replace("</", "<\\/")
 
@@ -1530,6 +1555,7 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
   </div>
   <p>This is everything we have on what AI companies publish: where they run models, on what chips and how much energy a request takes. You can filter it here or download the lot. We call it the AI Inference Disclosure Index if you need to cite it.</p>
   <div class="nav-links">
+    <a href="#sec-catalogue">Browse all services</a>
     <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Disclosure%20changelog.md">What changed</a>
     <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Tell us if we got it wrong</a>
   </div>
@@ -1577,6 +1603,27 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
   <h2 id="sec-models">Model by model</h2>
   <div class="wrap" id="mo-table" role="region" aria-label="Other models" tabindex="0"></div>
   <p class="note">Maker size and training grades use listed token shares where available, with the main model as fallback. The other five grades (location, PUE, hardware, accounting, water) belong to the company, so all its models share them.</p>
+</section>
+
+<section aria-labelledby="sec-catalogue">
+  <h2 id="sec-catalogue">Service catalogue</h2>
+  <p>Search {len(payload["catalogue"])} services by name, alias or output. The {index["summary"]["company_count"]} ranked companies have a separate disclosure review. A listing alone tells us neither who runs a request nor where it runs.</p>
+  <p class="note">OpenRouter snapshot, {tc.CATALOGUE["_meta"]["as_of"]}. Registry only means absent from the public directory that day. Direct services have their own product links. Text estimates require a supported model or a supplied size. Specialist outputs need separate energy measurements.</p>
+  <div class="controls">
+    <input type="search" id="cat-search" aria-label="Search services" placeholder="Service, alias or output">
+    <select id="cat-filter" aria-label="Filter service catalogue">
+      <option value="all">All services</option><option>Ranked</option><option>Unranked</option>
+      <option>Specialist</option><option>Unmapped</option><option value="registry only">Registry only</option>
+      <option value="unresolved">Unresolved</option><option value="direct">Direct services</option>
+    </select>
+    <a href="{REPO_URL}/raw/main/data/provider_catalogue.json">Catalogue JSON</a>
+  </div>
+  <p class="note" id="cat-count" aria-live="polite"></p>
+  <div class="wrap" role="region" aria-label="Service catalogue" tabindex="0">
+    <table><thead><tr><th>Service</th><th>Role</th><th>Outputs</th><th>Ranking</th><th>Location confidence</th><th>Estimator</th></tr></thead>
+    <tbody id="cat-rows"></tbody></table>
+  </div>
+  <div class="controls"><button id="cat-prev" type="button">Previous</button><button id="cat-next" type="button">Next</button></div>
 </section>
 
 <section aria-labelledby="sec-providers">
@@ -1637,7 +1684,7 @@ const M = INDEX.meta;
 el('stats').innerHTML = [
   [S.company_count, 'Graded companies (' + S.maker_count + ' makers, ' + S.host_count + ' hosts)'],
   [S.s_tier_count + ' / ' + S.company_count, 'In Tier S (75% or more)'],
-  [S.provider_count, 'Providers'],
+  [S.provider_count, 'Mapped services'],
   [S.zone_count, 'Grid zones'],
 ].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');
 
@@ -1711,6 +1758,30 @@ el('mo-table').innerHTML = '<table><thead><tr>' +
       const aria = esc(m.name + ' ' + critLabel + ': ' + g.g + '/3 (source)');
       return '<td title="' + esc(g.quote || g.note || '') + '">' + (g.src ? '<a href="' + esc(g.src) + '" target="_blank" rel="noopener" aria-label="' + aria + '">' + dots(g.g) + '</a>' : dots(g.g)) + '</td>';
     }}).join('') + '</tr>').join('') + '</tbody></table>';
+
+function showServices(start=0) {{
+  const query = el('cat-search').value.trim().toLowerCase();
+  const filter = el('cat-filter').value;
+  const matches = INDEX.catalogue.filter(s => {{
+    const rank = s.company ? 'Ranked' : 'Unranked';
+    return ['all', rank, s.status, s.estimate, s.confidence].includes(filter) &&
+      [s.key, s.label, s.slug, s.group, s.role, s.company, ...s.outputs].join(' ').toLowerCase().includes(query);
+  }});
+  const end = Math.min(start + 15, matches.length);
+  el('cat-count').textContent = end ? (start + 1) + ' to ' + end + ' of ' + matches.length : 'No matching services.';
+  el('cat-rows').innerHTML = matches.slice(start, end).map(s =>
+    '<tr><td><a href="' + esc(s.url) + '">' + esc(s.label) + '</a><br><small>' +
+    esc([s.key === s.label ? '' : s.key, s.group, s.status].filter(Boolean).join(' · ')) +
+    '</small></td><td>' + esc(s.role) + '</td><td>' + esc(s.outputs.join(', ') || 'Unconfirmed') +
+    '</td><td>' + esc(s.company || 'Unranked') + '</td><td>' + esc(s.confidence) +
+    '</td><td>' + esc(s.estimate) + '</td></tr>').join('');
+  el('cat-prev').disabled = start === 0;
+  el('cat-next').disabled = end === matches.length;
+  el('cat-prev').onclick = () => showServices(start - 15);
+  el('cat-next').onclick = () => showServices(end);
+}}
+['cat-search','cat-filter'].forEach(id => el(id).addEventListener('input', () => showServices()));
+showServices();
 
 function renderProviders() {{
   const conf = el('pr-conf').value;

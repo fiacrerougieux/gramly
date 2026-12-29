@@ -85,7 +85,10 @@ def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]
     provider = str(provider).strip().lower() if provider else None
     if provider in ui.LOCAL_CODEX_PROVIDERS:
         return {"ok": True, "size_kind": "none", "notes": ["Local inference excluded from cloud estimates."]}
-    provider = next((k for k in tc.PROVIDER_ZONES if k.casefold() == provider), provider)
+    provider = tc.provider_key(provider)
+    reason = tc.unsupported_workload(raw_model, provider, item.get("workload"))
+    if reason:
+        return {"ok": False, "size_kind": "unavailable", "error": f"Unsupported workload: {reason}"}
     agent = str(item.get("agent") or "pi")
     if agent in {"gemini-cli", "antigravity"} and "/" not in raw_model:
         slug, _ = ui._google_tool_slug(raw_model)

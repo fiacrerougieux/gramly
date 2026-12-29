@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The disclosure explorer now lists 163 services separately from the 47 ranked companies. Search by service, alias or output. The monthly watch flags new registry entries, renames and missing mappings.
+- Added US country declarations for Hyperbolic, Inworld and Celeris, a Scaleway Serverless Paris calculator preset, support for documented cloud regions in `endpoint_region`, and explicit errors for unsupported specialist workloads. Existing disclosure grades are unchanged.
+
 - **Site polish from an end-to-end audit across all 16 pages.** Fixed clipped SVG labels on the carbon label, energy gallery and mobile power map; fixed dark-mode contrast on disclosure-index initial badges and added accessible labels to model source links; showed section links in the mobile menu; aligned headings, sidebar labels, metadata and `docs/llms.txt`; and added `scripts/e2e_site_check.py`. No scores or estimates change.
 - **Every page on the site is now in the menu.** Ten of the 15 pages were only linked from inside other pages. A sidebar lists them all in four groups that fold: Rankings, Explainers, Tools and How accurate are we? It also lists the sections of the page you are on. Phones and small windows get the same list behind a Menu button. A new [All pages](https://fiacrerougieux.github.io/gramly/pages.html) page sorts them by question. No page address changes.
 - **Each host in the rankings now says what kind of business it is and how it runs.** We label all 27 as hyperscaler, neocloud, chip maker, cloud or data platform, API platform or marketplace, and you can filter by type. Seven more labels cover who runs the building, cooling, chips, where energy was read, PUE, water and clean power. Each one links to a source or says we found nothing. No scores or estimates change.

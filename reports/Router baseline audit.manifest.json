@@ -1,6 +1,6 @@
 {
   "manifest_version": 2,
-  "generated": "2026-12-28",
+  "generated": "2026-12-30",
   "command": "python3 scripts/audit_router_baselines.py --offline --write-report",
   "workload": {
     "prompt_tokens": 1500,
@@ -15,12 +15,13 @@
   "provenance": {
     "estimator_version": "0.13.0",
     "code": {
-      "commit": "cebc0cd79bc0b02c19c5277a3d8b53771cb4e78e",
+      "commit": "1baf9a1391f60395efb17763c15016bc1661c110",
       "dirty": true
     },
     "inputs": {
       "data/server_profiles.json": "86eb5bf79a1ecaf465e9c27b47cb543d7e4c95502bd1ed52346fa21ba6d93421",
-      "data/provider_zones.json": "40711e5627ad436081a2cea058ed04db6bfb210bcace28ae8b51acf8c1f9f9c2",
+      "data/provider_catalogue.json": "51781b1ea271a92bef255dde1bde15aeb8eca85e8494d326bf99f62097cbbbcf",
+      "data/provider_zones.json": "bfa853c3093346d2810f575352746571284329429bda717a3d6b4d880c04af2a",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/opt_in_hardware.json": "1336a885651fee3d5c59e900e88d8b43ae7eedf14e3e9ee8d03bcf18ab9406d3",
       "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
@@ -31,10 +32,10 @@
     }
   },
   "sources": {
-    "token_carbon.py": "e7ca10eb0da2b771fd4f7446ef1b6d34990494921bba09a8a5bfcfaf445bd3af",
+    "token_carbon.py": "a9fd41a07af44aa257914a839a8a85fad001267edb08755e5e66e12162f772cc",
     "grid.py": "0b27bce9c3dcb327930fe7cc10ae98b7728226b5a24947f74ddbdabe116a7d5a",
-    "router.py": "102c4ebe23ea25715f0fe57907ee673896a51fecd6289ff4d4e2fdde37c2a01d",
-    "provenance.py": "3a562141a3c2ce224cda0897136e7118884467e660640febe71d59a5a0a526b1",
+    "router.py": "dd377ff4d08ab185b75d9f73dadedf263f71f15d9213b1cb4dfb037138c651b0",
+    "provenance.py": "1df990cba2d8fff9a7802991da95f982691ced676309294f90a22b8fa0ca3965",
     "scripts/audit_router_baselines.py": "f70fb070745e594614b1cf3f47de21a522dcdc7ed152dbcb53cab2778fe75d81"
   },
   "result_digest": "1ec5c2005eacb970a1f7516ee5c40b847029a6e0c5bdea016b261191d426b754",

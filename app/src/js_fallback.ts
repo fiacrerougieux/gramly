@@ -34,6 +34,8 @@ type MeterResult = {
 };
 
 interface EstimatorModule {
+  providerKey: (provider: string | null) => string | null;
+  unsupportedWorkload: (model: string, provider: string | null, workload?: string) => string | null;
   MODELS: Array<unknown[]>;
   MODEL_CAVEATS: Record<string, string>;
   powerWarning: (m: unknown[], it: EstimatorITResult) => string | null;
@@ -328,6 +330,8 @@ export class JsFallbackEstimator {
       };
     }
 
+    const reason = this.est.unsupportedWorkload(rawModel, rawProv, req.workload);
+    if (reason) throw new Error(`Unsupported workload: ${reason}. The estimator covers text generation only.`);
     const normalized = this.listedModelId(rawModel) ?? normalizeModelSlug(rawModel, rawProv);
     const slug = Object.hasOwn(MODEL_ALIASES, normalized) ? MODEL_ALIASES[normalized] : normalized;
     const promptTokens = Math.max(0, Math.trunc(Number(req.input_tokens || 0)));
@@ -375,7 +379,7 @@ export class JsFallbackEstimator {
     }
 
     // A model maker does not identify the serving provider.
-    const prov = this.resolveProvider(rawProv, createdAt, slug);
+    const prov = this.resolveProvider(this.est.providerKey(rawProv), createdAt, slug);
     const custom = this.loadCustomSizes();
     const override = custom[slug] ?? custom[rawModel];
     const totalB = req.total_b ?? override?.total_b;

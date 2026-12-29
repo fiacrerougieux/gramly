@@ -1,0 +1,1934 @@
+{
+  "_meta": {
+    "as_of": "2026-12-29",
+    "registry": "https://openrouter.ai/api/v1/providers",
+    "directory": "https://openrouter.ai/providers",
+    "models": "https://openrouter.ai/api/v1/models?output_modalities=all",
+    "scope": "Public service identities and output types. Registry only means absent from the directory on this date. Listings do not establish execution control, physical sites or current availability. Direct entries link to product sources. Exclusions use specialist model IDs and canonical IDs. Routing IDs need the actual downstream model."
+  },
+  "services": {
+    "AI21": {
+      "label": "AI21",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "ai21"
+    },
+    "AionLabs": {
+      "label": "AionLabs",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "aion-labs"
+    },
+    "AkashML": {
+      "label": "AkashML",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "image"
+      ],
+      "slug": "akashml"
+    },
+    "Alchemy": {
+      "label": "Alchemy",
+      "status": "unresolved",
+      "outputs": [
+        "text"
+      ],
+      "slug": "alchemy"
+    },
+    "Alibaba": {
+      "label": "Alibaba Cloud Int.",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "image",
+        "video",
+        "speech",
+        "transcription",
+        "audio"
+      ],
+      "slug": "alibaba"
+    },
+    "Amazon Bedrock": {
+      "label": "Amazon Bedrock",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "embeddings",
+        "rerank"
+      ],
+      "slug": "amazon-bedrock"
+    },
+    "Amazon Nova": {
+      "label": "Amazon Nova",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "amazon-nova"
+    },
+    "Ambient": {
+      "label": "Ambient",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "video"
+      ],
+      "slug": "ambient"
+    },
+    "Ant Digital": {
+      "label": "Ant Digital",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "decisions"
+      ],
+      "slug": "antdigital"
+    },
+    "Anthropic": {
+      "label": "Anthropic",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "anthropic"
+    },
+    "Anyscale": {
+      "label": "Anyscale",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "anyscale"
+    },
+    "Arcee AI": {
+      "label": "Arcee AI",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "arcee-ai"
+    },
+    "AssemblyAI": {
+      "label": "AssemblyAI",
+      "status": "listed",
+      "outputs": [
+        "speech",
+        "transcription"
+      ],
+      "slug": "assemblyai"
+    },
+    "AtlasCloud": {
+      "label": "AtlasCloud",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "atlas-cloud"
+    },
+    "Avian": {
+      "label": "Avian.io",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "avian"
+    },
+    "Azure": {
+      "label": "Azure",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "image",
+        "speech",
+        "transcription",
+        "embeddings",
+        "rerank",
+        "decisions",
+        "audio"
+      ],
+      "slug": "azure"
+    },
+    "Baidu": {
+      "label": "Baidu Qianfan",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "baidu"
+    },
+    "BaseTen": {
+      "label": "Baseten",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "decisions"
+      ],
+      "slug": "baseten"
+    },
+    "Black Forest Labs": {
+      "label": "Black Forest Labs",
+      "status": "listed",
+      "outputs": [
+        "image",
+        "video"
+      ],
+      "slug": "black-forest-labs"
+    },
+    "Celeris": {
+      "label": "Celeris",
+      "status": "listed",
+      "outputs": [
+        "decisions"
+      ],
+      "slug": "celeris"
+    },
+    "Cerebras": {
+      "label": "Cerebras",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "cerebras"
+    },
+    "Chutes": {
+      "label": "Chutes",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "chutes"
+    },
+    "Cirrascale": {
+      "label": "Cirrascale",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "cirrascale"
+    },
+    "Clarifai": {
+      "label": "Clarifai",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "clarifai"
+    },
+    "Claude Platform on AWS": {
+      "label": "Claude Platform on AWS",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "claude-on-aws"
+    },
+    "Cloudflare": {
+      "label": "Cloudflare",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "decisions"
+      ],
+      "slug": "cloudflare"
+    },
+    "Cohere": {
+      "label": "Cohere",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "transcription",
+        "embeddings",
+        "rerank"
+      ],
+      "slug": "cohere"
+    },
+    "Confidential AI": {
+      "label": "Confidential AI",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "confidential-ai"
+    },
+    "Core42 Compass": {
+      "label": "Core42 Compass",
+      "status": "unresolved",
+      "outputs": [],
+      "source": "https://www.qualcomm.com/developer/blog/2024/10/compass-23-powered-by-qualcomm-delivers-cost-efficient-performance-generative-ai-inference-uae"
+    },
+    "CoreWeave": {
+      "label": "CoreWeave",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "coreweave"
+    },
+    "Cosine": {
+      "label": "Cosine",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "cosine"
+    },
+    "Crucible": {
+      "label": "Crucible",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "crucible"
+    },
+    "Crusoe": {
+      "label": "Crusoe",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "crusoe"
+    },
+    "Darkbloom": {
+      "label": "Darkbloom",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "darkbloom"
+    },
+    "Databricks": {
+      "label": "Databricks",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "databricks"
+    },
+    "Decart": {
+      "label": "Decart",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "decart"
+    },
+    "DeepInfra": {
+      "label": "DeepInfra",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "speech",
+        "transcription",
+        "embeddings",
+        "rerank",
+        "decisions"
+      ],
+      "slug": "deepinfra"
+    },
+    "DeepSeek": {
+      "label": "DeepSeek",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "deepseek"
+    },
+    "Deepgram": {
+      "label": "Deepgram",
+      "status": "listed",
+      "outputs": [
+        "speech",
+        "transcription"
+      ],
+      "slug": "deepgram"
+    },
+    "DekaLLM": {
+      "label": "DekaLLM",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "dekallm"
+    },
+    "DigitalOcean": {
+      "label": "DigitalOcean",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "digitalocean"
+    },
+    "Doubleword": {
+      "label": "Doubleword",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "doubleword"
+    },
+    "ElevenLabs": {
+      "label": "ElevenLabs",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "speech",
+        "transcription",
+        "audio"
+      ],
+      "slug": "elevenlabs"
+    },
+    "FakeProvider": {
+      "label": "FakeProvider",
+      "status": "unresolved",
+      "outputs": [],
+      "slug": "fake-provider"
+    },
+    "Featherless": {
+      "label": "Featherless",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "featherless"
+    },
+    "Fireworks": {
+      "label": "Fireworks",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "rerank"
+      ],
+      "slug": "fireworks"
+    },
+    "FirstCoreAI InfraAI by FirstNet": {
+      "label": "FirstCoreAI InfraAI by FirstNet",
+      "status": "unresolved",
+      "outputs": [],
+      "source": "https://www.firstnet.co.za/sovereign-ai/ai-factory/?source=aif_band",
+      "role": "Infrastructure"
+    },
+    "Fish Audio": {
+      "label": "Fish Audio",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "speech",
+        "transcription",
+        "audio"
+      ],
+      "slug": "fish-audio"
+    },
+    "Friendli": {
+      "label": "Friendli",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "friendli"
+    },
+    "GMICloud": {
+      "label": "GMICloud",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "gmicloud"
+    },
+    "Google": {
+      "label": "Google Vertex",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "image",
+        "video",
+        "speech",
+        "transcription",
+        "embeddings",
+        "decisions"
+      ],
+      "slug": "google-vertex"
+    },
+    "Google AI Studio": {
+      "label": "Google AI Studio",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "image",
+        "video",
+        "speech",
+        "transcription",
+        "embeddings",
+        "decisions",
+        "audio"
+      ],
+      "slug": "google-ai-studio"
+    },
+    "GreenPT": {
+      "label": "GreenPT",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://docs.greenpt.ai/privacy/processor"
+    },
+    "Groq": {
+      "label": "Groq",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "transcription"
+      ],
+      "slug": "groq"
+    },
+    "HeyGen": {
+      "label": "HeyGen",
+      "status": "listed",
+      "outputs": [
+        "video",
+        "speech",
+        "decisions"
+      ],
+      "slug": "heygen"
+    },
+    "Huawei Cloud ModelArts Studio MaaS": {
+      "label": "Huawei Cloud ModelArts Studio MaaS",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://support.huaweicloud.com/intl/en-us/model-call-maas/MaaS%20Model%20Calling-pdf.pdf"
+    },
+    "Hugging Face Inference Providers": {
+      "label": "Hugging Face Inference Providers",
+      "status": "direct",
+      "outputs": [],
+      "source": "https://huggingface.co/docs/inference-providers/routing",
+      "role": "Router"
+    },
+    "Hyperbolic": {
+      "label": "Hyperbolic",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "hyperbolic"
+    },
+    "IBM watsonx.ai Runtime": {
+      "label": "IBM watsonx.ai Runtime",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://www.ibm.com/docs/en/watsonx/saas?topic=solutions-supported-models"
+    },
+    "IONOS AI Model Hub": {
+      "label": "IONOS AI Model Hub",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://docs.ionos.com/cloud/ai/ai-model-hub/governance-and-compliance/data-handling"
+    },
+    "Inception": {
+      "label": "Inception",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "inception"
+    },
+    "Inceptron": {
+      "label": "Inceptron",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "inceptron"
+    },
+    "Inferact vLLM": {
+      "label": "Inferact vLLM",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "inferact-vllm"
+    },
+    "InferenceNet": {
+      "label": "inference.net",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "inference-net"
+    },
+    "Infermatic": {
+      "label": "Infermatic",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "infermatic"
+    },
+    "Inflection": {
+      "label": "Inflection",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "inflection"
+    },
+    "Inworld": {
+      "label": "Inworld",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "speech",
+        "transcription",
+        "audio"
+      ],
+      "slug": "inworld"
+    },
+    "Io Net": {
+      "label": "io.net",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "io-net"
+    },
+    "Ionstream": {
+      "label": "Ionstream",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "ionstream"
+    },
+    "Juice": {
+      "label": "Juice",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "juice"
+    },
+    "KT": {
+      "label": "KT",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "kt"
+    },
+    "Kluster.ai": {
+      "label": "Kluster.ai",
+      "status": "unresolved",
+      "outputs": [],
+      "source": "https://www.kluster.ai/"
+    },
+    "Krea": {
+      "label": "Krea",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "image"
+      ],
+      "slug": "krea"
+    },
+    "Lambda Inference API": {
+      "label": "Lambda Inference API",
+      "status": "unresolved",
+      "outputs": [],
+      "source": "https://lambda.com/inference"
+    },
+    "LangChain": {
+      "label": "LangChain",
+      "status": "listed",
+      "outputs": [
+        "decisions"
+      ],
+      "slug": "langchain"
+    },
+    "Liquid": {
+      "label": "Liquid",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "decisions"
+      ],
+      "slug": "liquid"
+    },
+    "Magalu Cloud AI Hub": {
+      "label": "Magalu Cloud AI Hub",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://magalu.cloud/blog/mgc-ai-hub-api-modelos-ia-producao-brasil/"
+    },
+    "Makora": {
+      "label": "Makora",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "makora"
+    },
+    "Mancer 2": {
+      "label": "Mancer",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "mancer"
+    },
+    "Mara": {
+      "label": "MARA",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "mara"
+    },
+    "Meta": {
+      "label": "Meta",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "image",
+        "video",
+        "transcription",
+        "audio"
+      ],
+      "slug": "meta"
+    },
+    "Minimax": {
+      "label": "MiniMax",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "image",
+        "video",
+        "speech"
+      ],
+      "slug": "minimax"
+    },
+    "Mistral": {
+      "label": "Mistral",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "speech",
+        "transcription",
+        "embeddings"
+      ],
+      "slug": "mistral"
+    },
+    "Modal": {
+      "label": "Modal",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "modal"
+    },
+    "ModelRun": {
+      "label": "ModelRun [by Modular]",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "modelrun",
+      "operator_group": "Modular Inc.",
+      "source": "https://www.modular.com/legal/terms"
+    },
+    "Modular": {
+      "label": "Modular",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "modular",
+      "operator_group": "Modular Inc.",
+      "source": "https://www.runmodelrun.com/TOS.html"
+    },
+    "Moonshot AI": {
+      "label": "Moonshot AI",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "moonshotai"
+    },
+    "Morph": {
+      "label": "Morph",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "transcription",
+        "decisions"
+      ],
+      "slug": "morph"
+    },
+    "NAVER Cloud CLOVA Studio": {
+      "label": "NAVER Cloud CLOVA Studio",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://guide.ncloud-docs.com/docs/en/clovastudio-spec"
+    },
+    "NVIDIA DGX Cloud Lepton": {
+      "label": "NVIDIA DGX Cloud Lepton",
+      "status": "unresolved",
+      "outputs": [],
+      "source": "https://docs.nvidia.com/dgx-cloud/lepton/features/endpoints/create-llm/"
+    },
+    "Near AI": {
+      "label": "NEAR AI",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "decisions"
+      ],
+      "slug": "near-ai",
+      "role": "Mixed routes",
+      "source": "https://near.ai/pricing"
+    },
+    "Nebius": {
+      "label": "Nebius Token Factory",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "embeddings"
+      ],
+      "slug": "nebius"
+    },
+    "Neuralwatt": {
+      "label": "Neuralwatt",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://docs.neuralwatt.com/energy-methodology.md"
+    },
+    "Nex AGI": {
+      "label": "Nex AGI",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "nex-agi"
+    },
+    "NextBit": {
+      "label": "Nextbit",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "nextbit"
+    },
+    "Novita": {
+      "label": "NovitaAI",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "novita"
+    },
+    "Nscale": {
+      "label": "Nscale",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "nscale"
+    },
+    "Nvidia": {
+      "label": "NVIDIA",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "embeddings"
+      ],
+      "slug": "nvidia"
+    },
+    "OVHcloud AI Endpoints": {
+      "label": "OVHcloud AI Endpoints",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://corporate.ovhcloud.com/en/newsroom/news/ai-endpoints/"
+    },
+    "Ollama": {
+      "label": "Ollama",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "ollama"
+    },
+    "OpenAI": {
+      "label": "OpenAI",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "image",
+        "transcription",
+        "embeddings",
+        "decisions",
+        "audio"
+      ],
+      "slug": "openai"
+    },
+    "OpenInference": {
+      "label": "Open Inference",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "open-inference"
+    },
+    "Oracle OCI Generative AI": {
+      "label": "Oracle OCI Generative AI",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://docs.oracle.com/en-us/iaas/Content/generative-ai/model-endpoint-regions.htm"
+    },
+    "Ornn": {
+      "label": "Ornn",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "ornn"
+    },
+    "Parallel": {
+      "label": "Parallel",
+      "status": "listed",
+      "outputs": [
+        "decisions"
+      ],
+      "slug": "parallel"
+    },
+    "Parasail": {
+      "label": "Parasail",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "embeddings"
+      ],
+      "slug": "parasail"
+    },
+    "Pareto Inference": {
+      "label": "Pareto Inference",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "pareto-inference"
+    },
+    "ParetoAlpha": {
+      "label": "Pareto Alpha",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "pareto-alpha"
+    },
+    "Particle AI": {
+      "label": "Particle AI",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "particle-ai"
+    },
+    "Pearl Research": {
+      "label": "Pearl Research",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "pearl-research"
+    },
+    "Perceptron": {
+      "label": "Perceptron",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "perceptron"
+    },
+    "Perplexity": {
+      "label": "Perplexity",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "embeddings",
+        "decisions"
+      ],
+      "slug": "perplexity"
+    },
+    "Phala": {
+      "label": "Phala",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "phala"
+    },
+    "Poolside": {
+      "label": "Poolside",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "poolside"
+    },
+    "PrimaLabs": {
+      "label": "PrimaLabs",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "primalabs"
+    },
+    "PrimeIntellect": {
+      "label": "Prime Intellect",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "transcription",
+        "embeddings",
+        "rerank",
+        "decisions"
+      ],
+      "slug": "primeintellect",
+      "role": "Mixed routes",
+      "source": "https://docs.primeintellect.ai/inference/overview"
+    },
+    "Quiver": {
+      "label": "Quiver",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "quiver"
+    },
+    "Recraft": {
+      "label": "Recraft",
+      "status": "listed",
+      "outputs": [
+        "image"
+      ],
+      "slug": "recraft"
+    },
+    "Recursive": {
+      "label": "Recursive",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "recursive"
+    },
+    "Reflection": {
+      "label": "Reflection",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "reflection"
+    },
+    "Reka": {
+      "label": "Reka AI",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "reka"
+    },
+    "Relace": {
+      "label": "Relace",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "relace"
+    },
+    "Replicate": {
+      "label": "Replicate",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://replicate.com/docs/topics/models/official-models/"
+    },
+    "Respan": {
+      "label": "Respan",
+      "status": "listed",
+      "outputs": [
+        "decisions"
+      ],
+      "slug": "respan"
+    },
+    "River": {
+      "label": "River",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "river"
+    },
+    "Runpod Model APIs": {
+      "label": "Runpod Model APIs",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://docs.runpod.io/serverless/overview"
+    },
+    "Runway": {
+      "label": "Runway",
+      "status": "listed",
+      "outputs": [
+        "video"
+      ],
+      "slug": "runway"
+    },
+    "Sail Research": {
+      "label": "Sail Research",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "sail-research"
+    },
+    "Sakana AI": {
+      "label": "Sakana",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "sakana"
+    },
+    "Sakura AI Engine": {
+      "label": "Sakura AI Engine",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://ai.sakura.ad.jp/sakura-ai/ai-engine/"
+    },
+    "SambaNova": {
+      "label": "SambaNova",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "sambanova"
+    },
+    "Sarvam Token Factory": {
+      "label": "Sarvam Token Factory",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://www.sarvam.ai/token-factory/models/sarvam-105b"
+    },
+    "ScaleDown": {
+      "label": "ScaleDown",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "decisions"
+      ],
+      "slug": "scaledown"
+    },
+    "Scaleway Serverless": {
+      "label": "Scaleway Generative APIs · Serverless",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://www.scaleway.com/en/docs/generative-apis/faq/",
+      "role": "Inference host"
+    },
+    "Seed": {
+      "label": "Seed",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "image",
+        "video",
+        "speech"
+      ],
+      "slug": "seed"
+    },
+    "SiliconFlow": {
+      "label": "SiliconFlow",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "embeddings",
+        "decisions"
+      ],
+      "slug": "siliconflow"
+    },
+    "Snowflake Cortex AI": {
+      "label": "Snowflake Cortex AI",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cross-region-inference"
+    },
+    "Sourceful": {
+      "label": "Sourceful",
+      "status": "listed",
+      "outputs": [
+        "image"
+      ],
+      "slug": "sourceful"
+    },
+    "Speechify": {
+      "label": "Speechify",
+      "status": "listed",
+      "outputs": [
+        "speech"
+      ],
+      "slug": "speechify"
+    },
+    "Stealth": {
+      "label": "Stealth",
+      "status": "unresolved",
+      "outputs": [],
+      "slug": "stealth"
+    },
+    "StepFun": {
+      "label": "StepFun",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "speech",
+        "transcription"
+      ],
+      "slug": "stepfun"
+    },
+    "StreamLake": {
+      "label": "StreamLake",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "streamlake"
+    },
+    "Subquadratic": {
+      "label": "Subquadratic",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "decisions"
+      ],
+      "slug": "subquadratic"
+    },
+    "Switchpoint": {
+      "label": "Switchpoint",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "switchpoint"
+    },
+    "Tencent": {
+      "label": "Tencent Cloud",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "image"
+      ],
+      "slug": "tencent"
+    },
+    "Tenstorrent": {
+      "label": "Tenstorrent",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "tenstorrent"
+    },
+    "Thinking Machines": {
+      "label": "Thinking Machines",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "thinkingmachines"
+    },
+    "Tinfoil": {
+      "label": "Tinfoil",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "tinfoil"
+    },
+    "Together": {
+      "label": "Together",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "speech",
+        "transcription"
+      ],
+      "slug": "together"
+    },
+    "TypeSafe": {
+      "label": "TypeSafe",
+      "status": "listed",
+      "outputs": [
+        "decisions"
+      ],
+      "slug": "typesafe",
+      "role": "Decision API"
+    },
+    "Unbiased": {
+      "label": "Unbiased",
+      "status": "registry only",
+      "outputs": [],
+      "slug": "unbiased"
+    },
+    "Upstage": {
+      "label": "Upstage",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "decisions"
+      ],
+      "slug": "upstage"
+    },
+    "Venice": {
+      "label": "Venice",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "venice"
+    },
+    "VoyageAI by MongoDB": {
+      "label": "Voyage AI by MongoDB",
+      "status": "listed",
+      "outputs": [
+        "embeddings",
+        "rerank"
+      ],
+      "slug": "voyageai"
+    },
+    "Vultr Serverless Inference": {
+      "label": "Vultr Serverless Inference",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://docs.vultr.com/product-overviews/serverless-inference"
+    },
+    "WRITER AI Studio": {
+      "label": "WRITER AI Studio",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://dev.writer.com/home/external-models"
+    },
+    "Wafer": {
+      "label": "Wafer",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "wafer"
+    },
+    "Xiaomi": {
+      "label": "Xiaomi",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "xiaomi"
+    },
+    "Xinference Model API (xinference.co)": {
+      "label": "Xinference Model API (xinference.co)",
+      "status": "unresolved",
+      "outputs": [],
+      "source": "https://xinference.co/"
+    },
+    "Yandex Cloud AI Studio": {
+      "label": "Yandex Cloud AI Studio",
+      "status": "direct",
+      "outputs": [
+        "text"
+      ],
+      "source": "https://yandex.cloud/en/docs/ai-studio/pricing"
+    },
+    "Z.AI": {
+      "label": "Z.ai",
+      "status": "listed",
+      "outputs": [
+        "text"
+      ],
+      "slug": "z-ai"
+    },
+    "fal Model APIs": {
+      "label": "fal Model APIs",
+      "status": "direct",
+      "outputs": [],
+      "source": "https://fal.ai/models/openrouter/router/openai/v1/chat/completions/api",
+      "role": "Router"
+    },
+    "xAI": {
+      "label": "SpaceXSI",
+      "status": "listed",
+      "outputs": [
+        "text",
+        "image",
+        "video",
+        "speech",
+        "transcription",
+        "audio"
+      ],
+      "slug": "xai"
+    }
+  },
+  "specialist_models": {
+    "alibaba/happyhorse-1.0": "video",
+    "alibaba/happyhorse-1.0-20260624": "video",
+    "alibaba/happyhorse-1.1": "video",
+    "alibaba/happyhorse-1.1-20260624": "video",
+    "alibaba/happywan": "video",
+    "alibaba/happywan-20261207": "video",
+    "alibaba/happywan-prime": "video",
+    "alibaba/happywan-prime-20261207": "video",
+    "alibaba/wan-3.0": "video",
+    "alibaba/wan-3.0-20260824": "video",
+    "alibaba/wan-3.0-prime": "video",
+    "alibaba/wan-3.0-prime-20260827": "video",
+    "amazon/rerank-v1": "rerank",
+    "amazon/rerank-v1-20261203": "rerank",
+    "amazon/titan-embed-image-v1": "embeddings",
+    "amazon/titan-embed-image-v1-20261026": "embeddings",
+    "amazon/titan-embed-text-v1": "embeddings",
+    "amazon/titan-embed-text-v1-20261026": "embeddings",
+    "amazon/titan-embed-text-v2": "embeddings",
+    "amazon/titan-embed-text-v2-20261026": "embeddings",
+    "antdigital/lingdt-decision-fast-1.0-20261126": "decisions",
+    "antdigital/lingdt-decision-fast-1.0:free": "decisions",
+    "assemblyai/assemblyai-tts-1": "speech",
+    "assemblyai/assemblyai-tts-1-1": "speech",
+    "assemblyai/assemblyai-tts-1-1-20261208": "speech",
+    "assemblyai/assemblyai-tts-1-20261028": "speech",
+    "assemblyai/universal-3-5-pro": "transcription",
+    "assemblyai/universal-3-5-pro-20260914": "transcription",
+    "assemblyai/universal-3-6-pro": "transcription",
+    "assemblyai/universal-3-6-pro-20261014": "transcription",
+    "baai/bge-base-en-v1.5": "embeddings",
+    "baai/bge-base-en-v1.5-20251117": "embeddings",
+    "baai/bge-large-en-v1.5": "embeddings",
+    "baai/bge-large-en-v1.5-20251117": "embeddings",
+    "baai/bge-m3": "embeddings",
+    "baai/bge-m3-20251117": "embeddings",
+    "baseten/bison-1": "decisions",
+    "baseten/bison-1-20261120": "decisions",
+    "baseten/elephant-1": "decisions",
+    "baseten/elephant-1-20261021": "decisions",
+    "baseten/groundhog-1": "decisions",
+    "baseten/groundhog-1-20261120": "decisions",
+    "baseten/joey-1": "decisions",
+    "baseten/joey-1-20261029": "decisions",
+    "baseten/mammoth-1": "decisions",
+    "baseten/mammoth-1-20261021": "decisions",
+    "black-forest-labs/flux-3-1-image": "image",
+    "black-forest-labs/flux-3-1-image-20261203": "image",
+    "black-forest-labs/flux-3-1-video": "video",
+    "black-forest-labs/flux-3-1-video-20261209": "video",
+    "black-forest-labs/flux-3-image": "image",
+    "black-forest-labs/flux-3-image-20261001": "image",
+    "black-forest-labs/flux-3-image-klein": "image",
+    "black-forest-labs/flux-3-image-klein-20261015": "image",
+    "black-forest-labs/flux-3-video": "video",
+    "black-forest-labs/flux-3-video-20260804": "video",
+    "black-forest-labs/flux-video-edit": "video",
+    "black-forest-labs/flux-video-edit-20260910": "video",
+    "black-forest-labs/flux-video-upscale": "video",
+    "black-forest-labs/flux-video-upscale-20260819": "video",
+    "black-forest-labs/flux.2-flex": "image",
+    "black-forest-labs/flux.2-klein-4b": "image",
+    "black-forest-labs/flux.2-max": "image",
+    "black-forest-labs/flux.2-pro": "image",
+    "bytedance-seed/seed-audio-1-0": "speech",
+    "bytedance-seed/seed-audio-1-0-20260630": "speech",
+    "bytedance-seed/seed-audio-1-5": "speech",
+    "bytedance-seed/seed-audio-1-5-20261128": "speech",
+    "bytedance-seed/seed-tts-3-0": "speech",
+    "bytedance-seed/seed-tts-3-0-20261125": "speech",
+    "bytedance-seed/seedream-4.5": "image",
+    "bytedance-seed/seedream-4.5-20251203": "image",
+    "bytedance-seed/seedream-5-0-flash": "image",
+    "bytedance-seed/seedream-5-0-flash-20261001": "image",
+    "bytedance-seed/seedream-5-0-lite": "image",
+    "bytedance-seed/seedream-5-0-lite-20260812": "image",
+    "bytedance-seed/seedream-5-0-pro": "image",
+    "bytedance-seed/seedream-5-0-pro-20260812": "image",
+    "bytedance-seed/seedream-5-5": "image",
+    "bytedance-seed/seedream-5-5-20261112": "image",
+    "bytedance/seedance-2.0": "video",
+    "bytedance/seedance-2.0-20260414": "video",
+    "bytedance/seedance-2.0-fast": "video",
+    "bytedance/seedance-2.0-fast-20260414": "video",
+    "bytedance/seedance-2.0-mini": "video",
+    "bytedance/seedance-2.0-mini-20260811": "video",
+    "bytedance/seedance-2.5": "video",
+    "bytedance/seedance-2.5-20260807": "video",
+    "bytedance/seedance-2.5-flash": "video",
+    "bytedance/seedance-2.5-flash-20261115": "video",
+    "bytedance/seedance-2.6": "video",
+    "bytedance/seedance-2.6-20261218": "video",
+    "bytedance/seedance-2.6-flash": "video",
+    "bytedance/seedance-2.6-flash-20261222": "video",
+    "canopylabs/orpheus-3b-0.1-ft": "speech",
+    "celeris/celeris-1.1-decision": "decisions",
+    "celeris/celeris-1.1-decision-20261203": "decisions",
+    "cloudflare/clairic": "decisions",
+    "cloudflare/clairic-20261029": "decisions",
+    "cloudflare/clef": "decisions",
+    "cloudflare/clef-2": "decisions",
+    "cloudflare/clef-2-20261211": "decisions",
+    "cloudflare/clef-flash": "decisions",
+    "cloudflare/clef-omni": "decisions",
+    "cloudflare/clef-omni-20261009": "decisions",
+    "cohere/embed-5-fast": "embeddings",
+    "cohere/embed-5-fast-20261029": "embeddings",
+    "cohere/embed-5-pro": "embeddings",
+    "cohere/embed-5-pro-20261029": "embeddings",
+    "cohere/embed-english-v3.0": "embeddings",
+    "cohere/embed-english-v3.0-20261203": "embeddings",
+    "cohere/embed-multilingual-v3.0": "embeddings",
+    "cohere/embed-multilingual-v3.0-20261203": "embeddings",
+    "cohere/embed-v4": "embeddings",
+    "cohere/embed-v4.0": "embeddings",
+    "cohere/rerank-4-fast": "rerank",
+    "cohere/rerank-4-pro": "rerank",
+    "cohere/rerank-5-fast": "rerank",
+    "cohere/rerank-5-fast-20261028": "rerank",
+    "cohere/rerank-5-pro": "rerank",
+    "cohere/rerank-5-pro-20261028": "rerank",
+    "cohere/rerank-v3.5": "rerank",
+    "cohere/transcribe-2": "transcription",
+    "cohere/transcribe-2-20261207": "transcription",
+    "cohere/transcribe-2-nano": "transcription",
+    "cohere/transcribe-2-nano-20261207": "transcription",
+    "deepgram/aura-2": "speech",
+    "deepgram/aura-2-20260716": "speech",
+    "deepgram/flux-tts": "speech",
+    "deepgram/flux-tts-20260812": "speech",
+    "deepgram/nova-3": "transcription",
+    "deepgram/nova-3-20260714": "transcription",
+    "elevenlabs/eleven-flash-v2": "speech",
+    "elevenlabs/eleven-flash-v2-20260930": "speech",
+    "elevenlabs/eleven-flash-v2.5": "speech",
+    "elevenlabs/eleven-flash-v2.5-20260930": "speech",
+    "elevenlabs/eleven-multilingual-v2": "speech",
+    "elevenlabs/eleven-multilingual-v2-20260930": "speech",
+    "elevenlabs/eleven-turbo-v2": "speech",
+    "elevenlabs/eleven-turbo-v2-20260930": "speech",
+    "elevenlabs/eleven-turbo-v2.5": "speech",
+    "elevenlabs/eleven-turbo-v2.5-20260930": "speech",
+    "elevenlabs/eleven-v3": "speech",
+    "elevenlabs/eleven-v3-20260930": "speech",
+    "elevenlabs/eleven-v3-conversational": "speech",
+    "elevenlabs/eleven-v3-conversational-20260930": "speech",
+    "elevenlabs/eleven-v4": "speech",
+    "elevenlabs/eleven-v4-20260930": "speech",
+    "elevenlabs/eleven-v4-turbo": "speech",
+    "elevenlabs/eleven-v4-turbo-20260930": "speech",
+    "elevenlabs/scribe-v2": "transcription",
+    "elevenlabs/scribe-v2-20260929": "transcription",
+    "elevenlabs/scribe-v2-medical": "transcription",
+    "elevenlabs/scribe-v2-medical-20260929": "transcription",
+    "elevenlabs/scribe-v3": "transcription",
+    "elevenlabs/scribe-v3-20261110": "transcription",
+    "fish-audio/drama-3": "speech",
+    "fish-audio/drama-3-20261013": "speech",
+    "fish-audio/s1": "speech",
+    "fish-audio/s1-20260729": "speech",
+    "fish-audio/s2-pro": "speech",
+    "fish-audio/s2-pro-20260729": "speech",
+    "fish-audio/s2.1-pro": "speech",
+    "fish-audio/s2.1-pro-20260729": "speech",
+    "fish-audio/s2.1-pro-free-20260729": "speech",
+    "fish-audio/s2.1-pro-free:free": "speech",
+    "fish-audio/s3-pro": "speech",
+    "fish-audio/s3-pro-20261202": "speech",
+    "fish-audio/s3-pro:free": "speech",
+    "fish-audio/transcribe-1": "transcription",
+    "fish-audio/transcribe-1-20260729": "transcription",
+    "fish-audio/transcribe-1-pro": "transcription",
+    "fish-audio/transcribe-1-pro-20260924": "transcription",
+    "fish-audio/transcribe-2-pro-20261202": "transcription",
+    "fish-audio/transcribe-2-pro:free": "transcription",
+    "google/chirp-3": "transcription",
+    "google/gemini-2.5-flash-tts": "speech",
+    "google/gemini-2.5-pro-tts": "speech",
+    "google/gemini-3.1-flash-tts-preview": "speech",
+    "google/gemini-3.5-transcribe": "transcription",
+    "google/gemini-3.5-transcribe-20260827": "transcription",
+    "google/gemini-3.8-flash-lite-tts": "speech",
+    "google/gemini-3.8-flash-lite-tts-20260922": "speech",
+    "google/gemini-3.8-flash-tts": "speech",
+    "google/gemini-3.8-flash-tts-20260922": "speech",
+    "google/gemini-decision-1": "decisions",
+    "google/gemini-decision-1-20261111": "decisions",
+    "google/gemini-decision-2": "decisions",
+    "google/gemini-decision-2-20261215": "decisions",
+    "google/gemini-embedding-001": "embeddings",
+    "google/gemini-embedding-001:batch": "embeddings",
+    "google/gemini-embedding-2": "embeddings",
+    "google/gemini-embedding-2-preview": "embeddings",
+    "google/gemini-embedding-2:batch": "embeddings",
+    "google/veo-3.1": "video",
+    "google/veo-3.1-20260320": "video",
+    "google/veo-3.1-fast": "video",
+    "google/veo-3.1-fast-20260320": "video",
+    "google/veo-3.1-lite": "video",
+    "google/veo-3.1-lite-20260331": "video",
+    "hexgrad/kokoro-82m": "speech",
+    "heygen/avatar-iv": "video",
+    "heygen/avatar-iv-20260625": "video",
+    "heygen/heygen-avatar-6": "video",
+    "heygen/heygen-avatar-6-20261117": "video",
+    "heygen/heygen-avatar-6-turbo": "video",
+    "heygen/heygen-avatar-6-turbo-20261117": "video",
+    "heygen/heygen-decision-1": "decisions",
+    "heygen/heygen-decision-1-20261112": "decisions",
+    "heygen/heygen-decision-1-turbo": "decisions",
+    "heygen/heygen-decision-1-turbo-20261112": "decisions",
+    "heygen/heygen-video-1": "video",
+    "heygen/heygen-video-1-20260930": "video",
+    "heygen/heygen-voice-1": "speech",
+    "heygen/heygen-voice-1-20261009": "speech",
+    "heygen/heygen-voice-1-turbo": "speech",
+    "heygen/heygen-voice-1-turbo-20261009": "speech",
+    "heygen/heygen-voice-1-turbo:free": "speech",
+    "intfloat/e5-base-v2": "embeddings",
+    "intfloat/e5-base-v2-20251117": "embeddings",
+    "intfloat/e5-large-v2": "embeddings",
+    "intfloat/e5-large-v2-20251117": "embeddings",
+    "intfloat/multilingual-e5-large": "embeddings",
+    "intfloat/multilingual-e5-large-20251117": "embeddings",
+    "inworld/inworld-stt-1.5": "transcription",
+    "inworld/inworld-stt-1.5-20261222": "transcription",
+    "inworld/inworld-tts-2": "speech",
+    "inworld/inworld-tts-2-20261222": "speech",
+    "inworld/inworld-tts-2-flash": "speech",
+    "inworld/inworld-tts-2-flash-20261222": "speech",
+    "jaredpalmer/kev-4b": "decisions",
+    "jaredpalmer/kev-4b-20260924": "decisions",
+    "krea/k3-edit": "image",
+    "krea/k3-edit-20260914": "image",
+    "krea/krea-2-large": "image",
+    "krea/krea-2-large-20260720": "image",
+    "krea/krea-2-medium": "image",
+    "krea/krea-2-medium-20260720": "image",
+    "krea/krea-2-medium-turbo": "image",
+    "krea/krea-2-medium-turbo-20260720": "image",
+    "langchain/raven-1-20261208": "decisions",
+    "langchain/raven-1:free": "decisions",
+    "levanto/sage2": "decisions",
+    "levanto/sage2-20261209": "decisions",
+    "liquid/d1-ultra": "decisions",
+    "liquid/d1-ultra-20261015": "decisions",
+    "liquid/d1.2": "decisions",
+    "liquid/d1.2-20261116": "decisions",
+    "liquid/d1.3": "decisions",
+    "liquid/d1.3-20261210": "decisions",
+    "liquid/d1.3-ultra": "decisions",
+    "liquid/d1.3-ultra-20261130": "decisions",
+    "meta/muse-image": "image",
+    "meta/muse-image-1.0-eval-20260824": "image",
+    "meta/muse-image-2": "image",
+    "meta/muse-image-2-20261216": "image",
+    "meta/muse-video-2": "video",
+    "meta/muse-video-2-20261216": "video",
+    "meta/muse-voice-transcribe-1.0": "transcription",
+    "meta/muse-voice-transcribe-1.0-20260903": "transcription",
+    "microsoft/azure-llm-speech": "transcription",
+    "microsoft/azure-llm-speech-20261202": "transcription",
+    "microsoft/mai-image-2.6": "image",
+    "microsoft/mai-image-2.6-20260904": "image",
+    "microsoft/mai-image-2.6-flash": "image",
+    "microsoft/mai-image-2.6-flash-20260904": "image",
+    "microsoft/mai-image-2.7": "image",
+    "microsoft/mai-image-2.7-20261117": "image",
+    "microsoft/mai-image-2.7-flash": "image",
+    "microsoft/mai-image-2.7-flash-20261117": "image",
+    "microsoft/mai-transcribe-2": "transcription",
+    "microsoft/mai-transcribe-2-20260903": "transcription",
+    "microsoft/mai-transcribe-2.5": "transcription",
+    "microsoft/mai-transcribe-2.5-20261203": "transcription",
+    "microsoft/mai-voice-2": "speech",
+    "microsoft/mai-voice-2-flash": "speech",
+    "microsoft/mai-voice-2-flash-20260723": "speech",
+    "microsoft/mai-voice-2.1": "speech",
+    "microsoft/mai-voice-2.1-20261001": "speech",
+    "microsoft/mai-voice-2.1-flash": "speech",
+    "microsoft/mai-voice-2.1-flash-20261001": "speech",
+    "microsoft/microsoft-decision-1": "decisions",
+    "microsoft/microsoft-decision-1-20261009": "decisions",
+    "microsoft/microsoft-decision-1.1": "decisions",
+    "microsoft/microsoft-decision-1.1-20261117": "decisions",
+    "minimax/hailuo-03-20260730": "video",
+    "minimax/hailuo-2.3": "video",
+    "minimax/hailuo-2.3-20260420": "video",
+    "minimax/hailuo-3": "video",
+    "minimax/hailuo-3-max": "video",
+    "minimax/hailuo-3-max-20260901": "video",
+    "minimax/minimax-h3-image": "image",
+    "minimax/minimax-h3-image-20261110": "image",
+    "minimax/minimax-h3-image-highspeed": "image",
+    "minimax/minimax-h3-image-highspeed-20261110": "image",
+    "minimax/speech-2.8-hd": "speech",
+    "minimax/speech-2.8-hd-20260716": "speech",
+    "minimax/speech-2.8-turbo": "speech",
+    "minimax/speech-2.8-turbo-20260716": "speech",
+    "mistralai/codestral-embed-2505": "embeddings",
+    "mistralai/mistral-embed-2312": "embeddings",
+    "mistralai/voxtral-mini-3b-2507": "transcription",
+    "mistralai/voxtral-mini-3b-2507-20260813": "transcription",
+    "mistralai/voxtral-mini-transcribe": "transcription",
+    "mistralai/voxtral-mini-transcribe-2602": "transcription",
+    "mistralai/voxtral-mini-transcribe-3-0": "transcription",
+    "mistralai/voxtral-mini-transcribe-3-0-20261020": "transcription",
+    "mistralai/voxtral-mini-transcribe-3-0:batch": "transcription",
+    "mistralai/voxtral-mini-transcribe-3-1": "transcription",
+    "mistralai/voxtral-mini-transcribe-3-1-20261221": "transcription",
+    "mistralai/voxtral-mini-transcribe-3-1:batch": "transcription",
+    "mistralai/voxtral-mini-tts-2603": "speech",
+    "mistralai/voxtral-mini-tts-3-0": "speech",
+    "mistralai/voxtral-mini-tts-3-0-20261020": "speech",
+    "mistralai/voxtral-mini-tts-3-1": "speech",
+    "mistralai/voxtral-mini-tts-3-1-20261221": "speech",
+    "mistralai/voxtral-small-24b-2507-stt": "transcription",
+    "mistralai/voxtral-small-24b-2507-stt-20260813": "transcription",
+    "mistralai/voxtral-small-transcribe-3-0": "transcription",
+    "mistralai/voxtral-small-transcribe-3-0-20261020": "transcription",
+    "mistralai/voxtral-small-transcribe-3-0:batch": "transcription",
+    "mistralai/voxtral-small-transcribe-3-1": "transcription",
+    "mistralai/voxtral-small-transcribe-3-1-20261221": "transcription",
+    "mistralai/voxtral-small-transcribe-3-1:batch": "transcription",
+    "mongodb/rerank-2.5": "rerank",
+    "mongodb/rerank-2.5-lite": "rerank",
+    "mongodb/rerank-3": "rerank",
+    "mongodb/rerank-3-lite": "rerank",
+    "mongodb/voyage-4": "embeddings",
+    "mongodb/voyage-4-large": "embeddings",
+    "mongodb/voyage-4-lite": "embeddings",
+    "mongodb/voyage-code-4": "embeddings",
+    "mongodb/voyage-multimodal-3.5": "embeddings",
+    "moondream/parakeet-ultra": "transcription",
+    "moondream/parakeet-ultra-20261102": "transcription",
+    "morph/prism": "decisions",
+    "morph/prism-20261205": "decisions",
+    "morph/reflex": "decisions",
+    "morph/reflex-20261103": "decisions",
+    "nace-ai/drex-max-v2": "decisions",
+    "nace-ai/drex-max-v2-20261214": "decisions",
+    "nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b": "transcription",
+    "nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b-20260813": "transcription",
+    "nvidia/nemotron-3.5-decision-8b": "decisions",
+    "nvidia/nemotron-3.5-decision-8b-20261208": "decisions",
+    "nvidia/nemotron-3.5-embed-1b": "embeddings",
+    "nvidia/nemotron-3.5-embed-1b-20261021": "embeddings",
+    "nvidia/nemotron-3.5-embed-8b-20261021": "embeddings",
+    "nvidia/nemotron-3.5-embed-8b:free": "embeddings",
+    "nvidia/nemotron-3.5-rerank-8b": "rerank",
+    "nvidia/nemotron-3.5-rerank-8b-20261021": "rerank",
+    "nvidia/nemotron-3.5-transcribe": "transcription",
+    "nvidia/nemotron-3.5-transcribe-20261028": "transcription",
+    "nvidia/parakeet-tdt-0.6b-v3": "transcription",
+    "openai/gpt-4o-mini-transcribe": "transcription",
+    "openai/gpt-4o-transcribe": "transcription",
+    "openai/gpt-6-luna-decisions": "decisions",
+    "openai/gpt-6-luna-decisions-20261006": "decisions",
+    "openai/gpt-image-2": "image",
+    "openai/gpt-image-2.5-flare": "image",
+    "openai/gpt-image-2.5-flare-20260908": "image",
+    "openai/gpt-image-2.5-flare:batch": "image",
+    "openai/gpt-image-2.5-sunburst": "image",
+    "openai/gpt-image-2.5-sunburst-20260908": "image",
+    "openai/gpt-image-2.5-sunburst:batch": "image",
+    "openai/gpt-image-2.6-flare": "image",
+    "openai/gpt-image-2.6-flare-20261104": "image",
+    "openai/gpt-image-2.6-flare:batch": "image",
+    "openai/gpt-image-2.6-sunburst": "image",
+    "openai/gpt-image-2.6-sunburst-20261104": "image",
+    "openai/gpt-image-2.6-sunburst:batch": "image",
+    "openai/gpt-transcribe": "transcription",
+    "openai/gpt-transcribe-20260805": "transcription",
+    "openai/text-embedding-3-large": "embeddings",
+    "openai/text-embedding-3-large:batch": "embeddings",
+    "openai/text-embedding-3-small": "embeddings",
+    "openai/text-embedding-3-small:batch": "embeddings",
+    "openai/text-embedding-ada-002": "embeddings",
+    "openai/text-embedding-ada-002:batch": "embeddings",
+    "openai/whisper-1": "transcription",
+    "openai/whisper-large-v3": "transcription",
+    "openai/whisper-large-v3-turbo": "transcription",
+    "parallel/decisions-fast": "decisions",
+    "parallel/decisions-fast-20261106": "decisions",
+    "perplexity/guardian-1-decider": "decisions",
+    "perplexity/guardian-1-decider-20261216": "decisions",
+    "perplexity/pplx-decider-flash-v1.3-20261112": "decisions",
+    "perplexity/pplx-decider-flash-v1.3:free": "decisions",
+    "perplexity/pplx-decider-v1.2": "decisions",
+    "perplexity/pplx-decider-v1.2-20261016": "decisions",
+    "perplexity/pplx-decider-v1.3-20261112": "decisions",
+    "perplexity/pplx-decider-v1.3:free": "decisions",
+    "perplexity/pplx-embed-v1-0.6b": "embeddings",
+    "perplexity/pplx-embed-v1-4b": "embeddings",
+    "perplexity/pplx-embed-v2-context-0.6b": "embeddings",
+    "perplexity/pplx-embed-v2-context-0.6b-20261120": "embeddings",
+    "perplexity/pplx-embed-v2-context-9b": "embeddings",
+    "perplexity/pplx-embed-v2-context-9b-20261120": "embeddings",
+    "qwen/qwen-audio-3.0-tts-flash": "speech",
+    "qwen/qwen-audio-3.0-tts-flash-20260723": "speech",
+    "qwen/qwen-audio-3.0-tts-plus": "speech",
+    "qwen/qwen-audio-3.0-tts-plus-20260723": "speech",
+    "qwen/qwen-audio-3.1-asr-flash": "transcription",
+    "qwen/qwen-audio-3.1-asr-flash-20261207": "transcription",
+    "qwen/qwen-audio-3.1-asr-flash-filetrans": "transcription",
+    "qwen/qwen-audio-3.1-asr-flash-filetrans-20261207": "transcription",
+    "qwen/qwen-audio-3.1-tts-flash": "speech",
+    "qwen/qwen-audio-3.1-tts-flash-20261202": "speech",
+    "qwen/qwen-audio-3.1-tts-next": "speech",
+    "qwen/qwen-audio-3.1-tts-next-20261207": "speech",
+    "qwen/qwen-audio-3.1-tts-plus": "speech",
+    "qwen/qwen-audio-3.1-tts-plus-20261202": "speech",
+    "qwen/qwen-image-2.1-pro": "image",
+    "qwen/qwen-image-2.1-pro-20261016": "image",
+    "qwen/qwen-image-2.1-turbo": "image",
+    "qwen/qwen-image-2.1-turbo-20261016": "image",
+    "qwen/qwen-image-3": "image",
+    "qwen/qwen-image-3-20260805": "image",
+    "qwen/qwen-image-3-pro": "image",
+    "qwen/qwen-image-3-pro-20260805": "image",
+    "qwen/qwen3-asr-0.6b": "transcription",
+    "qwen/qwen3-asr-0.6b-20260813": "transcription",
+    "qwen/qwen3-asr-1.7b": "transcription",
+    "qwen/qwen3-asr-1.7b-20260813": "transcription",
+    "qwen/qwen3-embedding-4b": "embeddings",
+    "qwen/qwen3-embedding-8b": "embeddings",
+    "qwen/qwen3-reranker-0.6b": "rerank",
+    "qwen/qwen3-reranker-8b": "rerank",
+    "qwen/qwen3-tts-1.7b": "speech",
+    "recraft/recraft-v2": "image",
+    "recraft/recraft-v2-20261203": "image",
+    "recraft/recraft-v3": "image",
+    "recraft/recraft-v3-20260413": "image",
+    "recraft/recraft-v4": "image",
+    "recraft/recraft-v4-20260413": "image",
+    "recraft/recraft-v4-pro": "image",
+    "recraft/recraft-v4-pro-20260413": "image",
+    "recraft/recraft-v4-pro-vector": "image",
+    "recraft/recraft-v4-pro-vector-20260514": "image",
+    "recraft/recraft-v4-styles": "image",
+    "recraft/recraft-v4-styles-20260826": "image",
+    "recraft/recraft-v4-styles-pro": "image",
+    "recraft/recraft-v4-styles-pro-20260826": "image",
+    "recraft/recraft-v4-styles-pro-vector": "image",
+    "recraft/recraft-v4-styles-pro-vector-20260826": "image",
+    "recraft/recraft-v4-styles-vector": "image",
+    "recraft/recraft-v4-styles-vector-20260826": "image",
+    "recraft/recraft-v4-vector": "image",
+    "recraft/recraft-v4-vector-20260514": "image",
+    "recraft/recraft-v4.1": "image",
+    "recraft/recraft-v4.1-20260514": "image",
+    "recraft/recraft-v4.1-flash": "image",
+    "recraft/recraft-v4.1-flash-20260923": "image",
+    "recraft/recraft-v4.1-flash-v2": "image",
+    "recraft/recraft-v4.1-flash-v2-20261113": "image",
+    "recraft/recraft-v4.1-pro": "image",
+    "recraft/recraft-v4.1-pro-20260514": "image",
+    "recraft/recraft-v4.1-pro-vector": "image",
+    "recraft/recraft-v4.1-pro-vector-20260514": "image",
+    "recraft/recraft-v4.1-utility": "image",
+    "recraft/recraft-v4.1-utility-20260514": "image",
+    "recraft/recraft-v4.1-utility-pro": "image",
+    "recraft/recraft-v4.1-utility-pro-20260514": "image",
+    "recraft/recraft-v4.1-vector": "image",
+    "recraft/recraft-v4.1-vector-20260514": "image",
+    "recraft/remove-background": "image",
+    "recraft/remove-background-20261203": "image",
+    "resembleai/chatterbox-multilingual": "speech",
+    "resembleai/chatterbox-multilingual-20261222": "speech",
+    "resembleai/chatterbox-turbo": "speech",
+    "resembleai/chatterbox-turbo-20261222": "speech",
+    "respan/span-01": "decisions",
+    "respan/span-01-20260925": "decisions",
+    "respan/span-01-lite": "decisions",
+    "respan/span-01-lite-20260925": "decisions",
+    "respan/span-01-lite:free": "decisions",
+    "respan/span-02": "decisions",
+    "respan/span-02-20261015": "decisions",
+    "runway/aleph-2": "video",
+    "runway/aleph-2-20260729": "video",
+    "runway/gen-4.5": "video",
+    "runway/gen-4.5-20260729": "video",
+    "scaledown/classify-1": "decisions",
+    "scaledown/classify-1-20260928": "decisions",
+    "sentence-transformers/all-minilm-l12-v2": "embeddings",
+    "sentence-transformers/all-minilm-l12-v2-20251117": "embeddings",
+    "sentence-transformers/all-minilm-l6-v2": "embeddings",
+    "sentence-transformers/all-minilm-l6-v2-20251117": "embeddings",
+    "sentence-transformers/all-mpnet-base-v2": "embeddings",
+    "sentence-transformers/all-mpnet-base-v2-20251117": "embeddings",
+    "sentence-transformers/multi-qa-mpnet-base-dot-v1": "embeddings",
+    "sentence-transformers/multi-qa-mpnet-base-dot-v1-20251117": "embeddings",
+    "sentence-transformers/paraphrase-minilm-l6-v2": "embeddings",
+    "sentence-transformers/paraphrase-minilm-l6-v2-20251117": "embeddings",
+    "sesame/csm-1b": "speech",
+    "sourceful/riverflow-v2-fast": "image",
+    "sourceful/riverflow-v2-fast-20260130": "image",
+    "sourceful/riverflow-v2-pro": "image",
+    "sourceful/riverflow-v2-pro-20260130": "image",
+    "sourceful/riverflow-v2.5-fast": "image",
+    "sourceful/riverflow-v2.5-fast-20260605": "image",
+    "sourceful/riverflow-v2.5-pro": "image",
+    "sourceful/riverflow-v2.5-pro-20260605": "image",
+    "sourceful/riverflow-v2.6-pro": "image",
+    "sourceful/riverflow-v2.6-pro-20261029": "image",
+    "sourceful/riverflow-v2.7-pro": "image",
+    "sourceful/riverflow-v2.7-pro-20261222": "image",
+    "speechify/simba-3.5": "speech",
+    "speechify/simba-3.5-20261111": "speech",
+    "stepfun/stepaudio-3-asr-max": "transcription",
+    "stepfun/stepaudio-3-asr-max-20261208": "transcription",
+    "stepfun/stepaudio-3-tts": "speech",
+    "stepfun/stepaudio-3-tts-20261208": "speech",
+    "subquadratic/subq-snap-1.3": "decisions",
+    "subquadratic/subq-snap-1.3-20261216": "decisions",
+    "tbc/mischief-1": "video",
+    "tbc/mischief-1-20261023": "video",
+    "tbc/mischief-2": "video",
+    "tbc/mischief-2-20261221": "video",
+    "tencent/hy-image-v3.5-preview": "image",
+    "tencent/hy-image-v3.5-preview-20260922": "image",
+    "tencent/hy-world-2.1-panorama": "image",
+    "tencent/hy-world-2.1-panorama-20261112": "image",
+    "thenlper/gte-base": "embeddings",
+    "thenlper/gte-base-20251117": "embeddings",
+    "thenlper/gte-large": "embeddings",
+    "thenlper/gte-large-20251117": "embeddings",
+    "typesafe/jev-1.13": "decisions",
+    "typesafe/jev-1.13-20260917": "decisions",
+    "typesafe/jev-1.14": "decisions",
+    "typesafe/jev-1.14-20261014": "decisions",
+    "typesafe/jev-1.16": "decisions",
+    "typesafe/jev-1.16-20261216": "decisions",
+    "upstage/solar-decide": "decisions",
+    "upstage/solar-decide-20260928": "decisions",
+    "upstage/solar-decide-flash": "decisions",
+    "upstage/solar-decide-flash-20261008": "decisions",
+    "voyageai/rerank-2.5-20260727": "rerank",
+    "voyageai/rerank-2.5-lite-20260727": "rerank",
+    "voyageai/rerank-3-20260930": "rerank",
+    "voyageai/rerank-3-lite-20260930": "rerank",
+    "voyageai/voyage-4-20260727": "embeddings",
+    "voyageai/voyage-4-large-20260727": "embeddings",
+    "voyageai/voyage-4-lite-20260727": "embeddings",
+    "voyageai/voyage-code-4-20260812": "embeddings",
+    "voyageai/voyage-multimodal-3.5-20260727": "embeddings",
+    "x-ai/grok-imagine-image-2.0": "image",
+    "x-ai/grok-imagine-image-2.0-20260811": "image",
+    "x-ai/grok-imagine-image-2.0:batch": "image",
+    "x-ai/grok-imagine-video": "video",
+    "x-ai/grok-imagine-video-1.5": "video",
+    "x-ai/grok-imagine-video-1.5-20260719": "video",
+    "x-ai/grok-imagine-video-1.5-lite": "video",
+    "x-ai/grok-imagine-video-1.5-lite-20261001": "video",
+    "x-ai/grok-imagine-video-20260512": "video",
+    "x-ai/grok-stt-2.0": "transcription",
+    "x-ai/grok-stt-2.0-20260918": "transcription",
+    "x-ai/grok-voice-tts-1.0": "speech",
+    "~google/gemini-decision-latest": "decisions",
+    "~liquid/d1-latest": "decisions",
+    "~liquid/d1-ultra-latest": "decisions",
+    "~perplexity/guardian-decider-latest": "decisions",
+    "~perplexity/pplx-decider-flash-latest": "decisions",
+    "~perplexity/pplx-decider-flash-latest:free": "decisions",
+    "~perplexity/pplx-decider-latest": "decisions",
+    "~perplexity/pplx-decider-latest:free": "decisions",
+    "~typesafe/jev-latest": "decisions",
+    "typesafe/jev-router": "routing",
+    "openrouter/auto": "routing",
+    "openrouter/auto-code": "routing",
+    "openrouter/auto-beta": "routing",
+    "openrouter/free": "routing"
+  }
+}

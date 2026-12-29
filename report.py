@@ -311,6 +311,10 @@ def _gen(c: ui.Call, v: dict) -> tuple[dict, dict]:
         gen["streamed"] = c.streamed
     if c.quantization:
         gen["quantization"] = c.quantization
+    if c.workload:
+        gen["workload"] = c.workload
+    if c.endpoint_region:
+        gen["endpoint_region"] = c.endpoint_region
     if c.data_region:
         gen["data_region"] = c.data_region
     return gen, {"prompt_tokens_details": {"cache_write_tokens": write}}
@@ -421,7 +425,8 @@ def estimate_response(response, *, provider: str | None = None, model: str | Non
         agent="sdk",
         model_raw=str(model or gen["model"]),
         model=str(gen["model"]),
-        provider=gen.get("provider_name"),
+        provider=gen.get("provider_name"), endpoint_region=gen.get("endpoint_region"),
+        data_region=gen.get("data_region"), endpoint_tag=gen.get("endpoint_tag"),
         created_at=gen.get("created_at"),
         tokens_prompt=int(gen.get("native_tokens_prompt") or 0),
         tokens_cached=int(gen.get("native_tokens_cached") or 0),
@@ -577,7 +582,8 @@ def advisor_levers(calls: list[ui.Call]) -> tuple[list[dict], list[str]]:
              "native_tokens_reasoning": c.tokens_reasoning, "created_at": c.created_at,
              "generation_time": c.generation_time_ms, "latency": c.latency_ms, "streamed": c.streamed,
              "session_id": c.session_hash or None, "quantization": c.quantization,
-             "endpoint_tag": c.endpoint_tag, "data_region": c.data_region}
+             "endpoint_tag": c.endpoint_tag, "data_region": c.data_region, "endpoint_region": c.endpoint_region,
+             "workload": c.workload}
             for c in calls if c.agent == "openrouter" and is_published(c.model)]
     if not recs:
         return [], []

@@ -127,6 +127,7 @@ WEB_PROVIDERS: list[tuple[str, str, str]] = [
     ("Alibaba (SG)", "Alibaba", "alibaba"),
     ("DeepSeek (H800)", "DeepSeek", "deepseek"),
     ("Chutes", "Chutes", "chutes"),
+    ("Scaleway Serverless · Paris", "Scaleway Serverless", "scaleway/paris"),
 ]
 
 def _serves_obj(pe: dict, tag: str) -> dict | None:
@@ -319,6 +320,10 @@ def build_generated_block() -> str:
         f"KAPPA_BAND={_js(list(tc.KAPPA_MOE_BAND))},"
         f"FP4_PEN={_js(list(tc.FP4_EMULATION_PENALTY_BAND))};"
     )
+    lines.append(f"const SERVICE_KEYS={_js(tc.PROVIDER_ALIASES)};")
+    lines.append(f"const SPECIALIST_SERVICES={_js(tc.SPECIALIST_PROVIDERS)};")
+    lines.append(f"const SPECIALIST_MODELS={_js(tc.CATALOGUE['specialist_models'])};")
+    lines.append(f"const ROUTE_SUFFIXES={_js(sorted(tc.OPENROUTER_MODEL_SUFFIXES))};")
     lines.append(f"const SERVER_PROFILES={_js(tc.SERVER_PROFILES)};")
     lines.append(f"const ENERGY_METHODS={_js(tc.ENERGY_METHODS)},SERVER_SPREAD={_js(tc.SERVER_SPREAD)};")
     lines.append(

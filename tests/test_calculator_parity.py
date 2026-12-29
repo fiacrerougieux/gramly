@@ -90,6 +90,10 @@ class CalculatorParityTests(unittest.TestCase):
 
         with tc.grid.offline_mode(pinned=True):
             for provider in (None, *tc.PROVIDER_ZONES):
+                if provider in tc.SPECIALIST_PROVIDERS:
+                    with self.assertRaisesRegex(ValueError, "Unsupported workload"):
+                        tc.footprint({"model": "openai/gpt-oss-120b", "provider_name": provider})
+                    continue
                 profile = dashboard_profile(provider)
                 dates = [row["since"] for row in profile["dated"]]
                 self.assertEqual(dates, sorted(set(dates), reverse=True))
@@ -164,9 +168,9 @@ console.log(JSON.stringify(regimes.flatMap(reg => MODELS.flatMap(m => PROV.map(p
                     self.assertEqual((row["reg"], row["model"], row["tag"]), (regime, model, tag))
                     price = label._model_price_usd(model, uncached_in=80000, cached_in=720000, out_tokens=12000)
                     self.assertEqual(round(row["costSess"], 5) if row["costSess"] is not None else None, price)
-                    score = scores[provider]
-                    self.assertEqual(row["disc"], {"tier": score["tier"], "pts": score["points"],
-                                                   "max": score["max_points"], "pct": score["share_pct"]})
+                    score = scores.get(provider, {})
+                    self.assertEqual(row["disc"], {"tier": score.get("tier"), "pts": score.get("points"),
+                                                   "max": score.get("max_points"), "pct": score.get("share_pct")})
                     for key, calls, prompt, cached, out in (("sess", 40, 20000, 18000, 300),
                                                            ("m1", 1000, 1000, 0, 1000)):
                         fp = tc.footprint({"model": model, "provider_name": provider,

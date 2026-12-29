@@ -24,6 +24,7 @@ import token_carbon as tc
 
 ALL_MODELS = sorted(tc.MODELS.keys())
 ALL_PROVIDERS = sorted(tc.PROVIDER_ZONES.keys())
+TEXT_PROVIDERS = sorted(tc.PROVIDER_ZONES.keys() - tc.SPECIALIST_PROVIDERS.keys())
 ALL_ZONES = sorted(tc.ANNUAL_INTENSITY.keys())
 ALL_REGIMES = sorted(tc.SERVING_REGIME_BATCH.keys())
 ALL_SPEC_MODES = sorted(tc.SPECULATIVE_MODES)
@@ -159,7 +160,7 @@ class TestEstimateAndFootprintInvariants(unittest.TestCase):
         rng = random.Random(20260703)
         for trial in range(80):
             model = rng.choice(ALL_MODELS)
-            provider = rng.choice([None, *ALL_PROVIDERS])
+            provider = rng.choice([None, *TEXT_PROVIDERS])
             total_b, active_b = tc.MODELS[model]
             regime = rng.choice(ALL_REGIMES)
             spec = rng.choice(ALL_SPEC_MODES)
@@ -189,7 +190,7 @@ class TestEstimateAndFootprintInvariants(unittest.TestCase):
         rng = random.Random(20260704)
         for trial in range(75):
             model = rng.choice(ALL_MODELS)
-            provider = rng.choice([None, *ALL_PROVIDERS])
+            provider = rng.choice([None, *TEXT_PROVIDERS])
             prompt = rng.choice([0, 10, 500, 8_000, 80_000])
             cached = rng.randint(0, prompt) if prompt > 0 and rng.random() < 0.6 else 0
             out = rng.choice([0, 1, 120, 1_500])
@@ -378,7 +379,7 @@ class TestUncertaintyGridAndValidationInvariants(unittest.TestCase):
             k = rng.randint(1, 8)
             zs = rng.sample(ALL_ZONES, k)
             vals = [float(tc.ANNUAL_INTENSITY[z]["intensity"]) for z in zs]
-            provider = rng.choice([None, *ALL_PROVIDERS])
+            provider = rng.choice([None, *TEXT_PROVIDERS])
             weights = tc.zone_weights(zs, provider)
             mean, _ = tc.weighted_zone_mean(zs, vals, weights)
             with self.subTest(trial=trial, provider=provider, n=k):

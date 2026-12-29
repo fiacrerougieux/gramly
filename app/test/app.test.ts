@@ -955,6 +955,13 @@ test("Annual dashboard estimates match Python across providers, models and dated
     const models = [...published, "anthropic/claude-sonnet-4.6", "openai/gpt-5.2", "google/gemini-2.5-pro",
       "anthropic/claude-sonnet-5", "openai/gpt-5.4", "unknown/acme", "deepseek/acme"];
     const cases: EmissionRequest[] = [];
+    for (const backend of [js, emissions]) {
+      for (const input of [{ model: "typesafe/jev-1.16" }, { model: "acme/one", workload: "image" }]) {
+        const result = await backend.estimate({ ...input, input_tokens: 500, output_tokens: 0, total_b: 10, active_b: 10 });
+        expect(result.ok).toBe(false);
+        expect(result.error).toContain("Unsupported workload");
+      }
+    }
     const tokens = { input_tokens: 4000, output_tokens: 500, cache_read_tokens: 2000 };
     for (const provider of [...Object.keys(providers), null, "unlisted-provider"]) {
       for (const model of models) cases.push({ model, provider, ...tokens });
@@ -1002,7 +1009,14 @@ test("Annual dashboard estimates match Python across providers, models and dated
       const [reference, fallback] = await Promise.all([emissions.estimateBatch(batch), js.estimateBatch(batch)]);
       expect(reference.length).toBe(batch.length);
       expect(fallback.length).toBe(batch.length);
-      batch.forEach((req, i) => checkEstimate(req, fallback[i], reference[i]));
+      batch.forEach((req, i) => {
+        if (["AssemblyAI", "Parallel", "Celeris"].includes(req.provider ?? "")) {
+          for (const result of [reference[i], fallback[i]]) {
+            expect(result.ok).toBe(false);
+            expect(result.error).toContain("Unsupported workload");
+          }
+        } else checkEstimate(req, fallback[i], reference[i]);
+      });
     }
   } finally {
     js.stop();
