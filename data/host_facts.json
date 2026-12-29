@@ -1,0 +1,916 @@
+{
+ "_meta": {
+  "version": "1.0",
+  "checked": "2026-12-29",
+  "description": "How each inference host runs: its kind of business, who runs the building, and what it publishes about cooling, chips, metering, efficiency, water and power contracts. Labels only. They never change a score or an estimate.",
+  "license": "MIT for our labels and notes. Publishers keep the rights to quoted passages.",
+  "rules": [
+   "Type is our judgement. Take the first that fits: independent operators supply the computers (marketplace); the host serves models on chips it designs and sells (chip_maker); a general cloud with its own regions on several continents that designs its own AI chips (hyperscaler); its main business is renting out AI computers (neocloud); a wider cloud or data service that also serves models (platform); anything else is api_platform.",
+   "Every other label needs a page or filing from the company, or a copy of its filing, with a quote. Press reports and supplier lists kept by others do not count.",
+   "A fact with 'grade' uses the source already cited for that criterion in data/disclosure.json, so it cannot drift from the ranking.",
+   "not_found means we looked and found nothing that fits. It does not mean the company has nothing.",
+   "Building describes the company as a whole. Hardly any host says which building runs its shared API.",
+   "Cooling is liquid when the company says it uses or supports liquid cooling in at least part of its fleet. Air is for a company that says its systems are cooled by air.",
+   "A design or target figure for PUE or WUE is labelled design, never as a result."
+  ]
+ },
+ "hosts": {
+  "AWS (Bedrock)": {
+   "type": "hyperscaler",
+   "type_note": "A general cloud with regions worldwide.",
+   "facts": {
+    "building": {
+     "value": "owns_some",
+     "src": "https://s2.q4cdn.com/299287126/files/doc_financials/2026/ar/Amazon-2025-Annual-Report.pdf",
+     "quote": "AWS 28,370 28,469",
+     "note": "Thousands of square feet leased and owned at the end of 2025, offices included. It does not say which kind runs Bedrock."
+    },
+    "cooling": {
+     "value": "liquid",
+     "src": "https://www.aboutamazon.com/news/aws/aws-liquid-cooling-data-centers",
+     "quote": "AWS is taking a direct-to-chip approach",
+     "note": "Being added to a fleet that was cooled by air. Published June 2025."
+    },
+    "chips": {
+     "value": "own",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "site",
+     "grade": "pue"
+    },
+    "water": {
+     "value": "site",
+     "src": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
+     "quote": "average PUE and WUE ratings for data center regions operated by AWS",
+     "note": "Average for each region, by year. The 2025 global figure is 0.12 litres withdrawn per kWh."
+    },
+    "power": {
+     "value": "annual",
+     "src": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
+     "quote": "100% of electricity consumed by Amazon was matched with renewable energy sources in 2025"
+    }
+   }
+  },
+  "Azure": {
+   "type": "hyperscaler",
+   "type_note": "A general cloud with regions worldwide.",
+   "facts": {
+    "building": {
+     "value": "owns_some",
+     "src": "https://fortune.com/company-assets/1861/quartr/annual-report-10-k-83e73ff4ec29a490befb68812eb1b111-2026-07-29-20-09-47.pdf",
+     "quote": "we rely on third-party providers, including colocation facilities, leased datacenters, and cloud infrastructure providers",
+     "note": "From a copy of its 10-K for the year to June 2026. It also owns datacenters."
+    },
+    "cooling": {
+     "value": "liquid",
+     "src": "https://www.microsoft.com/investor/reports/ar25/index.html",
+     "quote": "Every Azure region is now AI-first and can support liquid cooling",
+     "note": "It says the regions can support it, not how much runs on it."
+    },
+    "chips": {
+     "value": "own",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "modelled",
+     "grade": "per_request_energy"
+    },
+    "pue": {
+     "value": "area",
+     "grade": "pue"
+    },
+    "water": {
+     "value": "area",
+     "src": "https://datacenters.microsoft.com/sustainability/efficiency/",
+     "quote": "Global 1.16 1.17 0.30 0.27",
+     "note": "PUE then WUE, for the 2024 and 2025 financial years. By continent, for datacenters it owns."
+    },
+    "power": {
+     "value": "annual",
+     "grade": "accounting"
+    }
+   }
+  },
+  "Google Cloud (Vertex)": {
+   "type": "hyperscaler",
+   "type_note": "A general cloud with regions worldwide.",
+   "facts": {
+    "building": {
+     "value": "owns_some",
+     "src": "https://s206.q4cdn.com/479360582/files/doc_financials/2025/q4/GOOG-10-K-2025.pdf",
+     "quote": "We own and lease office facilities and data centers around the world"
+    },
+    "cooling": {
+     "value": "liquid",
+     "src": "https://cloud.google.com/blog/topics/systems/enabling-1-mw-it-racks-and-liquid-cooling-at-ocp-emea-summit",
+     "quote": "deployed liquid cooling at GigaWatt scale across more than 2000 TPU Pods",
+     "note": "Said of its TPU pods. Published April 2025."
+    },
+    "chips": {
+     "value": "own",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found",
+     "note": "The Gemini Apps study belongs to Google as a model maker. Cloud customers get no figure."
+    },
+    "pue": {
+     "value": "site",
+     "grade": "pue"
+    },
+    "water": {
+     "value": "not_found",
+     "note": "It gives litres for each site, not litres per kWh."
+    },
+    "power": {
+     "value": "hourly",
+     "grade": "accounting"
+    }
+   }
+  },
+  "Crusoe": {
+   "type": "neocloud",
+   "type_note": "Its main business is renting out AI computers.",
+   "facts": {
+    "building": {
+     "value": "leases",
+     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+     "quote": "at our U.S. co-location sites",
+     "note": "Said of Crusoe Cloud. It also builds campuses such as Abilene, which it leases to others."
+    },
+    "cooling": {
+     "value": "liquid",
+     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+     "quote": "Direct-to-chip liquid cooling is paired",
+     "note": "Said of the data centres it designs."
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "gpu",
+     "grade": "per_request_energy",
+     "note": "One benchmark, not live traffic."
+    },
+    "pue": {
+     "value": "design",
+     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+     "quote": "annualized design PUE",
+     "note": "1.2 to 1.4 across its designs."
+    },
+    "water": {
+     "value": "design",
+     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+     "quote": "cooling water usage effectiveness (CWUE)",
+     "note": "Near zero by design, for cooling only."
+    },
+    "power": {
+     "value": "annual",
+     "src": "https://media.ffycdn.net/us/crusoe/PL5TuZz5apXB9pVsd3H1.pdf",
+     "quote": "100% of Crusoe® Cloud electricity"
+    }
+   }
+  },
+  "Nebius": {
+   "type": "neocloud",
+   "type_note": "Its main business is renting out AI computers.",
+   "facts": {
+    "building": {
+     "value": "owns_some",
+     "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
+     "quote": "PUE figures for colocation sites are reported by the partner",
+     "note": "It owns the Finnish site and rents space elsewhere."
+    },
+    "cooling": {
+     "value": "liquid",
+     "src": "https://nebius.com/sustainability",
+     "quote": "a combination of air-based cooling and direct liquid cooling"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "site",
+     "grade": "pue"
+    },
+    "water": {
+     "value": "site",
+     "src": "https://nebius.com/sustainability",
+     "quote": "WUE was 0.018 in 2025",
+     "note": "Litres per kWh at its Finnish site only."
+    },
+    "power": {
+     "value": "claim",
+     "src": "https://assets.nebius.com/assets/79cf11ba-bb23-4cb8-802e-21dc155be31c/Nebius%202025%20Sustainability%20Report.pdf?cache-buster=2026-07-31T14%3A46%3A57.627Z",
+     "quote": "100% renewable energy sourcing for sites in France, Iceland, UK",
+     "note": "Some sites only."
+    }
+   }
+  },
+  "CoreWeave": {
+   "type": "neocloud",
+   "type_note": "Its main business is renting out AI computers.",
+   "facts": {
+    "building": {
+     "value": "leases",
+     "src": "https://s205.q4cdn.com/133937190/files/doc_financials/2026/q3/CoreWeave-Inc-10-Q-Q3-2026.pdf",
+     "quote": "we lease or license our existing data center space"
+    },
+    "cooling": {
+     "value": "liquid",
+     "src": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q4/CoreWeave-Inc-FY25-10-K-7.pdf",
+     "quote": "deploy advanced closed-loop liquid cooling systems",
+     "note": "Said of many of its data centres."
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found",
+     "note": "It says it is collecting the data."
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "claim",
+     "grade": "accounting"
+    }
+   }
+  },
+  "Nscale": {
+   "type": "neocloud",
+   "type_note": "Its main business is renting out AI computers.",
+   "facts": {
+    "building": {
+     "value": "owns_some",
+     "src": "https://www.community.nscale.com/glomfjord",
+     "quote": "owned and operated by Nscale",
+     "note": "Said of Glomfjord. We found nothing on who owns its other sites."
+    },
+    "cooling": {
+     "value": "liquid",
+     "src": "https://www.nscale.com/service-overview",
+     "quote": "Closed-loop liquid cooling removes heat efficiently"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "design",
+     "src": "https://www.nscale.com/service-overview",
+     "quote": "targets a Power Usage Effectiveness (PUE) of 1.1–1.15"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "claim",
+     "grade": "accounting"
+    }
+   }
+  },
+  "Groq": {
+   "type": "chip_maker",
+   "type_note": "It serves models on chips it designs.",
+   "facts": {
+    "building": {
+     "value": "leases",
+     "src": "https://groq.com/news/groq-launches-european-data-center-footprint-in-helsinki-finland",
+     "quote": "additional capacity in the U.S. (Equinix, DataBank), Canada (Bell Canada)"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "own",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "Cerebras": {
+   "type": "chip_maker",
+   "type_note": "It serves models on chips it designs.",
+   "facts": {
+    "building": {
+     "value": "leases",
+     "src": "https://www.cerebras.ai/press-release/cerebras-announces-six-new-ai-datacenters-across-north-america-and-europe-to-deliver-industry-s",
+     "quote": "Enovum is a division of Bit Digital, Inc. (Nasdaq: BTBT), that operates the Montreal datacenter",
+     "note": "It owns the hardware in Montreal and Oklahoma City. We could not open its stock exchange filings."
+    },
+    "cooling": {
+     "value": "liquid",
+     "src": "https://www.cerebras.ai/blog/okc",
+     "quote": "direct-to-chip water cooling from day one"
+    },
+    "chips": {
+     "value": "own",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "claim",
+     "grade": "accounting"
+    }
+   }
+  },
+  "SambaNova": {
+   "type": "chip_maker",
+   "type_note": "It serves models on chips it designs.",
+   "facts": {
+    "building": {
+     "value": "not_found",
+     "note": "Its US site is not named."
+    },
+    "cooling": {
+     "value": "air",
+     "src": "https://sambanova.ai/sambarack",
+     "quote": "the whole rack is air-cooled, so it fits in a standard data center with no liquid cooling",
+     "note": "Said of the racks it sells. It calls them the base of its platform."
+    },
+    "chips": {
+     "value": "own",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "Tenstorrent": {
+   "type": "chip_maker",
+   "type_note": "It serves models on chips it designs.",
+   "facts": {
+    "building": {
+     "value": "not_found"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "own",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "Cloudflare (Workers AI)": {
+   "type": "platform",
+   "type_note": "A wider cloud or data service that also serves models.",
+   "facts": {
+    "building": {
+     "value": "leases",
+     "src": "https://www.lobbyregister.bundestag.de/media/a5/70/782100/Cloudflare-Inc-Annual-Report-2025.pdf",
+     "quote": "made up of equipment at co-location facilities located in more than 335 cities",
+     "note": "From a copy of its 2025 annual report."
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "claim",
+     "src": "https://www.lobbyregister.bundestag.de/media/a5/70/782100/Cloudflare-Inc-Annual-Report-2025.pdf",
+     "quote": "have committed to powering our operations with 100% renewable energy",
+     "note": "A commitment using RE100 rules, with no result for the year."
+    }
+   }
+  },
+  "Databricks (Mosaic AI)": {
+   "type": "platform",
+   "type_note": "A wider cloud or data service that also serves models.",
+   "facts": {
+    "building": {
+     "value": "rents",
+     "src": "https://www.databricks.com/legal/databricks-subprocessors",
+     "quote": "Amazon Web Services, Inc. Cloud Service Provider",
+     "note": "Google, Microsoft and Oracle are listed the same way, and Nebius for AI computing."
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "DigitalOcean (Gradient AI)": {
+   "type": "platform",
+   "type_note": "A wider cloud or data service that also serves models.",
+   "facts": {
+    "building": {
+     "value": "leases",
+     "src": "https://s206.q4cdn.com/265192696/files/doc_financials/2022/ar/digitalocean-holdings-inc-annual-report.pdf",
+     "quote": "We lease data center space from leading providers",
+     "note": "From its 2022 annual report, the latest we could read in full."
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "Neuralwatt": {
+   "type": "api_platform",
+   "type_note": "Its main business is an API for models that others publish.",
+   "facts": {
+    "building": {
+     "value": "not_found",
+     "note": "It says it operates in several data centres but does not name them."
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "not_found",
+     "note": "Its energy method reads NVIDIA counters but does not name the chip."
+    },
+    "meter": {
+     "value": "gpu",
+     "grade": "per_request_energy"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "claim",
+     "grade": "accounting"
+    }
+   }
+  },
+  "GreenPT": {
+   "type": "api_platform",
+   "type_note": "Its main business is an API for models that others publish.",
+   "facts": {
+    "building": {
+     "value": "rents",
+     "src": "https://docs.greenpt.ai/privacy/processor",
+     "quote": "Scaleway SAS Paris, France (EU) AI model hosting (GPU)",
+     "note": "Verda hosts models in Finland."
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "modelled",
+     "grade": "per_request_energy"
+    },
+    "pue": {
+     "value": "site",
+     "grade": "pue"
+    },
+    "water": {
+     "value": "site",
+     "src": "https://greenpt.com/sustainability/",
+     "quote": "Our hosting partner operates at a WUE of 0.25 L/kWh",
+     "note": "It does not say which partner."
+    },
+    "power": {
+     "value": "claim",
+     "grade": "accounting"
+    }
+   }
+  },
+  "Baseten": {
+   "type": "api_platform",
+   "type_note": "Its main business is an API for models that others publish.",
+   "facts": {
+    "building": {
+     "value": "rents",
+     "src": "https://www.baseten.co/blog/mcm-cloud-ecosystem-partners-nvidia/",
+     "quote": "pools GPUs across multiple cloud providers and regions"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "DeepInfra": {
+   "type": "api_platform",
+   "type_note": "Its main business is an API for models that others publish.",
+   "facts": {
+    "building": {
+     "value": "not_found",
+     "note": "It says it owns and operates its GPUs in eight US data centres. It does not say who owns the buildings."
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "Fireworks": {
+   "type": "api_platform",
+   "type_note": "Its main business is an API for models that others publish.",
+   "facts": {
+    "building": {
+     "value": "rents",
+     "src": "https://fireworks.ai/blog/multi-region-deployment.md",
+     "quote": "across 30+ regions across dozens of cloud providers"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "Modal": {
+   "type": "api_platform",
+   "type_note": "Its main business is an API for models that others publish.",
+   "facts": {
+    "building": {
+     "value": "rents",
+     "src": "https://modal.com/blog/resource-solver",
+     "quote": "requests new instances from the cloud providers as needed"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "Novita AI": {
+   "type": "api_platform",
+   "type_note": "Its main business is an API for models that others publish.",
+   "facts": {
+    "building": {
+     "value": "not_found",
+     "note": "It lists GPU zones but not who runs them."
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "SiliconFlow": {
+   "type": "api_platform",
+   "type_note": "Its main business is an API for models that others publish.",
+   "facts": {
+    "building": {
+     "value": "rents",
+     "src": "https://www1.hkexnews.hk/app/sehk/2026/108701/documents/sehk26063002928.pdf",
+     "quote": "substantial costs incurred from leasing computing resources"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "facility",
+     "grade": "per_request_energy",
+     "note": "One benchmark, with an assumed PUE of 1.3."
+    },
+    "pue": {
+     "value": "not_found",
+     "note": "The 1.3 in its filing belongs to one benchmark."
+    },
+    "water": {
+     "value": "not_found",
+     "note": "It says water data is unavailable."
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "Together": {
+   "type": "api_platform",
+   "type_note": "Its main business is an API for models that others publish.",
+   "facts": {
+    "building": {
+     "value": "not_found",
+     "note": "It names building partners in Europe but does not say who runs the sites behind its shared API."
+    },
+    "cooling": {
+     "value": "liquid",
+     "src": "https://www.together.ai/nvidia-gb300-nvl72",
+     "quote": "operates the liquid-cooled system",
+     "note": "Said of GB300 clusters it rents out, not the shared API."
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "Venice AI": {
+   "type": "api_platform",
+   "type_note": "Its main business is an API for models that others publish.",
+   "facts": {
+    "building": {
+     "value": "rents",
+     "src": "https://venice.ai/subprocessors",
+     "quote": "GPU servers for models Venice runs itself",
+     "note": "It also passes requests to other hosts on this page."
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "not_found",
+     "note": "It says it gets GPUs from several partners but does not name them."
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "FriendliAI": {
+   "type": "api_platform",
+   "type_note": "Its main business is an API for models that others publish.",
+   "facts": {
+    "building": {
+     "value": "rents",
+     "src": "https://friendli.ai/blog/nebius-partnership",
+     "quote": "Expanding our multi-cloud strategy by adding Nebius",
+     "note": "It does not say which cloud runs its shared API."
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "Parasail": {
+   "type": "api_platform",
+   "type_note": "Its main business is an API for models that others publish.",
+   "facts": {
+    "building": {
+     "value": "rents",
+     "src": "https://www.parasail.io/legal/terms",
+     "quote": "third-party vendors and hosting partners to provide the necessary hardware"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware",
+     "note": "It also uses d-Matrix accelerators."
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  },
+  "Chutes": {
+   "type": "marketplace",
+   "type_note": "Independent operators supply the computers.",
+   "facts": {
+    "building": {
+     "value": "independent",
+     "src": "https://chutes.ai/docs/miner-resources/overview",
+     "quote": "Supply GPU capacity by running a miner control plane"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   }
+  }
+ }
+}

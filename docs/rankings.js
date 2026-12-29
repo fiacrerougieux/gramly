@@ -5,6 +5,7 @@
   const sections = [...byId('rankings').children];
   const orders = [...document.querySelectorAll('#order button')];
   const search = byId('search');
+  const type = byId('type');
   const breakdown = document.querySelector('.breakdown');
   const phone = window.matchMedia('(max-width: 44rem)');
   const archive = byId('other-models');
@@ -94,12 +95,13 @@
   function applyFilter() {
     const query = search.value.trim().toLowerCase();
     const key = criteria[current].dataset.key;
-    const filtering = query || filter !== null;
+    const filtering = query || filter !== null || type.value;
     let visible = 0;
     for (const {row, name, grades, dot, pending} of companies) {
       const gradeMatch = filter === 'incomplete' ? pending
         : filter === null || levelOf(grades[current]) === filter;
-      row.hidden = !gradeMatch || !name.toLowerCase().includes(query);
+      row.hidden = !gradeMatch || !name.toLowerCase().includes(query) ||
+        !!type.value && row.dataset.type !== type.value;
       dot.classList.toggle('dim', row.hidden);
       if (!row.hidden) visible++;
     }
@@ -123,7 +125,7 @@
     let older = 0;
     for (const tr of otherModels) {
       const name = tr.cells[0].textContent + ' ' + tr.cells[1].textContent;
-      tr.hidden = filter !== null || !name.toLowerCase().includes(query);
+      tr.hidden = filter !== null || !!type.value || !name.toLowerCase().includes(query);
       if (!tr.hidden) older++;
     }
     archive.hidden = !older;
@@ -139,6 +141,7 @@
 
   function clearFilters() {
     search.value = '';
+    type.value = '';
     filter = null;
     applyFilter();
   }
@@ -264,6 +267,7 @@
     applyOrder();
   }));
   search.addEventListener('input', applyFilter);
+  type.addEventListener('change', applyFilter);
   for (const key of document.querySelectorAll('.bar-key')) {
     key.addEventListener('keydown', event => {
       if (event.key === 'Escape') key.open = false;
@@ -274,7 +278,7 @@
     clearFilters();
     search.focus();
   });
-  for (const id of ['criteria', 'order', 'finder']) byId(id).hidden = false;
+  for (const id of ['criteria', 'order', 'kind', 'finder']) byId(id).hidden = false;
   breakdown.hidden = false;
   breakdown.open = !phone.matches;
   phone.addEventListener('change', () => { breakdown.open = !phone.matches; });

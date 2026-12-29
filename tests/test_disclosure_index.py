@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import build_disclosure_index as bdi  # noqa: E402
-from scripts import scorecard  # noqa: E402
+from scripts import host_facts, scorecard  # noqa: E402
 import token_carbon as tc  # noqa: E402
 
 
@@ -290,6 +290,7 @@ class DisclosureIndexTests(unittest.TestCase):
         index = json.loads(bdi.OUT_JSON.read_text())
         page = bdi.render_rankings(index)
         models = {(m["maker"], m["name"]): m for m in index["models"]}
+        facts = host_facts.load()["hosts"]
         self.assertEqual(page, (ROOT / "docs/index.html").read_text())
         self.assertNotIn('src="estimator.js"', page)
         self.assertNotIn("Tier ", page)
@@ -314,6 +315,8 @@ class DisclosureIndexTests(unittest.TestCase):
                     model = mix[0]["name"] if mix else company["main_model"]["name"]
                     more = f" + {len(mix) - 1} more" if len(mix) > 1 else ""
                     label = f'<span>{label}<small>{model}{more}</small></span>'
+                else:
+                    label = f'<span>{label}<small>{host_facts.TYPES[facts[label]["type"]]}</small></span>'
                 self.assertIn(f'alt="">{label}</strong>', row)
                 self.assertIn(f'>{company["points"] / company["max_points"]:.0%}</b>', row)
                 failed = sum("recheck_failed" in item for item in company["grades"].values())

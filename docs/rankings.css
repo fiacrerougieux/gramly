@@ -198,6 +198,16 @@ div.citation{margin-top:10px;gap:6px 12px}
 .notes section{border:0}
 .notes h2{font-size:1.5rem;line-height:1.2}
 .others{margin:24px 0}
+.others .kind th{padding-top:18px;font-weight:700;border-top:0}
+#how-hosts-run :is(td,thead th){font-size:.9rem;min-width:7rem;text-align:left}
+#how-hosts-run tbody th a{color:inherit}
+.missing{color:var(--secondary);font-weight:400}
+#kind select{min-height:44px;padding:6px 10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px}
+.facts{margin:10px 0;border-block:1px solid var(--rule)}
+.facts>summary{display:block;padding:10px 0;font-weight:550}
+.facts dl{display:grid;grid-template-columns:minmax(8rem,1fr) 2.4fr;gap:0 16px;margin:0}
+.facts :is(dt,dd){margin:0;padding:8px 0;border-top:1px solid var(--rule)}
+.facts dd p{margin:3px 0 0}
 .others summary{grid-template-columns:auto 12px;justify-content:start;gap:12px;font-weight:550}
 .others .scroll{overflow-x:auto}
 .others table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
