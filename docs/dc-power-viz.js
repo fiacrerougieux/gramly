@@ -927,11 +927,6 @@
         .join("g")
         .attr("tabindex", 0)
         .attr("role", "button")
-        .attr(
-          "aria-label",
-          (d) =>
-            `${d.data.label} ${d.data.tier} · ${formatShortVal(d.value, state.unitMode, state)} (${(d.value * 100).toFixed(1)}%)`
-        )
         .style("cursor", "pointer");
 
       const rectSel = cell
@@ -1036,6 +1031,7 @@
           .attr("height", (d) => Math.max(0, d.target.x1 - d.target.x0 - 2));
 
         const inView = (d) => d.target.y1 > 1 && d.target.y0 < width - 1 && d.target.x1 > 1 && d.target.x0 < height - 1;
+        cell.attr("aria-label", (d) => (inView(d) && d.target.x1 - d.target.x0 > 20 ? null : d.data.label));
         tTitle
           .attr("visibility", (d) => (inView(d) && d.target.x1 - d.target.x0 > 20 ? "visible" : "hidden"))
           .transition(t)
