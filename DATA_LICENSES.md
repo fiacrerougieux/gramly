@@ -1,5 +1,8 @@
 # Third-Party Data Licenses & Provenance
 
+[Independent transfer](reports/Independent%20transfer.md) uses the [Alpha Romer Coma H200 and MI300X experiment](https://github.com/alpharomercoma/MI300X-vs-H200/tree/6077fdc7bfc215171c33435b7cd76ca4c5f2b236), July 2026, repository [MIT licence](https://github.com/alpharomercoma/MI300X-vs-H200/blob/6077fdc7bfc215171c33435b7cd76ca4c5f2b236/LICENSE). Only derived comparisons are published here. The archive stays external. MLCommons and Tsinghua inputs retain the terms below.
+
+
 The [research catalogue](research/datasets/README.md) maps existing sources to their experimental roles. External Kestrel archives remain outside this repository.
 
 The source code authored in this repository is licensed under the MIT License (see [`LICENSE`](./LICENSE)). Vendored datasets, reference constants, and runtime-downloaded maps are governed by their respective upstream licenses and provenance terms below. The [Apache-2.0 text](./LICENSES/Apache-2.0.txt) covers the rows that name it and ships in both packages. Those files hold selected or recalculated figures, as each row says, not the original files.
