@@ -920,6 +920,7 @@ main :is(h2,h3),.cmp-verdict .cv-head,#fp .fp-verdict{font-family:var(--sans)!im
   <div id="call" aria-live="polite">
    <p id="headline"></p>
    <h2 id="big"></h2>
+   <p class="small" id="cacheReuse" hidden></p>
    <ul class="loads" id="loads" aria-label="Electricity emissions by server load"></ul>
    <p class="central" id="central"></p>
    <p class="outside" id="bigcov"></p>
@@ -1751,7 +1752,7 @@ Water, embodied: 0 of 3">Tenstorrent<small>host · 5%</small></a></div></div><!-
  <div><p>MIT licence. <a href="https://github.com/fiacrerougieux/gramly">source</a>, <a href="https://github.com/fiacrerougieux/gramly/blob/main/CHANGELOG.md">changelog</a></p></div>
 </div></footer>
 
-<script src="estimator.js?v=af72697d7821"></script>
+<script src="estimator.js?v=d03b94354836"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1909,6 +1910,9 @@ function render(){
  const clampX=v=>Math.max(8,Math.min(92,X(v)));
  const close=shown.length===2&&Math.abs(X(shown[1].md)-X(shown[0].md))<16;
  $("axis").innerHTML=(r.hi>r.lo?`<div class="rng" style="left:${X(r.lo)}%;width:${X(r.hi)-X(r.lo)}%"></div>`:"")+Object.entries(ZI).map(([z,v])=>`<div class="d${cand.has(z)?" on":""}" style="left:${X(v)}%" title="${esc(z)} ${v} g/kWh"></div>`).join("")+shown.map((z,i)=>`<div class="lab" style="left:${clampX(z.md)}%;bottom:${14+(close&&i?18:0)}px">${esc(z.z)} ${Math.round(z.md)}</div>`).join("")+[0,200,400,600].map(t=>`<div class="tick" style="left:${X(t)}%">${t}</div>`).join("");
+ const cold=cacheRecompute(m,p,S.out,S.inp,S.cac,r.gen,S.hw,S.reg,gridBand(p));
+ $("cacheReuse").hidden=!cold;
+ $("cacheReuse").textContent=cold?`Recurrent state reuse is unknown. The estimate assumes all reported cached tokens skip prefill. Recomputing the full prompt would use ${sig(cold.whMid)} Wh (${grams(cold.usageMid*1000)} CO₂e from electricity) at the same load and grid mix.${cold.whMid>r.meterHi?" This exceeds the energy range shown.":""}`:"";
  const loads=loadScenarios(r.useMid,S.reg,e.hw.nonGpu);
  $("loads").hidden=!loads.length;
  $("loads").innerHTML=loads.map(c=>`<li><b>${esc(c.label)}</b><strong>${grams(c.lo)} to ${grams(c.hi)}</strong>Based on ${esc(c.where)}.</li>`).join("");
@@ -1932,7 +1936,7 @@ function render(){
  if(p.chip)notes.push(`${p.name} uses ${p.chip}; no audited batched J/tok curve exists (evidenced ${e.mb[0].toFixed(2)}–${e.mb[2].toFixed(2)}× H100 proxy, mid ${e.mb[1].toFixed(2)}×)`);
  if(r.zs.some(z=>z.blended))notes.push(`${p.name}: on-site gas blend applied to affected zones (${Math.round(p.btm.f[0]*100)}–${Math.round(p.btm.f[1]*100)}% BTM)`);
  if(m[3]>200&&e.tier>=4)notes.push("active >200B: extrapolated EcoLogits fit");
- if(S.cac>0)notes.push(`${S.cac.toLocaleString("en")}/${(S.inp+S.cac).toLocaleString("en")} input tokens cached (KV read + cross-attention only)`);
+ if(S.cac>0&&!cold)notes.push(`${S.cac.toLocaleString("en")}/${(S.inp+S.cac).toLocaleString("en")} input tokens cached (KV read + cross-attention only)`);
  if(e.cmP>1.25||e.cmD>1.25)notes.push(`context scaling: prefill ${e.cmP.toFixed(2)}× (L*=${(m[6]/1000).toFixed(0)}k), decode ${e.cmD.toFixed(2)}× (L_kv=${(m[7]/1000).toFixed(1)}k)`);
  if(m[4]<16)notes.push(`sized for native ${m[4]}-bit weights (high bound widens toward 16-bit when serving precision is unreported)`);
  $("notes").innerHTML=notes.map(n=>`<li>${esc(n)}</li>`).join("");
