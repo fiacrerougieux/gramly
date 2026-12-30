@@ -352,6 +352,138 @@
       "out_tokens": 1000,
       "tps": 80,
       "regime": "agentic_single_stream"
+    },
+    {
+      "name": "host_relace",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "provider_name": "Relace",
+      "provider_tag": "relace",
+      "hardware": "auto",
+      "uncached_in": 300,
+      "cached_in": 0,
+      "out_tokens": 256,
+      "tps": 50,
+      "regime": "interactive"
+    },
+    {
+      "name": "host_morph",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "provider_name": "Morph",
+      "provider_tag": "morph",
+      "hardware": "auto",
+      "uncached_in": 300,
+      "cached_in": 0,
+      "out_tokens": 256,
+      "tps": 50,
+      "regime": "interactive"
+    },
+    {
+      "name": "host_wafer",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "provider_name": "Wafer",
+      "provider_tag": "wafer",
+      "hardware": "auto",
+      "uncached_in": 300,
+      "cached_in": 0,
+      "out_tokens": 256,
+      "tps": 50,
+      "regime": "interactive"
+    },
+    {
+      "name": "host_particle-ai",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "provider_name": "Particle AI",
+      "provider_tag": "particle-ai",
+      "hardware": "auto",
+      "uncached_in": 300,
+      "cached_in": 0,
+      "out_tokens": 256,
+      "tps": 50,
+      "regime": "interactive"
+    },
+    {
+      "name": "host_inference-net",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "provider_name": "InferenceNet",
+      "provider_tag": "inference-net",
+      "hardware": "auto",
+      "uncached_in": 300,
+      "cached_in": 0,
+      "out_tokens": 256,
+      "tps": 50,
+      "regime": "interactive"
+    },
+    {
+      "name": "host_sail-research",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "provider_name": "Sail Research",
+      "provider_tag": "sail-research",
+      "hardware": "auto",
+      "uncached_in": 300,
+      "cached_in": 0,
+      "out_tokens": 256,
+      "tps": 50,
+      "regime": "interactive"
+    },
+    {
+      "name": "host_pareto-inference",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "provider_name": "Pareto Inference",
+      "provider_tag": "pareto-inference",
+      "hardware": "auto",
+      "uncached_in": 300,
+      "cached_in": 0,
+      "out_tokens": 256,
+      "tps": 50,
+      "regime": "interactive"
+    },
+    {
+      "name": "host_pearl-research",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "provider_name": "Pearl Research",
+      "provider_tag": "pearl-research",
+      "hardware": "auto",
+      "uncached_in": 300,
+      "cached_in": 0,
+      "out_tokens": 256,
+      "tps": 50,
+      "regime": "interactive"
+    },
+    {
+      "name": "host_claude-on-aws",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "provider_name": "Claude Platform on AWS",
+      "provider_tag": "claude-on-aws",
+      "hardware": "auto",
+      "uncached_in": 300,
+      "cached_in": 0,
+      "out_tokens": 256,
+      "tps": 50,
+      "regime": "interactive"
+    },
+    {
+      "name": "host_modelrun",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "provider_name": "ModelRun",
+      "provider_tag": "modelrun",
+      "hardware": "auto",
+      "uncached_in": 300,
+      "cached_in": 0,
+      "out_tokens": 256,
+      "tps": 50,
+      "regime": "interactive"
+    },
+    {
+      "name": "host_modular",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "provider_name": "Modular",
+      "provider_tag": "modular",
+      "hardware": "auto",
+      "uncached_in": 300,
+      "cached_in": 0,
+      "out_tokens": 256,
+      "tps": 50,
+      "regime": "interactive"
     }
   ]
 }

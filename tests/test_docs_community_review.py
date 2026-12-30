@@ -66,7 +66,8 @@ class DataNoticesAgree(unittest.TestCase):
         zones, _ = tc.provider_zones(name)
         self.assertEqual(set(zones), set(tc.GROUP_WEIGHTS["GLOBAL"]))
         self.assertEqual(tc.zone_weights(zones, name), tc.GROUP_WEIGHTS["GLOBAL"])
-        pinned, _ = tc.provider_zones(name, data_region="us")
+        self.assertEqual(tc.provider_zones(name, data_region="us")[0], zones)
+        pinned = tc.verified_direct_zones(name, "US")
         self.assertTrue(all(z.startswith("US-") for z in pinned))
 
     def test_swebench_row_matches_the_file(self):

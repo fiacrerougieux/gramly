@@ -107,7 +107,7 @@ class EndpointScore:
     pinned: bool = False
     live_zones: int = 0
     total_zones: int = 0
-    missing_zones: int = 0       # candidate zones with no data (excluded from the range)
+    missing_zones: int = 0       # unresolved locations (widen range and block recommendation)
     prompt_price: float | None = None
     completion_price: float | None = None
     pue: float = tc.DEFAULT_PUE
@@ -364,7 +364,8 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
     # Coverage counts unique attempted zones: aliases resolving to one zone count once, and zones
     # without data stay in the denominator.
     all_zones = {g["zone"] for g in grid_vals}
-    missing_n = len(all_zones - seen_resolved)
+    entry = tc.PROVIDER_ZONES.get(provider, {})
+    missing_n = len(all_zones - seen_resolved) + int(bool(entry.get("unresolved_region")))
     live_n = sum(1 for g in unique_valid if not g["source"].startswith("fallback"))
     pricing = ep.get("pricing") or {}
     prompt_price = _parse_price(pricing.get("prompt"))
@@ -376,7 +377,7 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
     zw = tc.zone_weights(list(all_zones), provider)
     i_mid, _ = tc.weighted_zone_mean([g["zone"] for g in unique_valid], blended_mids, zw)
     i_hi = max(blended_highs)
-    if missing_n:
+    if missing_n or entry.get("annual_span"):
         # A candidate zone with no figure could be anywhere in the observed range (as in tc.footprint).
         span = [a["intensity"] for a in tc.ANNUAL_INTENSITY.values()] or [i_lo, i_hi]
         i_lo, i_hi = min(i_lo, min(span)), max(i_hi, max(span))
@@ -427,16 +428,8 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
         te_time_j = est["token_energy_time_j"]
         it_lo, it_mid, it_hi = est["it_wh_low"], est["it_wh_mid"], est["it_wh_high"]
 
-        en_mid = pue_mid * it_mid
-        en_lo, en_hi = tc._combine_log_rss(en_mid, [
-            (it_lo, it_mid, it_hi),
-            (pue_lo, pue_mid, pue_hi),
-        ])
-        cg_mid = i_mid * en_mid / 1000.0
-        cg_lo, cg_hi = tc._combine_log_rss(cg_mid, [
-            (en_lo, en_mid, en_hi),
-            (i_lo, i_mid, i_hi),
-        ])
+        en_lo, en_mid, en_hi, cg_lo, cg_mid, cg_hi = tc._meter_bands(
+            (it_lo, it_mid, it_hi), (pue_lo, pue_mid, pue_hi), (i_lo, i_mid, i_hi), entry.get("pue_alternative"))
         emb_mid = est["embodied_g_mid"]
         if include_embodied:
             cg_lo += est["embodied_g_low"]

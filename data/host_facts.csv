@@ -188,3 +188,59 @@ Chutes,marketplace,meter,not_found,,,2026-12-29
 Chutes,marketplace,pue,not_found,,,2026-12-29
 Chutes,marketplace,water,not_found,,,2026-12-29
 Chutes,marketplace,power,not_found,,,2026-12-29
+Relace,api_platform,building,not_found,,,2026-12-30
+Relace,api_platform,cooling,not_found,,,2026-12-30
+Relace,api_platform,chips,bought,https://relace.ai/blog/disgustingly-efficient-inference,,2026-12-30
+Relace,api_platform,meter,not_found,,,2026-12-30
+Relace,api_platform,pue,not_found,,,2026-12-30
+Relace,api_platform,water,not_found,,,2026-12-30
+Relace,api_platform,power,not_found,,,2026-12-30
+Morph,api_platform,building,not_found,,,2026-12-30
+Morph,api_platform,cooling,not_found,,,2026-12-30
+Morph,api_platform,chips,bought,https://www.morphllm.com/blog/amazon-ergo-abliterated,,2026-12-30
+Morph,api_platform,meter,not_found,,,2026-12-30
+Morph,api_platform,pue,not_found,,,2026-12-30
+Morph,api_platform,water,not_found,,,2026-12-30
+Morph,api_platform,power,not_found,,,2026-12-30
+Wafer,api_platform,building,not_found,,,2026-12-30
+Wafer,api_platform,cooling,not_found,,,2026-12-30
+Wafer,api_platform,chips,bought,https://www.wafer.ai/blog/kernels-are-still-the-moat,,2026-12-30
+Wafer,api_platform,meter,not_found,,,2026-12-30
+Wafer,api_platform,pue,not_found,,,2026-12-30
+Wafer,api_platform,water,not_found,,,2026-12-30
+Wafer,api_platform,power,not_found,,,2026-12-30
+Particle AI,api_platform,building,not_found,,,2026-12-30
+Particle AI,api_platform,cooling,not_found,,,2026-12-30
+Particle AI,api_platform,chips,not_found,,,2026-12-30
+Particle AI,api_platform,meter,not_found,,,2026-12-30
+Particle AI,api_platform,pue,not_found,,,2026-12-30
+Particle AI,api_platform,water,not_found,,,2026-12-30
+Particle AI,api_platform,power,not_found,,,2026-12-30
+InferenceNet,api_platform,building,not_found,,,2026-12-30
+InferenceNet,api_platform,cooling,not_found,,,2026-12-30
+InferenceNet,api_platform,chips,bought,https://docs.inference.net/platform/deploy/deploy-a-hf-model,,2026-12-30
+InferenceNet,api_platform,meter,not_found,,,2026-12-30
+InferenceNet,api_platform,pue,not_found,,,2026-12-30
+InferenceNet,api_platform,water,not_found,,,2026-12-30
+InferenceNet,api_platform,power,not_found,,,2026-12-30
+Sail Research,api_platform,building,not_found,,,2026-12-30
+Sail Research,api_platform,cooling,not_found,,,2026-12-30
+Sail Research,api_platform,chips,not_found,,,2026-12-30
+Sail Research,api_platform,meter,not_found,,,2026-12-30
+Sail Research,api_platform,pue,not_found,,,2026-12-30
+Sail Research,api_platform,water,not_found,,,2026-12-30
+Sail Research,api_platform,power,not_found,,,2026-12-30
+Pareto Inference,api_platform,building,not_found,,,2026-12-30
+Pareto Inference,api_platform,cooling,not_found,,,2026-12-30
+Pareto Inference,api_platform,chips,bought,https://paretoinference.com/compute,,2026-12-30
+Pareto Inference,api_platform,meter,not_found,,,2026-12-30
+Pareto Inference,api_platform,pue,not_found,,,2026-12-30
+Pareto Inference,api_platform,water,not_found,,,2026-12-30
+Pareto Inference,api_platform,power,not_found,,,2026-12-30
+Pearl Research,api_platform,building,not_found,,,2026-12-30
+Pearl Research,api_platform,cooling,not_found,,,2026-12-30
+Pearl Research,api_platform,chips,not_found,,,2026-12-30
+Pearl Research,api_platform,meter,not_found,,,2026-12-30
+Pearl Research,api_platform,pue,not_found,,,2026-12-30
+Pearl Research,api_platform,water,not_found,,,2026-12-30
+Pearl Research,api_platform,power,not_found,,,2026-12-30

@@ -911,6 +911,235 @@
      "value": "not_found"
     }
    }
+  },
+  "Relace": {
+   "type": "api_platform",
+   "type_note": "Managed model API.",
+   "facts": {
+    "building": {
+     "value": "not_found"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   },
+   "checked": "2026-12-30"
+  },
+  "Morph": {
+   "type": "api_platform",
+   "type_note": "Managed model API. Separate rental product.",
+   "facts": {
+    "building": {
+     "value": "not_found"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   },
+   "checked": "2026-12-30"
+  },
+  "Wafer": {
+   "type": "api_platform",
+   "type_note": "Managed model API.",
+   "facts": {
+    "building": {
+     "value": "not_found"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   },
+   "checked": "2026-12-30"
+  },
+  "Particle AI": {
+   "type": "api_platform",
+   "type_note": "Managed model API.",
+   "facts": {
+    "building": {
+     "value": "not_found"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "not_found"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   },
+   "checked": "2026-12-30"
+  },
+  "InferenceNet": {
+   "type": "api_platform",
+   "type_note": "Managed model API. Also offers proxying.",
+   "facts": {
+    "building": {
+     "value": "not_found"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   },
+   "checked": "2026-12-30"
+  },
+  "Sail Research": {
+   "type": "api_platform",
+   "type_note": "Managed model API.",
+   "facts": {
+    "building": {
+     "value": "not_found"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "not_found"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   },
+   "checked": "2026-12-30"
+  },
+  "Pareto Inference": {
+   "type": "api_platform",
+   "type_note": "Managed model API. Separate rental product.",
+   "facts": {
+    "building": {
+     "value": "not_found"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "bought",
+     "grade": "hardware"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   },
+   "checked": "2026-12-30"
+  },
+  "Pearl Research": {
+   "type": "api_platform",
+   "type_note": "Managed model API. Independent supply for these calls needs confirmation.",
+   "facts": {
+    "building": {
+     "value": "not_found"
+    },
+    "cooling": {
+     "value": "not_found"
+    },
+    "chips": {
+     "value": "not_found"
+    },
+    "meter": {
+     "value": "not_found"
+    },
+    "pue": {
+     "value": "not_found"
+    },
+    "water": {
+     "value": "not_found"
+    },
+    "power": {
+     "value": "not_found"
+    }
+   },
+   "checked": "2026-12-30"
   }
  }
 }

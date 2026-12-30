@@ -4,11 +4,11 @@
 
 **[See the full rankings](https://fiacrerougieux.github.io/gramly/)**, with a dated source for every grade.
 
-As of 28 December 2026, Google and OpenAI published product-level electricity statistics per request. Mistral published emissions for a response without an electricity figure. Its disclosure still earns one point under the current rubric.
+As of 30 December 2026, Google and OpenAI published product-level electricity statistics per request. Mistral published emissions for a response without an electricity figure. Its disclosure still earns one point under the current rubric.
 
-Among the 27 hosts, Neuralwatt describes how it allocates GPU readings across requests when tracking is enabled, with an estimated fallback. Azure and GreenPT give modelled estimates. Crusoe reports benchmark energy per output token and SiliconFlow reports energy per million tokens.
+Among the 35 hosts, Neuralwatt describes how it allocates GPU readings across requests when tracking is enabled, with an estimated fallback. Azure and GreenPT give modelled estimates. Crusoe reports benchmark energy per output token and SiliconFlow reports energy per million tokens.
 
-| Companies that publish something about | Hosts (of 27) | Model makers (of 20) |
+| Companies that publish something about | Hosts (of 35) | Model makers (of 20) |
 |---|---:|---:|
 | Request electricity (allocated, modelled or product statistic) | 3 | 2 |
 | Energy reported only per token | 2 | 0 |
@@ -16,8 +16,8 @@ Among the 27 hosts, Neuralwatt describes how it allocates GPU readings across re
 | Data centre efficiency | 5 | 7 |
 | Water use or hardware manufacturing | 4 | 8 |
 | Carbon accounting | 11 | 9 |
-| Where requests run | 22 | 17 |
-| Chips used | 25 | 15 |
+| Where requests run | 27 | 17 |
+| Chips used | 30 | 15 |
 
 We count only what a company says itself in a public document. A higher rank means better disclosure, not lower emissions.
 

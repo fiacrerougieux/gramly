@@ -32,7 +32,7 @@ class CatalogueTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Ambiguous"):
             tc._provider_aliases({"A": {"label": "B"}, "B": {"label": "Bee"}})
         rows = index.catalogue_rows(json.loads(index.OUT_JSON.read_text()))
-        self.assertEqual(sum(bool(r["company"]) for r in rows), 47)
+        self.assertEqual(sum(bool(r["company"]) for r in rows), 55)
         self.assertTrue(all(r["url"].startswith("https://") for r in rows))
         service = {r["key"]: r for r in rows}
         self.assertEqual(service["TypeSafe"]["estimate"], "Specialist")

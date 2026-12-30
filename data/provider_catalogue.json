@@ -211,7 +211,9 @@
       "outputs": [
         "text"
       ],
-      "slug": "claude-on-aws"
+      "slug": "claude-on-aws",
+      "operator_group": "Anthropic",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws"
     },
     "Cloudflare": {
       "label": "Cloudflare",
@@ -713,7 +715,7 @@
       ],
       "slug": "modelrun",
       "operator_group": "Modular Inc.",
-      "source": "https://www.modular.com/legal/terms"
+      "source": "https://www.modular.com/blog/modcon-announcements"
     },
     "Modular": {
       "label": "Modular",
@@ -721,7 +723,7 @@
       "outputs": [],
       "slug": "modular",
       "operator_group": "Modular Inc.",
-      "source": "https://www.runmodelrun.com/TOS.html"
+      "source": "https://www.modular.com/blog/modcon-announcements"
     },
     "Moonshot AI": {
       "label": "Moonshot AI",

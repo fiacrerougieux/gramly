@@ -28,10 +28,17 @@ Equal weights give every applicable grade the same weight. The electricity test 
 | host | Google Cloud (Vertex) | 7 | 2 | 7 |
 | host | Nebius | 8 | 4 | 8 |
 | host | Cloudflare (Workers AI) | 9 | 8 | 9 |
-| host | Chutes | 24 | 23 | 24 |
-| host | FriendliAI | 24 | 23 | 24 |
-| host | Parasail | 24 | 23 | 24 |
-| host | Tenstorrent | 24 | 23 | 24 |
+| host | Morph | 25 | 13 | 25 |
+| host | Particle AI | 25 | 26 | 25 |
+| host | Pearl Research | 25 | 26 | 25 |
+| host | Sail Research | 25 | 26 | 25 |
+| host | Venice AI | 25 | 26 | 25 |
+| host | Chutes | 30 | 26 | 30 |
+| host | FriendliAI | 30 | 26 | 30 |
+| host | Parasail | 30 | 26 | 30 |
+| host | Pareto Inference | 30 | 26 | 30 |
+| host | Relace | 30 | 26 | 30 |
+| host | Tenstorrent | 30 | 26 | 30 |
 | maker | Amazon Nova | 1 | 2 | 1 |
 | maker | Mistral | 2 | 6 | 6 |
 | maker | Google (Gemini) | 3 | 1 | 2 |

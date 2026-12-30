@@ -325,6 +325,8 @@ def build_index() -> dict[str, Any]:
                 raise ValueError(f"{pname} has no annual grid factor for {', '.join(missing)}")
             values = [float(annual_zones[z]["intensity"]) for z in resolved]
             mid, weighted = tc.weighted_zone_mean(resolved, values, tc.zone_weights(resolved, pname))
+            if entry.get("annual_span"):
+                values.extend(row["intensity"] for row in annual_zones.values())
             if values:
                 g_min, g_mid, g_max = (round(v, 1) for v in (min(values), mid, max(values)))
             else:
@@ -1069,6 +1071,14 @@ CRITERION_NAMES = {
 
 
 COMPANY_LOGOS = {
+    "InferenceNet": "inference",
+    "Morph": "morph",
+    "Pareto Inference": "pareto",
+    "Relace": "relace",
+    "Particle AI": "particle-ai",
+    "Pearl Research": "pearl-research",
+    "Wafer": "wafer",
+    "Sail Research": "sail-research",
     "AI21 Labs (Jamba)": "ai21",
     "AWS (Bedrock)": "aws",
     "Alibaba (Qwen)": "alibaba",
@@ -1132,12 +1142,9 @@ PROVIDER_LOGOS = {
     "Inception": "inception",
     "Inceptron": "inceptron",
     "Inferact vLLM": "vllm",
-    "InferenceNet": "inference",
     "Io Net": "ionet",
     "Modular": "modular",
-    "Morph": "morph",
     "NextBit": "nextbit",
-    "Pareto Inference": "pareto",
     "Phala": "phala",
     "StreamLake": "streamlake",
     "Xiaomi": "xiaomimimo",
@@ -1294,7 +1301,6 @@ def render_rankings(index: dict[str, Any]) -> str:
     reviewed = {(m["maker"], m["name"]): m for m in index["models"]}
     facts_doc = host_facts.load()
     facts = host_facts.resolve(facts_doc, companies)
-    facts_date = facts_doc["_meta"]["checked"]
 
     def anchor_of(company_name: str) -> str:
         return "company-" + re.sub("[^a-z0-9]+", "-", company_name.lower()).strip("-")
@@ -1328,6 +1334,7 @@ def render_rankings(index: dict[str, Any]) -> str:
         if fact := facts.get(company["name"]):
             kind = f' data-type="{fact["type"]}"'
             label = f'<span>{name}<small>{host_facts.TYPES[fact["type"]]}</small></span>'
+            facts_date = fact["checked"]
             runs = host_facts.company_html(fact, facts_date, _display_date(facts_date))
         if main := company["main_model"]:
             mix = company["mix"]

@@ -436,6 +436,12 @@ export class JsFallbackEstimator {
 
     if (res.powerWarning) notes.push(res.powerWarning);
     notes.push("Estimated with built-in JS fallback (docs/estimator.js, offline annual grids; install Python 3.11+ for full sidecar parity and live grid keys).");
+    if ("annualSpan" in prov) {
+      notes.push("Unconfirmed placement. The grid range includes all annual factors.");
+    }
+    if ("alternative" in prov.grid) {
+      notes.push("Workspace infrastructure uncertain. Interval includes AWS and unknown facility scenarios.");
+    }
     if (prov.gridWeighting === "capacity_prior") {
       notes.push("Grid midpoint weighted by operating-capacity prior (range spans full min-max candidate envelope).");
     }

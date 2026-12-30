@@ -206,7 +206,12 @@ def check_offline_review(browser):
                 "reporting_period": {"first": "2026-11-01", "last": "2026-11-30"},
                 "by_provider": [{"provider": "Example API", "calls": 1, "usage_co2e_kg_mid": 8}]}
         path.write_text(report.render_procurement_review(proc), encoding="utf-8")
-        page = browser.new_page(viewport={"width": 320, "height": 700}, offline=True)
+        # WebKit's offline emulation blocks even file:// navigation. Block network
+        # requests at the route instead and keep the unexpected-request assertion.
+        webkit = browser.browser_type.name == "webkit"
+        page = browser.new_page(viewport={"width": 320, "height": 700}, offline=not webkit)
+        if webkit:
+            page.route("**/*", lambda route: route.continue_() if route.request.url == path.as_uri() else route.abort())
         events = []
         page.on("request", lambda req: events.append(req.url) if req.url != path.as_uri() else None)
         page.on("pageerror", lambda error: events.append(str(error)))
@@ -386,7 +391,9 @@ def check(browser):
         nav.locator("summary", has_text=group).press("Enter")
     page.goto(BASE + "calculator.html")
     assert nav.locator("details:not([open]) summary").all_text_contents() == ["Rankings"]
-    page.keyboard.press("Tab")
+    # WebKit on macOS uses Option-Tab to include links in keyboard navigation.
+    key = "Alt+Tab" if sys.platform == "darwin" and browser.browser_type.name == "webkit" else "Tab"
+    page.keyboard.press(key)
     assert page.locator(".skip-link").evaluate("a => a === document.activeElement && a.getBoundingClientRect().left >= 0")
     page.evaluate("localStorage.clear()")
 
@@ -433,7 +440,9 @@ def check(browser):
     logo.press("Enter")
     assert rows.count() == total
     row = page.locator(".company[open]")
-    assert row.locator(":scope > summary strong").inner_text().replace("\n", ", ") == name
+    # WebKit and Chromium insert different line breaks before the subtitle.
+    label = row.locator(":scope > summary strong span")
+    assert label.evaluate("el => el.firstChild.textContent + ', ' + el.querySelector('small').textContent") == name
     assert row.locator(".evidence .selected").get_attribute("data-criterion") == "location"
     assert row.locator(":scope > summary").evaluate("el => el === document.activeElement")
     top = row.locator(":scope > summary").bounding_box()["y"]

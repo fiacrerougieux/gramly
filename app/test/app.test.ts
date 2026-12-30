@@ -963,7 +963,8 @@ test("Annual dashboard estimates match Python across providers, models and dated
       }
     }
     const tokens = { input_tokens: 4000, output_tokens: 500, cache_read_tokens: 2000 };
-    for (const provider of [...Object.keys(providers), null, "unlisted-provider"]) {
+    for (const provider of [...Object.keys(providers), "claude-on-aws", "particle-ai", "inference-net",
+      "ModelRun [by Modular]", null, "unlisted-provider"]) {
       for (const model of models) cases.push({ model, provider, ...tokens });
       for (const [total_b, active_b] of [[2, 2], [350, 27], [24, 24], [100, 10]]) {
         cases.push({ model: "acme/custom", total_b, active_b, provider, ...tokens });

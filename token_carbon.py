@@ -57,6 +57,7 @@ __all__ = [
     "power_breakdown",
     "grid_intensity",
     "provider_key",
+    "verified_direct_zones",
     "unsupported_workload",
     "provider_zones",
     "candidate_zones",
@@ -1189,6 +1190,10 @@ def provider_pue_band(provider: str | None, zones: list[str] | None = None) -> t
         return DEFAULT_PUE_BAND, "default_band"
 
     # Determine provider fleet/class fallback band
+    if e.get("pue_alternative"):
+        # Keep the unknown-facility midpoint. No evidence for an AWS traffic share.
+        low, _, high = PROVIDER_ZONES[e["pue_alternative"]]["pue_band"]
+        return (min(low, DEFAULT_PUE_BAND[0]), DEFAULT_PUE, max(high, DEFAULT_PUE_BAND[2])), "scenario_union"
     if e.get("pue_band"):
         b = e["pue_band"]
         base_band = (float(b[0]), float(b[1]), float(b[2]))
@@ -2872,6 +2877,38 @@ def _grid_factor_provenance(valid_grid: list[dict]) -> dict:
     }
 
 
+def verified_direct_zones(provider: str, scope: str) -> list[str]:
+    """For a confirmed direct execution policy on an eligible model, including retries.
+
+    Pass the result as footprint(zones=...). Never infer a policy from a route label,
+    a requested region, or an unconfirmed attempt.
+    """
+    entry = PROVIDER_ZONES.get(provider_key(provider) or "", {})
+    if not scope or entry.get("direct_scope") != scope:
+        raise ValueError("Unsupported direct execution scope")
+    return _expand(["@" + scope])
+
+
+def _meter_bands(it: tuple[float, float, float], pue: tuple[float, float, float],
+                 intensity: tuple[float, float, float], alternative: str | None
+                 ) -> tuple[float, float, float, float, float, float]:
+    """Combine each facility scenario separately, then retain the outer limits.
+
+    Taking just the union of PUE inputs loses the lower tail when the midpoint
+    changes because the log-RSS interval is centred on that midpoint.
+    """
+    wh = it[1] * pue[1]
+    wh_lo, wh_hi = _combine_log_rss(wh, [it, pue])
+    mid = intensity[1] * wh / 1000
+    lo, hi = _combine_log_rss(mid, [(wh_lo, wh, wh_hi), intensity])
+    if alternative:
+        other = provider_pue_band(alternative)[0]
+        a, _, b, c, _, d = _meter_bands(it, other, intensity, None)
+        wh_lo, wh_hi = min(wh_lo, a), max(wh_hi, b)
+        lo, hi = min(lo, c), max(hi, d)
+    return wh_lo, wh, wh_hi, lo, mid, hi
+
+
 def candidate_zones(provider: str | None, endpoint_tag: str | None = None,
                     data_region: str | None = None, at_iso: str | None = None,
                     *, endpoint_region: str | None = None
@@ -3341,7 +3378,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         pue_band, pue_source = (float(pue), float(pue), float(pue)), "user"
     else:
         pue_band, pue_source = provider_pue_band(provider, zones=zones)
-    pue_lo, used_pue, pue_hi = pue_band
+    used_pue = pue_band[1]
 
     est = estimate_it_energy(
         model, provider, total_b, active_b, t_out, t_in_uncached, t_cached, gen_s,
@@ -3351,13 +3388,6 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         server_profile=server_profile, aggregate_tps=aggregate_tps, ac_w=ac_w,
         tool_wait_share=tool_wait_share, gpus=gpus,
     )
-
-    # Combine IT energy band and PUE band in log space via root-sum-square (prevents worst-corner stacking)
-    e_req = used_pue * est["it_wh_mid"]
-    e_req_low, e_req_high = _combine_log_rss(e_req, [
-        (est["it_wh_low"], est["it_wh_mid"], est["it_wh_high"]),
-        (pue_lo, used_pue, pue_hi),
-    ])
 
     at = gen.get("created_at")
     raw_grid_vals = [grid_intensity(z, at) for z in zones]
@@ -3375,6 +3405,9 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
             grid_vals.append(g)
     valid_grid = [g for g in grid_vals if g["carbonIntensity"] is not None]
     missing = [g["zone"] for g in grid_vals if g["carbonIntensity"] is None]
+    entry = PROVIDER_ZONES.get(provider or "", {})
+    if conf != "user-specified" and entry.get("unresolved_region"):
+        missing.append(entry["unresolved_region"])
     if missing:
         notes.append(f"no data for {', '.join(missing)} (add an EIA/ENTSO-E key or cache data_centers.json); "
                      "range widened to the span of the annual dataset, since the request may have run there")
@@ -3417,16 +3450,17 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     i_hi = max(blended_highs)
     if used_zone_weights:
         notes.append("grid midpoint weighted by operating-capacity prior (range spans full min-max candidate envelope)")
-    if missing:
+    if missing or (conf != "user-specified" and entry.get("annual_span")):
         # A zone with no figure could be anywhere in the observed range; it must not narrow the band.
         span = [a["intensity"] for a in ANNUAL_INTENSITY.values()] or [i_lo, i_hi]
         i_lo, i_hi = min(i_lo, min(span)), max(i_hi, max(span))
-    mid = i_mid * e_req / 1000
-    # Combine meter-energy band and grid-intensity band in log space (reduces to exact single factor when 1 zone)
-    lo, hi = _combine_log_rss(mid, [
-        (e_req_low, e_req, e_req_high),
-        (i_lo, i_mid, i_hi),
-    ])
+    if conf != "user-specified" and entry.get("annual_span"):
+        notes.append("Unconfirmed placement. The range includes all annual factors, not a physical bound.")
+    alternative = entry.get("pue_alternative") if pue is None else None
+    if alternative:
+        notes.append("Workspace infrastructure uncertain. Interval includes AWS and unknown facility scenarios.")
+    e_req_low, e_req, e_req_high, lo, mid, hi = _meter_bands(
+        (est["it_wh_low"], est["it_wh_mid"], est["it_wh_high"]), pue_band, (i_lo, i_mid, i_hi), alternative)
     denom = t_out if t_out > 0 else None
 
     if is_unlisted_model and server_profile is None:
