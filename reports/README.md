@@ -1,5 +1,8 @@
 # Reports index
 
+[Independent transfer](Independent%20transfer.md) tests hardware selection, interval scores and paired GPU decisions, and checks the MaxQ timing denominator.
+
+
 [Evidence depth](Evidence%20depth.md) compares hardware lookups, checks new GPU observations and counts overlapping routing limits. This dated study uses `python3 -m studies.depth.replay` and `tests/test_evidence_depth.py`.
 
 The [30 December host review](OpenRouter%20provider%20data%20centre%20locations.md#december-30-review) covers the eight added hosts, direct routing controls, geographic gaps and the effect on estimates.

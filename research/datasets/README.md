@@ -30,6 +30,7 @@ A reading that shaped the estimate cannot also prove it. Update this table when 
 
 | Dataset | Status | Used for |
 |---|---|---|
+| [H200 and MI300X](../../reports/Independent%20transfer.md) | External, now seen | Timing sensitivity and paired device ordering. No AC or synchronized client marker |
 | [ML.ENERGY v3](../../data/mlenergy_v3.json) | Fitted | [GPU energy formula](../../reports/Model%20validation.md). Holdouts inside it are not external tests |
 | [InferenceX](../../data/inferencex_power.json) | Fitted | GPU energy for the models it covers |
 | [MLPerf power runs](../../data/mlperf_power_runs.json) | Informed design | Checked the server power formula. Used by the loaded-server forecast and the [load model](../../reports/Load%20model.md) |

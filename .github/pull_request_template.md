@@ -24,7 +24,6 @@ AI assistance: <!-- Enter none or name the tool and its role on this line. -->
 
 - [ ] `python3 scripts/no_network.py -- python3 -m unittest discover -v` passes
 - [ ] `ruff check .`, `python3 scripts/sync_web_constants.py --check`, `python3 scripts/no_network.py -- python3 scripts/validate_model.py --check`, and `python3 scripts/release.py --lint` pass
-- [ ] Zero em-dashes (`\u2014`) in `README.md`, `docs/index.html`, `docs/calculator.html`, and `docs/estimator.js`
 - [ ] If an estimate or any hashed estimator input (`provenance.py`) changed: `python3 scripts/no_network.py -- python3 scripts/scorecard.py` and `python3 scripts/sync_web_constants.py` were rerun, `python3 scripts/no_network.py -- python3 scripts/audit_router_baselines.py --verify` passed, and any drifted generated reports were regenerated (`audit_router_baselines.py --offline --write-report`, `validate_model.py --write-report`, `validate_wall.py --write`, `validate_serving.py --write`, `validate_candidate.py --write`)
 - [ ] If `app/` changed: `cd app && bun test` passes and `python3 scripts/build_npm.py` succeeds locally
 - [ ] A new dataset has rows in `DATA_LICENSES.md` and `CONTRIBUTING.md`; any new tracked report is indexed in `reports/README.md`

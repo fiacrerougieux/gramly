@@ -93,6 +93,9 @@ This repository itself is developed with AI agents assisting on research, planni
 
 ## Data and licences
 
+For the [independent transfer audit](reports/Independent%20transfer.md), keep the pinned Alpha Romer Coma archive outside version control. Run the four study modules listed in the report. The inventory reads existing inputs and prints JSON.
+
+
 | Study input | Source and reproduction |
 | --- | --- |
 | `research_notes/Evidence depth/observations.txt` | Derived ML.ENERGY and TechFuelHQ observations. Follow [Evidence depth](reports/Evidence%20depth.md) to fetch pinned measurements outside the package and compare hashes. |
