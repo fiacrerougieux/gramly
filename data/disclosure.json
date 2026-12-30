@@ -1,7 +1,7 @@
 {
  "_meta": {
   "version": "1.0",
-  "as_of": "2026-12-28",
+  "as_of": "2026-12-30",
   "scope": "Public, linkable documents by the company itself. Third-party estimates and press reports do not earn grades.",
   "rubric": {
    "location": [
@@ -5662,6 +5662,644 @@
       "API page": "https://greenpt.com/api/"
      }
     }
+   ]
+  },
+  "Relace": {
+   "role": "host",
+   "zones_key": "Relace",
+   "grades": {
+    "location": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No shared processing country or facility list found. The retention policy allows subprocessors."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No operational fleet or site PUE found in the pages checked."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://relace.ai/blog/disgustingly-efficient-inference",
+     "quote": "On B300 HGX nodes (which we have a lot of)",
+     "checked": "2026-12-30",
+     "note": "Relace identifies B300 HGX inventory in its serving analysis. The Kimi bottleneck example and AgentX B200 comparison do not establish live routing.",
+     "date": "2026-12-23",
+     "source_label": "Relace hardware"
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No data-centre water or embodied total or per-request allocation found in the pages checked."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://relace.ai/blog/disgustingly-efficient-inference",
+    "https://relace.ai/legal/zero-data-retention-policy"
+   ],
+   "history": [],
+   "reviews": [
+    {
+     "criteria": [
+      "location",
+      "pue",
+      "per_request_energy",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Terms of Use | Relace": "https://relace.ai/legal/terms-of-use",
+      "Privacy Policy | Relace": "https://relace.ai/legal/privacy-policy",
+      "Open Model Inference API | Relace": "https://relace.ai/",
+      "Disgustingly efficient inference - Blog | Relace": "https://relace.ai/blog/disgustingly-efficient-inference",
+      "ZDR Policy | Relace": "https://relace.ai/legal/zero-data-retention-policy",
+      "A Year of Fast Apply, The Path to 10k Tokens per Second - Blog | Relace": "https://relace.ai/old/blog/relace-apply-3",
+      "Models and usage | Relace Docs": "https://docs.relace.ai/docs/open-models/models-and-usage"
+     }
+    }
+   ]
+  },
+  "Morph": {
+   "role": "host",
+   "zones_key": "Morph",
+   "grades": {
+    "location": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "The registry lists the US. The pool and reserved compute documentation does not locate shared inference."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No operational fleet or site PUE found in the pages checked."
+    },
+    "hardware": {
+     "g": 2,
+     "src": "https://www.morphllm.com/blog/amazon-ergo-abliterated",
+     "quote": "served from our shared 8x B300 production fleet",
+     "checked": "2026-12-30",
+     "note": "Morph names its shared B300 production nodes for Ergo Uncensored. Eight chips per node does not give the allocation per call or identify other pools.",
+     "date": "2026-12-03",
+     "source_label": "Morph hardware"
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No data-centre water or embodied total or per-request allocation found in the pages checked."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://www.morphllm.com/blog/amazon-ergo-abliterated",
+    "https://docs.morphllm.com/general-inference"
+   ],
+   "history": [],
+   "reviews": [
+    {
+     "criteria": [
+      "location",
+      "pue",
+      "per_request_energy",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Morph - Inference Built for Agents": "https://www.morphllm.com/",
+      "Launching Amazon Ergo Uncensored: the strongest open-weight cyber model to date | Morph": "https://www.morphllm.com/blog/amazon-ergo-abliterated",
+      "Open models - Morph Documentation": "https://docs.morphllm.com/general-inference",
+      "Introduction - Morph Documentation": "https://docs.morphllm.com/introduction",
+      "Compute - Morph Documentation": "https://docs.morphllm.com/compute",
+      "https://docs.morphllm.com/llms.txt": "https://docs.morphllm.com/llms.txt"
+     }
+    }
+   ]
+  },
+  "Wafer": {
+   "role": "host",
+   "zones_key": "Wafer",
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://docs.wafer.ai/serverless/zero-data-retention",
+     "quote": "To restrict serving to US-based infrastructure",
+     "checked": "2026-12-30",
+     "note": "An optional country restriction. Global requests lack that guarantee.",
+     "source_label": "Wafer serving locations"
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No operational fleet or site PUE found in the pages checked."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://www.wafer.ai/blog/kernels-are-still-the-moat",
+     "quote": "our AMD MI355X deployment",
+     "checked": "2026-12-30",
+     "note": "Wafer ran Qwen3.5 397B on MI355X in May. This historical throughput study does not identify the chips serving current models.",
+     "date": "2026-05-19",
+     "source_label": "Wafer hardware"
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No data-centre water or embodied total or per-request allocation found in the pages checked."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://docs.wafer.ai/serverless/zero-data-retention",
+    "https://www.wafer.ai/blog/kernels-are-still-the-moat",
+    "https://www.wafer.ai/blog/kimi-k3-mi355x"
+   ],
+   "history": [],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "per_request_energy",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Terms of Service | Wafer": "https://www.wafer.ai/terms",
+      "https://www.wafer.ai/": "https://www.wafer.ai/",
+      "https://www.wafer.ai/security": "https://www.wafer.ai/security",
+      "Serverless - Wafer": "https://docs.wafer.ai/serverless",
+      "Is memory the moat? | Wafer": "https://www.wafer.ai/blog/kimi-k3-mi355x",
+      "Qwen3.6-35B-A3B on AMD MI355X: Being The Fastest With ATOM on AMD | Wafer": "https://www.wafer.ai/blog/qwen36-mi355x",
+      "Achieving Heterogeneous Compute One Kernel at a Time | Wafer": "https://www.wafer.ai/blog/kernels-are-still-the-moat",
+      "Zero Data Retention - Wafer": "https://docs.wafer.ai/serverless/zero-data-retention"
+     }
+    }
+   ],
+   "country_zones": [
+    "@US"
+   ]
+  },
+  "Particle AI": {
+   "role": "host",
+   "zones_key": "Particle AI",
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://docs.particle.ai/regional-endpoints",
+     "quote": "Only GPUs explicitly recorded as being in the United States.",
+     "checked": "2026-12-30",
+     "note": "Country pin for direct GPU work. No default US guarantee or Thailand split.",
+     "source_label": "Particle AI serving locations"
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No operational fleet or site PUE found in the pages checked."
+    },
+    "hardware": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "B200 evidence is replay only. No production assignment."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No data-centre water or embodied total or per-request allocation found in the pages checked."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://docs.particle.ai/regional-endpoints",
+    "https://docs.particle.ai/",
+    "https://particle.ai/blog/tracebench-agentic"
+   ],
+   "history": [],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "hardware",
+      "per_request_energy",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Terms of Service, Particle": "https://particle.ai/terms/",
+      "Privacy Policy, Particle": "https://particle.ai/privacy/",
+      "About, Particle": "https://particle.ai/about",
+      "LLM Inference Platform For Developers | Particle": "https://particle.ai/",
+      "TraceBench Agentic: An inference benchmark built for hillclimbing, Particle": "https://particle.ai/blog/tracebench-agentic",
+      "Pricing, Particle": "https://particle.ai/pricing",
+      "Introducing Particle-1, Particle": "https://particle.ai/blog/introducing-particle-1",
+      "Particle Inference API - Particle API": "https://docs.particle.ai/",
+      "Zero Data Retention, Particle": "https://particle.ai/zdr",
+      "Regional endpoints - Particle API": "https://docs.particle.ai/regional-endpoints",
+      "https://docs.particle.ai/llms.txt": "https://docs.particle.ai/llms.txt"
+     }
+    }
+   ],
+   "country_zones": [
+    "@US"
+   ]
+  },
+  "InferenceNet": {
+   "role": "host",
+   "zones_key": "InferenceNet",
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://docs.inference.net/inference/chat-completions",
+     "quote": "Uses US GPUs only.",
+     "checked": "2026-12-30",
+     "note": "US routing excludes third-party-only models. Listed infrastructure regions are not caller-selectable shared regions.",
+     "source_label": "InferenceNet serving locations"
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No operational fleet or site PUE found in the pages checked."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://docs.inference.net/platform/deploy/deploy-a-hf-model",
+     "quote": "1 to 2 H100 or H200 GPUs.",
+     "checked": "2026-12-30",
+     "note": "H100 and H200 are dedicated deployment options. The shared pool remains unidentified.",
+     "source_label": "InferenceNet hardware"
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No data-centre water or embodied total or per-request allocation found in the pages checked."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://inference.net/subprocessors/",
+    "https://docs.inference.net/inference/chat-completions",
+    "https://docs.inference.net/platform/deploy/deploy-a-hf-model",
+    "https://inference.net/docs/data-retention/"
+   ],
+   "history": [],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "per_request_energy",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Terms of Service | Inference.net": "https://inference.net/terms-of-service",
+      "Privacy Policy | Inference.net": "https://inference.net/privacy-policy",
+      "API quickstart | Inference.net Documentation": "https://inference.net/docs/api/quickstart/",
+      "Subprocessors | Inference.net": "https://inference.net/subprocessors/",
+      "Deploy a Hugging Face model - Inference.net Documentation": "https://docs.inference.net/platform/deploy/deploy-a-hf-model",
+      "Inference.net | Inference for developers": "https://inference.net/",
+      "Chat completions - Inference.net Documentation": "https://docs.inference.net/inference/chat-completions",
+      "Schematron V2: Frontier HTML-to-JSON extraction at a fraction of the cost": "https://inference.net/blog/schematron-v2/",
+      "Data retention | Inference.net Documentation": "https://inference.net/docs/data-retention/"
+     }
+    }
+   ],
+   "country_zones": [
+    "@US"
+   ]
+  },
+  "Sail Research": {
+   "role": "host",
+   "zones_key": "Sail Research",
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://docs.sailresearch.com/us-only-inference",
+     "quote": "Every new request from the organization then runs in the United States.",
+     "checked": "2026-12-30",
+     "note": "Pro and Enterprise can restrict requests to one country. Policy selection is not execution telemetry.",
+     "source_label": "Sail Research serving locations"
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No operational fleet or site PUE found in the pages checked."
+    },
+    "hardware": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "B40 prefill research and H100 modelling do not establish service inventory."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No data-centre water or embodied total or per-request allocation found in the pages checked."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://docs.sailresearch.com/us-only-inference",
+    "https://docs.sailresearch.com/security",
+    "https://www.sailresearch.com/blog/b40-gemma-prefill"
+   ],
+   "history": [],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "hardware",
+      "per_request_energy",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Terms of Service | Sail Research": "https://www.sailresearch.com/terms",
+      "Privacy Policy | Sail Research": "https://www.sailresearch.com/privacy",
+      "Security & compliance - Sail Research": "https://docs.sailresearch.com/security",
+      "Inkling 2 Mini is now on Sail | Sail Research": "https://www.sailresearch.com/blog/inkling-2-mini",
+      "Chasing Speed of Light on Nvidia B40 | Sail Research": "https://www.sailresearch.com/blog/b40-gemma-prefill",
+      "Giving agents unlimited compute | Sail Research": "https://www.sailresearch.com/blog/sailbox-compute-capacity",
+      "Amazon Ergo is now on Sail | Sail Research": "https://www.sailresearch.com/blog/amazon-ergo",
+      "US-Only Inference - Sail Research": "https://docs.sailresearch.com/us-only-inference",
+      "Data Processing Agreement - Sail Research": "https://docs.sailresearch.com/dpa",
+      "Overview - Sail Research": "https://docs.sailresearch.com/usage",
+      "Create a chat completion - Sail Research": "https://docs.sailresearch.com/api-reference/chat-completions-api/create-a-chat-completion"
+     }
+    }
+   ],
+   "country_zones": [
+    "@US"
+   ]
+  },
+  "Pareto Inference": {
+   "role": "host",
+   "zones_key": "Pareto Inference",
+   "grades": {
+    "location": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "Personal data transfer language is too broad. No compute location in quickstart."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No operational fleet or site PUE found in the pages checked."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://paretoinference.com/compute",
+     "quote": "NVIDIA 8×B300",
+     "checked": "2026-12-30",
+     "note": "Eight-B300 nodes are available for rent. No link to shared GLM or DeepSeek calls was found.",
+     "source_label": "Pareto Inference hardware"
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No data-centre water or embodied total or per-request allocation found in the pages checked."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://docs.paretoinference.com/",
+    "https://paretoinference.com/privacy",
+    "https://paretoinference.com/compute"
+   ],
+   "history": [],
+   "reviews": [
+    {
+     "criteria": [
+      "location",
+      "pue",
+      "per_request_energy",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "Terms of Service | Pareto Inference": "https://paretoinference.com/terms",
+      "Privacy Policy | Pareto Inference": "https://paretoinference.com/privacy",
+      "About | Pareto Inference": "https://paretoinference.com/about",
+      "Pareto Inference": "https://paretoinference.com/",
+      "DeepSeek V4.1 Flash 1214 API: pricing, speed and setup | Pareto Inference": "https://paretoinference.com/models/deepseek-v4.1-flash-1214",
+      "Pareto Compute: Rent 8×NVIDIA B300 Nodes | Pareto Inference": "https://paretoinference.com/compute",
+      "Service Level Agreement | Pareto Inference": "https://paretoinference.com/sla",
+      "Quickstart - Pareto Inference": "https://docs.paretoinference.com/",
+      "Zero Data Retention | Pareto Inference": "https://paretoinference.com/zdr"
+     }
+    }
+   ]
+  },
+  "Pearl Research": {
+   "role": "host",
+   "zones_key": "Pearl Research",
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://platform.pearlresearch.ai/docs/data-residency",
+     "quote": "Data residency currently supports one region, EU, alongside the Global endpoint",
+     "checked": "2026-12-30",
+     "note": "Page explicitly covers GPU processing. Enterprise EU spans countries and a subset of models. Global remains unconstrained.",
+     "source_label": "Pearl Research serving locations"
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No operational fleet or site PUE found in the pages checked."
+    },
+    "hardware": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "B200 AgentX tests and mining eligibility do not establish live service inventory."
+    },
+    "model_size": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    },
+    "per_request_energy": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked."
+    },
+    "accounting": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked."
+    },
+    "water_embodied": {
+     "g": 0,
+     "checked": "2026-12-30",
+     "note": "No data-centre water or embodied total or per-request allocation found in the pages checked."
+    },
+    "training": {
+     "g": "na",
+     "checked": "2026-12-30",
+     "note": "Host role."
+    }
+   },
+   "published_figures": [],
+   "watch": [
+    "https://platform.pearlresearch.ai/docs/data-residency",
+    "https://platform.pearlresearch.ai/docs",
+    "https://pearlresearch.ai/research/blog/request-parallel"
+   ],
+   "history": [],
+   "reviews": [
+    {
+     "criteria": [
+      "pue",
+      "hardware",
+      "per_request_energy",
+      "accounting",
+      "water_embodied"
+     ],
+     "sources": {
+      "pearlresearch.ai": "https://pearlresearch.ai/research/blog/pearlquant",
+      "Data residency - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs/data-residency",
+      "Overview - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs/reference/inference",
+      "Build on Pearl Inference Platform - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs"
+     }
+    }
+   ],
+   "country_zones": [
+    "@EU"
    ]
   }
  }

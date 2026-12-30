@@ -91,7 +91,8 @@ def resolve(doc: dict[str, Any], companies: list[dict[str, Any]]) -> dict[str, d
         graded = bool(hosts[name]["grades"]["per_request_energy"]["g"])
         if graded != (facts["meter"]["value"] != MISSING):
             raise ValueError(f"{name}, meter: disagrees with the request energy grade")
-        out[name] = {"type": entry["type"], "type_note": entry["type_note"], "facts": facts}
+        out[name] = {"checked": entry.get("checked", doc["_meta"]["checked"]),
+                     "type": entry["type"], "type_note": entry["type_note"], "facts": facts}
     return out
 
 
@@ -150,7 +151,8 @@ def render_csv(entries: dict[str, dict[str, Any]], checked: str) -> str:
     w.writerow(["host", "type", "fact", "value", "source", "note", "checked"])
     for name, entry in entries.items():
         for key, fact in entry["facts"].items():
-            w.writerow([name, entry["type"], key, fact["value"], fact.get("src", ""), fact.get("note", ""), checked])
+            w.writerow([name, entry["type"], key, fact["value"], fact.get("src", ""), fact.get("note", ""),
+                        entry.get("checked", checked)])
     return buf.getvalue()
 
 

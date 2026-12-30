@@ -277,7 +277,7 @@ div.citation{margin-top:10px;gap:6px 12px}
 }
 /* Large text on a small screen: names get their own line. Container units follow the text size, media queries do not. */
 .rankings .columns section{container-type:inline-size}
-@container (max-width:17rem){
+@container (max-width:17rem) or (max-width:360px){
  .company>summary,.list-head{grid-template-columns:2.1rem minmax(0,1fr) auto 1rem;gap:4px 8px}
  .company>summary>strong{grid-column:2/4}
  .company>summary::after{grid-row:1;grid-column:4}

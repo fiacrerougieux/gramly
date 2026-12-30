@@ -1,5 +1,7 @@
 # Reports index
 
+The [30 December host review](OpenRouter%20provider%20data%20centre%20locations.md#december-30-review) covers the eight added hosts, direct routing controls, geographic gaps and the effect on estimates.
+
 The [service catalogue](https://fiacrerougieux.github.io/gramly/disclosure-index.html#sec-catalogue) includes unranked services. The [disclosure changelog](Disclosure%20changelog.md) tracks grades and mapped providers separately.
 
 [Scientific checks](Scientific%20checks.md) varies the request shape, idle accounting, disclosure weights and placement signal. Run `python3 scripts/scientific_checks.py --check` to reproduce these sensitivity analyses. CI runs the check through `tests/test_scientific_checks.py`.

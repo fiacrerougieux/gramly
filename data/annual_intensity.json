@@ -48,6 +48,7 @@
     "IT": {"intensity": 284.8, "year": 2025, "source": "ember", "basis": "lifecycle"},
     "PL": {"intensity": 588.6, "year": 2025, "source": "ember", "basis": "lifecycle"},
     "IL": {"intensity": 492.7, "year": 2025, "source": "ember", "basis": "lifecycle"},
+    "TH": {"intensity": 545.74, "year": 2025, "source": "ember", "basis": "lifecycle"},
     "SG": {"intensity": 497.1, "year": 2025, "source": "ember", "basis": "lifecycle"},
     "CN": {"intensity": 525.3, "year": 2025, "source": "ember", "basis": "lifecycle"},
     "SA": {"intensity": 692.0, "year": 2024, "source": "ember", "basis": "lifecycle"},

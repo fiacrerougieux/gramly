@@ -2,7 +2,7 @@
 <p class="kicker">Gramly notes</p>
 <h1>Who can get an answer about AI energy?</h1>
 <p>It depends on who is asking. A buyer wants the energy for one request, a neighbour wants to know about the water. We took five people with five different questions and counted how many of the @HOSTS@ hosts we rank publish something they could use. No question gets more than @BEST@.</p>
-<p class="date">Disclosure data from <time datetime="@AS_OF@">@AS_OF_TEXT@</time>. How hosts run, checked <time datetime="@CHECKED@">@CHECKED_TEXT@</time>.</p>
+<p class="date">Disclosure data from <time datetime="@AS_OF@">@AS_OF_TEXT@</time>. Host labels last updated <time datetime="@CHECKED@">@CHECKED_TEXT@</time>.</p>
 </header>
 <main>
 <h2 id="people">Five people, five questions</h2>

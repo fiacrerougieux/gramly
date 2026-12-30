@@ -2,21 +2,21 @@
 
 *Index version:* `0.13.0-2026-12-30` (schema `1.6.0`, data as of `2026-12-30`).
 
-This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **47 graded companies**, **84 mapped endpoints**, and **53 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
+This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **55 graded companies**, **87 mapped endpoints**, and **54 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
 
 ## Current index snapshot
 
 | Metric | Value |
 | :--- | ---: |
-| Graded companies (makers / hosts) | 47 (20 / 27) |
+| Graded companies (makers / hosts) | 55 (20 / 35) |
 | Companies reaching Tier S (>=75% of disclosure points) | 0 |
-| Mean company disclosure score | 24.5% |
-| Mapped inference providers / endpoints | 84 |
+| Mean company disclosure score | 22.4% |
+| Mapped inference providers / endpoints | 87 |
 | Providers with official location docs | 17 |
-| Providers with published PUE | 10 |
+| Providers with published PUE | 9 |
 | Providers with documented on-site fossil gas (BTM) | 4 |
 | Providers with hourly CFE disclosures | 2 |
-| Harmonised lifecycle grid zones | 53 |
+| Harmonised lifecycle grid zones | 54 |
 
 ### Tier distribution
 
@@ -26,8 +26,8 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | **A** | >= 40% | 40% to under 75% | 9 |
 | **B** | >= 30% | 30% to under 40% | 5 |
 | **C** | >= 20% | 20% to under 30%, or capped | 10 |
-| **D** | >= 15% | 15% to under 20% | 14 |
-| **F** | < 15% | Under 15% | 9 |
+| **D** | >= 15% | 15% to under 20% | 16 |
+| **F** | < 15% | Under 15% | 15 |
 
 ## Longitudinal changelog
 
@@ -35,24 +35,31 @@ We apply today's weights and tier rules to the grades recorded at each review. E
 
 ### 2026-12-30 (`current index`)
 
-- Companies added (2): GreenPT, Neuralwatt
+- Companies added (10): GreenPT, InferenceNet, Morph, Neuralwatt, Pareto Inference, Particle AI, Pearl Research, Relace, Sail Research, Wafer
 - Company **Amazon Nova**: main model Nova Pro -> Amazon Ergo, tier C -> A, score 15/54 -> 25/54, hardware (1 -> 2); location (2 -> 1); model_size (0 -> 3)
 - Company **Google (Gemini)**: score 21/54 -> 22.2/54, averaged over the models in use: model_size 0.29
 - Company **Groq**: tier D -> B, score 6/39 -> 14/39, location (1 -> 3)
 - Company **Z.AI**: score 12/54 -> 15.1/54, averaged over the models in use: model_size 2.78
-- Providers added (6): Celeris, GreenPT, Hyperbolic, Inworld, Neuralwatt, Scaleway Serverless
+- Providers added (9): Celeris, GreenPT, Hyperbolic, Inworld, Neuralwatt, Relace, Sail Research, Scaleway Serverless, Wafer
 - Provider **Alibaba**: confidence: official -> unknown; zones added: @GLOBAL; zones removed: SG
 - Provider **Anthropic**: zones added: @GLOBAL; zones removed: US-MIDA-PJM, US-MIDW-MISO, US-NY-NYIS, US-TEN-TVA, US-TEX-ERCO, aws:us-east-1, gcp:us-central1
 - Provider **BaseTen**: zones added: @GLOBAL; zones removed: @US
-- Provider **Claude Platform on AWS**: zones added: @GLOBAL; zones removed: aws:us-east-1, aws:us-east-2, aws:us-west-2; per-zone PUE: True -> False
+- Provider **Claude Platform on AWS**: zones added: @GLOBAL; zones removed: aws:us-east-1, aws:us-east-2, aws:us-west-2; PUE: 1.14 -> None; PUE class: hyperscaler -> None; per-zone PUE: True -> False; procurement matching: annual -> None
 - Provider **Cloudflare**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **Databricks**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **DeepInfra**: zones removed: CA-ON
 - Provider **DigitalOcean**: zones added: CA-ON
+- Provider **InferenceNet**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US; PUE class: neocloud_colo -> None
 - Provider **Modal**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
+- Provider **ModelRun**: confidence: declared -> unknown; zones added: @GLOBAL; zones removed: @US
+- Provider **Modular**: confidence: declared -> unknown; zones added: @GLOBAL; zones removed: @US; PUE class: neocloud_colo -> None
+- Provider **Morph**: confidence: declared -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **Nebius**: zones added: IL
 - Provider **Novita**: confidence: inferred -> unknown; zones added: @GLOBAL; zones removed: @US
 - Provider **Nscale**: zones added: GB, IS, PT, US-TEX-ERCO
+- Provider **Pareto Inference**: confidence: declared -> unknown; zones added: @GLOBAL; zones removed: @US
+- Provider **Particle AI**: zones added: TH
+- Provider **Pearl Research**: zones added: AU-NT, AU-QLD, AU-SA, AU-TAS, AU-VIC, AU-WA, SE-SE2
 - Provider **SambaNova**: zones added: JP
 - Provider **Together**: zones added: SE-SE3
 - Provider **Venice**: confidence: declared -> unknown; zones added: @GLOBAL; zones removed: @US

@@ -128,6 +128,17 @@ WEB_PROVIDERS: list[tuple[str, str, str]] = [
     ("DeepSeek (H800)", "DeepSeek", "deepseek"),
     ("Chutes", "Chutes", "chutes"),
     ("Scaleway Serverless · Paris", "Scaleway Serverless", "scaleway/paris"),
+    ("Relace", "Relace", "relace"),
+    ("Morph", "Morph", "morph"),
+    ("Wafer", "Wafer", "wafer"),
+    ("Particle AI", "Particle AI", "particle-ai"),
+    ("InferenceNet", "InferenceNet", "inference-net"),
+    ("Sail Research", "Sail Research", "sail-research"),
+    ("Pareto Inference", "Pareto Inference", "pareto-inference"),
+    ("Pearl Research", "Pearl Research", "pearl-research"),
+    ("Claude Platform on AWS", "Claude Platform on AWS", "claude-on-aws"),
+    ("ModelRun", "ModelRun", "modelrun"),
+    ("Modular", "Modular", "modular"),
 ]
 
 def _serves_obj(pe: dict, tag: str) -> dict | None:
@@ -223,17 +234,24 @@ def dashboard_grid(provider: str | None, day: str | None) -> dict:
     bands = [tc.blend_zone_intensity({"zone": z, "carbonIntensity": tc.ANNUAL_INTENSITY[z]["intensity"],
                                       "basis": tc.ANNUAL_INTENSITY[z]["basis"]}, spec, day) for z in zones]
     mid, weighted = tc.weighted_zone_mean(zones, [b[1] for b in bands], tc.zone_weights(zones, provider))
+    entry = tc.PROVIDER_ZONES.get(provider or "", {})
+    if entry.get("annual_span"):
+        bands.extend((a["intensity"],) * 3 for a in tc.ANNUAL_INTENSITY.values())
+    alt = entry.get("pue_alternative")
     conf = f"provider table: {confidence}" if confidence else "unknown – range over default candidates"
     ng = tc.PROVIDER_HARDWARE["non_gpu_profiles"].get(provider, {})
     quality = tc.data_quality({
+        "grid_missing_zones": entry.get("unresolved_region"),
         "model_size_source": "published", "pue_source": source,
         "hardware_source": tc.resolve_hardware(provider, "", 1, 1)["hardware_source"],
         "embodied_basis": ng.get("embodied_status", "unreported_proxy"),
     }, conf)
     # Python 3.12 changed floating-point summation. Drop sub-nanogram
     # differences so generated profiles and cache revisions stay portable.
-    return {"zones": sorted(zones), "conf": conf, "pueBand": pue, "quality": quality,
-            "grid": {"lo": min(b[0] for b in bands), "md": round(mid, 9), "hi": max(b[2] for b in bands)},
+    return {**({"annualSpan": True} if entry.get("annual_span") else {}),
+            "zones": sorted(zones), "conf": conf, "pueBand": pue, "quality": quality,
+            "grid": {**({"alternative": tc.provider_pue_band(alt)[0]} if alt else {}),
+                     "lo": min(b[0] for b in bands), "md": round(mid, 9), "hi": max(b[2] for b in bands)},
             "gridWeighting": "capacity_prior" if weighted else "equal"}
 
 
@@ -509,6 +527,10 @@ def build_generated_block() -> str:
         for model in override["models"]:
             model_hw.setdefault(override["provider"], {})[model] = _weights_dict(override["hardware"])
     lines.append(f"const MODEL_HW={_js(model_hw)};")
+    alternatives = {n: tc.provider_pue_band(e["pue_alternative"])[0] for n, e in tc.PROVIDER_ZONES.items()
+                    if e.get("pue_alternative")}
+    gaps = [n for n, e in tc.PROVIDER_ZONES.items() if e.get("annual_span")]
+    lines.append(f"const PUE_ALTERNATIVES={_js(alternatives)},ANNUAL_SPAN={_js(gaps)};")
     p_lines = ["const PROV=["]
     for idx, (disp, pname, tag) in enumerate(WEB_PROVIDERS):
         pe = tc.PROVIDER_ZONES[pname]
@@ -550,6 +572,7 @@ def build_generated_block() -> str:
         # Offline presets use published model sizes. Actual energy tier, GPU mix,
         # and user/model hardware overrides are only known at calculation time.
         quality = tc.data_quality({
+            "grid_missing_zones": pe.get("unresolved_region"),
             "model_size_source": "published", "pue_source": pue_src,
             "hardware_source": tc.resolve_hardware(pname, "", 1, 1)["hardware_source"],
             "embodied_basis": ng_profs.get(pname, {}).get("embodied_status", "unreported_proxy"),
@@ -935,6 +958,9 @@ def build_static_html_blocks() -> dict[str, str]:
         lo_i = min(b[0] for b in bs)
         hi_i = max(b[2] for b in bs)
         md_i, _ = tc.weighted_zone_mean(resolved, [b[1] for b in bs], tc.zone_weights(resolved, pname))
+        if tc.PROVIDER_ZONES[pname].get("annual_span"):
+            values = [a["intensity"] for a in tc.ANNUAL_INTENSITY.values()]
+            lo_i, hi_i = min(lo_i, min(values)), max(hi_i, max(values))
         eff = round(hi_i * pue_band[2])
         rk.append((eff, md_i * pue_band[1], idx, tag, conf_base, pue_band, bool(btm), lo_i, md_i, hi_i))
     rk.sort(key=lambda x: (x[0], x[1]))

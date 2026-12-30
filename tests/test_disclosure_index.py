@@ -34,6 +34,8 @@ class DisclosureIndexTests(unittest.TestCase):
                     self.assertEqual(row["resolved_zones"], zones)
                     values = [tc.grid_intensity(z)["carbonIntensity"] for z in zones]
                     mid, weighted = tc.weighted_zone_mean(zones, values, tc.zone_weights(zones, name))
+                    if tc.PROVIDER_ZONES[name].get("annual_span"):  # Sensitivity only, keep the prior midpoint.
+                        values.extend(v["intensity"] for v in tc.ANNUAL_INTENSITY.values())
                     self.assertEqual(row["grid_intensity_g_per_kwh"],
                                      {"min": min(values), "mid": round(mid, 1), "max": max(values)})
                     self.assertEqual(row["grid_midpoint_weighted"], weighted)
@@ -141,9 +143,9 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertEqual(summary["provider_count"], len(index["providers"]))
         self.assertEqual(summary["zone_count"], len(index["zones"]))
         self.assertEqual(summary["hardware_count"], len(index["hardware"]))
-        self.assertEqual(summary["company_count"], 47)
-        self.assertEqual(summary["provider_count"], 84)
-        self.assertEqual(summary["zone_count"], 53)
+        self.assertEqual(summary["company_count"], 55)
+        self.assertEqual(summary["provider_count"], 87)
+        self.assertEqual(summary["zone_count"], 54)
         self.assertEqual(summary["s_tier_count"], 0)
 
         for rel, digest in index["_meta"]["input_hashes"].items():

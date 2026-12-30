@@ -15,16 +15,16 @@
   "provenance": {
     "estimator_version": "0.13.0",
     "code": {
-      "commit": "1baf9a1391f60395efb17763c15016bc1661c110",
+      "commit": "2ebb32a11d882005ad873bba1f94682cae9a866e",
       "dirty": true
     },
     "inputs": {
       "data/server_profiles.json": "86eb5bf79a1ecaf465e9c27b47cb543d7e4c95502bd1ed52346fa21ba6d93421",
-      "data/provider_catalogue.json": "51781b1ea271a92bef255dde1bde15aeb8eca85e8494d326bf99f62097cbbbcf",
-      "data/provider_zones.json": "bfa853c3093346d2810f575352746571284329429bda717a3d6b4d880c04af2a",
+      "data/provider_catalogue.json": "68c6394f8447cf2276e277e5ffb8e27d9fd2944db4ae2720e22e70f6c6d7c267",
+      "data/provider_zones.json": "b862dfb76363177b08d4dfb2601249abcf0933a768bd848dfb3d5040e25ecc37",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/opt_in_hardware.json": "1336a885651fee3d5c59e900e88d8b43ae7eedf14e3e9ee8d03bcf18ab9406d3",
-      "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
+      "data/annual_intensity.json": "5eaafddae9380c8c72246789ad0539b0c60daa52fb0b697fe917bb6815334fef",
       "data/inferencex_power.json": "de2ccfc9ffe0ca2c3fff73f4643a497a38a1ef174c97d4e18cbf54ea44db30bc",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7",
       "data/training.json": "8901d25832dce83812228ad04084d88802bce902834b951b36d731944efa4aa2",
@@ -32,9 +32,9 @@
     }
   },
   "sources": {
-    "token_carbon.py": "a9fd41a07af44aa257914a839a8a85fad001267edb08755e5e66e12162f772cc",
+    "token_carbon.py": "cf169ff7e6939cf4e0ab7ad306e7cffa3ddf1ceaf21d8b4520070e9ed72d814a",
     "grid.py": "0b27bce9c3dcb327930fe7cc10ae98b7728226b5a24947f74ddbdabe116a7d5a",
-    "router.py": "dd377ff4d08ab185b75d9f73dadedf263f71f15d9213b1cb4dfb037138c651b0",
+    "router.py": "af7e4e620be987c690f71a84085d7f2a4ad8f91ed5d1c96310d08b2cc58cca4f",
     "provenance.py": "1df990cba2d8fff9a7802991da95f982691ced676309294f90a22b8fa0ca3965",
     "scripts/audit_router_baselines.py": "f70fb070745e594614b1cf3f47de21a522dcdc7ed152dbcb53cab2778fe75d81"
   },

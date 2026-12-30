@@ -1,6 +1,6 @@
 # How far can we trust the disclosure rankings?
 
-**Trust the broad groups more than the exact places.** What if we misread a source? We moved every grade one step, one at a time. Among hosts, Neuralwatt always came first. Among makers, 22 of 220 such changes alter who comes first. Many hosts have almost the same score, so one grade can move a host by up to 14 places.
+**Trust the broad groups more than the exact places.** What if we misread a source? We moved every grade one step, one at a time. Among hosts, Neuralwatt always came first. Among makers, 22 of 220 such changes alter who comes first. Many hosts have almost the same score, so one grade can move a host by up to 19 places.
 
 The [rankings](../docs/index.html) score what companies publish, not what they emit. The page shows how far each rank moves when our weights change. Here we test the other choices behind it. No grades, weights or ranks change.
 
@@ -10,7 +10,7 @@ We moved each grade up or down one step and ranked the group again. This shows w
 
 | Group | Possible one-step errors | Change who is first, or tie for it | Typical move, heavy criterion | Largest move |
 |---|---:|---:|---:|---:|
-| Inference hosts | 229 | 0 | 4 places | 14 places |
+| Inference hosts | 287 | 0 | 4 places | 19 places |
 | Model makers | 220 | 22 | 3 places | 5 places |
 
 Heavy criteria count four times: location, energy per request and, for makers, model size. The move is for the company whose grade changed. A maker's size and training grades are averages over several models, so one misread model would move them by less than a full step.
@@ -27,25 +27,33 @@ Heavy criteria count four times: location, energy per request and, for makers, m
 | GreenPT | 6 | 4 to 8 |
 | Google Cloud (Vertex) | 7 | 4 to 8 |
 | Nebius | 8 | 5 to 9 |
-| Cloudflare (Workers AI) | 9 | 7 to 22 |
-| Cerebras | 10 | 8 to 23 |
-| CoreWeave | 10 | 8 to 23 |
-| Nscale | 10 | 8 to 23 |
-| Baseten | 13 | 9 to 23 |
-| Databricks (Mosaic AI) | 13 | 9 to 23 |
-| DeepInfra | 13 | 9 to 23 |
-| DigitalOcean (Gradient AI) | 13 | 9 to 23 |
-| Fireworks | 13 | 9 to 23 |
-| Modal | 13 | 9 to 23 |
-| Novita AI | 13 | 9 to 23 |
-| SambaNova | 13 | 9 to 23 |
-| SiliconFlow | 13 | 9 to 23 |
-| Together | 13 | 9 to 23 |
-| Venice AI | 23 | 9 to 27 |
-| Chutes | 24 | 13 to 27 |
-| FriendliAI | 24 | 13 to 27 |
-| Parasail | 24 | 13 to 27 |
-| Tenstorrent | 24 | 13 to 27 |
+| Cloudflare (Workers AI) | 9 | 7 to 24 |
+| Cerebras | 10 | 8 to 29 |
+| CoreWeave | 10 | 8 to 29 |
+| Nscale | 10 | 8 to 29 |
+| Baseten | 13 | 9 to 29 |
+| Databricks (Mosaic AI) | 13 | 9 to 29 |
+| DeepInfra | 13 | 9 to 29 |
+| DigitalOcean (Gradient AI) | 13 | 9 to 29 |
+| Fireworks | 13 | 9 to 29 |
+| InferenceNet | 13 | 9 to 29 |
+| Modal | 13 | 9 to 29 |
+| Novita AI | 13 | 9 to 29 |
+| SambaNova | 13 | 9 to 29 |
+| SiliconFlow | 13 | 9 to 29 |
+| Together | 13 | 9 to 29 |
+| Wafer | 13 | 9 to 29 |
+| Morph | 25 | 9 to 29 |
+| Particle AI | 25 | 9 to 35 |
+| Pearl Research | 25 | 9 to 35 |
+| Sail Research | 25 | 9 to 35 |
+| Venice AI | 25 | 9 to 35 |
+| Chutes | 30 | 13 to 35 |
+| FriendliAI | 30 | 13 to 35 |
+| Parasail | 30 | 13 to 35 |
+| Pareto Inference | 30 | 13 to 35 |
+| Relace | 30 | 13 to 35 |
+| Tenstorrent | 30 | 13 to 35 |
 
 ### Model makers
 
@@ -80,10 +88,10 @@ A weight says how much we want a criterion to count. If every company gets the s
 |---|---:|---:|---:|---:|---:|
 | Location | 4 | 31% | 48% | 22% | 1% |
 | PUE | 1 | 8% | 6% | 6% | 6% |
-| Hardware | 2 | 15% | -3% | 11% | 6% |
+| Hardware | 2 | 15% | -1% | 11% | 6% |
 | Model size | 4 | n/a | n/a | 22% | 59% |
-| Energy per request | 4 | 31% | 36% | 22% | 13% |
-| Carbon accounting | 1 | 8% | 10% | 6% | 8% |
+| Energy per request | 4 | 31% | 34% | 22% | 13% |
+| Carbon accounting | 1 | 8% | 11% | 6% | 8% |
 | Water and equipment | 1 | 8% | 3% | 6% | 7% |
 | Training | 1 | n/a | n/a | 6% | 0% |
 
@@ -93,15 +101,15 @@ Model size makes 59% of the differences between makers, and location makes 48% b
 
 | Change | Hosts: first | Hosts: largest move | Makers: first | Makers: largest move |
 |---|---|---:|---|---:|
-| Drop location | Neuralwatt | 11 | Amazon Nova | 5 |
+| Drop location | Neuralwatt | 16 | Amazon Nova | 5 |
 | Drop PUE | Neuralwatt | 1 | Mistral | 3 |
-| Drop hardware | Neuralwatt | 10 | Mistral | 3 |
+| Drop hardware | Neuralwatt | 12 | Mistral | 3 |
 | Drop model size | n/a | n/a | Google (Gemini) | 10 |
-| Drop energy per request | AWS (Bedrock) | 10 | Amazon Nova | 7 |
+| Drop energy per request | AWS (Bedrock) | 16 | Amazon Nova | 7 |
 | Drop carbon accounting | Neuralwatt | 4 | Mistral | 3 |
 | Drop water and equipment | Neuralwatt | 0 | Amazon Nova | 3 |
 | Drop training | n/a | n/a | Amazon Nova | 0 |
-| Reward even disclosure (geometric mean of grade + 1) | Neuralwatt | 3 | Mistral | 2 |
+| Reward even disclosure (geometric mean of grade + 1) | Neuralwatt | 4 | Mistral | 2 |
 
 Our formula lets a high grade on one criterion make up for a zero on another. A plain geometric mean does not, but almost every company has a zero somewhere, so nearly all would score nothing. Adding 1 to each grade avoids that.
 

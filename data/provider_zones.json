@@ -8,10 +8,11 @@
     "group_weights": "Operating-capacity priors for macro group midpoints (never narrow [min, max]). US: US DOE/LBNL + EPRI state electricity shares + PNNL IM3 spatial BA split + Epoch AI CC-BY frontier campuses (cross-checked against Grounded Compute Nov 2026 operating capacity, OR split 50/50 BPAT/PACW). EU: EU EED/JRC (~68 TWh) + Borderstep (DE 21 TWh, FR 11 TWh) + Ireland CSO 2025 metered (7.66 TWh) + NL (~7% national load), cross-checked against Knight Frank FLAP-D live IT. GLOBAL (ex-China commercial cloud): IEA Energy and AI 2025/2026 macro shares renormalized ex-China (60% US, 20% Europe+UK, 20% APAC across JP/SG/AU-NSW/IN/KR). See research_notes/Operating capacity zone priors/capacity_priors_2026.md.",
     "pue": "Optional published fleet-wide PUE (Google 1.09, AWS 1.14, Azure 1.17, Nebius 1.25, Crusoe Abilene design 1.20-1.40) with non-zero empirical pue_band, optional per-region/campus pue_by_zone overrides, and pue_source; otherwise pue_class narrows the unpublished band (hyperscaler 1.06-1.20, ai_factory 1.10-1.30, neocloud_colo 1.15-1.40, chinese_hyperscale 1.18-1.26, retail_colo 1.30-1.54 anchored to Uptime 2025 & LBNL; unknown defaults to 1.10-1.54, mid 1.25).",
     "btm": "Optional zone-scoped behind-the-meter fossil gas blend {zones, f_btm: [lo, hi], ef_lifecycle: [lo, mid, hi], ef_direct: [lo, mid, hi], fuel, onsite_gen?: [{site, prime_mover, mw_nameplate, status, as_of, phases?}]}. Blends only listed zones on matching direct/lifecycle basis.",
-    "caveat": "No source says how a provider splits traffic between its sites. City/region -> grid zone mapping is ours unless the zone is a cloud region id. Re-check before citing.",
+    "caveat": "No source says how a provider splits traffic between its sites. City/region -> grid zone mapping is ours unless the zone is a cloud region id. Re-check before citing. US, EU and GLOBAL are sampled priors. Their extrema are not physical bounds.",
     "report": "reports/OpenRouter provider data centre locations.md",
     "serves": "Optional per-tag served-model catalogue for direct cloud presets {as_of, sources, <tag>: {models: [calculator model slugs], notes?: {slug: note}}}. Pay-per-token, in the region or deployment the tag names; a model absent from a listed tag is not offered there. Tags without an entry are unchecked.",
-    "procurement": "Optional renewable-contract disclosure {matching: hourly|annual|none|unknown, instruments, unbundled_recs, claim, report_year, source, hourly_cfe?, via_host?}. Accounting only: never changes the physical (location-based) grams. Providers without a block have published nothing we found. See reports/Provider PPAs and renewable accounting.md."
+    "procurement": "Optional renewable-contract disclosure {matching: hourly|annual|none|unknown, instruments, unbundled_recs, claim, report_year, source, hourly_cfe?, via_host?}. Accounting only: never changes the physical (location-based) grams. Providers without a block have published nothing we found. See reports/Provider PPAs and renewable accounting.md.",
+    "annual_span": "For reviewed global services without confirmed placement, retain the capacity prior for the midpoint and include the full annual factor span for sensitivity. This avoids dropping US or EU grids absent from the global sample."
   },
   "groups": {
     "US": [
@@ -799,49 +800,23 @@
       "routing_reviewed": "2026-12-28"
     },
     "Claude Platform on AWS": {
-      "procurement": {
-        "matching": "annual",
-        "instruments": [
-          "PPA",
-          "unbundled REC"
-        ],
-        "unbundled_recs": true,
-        "claim": "100% annual renewable match across Amazon (own projects, grid renewables, and unbundled certificates when projects fall short). Covers AWS sites only; Claude requests may run elsewhere",
-        "report_year": 2025,
-        "source": "https://sustainability.aboutamazon.com/2025-renewable-energy-assurance.pdf"
-      },
       "zones": [
         "@GLOBAL"
       ],
-      "tags": {
-        "us": [
-          "@US"
-        ],
-        "global": [
-          "@GLOBAL"
-        ]
-      },
-      "data_region": {
-        "us": [
-          "@US"
-        ]
-      },
-      "pue": 1.14,
-      "pue_band": [
-        1.08,
-        1.14,
-        1.22
-      ],
-      "pue_class": "hyperscaler",
-      "pue_source": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
       "confidence": "inferred",
-      "basis": "AWS says inference may route to Anthropic's primary cloud. Anthropic's default is global: inference may run in any available geography. Neither publishes a split between places, so the midpoint uses the global mix, weighted by data centre electricity use in each region (US 60%, Europe and UK 20%, Asia-Pacific 20%). This follows the energy-weighted fleet average Google uses for Gemini (arXiv:2508.15734). A request pinned to the US uses the US mix. The weights cover all commercial cloud, not Anthropic's own sites. The AWS PUE is an assumption.",
+      "basis": "Anthropic describes AWS processing for newer workspaces and possible off-AWS execution before 18 September 2026 00:00 UTC. AWS allows routing to Anthropic’s primary cloud. Use the global prior and span AWS and unknown facility scenarios. Only a confirmed US inference policy on a supported model narrows geography. The global midpoint uses a sample. The range includes all annual factors.",
       "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws",
         "https://docs.aws.amazon.com/claude-platform/latest/userguide/welcome.html",
-        "https://platform.claude.com/docs/en/manage-claude/data-residency",
-        "https://arxiv.org/abs/2508.15734"
+        "https://aws.amazon.com/service-terms/",
+        "https://docs.aws.amazon.com/claude-platform/latest/userguide/data-residency.html",
+        "https://www.anthropic.com/news/anthropic-amazon-compute",
+        "https://sustainability.aboutamazon.com/products-services/aws-cloud"
       ],
-      "routing_reviewed": "2026-12-28"
+      "routing_reviewed": "2026-12-30",
+      "pue_alternative": "Amazon Bedrock",
+      "direct_scope": "US",
+      "annual_span": true
     },
     "xAI": {
       "procurement": {
@@ -1323,17 +1298,20 @@
     },
     "InferenceNet": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
-      "tags": {
-        "us": [
-          "@US"
-        ]
-      },
-      "pue_class": "neocloud_colo",
-      "confidence": "inferred",
-      "basis": "US-eligible on us.openrouter.ai.",
-      "sources": []
+      "confidence": "unknown",
+      "basis": "Subprocessors include US, UK, EU and Middle East compute. Global requests allow external fallback. The global sample omits Middle Eastern grids. Only eligible hosted calls kept on us.api.inference.net through retries have a US guarantee. Extend the interval to the annual dataset span.",
+      "sources": [
+        "https://openrouter.ai/api/v1/providers",
+        "https://inference.net/subprocessors/",
+        "https://docs.inference.net/inference/chat-completions",
+        "https://inference.net/docs/data-retention/"
+      ],
+      "routing_reviewed": "2026-12-30",
+      "unresolved_region": "Middle East (country unspecified)",
+      "direct_scope": "US",
+      "annual_span": true
     },
     "Venice": {
       "zones": [
@@ -1791,33 +1769,45 @@
     },
     "ModelRun": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
-      "confidence": "declared",
-      "basis": "Declared ['US'].",
-      "sources": []
+      "confidence": "unknown",
+      "basis": "OpenRouter declares US. Treat that as a scenario only. Shared execution is unconfirmed. The global midpoint uses a sample. The range includes all annual factors.",
+      "sources": [
+        "https://openrouter.ai/api/v1/providers",
+        "https://www.modular.com/blog/modcon-announcements",
+        "https://www.modular.com/inference/shared-endpoints"
+      ],
+      "routing_reviewed": "2026-12-30",
+      "annual_span": true
     },
     "Modular": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
-      "pue_class": "neocloud_colo",
-      "confidence": "declared",
-      "basis": "Declared ['US'].",
-      "sources": []
+      "confidence": "unknown",
+      "basis": "OpenRouter declares US. Treat that as a scenario only. Shared execution is unconfirmed. The global midpoint uses a sample. The range includes all annual factors.",
+      "sources": [
+        "https://openrouter.ai/api/v1/providers",
+        "https://www.modular.com/blog/modcon-announcements",
+        "https://www.modular.com/inference/shared-endpoints"
+      ],
+      "routing_reviewed": "2026-12-30",
+      "annual_span": true
     },
     "Morph": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
-      "tags": {
-        "us": [
-          "@US"
-        ]
-      },
-      "confidence": "declared",
-      "basis": "Declared ['US']; US-eligible on us.openrouter.ai.",
-      "sources": []
+      "confidence": "unknown",
+      "basis": "OpenRouter declares US. Treat that as a scenario only. Shared execution is unconfirmed. The global midpoint uses a sample. The range includes all annual factors.",
+      "sources": [
+        "https://openrouter.ai/api/v1/providers",
+        "https://docs.morphllm.com/general-inference",
+        "https://www.morphllm.com/blog/amazon-ergo-abliterated"
+      ],
+      "routing_reviewed": "2026-12-30",
+      "annual_span": true
     },
     "Nvidia": {
       "zones": [
@@ -1838,11 +1828,17 @@
     },
     "Pareto Inference": {
       "zones": [
-        "@US"
+        "@GLOBAL"
       ],
-      "confidence": "declared",
-      "basis": "Declared ['US'].",
-      "sources": []
+      "confidence": "unknown",
+      "basis": "OpenRouter declares US. Treat that as a scenario only. Shared execution is unconfirmed. The global midpoint uses a sample. The range includes all annual factors.",
+      "sources": [
+        "https://openrouter.ai/api/v1/providers",
+        "https://docs.paretoinference.com/",
+        "https://paretoinference.com/compute"
+      ],
+      "routing_reviewed": "2026-12-30",
+      "annual_span": true
     },
     "ParetoAlpha": {
       "zones": [
@@ -1854,16 +1850,17 @@
     },
     "Particle AI": {
       "zones": [
-        "@US"
+        "@US",
+        "TH"
       ],
-      "tags": {
-        "us": [
-          "@US"
-        ]
-      },
       "confidence": "declared",
-      "basis": "Declared ['US']; US-eligible on us.openrouter.ai.",
-      "sources": []
+      "basis": "OpenRouter declares US and Thailand. Equal weight per sampled grid, no traffic split known. Only verified direct us.api.particle.ai execution excludes other countries.",
+      "sources": [
+        "https://openrouter.ai/api/v1/providers",
+        "https://docs.particle.ai/regional-endpoints"
+      ],
+      "routing_reviewed": "2026-12-30",
+      "direct_scope": "US"
     },
     "Pearl Research": {
       "zones": [
@@ -1871,13 +1868,26 @@
         "DE",
         "CZ",
         "ES",
+        "SE-SE2",
         "SE-SE3",
+        "IL",
         "AU-NSW",
-        "IL"
+        "AU-VIC",
+        "AU-QLD",
+        "AU-SA",
+        "AU-WA",
+        "AU-TAS",
+        "AU-NT"
       ],
       "confidence": "declared",
-      "basis": "Declared ['US','DE','CZ','ES','SE','AU','IL'].",
-      "sources": []
+      "basis": "OpenRouter lists US, DE, CZ, ES, SE, AU and IL. Sample the available grids in those countries. Global routing gives no site guarantee. EU requires an eligible model and an Enterprise key pinned to the EU endpoint.",
+      "sources": [
+        "https://openrouter.ai/api/v1/providers",
+        "https://platform.pearlresearch.ai/docs/data-residency",
+        "https://platform.pearlresearch.ai/docs"
+      ],
+      "routing_reviewed": "2026-12-30",
+      "direct_scope": "EU"
     },
     "Switchpoint": {
       "zones": [
@@ -2095,6 +2105,49 @@
       "sources": [
         "https://openrouter.ai/api/v1/providers"
       ]
+    },
+    "Relace": {
+      "zones": [
+        "@GLOBAL"
+      ],
+      "confidence": "unknown",
+      "basis": "No public processing location found. The policy allows downstream providers. The global midpoint uses a sample. The range includes all annual factors.",
+      "sources": [
+        "https://relace.ai/blog/disgustingly-efficient-inference",
+        "https://relace.ai/legal/zero-data-retention-policy"
+      ],
+      "routing_reviewed": "2026-12-30",
+      "annual_span": true
+    },
+    "Wafer": {
+      "zones": [
+        "@GLOBAL"
+      ],
+      "confidence": "unknown",
+      "basis": "Global by default. Only confirmed direct US service at us.pass.wafer.ai restricts serving to the US. The global midpoint uses a sample. The range includes all annual factors.",
+      "sources": [
+        "https://docs.wafer.ai/serverless/zero-data-retention",
+        "https://www.wafer.ai/blog/kernels-are-still-the-moat",
+        "https://www.wafer.ai/blog/kimi-k3-mi355x"
+      ],
+      "routing_reviewed": "2026-12-30",
+      "direct_scope": "US",
+      "annual_span": true
+    },
+    "Sail Research": {
+      "zones": [
+        "@GLOBAL"
+      ],
+      "confidence": "unknown",
+      "basis": "Global by default. Pro and Enterprise can enforce a US restriction per request or organisation. The global midpoint uses a sample. The range includes all annual factors.",
+      "sources": [
+        "https://docs.sailresearch.com/us-only-inference",
+        "https://docs.sailresearch.com/security",
+        "https://www.sailresearch.com/blog/b40-gemma-prefill"
+      ],
+      "routing_reviewed": "2026-12-30",
+      "direct_scope": "US",
+      "annual_span": true
     }
   }
 }

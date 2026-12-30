@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- The disclosure explorer now lists 163 services separately from the 47 ranked companies. Search by service, alias or output. The monthly watch flags new registry entries, renames and missing mappings.
+- Added eight host reviews, bringing disclosure coverage to 35 hosts and 20 makers. Existing points and tiers are unchanged. Five more hosts document a geographic control and five identify hardware. None adds measured request energy.
+- Added Thailand to Particle AI, broadened uncertain placements and separated direct regional policies from service labels. Claude Platform on AWS now includes both AWS and unknown facility scenarios without inheriting Amazon electricity contracts. The calculator and dashboard use the same assumptions.
+
+- The disclosure explorer now lists 163 services separately from the ranked companies. Search by service, alias or output. The monthly watch flags new registry entries, renames and missing mappings.
 - Added US country declarations for Hyperbolic, Inworld and Celeris, a Scaleway Serverless Paris calculator preset, support for documented cloud regions in `endpoint_region`, and explicit errors for unsupported specialist workloads. Existing disclosure grades are unchanged.
 
 - **Site polish from an end-to-end audit across all 16 pages.** Fixed clipped SVG labels on the carbon label, energy gallery and mobile power map; fixed dark-mode contrast on disclosure-index initial badges and added accessible labels to model source links; showed section links in the mobile menu; aligned headings, sidebar labels, metadata and `docs/llms.txt`; and added `scripts/e2e_site_check.py`. No scores or estimates change.

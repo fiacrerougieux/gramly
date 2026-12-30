@@ -291,7 +291,8 @@ def render() -> dict[Path, str]:
     asks = ask_rows(hosts, facts)
     start, start_count = common_start(hosts)
     best_kind = host_facts.TYPES[facts[hosts[0]["name"]]["type"]]
-    as_of, checked = index["_meta"]["as_of"], doc["_meta"]["checked"]
+    as_of = index["_meta"]["as_of"]
+    checked = max(entry.get("checked", doc["_meta"]["checked"]) for entry in doc["hosts"].values())
     values = {
         "AS_OF": as_of, "AS_OF_TEXT": _display_date(as_of), "CHECKED": checked, "CHECKED_TEXT": _display_date(checked),
         "HOSTS": len(hosts), "MAX": top, "AVERAGE": f"{average:.1f}", "AVERAGE_SHARE": f"{average / top:.0%}",

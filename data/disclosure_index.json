@@ -7,12 +7,12 @@
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-30). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
-      "data/disclosure.json": "b07f222ba133964111a5e0d464514e2f18b2ea397dbd32bacd3a506054da6f9d",
-      "data/scorecard.json": "2512454c6b25f138d9c6348a8c9e0ab26d05867a778ce95860f11558e31525bb",
-      "data/provider_catalogue.json": "51781b1ea271a92bef255dde1bde15aeb8eca85e8494d326bf99f62097cbbbcf",
-      "data/provider_zones.json": "bfa853c3093346d2810f575352746571284329429bda717a3d6b4d880c04af2a",
+      "data/disclosure.json": "e5f68b9fffd354e39e7fd328c86ed665cfaccdf1103fff04d09b4bec1f8e131d",
+      "data/scorecard.json": "0ae425f7747b611b6408d4791d02c95b55e9973bf11c66eaf39d7b961e5f9ab4",
+      "data/provider_catalogue.json": "68c6394f8447cf2276e277e5ffb8e27d9fd2944db4ae2720e22e70f6c6d7c267",
+      "data/provider_zones.json": "b862dfb76363177b08d4dfb2601249abcf0933a768bd848dfb3d5040e25ecc37",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
-      "data/annual_intensity.json": "0141393358ed040e4b4d37511702dbb2eb5dddcb000416775c3874dc5ee8dde6",
+      "data/annual_intensity.json": "5eaafddae9380c8c72246789ad0539b0c60daa52fb0b697fe917bb6815334fef",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
     },
     "criteria": [
@@ -127,12 +127,12 @@
     ]
   },
   "summary": {
-    "company_count": 47,
+    "company_count": 55,
     "coverage_by_role": {
       "host": {
-        "companies": 27,
-        "applicable_fields": 162,
-        "published_fields": 72,
+        "companies": 35,
+        "applicable_fields": 210,
+        "published_fields": 82,
         "api_energy": 1
       },
       "maker": {
@@ -144,29 +144,29 @@
     },
     "model_count": 71,
     "maker_count": 20,
-    "host_count": 27,
-    "provider_count": 84,
-    "zone_count": 53,
+    "host_count": 35,
+    "provider_count": 87,
+    "zone_count": 54,
     "hardware_count": 21,
     "google_cfe_region_count": 47,
     "s_tier_count": 0,
-    "mean_company_share_pct": 24.5,
+    "mean_company_share_pct": 22.4,
     "tier_counts": {
       "S": 0,
       "A": 9,
       "B": 5,
       "C": 10,
-      "D": 14,
-      "F": 9
+      "D": 16,
+      "F": 15
     },
     "confidence_counts": {
       "official": 17,
-      "declared": 34,
+      "declared": 30,
       "reported": 5,
-      "inferred": 16,
-      "unknown": 12
+      "inferred": 15,
+      "unknown": 20
     },
-    "published_pue_provider_count": 10,
+    "published_pue_provider_count": 9,
     "btm_gas_provider_count": 4,
     "hourly_cfe_provider_count": 2
   },
@@ -1462,7 +1462,7 @@
       },
       "rank": 13,
       "rank_low": 13,
-      "rank_high": 14
+      "rank_high": 15
     },
     {
       "name": "Databricks (Mosaic AI)",
@@ -1558,7 +1558,7 @@
       },
       "rank": 13,
       "rank_low": 13,
-      "rank_high": 14
+      "rank_high": 15
     },
     {
       "name": "DeepInfra",
@@ -1655,7 +1655,7 @@
       },
       "rank": 13,
       "rank_low": 13,
-      "rank_high": 14
+      "rank_high": 15
     },
     {
       "name": "DigitalOcean (Gradient AI)",
@@ -1751,7 +1751,7 @@
       },
       "rank": 13,
       "rank_low": 13,
-      "rank_high": 14
+      "rank_high": 15
     },
     {
       "name": "Fireworks",
@@ -1850,7 +1850,140 @@
       },
       "rank": 13,
       "rank_low": 13,
-      "rank_high": 14
+      "rank_high": 15
+    },
+    {
+      "name": "InferenceNet",
+      "role": "host",
+      "zones_key": "InferenceNet",
+      "main_model": null,
+      "tier": "D",
+      "tier_label": "15% to under 20%",
+      "points": 6,
+      "max_points": 39,
+      "share_pct": 15.4,
+      "published_criteria": 2,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 11.95,
+      "grades": {
+        "location": {
+          "g": 1,
+          "src": "https://docs.inference.net/inference/chat-completions",
+          "source_label": "InferenceNet serving locations",
+          "quote": "Uses US GPUs only.",
+          "checked": "2026-12-30",
+          "note": "US routing excludes third-party-only models. Listed infrastructure regions are not caller-selectable shared regions."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No operational fleet or site PUE found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Inference.net": "https://inference.net/terms-of-service",
+            "Privacy Policy | Inference.net": "https://inference.net/privacy-policy",
+            "API quickstart | Inference.net Documentation": "https://inference.net/docs/api/quickstart/",
+            "Subprocessors | Inference.net": "https://inference.net/subprocessors/",
+            "Deploy a Hugging Face model - Inference.net Documentation": "https://docs.inference.net/platform/deploy/deploy-a-hf-model",
+            "Inference.net | Inference for developers": "https://inference.net/",
+            "Chat completions - Inference.net Documentation": "https://docs.inference.net/inference/chat-completions",
+            "Schematron V2: Frontier HTML-to-JSON extraction at a fraction of the cost": "https://inference.net/blog/schematron-v2/",
+            "Data retention | Inference.net Documentation": "https://inference.net/docs/data-retention/"
+          }
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://docs.inference.net/platform/deploy/deploy-a-hf-model",
+          "source_label": "InferenceNet hardware",
+          "quote": "1 to 2 H100 or H200 GPUs.",
+          "checked": "2026-12-30",
+          "note": "H100 and H200 are dedicated deployment options. The shared pool remains unidentified."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Inference.net": "https://inference.net/terms-of-service",
+            "Privacy Policy | Inference.net": "https://inference.net/privacy-policy",
+            "API quickstart | Inference.net Documentation": "https://inference.net/docs/api/quickstart/",
+            "Subprocessors | Inference.net": "https://inference.net/subprocessors/",
+            "Deploy a Hugging Face model - Inference.net Documentation": "https://docs.inference.net/platform/deploy/deploy-a-hf-model",
+            "Inference.net | Inference for developers": "https://inference.net/",
+            "Chat completions - Inference.net Documentation": "https://docs.inference.net/inference/chat-completions",
+            "Schematron V2: Frontier HTML-to-JSON extraction at a fraction of the cost": "https://inference.net/blog/schematron-v2/",
+            "Data retention | Inference.net Documentation": "https://inference.net/docs/data-retention/"
+          }
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Inference.net": "https://inference.net/terms-of-service",
+            "Privacy Policy | Inference.net": "https://inference.net/privacy-policy",
+            "API quickstart | Inference.net Documentation": "https://inference.net/docs/api/quickstart/",
+            "Subprocessors | Inference.net": "https://inference.net/subprocessors/",
+            "Deploy a Hugging Face model - Inference.net Documentation": "https://docs.inference.net/platform/deploy/deploy-a-hf-model",
+            "Inference.net | Inference for developers": "https://inference.net/",
+            "Chat completions - Inference.net Documentation": "https://docs.inference.net/inference/chat-completions",
+            "Schematron V2: Frontier HTML-to-JSON extraction at a fraction of the cost": "https://inference.net/blog/schematron-v2/",
+            "Data retention | Inference.net Documentation": "https://inference.net/docs/data-retention/"
+          }
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No data-centre water or embodied total or per-request allocation found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Inference.net": "https://inference.net/terms-of-service",
+            "Privacy Policy | Inference.net": "https://inference.net/privacy-policy",
+            "API quickstart | Inference.net Documentation": "https://inference.net/docs/api/quickstart/",
+            "Subprocessors | Inference.net": "https://inference.net/subprocessors/",
+            "Deploy a Hugging Face model - Inference.net Documentation": "https://docs.inference.net/platform/deploy/deploy-a-hf-model",
+            "Inference.net | Inference for developers": "https://inference.net/",
+            "Chat completions - Inference.net Documentation": "https://docs.inference.net/inference/chat-completions",
+            "Schematron V2: Frontier HTML-to-JSON extraction at a fraction of the cost": "https://inference.net/blog/schematron-v2/",
+            "Data retention | Inference.net Documentation": "https://inference.net/docs/data-retention/"
+          }
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        }
+      },
+      "scored": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "mix": [],
+      "ungraded": [],
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 13,
+      "rank_low": 13,
+      "rank_high": 15
     },
     {
       "name": "Modal",
@@ -1946,7 +2079,7 @@
       },
       "rank": 13,
       "rank_low": 13,
-      "rank_high": 14
+      "rank_high": 15
     },
     {
       "name": "Novita AI",
@@ -2048,7 +2181,7 @@
       },
       "rank": 13,
       "rank_low": 13,
-      "rank_high": 14
+      "rank_high": 15
     },
     {
       "name": "SambaNova",
@@ -2144,7 +2277,7 @@
       },
       "rank": 13,
       "rank_low": 13,
-      "rank_high": 14
+      "rank_high": 15
     },
     {
       "name": "SiliconFlow",
@@ -2253,7 +2386,7 @@
       },
       "rank": 13,
       "rank_low": 7,
-      "rank_high": 23
+      "rank_high": 28
     },
     {
       "name": "Together",
@@ -2354,7 +2487,682 @@
       },
       "rank": 13,
       "rank_low": 13,
-      "rank_high": 14
+      "rank_high": 15
+    },
+    {
+      "name": "Wafer",
+      "role": "host",
+      "zones_key": "Wafer",
+      "main_model": null,
+      "tier": "D",
+      "tier_label": "15% to under 20%",
+      "points": 6,
+      "max_points": 39,
+      "share_pct": 15.4,
+      "published_criteria": 2,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 11.95,
+      "grades": {
+        "location": {
+          "g": 1,
+          "src": "https://docs.wafer.ai/serverless/zero-data-retention",
+          "source_label": "Wafer serving locations",
+          "quote": "To restrict serving to US-based infrastructure",
+          "checked": "2026-12-30",
+          "note": "An optional country restriction. Global requests lack that guarantee."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No operational fleet or site PUE found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Wafer": "https://www.wafer.ai/terms",
+            "https://www.wafer.ai/": "https://www.wafer.ai/",
+            "https://www.wafer.ai/security": "https://www.wafer.ai/security",
+            "Serverless - Wafer": "https://docs.wafer.ai/serverless",
+            "Is memory the moat? | Wafer": "https://www.wafer.ai/blog/kimi-k3-mi355x",
+            "Qwen3.6-35B-A3B on AMD MI355X: Being The Fastest With ATOM on AMD | Wafer": "https://www.wafer.ai/blog/qwen36-mi355x",
+            "Achieving Heterogeneous Compute One Kernel at a Time | Wafer": "https://www.wafer.ai/blog/kernels-are-still-the-moat",
+            "Zero Data Retention - Wafer": "https://docs.wafer.ai/serverless/zero-data-retention"
+          }
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://www.wafer.ai/blog/kernels-are-still-the-moat",
+          "source_label": "Wafer hardware",
+          "quote": "our AMD MI355X deployment",
+          "date": "2026-05-19",
+          "checked": "2026-12-30",
+          "note": "Wafer ran Qwen3.5 397B on MI355X in May. This historical throughput study does not identify the chips serving current models."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Wafer": "https://www.wafer.ai/terms",
+            "https://www.wafer.ai/": "https://www.wafer.ai/",
+            "https://www.wafer.ai/security": "https://www.wafer.ai/security",
+            "Serverless - Wafer": "https://docs.wafer.ai/serverless",
+            "Is memory the moat? | Wafer": "https://www.wafer.ai/blog/kimi-k3-mi355x",
+            "Qwen3.6-35B-A3B on AMD MI355X: Being The Fastest With ATOM on AMD | Wafer": "https://www.wafer.ai/blog/qwen36-mi355x",
+            "Achieving Heterogeneous Compute One Kernel at a Time | Wafer": "https://www.wafer.ai/blog/kernels-are-still-the-moat",
+            "Zero Data Retention - Wafer": "https://docs.wafer.ai/serverless/zero-data-retention"
+          }
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Wafer": "https://www.wafer.ai/terms",
+            "https://www.wafer.ai/": "https://www.wafer.ai/",
+            "https://www.wafer.ai/security": "https://www.wafer.ai/security",
+            "Serverless - Wafer": "https://docs.wafer.ai/serverless",
+            "Is memory the moat? | Wafer": "https://www.wafer.ai/blog/kimi-k3-mi355x",
+            "Qwen3.6-35B-A3B on AMD MI355X: Being The Fastest With ATOM on AMD | Wafer": "https://www.wafer.ai/blog/qwen36-mi355x",
+            "Achieving Heterogeneous Compute One Kernel at a Time | Wafer": "https://www.wafer.ai/blog/kernels-are-still-the-moat",
+            "Zero Data Retention - Wafer": "https://docs.wafer.ai/serverless/zero-data-retention"
+          }
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No data-centre water or embodied total or per-request allocation found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Wafer": "https://www.wafer.ai/terms",
+            "https://www.wafer.ai/": "https://www.wafer.ai/",
+            "https://www.wafer.ai/security": "https://www.wafer.ai/security",
+            "Serverless - Wafer": "https://docs.wafer.ai/serverless",
+            "Is memory the moat? | Wafer": "https://www.wafer.ai/blog/kimi-k3-mi355x",
+            "Qwen3.6-35B-A3B on AMD MI355X: Being The Fastest With ATOM on AMD | Wafer": "https://www.wafer.ai/blog/qwen36-mi355x",
+            "Achieving Heterogeneous Compute One Kernel at a Time | Wafer": "https://www.wafer.ai/blog/kernels-are-still-the-moat",
+            "Zero Data Retention - Wafer": "https://docs.wafer.ai/serverless/zero-data-retention"
+          }
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        }
+      },
+      "scored": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "mix": [],
+      "ungraded": [],
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 13,
+      "rank_low": 13,
+      "rank_high": 15
+    },
+    {
+      "name": "Morph",
+      "role": "host",
+      "zones_key": "Morph",
+      "main_model": null,
+      "tier": "F",
+      "tier_label": "Under 15%",
+      "points": 4,
+      "max_points": 39,
+      "share_pct": 10.3,
+      "published_criteria": 1,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 33.9,
+      "spread_today": 33.9,
+      "spread_full": 11.95,
+      "grades": {
+        "location": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "The registry lists the US. The pool and reserved compute documentation does not locate shared inference.",
+          "reviewed": {
+            "Morph - Inference Built for Agents": "https://www.morphllm.com/",
+            "Launching Amazon Ergo Uncensored: the strongest open-weight cyber model to date | Morph": "https://www.morphllm.com/blog/amazon-ergo-abliterated",
+            "Open models - Morph Documentation": "https://docs.morphllm.com/general-inference",
+            "Introduction - Morph Documentation": "https://docs.morphllm.com/introduction",
+            "Compute - Morph Documentation": "https://docs.morphllm.com/compute",
+            "https://docs.morphllm.com/llms.txt": "https://docs.morphllm.com/llms.txt"
+          }
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No operational fleet or site PUE found in the pages checked.",
+          "reviewed": {
+            "Morph - Inference Built for Agents": "https://www.morphllm.com/",
+            "Launching Amazon Ergo Uncensored: the strongest open-weight cyber model to date | Morph": "https://www.morphllm.com/blog/amazon-ergo-abliterated",
+            "Open models - Morph Documentation": "https://docs.morphllm.com/general-inference",
+            "Introduction - Morph Documentation": "https://docs.morphllm.com/introduction",
+            "Compute - Morph Documentation": "https://docs.morphllm.com/compute",
+            "https://docs.morphllm.com/llms.txt": "https://docs.morphllm.com/llms.txt"
+          }
+        },
+        "hardware": {
+          "g": 2,
+          "src": "https://www.morphllm.com/blog/amazon-ergo-abliterated",
+          "source_label": "Morph hardware",
+          "quote": "served from our shared 8x B300 production fleet",
+          "date": "2026-12-03",
+          "checked": "2026-12-30",
+          "note": "Morph names its shared B300 production nodes for Ergo Uncensored. Eight chips per node does not give the allocation per call or identify other pools."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked.",
+          "reviewed": {
+            "Morph - Inference Built for Agents": "https://www.morphllm.com/",
+            "Launching Amazon Ergo Uncensored: the strongest open-weight cyber model to date | Morph": "https://www.morphllm.com/blog/amazon-ergo-abliterated",
+            "Open models - Morph Documentation": "https://docs.morphllm.com/general-inference",
+            "Introduction - Morph Documentation": "https://docs.morphllm.com/introduction",
+            "Compute - Morph Documentation": "https://docs.morphllm.com/compute",
+            "https://docs.morphllm.com/llms.txt": "https://docs.morphllm.com/llms.txt"
+          }
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked.",
+          "reviewed": {
+            "Morph - Inference Built for Agents": "https://www.morphllm.com/",
+            "Launching Amazon Ergo Uncensored: the strongest open-weight cyber model to date | Morph": "https://www.morphllm.com/blog/amazon-ergo-abliterated",
+            "Open models - Morph Documentation": "https://docs.morphllm.com/general-inference",
+            "Introduction - Morph Documentation": "https://docs.morphllm.com/introduction",
+            "Compute - Morph Documentation": "https://docs.morphllm.com/compute",
+            "https://docs.morphllm.com/llms.txt": "https://docs.morphllm.com/llms.txt"
+          }
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No data-centre water or embodied total or per-request allocation found in the pages checked.",
+          "reviewed": {
+            "Morph - Inference Built for Agents": "https://www.morphllm.com/",
+            "Launching Amazon Ergo Uncensored: the strongest open-weight cyber model to date | Morph": "https://www.morphllm.com/blog/amazon-ergo-abliterated",
+            "Open models - Morph Documentation": "https://docs.morphllm.com/general-inference",
+            "Introduction - Morph Documentation": "https://docs.morphllm.com/introduction",
+            "Compute - Morph Documentation": "https://docs.morphllm.com/compute",
+            "https://docs.morphllm.com/llms.txt": "https://docs.morphllm.com/llms.txt"
+          }
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        }
+      },
+      "scored": {
+        "location": 0,
+        "pue": 0,
+        "hardware": 2,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "mix": [],
+      "ungraded": [],
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 25,
+      "rank_low": 10,
+      "rank_high": 29
+    },
+    {
+      "name": "Particle AI",
+      "role": "host",
+      "zones_key": "Particle AI",
+      "main_model": null,
+      "tier": "F",
+      "tier_label": "Under 15%",
+      "points": 4,
+      "max_points": 39,
+      "share_pct": 10.3,
+      "published_criteria": 1,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 12.22,
+      "grades": {
+        "location": {
+          "g": 1,
+          "src": "https://docs.particle.ai/regional-endpoints",
+          "source_label": "Particle AI serving locations",
+          "quote": "Only GPUs explicitly recorded as being in the United States.",
+          "checked": "2026-12-30",
+          "note": "Country pin for direct GPU work. No default US guarantee or Thailand split."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No operational fleet or site PUE found in the pages checked.",
+          "reviewed": {
+            "Terms of Service, Particle": "https://particle.ai/terms/",
+            "Privacy Policy, Particle": "https://particle.ai/privacy/",
+            "About, Particle": "https://particle.ai/about",
+            "LLM Inference Platform For Developers | Particle": "https://particle.ai/",
+            "TraceBench Agentic: An inference benchmark built for hillclimbing, Particle": "https://particle.ai/blog/tracebench-agentic",
+            "Pricing, Particle": "https://particle.ai/pricing",
+            "Introducing Particle-1, Particle": "https://particle.ai/blog/introducing-particle-1",
+            "Particle Inference API - Particle API": "https://docs.particle.ai/",
+            "Zero Data Retention, Particle": "https://particle.ai/zdr",
+            "Regional endpoints - Particle API": "https://docs.particle.ai/regional-endpoints",
+            "https://docs.particle.ai/llms.txt": "https://docs.particle.ai/llms.txt"
+          }
+        },
+        "hardware": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "B200 evidence is replay only. No production assignment.",
+          "reviewed": {
+            "Terms of Service, Particle": "https://particle.ai/terms/",
+            "Privacy Policy, Particle": "https://particle.ai/privacy/",
+            "About, Particle": "https://particle.ai/about",
+            "LLM Inference Platform For Developers | Particle": "https://particle.ai/",
+            "TraceBench Agentic: An inference benchmark built for hillclimbing, Particle": "https://particle.ai/blog/tracebench-agentic",
+            "Pricing, Particle": "https://particle.ai/pricing",
+            "Introducing Particle-1, Particle": "https://particle.ai/blog/introducing-particle-1",
+            "Particle Inference API - Particle API": "https://docs.particle.ai/",
+            "Zero Data Retention, Particle": "https://particle.ai/zdr",
+            "Regional endpoints - Particle API": "https://docs.particle.ai/regional-endpoints",
+            "https://docs.particle.ai/llms.txt": "https://docs.particle.ai/llms.txt"
+          }
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked.",
+          "reviewed": {
+            "Terms of Service, Particle": "https://particle.ai/terms/",
+            "Privacy Policy, Particle": "https://particle.ai/privacy/",
+            "About, Particle": "https://particle.ai/about",
+            "LLM Inference Platform For Developers | Particle": "https://particle.ai/",
+            "TraceBench Agentic: An inference benchmark built for hillclimbing, Particle": "https://particle.ai/blog/tracebench-agentic",
+            "Pricing, Particle": "https://particle.ai/pricing",
+            "Introducing Particle-1, Particle": "https://particle.ai/blog/introducing-particle-1",
+            "Particle Inference API - Particle API": "https://docs.particle.ai/",
+            "Zero Data Retention, Particle": "https://particle.ai/zdr",
+            "Regional endpoints - Particle API": "https://docs.particle.ai/regional-endpoints",
+            "https://docs.particle.ai/llms.txt": "https://docs.particle.ai/llms.txt"
+          }
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked.",
+          "reviewed": {
+            "Terms of Service, Particle": "https://particle.ai/terms/",
+            "Privacy Policy, Particle": "https://particle.ai/privacy/",
+            "About, Particle": "https://particle.ai/about",
+            "LLM Inference Platform For Developers | Particle": "https://particle.ai/",
+            "TraceBench Agentic: An inference benchmark built for hillclimbing, Particle": "https://particle.ai/blog/tracebench-agentic",
+            "Pricing, Particle": "https://particle.ai/pricing",
+            "Introducing Particle-1, Particle": "https://particle.ai/blog/introducing-particle-1",
+            "Particle Inference API - Particle API": "https://docs.particle.ai/",
+            "Zero Data Retention, Particle": "https://particle.ai/zdr",
+            "Regional endpoints - Particle API": "https://docs.particle.ai/regional-endpoints",
+            "https://docs.particle.ai/llms.txt": "https://docs.particle.ai/llms.txt"
+          }
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No data-centre water or embodied total or per-request allocation found in the pages checked.",
+          "reviewed": {
+            "Terms of Service, Particle": "https://particle.ai/terms/",
+            "Privacy Policy, Particle": "https://particle.ai/privacy/",
+            "About, Particle": "https://particle.ai/about",
+            "LLM Inference Platform For Developers | Particle": "https://particle.ai/",
+            "TraceBench Agentic: An inference benchmark built for hillclimbing, Particle": "https://particle.ai/blog/tracebench-agentic",
+            "Pricing, Particle": "https://particle.ai/pricing",
+            "Introducing Particle-1, Particle": "https://particle.ai/blog/introducing-particle-1",
+            "Particle Inference API - Particle API": "https://docs.particle.ai/",
+            "Zero Data Retention, Particle": "https://particle.ai/zdr",
+            "Regional endpoints - Particle API": "https://docs.particle.ai/regional-endpoints",
+            "https://docs.particle.ai/llms.txt": "https://docs.particle.ai/llms.txt"
+          }
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        }
+      },
+      "scored": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 0,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "mix": [],
+      "ungraded": [],
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 25,
+      "rank_low": 24,
+      "rank_high": 32
+    },
+    {
+      "name": "Pearl Research",
+      "role": "host",
+      "zones_key": "Pearl Research",
+      "main_model": null,
+      "tier": "F",
+      "tier_label": "Under 15%",
+      "points": 4,
+      "max_points": 39,
+      "share_pct": 10.3,
+      "published_criteria": 1,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 33.9,
+      "spread_today": 18.13,
+      "spread_full": 12.2,
+      "grades": {
+        "location": {
+          "g": 1,
+          "src": "https://platform.pearlresearch.ai/docs/data-residency",
+          "source_label": "Pearl Research serving locations",
+          "quote": "Data residency currently supports one region, EU, alongside the Global endpoint",
+          "checked": "2026-12-30",
+          "note": "Page explicitly covers GPU processing. Enterprise EU spans countries and a subset of models. Global remains unconstrained."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No operational fleet or site PUE found in the pages checked.",
+          "reviewed": {
+            "pearlresearch.ai": "https://pearlresearch.ai/research/blog/pearlquant",
+            "Data residency - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs/data-residency",
+            "Overview - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs/reference/inference",
+            "Build on Pearl Inference Platform - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs"
+          }
+        },
+        "hardware": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "B200 AgentX tests and mining eligibility do not establish live service inventory.",
+          "reviewed": {
+            "pearlresearch.ai": "https://pearlresearch.ai/research/blog/pearlquant",
+            "Data residency - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs/data-residency",
+            "Overview - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs/reference/inference",
+            "Build on Pearl Inference Platform - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs"
+          }
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked.",
+          "reviewed": {
+            "pearlresearch.ai": "https://pearlresearch.ai/research/blog/pearlquant",
+            "Data residency - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs/data-residency",
+            "Overview - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs/reference/inference",
+            "Build on Pearl Inference Platform - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs"
+          }
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked.",
+          "reviewed": {
+            "pearlresearch.ai": "https://pearlresearch.ai/research/blog/pearlquant",
+            "Data residency - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs/data-residency",
+            "Overview - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs/reference/inference",
+            "Build on Pearl Inference Platform - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs"
+          }
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No data-centre water or embodied total or per-request allocation found in the pages checked.",
+          "reviewed": {
+            "pearlresearch.ai": "https://pearlresearch.ai/research/blog/pearlquant",
+            "Data residency - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs/data-residency",
+            "Overview - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs/reference/inference",
+            "Build on Pearl Inference Platform - Pearl Inference Platform": "https://platform.pearlresearch.ai/docs"
+          }
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        }
+      },
+      "scored": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 0,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "mix": [],
+      "ungraded": [],
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 25,
+      "rank_low": 24,
+      "rank_high": 32
+    },
+    {
+      "name": "Sail Research",
+      "role": "host",
+      "zones_key": "Sail Research",
+      "main_model": null,
+      "tier": "F",
+      "tier_label": "Under 15%",
+      "points": 4,
+      "max_points": 39,
+      "share_pct": 10.3,
+      "published_criteria": 1,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 33.9,
+      "spread_today": 26.61,
+      "spread_full": 11.95,
+      "grades": {
+        "location": {
+          "g": 1,
+          "src": "https://docs.sailresearch.com/us-only-inference",
+          "source_label": "Sail Research serving locations",
+          "quote": "Every new request from the organization then runs in the United States.",
+          "checked": "2026-12-30",
+          "note": "Pro and Enterprise can restrict requests to one country. Policy selection is not execution telemetry."
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No operational fleet or site PUE found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Sail Research": "https://www.sailresearch.com/terms",
+            "Privacy Policy | Sail Research": "https://www.sailresearch.com/privacy",
+            "Security & compliance - Sail Research": "https://docs.sailresearch.com/security",
+            "Inkling 2 Mini is now on Sail | Sail Research": "https://www.sailresearch.com/blog/inkling-2-mini",
+            "Chasing Speed of Light on Nvidia B40 | Sail Research": "https://www.sailresearch.com/blog/b40-gemma-prefill",
+            "Giving agents unlimited compute | Sail Research": "https://www.sailresearch.com/blog/sailbox-compute-capacity",
+            "Amazon Ergo is now on Sail | Sail Research": "https://www.sailresearch.com/blog/amazon-ergo",
+            "US-Only Inference - Sail Research": "https://docs.sailresearch.com/us-only-inference",
+            "Data Processing Agreement - Sail Research": "https://docs.sailresearch.com/dpa",
+            "Overview - Sail Research": "https://docs.sailresearch.com/usage",
+            "Create a chat completion - Sail Research": "https://docs.sailresearch.com/api-reference/chat-completions-api/create-a-chat-completion"
+          }
+        },
+        "hardware": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "B40 prefill research and H100 modelling do not establish service inventory.",
+          "reviewed": {
+            "Terms of Service | Sail Research": "https://www.sailresearch.com/terms",
+            "Privacy Policy | Sail Research": "https://www.sailresearch.com/privacy",
+            "Security & compliance - Sail Research": "https://docs.sailresearch.com/security",
+            "Inkling 2 Mini is now on Sail | Sail Research": "https://www.sailresearch.com/blog/inkling-2-mini",
+            "Chasing Speed of Light on Nvidia B40 | Sail Research": "https://www.sailresearch.com/blog/b40-gemma-prefill",
+            "Giving agents unlimited compute | Sail Research": "https://www.sailresearch.com/blog/sailbox-compute-capacity",
+            "Amazon Ergo is now on Sail | Sail Research": "https://www.sailresearch.com/blog/amazon-ergo",
+            "US-Only Inference - Sail Research": "https://docs.sailresearch.com/us-only-inference",
+            "Data Processing Agreement - Sail Research": "https://docs.sailresearch.com/dpa",
+            "Overview - Sail Research": "https://docs.sailresearch.com/usage",
+            "Create a chat completion - Sail Research": "https://docs.sailresearch.com/api-reference/chat-completions-api/create-a-chat-completion"
+          }
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Sail Research": "https://www.sailresearch.com/terms",
+            "Privacy Policy | Sail Research": "https://www.sailresearch.com/privacy",
+            "Security & compliance - Sail Research": "https://docs.sailresearch.com/security",
+            "Inkling 2 Mini is now on Sail | Sail Research": "https://www.sailresearch.com/blog/inkling-2-mini",
+            "Chasing Speed of Light on Nvidia B40 | Sail Research": "https://www.sailresearch.com/blog/b40-gemma-prefill",
+            "Giving agents unlimited compute | Sail Research": "https://www.sailresearch.com/blog/sailbox-compute-capacity",
+            "Amazon Ergo is now on Sail | Sail Research": "https://www.sailresearch.com/blog/amazon-ergo",
+            "US-Only Inference - Sail Research": "https://docs.sailresearch.com/us-only-inference",
+            "Data Processing Agreement - Sail Research": "https://docs.sailresearch.com/dpa",
+            "Overview - Sail Research": "https://docs.sailresearch.com/usage",
+            "Create a chat completion - Sail Research": "https://docs.sailresearch.com/api-reference/chat-completions-api/create-a-chat-completion"
+          }
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Sail Research": "https://www.sailresearch.com/terms",
+            "Privacy Policy | Sail Research": "https://www.sailresearch.com/privacy",
+            "Security & compliance - Sail Research": "https://docs.sailresearch.com/security",
+            "Inkling 2 Mini is now on Sail | Sail Research": "https://www.sailresearch.com/blog/inkling-2-mini",
+            "Chasing Speed of Light on Nvidia B40 | Sail Research": "https://www.sailresearch.com/blog/b40-gemma-prefill",
+            "Giving agents unlimited compute | Sail Research": "https://www.sailresearch.com/blog/sailbox-compute-capacity",
+            "Amazon Ergo is now on Sail | Sail Research": "https://www.sailresearch.com/blog/amazon-ergo",
+            "US-Only Inference - Sail Research": "https://docs.sailresearch.com/us-only-inference",
+            "Data Processing Agreement - Sail Research": "https://docs.sailresearch.com/dpa",
+            "Overview - Sail Research": "https://docs.sailresearch.com/usage",
+            "Create a chat completion - Sail Research": "https://docs.sailresearch.com/api-reference/chat-completions-api/create-a-chat-completion"
+          }
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No data-centre water or embodied total or per-request allocation found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Sail Research": "https://www.sailresearch.com/terms",
+            "Privacy Policy | Sail Research": "https://www.sailresearch.com/privacy",
+            "Security & compliance - Sail Research": "https://docs.sailresearch.com/security",
+            "Inkling 2 Mini is now on Sail | Sail Research": "https://www.sailresearch.com/blog/inkling-2-mini",
+            "Chasing Speed of Light on Nvidia B40 | Sail Research": "https://www.sailresearch.com/blog/b40-gemma-prefill",
+            "Giving agents unlimited compute | Sail Research": "https://www.sailresearch.com/blog/sailbox-compute-capacity",
+            "Amazon Ergo is now on Sail | Sail Research": "https://www.sailresearch.com/blog/amazon-ergo",
+            "US-Only Inference - Sail Research": "https://docs.sailresearch.com/us-only-inference",
+            "Data Processing Agreement - Sail Research": "https://docs.sailresearch.com/dpa",
+            "Overview - Sail Research": "https://docs.sailresearch.com/usage",
+            "Create a chat completion - Sail Research": "https://docs.sailresearch.com/api-reference/chat-completions-api/create-a-chat-completion"
+          }
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        }
+      },
+      "scored": {
+        "location": 1,
+        "pue": 0,
+        "hardware": 0,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "mix": [],
+      "ungraded": [],
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 25,
+      "rank_low": 24,
+      "rank_high": 32
     },
     {
       "name": "Venice AI",
@@ -2447,9 +3255,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 23,
-      "rank_low": 22,
-      "rank_high": 27
+      "rank": 25,
+      "rank_low": 24,
+      "rank_high": 32
     },
     {
       "name": "Chutes",
@@ -2541,9 +3349,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 24,
-      "rank_low": 23,
-      "rank_high": 24
+      "rank": 30,
+      "rank_low": 26,
+      "rank_high": 30
     },
     {
       "name": "FriendliAI",
@@ -2635,9 +3443,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 24,
-      "rank_low": 23,
-      "rank_high": 24
+      "rank": 30,
+      "rank_low": 26,
+      "rank_high": 30
     },
     {
       "name": "Parasail",
@@ -2729,9 +3537,282 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 24,
-      "rank_low": 23,
-      "rank_high": 24
+      "rank": 30,
+      "rank_low": 26,
+      "rank_high": 30
+    },
+    {
+      "name": "Pareto Inference",
+      "role": "host",
+      "zones_key": "Pareto Inference",
+      "main_model": null,
+      "tier": "F",
+      "tier_label": "Under 15%",
+      "points": 2,
+      "max_points": 39,
+      "share_pct": 5.1,
+      "published_criteria": 1,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 33.9,
+      "spread_today": 33.9,
+      "spread_full": 11.95,
+      "grades": {
+        "location": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "Personal data transfer language is too broad. No compute location in quickstart.",
+          "reviewed": {
+            "Terms of Service | Pareto Inference": "https://paretoinference.com/terms",
+            "Privacy Policy | Pareto Inference": "https://paretoinference.com/privacy",
+            "About | Pareto Inference": "https://paretoinference.com/about",
+            "Pareto Inference": "https://paretoinference.com/",
+            "DeepSeek V4.1 Flash 1214 API: pricing, speed and setup | Pareto Inference": "https://paretoinference.com/models/deepseek-v4.1-flash-1214",
+            "Pareto Compute: Rent 8×NVIDIA B300 Nodes | Pareto Inference": "https://paretoinference.com/compute",
+            "Service Level Agreement | Pareto Inference": "https://paretoinference.com/sla",
+            "Quickstart - Pareto Inference": "https://docs.paretoinference.com/",
+            "Zero Data Retention | Pareto Inference": "https://paretoinference.com/zdr"
+          }
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No operational fleet or site PUE found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Pareto Inference": "https://paretoinference.com/terms",
+            "Privacy Policy | Pareto Inference": "https://paretoinference.com/privacy",
+            "About | Pareto Inference": "https://paretoinference.com/about",
+            "Pareto Inference": "https://paretoinference.com/",
+            "DeepSeek V4.1 Flash 1214 API: pricing, speed and setup | Pareto Inference": "https://paretoinference.com/models/deepseek-v4.1-flash-1214",
+            "Pareto Compute: Rent 8×NVIDIA B300 Nodes | Pareto Inference": "https://paretoinference.com/compute",
+            "Service Level Agreement | Pareto Inference": "https://paretoinference.com/sla",
+            "Quickstart - Pareto Inference": "https://docs.paretoinference.com/",
+            "Zero Data Retention | Pareto Inference": "https://paretoinference.com/zdr"
+          }
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://paretoinference.com/compute",
+          "source_label": "Pareto Inference hardware",
+          "quote": "NVIDIA 8×B300",
+          "checked": "2026-12-30",
+          "note": "Eight-B300 nodes are available for rent. No link to shared GLM or DeepSeek calls was found."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Pareto Inference": "https://paretoinference.com/terms",
+            "Privacy Policy | Pareto Inference": "https://paretoinference.com/privacy",
+            "About | Pareto Inference": "https://paretoinference.com/about",
+            "Pareto Inference": "https://paretoinference.com/",
+            "DeepSeek V4.1 Flash 1214 API: pricing, speed and setup | Pareto Inference": "https://paretoinference.com/models/deepseek-v4.1-flash-1214",
+            "Pareto Compute: Rent 8×NVIDIA B300 Nodes | Pareto Inference": "https://paretoinference.com/compute",
+            "Service Level Agreement | Pareto Inference": "https://paretoinference.com/sla",
+            "Quickstart - Pareto Inference": "https://docs.paretoinference.com/",
+            "Zero Data Retention | Pareto Inference": "https://paretoinference.com/zdr"
+          }
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Pareto Inference": "https://paretoinference.com/terms",
+            "Privacy Policy | Pareto Inference": "https://paretoinference.com/privacy",
+            "About | Pareto Inference": "https://paretoinference.com/about",
+            "Pareto Inference": "https://paretoinference.com/",
+            "DeepSeek V4.1 Flash 1214 API: pricing, speed and setup | Pareto Inference": "https://paretoinference.com/models/deepseek-v4.1-flash-1214",
+            "Pareto Compute: Rent 8×NVIDIA B300 Nodes | Pareto Inference": "https://paretoinference.com/compute",
+            "Service Level Agreement | Pareto Inference": "https://paretoinference.com/sla",
+            "Quickstart - Pareto Inference": "https://docs.paretoinference.com/",
+            "Zero Data Retention | Pareto Inference": "https://paretoinference.com/zdr"
+          }
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No data-centre water or embodied total or per-request allocation found in the pages checked.",
+          "reviewed": {
+            "Terms of Service | Pareto Inference": "https://paretoinference.com/terms",
+            "Privacy Policy | Pareto Inference": "https://paretoinference.com/privacy",
+            "About | Pareto Inference": "https://paretoinference.com/about",
+            "Pareto Inference": "https://paretoinference.com/",
+            "DeepSeek V4.1 Flash 1214 API: pricing, speed and setup | Pareto Inference": "https://paretoinference.com/models/deepseek-v4.1-flash-1214",
+            "Pareto Compute: Rent 8×NVIDIA B300 Nodes | Pareto Inference": "https://paretoinference.com/compute",
+            "Service Level Agreement | Pareto Inference": "https://paretoinference.com/sla",
+            "Quickstart - Pareto Inference": "https://docs.paretoinference.com/",
+            "Zero Data Retention | Pareto Inference": "https://paretoinference.com/zdr"
+          }
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        }
+      },
+      "scored": {
+        "location": 0,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "mix": [],
+      "ungraded": [],
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 30,
+      "rank_low": 26,
+      "rank_high": 30
+    },
+    {
+      "name": "Relace",
+      "role": "host",
+      "zones_key": "Relace",
+      "main_model": null,
+      "tier": "F",
+      "tier_label": "Under 15%",
+      "points": 2,
+      "max_points": 39,
+      "share_pct": 5.1,
+      "published_criteria": 1,
+      "applicable_criteria": 6,
+      "own_models_estimable": true,
+      "spread_name_only": 33.9,
+      "spread_today": 33.9,
+      "spread_full": 11.95,
+      "grades": {
+        "location": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No shared processing country or facility list found. The retention policy allows subprocessors.",
+          "reviewed": {
+            "Terms of Use | Relace": "https://relace.ai/legal/terms-of-use",
+            "Privacy Policy | Relace": "https://relace.ai/legal/privacy-policy",
+            "Open Model Inference API | Relace": "https://relace.ai/",
+            "Disgustingly efficient inference - Blog | Relace": "https://relace.ai/blog/disgustingly-efficient-inference",
+            "ZDR Policy | Relace": "https://relace.ai/legal/zero-data-retention-policy",
+            "A Year of Fast Apply, The Path to 10k Tokens per Second - Blog | Relace": "https://relace.ai/old/blog/relace-apply-3",
+            "Models and usage | Relace Docs": "https://docs.relace.ai/docs/open-models/models-and-usage"
+          }
+        },
+        "pue": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No operational fleet or site PUE found in the pages checked.",
+          "reviewed": {
+            "Terms of Use | Relace": "https://relace.ai/legal/terms-of-use",
+            "Privacy Policy | Relace": "https://relace.ai/legal/privacy-policy",
+            "Open Model Inference API | Relace": "https://relace.ai/",
+            "Disgustingly efficient inference - Blog | Relace": "https://relace.ai/blog/disgustingly-efficient-inference",
+            "ZDR Policy | Relace": "https://relace.ai/legal/zero-data-retention-policy",
+            "A Year of Fast Apply, The Path to 10k Tokens per Second - Blog | Relace": "https://relace.ai/old/blog/relace-apply-3",
+            "Models and usage | Relace Docs": "https://docs.relace.ai/docs/open-models/models-and-usage"
+          }
+        },
+        "hardware": {
+          "g": 1,
+          "src": "https://relace.ai/blog/disgustingly-efficient-inference",
+          "source_label": "Relace hardware",
+          "quote": "On B300 HGX nodes (which we have a lot of)",
+          "date": "2026-12-23",
+          "checked": "2026-12-30",
+          "note": "Relace identifies B300 HGX inventory in its serving analysis. The Kimi bottleneck example and AgentX B200 comparison do not establish live routing."
+        },
+        "model_size": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        },
+        "per_request_energy": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No quantified energy or emissions per response or token, measured or modelled found in the pages checked.",
+          "reviewed": {
+            "Terms of Use | Relace": "https://relace.ai/legal/terms-of-use",
+            "Privacy Policy | Relace": "https://relace.ai/legal/privacy-policy",
+            "Open Model Inference API | Relace": "https://relace.ai/",
+            "Disgustingly efficient inference - Blog | Relace": "https://relace.ai/blog/disgustingly-efficient-inference",
+            "ZDR Policy | Relace": "https://relace.ai/legal/zero-data-retention-policy",
+            "A Year of Fast Apply, The Path to 10k Tokens per Second - Blog | Relace": "https://relace.ai/old/blog/relace-apply-3",
+            "Models and usage | Relace Docs": "https://docs.relace.ai/docs/open-models/models-and-usage"
+          }
+        },
+        "accounting": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No attributable annual renewable claim, dual emissions inventory or hourly carbon-free share found in the pages checked.",
+          "reviewed": {
+            "Terms of Use | Relace": "https://relace.ai/legal/terms-of-use",
+            "Privacy Policy | Relace": "https://relace.ai/legal/privacy-policy",
+            "Open Model Inference API | Relace": "https://relace.ai/",
+            "Disgustingly efficient inference - Blog | Relace": "https://relace.ai/blog/disgustingly-efficient-inference",
+            "ZDR Policy | Relace": "https://relace.ai/legal/zero-data-retention-policy",
+            "A Year of Fast Apply, The Path to 10k Tokens per Second - Blog | Relace": "https://relace.ai/old/blog/relace-apply-3",
+            "Models and usage | Relace Docs": "https://docs.relace.ai/docs/open-models/models-and-usage"
+          }
+        },
+        "water_embodied": {
+          "g": 0,
+          "checked": "2026-12-30",
+          "note": "No data-centre water or embodied total or per-request allocation found in the pages checked.",
+          "reviewed": {
+            "Terms of Use | Relace": "https://relace.ai/legal/terms-of-use",
+            "Privacy Policy | Relace": "https://relace.ai/legal/privacy-policy",
+            "Open Model Inference API | Relace": "https://relace.ai/",
+            "Disgustingly efficient inference - Blog | Relace": "https://relace.ai/blog/disgustingly-efficient-inference",
+            "ZDR Policy | Relace": "https://relace.ai/legal/zero-data-retention-policy",
+            "A Year of Fast Apply, The Path to 10k Tokens per Second - Blog | Relace": "https://relace.ai/old/blog/relace-apply-3",
+            "Models and usage | Relace Docs": "https://docs.relace.ai/docs/open-models/models-and-usage"
+          }
+        },
+        "training": {
+          "g": "na",
+          "checked": "2026-12-30",
+          "note": "Host role."
+        }
+      },
+      "scored": {
+        "location": 0,
+        "pue": 0,
+        "hardware": 1,
+        "model_size": "na",
+        "per_request_energy": 0,
+        "accounting": 0,
+        "water_embodied": 0,
+        "training": "na"
+      },
+      "mix": [],
+      "ungraded": [],
+      "published_figures": [],
+      "boundary_transparency": {
+        "pue_category": "undisclosed",
+        "pue_boundary_disclosed": false,
+        "per_request_boundary": "undisclosed",
+        "boundary_score": 0,
+        "max_boundary_score": 3,
+        "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
+      },
+      "rank": 30,
+      "rank_low": 26,
+      "rank_high": 30
     },
     {
       "name": "Tenstorrent",
@@ -2826,9 +3907,9 @@
         "max_boundary_score": 3,
         "rfp_question": "Ask vendor to disclose ISO/IEC 30134-2 PUE category (PUE_1 vs PUE_3); site or region PUE; per-token meter boundary (host CPU/DRAM, cluster fabric, fleet idle, and PUE)."
       },
-      "rank": 24,
-      "rank_low": 23,
-      "rank_high": 24
+      "rank": 30,
+      "rank_low": 26,
+      "rank_high": 30
     },
     {
       "name": "Amazon Nova",
@@ -8132,30 +9213,27 @@
       ],
       "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 35.3,
+        "min": 25.0,
         "mid": 394.9,
-        "max": 706.6
+        "max": 855.7
       },
-      "pue_published": 1.14,
-      "pue_class": "hyperscaler",
+      "pue_published": null,
+      "pue_class": null,
       "pue_band": [
         1.08,
-        1.14,
-        1.22
+        1.25,
+        1.54
       ],
-      "pue_source": "https://sustainability.aboutamazon.com/products-services/aws-cloud",
+      "pue_source": null,
       "has_zone_pue": false,
       "has_btm_gas": false,
       "btm_zones": [],
-      "procurement_matching": "annual",
-      "procurement_claim": "100% annual renewable match across Amazon (own projects, grid renewables, and unbundled certificates when projects fall short). Covers AWS sites only; Claude requests may run elsewhere",
-      "procurement_source": "https://sustainability.aboutamazon.com/2025-renewable-energy-assurance.pdf",
+      "procurement_matching": null,
+      "procurement_claim": null,
+      "procurement_source": null,
       "hardware_default_large_moe": null,
       "hardware_default_dense": null,
-      "tags": [
-        "global",
-        "us"
-      ],
+      "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
       "grid_midpoint_weighted": true,
@@ -9418,9 +10496,9 @@
     },
     {
       "name": "InferenceNet",
-      "confidence": "inferred",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -9430,26 +10508,34 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 25.0,
+        "mid": 394.9,
+        "max": 855.7
       },
       "pue_published": null,
-      "pue_class": "neocloud_colo",
+      "pue_class": null,
       "pue_band": [
-        1.15,
+        1.1,
         1.25,
-        1.4
+        1.54
       ],
       "pue_source": null,
       "has_zone_pue": false,
@@ -9460,15 +10546,13 @@
       "procurement_source": null,
       "hardware_default_large_moe": null,
       "hardware_default_dense": null,
-      "tags": [
-        "us"
-      ],
+      "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
       "grid_midpoint_weighted": true,
       "has_zone_dates": false,
-      "disclosure_company": null,
-      "disclosure_tier": null
+      "disclosure_company": "InferenceNet",
+      "disclosure_tier": "D"
     },
     {
       "name": "Inworld",
@@ -9944,9 +11028,9 @@
     },
     {
       "name": "ModelRun",
-      "confidence": "declared",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -9956,19 +11040,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 25.0,
+        "mid": 394.9,
+        "max": 855.7
       },
       "pue_published": null,
       "pue_class": null,
@@ -9996,9 +11088,9 @@
     },
     {
       "name": "Modular",
-      "confidence": "declared",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -10008,26 +11100,34 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 25.0,
+        "mid": 394.9,
+        "max": 855.7
       },
       "pue_published": null,
-      "pue_class": "neocloud_colo",
+      "pue_class": null,
       "pue_band": [
-        1.15,
+        1.1,
         1.25,
-        1.4
+        1.54
       ],
       "pue_source": null,
       "has_zone_pue": false,
@@ -10087,9 +11187,9 @@
     },
     {
       "name": "Morph",
-      "confidence": "declared",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -10099,19 +11199,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 25.0,
+        "mid": 394.9,
+        "max": 855.7
       },
       "pue_published": null,
       "pue_class": null,
@@ -10129,15 +11237,13 @@
       "procurement_source": null,
       "hardware_default_large_moe": null,
       "hardware_default_dense": null,
-      "tags": [
-        "us"
-      ],
+      "tags": [],
       "has_served_catalog": false,
       "has_zone_weights": false,
       "grid_midpoint_weighted": true,
       "has_zone_dates": false,
-      "disclosure_company": null,
-      "disclosure_tier": null
+      "disclosure_company": "Morph",
+      "disclosure_tier": "F"
     },
     {
       "name": "Nebius",
@@ -10653,9 +11759,9 @@
     },
     {
       "name": "Pareto Inference",
-      "confidence": "declared",
+      "confidence": "unknown",
       "zones_raw": [
-        "@US"
+        "@GLOBAL"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -10665,19 +11771,27 @@
         "US-SW-AZPS",
         "US-NW-BPAT",
         "US-NW-PACW",
-        "US-NW-PACE",
         "US-CENT-SWPP",
         "US-CAL-CISO",
         "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
       ],
-      "zone_count": 14,
+      "zone_count": 22,
       "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
+        "min": 25.0,
+        "mid": 394.9,
+        "max": 855.7
       },
       "pue_published": null,
       "pue_class": null,
@@ -10700,8 +11814,8 @@
       "has_zone_weights": false,
       "grid_midpoint_weighted": true,
       "has_zone_dates": false,
-      "disclosure_company": null,
-      "disclosure_tier": null
+      "disclosure_company": "Pareto Inference",
+      "disclosure_tier": "F"
     },
     {
       "name": "ParetoAlpha",
@@ -10759,67 +11873,8 @@
       "name": "Particle AI",
       "confidence": "declared",
       "zones_raw": [
-        "@US"
-      ],
-      "resolved_zones": [
-        "US-MIDA-PJM",
-        "US-MIDW-MISO",
-        "US-TEX-ERCO",
-        "US-SE-SOCO",
-        "US-SW-AZPS",
-        "US-NW-BPAT",
-        "US-NW-PACW",
-        "US-NW-PACE",
-        "US-CENT-SWPP",
-        "US-CAL-CISO",
-        "US-TEN-TVA",
-        "US-NW-NEVP",
-        "US-NY-NYIS",
-        "US-NE-ISNE"
-      ],
-      "zone_count": 14,
-      "grid_intensity_g_per_kwh": {
-        "min": 56.0,
-        "mid": 415.7,
-        "max": 733.1
-      },
-      "pue_published": null,
-      "pue_class": null,
-      "pue_band": [
-        1.1,
-        1.25,
-        1.54
-      ],
-      "pue_source": null,
-      "has_zone_pue": false,
-      "has_btm_gas": false,
-      "btm_zones": [],
-      "procurement_matching": null,
-      "procurement_claim": null,
-      "procurement_source": null,
-      "hardware_default_large_moe": null,
-      "hardware_default_dense": null,
-      "tags": [
-        "us"
-      ],
-      "has_served_catalog": false,
-      "has_zone_weights": false,
-      "grid_midpoint_weighted": true,
-      "has_zone_dates": false,
-      "disclosure_company": null,
-      "disclosure_tier": null
-    },
-    {
-      "name": "Pearl Research",
-      "confidence": "declared",
-      "zones_raw": [
         "@US",
-        "DE",
-        "CZ",
-        "ES",
-        "SE-SE3",
-        "AU-NSW",
-        "IL"
+        "TH"
       ],
       "resolved_zones": [
         "US-MIDA-PJM",
@@ -10836,17 +11891,12 @@
         "US-NW-NEVP",
         "US-NY-NYIS",
         "US-NE-ISNE",
-        "DE",
-        "CZ",
-        "ES",
-        "SE-SE3",
-        "AU-NSW",
-        "IL"
+        "TH"
       ],
-      "zone_count": 20,
+      "zone_count": 15,
       "grid_intensity_g_per_kwh": {
-        "min": 35.3,
-        "mid": 384.0,
+        "min": 56.0,
+        "mid": 407.1,
         "max": 733.1
       },
       "pue_published": null,
@@ -10870,8 +11920,86 @@
       "has_zone_weights": false,
       "grid_midpoint_weighted": false,
       "has_zone_dates": false,
-      "disclosure_company": null,
-      "disclosure_tier": null
+      "disclosure_company": "Particle AI",
+      "disclosure_tier": "F"
+    },
+    {
+      "name": "Pearl Research",
+      "confidence": "declared",
+      "zones_raw": [
+        "@US",
+        "DE",
+        "CZ",
+        "ES",
+        "SE-SE2",
+        "SE-SE3",
+        "IL",
+        "AU-NSW",
+        "AU-VIC",
+        "AU-QLD",
+        "AU-SA",
+        "AU-WA",
+        "AU-TAS",
+        "AU-NT"
+      ],
+      "resolved_zones": [
+        "US-MIDA-PJM",
+        "US-MIDW-MISO",
+        "US-TEX-ERCO",
+        "US-SE-SOCO",
+        "US-SW-AZPS",
+        "US-NW-BPAT",
+        "US-NW-PACW",
+        "US-NW-PACE",
+        "US-CENT-SWPP",
+        "US-CAL-CISO",
+        "US-TEN-TVA",
+        "US-NW-NEVP",
+        "US-NY-NYIS",
+        "US-NE-ISNE",
+        "DE",
+        "CZ",
+        "ES",
+        "SE-SE2",
+        "SE-SE3",
+        "IL",
+        "AU-NSW",
+        "AU-VIC",
+        "AU-QLD",
+        "AU-SA",
+        "AU-WA",
+        "AU-TAS",
+        "AU-NT"
+      ],
+      "zone_count": 27,
+      "grid_intensity_g_per_kwh": {
+        "min": 35.3,
+        "mid": 414.7,
+        "max": 855.7
+      },
+      "pue_published": null,
+      "pue_class": null,
+      "pue_band": [
+        1.1,
+        1.25,
+        1.54
+      ],
+      "pue_source": null,
+      "has_zone_pue": false,
+      "has_btm_gas": false,
+      "btm_zones": [],
+      "procurement_matching": null,
+      "procurement_claim": null,
+      "procurement_source": null,
+      "hardware_default_large_moe": null,
+      "hardware_default_dense": null,
+      "tags": [],
+      "has_served_catalog": false,
+      "has_zone_weights": false,
+      "grid_midpoint_weighted": false,
+      "has_zone_dates": false,
+      "disclosure_company": "Pearl Research",
+      "disclosure_tier": "F"
     },
     {
       "name": "Perplexity",
@@ -10967,6 +12095,66 @@
       "disclosure_tier": null
     },
     {
+      "name": "Relace",
+      "confidence": "unknown",
+      "zones_raw": [
+        "@GLOBAL"
+      ],
+      "resolved_zones": [
+        "US-MIDA-PJM",
+        "US-MIDW-MISO",
+        "US-TEX-ERCO",
+        "US-SE-SOCO",
+        "US-SW-AZPS",
+        "US-NW-BPAT",
+        "US-NW-PACW",
+        "US-CENT-SWPP",
+        "US-CAL-CISO",
+        "US-TEN-TVA",
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
+      ],
+      "zone_count": 22,
+      "grid_intensity_g_per_kwh": {
+        "min": 25.0,
+        "mid": 394.9,
+        "max": 855.7
+      },
+      "pue_published": null,
+      "pue_class": null,
+      "pue_band": [
+        1.1,
+        1.25,
+        1.54
+      ],
+      "pue_source": null,
+      "has_zone_pue": false,
+      "has_btm_gas": false,
+      "btm_zones": [],
+      "procurement_matching": null,
+      "procurement_claim": null,
+      "procurement_source": null,
+      "hardware_default_large_moe": null,
+      "hardware_default_dense": null,
+      "tags": [],
+      "has_served_catalog": false,
+      "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
+      "disclosure_company": "Relace",
+      "disclosure_tier": "F"
+    },
+    {
       "name": "River",
       "confidence": "declared",
       "zones_raw": [
@@ -11006,6 +12194,66 @@
       "has_zone_dates": false,
       "disclosure_company": null,
       "disclosure_tier": null
+    },
+    {
+      "name": "Sail Research",
+      "confidence": "unknown",
+      "zones_raw": [
+        "@GLOBAL"
+      ],
+      "resolved_zones": [
+        "US-MIDA-PJM",
+        "US-MIDW-MISO",
+        "US-TEX-ERCO",
+        "US-SE-SOCO",
+        "US-SW-AZPS",
+        "US-NW-BPAT",
+        "US-NW-PACW",
+        "US-CENT-SWPP",
+        "US-CAL-CISO",
+        "US-TEN-TVA",
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
+      ],
+      "zone_count": 22,
+      "grid_intensity_g_per_kwh": {
+        "min": 25.0,
+        "mid": 394.9,
+        "max": 855.7
+      },
+      "pue_published": null,
+      "pue_class": null,
+      "pue_band": [
+        1.1,
+        1.25,
+        1.54
+      ],
+      "pue_source": null,
+      "has_zone_pue": false,
+      "has_btm_gas": false,
+      "btm_zones": [],
+      "procurement_matching": null,
+      "procurement_claim": null,
+      "procurement_source": null,
+      "hardware_default_large_moe": null,
+      "hardware_default_dense": null,
+      "tags": [],
+      "has_served_catalog": false,
+      "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
+      "disclosure_company": "Sail Research",
+      "disclosure_tier": "F"
     },
     {
       "name": "SambaNova",
@@ -11533,6 +12781,66 @@
       "disclosure_tier": "F"
     },
     {
+      "name": "Wafer",
+      "confidence": "unknown",
+      "zones_raw": [
+        "@GLOBAL"
+      ],
+      "resolved_zones": [
+        "US-MIDA-PJM",
+        "US-MIDW-MISO",
+        "US-TEX-ERCO",
+        "US-SE-SOCO",
+        "US-SW-AZPS",
+        "US-NW-BPAT",
+        "US-NW-PACW",
+        "US-CENT-SWPP",
+        "US-CAL-CISO",
+        "US-TEN-TVA",
+        "GB",
+        "DE",
+        "FR",
+        "IE",
+        "NL",
+        "SE-SE3",
+        "FI",
+        "JP",
+        "SG",
+        "AU-NSW",
+        "IN",
+        "KR"
+      ],
+      "zone_count": 22,
+      "grid_intensity_g_per_kwh": {
+        "min": 25.0,
+        "mid": 394.9,
+        "max": 855.7
+      },
+      "pue_published": null,
+      "pue_class": null,
+      "pue_band": [
+        1.1,
+        1.25,
+        1.54
+      ],
+      "pue_source": null,
+      "has_zone_pue": false,
+      "has_btm_gas": false,
+      "btm_zones": [],
+      "procurement_matching": null,
+      "procurement_claim": null,
+      "procurement_source": null,
+      "hardware_default_large_moe": null,
+      "hardware_default_dense": null,
+      "tags": [],
+      "has_served_catalog": false,
+      "has_zone_weights": false,
+      "grid_midpoint_weighted": true,
+      "has_zone_dates": false,
+      "disclosure_company": "Wafer",
+      "disclosure_tier": "D"
+    },
+    {
       "name": "Xiaomi",
       "confidence": "declared",
       "zones_raw": [
@@ -12010,6 +13318,16 @@
     {
       "zone": "SG",
       "intensity_lifecycle_g_per_kwh": 497.1,
+      "direct_intensity_g_per_kwh": null,
+      "year": 2025,
+      "source": "ember",
+      "source_name": "Ember Yearly Electricity Data (via Our World in Data, CC BY 4.0)",
+      "basis": "lifecycle",
+      "note": null
+    },
+    {
+      "zone": "TH",
+      "intensity_lifecycle_g_per_kwh": 545.7,
       "direct_intensity_g_per_kwh": null,
       "year": 2025,
       "source": "ember",
