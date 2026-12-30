@@ -1,5 +1,7 @@
 # Reports index
 
+[Allocation sensitivity](Allocation.md) compares six rules on synthetic tasks and replays idle allocation on one measured server. Run `python3 -m studies.allocation.replay` and `python3 -m unittest tests.test_allocation`.
+
 [Independent transfer](Independent%20transfer.md) tests hardware selection, interval scores and paired GPU decisions, and checks the MaxQ timing denominator.
 
 

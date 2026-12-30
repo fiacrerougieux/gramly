@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an allocation sensitivity study and a worked example on the research page. Estimates, routing and disclosure grades stay unchanged.
+
 - Added an independent H200 and MI300X board comparison, an audit of repeated measurements and an offline paired-meter check. No production settings changed.
 
 
