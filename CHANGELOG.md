@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a hardware transfer check, a replay of the routing limits and a separate audit of GPU telemetry. Estimates and grades stay unchanged.
+
 - Added eight host reviews, bringing disclosure coverage to 35 hosts and 20 makers. Existing points and tiers are unchanged. Five more hosts document a geographic control and five identify hardware. None adds measured request energy.
 - Added Thailand to Particle AI, broadened uncertain placements and separated direct regional policies from service labels. Claude Platform on AWS now includes both AWS and unknown facility scenarios without inheriting Amazon electricity contracts. The calculator and dashboard use the same assumptions.
 

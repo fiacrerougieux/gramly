@@ -8,6 +8,7 @@ The regenerated router replay, model validation and Pareto reports use the exist
 
 | Artifact / File | Upstream Source | License / Terms | Notes |
 | :--- | :--- | :--- | :--- |
+| `research_notes/Evidence depth/observations.txt` | [Chung et al., ML.ENERGY Benchmark v3 dataset](https://huggingface.co/datasets/ml-energy/benchmark-v3) and [TechFuelHQ, RTX 5080](https://techfuelhq.com/data/rtx-5080-llm-power-efficiency/) | Apache-2.0 for ML.ENERGY, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for TechFuelHQ | Derived ratios and filtered power summaries, 30 December 2026. Pinned files and transformation in `studies/depth/measurements.py`. |
 | `app/src/estimator_profiles.ts` | Python estimator and existing annual intensities, provider zones, hardware assumptions and model metadata listed below | MIT for the generated code. Source terms apply to the underlying data. | Generated offline by `python3 scripts/sync_web_constants.py`. Dated grid profiles use the sites and on-site generation phases recorded in `data/provider_zones.json`. |
 | `docs/logos/particle-ai.svg`, `pearl-research.svg`, `relace.svg`, `sail-research.svg`, `wafer.svg` | Initials drawn for Gramly | MIT | Identification only. These are original letterforms. |
 | `docs/logos/*.svg` | [Lobe Icons 1.107.0](https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0) except as listed below | [MIT](docs/logos/LobeHub.txt) | Monochrome marks for identification. All trademarks remain with their owners. Retrieved 2026-12-23, and 2026-12-24 for providers without a grade. |
