@@ -46,17 +46,17 @@ def scenarios(ev: dict, hours: list[dict], idle: float) -> dict:
             "light": {"times_default": [two(min(quiet)), two(max(quiet))], "hours": sum(s["hours"] for s in groups)}}
 
 
-def scenario_problems(d: dict, estimator: tuple, dashboard: str) -> list[str]:
-    """Load scenarios in the estimator or dashboard that differ from the measurements."""
+def scenario_problems(d: dict, estimator: tuple, dashboard: str, page: str = "app/public/dashboard.js") -> list[str]:
+    """Load scenarios in the estimator or a page of the app that differ from the measurements."""
     found = []
     for key, label, lo, hi, where in estimator:
         want = d["load_scenarios"][key]
         if [lo, hi] != want["times_default"] or any(str(v) not in re.findall(r"\d+", where) for k, v in want.items() if k != "times_default"):
             found.append(f"token_carbon.py: the {key} load scenario should give {want}")
         if f'["{label}", {lo:g}, {hi:g}]' not in dashboard:
-            found.append(f"app/public/dashboard.js: the {key} load scenario differs from token_carbon.py")
+            found.append(f"{page}: the {key} load scenario differs from token_carbon.py")
     if not math.isclose(float(re.search(r"IDLE_ALLOWANCE = ([\d.]+)", dashboard)[1]), tc.IDLE_OVERHEAD_MID):
-        found.append("app/public/dashboard.js: IDLE_ALLOWANCE differs from token_carbon.py")
+        found.append(f"{page}: IDLE_ALLOWANCE differs from token_carbon.py")
     return found
 
 
@@ -152,7 +152,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.write:
         DATA.write_text(text, encoding="utf-8")
     bad = [p for name in PAGES for p in problems(name, (ROOT / name).read_text(encoding="utf-8"), d)]
-    bad += scenario_problems(d, tc.LOAD_SCENARIOS, (ROOT / "app/public/dashboard.js").read_text(encoding="utf-8"))
+    for page in ("app/public/dashboard.js", "app/src/summary.ts"):
+        bad += scenario_problems(d, tc.LOAD_SCENARIOS, (ROOT / page).read_text(encoding="utf-8"), page)
     if not args.write and DATA.read_text(encoding="utf-8") != text:
         bad.insert(0, "data/headline_results.json is stale")
     for p in bad:
