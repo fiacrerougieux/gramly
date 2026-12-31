@@ -1,0 +1,1413 @@
+{
+ "schema": 1,
+ "gramly": "0.13.0",
+ "about": "Electricity per LLM request, in Wh, with cooling and other facility overhead. Estimates, not readings. Not for formal emissions reporting.",
+ "formula": "wh = fresh*(p-c) + fresh_context*(p*p-c*c) + cached*c + output*o + output_context*o*p",
+ "units": "p = all prompt tokens, c = cached prompt tokens, o = output tokens with reasoning. All in thousands, for one request. Do not add requests together first.",
+ "range": "Multiply wh by a model's range for size and serving setup. Multiply by any_load if you do not know how busy the server was, and show whichever range is wider.",
+ "any_load": [
+  0.088,
+  14.0
+ ],
+ "valid_for": {
+  "prompt_tokens": [
+   500,
+   200000
+  ],
+  "output_tokens": [
+   100,
+   2000
+  ]
+ },
+ "carbon": "Multiply Wh by your grid's gCO2e per kWh and divide by 1000.",
+ "docs": "https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md",
+ "licence": "MIT. Built from ML.ENERGY and InferenceX measurements (Apache-2.0) and published equations. See https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md",
+ "aliases": {
+  "qwen/qwen3-coder-480b-a35b-instruct": "qwen/qwen3-coder",
+  "qwen3-coder-30b-a3b-instruct": "qwen/qwen3-coder-30b-a3b-instruct",
+  "qwen3-coder-480b-a35b-instruct": "qwen/qwen3-coder",
+  "qwen3-coder-480b-a35b-instruct-fp8": "qwen/qwen3-coder-480b-a35b-instruct-fp8"
+ },
+ "models": {
+  "anthropic/claude-fable-5": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1803,
+    "fresh_context": 0.00401,
+    "cached": 0.006173,
+    "output": 26.09,
+    "output_context": 0.0211
+   },
+   "range": [
+    0.29,
+    6.4
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-fable-5.1": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1803,
+    "fresh_context": 0.00401,
+    "cached": 0.006173,
+    "output": 26.09,
+    "output_context": 0.0211
+   },
+   "range": [
+    0.29,
+    6.4
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-fable-5.2": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1803,
+    "fresh_context": 0.00401,
+    "cached": 0.006173,
+    "output": 26.09,
+    "output_context": 0.0211
+   },
+   "range": [
+    0.29,
+    6.4
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-haiku-4.5": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.01015,
+    "fresh_context": 0.0002276,
+    "cached": 0.0004697,
+    "output": 0.5944,
+    "output_context": 0.009293
+   },
+   "range": [
+    0.35,
+    4.7
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-haiku-5.5": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.01015,
+    "fresh_context": 0.0002276,
+    "cached": 0.0004697,
+    "output": 0.5944,
+    "output_context": 0.009293
+   },
+   "range": [
+    0.35,
+    4.7
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-mythos-5": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1803,
+    "fresh_context": 0.00401,
+    "cached": 0.006173,
+    "output": 26.09,
+    "output_context": 0.0211
+   },
+   "range": [
+    0.29,
+    6.4
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-mythos-5.1": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1803,
+    "fresh_context": 0.00401,
+    "cached": 0.006173,
+    "output": 26.09,
+    "output_context": 0.0211
+   },
+   "range": [
+    0.29,
+    6.4
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-mythos-5.2": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1803,
+    "fresh_context": 0.00401,
+    "cached": 0.006173,
+    "output": 26.09,
+    "output_context": 0.0211
+   },
+   "range": [
+    0.29,
+    6.4
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-opus-4.5": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1015,
+    "fresh_context": 0.002258,
+    "cached": 0.004094,
+    "output": 10.03,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.34,
+    5.7
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-opus-4.6": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1015,
+    "fresh_context": 0.002258,
+    "cached": 0.004094,
+    "output": 10.03,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.34,
+    5.7
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-opus-4.7": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1015,
+    "fresh_context": 0.002258,
+    "cached": 0.004094,
+    "output": 10.03,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.34,
+    5.7
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-opus-4.8": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1015,
+    "fresh_context": 0.002258,
+    "cached": 0.004094,
+    "output": 10.03,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.34,
+    5.7
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-opus-5": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1015,
+    "fresh_context": 0.002258,
+    "cached": 0.004094,
+    "output": 10.03,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.34,
+    5.7
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-opus-5.5": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.08114,
+    "fresh_context": 0.001806,
+    "cached": 0.003267,
+    "output": 8.829,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.35,
+    5.7
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-opus-5.6": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.08114,
+    "fresh_context": 0.001806,
+    "cached": 0.003267,
+    "output": 8.829,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.35,
+    5.7
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-sonnet-5": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.04597,
+    "fresh_context": 0.001025,
+    "cached": 0.002016,
+    "output": 3.515,
+    "output_context": 0.02113
+   },
+   "range": [
+    0.38,
+    5.5
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-sonnet-5.5": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.04597,
+    "fresh_context": 0.001025,
+    "cached": 0.002016,
+    "output": 3.515,
+    "output_context": 0.02113
+   },
+   "range": [
+    0.38,
+    5.5
+   ],
+   "fit_error_pct": 1
+  },
+  "anthropic/claude-sonnet-5.6": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.04597,
+    "fresh_context": 0.001025,
+    "cached": 0.002016,
+    "output": 3.515,
+    "output_context": 0.02113
+   },
+   "range": [
+    0.38,
+    5.5
+   ],
+   "fit_error_pct": 1
+  },
+  "deepseek/deepseek-chat": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.03115,
+    "fresh_context": 0.001012,
+    "cached": 0.001612,
+    "output": 2.057,
+    "output_context": 0.009734
+   },
+   "range": [
+    0.33,
+    4.1
+   ],
+   "fit_error_pct": 3
+  },
+  "deepseek/deepseek-chat-v3": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.03115,
+    "fresh_context": 0.001012,
+    "cached": 0.001612,
+    "output": 2.057,
+    "output_context": 0.009734
+   },
+   "range": [
+    0.33,
+    4.1
+   ],
+   "fit_error_pct": 3
+  },
+  "deepseek/deepseek-chat-v3-0324": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.03115,
+    "fresh_context": 0.001012,
+    "cached": 0.001612,
+    "output": 2.057,
+    "output_context": 0.009734
+   },
+   "range": [
+    0.33,
+    4.1
+   ],
+   "fit_error_pct": 3
+  },
+  "deepseek/deepseek-r1": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.03115,
+    "fresh_context": 0.001012,
+    "cached": 0.001612,
+    "output": 2.057,
+    "output_context": 0.009734
+   },
+   "range": [
+    0.33,
+    4.1
+   ],
+   "fit_error_pct": 3
+  },
+  "deepseek/deepseek-r1-0528": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.03115,
+    "fresh_context": 0.001012,
+    "cached": 0.001612,
+    "output": 2.057,
+    "output_context": 0.009734
+   },
+   "range": [
+    0.33,
+    4.1
+   ],
+   "fit_error_pct": 3
+  },
+  "deepseek/deepseek-v3.1": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.03115,
+    "fresh_context": 0.001012,
+    "cached": 0.001612,
+    "output": 2.057,
+    "output_context": 0.009734
+   },
+   "range": [
+    0.33,
+    4.1
+   ],
+   "fit_error_pct": 3
+  },
+  "google/gemini-3-flash-preview": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.02755,
+    "fresh_context": 0.0006154,
+    "cached": 0.001195,
+    "output": 2.912,
+    "output_context": 0.02112
+   },
+   "range": [
+    0.3,
+    5.1
+   ],
+   "fit_error_pct": 1
+  },
+  "google/gemini-3.1-pro-preview": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.0913,
+    "fresh_context": 0.002032,
+    "cached": 0.00368,
+    "output": 9.432,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.33,
+    6.3
+   ],
+   "fit_error_pct": 1
+  },
+  "google/gemini-3.1-pro-preview-customtools": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.0913,
+    "fresh_context": 0.002032,
+    "cached": 0.00368,
+    "output": 9.432,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.33,
+    6.3
+   ],
+   "fit_error_pct": 1
+  },
+  "google/gemini-4-neon": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1015,
+    "fresh_context": 0.002258,
+    "cached": 0.004094,
+    "output": 10.03,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.31,
+    12.0
+   ],
+   "fit_error_pct": 1
+  },
+  "google/gemma-2-27b-it": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.04228,
+    "fresh_context": 0.001256,
+    "cached": 0.001784,
+    "output": 0.1885,
+    "output_context": 0.02667
+   },
+   "range": [
+    0.53,
+    2.8
+   ],
+   "fit_error_pct": 20
+  },
+  "google/gemma-2-9b-it": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.01426,
+    "fresh_context": 0.0004166,
+    "cached": 0.0004655,
+    "output": 0.06692,
+    "output_context": 0.02501
+   },
+   "range": [
+    0.53,
+    2.8
+   ],
+   "fit_error_pct": 31
+  },
+  "google/gemma-3-12b-it": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.01868,
+    "fresh_context": 0.0005711,
+    "cached": 0.0007916,
+    "output": 0.08988,
+    "output_context": 0.008687
+   },
+   "range": [
+    0.53,
+    2.8
+   ],
+   "fit_error_pct": 19
+  },
+  "google/gemma-3-27b-it": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.04327,
+    "fresh_context": 7.247e-05,
+    "cached": 0.002089,
+    "output": 0.1889,
+    "output_context": 0.01039
+   },
+   "range": [
+    0.53,
+    2.8
+   ],
+   "fit_error_pct": 13
+  },
+  "google/gemma-4-26b-a4b-it": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.005954,
+    "fresh_context": 6.341e-05,
+    "cached": 0.0002957,
+    "output": 0.2764,
+    "output_context": 0.002528
+   },
+   "range": [
+    0.39,
+    2.7
+   ],
+   "fit_error_pct": 4
+  },
+  "google/gemma-4-31b-it": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.04842,
+    "fresh_context": 0.0002726,
+    "cached": 0.002329,
+    "output": 0.2263,
+    "output_context": 0.01063
+   },
+   "range": [
+    0.53,
+    2.8
+   ],
+   "fit_error_pct": 18
+  },
+  "meta-llama/llama-3.1-405b-instruct": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.6336,
+    "fresh_context": 0.005642,
+    "cached": 0.03059,
+    "output": 2.516,
+    "output_context": 0.06169
+   },
+   "range": [
+    0.52,
+    2.8
+   ],
+   "fit_error_pct": 10
+  },
+  "meta-llama/llama-3.1-70b-instruct": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.1085,
+    "fresh_context": 0.001086,
+    "cached": 0.004946,
+    "output": 0.437,
+    "output_context": 0.04104
+   },
+   "range": [
+    0.52,
+    2.8
+   ],
+   "fit_error_pct": 12
+  },
+  "meta-llama/llama-3.1-8b-instruct": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.01192,
+    "fresh_context": 0.0002202,
+    "cached": 0.0003831,
+    "output": 0.04958,
+    "output_context": 0.01679
+   },
+   "range": [
+    0.53,
+    2.8
+   ],
+   "fit_error_pct": 19
+  },
+  "meta-llama/llama-3.3-70b-instruct": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.1085,
+    "fresh_context": 0.001086,
+    "cached": 0.004946,
+    "output": 0.437,
+    "output_context": 0.04104
+   },
+   "range": [
+    0.52,
+    2.8
+   ],
+   "fit_error_pct": 12
+  },
+  "meta-llama/llama-4-maverick": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.01665,
+    "fresh_context": 0.000371,
+    "cached": 0.0008204,
+    "output": 0.6326,
+    "output_context": 0.003758
+   },
+   "range": [
+    0.49,
+    3.3
+   ],
+   "fit_error_pct": 1
+  },
+  "meta-llama/llama-4-scout": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.01665,
+    "fresh_context": 0.000371,
+    "cached": 0.0008213,
+    "output": 0.7306,
+    "output_context": 0.003757
+   },
+   "range": [
+    0.38,
+    2.8
+   ],
+   "fit_error_pct": 1
+  },
+  "minimax/minimax-m2.5": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.007384,
+    "fresh_context": 0.0001694,
+    "cached": 0.000305,
+    "output": 0.7299,
+    "output_context": 0.02997
+   },
+   "range": [
+    0.24,
+    4.5
+   ],
+   "fit_error_pct": 3
+  },
+  "mistralai/mistral-7b-instruct": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.01053,
+    "fresh_context": 0.0003425,
+    "cached": 0.0002625,
+    "output": 0.04465,
+    "output_context": 0.01689
+   },
+   "range": [
+    0.53,
+    2.8
+   ],
+   "fit_error_pct": 19
+  },
+  "mistralai/mistral-large-2411": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.1887,
+    "fresh_context": 0.005793,
+    "cached": 0.008485,
+    "output": 0.771,
+    "output_context": 0.04459
+   },
+   "range": [
+    0.52,
+    2.8
+   ],
+   "fit_error_pct": 10
+  },
+  "mistralai/mistral-nemo": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.01811,
+    "fresh_context": 0.0005785,
+    "cached": 0.0005711,
+    "output": 0.0763,
+    "output_context": 0.02101
+   },
+   "range": [
+    0.53,
+    2.8
+   ],
+   "fit_error_pct": 17
+  },
+  "mistralai/mistral-small-3.1-24b-instruct": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.03638,
+    "fresh_context": 0.001133,
+    "cached": 0.001459,
+    "output": 0.1508,
+    "output_context": 0.02076
+   },
+   "range": [
+    0.52,
+    2.8
+   ],
+   "fit_error_pct": 13
+  },
+  "mistralai/mixtral-8x22b-instruct": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.03811,
+    "fresh_context": 0.0008516,
+    "cached": 0.001847,
+    "output": 1.343,
+    "output_context": 0.01755
+   },
+   "range": [
+    0.36,
+    3.5
+   ],
+   "fit_error_pct": 1
+  },
+  "mistralai/mixtral-8x7b-instruct": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.01996,
+    "fresh_context": 0.0004481,
+    "cached": 0.0009456,
+    "output": 0.7069,
+    "output_context": 0.01595
+   },
+   "range": [
+    0.37,
+    3.4
+   ],
+   "fit_error_pct": 2
+  },
+  "moonshotai/kimi-k2": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.01567,
+    "fresh_context": 0.0005236,
+    "cached": 0.0007704,
+    "output": 1.51,
+    "output_context": 0.005367
+   },
+   "range": [
+    0.46,
+    3.3
+   ],
+   "fit_error_pct": 1
+  },
+  "moonshotai/kimi-k2.5": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.02257,
+    "fresh_context": 0.0007548,
+    "cached": 0.001105,
+    "output": 1.394,
+    "output_context": 0.007742
+   },
+   "range": [
+    0.43,
+    4.0
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-5.2": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.07099,
+    "fresh_context": 0.001581,
+    "cached": 0.002854,
+    "output": 8.226,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.35,
+    6.0
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-5.2-chat": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.07099,
+    "fresh_context": 0.001581,
+    "cached": 0.002854,
+    "output": 8.226,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.35,
+    6.0
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-5.2-codex": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.07099,
+    "fresh_context": 0.001581,
+    "cached": 0.002854,
+    "output": 8.226,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.35,
+    6.0
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-5.4": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.03215,
+    "fresh_context": 0.0007179,
+    "cached": 0.0014,
+    "output": 3.063,
+    "output_context": 0.02112
+   },
+   "range": [
+    0.39,
+    8.5
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-5.4-mini": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.008466,
+    "fresh_context": 0.0001896,
+    "cached": 0.0003931,
+    "output": 0.5785,
+    "output_context": 0.007741
+   },
+   "range": [
+    0.18,
+    4.7
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-5.5": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.07099,
+    "fresh_context": 0.001581,
+    "cached": 0.002854,
+    "output": 8.226,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.36,
+    9.9
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-5.6-luna": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.01015,
+    "fresh_context": 0.0002276,
+    "cached": 0.0004697,
+    "output": 0.5944,
+    "output_context": 0.009293
+   },
+   "range": [
+    0.35,
+    7.6
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-5.6-luna-pro": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.01015,
+    "fresh_context": 0.0002276,
+    "cached": 0.0004697,
+    "output": 0.5944,
+    "output_context": 0.009293
+   },
+   "range": [
+    0.35,
+    7.6
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-5.6-sol": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.07099,
+    "fresh_context": 0.001581,
+    "cached": 0.002854,
+    "output": 8.226,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.36,
+    9.9
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-5.6-terra": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.03215,
+    "fresh_context": 0.0007179,
+    "cached": 0.0014,
+    "output": 3.063,
+    "output_context": 0.02112
+   },
+   "range": [
+    0.39,
+    8.5
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6-astra": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.2365,
+    "fresh_context": 0.005257,
+    "cached": 0.00618,
+    "output": 52.17,
+    "output_context": 0.02109
+   },
+   "range": [
+    0.33,
+    5.5
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6-astra-pro": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.2365,
+    "fresh_context": 0.005257,
+    "cached": 0.00618,
+    "output": 52.17,
+    "output_context": 0.02109
+   },
+   "range": [
+    0.33,
+    5.5
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6-luna": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.01015,
+    "fresh_context": 0.0002276,
+    "cached": 0.0004697,
+    "output": 0.5944,
+    "output_context": 0.009293
+   },
+   "range": [
+    0.35,
+    7.6
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6-luna-pro": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.01015,
+    "fresh_context": 0.0002276,
+    "cached": 0.0004697,
+    "output": 0.5944,
+    "output_context": 0.009293
+   },
+   "range": [
+    0.35,
+    7.6
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6-sol": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.04561,
+    "fresh_context": 0.001016,
+    "cached": 0.001823,
+    "output": 6.718,
+    "output_context": 0.0211
+   },
+   "range": [
+    0.19,
+    5.4
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6-sol-pro": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.04561,
+    "fresh_context": 0.001016,
+    "cached": 0.001823,
+    "output": 6.718,
+    "output_context": 0.0211
+   },
+   "range": [
+    0.19,
+    5.4
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6.1-sol": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.04561,
+    "fresh_context": 0.001016,
+    "cached": 0.001823,
+    "output": 6.718,
+    "output_context": 0.0211
+   },
+   "range": [
+    0.19,
+    5.4
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6.1-sol-pro": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.04561,
+    "fresh_context": 0.001016,
+    "cached": 0.001823,
+    "output": 6.718,
+    "output_context": 0.0211
+   },
+   "range": [
+    0.19,
+    5.4
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6.2-astra": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.2365,
+    "fresh_context": 0.005257,
+    "cached": 0.00618,
+    "output": 52.17,
+    "output_context": 0.02109
+   },
+   "range": [
+    0.33,
+    5.5
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6.2-astra-pro": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.2365,
+    "fresh_context": 0.005257,
+    "cached": 0.00618,
+    "output": 52.17,
+    "output_context": 0.02109
+   },
+   "range": [
+    0.33,
+    5.5
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6.2-sol": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.04561,
+    "fresh_context": 0.001016,
+    "cached": 0.001823,
+    "output": 6.718,
+    "output_context": 0.0211
+   },
+   "range": [
+    0.19,
+    5.4
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6.2-sol-pro": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.04561,
+    "fresh_context": 0.001016,
+    "cached": 0.001823,
+    "output": 6.718,
+    "output_context": 0.0211
+   },
+   "range": [
+    0.19,
+    5.4
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-6.3-astra": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.2365,
+    "fresh_context": 0.005257,
+    "cached": 0.00618,
+    "output": 52.17,
+    "output_context": 0.02109
+   },
+   "range": [
+    0.33,
+    5.5
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-oss-120b": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.005338,
+    "fresh_context": 7.815e-05,
+    "cached": 0.0002538,
+    "output": 0.3276,
+    "output_context": 0.006052
+   },
+   "range": [
+    0.4,
+    3.6
+   ],
+   "fit_error_pct": 1
+  },
+  "openai/gpt-oss-20b": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.002782,
+    "fresh_context": 4.083e-05,
+    "cached": 0.0001312,
+    "output": 0.1118,
+    "output_context": 0.002987
+   },
+   "range": [
+    0.46,
+    3.1
+   ],
+   "fit_error_pct": 2
+  },
+  "qwen/qwen-2.5-72b-instruct": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.1128,
+    "fresh_context": 0.001128,
+    "cached": 0.005154,
+    "output": 0.4538,
+    "output_context": 0.041
+   },
+   "range": [
+    0.52,
+    2.8
+   ],
+   "fit_error_pct": 12
+  },
+  "qwen/qwen3-14b": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.02213,
+    "fresh_context": 0.0007008,
+    "cached": 0.0007673,
+    "output": 0.09281,
+    "output_context": 0.02094
+   },
+   "range": [
+    0.53,
+    2.8
+   ],
+   "fit_error_pct": 15
+  },
+  "qwen/qwen3-235b-a22b": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.02149,
+    "fresh_context": 0.0004804,
+    "cached": 0.001039,
+    "output": 1.44,
+    "output_context": 0.01471
+   },
+   "range": [
+    0.36,
+    2.8
+   ],
+   "fit_error_pct": 1
+  },
+  "qwen/qwen3-30b-a3b": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.005051,
+    "fresh_context": 0.0001149,
+    "cached": 0.0002216,
+    "output": 0.3034,
+    "output_context": 0.01195
+   },
+   "range": [
+    0.37,
+    2.6
+   ],
+   "fit_error_pct": 2
+  },
+  "qwen/qwen3-32b": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.04954,
+    "fresh_context": 0.00155,
+    "cached": 0.001914,
+    "output": 0.2061,
+    "output_context": 0.03331
+   },
+   "range": [
+    0.53,
+    2.8
+   ],
+   "fit_error_pct": 13
+  },
+  "qwen/qwen3-8b": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.012,
+    "fresh_context": 0.00039,
+    "cached": 0.0003029,
+    "output": 0.05087,
+    "output_context": 0.019
+   },
+   "range": [
+    0.53,
+    2.8
+   ],
+   "fit_error_pct": 19
+  },
+  "qwen/qwen3-coder": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.03423,
+    "fresh_context": 0.000764,
+    "cached": 0.001666,
+    "output": 2.562,
+    "output_context": 0.01939
+   },
+   "range": [
+    0.37,
+    2.8
+   ],
+   "fit_error_pct": 1
+  },
+  "qwen/qwen3-coder-30b-a3b-instruct": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.005051,
+    "fresh_context": 0.0001149,
+    "cached": 0.0002216,
+    "output": 0.3034,
+    "output_context": 0.01195
+   },
+   "range": [
+    0.37,
+    2.6
+   ],
+   "fit_error_pct": 2
+  },
+  "qwen/qwen3-coder-480b-a35b-instruct-fp8": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.01705,
+    "fresh_context": 0.0003823,
+    "cached": 0.0008097,
+    "output": 1.4,
+    "output_context": 0.0194
+   },
+   "range": [
+    0.41,
+    3.3
+   ],
+   "fit_error_pct": 1
+  },
+  "qwen/qwen3.5-397b-a17b": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.01297,
+    "fresh_context": 6.982e-05,
+    "cached": 0.0007744,
+    "output": 0.688,
+    "output_context": 0.004854
+   },
+   "range": [
+    0.27,
+    4.8
+   ],
+   "fit_error_pct": 16
+  },
+  "x-ai/grok-4.5": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.07607,
+    "fresh_context": 0.001693,
+    "cached": 0.003061,
+    "output": 8.527,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.55,
+    4.2
+   ],
+   "fit_error_pct": 1
+  },
+  "x-ai/grok-4.6": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.07607,
+    "fresh_context": 0.001693,
+    "cached": 0.003061,
+    "output": 8.527,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.55,
+    4.2
+   ],
+   "fit_error_pct": 1
+  },
+  "x-ai/grok-4.7": {
+   "size": "assumed",
+   "wh": {
+    "fresh": 0.1065,
+    "fresh_context": 0.002371,
+    "cached": 0.004301,
+    "output": 10.34,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.57,
+    4.3
+   ],
+   "fit_error_pct": 1
+  },
+  "z-ai/glm-4.5": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.0312,
+    "fresh_context": 0.0006991,
+    "cached": 0.001488,
+    "output": 1.955,
+    "output_context": 0.0288
+   },
+   "range": [
+    0.38,
+    2.8
+   ],
+   "fit_error_pct": 1
+  },
+  "z-ai/glm-5": {
+   "size": "published",
+   "wh": {
+    "fresh": 0.02738,
+    "fresh_context": 0.0009153,
+    "cached": 0.001344,
+    "output": 2.237,
+    "output_context": 0.009599
+   },
+   "range": [
+    0.41,
+    3.8
+   ],
+   "fit_error_pct": 1
+  }
+ },
+ "unlisted": {
+  "flagship": {
+   "wh": {
+    "fresh": 0.07099,
+    "fresh_context": 0.001581,
+    "cached": 0.002854,
+    "output": 8.226,
+    "output_context": 0.02111
+   },
+   "range": [
+    0.35,
+    6.9
+   ],
+   "fit_error_pct": 1
+  },
+  "mid": {
+   "wh": {
+    "fresh": 0.03215,
+    "fresh_context": 0.0007179,
+    "cached": 0.0014,
+    "output": 3.063,
+    "output_context": 0.02112
+   },
+   "range": [
+    0.19,
+    5.7
+   ],
+   "fit_error_pct": 1
+  },
+  "small": {
+   "wh": {
+    "fresh": 0.006666,
+    "fresh_context": 0.0001497,
+    "cached": 0.00031,
+    "output": 0.2829,
+    "output_context": 0.006201
+   },
+   "range": [
+    0.37,
+    7.6
+   ],
+   "fit_error_pct": 2
+  }
+ },
+ "unlisted_rule": "For other closed models, by list price in USD per million output tokens: flagship from 20, mid from 5, else small."
+}
