@@ -323,7 +323,7 @@ def score_endpoint(ep: dict, at_iso: str | None = None,
     tc.require_text(model or ep.get("model_id") or "", provider, ep.get("workload"))
     tag = ep.get("tag") or provider.lower().replace(" ", "-")
     raw_q = ep.get("quantization")
-    ep_q = None if (not raw_q or str(raw_q).lower() == "unknown") else str(raw_q).lower()
+    ep_q = tc.known_precision(raw_q)
     tag_q = tc._quant_from_tag(tag)
     quant = ep_q or tag_q
 
@@ -1990,7 +1990,7 @@ def _reestimate_side(side: dict, rec: dict, usage: tuple[int, int, int], *,
     tag_v = (side.get("tag") if same_provider else tag) or prov.lower().replace(" ", "-")
     mdl = model or side.get("model")
     resolved = tc.resolve_model_id(mdl) if mdl else None
-    ep_q = side.get("quantization") if same_provider else None
+    ep_q = tc.known_precision(side.get("quantization")) if same_provider else None
     same_model = resolved == side.get("model")
     if _serving_recorded(side):
         regime, batch_req = side["serving_regime"] or "single_node", side["batch_requested"]

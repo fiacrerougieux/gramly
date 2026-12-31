@@ -318,22 +318,23 @@ LIFETIME_S = 5 * 365 * 24 * 3600
 # includes host and data centre (Google TPU cradle-to-grave, `embodied_includes_host_and_dc`).
 INFRA_EMBODIED_UPLIFT_BAND = (1.25, 1.325, 1.40)
 # Share of validation cases whose measured energy fell inside the modelled low-high energy range
-# (reports/Model validation.md §5: ML.ENERGY dense B200 78.4%, H100 92.2%, InferenceX MoE 95.0%).
-RANGE_COVERAGE = (0.78, 0.95)
+# (reports/Model validation.md §5: ML.ENERGY mixture-of-experts H100 64.2%, B200 88.9%; dense H100 92.2%, B200 78.4%;
+# InferenceX MoE 95.0%). These readings helped to set the estimate.
+RANGE_COVERAGE = (0.64, 0.95)
 # The same share on GPU readings that set none of the numbers: SweetSpot models of 7B and over, and the
 # Tsinghua benchmark (170 of 269, reports/Range check.md).
 OUTSIDE_RANGE_COVERAGE = 0.63
 # Default against whole-server AC meters (reports/MLPerf power validation.md, reports/Light load validation.md).
 WALL_CHECK = ("on 21 busy 8-GPU server runs across 6 systems, estimates before fleet idle averaged 3.8x the measured energy, "
-              "weighting systems equally (95% interval 2.4 to 6.0x, 1/21 in band); on one lightly loaded server they were about 30x too low "
-              "over a month (439 of 645 hours had no requests; about 11x in active hours)")
+              "weighting systems equally (95% interval 2.4 to 6.0x, 1/21 in band); on one lightly loaded server they were about 40x too low "
+              "over a month (439 of 645 hours had no requests; about 13x in active hours)")
 # Metered whole-server energy divided by the default estimate (without its idle allowance) at three loads:
 # (key, label, lowest, highest, where it was measured). Each pair is the spread of readings, not a confidence
 # interval, and no case is a best guess. scripts/headline_results.py --check recomputes the numbers.
 LOAD_SCENARIOS = (
     ("busy", "Busy benchmark servers", 0.098, 0.69, "21 benchmark runs at full load, 6 systems"),
-    ("moderate", "20 users on an H100 server", 0.94, 2.1, "one 8-GPU H100 server with 20 steady users, 8 runs"),
-    ("light", "Quiet H100 server", 2.8, 15.0, "three pooled bins at 30 or more output tokens/s, 117 hours on the same server"),
+    ("moderate", "20 users on an H100 server", 1.2, 2.1, "one 8-GPU H100 server with 20 steady users, 8 runs"),
+    ("light", "Quiet H100 server", 3.1, 18.0, "three pooled bins at 30 or more output tokens/s, 117 hours on the same server"),
 )
 LOAD_SCENARIO_NOTE = ("Illustrative: ranges of meter readings on a few NVIDIA servers, applied to this estimate. "
                       "We can't say how likely each one is, and together they are not an uncertainty range. "
@@ -1435,6 +1436,12 @@ def weighted_zone_mean(resolved_zones: list[str], values: list[float],
     return statistics.fmean(values), False
 
 
+def known_precision(value: object) -> str | None:
+    """A precision name we have a size for, or None. For logs and endpoint lists, where a new name must not stop the estimate."""
+    name = str(value or "").strip().lower()
+    return name if name in QUANT_TO_BITS else None
+
+
 def _quant_from_tag(endpoint_tag: str | None) -> str | None:
     if not endpoint_tag or "/" not in endpoint_tag:
         return None
@@ -1696,6 +1703,10 @@ def _streamed_speed_sensitivity_j(row: dict, streamed_tps: float | None) -> floa
     return round(_interp_curve(curve, clamped) * mult, 3)
 
 
+# The MI325X runs 4-bit weights in software. Its FP4 rows stand for that chip only, as in scripts/validate_model.py.
+IX_ROWS_NOT_TRANSFERRED = frozenset({("mi325x", 4)})
+
+
 def _pick_ix_row(rows: list[dict], gpu_family: str | None, scenario: str,
                  q_bits: int, strict_precision: bool, *,
                  target_hw_mid: float | None = None,
@@ -1707,8 +1718,10 @@ def _pick_ix_row(rows: list[dict], gpu_family: str | None, scenario: str,
         return None
     if gpu_family is not None:
         cands = [r for r in cands if r["gpu_family"] == gpu_family]
-        if not cands:
-            return None
+    else:
+        cands = [r for r in cands if (r["gpu_family"], QUANT_TO_BITS.get(r["precision"], 16)) not in IX_ROWS_NOT_TRANSFERRED]
+    if not cands:
+        return None
     # Prefer requested scenario, else fall back to the other scenario
     sc_cands = [r for r in cands if r["scenario"] == scenario]
     cands = sc_cands or cands
@@ -3298,15 +3311,23 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     t_in_uncached = max(0, t_in - t_cached)
 
     # Quantization: explicit > generation record > endpoint tag > model native default > 16-bit default.
-    gen_q = gen.get("quantization")
-    if gen_q and str(gen_q).lower() == "unknown":
-        gen_q = None
+    if quantization is not None:
+        quantization = str(quantization).strip().lower()
+        if quantization in ("", "unknown"):
+            quantization = None
+        elif quantization not in QUANT_TO_BITS:
+            raise ValueError(f"Unknown quantization {quantization!r}; use one of {', '.join(QUANT_TO_BITS)}")
+    gen_q = str(gen.get("quantization") or "").strip().lower()
+    if gen_q and gen_q not in QUANT_TO_BITS:
+        if gen_q != "unknown":
+            notes.append(f"reported precision {gen_q!r} is not one we know; treated as unreported")
+        gen_q = ""
     tag_q = _quant_from_tag(endpoint_tag)
     nat_q = MODEL_NATIVE_QUANT.get(model)
     if quantization:
         q_str, quant_source = quantization, "user"
     elif gen_q:
-        q_str, quant_source = str(gen_q), "openrouter"
+        q_str, quant_source = gen_q, "openrouter"
     elif tag_q:
         q_str, quant_source = tag_q, "endpoint_tag"
     elif nat_q:

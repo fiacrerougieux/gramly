@@ -171,11 +171,11 @@ class RouterTests(unittest.TestCase):
                                         serving_regime="single_node", **{"hardware_class": "h200", **kw})
 
         best = endpoint("best", 1.0)
-        tie = router.confidence_tie_set([best, endpoint("near", 2.0), endpoint("far", 3.0)])
+        tie = router.confidence_tie_set([best, endpoint("near", 1.7), endpoint("far", 3.0)])
         self.assertGreaterEqual(tie["min_prob_lower"], 0.85)   # the score alone would recommend it
         self.assertTrue(tie["abstain"])
         self.assertEqual((tie["tie_tags"], tie["load_ties"]), (["best", "near"], ["near"]))
-        table = router.format_table([best, endpoint("near", 2.0)])
+        table = router.format_table([best, endpoint("near", 1.7)])
         self.assertIn("Moderate server load could reverse 1 more.", table)
         self.assertNotIn("Recommended OpenRouter provider filter", table)
         self.assertIn("Conservative upper-bound pick only", table)

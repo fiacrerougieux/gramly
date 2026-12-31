@@ -42,11 +42,17 @@ class Tsinghua(unittest.TestCase):
                                     hardware="h100", apply_idle=False)
         self.assertAlmostEqual(ts.predict(row, meta)["mid"] * tc.IT_TO_GPU_RATIO, est["it_wh_mid"] * 3600 / out)
 
-    def test_sensitivity_check_leaves_the_estimator_untouched(self):
-        table = ts.nvidia_only()
-        self.assertFalse(any(r["gpu_family"].startswith("mi") for r in table[ts.GPT_OSS]["rows"]))
-        self.assertTrue(any(r["gpu_family"].startswith("mi") for r in tc.INFERENCEX_POWER[ts.GPT_OSS]["rows"]))
-        self.assertTrue(all(e["rows"] for e in table.values()))
+    def test_the_amd_run_made_gpt_oss_worse_here_and_on_other_data(self):
+        def oss():
+            return [r for r in ts.score(self.data) if r["id"] == ts.GPT_OSS]
+        now, other = oss(), ts.mlenergy_ratios()
+        with ts.with_amd_run():
+            old, old_other = oss(), ts.mlenergy_ratios()
+        self.assertEqual(({r["source"] for r in old}, {r["source"] for r in now}), ({"mi325x"}, {"h200"}))
+        self.assertGreater(len(other), 5)
+        for a, b in [*zip(other, old_other, strict=True), *((x["ratio"], y["ratio"]) for x, y in zip(now, old, strict=True))]:
+            self.assertTrue(1 < a < b)
+        self.assertTrue(tc.IX_ROWS_NOT_TRANSFERRED)
 
     def test_error_measures(self):
         self.assertAlmostEqual(ts.typical([2, 0.5]), 2)

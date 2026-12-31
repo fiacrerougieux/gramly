@@ -9,7 +9,6 @@ The benchmark reads GPU sensors only, so this tests the GPU part of the estimate
 from __future__ import annotations
 
 import argparse
-import copy
 import json
 import math
 from pathlib import Path
@@ -25,7 +24,6 @@ DATA = ROOT / "data/tsinghua_gpu_energy.json"
 MLENERGY = ROOT / "data/mlenergy_v3.json"
 REPORT = ROOT / "reports/Tsinghua GPU validation.md"
 TASKS = {"chat": "Chat", "code": "Code completion"}
-AMD = ("mi",)
 GPT_OSS = "openai/gpt-oss-120b"
 
 
@@ -40,10 +38,12 @@ def reply_tokens(row: dict, meta: dict) -> float:
 
 def predict(row: dict, meta: dict) -> dict:
     """GPU joules per output token at the default batch. The band keeps the estimator's server-overhead spread."""
-    out, given = reply_tokens(row, meta), meta["input_tokens"][row["task"]]
-    total, active, bits = row["total_b"], row["active_b"], row["bits"]
-    ls, _ = tc.model_context_profile(row["id"], total, active)
-    est = tc.estimate_it_energy(row["id"], None, total, active, out, given, 0, tc._pred_duration_s(active, out, given, 0, bits, ls),
+    return gpu_band(row["id"], row["total_b"], row["active_b"], row["bits"], reply_tokens(row, meta), meta["input_tokens"][row["task"]])
+
+
+def gpu_band(model: str, total: float, active: float, bits: int, out: float, given: float) -> dict:
+    ls, _ = tc.model_context_profile(model, total, active)
+    est = tc.estimate_it_energy(model, None, total, active, out, given, 0, tc._pred_duration_s(active, out, given, 0, bits, ls),
                                 bits, "user", False, hardware="h100", apply_idle=False)
     source = (est["inferencex_row"] or {}).get("gpu_family") if "gpu_measured" in est["energy_basis"] else None
     server = tc.hw_it_to_gpu_ratio(source) if source else tc.IT_TO_GPU_RATIO
@@ -63,13 +63,9 @@ def score(data: dict) -> list[dict]:
     return result
 
 
-def nvidia_only() -> dict:
-    """The measured-row table without AMD rows, for the sensitivity check only."""
-    table = copy.deepcopy(tc.INFERENCEX_POWER)
-    for entry in table.values():
-        rows = [r for r in entry["rows"] if not r["gpu_family"].startswith(AMD)]
-        entry["rows"] = rows or entry["rows"]
-    return table
+def with_amd_run():
+    """The estimator as it was when AMD's 4-bit MI325X run could stand in for an NVIDIA chip."""
+    return patch.object(tc, "IX_ROWS_NOT_TRANSFERRED", frozenset())
 
 
 def typical(ratios: list[float]) -> float:
@@ -98,17 +94,24 @@ def mlenergy_gpt_oss() -> dict[int, float]:
     return found
 
 
+def mlenergy_ratios() -> list[float]:
+    """Default estimate over the reading, for each ML.ENERGY gpt-oss-120b run on H100s with 16 to 256 at once."""
+    return [gpu_band(GPT_OSS, *tc.MODELS[GPT_OSS], 4, r["avg_output_len"], 300)["mid"] / r["energy_per_token_joules"]
+            for r in json.loads(MLENERGY.read_text(encoding="utf-8"))["rows"]
+            if r["openrouter_id"] == GPT_OSS and r["gpu_model"] == "H100" and 16 <= r["max_num_seqs"] <= 256]
+
+
 def report(data: dict) -> str:
     rows = score(data)
-    with patch.object(tc, "INFERENCEX_POWER", nvidia_only()):
-        alt = score(data)
+    other = mlenergy_ratios()
+    with with_amd_run():
+        old, old_other = score(data), mlenergy_ratios()
     by = {t: [r for r in rows if r["task"] == t] for t in TASKS}
     ratios = [r["ratio"] for r in rows]
     req_ratios = [r["req_ratio"] for r in rows]
     rest = [r["ratio"] for r in rows if r["id"] != GPT_OSS]
     oss = [r for r in rows if r["id"] == GPT_OSS]
-    alt_oss = [r for r in alt if r["id"] == GPT_OSS]
-    moved = sorted({r["model"] for r, a in zip(rows, alt, strict=True) if abs(r["ratio"] / a["ratio"] - 1) > 0.005})
+    old_oss = [r["ratio"] for r in old if r["id"] == GPT_OSS]
     ml = mlenergy_gpt_oss()
     table = {r["gpu_family"]: r["gpu_j_p50"] for r in tc.INFERENCEX_POWER[GPT_OSS]["rows"] if r["scenario"] == "1k/1k"}
     slow = min(next(r for r in tc.INFERENCEX_POWER[GPT_OSS]["rows"] if r["scenario"] == "1k/1k" and r["gpu_family"] == "h200")["curve_gpu"])
@@ -141,15 +144,14 @@ def report(data: dict) -> str:
           f"{r['method']}{' (' + r['source'].upper() + ')' if r['source'] else ''} |" for r in sorted(rows, key=lambda r: (r["task"], -r["ratio"]))), "",
         "## Why gpt-oss-120b is so high", "",
         f"The default is {min(r['ratio'] for r in oss):.1f} to {max(r['ratio'] for r in oss):.1f} times the reading. "
-        f"The measured table has no H100 row for this model, so the estimator scales one from another GPU. It picks the {oss[0]['source'].upper()}, "
-        f"which reads {table[oss[0]['source']]:.2f} J/token at the median, over the H200 at {table['h200']:.2f}. "
-        "The rule takes the GPU whose assumed efficiency is closest to the H100's and ignores the maker.", "",
-        f"**That is only part of the gap.** With NVIDIA rows only, the default is still {min(r['ratio'] for r in alt_oss):.1f} to {max(r['ratio'] for r in alt_oss):.1f} times the reading. "
+        f"The measured table has no H100 row for this model, so the estimator scales one from another GPU, the {oss[0]['source'].upper()}. "
         f"The table stores the median over all tested speeds, and many of those serve few users fast. On the H200, energy falls from {table['h200']:.2f} J/token at the median "
         f"to {slow[1]:.2f} at the slowest setting ({slow[0]:.0f} tokens/s per user). ML.ENERGY reads {ml[64]:.2f} on H100s at 64 sequences and {ml[128]:.2f} at 128, close to Tsinghua.", "",
-        f"Dropping AMD rows changes {len(moved)} of the {len({r['model'] for r in rows})} models here ({', '.join(moved)}). "
-        f"Typical error over all runs would go from {typical(ratios):.2f} to {typical([r['ratio'] for r in alt]):.2f} times. "
-        "**The rule is unchanged.** We found this by looking at these runs, so they cannot also prove a fix. It needs its own change and a check on other data.", "",
+        f"**It used to be worse.** Until December 2026 the estimator picked a 4-bit run on an AMD MI325X, which reads {table['mi325x']:.2f} J/token at the median. "
+        "That chip handles 4-bit weights in software, so its run says little about an NVIDIA chip, and now it only answers for its own chip. "
+        f"The default was {min(old_oss):.1f} to {max(old_oss):.1f} times the reading before that, and typical error over all runs was {typical([r['ratio'] for r in old]):.2f} times. "
+        f"We found this by looking at these runs, so we also checked {len(other)} ML.ENERGY runs of gpt-oss-120b on H100s, with 16 to 256 requests at once. "
+        f"There the average ratio went from {bias(old_other):.1f} to {bias(other):.1f}. That is better and still too high.", "",
         f"Without gpt-oss-120b, typical error is {typical(rest):.2f} times.", "",
         "## Starting and stopping the server", "",
         f"Counting startup and shutdown, GPU energy was a median {cycle['chat']:.1f} times the request energy for chat ({data['_meta']['requests']['chat']} requests) "

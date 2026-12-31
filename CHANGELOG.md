@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **gpt-oss-120b on an H100 or H800 no longer borrows an AMD run.** We scaled it from a 4-bit run on an AMD MI325X, a chip that handles 4-bit weights in software. It now uses the H200 run. For 1,500 tokens in and 500 out the estimate falls 27%, from 0.48 to 0.35 Wh. The calculator could call a B200 "Lower carbon" on the strength of that run.
+- **On our one quiet server we are about 40 times too low, not 30.** Most of its traffic is gpt-oss-120b, so the AMD run was hiding part of the gap. The quiet and 20-user ranges next to our estimates move too, to 3.1 to 18 and 1.2 to 2.1 times. The [experimental load model](reports/Load%20model.md) no longer passes its own test: it ties with constant power at one of four loads. It isn't used in any estimate.
+- **We quoted our ranges too kindly.** They hold 64% to 95% of the readings we fitted, not 78% to 95%. We had left out mixture-of-experts models on H100 GPUs, where they hold 34 of 53 and most misses are too high.
+- An unknown precision name now gives an error, or a note when it comes from a log. It used to count as 16-bit without saying so.
+- The calculator now caps slow answers as Python does, so manufacturing emissions match below about 20 tokens per second.
 - **New illustrated note: [Inside a model](https://fiacrerougieux.github.io/gramly/inside.html).** Pick one of nine open models, including four newer ones (DeepSeek V4.1 Flash, GLM-5.3-Flash, MiniMax-M3.1-Flash and Kimi K3.1 Pro), and see where the electricity for one token goes: weights, maths, the KV cache and, for expert models, a part we can't explain. Sliders change the length of the conversation and how many people share the chips. It uses the estimator's formulas, except that Qwen3 30B A3B and gpt-oss-120b use their own H100 readings where the calculator uses one average for all expert models, and one person reads exactly the experts their token uses. No estimates change elsewhere. For models with sparse attention, the page separates the notes stored from the notes read. That reading is worked out from the published design, not measured.
 - Checked Anthropic's prospectuses and DigitalOcean's 2025 annual filing. Neither gives measured energy, so no grades change. Anthropic must report its emissions for 2026.
 

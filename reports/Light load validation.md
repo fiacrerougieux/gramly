@@ -1,6 +1,6 @@
 # Gramly against a lightly loaded LLM server
 
-One research server with eight H100s used **88 joules per output token** over 645 metered hours. The default estimate before fleet idle for the same traffic is 2.7, or 3% of the reading. The server had no requests in 439 of those hours and still drew about 2,526 W.
+One research server with eight H100s used **88 joules per output token** over 645 metered hours. The default estimate before fleet idle for the same traffic is 2.2, or 3% of the reading. The server had no requests in 439 of those hours and still drew about 2,526 W.
 
 This is the reverse of the [benchmark result](MLPerf%20power%20validation.md), where busy servers used about a quarter of the default. Workload, hardware, software and allocation period also differ. The comparison cannot isolate load.
 
@@ -10,21 +10,21 @@ This is the reverse of the [benchmark result](MLPerf%20power%20validation.md), w
 
 | Output tokens/s | Hours | Server W | J/token, whole server | J/token above idle | Default low / mid / high | Default ÷ whole server |
 |---|---:|---:|---:|---:|---|---:|
-| 0 to 1 | 39 | 2,536 | 5,075 | n/a | 1.0 / 3.2 / 8.3 | 0.00063 |
-| 1 to 3 | 25 | 2,542 | 1,410 | n/a | 1.2 / 3.5 / 8.7 | 0.0025 |
-| 3 to 10 | 13 | 2,559 | 428 | n/a | 1.3 / 4.0 / 9.4 | 0.0092 |
-| 10 to 30 | 12 | 2,595 | 144 | n/a | 1.1 / 3.3 / 8.0 | 0.023 |
-| 30 to 100 | 34 | 2,714 | 39.1 | 2.7 | 0.9 / 2.6 / 7.5 | 0.068 |
-| 100 to 300 | 70 | 2,851 | 19.4 | 2.2 | 1.0 / 2.8 / 7.6 | 0.15 |
-| over 300 | 13 | 3,218 | 6.9 | 1.5 | 0.9 / 2.5 / 6.9 | 0.36 |
+| 0 to 1 | 39 | 2,536 | 5,075 | n/a | 1.0 / 2.3 / 4.7 | 0.00045 |
+| 1 to 3 | 25 | 2,542 | 1,410 | n/a | 1.1 / 2.6 / 5.4 | 0.0018 |
+| 3 to 10 | 13 | 2,559 | 428 | n/a | 1.3 / 2.9 / 6.2 | 0.0068 |
+| 10 to 30 | 12 | 2,595 | 144 | n/a | 1.1 / 2.5 / 5.4 | 0.017 |
+| 30 to 100 | 34 | 2,714 | 39.1 | 2.7 | 0.9 / 2.1 / 4.5 | 0.055 |
+| 100 to 300 | 70 | 2,851 | 19.4 | 2.2 | 0.9 / 2.2 / 4.5 | 0.11 |
+| over 300 | 13 | 3,218 | 6.9 | 1.5 | 1.0 / 2.2 / 4.9 | 0.32 |
 
-The quiet scenario pools 117 hours into 3 rate bins. Individual hourly meter/estimate ratios span 1.69 to 33.55 (median 10.07). 20 fall outside the rounded range of pooled ratios.
+The quiet scenario pools 117 hours into 3 rate bins. Individual hourly meter/estimate ratios span 2.17 to 43.02 (median 12.46). 25 fall outside the rounded range of pooled ratios.
 
 From the lightest to the busiest group, server power rises by 27%. Energy per token falls because the same power is shared among more tokens.
 
 Whole-server energy includes GPUs holding the other models. Energy above idle removes the 2,526 W estimated baseline. Other changes in server activity can enter the residual. It is omitted below 30 tokens/s, where it is smaller than the variation in idle power (2,502 to 2,560 W).
 
-Imputing 100, 500 or 1,500 reply tokens while preserving each hourly prompt ratio gives 2.55, 2.71, 3.04 predicted J/token respectively. A 20 W baseline shift changes the monthly residual by 0.68 J/token. The log cannot identify request-level errors.
+Imputing 100, 500 or 1,500 reply tokens while preserving each hourly prompt ratio gives 2.15, 2.20, 2.32 predicted J/token respectively. A 20 W baseline shift changes the monthly residual by 0.68 J/token. The log cannot identify request-level errors.
 
 ## gpt-oss-120B alone
 
@@ -32,25 +32,25 @@ These hours have at least 99% of output from one model. The other two models are
 
 | Output tokens/s | Hours | Server W | J/token, whole server | J/token above idle | Default low / mid / high | Default ÷ whole server |
 |---|---:|---:|---:|---:|---|---:|
-| 0 to 1 | 26 | 2,535 | 3,981 | n/a | 0.9 / 3.0 / 8.0 | 0.00076 |
-| 1 to 3 | 18 | 2,535 | 1,506 | n/a | 1.1 / 3.5 / 8.8 | 0.0023 |
-| 3 to 10 | 7 | 2,548 | 397 | n/a | 1.3 / 4.4 / 10.0 | 0.011 |
-| 10 to 30 | 7 | 2,552 | 151 | n/a | 1.0 / 3.4 / 8.2 | 0.023 |
-| 30 to 100 | 27 | 2,655 | 37.9 | 1.8 | 0.8 / 2.4 / 7.1 | 0.063 |
-| 100 to 300 | 56 | 2,753 | 20.0 | 1.6 | 0.8 / 2.7 / 7.4 | 0.13 |
-| over 300 | 3 | 3,085 | 4.3 | 0.8 | 0.7 / 2.2 / 6.7 | 0.51 |
+| 0 to 1 | 26 | 2,535 | 3,981 | n/a | 0.9 / 2.1 / 4.0 | 0.00052 |
+| 1 to 3 | 18 | 2,535 | 1,506 | n/a | 1.0 / 2.3 / 4.5 | 0.0015 |
+| 3 to 10 | 7 | 2,548 | 397 | n/a | 1.2 / 2.7 / 5.1 | 0.0067 |
+| 10 to 30 | 7 | 2,552 | 151 | n/a | 1.0 / 2.2 / 4.2 | 0.014 |
+| 30 to 100 | 27 | 2,655 | 37.9 | 1.8 | 0.8 / 1.8 / 3.5 | 0.048 |
+| 100 to 300 | 56 | 2,753 | 20.0 | 1.6 | 0.8 / 1.9 / 3.7 | 0.095 |
+| over 300 | 3 | 3,085 | 4.3 | 0.8 | 0.7 / 1.7 / 3.3 | 0.4 |
 
 Qwen3-VL and Llama 4 Scout have too few single-model hours for a curve.
 
 ## The same server with 20 users
 
-[The dataset's authors](https://arxiv.org/abs/2611.22160) also ran three models at a steady 20 users for 15 minutes each (Table VI). The default gives 0.47 to 1.06 times the reading, and is typically off by 1.35 times. That sits between the quiet hours above and the busy benchmark servers.
+[The dataset's authors](https://arxiv.org/abs/2611.22160) also ran three models at a steady 20 users for 15 minutes each (Table VI). The default gives 0.47 to 0.83 times the reading, and is typically off by 1.46 times. That sits between the quiet hours above and the busy benchmark servers.
 
 | Model | GPUs used | Output tokens/s | Server W | J/token | Default low / mid / high | Default ÷ server |
 |---|---:|---:|---:|---:|---|---:|
-| gpt_oss_120b | 2 of 8 | 1,478 | 3,087 | 2.09 | 0.7 / 2.2 / 6.9 | 1.06 |
-| gpt_oss_120b | 4 of 8 | 1,502 | 3,406 | 2.27 | 0.7 / 2.2 / 6.9 | 0.97 |
-| gpt_oss_120b | 8 of 8 | 1,491 | 4,134 | 2.77 | 0.7 / 2.2 / 6.9 | 0.80 |
+| gpt_oss_120b | 2 of 8 | 1,478 | 3,087 | 2.09 | 0.8 / 1.7 / 3.3 | 0.83 |
+| gpt_oss_120b | 4 of 8 | 1,502 | 3,406 | 2.27 | 0.8 / 1.7 / 3.3 | 0.76 |
+| gpt_oss_120b | 8 of 8 | 1,491 | 4,134 | 2.77 | 0.8 / 1.7 / 3.3 | 0.62 |
 | llama4_scout | 2 of 8 | 928 | 2,940 | 3.17 | 0.9 / 2.0 / 4.7 | 0.63 |
 | llama4_scout | 4 of 8 | 1,048 | 3,359 | 3.20 | 0.9 / 2.0 / 4.7 | 0.62 |
 | llama4_scout | 8 of 8 | 974 | 4,101 | 4.21 | 0.9 / 2.0 / 4.7 | 0.47 |
@@ -59,16 +59,16 @@ Qwen3-VL and Llama 4 Scout have too few single-model hours for a curve.
 
 Adding GPUs barely raises output at this load, so energy per token goes up. The default does not know how many GPUs are in use. From GPU power, the server conversion gives 0.99 to 1.05 times the server's own sensor. Reply limits were 1,000 to 2,000 tokens. We assume 1,500 out and 500 in, assume the paper's token rates count output tokens, and note that Table VI's energy figures are rounded to 0.01 Wh per 1,000 tokens. This is the same server, so it adds load levels and not another system.
 
-**AMD row inflation on gpt-oss-120b:** Gramly's H100 estimate for `gpt-oss-120b` scales an AMD MI325X row (see [Tsinghua GPU validation](Tsinghua%20GPU%20validation.md)), which lifts the default and hides how low it is at light load. With NVIDIA rows only, `gpt-oss-120b` falls from 0.80–1.06× to 0.62–0.83× of the reading, and typical error across all eight runs rises from 1.35× to 1.46×.
+**These look worse than they did, and that is right.** Until December 2026 the H100 estimate for gpt-oss-120b came from an AMD run that reads far too high (see [Tsinghua GPU validation](Tsinghua%20GPU%20validation.md)). That hid part of how low we are at light load. The estimate for this model was 0.80 to 1.06 times the reading and is now 0.62 to 0.83. Typical error over the eight runs went from 1.35 to 1.46 times.
 
 ## Totals
 
 | Period | Hours | Measured J/token | Default | Default with idle allowance |
 |---|---:|---:|---:|---:|
-| All metered hours | 645 | 87.5 | 2.7 | 3.0 |
-| Hours with requests | 206 | 29.4 | 2.7 | 3.0 |
+| All metered hours | 645 | 87.5 | 2.2 | 2.4 |
+| Hours with requests | 206 | 29.4 | 2.2 | 2.4 |
 
-The idle allowance is the estimator's fleet average. It was never meant for a server this quiet. With NVIDIA rows only (excluding the AMD MI325X row for `gpt-oss-120b`), the whole-month default drops from 2.7 to 2.2 J/token, so the shortfall widens from about 32× to about 40×.
+The idle allowance is the estimator's fleet average. It was never meant for a server this quiet. With the AMD run the whole-month default was 2.7 J/token, so the shortfall looked like 32 times. It is about 40.
 
 ## Why we quote different factors for this server
 
@@ -76,10 +76,10 @@ They all come from the same readings, but they measure different things.
 
 | Figure | What it is |
 |---|---|
-| about 32× too low | All energy over all 645 hours, idle hours included, against the default for all the tokens |
-| about 11× too low | The same, for the 206 hours with requests |
-| 46× typical error | Every later hour with requests counts the same (189 hours), so the many hours with very few tokens dominate |
-| 2.8× to 15× too low | Only hours at 30 or more output tokens/s, grouped by rate. The calculator's quiet server case uses this one |
+| about 40× too low | All energy over all 645 hours, idle hours included, against the default for all the tokens |
+| about 13× too low | The same, for the 206 hours with requests |
+| 60× typical error | Every later hour with requests counts the same (189 hours), so the many hours with very few tokens dominate |
+| 3.1× to 18× too low | Only hours at 30 or more output tokens/s, grouped by rate. The calculator's quiet server case uses this one |
 
 None of these include the idle allowance.
 
@@ -95,14 +95,14 @@ Each cell is the typical error, then the average ratio of estimate to meter.
 
 | Output tokens/s | Hours or runs | Default | Idle power only | Constant power | Idle plus default |
 |---|---:|---:|---:|---:|---:|
-| Under 30 | 75 | 622×, 0.0016 | 1.01×, 0.99 | 1.07×, 1.07 | 1.01×, 1.00 |
-| 30 to 100 | 34 | 15.6×, 0.064 | 1.07×, 0.93 | 1.04×, 1.01 | 1.02×, 1.00 |
-| 100 to 300 | 67 | 7.57×, 0.13 | 1.12×, 0.90 | 1.05×, 0.97 | 1.05×, 1.04 |
-| Over 300 | 13 | 2.81×, 0.36 | 1.27×, 0.79 | 1.18×, 0.85 | 1.17×, 1.15 |
-| All later hours | 189 | 46.4×, 0.022 | 1.08×, 0.93 | 1.06×, 1.01 | 1.04×, 1.02 |
-| 20 steady users | 8 | 1.35×, 0.75 | 1.43×, 0.70 | 1.32×, 0.76 | 1.46×, 1.46 |
+| Under 30 | 75 | 823×, 0.0012 | 1.01×, 0.99 | 1.07×, 1.07 | 1.01×, 1.00 |
+| 30 to 100 | 34 | 19.7×, 0.051 | 1.07×, 0.93 | 1.04×, 1.01 | 1.02×, 0.99 |
+| 100 to 300 | 67 | 10.1×, 0.099 | 1.12×, 0.90 | 1.05×, 0.97 | 1.02×, 1.00 |
+| Over 300 | 13 | 3.13×, 0.32 | 1.27×, 0.79 | 1.18×, 0.85 | 1.15×, 1.11 |
+| All later hours | 189 | 60.2×, 0.017 | 1.08×, 0.93 | 1.06×, 1.01 | 1.02×, 1.00 |
+| 20 steady users | 8 | 1.46×, 0.68 | 1.43×, 0.70 | 1.32×, 0.76 | 1.39×, 1.39 |
 
-Constant power is typically off by 1.06× on later hours, and stays between 1.06× and 1.07× if the first 3, 10 or 14 days are used instead. Idle plus default scores 1.04×, but its lead comes from hours below 100 tokens/s. With 20 steady users, constant power is off by 1.32× and idle plus default by 1.46×. Neither rule carries over to a busier load on the same machine.
+Constant power is typically off by 1.06× on later hours, and stays between 1.06× and 1.07× if the first 3, 10 or 14 days are used instead. Idle plus default scores 1.02×, but its lead comes from hours below 100 tokens/s. With 20 steady users, constant power is off by 1.32× and idle plus default by 1.39×. Neither rule carries over to a busier load on the same machine.
 
 So a low error on quiet hours is weak evidence for a detailed model. The [measurement pilot](../studies/server_meter/README.md) scores every model against constant power, with measured and forecast throughput kept apart.
 

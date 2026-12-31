@@ -2,11 +2,11 @@
   "method_version": "1.1.0",
   "index_version": "0.14.0-2026-12-31",
   "snapshot": "2026-12-05",
-  "audit_digest": "1ec5c2005eacb970a1f7516ee5c40b847029a6e0c5bdea016b261191d426b754",
+  "audit_digest": "8de8391b63b416ed7540bf20bcb9616799e57c97d3bdcb776283fc214558480b",
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "113ef9c9fcfdc5f4a76348e5bc1d0569c9b824fe32e40e1251de1fbf2e802f29",
+      "sha256": "d1817cacb2a38eead1cfdd3a8a212e728e615be988173e49361a5a2ef2bff993",
       "scope": "Company grades and provider links"
     },
     {
@@ -16,7 +16,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "c0da78e3d4539b8567481937abd24d30f1b443a73ffe2a26d805004e914cb96c",
+      "sha256": "b568e9aeb8d1a853a10fb9977674bcd6fa0f6f85a22d51a6fec7ced291b55952",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {
@@ -36,7 +36,7 @@
     },
     {
       "path": "scripts/validate_light_load.py",
-      "sha256": "c1f68834fdd4bb600aa74161ef3fe473be200c5ad796596da91a5ee54be26ed1",
+      "sha256": "efcf309aab1cfec5fea2de4b09cae63ec2ae329ac81e1414af86e794c0d607cf",
       "scope": "Meter filter and measured idle baseline"
     },
     {
@@ -74,6 +74,6 @@
     "fields.csv": "1eb0e02296ace7a5693fe0f49fde8aa5d5d058f9c1be63a19d412af04520faff",
     "factors.csv": "b516c6b7a4cfc81d3c3ac1dad74f8e2372283386ec33362e99501a75aeef1eb7",
     "decisions.csv": "73d60598c7526a0647f3d181b292da45af8c66e6d9b452da2621db51db841c93",
-    "evidence.json": "3d613d41b74e20526314f4ea2246ae205cc07394835542af38a25306bbae4e53"
+    "evidence.json": "dd8b5525ad290909be196e0054f62b2c1824cb288c8b0fefa459ddd46e47765b"
   }
 }

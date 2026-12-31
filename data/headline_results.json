@@ -33,8 +33,8 @@
   "pooled_bins": 3,
   "hours": 645,
   "hours_without_requests": 439,
-  "month_times_low": 32.3,
-  "active_times_low": 10.9
+  "month_times_low": 39.8,
+  "active_times_low": 13.4
  },
  "load_scenarios": {
   "busy": {
@@ -47,15 +47,15 @@
   },
   "moderate": {
    "times_default": [
-    0.94,
+    1.2,
     2.1
    ],
    "runs": 8
   },
   "light": {
    "times_default": [
-    2.8,
-    15.0
+    3.1,
+    18.0
    ],
    "hours": 117
   }

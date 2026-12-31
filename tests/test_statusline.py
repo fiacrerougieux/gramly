@@ -64,7 +64,7 @@ class StatuslineTests(unittest.TestCase):
     def test_short_prints_only_the_full_range(self):
         data = {"calls": 2, "failed_calls": 0, "lo_g": 0.5, "mid_g": 1.11, "hi_g": 20.0}
         self.assertEqual(statusline.format_short(data), "CO2e 0.10 g-20.0 g")
-        self.assertEqual(statusline.format_short({**data, "hi_g": 2.0}), "CO2e 0.10 g-15.0 g")
+        self.assertEqual(statusline.format_short({**data, "hi_g": 2.0}), "CO2e 0.10 g-18.0 g")
         self.assertEqual(statusline.format_short({**data, "mid_g": 0.0}), "CO2e 0 g")
         self.assertEqual(statusline.format_short({**data, "failed_calls": 2}), "CO2e n/a")
         out = io.StringIO()

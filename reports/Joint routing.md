@@ -70,4 +70,4 @@ One request per model at the fixed minimum-mean picks, regardless of abstention.
 
 Each scenario uses 10,000 draws with seed 20261222. The maximum Monte Carlo standard error for a single win share is 0.50 percentage points. This excludes uncertainty about the assumptions. Validate against future paired meter readings with recorded locations, prices and latency before changing thresholds.
 
-Run `python3 scripts/no_network.py -- python3 scripts/routing_study.py --check` to replay the audit and simulations. Use `--write` for the report and JSON/CSV under `research_notes/Joint routing/`. Audit result digest is `1ec5c2005eacb970a1f7516ee5c40b847029a6e0c5bdea016b261191d426b754`.
+Run `python3 scripts/no_network.py -- python3 scripts/routing_study.py --check` to replay the audit and simulations. Use `--write` for the report and JSON/CSV under `research_notes/Joint routing/`. Audit result digest is `8de8391b63b416ed7540bf20bcb9616799e57c97d3bdcb776283fc214558480b`.

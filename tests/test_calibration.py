@@ -164,6 +164,15 @@ class CalibrationTests(unittest.TestCase):
                     self.assertLessEqual(j, prev_j * 1.05, f"Non-monotonic unflagged bump in {key} at B={r['max_num_seqs']}")
                 prev_j = j
 
+    def test_amd_fp4_run_answers_for_its_own_chip_only(self):
+        call = {"model": "openai/gpt-oss-120b", "provider_name": "DeepInfra", "native_tokens_prompt": 1500, "native_tokens_completion": 500}
+        rows = json.loads((DATA / "inferencex_power.json").read_text())["models"]["openai/gpt-oss-120b"]["rows"]
+        self.assertIn(("mi325x", "fp4"), {(r["gpu_family"], r["precision"]) for r in rows})
+        for chip in ("h100", "h800"):
+            fp = tc.footprint(call, hardware=chip, offline=True)
+            self.assertEqual(fp.inferencex_benchmark["gpu_family"], "h200", chip)
+        self.assertEqual(tc.footprint(call, hardware="mi325x", offline=True).inferencex_benchmark["gpu_family"], "mi325x")
+
     def test_dense_vs_mlenergy(self):
         """Tier-4 dense GPU decode (H100 & B200 via mult_dense) must track ML.ENERGY v3 lm-arena-chat
         sweeps within [0.65x, 1.50x] at batch 64 and at the minimum-energy batch."""
@@ -525,7 +534,7 @@ class CalibrationTests(unittest.TestCase):
             self.assertEqual(scores(), baseline)
         self.assertEqual(baseline[1]["all_n"], 60)
         self.assertTrue(all(r["boundary"] == "gpu" for r in baseline[0]["rows"]))
-        groups = [baseline[2][k] for k in ("dense_h100_B16_256", "dense_b200_B16_256",
+        groups = [baseline[2][k] for k in ("dense_h100_B16_256", "dense_b200_B16_256", "moe_h100_B16_256", "moe_b200_B16_256",
                                            "inferencex_moe_tier4_p50")]
         rates = [round(g["hits"] / g["n"], 2) for g in groups]
         self.assertEqual((min(rates), max(rates)), tc.RANGE_COVERAGE)

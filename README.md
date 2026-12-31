@@ -39,17 +39,17 @@ Ask your supplier which region serves your requests. In [our disclosure study](h
 **Do not use them for formal emissions reporting.** We see large errors at different server loads. Hardware, software and workload also differ between these tests.
 
 - **Busy servers: we estimate too much.** In a [test on 21 busy whole-server runs](https://github.com/fiacrerougieux/gramly/blob/main/reports/MLPerf%20power%20validation.md), our central estimate before fleet idle averaged 3.8 times the measured energy (95% interval 2.4 to 6.0). Our range contained 1 of the 21 readings.
-- **Quiet servers: we estimate too little.** In a [month of readings from one lightly used server](https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md), our central estimate before fleet idle was about 30 times too low. The server kept drawing power between requests.
+- **Quiet servers: we estimate too little.** In a [month of readings from one lightly used server](https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md), our central estimate before fleet idle was about 40 times too low. The server kept drawing power between requests.
 
 The table shows what the meter read compared with our default, which is the central estimate. Here, 0.5 means the meter read half our estimate, and 2 means it read double. "Without idle" means before we add 11% for idle servers.
 
 | Server load | Measured ÷ default without idle | Where it was measured |
 |---|---:|---|
 | Busy benchmark servers | 0.098 to 0.69 | 21 benchmark runs at full load, 6 systems |
-| 20 users on an H100 server | 0.94 to 2.1 | One 8-GPU H100 server with 20 steady users, 8 runs |
-| Quiet H100 server | 2.8 to 15 | Three pooled bins at 30 or more output tokens/s, 117 hours on the same server |
+| 20 users on an H100 server | 1.2 to 2.1 | One 8-GPU H100 server with 20 steady users, 8 runs |
+| Quiet H100 server | 3.1 to 18 | Three pooled bins at 30 or more output tokens/s, 117 hours on the same server |
 
-The quiet row compares pooled totals within each bin. Individual hours can fall outside this range. Over the whole month, including near-empty hours, the gap was about 30 times. All of this comes from a few NVIDIA servers, and we do not know which row fits a given provider.
+The quiet row compares pooled totals within each bin. Individual hours can fall outside this range. Over the whole month, including near-empty hours, the gap was about 40 times. All of this comes from a few NVIDIA servers, and we do not know which row fits a given provider.
 
 [All validation reports](https://github.com/fiacrerougieux/gramly/blob/main/reports/README.md) · [Share a meter reading](https://github.com/fiacrerougieux/gramly/issues/new?template=meter-reading.yml) from your own AI server
 
@@ -90,8 +90,8 @@ print(f"{f.usage_g_low:.2g} to {f.usage_g_high:.2g} g CO2e, mid {f.usage_g_mid:.
 for c in f.load_scenarios():   # what meters read on real servers, applied to this request
     print(f"{c['label']}: {c['usage_g_low']:.2g} to {c['usage_g_high']:.2g} g")
 # Busy benchmark servers: 0.029 to 0.2 g
-# 20 users on an H100 server: 0.28 to 0.62 g
-# Quiet H100 server: 0.83 to 4.4 g
+# 20 users on an H100 server: 0.35 to 0.62 g
+# Quiet H100 server: 0.91 to 5.3 g
 ```
 
 The first range does not cover every server load, so the last three lines can fall outside it. If you don't know the load, use the full span, which is 0.029 to 4.4 g here.

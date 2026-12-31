@@ -339,6 +339,49 @@ def check_review(page):
     assert "both token counts" in page.locator("#issues").inner_text()
 
 
+def check_calculator(page):
+    """The page itself, not only the estimator it loads, shows Python's grams and names the lower option."""
+    tc = inside_model.tc
+    page.goto(BASE + "calculator.html")
+
+    def choose(**values):
+        """Move the real controls. A menu is set by the model or provider name in its text."""
+        page.evaluate("""values => { for (const [id, value] of Object.entries(values)) {
+          const el = document.getElementById(id), option = [...el.options || []].find(o => o.textContent.trim().startsWith(value));
+          if (el.options && !option && ![...el.options].some(o => o.value === value)) throw Error(id + " has no " + value);
+          el.value = option ? option.value : value;
+          el.dispatchEvent(new Event("input", {bubbles: true}));
+        } }""", values)
+
+    def mg(text, after=""):
+        number, unit = re.search(re.escape(after) + r"\s*([\d.,]+) (mg|g)\b", text).groups()
+        return float(number.replace(",", "")) * (1000 if unit == "g" else 1)
+
+    names = {m: page.evaluate("id => MODELS.find(m => m[1] === id)[0]", m) for m in (
+        "openai/gpt-oss-120b", "meta-llama/llama-3.3-70b-instruct", "deepseek/deepseek-r1", "meta-llama/llama-3.1-8b-instruct", "meta-llama/llama-3.1-405b-instruct")}
+    cases = (("openai/gpt-oss-120b", "h100", 1500, 0, 500, 40), ("meta-llama/llama-3.3-70b-instruct", "b200", 500, 6000, 800, 40),
+             ("meta-llama/llama-3.1-8b-instruct", "h100", 1500, 0, 500, 10), ("deepseek/deepseek-r1", "h200", 30000, 0, 4000, 40))
+    for model, chip, fresh, cached, out, speed in cases:
+        with tc.grid.offline_mode(pinned=True):
+            want = tc.footprint({"model": model, "provider_name": "DeepInfra", "native_tokens_prompt": fresh + cached, "native_tokens_cached": cached,
+                                 "native_tokens_completion": out, "generation_time": round(out / speed * 1000)}, hardware=chip)
+        choose(model=names[model], prov="DeepInfra", hw=chip, inp=str(fresh), cac=str(cached), out=str(out), tps=str(speed))
+        page.evaluate("document.getElementById('cmpSyncA').click()")
+        made, total = 1000 * want.embodied_g, 1000 * (want.usage_g_mid + want.embodied_g)
+        shown = {"headline": mg(page.locator("#central").text_content(), "middle"), "card": mg(page.locator("#cmpKpiA .cmp-kpi").nth(1).locator(".v").text_content())}
+        assert all(abs(x / total - 1) < .06 for x in shown.values()), (model, shown, total)
+        assert abs(mg(page.locator("#cmpMetaA").text_content(), "Embodied") / made - 1) < .06, (model, page.locator("#cmpMetaA").text_content(), made)
+        speed_text = page.locator("#tpsv").text_content()
+        assert abs(float(re.search(r"([\d.]+) s$", speed_text)[1]) - out / speed) <= 1, speed_text
+    # The same job on a small and a very large model has a clear winner, whichever side it is on.
+    small, large = names["meta-llama/llama-3.1-8b-instruct"], names["meta-llama/llama-3.1-405b-instruct"]
+    for a, b in ((small, large), (large, small)):
+        choose(inp="1500", cac="0", out="500", tps="40", cmpMa=a, cmpMb=b)
+        choose(cmpPa="DeepInfra", cmpPb="DeepInfra", cmpHa="h100", cmpHb="h100")
+        wins = ["Lower carbon" in page.locator("#cmpTag" + side).text_content() for side in "AB"]
+        assert wins == [a == small, b == small], (a, b, wins)
+
+
 def check_inside(page):
     """Every model fills its drawings, and the sliders move the parts they should."""
     page.goto(BASE + "inside.html")
@@ -742,6 +785,7 @@ def check(browser):
         # A company name squeezed into a sliver breaks one letter per line without widening the page.
         assert page.locator(".company > summary strong").evaluate_all("names => names.every(n => n.clientWidth >= 150)"), name
     check_inside(page)
+    check_calculator(page)
     assert not errors, errors
     page.close()
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
