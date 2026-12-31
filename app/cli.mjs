@@ -35,6 +35,7 @@ const HELP_TEXT = [
   "  dashboard    Start the local dashboard (downloads about 300 MB once, Ctrl+C to stop)",
   "  statusline   Run the offline Claude Code statusLine CO2e estimator",
   "  mcp          Run the offline read-only stdio MCP server",
+  "  bench        Measure your own LLM server at four loads with a power meter",
   "  label        Generate AI Endpoint Carbon Labels (SVG/JSON/Markdown) and RFP comparisons",
   "",
   "Summary options:",
@@ -59,6 +60,7 @@ const SUBCOMMAND_SCRIPTS = {
   statusline: "statusline.py",
   mcp: "mcp_server.py",
   label: "label.py",
+  bench: "bench.py",
 };
 const isSubcommand = Object.prototype.hasOwnProperty.call(SUBCOMMAND_SCRIPTS, subcommand);
 let forceJs = process.env.GRAMLY_ESTIMATOR === "js";

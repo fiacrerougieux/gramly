@@ -34,6 +34,7 @@ class RuntimeIO(unittest.TestCase):
             spec.loader.exec_module(pkg)
             for module in (
                 "label",
+                "bench",
                 "mcp_server",
                 "statusline",
                 "usage_sources",

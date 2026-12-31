@@ -7,6 +7,8 @@
 - **The dashboard shows a range first, not one number.** The range covers our estimate and meter readings at three server loads. The single scenario behind the charts is now in a section you open.
 - The rankings page now opens with what Google and OpenAI publish: electricity per query for their own apps, not their API. No grades change.
 - The research page says when EcoLogits is the better choice, and why we have not lowered our default.
+- **`grams-bench` measures your own LLM server at idle, with one user, with 20 users and at full load.** It reads a smart plug, rack meter, server sensor or GPU sensor, saves our prediction before the first request, and shows idle cost and Wh per 1,000 tokens. It sends nothing: you get a link to a filled-in form. Add `--home` for a local model on your own computer.
+- **[Energy factors for other tools](https://fiacrerougieux.github.io/gramly/factors/v1.json).** One JSON file gives electricity per request for 89 models, with a range. The factors depend on prompt length, because a flat figure per token can be several times too low for long prompts.
 - `grams-statusline --short` prints only the range, for a segment in another status bar.
 
 - Added an allocation sensitivity study and a worked example on the research page. Estimates, routing and disclosure grades stay unchanged.
