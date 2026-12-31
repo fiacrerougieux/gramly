@@ -1,4 +1,5 @@
-import {hash} from "./usage.ts";
+import { atMs, timedMs } from "./speeds.ts";
+import { hash } from "./hash.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -77,6 +78,8 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
   const records = new Map<string, ParsedCallUsage>();
   let provider = "OpenAI";
   let lastTotalTokens = -1;
+  // Codex logs no request start, so time a reply from the message, tool result or reply before it.
+  let trigger: number | null = null;
 
   for (const line of lines) {
     if (!line.trim()) continue;
@@ -95,6 +98,9 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
 
     const type = String(obj.type ?? "");
     const payload = (obj.payload && typeof obj.payload === "object" ? obj.payload : obj) as Record<string, unknown>;
+
+    if (type === "response_item" && (String(payload.type ?? "").endsWith("_output") ||
+        (payload.type === "message" && payload.role === "user"))) trigger = atMs(ts);
 
     if (type === "session_meta") {
       if (typeof payload.model_provider === "string") provider = payload.model_provider;
@@ -131,6 +137,8 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
 
     if (type === "token_usage_record" && payload.usage && typeof payload.usage === "object") {
       const usage = payload.usage as Record<string, unknown>;
+      const generationTimeMs = timedMs(trigger, atMs(ts));
+      trigger = atMs(ts);
       const key = String(payload.response_id || "line:" + (obj.ordinal ?? records.size));
       const inputTokens = Math.max(0, Number(usage.input_tokens) || 0);
       const outputTokens = Math.max(0, Number(usage.output_tokens) || 0);
@@ -141,6 +149,7 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
         cacheReadTokens: Math.min(inputTokens, Math.max(0, Number(usage.cached_input_tokens) || 0)),
         cacheWriteTokens: Math.min(inputTokens, Math.max(0, Number(usage.cache_write_input_tokens)||0)),
         reasoningTokens: Math.min(outputTokens, Math.max(0, Number(usage.reasoning_output_tokens) || 0)),
+        generationTimeMs,
       });
       continue;
     }

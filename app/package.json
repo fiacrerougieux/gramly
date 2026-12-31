@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "bun run src/server.ts",
     "start": "bun run src/server.ts",
+    "build": "bun build src/summary.ts --target=node --minify-whitespace --outfile=dist/summary.mjs",
     "test": "bun test"
   },
   "dependencies": {

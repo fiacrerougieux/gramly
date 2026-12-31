@@ -167,7 +167,8 @@ class NodeCliLauncher(unittest.TestCase):
         self.assertEqual(v.returncode, 0, v.stderr)
         self.assertIn(tc.__version__, v.stdout)
 
-        bad = subprocess.run(["node", cli, "--not-a-real-flag"], capture_output=True, text=True, env=env, timeout=30)
+        self.assertIn("dashboard", h.stdout)
+        bad = subprocess.run(["node", cli, "dashboard", "--not-a-real-flag"], capture_output=True, text=True, env=env, timeout=30)
         self.assertEqual(bad.returncode, 2)
         self.assertIn("unknown argument", bad.stderr)
 
@@ -175,6 +176,38 @@ class NodeCliLauncher(unittest.TestCase):
         self.assertEqual(mcp_res.returncode, 0, mcp_res.stderr)
         tools = json.loads(mcp_res.stdout)
         self.assertTrue(any(t["name"] == "estimate_footprint" for t in tools))
+
+    @unittest.skipUnless(shutil.which("node") and shutil.which("bun"), "node or bun is not installed")
+    def test_default_command_summarises_logs_with_node_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # The bundle reads data/ and docs/ two folders above itself.
+            for name in ("data", "docs"):
+                (Path(tmp) / name).symlink_to(ROOT / name)
+            app = Path(tmp) / "app"
+            app.mkdir()
+            shutil.copy(ROOT / "app" / "cli.mjs", app)
+            subprocess.run(["bun", "build", str(ROOT / "app/src/summary.ts"), "--target=node",
+                            f"--outfile={app / 'dist' / 'summary.mjs'}"], check=True, capture_output=True, timeout=60)
+            env = {"PATH": os.path.dirname(shutil.which("node")), "HOME": tmp, "NO_COLOR": "1",
+                   "CLAUDE_CONFIG_DIR": str(ROOT / "fixtures/usage/claude")}
+
+            def run(*args):
+                return subprocess.run([shutil.which("node"), str(app / "cli.mjs"), *args], capture_output=True, text=True,
+                                      env=env, timeout=60)
+            text = run("--all")
+            self.assertEqual(text.returncode, 0, text.stderr)
+            self.assertRegex(text.stdout, r"[\d.,]+ k?g to [\d.,]+ k?g CO2e")
+            self.assertIn("Quiet H100 server", text.stdout)
+            self.assertNotIn("\x1b[", text.stdout)
+            data = json.loads(run("--all", "--json").stdout)
+            self.assertGreater(data["calls"], 0)
+            self.assertLessEqual(data["span"][0], data["low"])
+            self.assertGreaterEqual(data["span"][1], data["high"])
+            self.assertEqual(run("--days", "0").returncode, 2)
+            self.assertEqual(run("--not-a-real-flag").returncode, 2)
+            empty = subprocess.run([shutil.which("node"), str(app / "cli.mjs")], capture_output=True, text=True, timeout=60,
+                                   env={**env, "CLAUDE_CONFIG_DIR": tmp})
+            self.assertIn("No model calls found", empty.stdout)
 
 
 if __name__ == "__main__":

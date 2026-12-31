@@ -60,6 +60,8 @@ class LoadScenarios(unittest.TestCase):
         data = json.loads(headline.DATA.read_text(encoding="utf-8"))
         page = (ROOT / "app/public/dashboard.js").read_text(encoding="utf-8")
         self.assertEqual(headline.scenario_problems(data, tc.LOAD_SCENARIOS, page), [])
+        summary = (ROOT / "app/src/summary.ts").read_text(encoding="utf-8")
+        self.assertEqual(headline.scenario_problems(data, tc.LOAD_SCENARIOS, summary), [])
         self.assertTrue(headline.scenario_problems(data, tc.LOAD_SCENARIOS, page.replace("2.8, 15]", "2.8, 16]")))
         self.assertTrue(headline.scenario_problems(data, tc.LOAD_SCENARIOS, page.replace("IDLE_ALLOWANCE = 1.11", "IDLE_ALLOWANCE = 1.2")))
         moved = copy.deepcopy(data)

@@ -55,14 +55,24 @@ The quiet row compares pooled totals within each bin. Individual hours can fall 
 
 ## Estimate your coding tool's energy use
 
-If you use Claude Code, Codex CLI or another [supported tool](https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md), Gramly can read its logs. With Python 3.11 or later:
+If you use Claude Code, Codex CLI or another [supported tool](https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md), Gramly can read its logs. With [Node.js 22 or later](https://nodejs.org/) on macOS or Linux:
+
+```sh
+npx gramlyai
+```
+
+This prints a range for the last 30 days from Claude Code, Codex, pi, Gemini CLI and Antigravity logs. It runs offline and saves nothing.
+
+For charts and more tools, run `npx gramlyai dashboard`. The first run downloads about 300 MB.
+
+![The Gramly dashboard showing a range of 184 g to 28.1 kg CO2e for 34 made-up sessions](https://raw.githubusercontent.com/fiacrerougieux/gramly/main/app/screenshots/overview.png)
+
+Prefer Python 3.11 or later? This lists the logs it finds, asks before reading them and writes `grams-per-token-report/report.html`:
 
 ```sh
 python3 -m pip install grams-per-token
 grams-report
 ```
-
-It runs on your computer and does not keep message text. It lists the logs it finds and asks before importing them. Open `grams-per-token-report/report.html` to see which sessions used the most energy.
 
 ### Use it as a Python library
 

@@ -304,7 +304,7 @@ def sync_dashboard_profiles(check_only: bool) -> bool:
     # still match. Normalise line endings as we do for browser asset URLs.
     revision = hashlib.sha256(generated.encode())
     for name in ("docs/estimator.js", "token_carbon.py", "grid.py", "report.py",
-                 "app/sidecar/emissions_server.py", "app/src/js_fallback.ts",
+                 "app/sidecar/emissions_server.py", "app/src/js_fallback.ts", "app/src/importers/speeds.ts", "data/model_speeds.json",
                  "data/closed_model_sizes.json", "data/list_prices.json"):
         revision.update((ROOT / name).read_text(encoding="utf-8").encode())
     generated += f'export const ESTIMATOR_REVISION = "{revision.hexdigest()[:16]}";\n'

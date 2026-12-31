@@ -160,6 +160,13 @@ export class AppDatabase {
         imported_at TEXT NOT NULL
       );
 
+      CREATE TABLE IF NOT EXISTS file_speeds (
+        path TEXT PRIMARY KEY,
+        mtime_ms INTEGER NOT NULL,
+        size INTEGER NOT NULL,
+        samples TEXT NOT NULL
+      );
+
       CREATE TABLE IF NOT EXISTS sessions (
         id TEXT PRIMARY KEY,
         agent TEXT NOT NULL,
@@ -290,6 +297,17 @@ export class AppDatabase {
     } | null;
   }
 
+  /** Reply speeds read from a log, kept so that unchanged files are not parsed again. */
+  getFileSpeeds(filePath: string, mtimeMs: number, size: number): string | null {
+    const row = this.db.query("SELECT samples FROM file_speeds WHERE path = ? AND mtime_ms = ? AND size = ?")
+      .get(filePath, mtimeMs, size) as { samples: string } | null;
+    return row?.samples ?? null;
+  }
+
+  saveFileSpeeds(filePath: string, mtimeMs: number, size: number, samples: string): void {
+    this.db.query("INSERT OR REPLACE INTO file_speeds VALUES (?, ?, ?, ?)").run(filePath, mtimeMs, size, samples);
+  }
+
   hasMessages(sessionId: string): boolean {
     return this.db.query("SELECT 1 FROM messages WHERE session_id = ? LIMIT 1").get(sessionId) !== null;
   }
@@ -307,6 +325,7 @@ export class AppDatabase {
     const removed = this.db.transaction(() => {
       this.db.query("DELETE FROM messages WHERE session_id = ?").run(id);
       this.db.query("DELETE FROM usage_calls WHERE session_id = ?").run(id);
+      this.db.query("DELETE FROM file_speeds WHERE path IN (SELECT path FROM imported_files WHERE session_id = ?)").run(id);
       this.db.query("DELETE FROM imported_files WHERE session_id = ?").run(id);
       return this.db.query("DELETE FROM sessions WHERE id = ?").run(id).changes > 0;
     })();

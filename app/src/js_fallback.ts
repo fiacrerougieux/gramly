@@ -8,7 +8,7 @@ import { EXTRA_MODELS, MODEL_ALIASES, PRICE_ALIASES, PROVIDER_PROFILES } from ".
 const require = createRequire(import.meta.url);
 
 // Root holds docs/estimator.js and data/*.json in both source checkouts and staged dist/npm/.
-const REPO_ROOT = path.resolve(import.meta.dir, "..", "..");
+const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..");
 const DATA_DIR = path.join(REPO_ROOT, "data");
 
 interface EstimatorITResult {
@@ -82,7 +82,7 @@ function readJson<T>(filePath: string): T {
   return JSON.parse(fs.readFileSync(filePath, "utf8")) as T;
 }
 
-function normalizeModelSlug(rawModel: string, provider: string | null): string {
+export function normalizeModelSlug(rawModel: string, provider: string | null): string {
   let s = (rawModel || "").trim().toLowerCase();
   if (!s) return "unknown";
   s = s.replace(/\[[^\]]*\]$/, "");
@@ -153,7 +153,7 @@ export class JsFallbackEstimator {
     this.customSizesPath =
       options?.customSizesPath ??
       process.env.CUSTOM_SIZES_PATH ??
-      path.resolve(import.meta.dir, "..", "data", "custom_sizes.json");
+      path.resolve(import.meta.dirname, "..", "data", "custom_sizes.json");
 
     this.modelsBySlug = new Map<string, unknown[]>();
     for (const m of [...this.est.MODELS, ...EXTRA_MODELS]) {

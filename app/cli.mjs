@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const require = createRequire(import.meta.url);
 const root = dirname(fileURLToPath(import.meta.url));
@@ -28,16 +28,22 @@ function readVersion() {
 const HELP_TEXT = [
   "Usage: gramly [command] [options]",
   "",
-  "Start the local Gramly dashboard, or run a companion CLI subcommand.",
+  "Print the estimated emissions of your AI coding tools, or run another command.",
   "",
   "Commands:",
-  "  (default)    Start the local localhost-only dashboard (Ctrl+C to stop)",
+  "  (default)    Summarise the logs on this computer, offline",
+  "  dashboard    Start the local dashboard (downloads about 300 MB once, Ctrl+C to stop)",
   "  statusline   Run the offline Claude Code statusLine CO2e estimator",
   "  mcp          Run the offline read-only stdio MCP server",
   "  label        Generate AI Endpoint Carbon Labels (SVG/JSON/Markdown) and RFP comparisons",
   "",
+  "Summary options:",
+  "  --days N       Count the last N days (default 30)",
+  "  --all          Count every date",
+  "  --json         Print the summary as JSON",
+  "",
   "Options:",
-  "  --js           Use the built-in JS estimator fallback (no Python required)",
+  "  --js           Start the dashboard with the built-in JS estimator (no Python required)",
   "  -h, --help     Show this help message and exit",
   "  -V, --version  Show the version and exit",
   "",
@@ -65,7 +71,20 @@ if (!isSubcommand) {
     console.log(`gramly ${readVersion()}`);
     process.exit(0);
   }
-  const unknown = args.filter(a => a !== "--js");
+  // `gramly --js` started the dashboard before it became a separate command.
+  const dashboard = subcommand === "dashboard" || args.includes("--js");
+  if (!dashboard) {
+    const bundle = join(root, "dist", "summary.mjs");
+    if (!existsSync(bundle)) {
+      console.error("gramly: the summary is not built. In a source checkout, run `bun run build` in app/ first.");
+      process.exit(1);
+    }
+    const { main } = await import(pathToFileURL(bundle).href);
+    const code = main(args);
+    await new Promise(resolve => process.stdout.write("", resolve));
+    process.exit(code);
+  }
+  const unknown = args.filter((a, i) => a !== "--js" && !(i === 0 && a === "dashboard"));
   if (args.includes("--js")) forceJs = true;
   if (unknown.length > 0) {
     console.error(`gramly: unknown argument '${unknown[0]}'. Run 'gramly --help' for usage.`);
@@ -109,12 +128,45 @@ async function port(requested, preferred, exclude) {
   throw Error("Choose a different port. The requested port is invalid or in use.");
 }
 
+/** The folder to run the dashboard from. Its packages are large, so they are fetched on first use. */
+function dashboardRoot() {
+  const manifest = join(root, "dashboard.json");
+  if (!existsSync(manifest)) return root; // a source checkout has its own node_modules
+  const runtimes = join(data, "runtime");
+  const target = join(runtimes, readVersion());
+  if (existsSync(join(target, "app", "src", "server.ts"))) return join(target, "app");
+  console.error(`Downloading the dashboard's packages (about 300 MB on disk, once per version) to ${target}`);
+  mkdirSync(runtimes, { recursive: true, mode: 0o700 });
+  const staging = mkdtempSync(join(runtimes, "installing-"));
+  try {
+    cpSync(join(root, ".."), staging, {
+      recursive: true, filter: source => !source.slice(join(root, "..").length).split(/[\\/]/).includes("node_modules"),
+    });
+    cpSync(manifest, join(staging, "package.json"));
+    const npm = process.env.npm_execpath;
+    const install = ["install", "--omit=dev", "--no-audit", "--no-fund", "--loglevel=error"];
+    const result = npm?.endsWith("npm-cli.js") || npm?.endsWith("npx-cli.js")
+      ? spawnSync(process.execPath, [npm.replace(/npx-cli\.js$/, "npm-cli.js"), ...install], { cwd: staging, stdio: "inherit" })
+      : spawnSync("npm", install, { cwd: staging, stdio: "inherit" });
+    if (result.status !== 0) throw Error("npm could not install the dashboard's packages. Check your connection and try again.");
+    for (const name of readdirSync(runtimes))
+      if (join(runtimes, name) !== staging) rmSync(join(runtimes, name), { recursive: true, force: true });
+    renameSync(staging, target);
+  } catch (error) {
+    rmSync(staging, { recursive: true, force: true });
+    console.error(`gramly: ${error.message}`);
+    process.exit(1);
+  }
+  return join(target, "app");
+}
+
+const app = dashboardRoot();
 const web = await port(process.env.PORT, 3187);
 const estimator = await port(process.env.EMISSIONS_PORT, 8797, web);
 mkdirSync(data, { recursive: true, mode: 0o700 });
 let bun = "bun";
 try {
-  const runtime = require.resolve("bun/package.json");
+  const runtime = require.resolve("bun/package.json", { paths: [app] });
   bun = join(dirname(runtime), require(runtime).bin.bun);
 } catch {
   if (spawnSync(bun, ["--version"]).status !== 0) {
@@ -122,7 +174,7 @@ try {
     process.exit(1);
   }
 }
-const child = spawn(bun, [join(root, "src/server.ts")], {
+const child = spawn(bun, [join(app, "src/server.ts")], {
   stdio: "inherit",
   env: {
     ...process.env,

@@ -1,3 +1,4 @@
+import { atMs, timedMs } from "./speeds.ts";
 import { Database } from "bun:sqlite";
 import fs from "node:fs";
 import os from "node:os";
@@ -176,6 +177,8 @@ function extractCallFromData(data: Record<string, unknown>, fallbackTs: unknown)
     : {}) as Record<string, unknown>;
   const createdAt = toIso(timeObj.created ?? data.time_created ?? data.createdAt ?? fallbackTs);
 
+  const completedAt = toIso(timeObj.completed ?? data.time_completed ?? null);
+
   return {
     model,
     provider,
@@ -186,6 +189,7 @@ function extractCallFromData(data: Record<string, unknown>, fallbackTs: unknown)
     cacheReadTokens: Math.min(cacheRead, prompt),
     cacheWriteTokens: Math.min(cacheWrite, Math.max(0, prompt - cacheRead)),
     reasoningTokens: Math.min(reasoning, out),
+    generationTimeMs: timedMs(atMs(createdAt), atMs(completedAt)),
   };
 }
 

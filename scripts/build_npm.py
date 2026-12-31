@@ -1,6 +1,7 @@
-"""Stage only the dashboard runtime and Python wheel resources for npm."""
+"""Stage the terminal summary, dashboard sources and Python wheel resources for npm. Needs Bun to bundle the summary."""
 import json
 import shutil
+import subprocess
 import tempfile
 import tomllib
 from pathlib import Path
@@ -23,7 +24,8 @@ files = [
     *(f.relative_to(root).as_posix() for f in (app / "public").glob("*") if f.suffix in {".html", ".css", ".js", ".svg"}),
 ]
 # Preserve earlier local archives and any unexpected files outside the package.
-allowed = {*files, "README.md", "package.json"}
+built = ["app/dist/summary.mjs", "app/dashboard.json"]
+allowed = {*files, *built, "README.md", "package.json"}
 if out.exists() and any(
     p.is_symlink() or (p.is_file() and p.relative_to(out).as_posix() not in allowed)
     for p in out.rglob("*")
@@ -36,18 +38,26 @@ for name in files:
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(root / name, dest)
 (out / "app/cli.mjs").chmod(0o755)
+subprocess.run(["bun", "run", "build"], cwd=app, check=True)
+(out / "app/dist").mkdir(exist_ok=True)
+shutil.copyfile(app / "dist/summary.mjs", out / "app/dist/summary.mjs")
 shutil.copyfile(app / "npm.md", out / "README.md")
 package = {
     "name": "gramlyai", "version": manifest["version"],
-    "description": "Local dashboard for AI coding sessions, costs and estimated carbon emissions",
+    "description": "Estimate the emissions of your AI coding sessions from local logs, in the terminal or a dashboard",
     "repository": {
         "type": "git",
         "url": "https://github.com/fiacrerougieux/gramly.git",
     },
     "license": "MIT",
-    "bin": {"gramly": "app/cli.mjs"}, "files": sorted(files),
+    "bin": {"gramly": "app/cli.mjs"}, "files": sorted([*files, *built]),
     "os": ["darwin", "linux"], "engines": {"node": ">=22"},
-    "dependencies": {**manifest["dependencies"], "bun": "1.4.5"},
 }
+# The dashboard's packages are large, so app/cli.mjs installs them from this file on first use.
+dashboard = {"name": "gramly-dashboard", "version": manifest["version"], "private": True,
+             "dependencies": {**manifest["dependencies"], "bun": "1.4.5"},
+             # The trace SDK's peer range stops short of the API version we pin and test with.
+             "overrides": {"@opentelemetry/api": "$@opentelemetry/api"}}
+(out / "app/dashboard.json").write_text(json.dumps(dashboard, indent=2) + "\n")
 (out / "package.json").write_text(json.dumps(package, indent=2)+"\n")
 print(out)
