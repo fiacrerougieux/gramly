@@ -1,5 +1,7 @@
 # Reports index
 
+[Technical evidence](Technical%20evidence.md) records engineering observations for 23 hosts and checks which comparisons lack matched measurements.
+
 [Independent transfer](Independent%20transfer.md) tests hardware selection, interval scores and paired GPU decisions, and checks the MaxQ timing denominator.
 
 

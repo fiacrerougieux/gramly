@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "index_version",
+    "as_of",
+    "hosts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "index_version": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "as_of": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "hosts": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disclosure_points",
+        "production_comparison",
+        "observations"
+      ],
+      "properties": {
+        "disclosure_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 39
+        },
+        "production_comparison": {
+          "const": "abstain"
+        },
+        "observations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/observation"
+          }
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "retrieved",
+        "source_kind",
+        "service",
+        "scope",
+        "boundary",
+        "finding",
+        "limitation",
+        "confidence",
+        "subject"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^https:[/][/][^\\s]+$"
+        },
+        "retrieved": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "source_kind": {
+          "type": "string",
+          "enum": [
+            "provider",
+            "operator",
+            "router",
+            "independent_study",
+            "vendor_study"
+          ]
+        },
+        "service": {
+          "type": "string",
+          "enum": [
+            "shared",
+            "dedicated",
+            "platform",
+            "experiment",
+            "network"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "boundary": {
+          "type": "string",
+          "enum": [
+            "core_rail",
+            "board",
+            "rack_pdu",
+            "server_ac",
+            "api",
+            "software",
+            "fleet"
+          ]
+        },
+        "finding": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "limitation": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "metric": {
+          "$ref": "#/$defs/metric"
+        },
+        "subject": {
+          "type": "string",
+          "enum": [
+            "host",
+            "comparator",
+            "peer_group"
+          ]
+        }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "value"
+      ],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "enum": [
+            "tokens/J",
+            "output_rate_ratio",
+            "fraction"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
