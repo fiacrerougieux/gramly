@@ -11,6 +11,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shlex
 import sys
 import tempfile
@@ -18,14 +19,14 @@ from urllib.parse import urlsplit
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 BASE = "http://localhost/gramly/"
-PAGES = ("index", "pages", "calculator", "tools", "research", "losses", "questions", "evidence", "reporting", "copilot", "compare", "disclosure-index",
+PAGES = ("index", "pages", "calculator", "tools", "research", "losses", "inside", "questions", "evidence", "reporting", "copilot", "compare", "disclosure-index",
          "lab/gallery", "lab/calibration", "lab/datacenter", "lab/label")
 WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 sys.path.insert(0, str(DOCS.parent))
 
 import label  # noqa: E402
 import report  # noqa: E402
-from scripts import build_review  # noqa: E402
+from scripts import build_review, inside_model  # noqa: E402
 
 SYNTHETIC_COVERAGE = DOCS.parent / "tests/fixtures/synthetic_supplier_coverage.json"
 
@@ -338,6 +339,103 @@ def check_review(page):
     assert "both token counts" in page.locator("#issues").inner_text()
 
 
+def check_inside(page):
+    """Every model fills its drawings, and the sliders move the parts they should."""
+    page.goto(BASE + "inside.html")
+    number = lambda selector: float(re.search(r"[\d.,]+", page.locator(selector).first.inner_text())[0].replace(",", ""))  # noqa: E731
+    page.set_viewport_size({"width": 1280, "height": 800})
+    for link in page.locator('nav a[href*="inside.html#"], figcaption a[href^="#"]').evaluate_all("all => all.map(a => a.hash)"):
+        page.evaluate("hash => { location.hash = ''; location.hash = hash; }", link)
+        page.wait_for_timeout(50)
+        assert page.evaluate("""hash => {
+          const top = document.querySelector(hash).getBoundingClientRect().top, bar = document.querySelector('#dials').getBoundingClientRect();
+          return hash === '#token' || top >= bar.bottom || top < bar.top;
+        }""", link), link
+    for model in page.locator("#model option").evaluate_all("all => all.map(o => o.value)"):
+        page.select_option("#model", model)
+        for context, users in (("0", "0"), ("7", "8"), ("5", "6")):
+            page.locator("#context").fill(context)
+            page.locator("#users").fill(users)
+            # The drawing says what Python says, to the two figures shown.
+            p = inside_model.profile(model)
+            by, at = p["users"][int(users)], p["contexts"][int(context)]
+            total = by["weights"] + by["extra"] + p["maths"] + at["cache"]
+            for selector, value in (("#total", total), ("#parts .sub", by["weights"]), ("#prompt-rows li:last-child .bar span", total * inside_model.ANSWER / 3600))[:3 if "prompt" in at else 2]:
+                assert abs(number(selector) / value - 1) < .06, (model, context, users, selector)
+            words = page.evaluate("""() => {
+              const size = text => [...text.matchAll(/([\\d.,]+) (TB|GB|MB)/g)].map(m => +m[1].replace(',', '') * {TB: 1000, GB: 1, MB: .001}[m[2]]);
+              const of = id => document.getElementById(id).textContent, rows = [...document.querySelectorAll('#stack i')];
+              return {notes: size(of('notes-text')), weights: size(of('weights-text')), memory: size(of('memory')),
+                range: of('range').match(/[\\d.,]+/g).slice(0, 2).map(v => +v.replace(',', '')),
+                layers: rows.map(r => [+r.style.getPropertyValue('--v'), +r.style.getPropertyValue('--r'), r.offsetWidth / r.parentElement.clientWidth]),
+                legend: [...document.querySelectorAll('#parts li')].map(li => [li.firstElementChild.className, li.querySelector('div').childNodes[1].textContent.trim()])};
+            }""")
+            near = lambda found, want: abs(found / want - 1) < .06  # noqa: E731
+            sparse = model in inside_model.SPARSE
+            assert near(words["notes"][0], at["stored" if sparse else "gb"]) and (not sparse or near(words["notes"][1], at["gb"])), (model, context)
+            if p["experts"]:
+                gb = p["always_gb"] + by["share"] * (p["weights_gb"] - p["always_gb"])
+                assert near(words["weights"][0], p["always_gb"]) and near(words["weights"][1], gb), (model, users)
+                assert not p["aside_gb"] or near(words["weights"][2], p["aside_gb"]), model
+            assert near(words["memory"][0], (at["stored"] + p["summary_gb"]) * inside_model.USERS[int(users)]) and near(words["memory"][1], p["weights_gb"]), (model, context, users)
+            fixed = 0 if p["read"] else at["cache"]
+            assert all(near(found, (total - fixed) * band + fixed) for found, band in zip(words["range"], p["band"], strict=True)), (model, context, users)
+            most = max(b for pair in p["contexts"][-1]["bars"].values() for b in pair)
+            for kind, (v, r, drawn) in zip(p["layers"], words["layers"], strict=True):
+                stored, read = at["bars"][kind]
+                wide = max(stored, read)
+                assert abs(v - wide / most) < .001 and abs(r - (read / wide if wide else 0)) < .001, (model, kind)
+                assert kind == "L" or abs(drawn - v) < .03, (model, kind, drawn, v)
+            told = page.locator("#reading").inner_text()
+            held = p["weights_gb"] + (at["stored"] + p["summary_gb"]) * inside_model.USERS[int(users)]
+            assert f"at least {math.ceil(held / inside_model.tc.GPU_MEM_GB)} H100 chip" in page.locator("#memory").inner_text(), (model, context, users)
+            known = {"reading weights": by["weights"], "maths and the rest": p["maths"], "reading notes": at["cache"]}
+            assert f"{max(known, key=known.get)} costs the most" in told, (model, context, users)
+            assert not p["experts"] or page.locator("#grid .on").count() == round(by["share"] * p["experts"][0]), (model, users)
+            for chart, sums in (("#by-context", [by["weights"] + by["extra"] + p["maths"] + c["cache"] for c in p["contexts"]]),
+                                ("#by-users", [b["weights"] + b["extra"] + p["maths"] + at["cache"] for b in p["users"]])):
+                tops = page.locator(f"{chart} .columns li > b").all_inner_texts()
+                assert all(near(float(top.replace(",", "")), want) for top, want in zip(tops, sums, strict=True)), (model, chart)
+            if "prompt" in at:
+                rows = page.locator("#prompt-rows .bar span").all_inner_texts()
+                for row, want in zip(rows, (sum(at["prompt"]), sum(at["cached"])), strict=False):
+                    assert near(float(row.split()[0].replace(",", "")), want / 3600), (model, context, row)
+            names = {"use": "Reading weights", "maths": "Maths and the rest", "extra": "Unexplained", "cache": "Reading notes"}
+            assert all(names[cls] == name for cls, name in words["legend"]), words["legend"]
+            shown = page.locator("#reading-chart li > div").evaluate_all("all => all.map(d => [...d.children].map(s => +s.querySelector('b').textContent))")
+            for (reading, ours), row in zip(shown, p["read"], strict=False):
+                assert near(reading, row["j"]) and near(ours, row["ours"]), (model, row["users"])
+            # Whatever the total, the parts fill the bar and each column.
+            assert not told.count("undefined") and ("one person" in told) <= (users == "0"), (model, context, users)
+            assert page.locator("#by-prompt").is_visible() == ("prompt" in at) != page.locator("#no-prompt").is_visible(), model
+            assert page.locator("#by-reading").is_visible() != page.locator("#no-reading").is_visible(), model
+            assert page.evaluate("""() => {
+              const box = document.querySelector('#split'), last = box.lastElementChild;
+              return Math.abs(box.getBoundingClientRect().right - last.getBoundingClientRect().right) < 1 &&
+                [...document.querySelectorAll('#by-users .columns li > div')].every(d => d.firstElementChild.offsetTop - d.offsetTop < 2);
+            }"""), (model, context, users)
+    for width in (320, 390, 430, 1280):
+        page.set_viewport_size({"width": width, "height": 800})
+        for model in ("qwen/qwen3-30b-a3b", "meta-llama/llama-3.1-8b-instruct", "moonshotai/kimi-k3.1-pro"):
+            page.select_option("#model", model)
+            assert page.locator(".columns b").evaluate_all("""all => all.filter(b => b.offsetParent).every(b => b.getClientRects().length === 1 && b.scrollWidth <= b.clientWidth + 1 &&
+              b.getBoundingClientRect().top >= b.closest('ol').getBoundingClientRect().top - 1)"""), (width, model)
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.locator("#context").fill("7")
+    page.locator("#users").fill("8")
+    assert page.locator(".columns .now").evaluate_all("""all => all.length === 2 && all.every(li => {
+      const box = li.closest('.scroll').getBoundingClientRect(), own = li.getBoundingClientRect();
+      return own.left >= box.left - 1 && own.right <= box.right + 1;
+    })""")
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.select_option("#model", "openai/gpt-oss-120b")
+    page.locator("#users").fill("0")
+    assert page.locator("#grid .on").count() == 4
+    page.locator("#users").fill("8")
+    assert page.locator("#grid .on").count() > 80
+    assert page.locator("#stack i").count() == 36
+
+
 def check(browser):
     errors = []
     page = browser.new_page(has_touch=True, reduced_motion="reduce")
@@ -346,7 +444,7 @@ def check(browser):
     page.set_default_timeout(5000)
     menu = page.locator(".site-bar button")
     nav = page.locator("#site-links")
-    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
+    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "inside", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
         for width in (320, 390, 768, 1216, 1217, 1440):
             page.set_viewport_size({"width": width, "height": 800})
             page.emulate_media(color_scheme="dark" if width % 3 else "light")
@@ -641,11 +739,12 @@ def check(browser):
             assert link.evaluate("a => a.scrollWidth <= a.clientWidth")
         # A company name squeezed into a sliver breaks one letter per line without widening the page.
         assert page.locator(".company > summary strong").evaluate_all("names => names.every(n => n.clientWidth >= 150)"), name
+    check_inside(page)
     assert not errors, errors
     page.close()
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
     static.route("**/*", serve)
-    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
+    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "inside", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
         static.goto(BASE + ("lab/" if name in {"gallery", "label", "calibration", "datacenter"} else "") + name + ".html")
         assert static.locator("#site-links").is_visible()
         assert not static.locator(".site-bar button").is_visible()

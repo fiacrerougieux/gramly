@@ -1,0 +1,96 @@
+<header id="main-content" tabindex="-1">
+<p class="kicker">Gramly notes</p>
+<h1>What inside a model uses the electricity?</h1>
+<p>A model writes one token at a time, and a token is a word or a piece of one. For each token the chip has to read the model’s weights, read its notes on everything so far, and do the maths. How the model is built decides a lot about which of those costs the most. So do the length of the conversation and the number of people sharing the chips.</p>
+<p>Pick a model and move the two sliders. The drawing is one model at a time, because the point is to see why it uses what it uses.</p>
+</header>
+<main>
+<h2 id="token">Writing one token</h2>
+<noscript><p>The drawings need JavaScript. The <a href="#numbers">table at the bottom</a> has the same numbers for one setting.</p></noscript>
+<form class="dials" id="dials" hidden>
+<label for="model">Model<select id="model">@INSIDE_OPTIONS@</select></label>
+<label for="context">Conversation so far <output id="context-out" for="context"></output><input type="range" id="context" min="0" max="@INSIDE_LAST_CONTEXT@" step="1"></label>
+<label for="users">People sharing the chips <output id="users-out" for="users"></output><input type="range" id="users" min="0" max="@INSIDE_LAST_USERS@" step="1"></label>
+</form>
+<figure id="anatomy" hidden>
+<h3 id="anatomy-title"></h3>
+<p id="design"></p>
+<div class="inside">
+<section aria-labelledby="notes-title"><h4 id="notes-title">Notes it reads back</h4><p class="sub" id="notes-text"></p><div id="stack"></div></section>
+<section aria-labelledby="weights-title"><h4 id="weights-title">Weights it reads</h4><p class="sub" id="weights-text"></p><div id="grid"></div></section>
+</div>
+<div class="joules"><p><b id="total"></b><span class="sub" id="range"></span></p><div id="split" aria-hidden="true"></div><ul id="parts"></ul></div>
+<p id="reading" class="reading" aria-live="polite"></p>
+<figcaption>Electricity at the chip, estimated for an NVIDIA H100. <a href="#readings">Compare it with GPU readings</a>. A whole server is harder: there our estimates, before adding idle time across a fleet, averaged 3.8 times the meter on 21 busy benchmark runs, and came out about 30 times too low over a month on one mostly idle server. <a href="./research.html">See how far off we are</a>.</figcaption>
+</figure>
+
+<h2 id="context-effect">A longer conversation costs more per token</h2>
+<p>The model keeps notes on every token it has seen, called the KV cache. In the plain design every layer reads all of them again for each new token. So that part of the bar grows with the conversation. The weights don’t care how long it is.</p>
+<p>This is where the design matters most. Some models let most layers look back only a short way. Some compress the notes, or swap them for a summary that never grows. Several newer models keep all the notes in some layers but pick only a few to read. To pick, they still search a list of short keys that grows with the conversation. So the cost grows, just more slowly.</p>
+<figure id="by-context" hidden>
+<h3>Joules per token as the conversation grows</h3>
+<p id="by-context-text"></p>
+<div class="keys" data-keys></div>
+<div class="scroll" data-chart tabindex="0" role="region" aria-label="Joules per token by conversation length"></div>
+</figure>
+
+<h2 id="sharing">Weights get shared. Notes don’t.</h2>
+<p>A host answers many people at once. At each step it reads the weights once and uses them for everybody, so your share of that reading falls as more people join. But everyone’s notes have to be read for their own next token. A host can store a shared opening, like a system prompt, just once. We don’t count a saving for that here.</p>
+<p>So in a long conversation the same model can go from mostly weights on a quiet server to mostly notes on a busy one. Try Llama 3.1 8B.</p>
+<figure id="by-users" hidden>
+<h3>Where the electricity goes as more people share</h3>
+<p id="by-users-text"></p>
+<div class="keys" data-keys></div>
+<div class="scroll" data-chart tabindex="0" role="region" aria-label="Share of electricity by people sharing"></div>
+<figcaption id="memory"></figcaption>
+</figure>
+
+<h2 id="experts">Experts save less than you’d think</h2>
+<p>Many large models split their weights into experts and use only a few for each token. That works very well for one person. But a busy server picks experts for everybody, and different tokens want different ones. With enough people, most of the weights get read anyway.</p>
+<figure>
+<h3>Percentage of the experts read in one step</h3>
+<p>By number of requests at once. Measured on Qwen3 30B A3B, which uses 8 of its 128 experts per token.</p>
+@INSIDE_COVERAGE@
+<figcaption>This one is a measurement, from <a href="https://arxiv.org/html/2510.08055">table 1 of arXiv:2510.08055</a>. Our estimate for every expert model follows a curve fitted to it, so it leans on one model and one set of conversations.</figcaption>
+</figure>
+<p>The weights are still read once for the whole group, so sharing is worth it. It is just worth less than the number of experts suggests. The bits per weight matter too: a 4-bit model has about a quarter as much to read as the same model at 16 bits. The models here don’t all use the same number of bits, so don’t credit experts for the whole difference between two of them.</p>
+
+<h2 id="prompt">Reading the prompt is a different job</h2>
+<p>Before the first word comes out, the model has to read what you sent. Here every token gets compared with the ones before it, so a prompt twice as long can cost more than twice as much. If the host still has the notes from your last message, it can skip most of this.</p>
+<p id="no-prompt" hidden></p>
+<figure id="by-prompt" hidden>
+<h3 id="prompt-title"></h3>
+<p id="prompt-text"></p>
+<div class="keys"><span><i class="maths"></i>Grows in step with length</span><span><i class="cache"></i>Grows faster than length, or reads saved notes</span><span><i class="use"></i>Writing the answer</span></div>
+<ul class="rows" id="prompt-rows"></ul>
+<figcaption>The two reading lines are calculated from the size of the job, not measured. The caching line assumes the host kept 90% of the prompt, and that a saved token costs 5% of a new one. For models without experts, writing already includes reading a few hundred prompt tokens, so we take those off the reading lines.</figcaption>
+</figure>
+
+<h2 id="readings">Does the drawing match a reading?</h2>
+<p>The <a href="https://ml.energy/leaderboard">ML.ENERGY benchmark</a> ran some of these models on H100s and read each GPU’s own power sensor. We set our estimate from readings like these.</p>
+<p id="no-reading" hidden></p>
+<figure id="by-reading" hidden>
+<h3>GPU readings and our estimate</h3>
+<p id="reading-text"></p>
+<div class="keys"><span><i class="use"></i>GPU reading</span><span><i class="ours"></i>Our estimate</span></div>
+<div class="scroll" id="reading-chart" tabindex="0" role="region" aria-label="GPU readings and our estimate"></div>
+<figcaption>This is not an independent test. The estimate was set from readings like these. For expert models, the unexplained part comes from the same model’s readings. We show one run for each group size, and use the shortest conversations and fewest chips we have. Other runs can sit further away. We have no readings near 128,000 tokens, where notes matter most. The benchmark doesn’t give its prompt length, so we assumed 300 tokens.</figcaption>
+</figure>
+
+<h2 id="evidence">What the papers say, and what we can’t draw yet</h2>
+<ul class="rows">
+<li><b>Reading costs energy per gigabyte.</b> A study of three models without experts on two NVIDIA chips fitted about 0.12 J per GB of weights and 0.18 to 0.19 J per GB of notes, plus a cost for the time it takes. Ours, 0.20 and 0.22, have no separate cost for time, so they come out higher. The study stopped at 16,000 tokens and about 32 requests at once, so long conversations and big groups on this page go beyond it. <a href="https://arxiv.org/html/2610.28576v1">arXiv:2610.28576</a></li>
+<li><b>Expert models use more than we can explain.</b> We show the gap as its own striped part. In H100 readings with 8 to 256 requests at once, Qwen3 30B A3B typically uses @INSIDE_GAP_QWEN@, and gpt-oss-120b @INSIDE_GAP_OSS@. For the four newer models we use our average for expert models, @INSIDE_KAPPA@. That could be too high or too low. In ML.ENERGY’s H100 runs of six expert models it was @INSIDE_SEEN@. But the two biggest of the six sat closer to 3.5, these four are that size or bigger, and InferenceX, the other benchmark behind our average, points higher. The <a href="./calculator.html">calculator</a> uses that average for every expert model, so it gives higher figures for the first two. It doesn’t have the newer four yet.</li>
+<li><b>Sparse attention.</b> For models that pick which notes to read, we work out the reading from the published design: every key it searches, plus the notes it picks. We assume 16-bit notes, except for DeepSeek, which says it uses fewer bits. A host that stores them in 8 bits would read half as much. We found no measurement of this part on its own. <a href="https://inferencex.semianalysis.com/">InferenceX</a> has run some of these models on H100s, but it replays long coding sessions, so its energy mixes reading prompts with writing.</li>
+<li><b>Summary layers.</b> GLM-5.3-Flash and Kimi K3.1 Pro keep a fixed-size memory in most layers and rewrite it at every token. We show its size but count no energy for it, because we have found no measurement. It is bigger than the notes we do count until about 68,000 tokens for GLM and 26,000 for Kimi, so their notes part is too low. Mamba layers are a similar idea, and no model here uses them.</li>
+<li><b>Guessing ahead.</b> Many hosts let a small helper model guess several tokens, then check them together. That changes the energy per token. We don’t count it.</li>
+<li><b>Closed models.</b> Claude, GPT and Gemini are not here. We found no published layer or expert counts for them, so any drawing would be a guess.</li>
+</ul>
+
+<h2 id="numbers">The numbers</h2>
+<p>Estimated joules per token at @INSIDE_CONTEXT@ tokens of conversation, with @INSIDE_USERS@ people sharing. Models without GPU readings have a much wider range. The other ranges come from short conversations, so at this length they are less certain than they look.</p>
+@INSIDE_TABLE@
+<p>The layer layouts come from each model’s published config file, and the basic formulas are in <a href="https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md">our method</a>. What this page adds, like picked notes and each model’s own gap, is in <a href="https://github.com/fiacrerougieux/gramly/blob/main/scripts/inside_model.py">its script</a>. To price a whole request, use the <a href="./calculator.html">calculator</a>.</p>
+</main>
+<script type="application/json" id="inside-data">@INSIDE_DATA@</script>
+<script src="./@INSIDE_SCRIPT@"></script>
