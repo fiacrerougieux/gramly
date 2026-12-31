@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Show a full-prompt recomputation scenario for Qwen3.5-397B-A17B cache hits in Python, CLI output and the calculator. Central estimates and ranges remain unchanged.
 - Added an offline [technical evidence ledger](reports/Technical%20evidence.md) for 23 inference hosts. Disclosure points, estimates and routing stay unchanged.
 
 - Added an independent H200 and MI300X board comparison, an audit of repeated measurements and an offline paired-meter check. No production settings changed.

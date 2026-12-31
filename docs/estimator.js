@@ -204,6 +204,11 @@ function meterFootprint(it,pue,grid){
  }
  return {whLo,whMid,whHi,usageLo,usageMid,usageHi,emb:it.emb/1000,embLo:it.embLo/1000,embHi:it.embHi/1000};
 }
+// The hybrid_moe label also covers sliding-window models without recurrent state.
+function cacheRecompute(m,p,out,u,c,gen,hwSel,reg,grid){
+ if(!c||m[1]!=="qwen/qwen3.5-397b-a17b")return null;
+ return meterFootprint(estimateIT(m,p,out,u+c,0,gen,hwSel,reg),p.pueBand,grid);
+}
 function estimateQuality(it,quality){
  const embodied=it.hw.nonGpu?quality.embodied:Math.max(...Object.keys(it.hw.w).map(k=>HW[k].embQuality));
  return {...quality,energy:DQ_ENERGY[it.tier],embodied,hardware:DQ_HW_OVERRIDE[it.hw.src]??quality.hardware,
@@ -591,5 +596,5 @@ function estimateServer(key,aggregateTps=null,acW=null){
 }
 
 if(typeof module!=="undefined"&&module.exports){
- module.exports={providerKey,unsupportedWorkload,powerWarning,loadCouldReverse,loadScenarios,estimateServer,SERVER_PROFILES,ENERGY_METHODS,MODELS,PROV,HW,ZI,CLOUD,GR,GR_W,PUE_CLS,PUE_DEF,MODEL_PRICES,MODEL_PRICE_BASIS,MODEL_CAVEATS,PRICES_AS_OF,estimateIT,blendZone,gridBand,meterFootprint,estimateQuality,sizedModel,combineSizeBands,cfeIntensity,contractView,tokenSplit,predDur,combineLogRss,mean,wMean,med};
+ module.exports={cacheRecompute,providerKey,unsupportedWorkload,powerWarning,loadCouldReverse,loadScenarios,estimateServer,SERVER_PROFILES,ENERGY_METHODS,MODELS,PROV,HW,ZI,CLOUD,GR,GR_W,PUE_CLS,PUE_DEF,MODEL_PRICES,MODEL_PRICE_BASIS,MODEL_CAVEATS,PRICES_AS_OF,estimateIT,blendZone,gridBand,meterFootprint,estimateQuality,sizedModel,combineSizeBands,cfeIntensity,contractView,tokenSplit,predDur,combineLogRss,mean,wMean,med};
 }
