@@ -17,7 +17,7 @@ import bench
 
 
 class Fake(BaseHTTPRequestHandler):
-    active, prompts, fail, keys = 0, [], False, []
+    users, prompts, fail, keys = 0, [], False, []
     lock = threading.Lock()
 
     def log_message(self, *args):
@@ -32,7 +32,7 @@ class Fake(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/power":
-            self.reply({"meter": [{"watts": 300 + 50 * Fake.active}]})
+            self.reply({"meter": [{"watts": 300 + 10 * Fake.users}]})
         elif self.path == "/v1/models":
             self.reply({"data": [{"id": "meta-llama/llama-3.1-8b-instruct"}]})
         else:
@@ -41,12 +41,9 @@ class Fake(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         with Fake.lock:
-            Fake.active += 1
             Fake.prompts.append(body["messages"][0]["content"])
             Fake.keys.append(self.headers.get("Authorization"))
         time.sleep(0.02)
-        with Fake.lock:
-            Fake.active -= 1
         if Fake.fail and len(Fake.prompts) > 1:
             self.reply({"error": "busy"}, 500)
         else:
@@ -55,7 +52,7 @@ class Fake(BaseHTTPRequestHandler):
 
 class Bench(unittest.TestCase):
     def setUp(self):
-        Fake.prompts, Fake.fail, Fake.keys = [], False, []
+        Fake.users, Fake.prompts, Fake.fail, Fake.keys = 0, [], False, []
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
@@ -68,8 +65,14 @@ class Bench(unittest.TestCase):
     def run_bench(self, *extra, url=None, meter="wall"):
         args = ["--url", url or f"{self.base}/v1", "--meter", meter, "--power-url", f"{self.base}/power", "--power-field",
                 "meter.0.watts", "--minutes", "0.02", "--full-users", "30", "--out", str(self.out), *extra]
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        out, err, run_phase = io.StringIO(), io.StringIO(), bench.run_phase
+
+        def phase(name, users, *rest):
+            Fake.users = users  # power follows the load being tested, never thread timing
+            return run_phase(name, users, *rest)
+
+        patch = contextlib.nullcontext() if isinstance(run_phase, mock.Mock) else mock.patch.object(bench, "run_phase", phase)
+        with patch, contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = bench.main(args, every=0.01)
         return code, out.getvalue(), err.getvalue()
 
@@ -78,11 +81,9 @@ class Bench(unittest.TestCase):
         self.assertEqual(code, 0, err)
         saved = json.loads(self.out.read_text())
         idle, one, twenty, full = saved["phases"]
-        self.assertAlmostEqual(idle["watts"], 300, delta=1)
+        for part, watts in zip(saved["phases"], (300, 310, 500, 600)):
+            self.assertAlmostEqual(part["watts"], watts, places=6)
         self.assertEqual((idle["requests"], idle["users"]), (0, 0))
-        self.assertLess(idle["watts"], one["watts"])
-        self.assertLess(one["watts"], twenty["watts"])
-        self.assertLess(one["watts"], full["watts"])
         self.assertEqual((twenty["users"], full["users"]), (20, 30))
         self.assertEqual(one["output_tokens"], 25 * one["requests"])
         self.assertEqual(len(Fake.prompts), len(set(Fake.prompts)), "a repeated prompt could be served from a cache")
