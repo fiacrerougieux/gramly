@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = [
     "token_carbon.py", "grid.py", "provenance.py", "router.py", "advisor.py", "disclosure.py",
     "report.py", "statusline.py", "usage_import.py", "usage_sources.py", "otel.py", "mcp_server.py", "label.py",
+    "bench.py",
 ]
 
 

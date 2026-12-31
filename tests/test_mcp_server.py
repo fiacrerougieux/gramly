@@ -211,7 +211,7 @@ class McpProtocolAndToolsTests(unittest.TestCase):
         with contextlib.redirect_stdout(out2):
             self.assertEqual(ms.main(["--print-config", "--npx"]), 0)
         cfg2 = json.loads(out2.getvalue())
-        self.assertEqual(cfg2["mcpServers"]["gramly"], {"command": "npx", "args": ["-y", "gramlyai", "mcp"]})
+        self.assertEqual(cfg2["mcpServers"]["gramly"], {"command": "npx", "args": ["-y", "@gramly/cli", "mcp"]})
 
         out3 = io.StringIO()
         with contextlib.redirect_stdout(out3):

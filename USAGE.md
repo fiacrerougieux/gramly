@@ -7,13 +7,13 @@
 On macOS or Linux, install [Node.js 22 or later](https://nodejs.org/) and run:
 
 ```sh
-npx gramlyai            # a summary in the terminal
-npx gramlyai dashboard  # charts, sessions and imports
+npx @gramly/cli            # a summary in the terminal
+npx @gramly/cli dashboard  # charts, sessions and imports
 ```
 
 The summary reads Claude Code, Codex, pi, Gemini CLI and Antigravity logs for the last 30 days. Use `--days 7`, `--all` or `--json` to change it. It works offline, needs no Python and saves nothing. Other tools appear in the dashboard, which downloads about 300 MB to `~/.grams-per-token/runtime` the first time you open each version.
 
-The dashboard uses the Python estimator when Python 3.11+ is available. Without Python, or with `npx gramlyai dashboard --js`, it uses the built-in JavaScript estimator and annual grid averages. Only Python can use live grid API keys. Approve installation of [gramlyai](https://www.npmjs.com/package/gramlyai) if prompted and open the private URL printed in the terminal (port `3187` by default). Press Ctrl+C to stop, and run the same command to reopen Gramly.
+The dashboard uses the Python estimator when Python 3.11+ is available. Without Python, or with `npx @gramly/cli dashboard --js`, it uses the built-in JavaScript estimator and annual grid averages. Only Python can use live grid API keys. Approve installation of [@gramly/cli](https://www.npmjs.com/package/@gramly/cli) if prompted and open the private URL printed in the terminal (port `3187` by default). Press Ctrl+C to stop, and run the same command to reopen Gramly.
 
 **Updating earlier estimates.** If you used the JavaScript dashboard before the corrections to units, facility overhead and grid weighting, import those sessions again. Choose **All time** to include your whole archive. Gramly checks the estimator version and your custom model sizes even when the log file is unchanged. Previously saved sessions remain available if reimport fails.
 
@@ -55,7 +55,7 @@ Add live offline CO₂e figures to Claude Code's terminal status bar in `~/.clau
 }
 ```
 
-Use `"command": "npx -y gramlyai statusline"` if you installed the npm package instead of the Python package. For a segment in another status bar, such as a custom command in [ccstatusline](https://github.com/sirmalloc/ccstatusline), use `grams-statusline --short`. It prints only the range, for example `CO2e 0.10 g-15.0 g`. Supported flags include `--verbose` (tokens and cache share), `--with-cost`, `--provider "Amazon Bedrock"` or `--provider Google`, and `--json`. It shows electricity CO₂e if the servers were busy and if they were quiet, because providers do not publish the load. Use `--no-range` for the default scenario only. It reads only the active local transcript and caches numeric aggregates keyed by hashed path (no prompts or raw paths stored).
+Use `"command": "npx -y @gramly/cli statusline"` if you installed the npm package instead of the Python package. For a segment in another status bar, such as a custom command in [ccstatusline](https://github.com/sirmalloc/ccstatusline), use `grams-statusline --short`. It prints only the range, for example `CO2e 0.10 g-15.0 g`. Supported flags include `--verbose` (tokens and cache share), `--with-cost`, `--provider "Amazon Bedrock"` or `--provider Google`, and `--json`. It shows electricity CO₂e if the servers were busy and if they were quiet, because providers do not publish the load. Use `--no-range` for the default scenario only. It reads only the active local transcript and caches numeric aggregates keyed by hashed path (no prompts or raw paths stored).
 
 ## Offline usage report
 
@@ -119,7 +119,7 @@ uv tool install grams-per-token
 # or: pip install grams-per-token
 ```
 
-This installs the `grams_per_token` package and seven commands. Run `--help` on `grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router`, `grams-label` or `grams-mcp` for options. From a local checkout, use `pip install .` or `uv tool install .`. The calculator and [endpoint labels](https://fiacrerougieux.github.io/gramly/lab/label.html) run a tested JavaScript copy of the estimator.
+This installs the `grams_per_token` package and eight commands. Run `--help` on `grams-per-token`, `grams-report`, `grams-statusline`, `grams-advisor`, `grams-router`, `grams-label`, `grams-bench` or `grams-mcp` for options. From a local checkout, use `pip install .` or `uv tool install .`. The calculator and [endpoint labels](https://fiacrerougieux.github.io/gramly/lab/label.html) run a tested JavaScript copy of the estimator.
 
 See the [offline example](README.md#one-request) for the Python API.
 
@@ -146,6 +146,43 @@ python3 label.py openai/gpt-oss-120b --provider Azure --endpoint-tag azure/globa
 An endpoint tag uses the provider’s documented candidate regions and preserves the uncertainty about which one served the request. Use `--zone` instead when you know the actual zone. You can repeat it to model several possible zones. The offline presets use the region map shipped with Gramly.
 
 The 40-call session uses 20,000 prompt tokens per call, of which 18,000 are cached, and 300 output tokens. The other comparison uses 1,000 calls with 1,000 fresh input and 1,000 output tokens each. Both totals add operational and embodied emissions in grams. Energy at the facility meter is in kWh. Check the catalogue date and whether the endpoint lists the model before comparing scenarios.
+
+## Measure your own server
+
+`grams-bench` finds out what your LLM server uses at idle, with one user, with 20 users and at full load. It takes about 15 minutes and works with any OpenAI-compatible server, such as vLLM, SGLang, llama.cpp or Ollama.
+
+```sh
+# A local model on a Mac laptop, using its own sensor. Keep it plugged in.
+grams-bench --home --url http://localhost:11434/v1 --meter server
+
+# NVIDIA GPUs, using nvidia-smi
+grams-bench --meter gpu --hardware h100 --gpus 8 --precision fp8
+
+# A Shelly smart plug. For Tasmota, use /cm?cmnd=Status%208 and StatusSNS.ENERGY.Power
+grams-bench --meter wall --power-url "http://192.168.1.50/rpc/Switch.GetStatus?id=0" --power-field apower --price 0.30
+
+# The server's own sensor
+grams-bench --meter server --power-command "sudo ipmitool dcmi power reading"
+```
+
+For a rack meter, give any command that prints watts, with one line for each power feed. Use a server nobody else is using. For a model on your own computer, add `--home` to test idle, one user and four users.
+
+The result shows idle cost a month and Wh per 1,000 output tokens. If you give the chip and precision and we know the model, it also shows what Gramly predicted. The prediction is saved before the first request. Wall, server and GPU readings cover different equipment, so do not compare them with each other.
+
+Nothing is sent. At the end you get a link that fills in a public form, and the exact text it contains. For longer or live tests, see [how to share a reading](studies/server_meter/SHARE_A_READING.md).
+
+## Energy factors for other tools
+
+If your tool already counts tokens, use [`factors/v1.json`](https://fiacrerougieux.github.io/gramly/factors/v1.json). It gives electricity per request in Wh, including cooling:
+
+```python
+# p, c, o: prompt, cached prompt and output tokens of one request, in thousands
+wh = f["fresh"]*(p-c) + f["fresh_context"]*(p*p-c*c) + f["cached"]*c + f["output"]*o + f["output_context"]*o*p
+```
+
+Work out each request on its own, then add them up. Show the range as well: multiply by the model's `range`, and by `any_load` if you don't know how busy the server was. `fit_error_pct` is the largest gap between this formula and Gramly. `size: assumed` means the company has not published the model's size.
+
+The file keeps its address and meaning. A change that would break a tool gets a new file, `v2.json`. Rebuild it with `python3 scripts/build_factors.py`.
 
 ## OpenTelemetry GenAI and MCP server
 
@@ -182,7 +219,7 @@ Run `grams-mcp --print-config` (or `grams-mcp --print-config --npx`) to configur
 }
 ```
 
-Use `"command": "npx", "args": ["-y", "gramlyai", "mcp"]` with the npm package. Exposed read-only tools: `estimate_footprint`, `estimate_response`, `compare_configurations`, `lookup_model_and_provider` and `analyze_usage_records` (plus `gramly://methodology/limits` and `gramly://catalog/summary` resources).
+Use `"command": "npx", "args": ["-y", "@gramly/cli", "mcp"]` with the npm package. Exposed read-only tools: `estimate_footprint`, `estimate_response`, `compare_configurations`, `lookup_model_and_provider` and `analyze_usage_records` (plus `gramly://methodology/limits` and `gramly://catalog/summary` resources).
 
 <details>
 <summary>Reduction advisor, experimental carbon-aware router and optional API keys</summary>

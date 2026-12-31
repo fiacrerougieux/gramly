@@ -130,7 +130,7 @@ The maintainer cuts releases with `python3 scripts/release.py --write`. It compu
 Published versions cannot be replaced. Fix the problem in a new patch release, and steer people away from the bad one:
 
 1. **PyPI:** in the project's release settings, [yank](https://docs.pypi.org/project-management/yanking/) the version with a reason. New installs then skip it, and exact pins still work.
-2. **npm:** `npm deprecate gramlyai@X.Y.Z "Use X.Y.Z+1: <reason>"`. Unpublishing is [limited](https://docs.npmjs.com/policies/unpublish) and breaks people who pinned it. If the bad version is `latest`, run `npm dist-tag add gramlyai@<last good> latest` until the fix is out.
+2. **npm:** `npm deprecate @gramly/cli@X.Y.Z "Use X.Y.Z+1: <reason>"`. Unpublishing is [limited](https://docs.npmjs.com/policies/unpublish) and breaks people who pinned it. If the bad version is `latest`, run `npm dist-tag add @gramly/cli@<last good> latest` until the fix is out.
 3. **Site:** the site is `docs/` on `main`, so revert the commit in a pull request. The [live-site check](.github/workflows/live-site.yml) compares the public pages with `main` every day.
 4. **Leaked secret:** revoke it first. Then follow [SECURITY.md](SECURITY.md).
 
@@ -151,7 +151,7 @@ Contributions are released under the [MIT License](./LICENSE); vendored data kee
 | [Facility checks](studies/facilities/README.md) and [server meter example](studies/server_meter/README.md) | Dated source checks and a synthetic two-feed example | Keep external inputs outside Git. Run the linked procedures and update the study date and hashes if refreshing. |
 | `token_carbon.py`, `grid.py`, `provenance.py` | The estimator, grid backends and provenance records | By hand, with tests |
 | `disclosure.py` | Criterion weights, point totals, tier cutoffs and company aliases used by the rankings, history, labels and procurement reports | Edit the shared rule and test both roles, the maker cap and earlier reviews. |
-| `report.py`, `usage_import.py`, `advisor.py`, `router.py`, `statusline.py`, `otel.py`, `mcp_server.py`, `label.py` | The usage report (with `--procurement` Scope 3/ISO 14064-1 screening export), log parsers, reduction advisor, router, Claude Code status line, OpenTelemetry GenAI span enricher, read-only MCP server and Endpoint Carbon Label / RFP generator | By hand, with tests |
+| `report.py`, `usage_import.py`, `advisor.py`, `router.py`, `statusline.py`, `otel.py`, `mcp_server.py`, `label.py`, `bench.py` | The usage report (with `--procurement` Scope 3/ISO 14064-1 screening export), log parsers, reduction advisor, router, Claude Code status line, OpenTelemetry GenAI span enricher, read-only MCP server and Endpoint Carbon Label / RFP generator | By hand, with tests |
 | `scripts/refresh_model_usage.py` | The 30-day OpenRouter usage that weights each maker's models, and the list of models to grade | The weekly workflow runs it with `--update`. To grade a new model, add it to `other_models` in `data/disclosure.json` with its `openrouter` name, then run the script again and `python3 scripts/regenerate.py`. Never edit `usage` by hand. |
 | `scripts/site_assets.py` | After shared style changes, run `python3 scripts/site_assets.py` and rebuild the comparison, disclosure index, gallery, calibration and Copilot pages. The URLs include a digest of each asset so cached copies stay valid until the content changes. |
 | `docs/logos/` | Local company marks. Map each ranked company in `COMPANY_LOGOS` in `scripts/build_disclosure_index.py`, record the source in `DATA_LICENSES.md` and rebuild the index. |

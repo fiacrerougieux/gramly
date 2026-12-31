@@ -77,6 +77,7 @@ STEPS = (
     Step("promotion_review"),
     Step("calibration_leaderboard", ()),
     Step("build_energy_gallery", ()),
+    Step("build_factors", ()),
     Step("headline_results"),
     Step("build_disclosure_index", ()),
     Step("host_facts", ()),

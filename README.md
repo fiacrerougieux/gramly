@@ -58,12 +58,12 @@ The quiet row compares pooled totals within each bin. Individual hours can fall 
 If you use Claude Code, Codex CLI or another [supported tool](https://github.com/fiacrerougieux/gramly/blob/main/USAGE.md), Gramly can read its logs. With [Node.js 22 or later](https://nodejs.org/) on macOS or Linux:
 
 ```sh
-npx gramlyai
+npx @gramly/cli
 ```
 
 This prints a range for the last 30 days from Claude Code, Codex, pi, Gemini CLI and Antigravity logs. It runs offline and saves nothing.
 
-For charts and more tools, run `npx gramlyai dashboard`. The first run downloads about 300 MB.
+For charts and more tools, run `npx @gramly/cli dashboard`. The first run downloads about 300 MB.
 
 ![The Gramly dashboard showing a range of 184 g to 28.1 kg CO2e for 34 made-up sessions](https://raw.githubusercontent.com/fiacrerougieux/gramly/main/app/screenshots/overview.png)
 

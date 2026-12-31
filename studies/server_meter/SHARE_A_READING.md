@@ -11,6 +11,8 @@ If you share the result, it helps us correct our estimates. We never need prompt
 
 These steps use vLLM. For other software, [enter the totals by hand](#other-serving-software).
 
+**Is the server free for 15 minutes?** [`grams-bench`](../../USAGE.md#measure-your-own-server) runs a short test for you instead, with any OpenAI-compatible server.
+
 ## 1. Describe your server
 
 Use any computer that can reach your server's `/metrics` page. It needs Python 3.11 or later.

@@ -16,7 +16,7 @@ Or without installing the Python package:
     {
       "statusLine": {
         "type": "command",
-        "command": "npx -y gramlyai statusline"
+        "command": "npx -y @gramly/cli statusline"
       }
     }
 

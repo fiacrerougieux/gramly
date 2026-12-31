@@ -43,7 +43,7 @@ subprocess.run(["bun", "run", "build"], cwd=app, check=True)
 shutil.copyfile(app / "dist/summary.mjs", out / "app/dist/summary.mjs")
 shutil.copyfile(app / "npm.md", out / "README.md")
 package = {
-    "name": "gramlyai", "version": manifest["version"],
+    "name": "@gramly/cli", "version": manifest["version"],
     "description": "Estimate the emissions of your AI coding sessions from local logs, in the terminal or a dashboard",
     "repository": {
         "type": "git",
@@ -60,4 +60,19 @@ dashboard = {"name": "gramly-dashboard", "version": manifest["version"], "privat
              "overrides": {"@opentelemetry/api": "$@opentelemetry/api"}}
 (out / "app/dashboard.json").write_text(json.dumps(dashboard, indent=2) + "\n")
 (out / "package.json").write_text(json.dumps(package, indent=2)+"\n")
+# The package was called gramlyai up to 0.13.0. That name stays as a small package that runs this one.
+old = out.with_name("npm-gramlyai")
+if old.is_symlink():
+    raise ValueError("Refusing to stage through a symlink")
+old.mkdir(exist_ok=True)
+shutil.copyfile(root / "LICENSE", old / "LICENSE")
+(old / "cli.mjs").write_text('#!/usr/bin/env node\nimport "@gramly/cli/app/cli.mjs";\n')
+(old / "cli.mjs").chmod(0o755)
+(old / "README.md").write_text("# gramlyai\n\nThis package is now [`@gramly/cli`](https://www.npmjs.com/package/@gramly/cli). "
+                               "`npx gramlyai` still works and runs the new one.\n")
+(old / "package.json").write_text(json.dumps({
+    **{k: package[k] for k in ("version", "repository", "license", "os", "engines")},
+    "name": "gramlyai", "description": "Renamed to @gramly/cli. This package runs it.",
+    "bin": {"gramly": "cli.mjs"}, "files": ["cli.mjs"], "dependencies": {"@gramly/cli": manifest["version"]},
+}, indent=2) + "\n")
 print(out)

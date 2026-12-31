@@ -25,7 +25,7 @@ Or without installing the Python package:
       "mcpServers": {
         "gramly": {
           "command": "npx",
-          "args": ["-y", "gramlyai", "mcp"]
+          "args": ["-y", "@gramly/cli", "mcp"]
         }
       }
     }
@@ -671,14 +671,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--print-config", action="store_true",
                     help="print an MCP client configuration snippet and exit")
     ap.add_argument("--npx", action="store_true",
-                    help="with --print-config, output the zero-install `npx -y gramlyai mcp` config")
+                    help="with --print-config, output the zero-install `npx -y @gramly/cli mcp` config")
     ap.add_argument("--list-tools", action="store_true",
                     help="print the exposed MCP tool schemas as JSON and exit")
     args = ap.parse_args(argv)
 
     if args.print_config:
         if args.npx:
-            print(config_snippet("npx", ["-y", "gramlyai", "mcp"]))
+            print(config_snippet("npx", ["-y", "@gramly/cli", "mcp"]))
         else:
             print(config_snippet("grams-mcp"))
         return 0
