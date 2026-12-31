@@ -13,6 +13,7 @@ import path from "node:path";
 import type { EmissionsClient } from "./emissions.ts";
 import { createOtelExtension } from "./extensions/otel.ts";
 import { createJailedCodingTools, createSecurityExtension, getPiAuthPath, getPiModelsPath } from "./extensions/security.ts";
+import { replyMs } from "./importers/speeds.ts";
 import type { ApprovalManager, PendingApproval } from "./security/approvals.ts";
 import { SandboxedBashRunner } from "./security/jail.ts";
 
@@ -349,6 +350,7 @@ export class AgentManager {
               output_tokens: outputTokens,
               cache_read_tokens: Number(usage.cacheRead ?? 0) || 0,
               cache_write_tokens: Number(usage.cacheWrite ?? 0) || 0,
+              generation_time_ms: replyMs({ model, provider, outputTokens }),
             });
             pending.add(estimate);
             const est = await estimate.finally(() => pending.delete(estimate));

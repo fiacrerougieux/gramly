@@ -21,6 +21,8 @@ export interface ParsedCallUsage {
   cacheReadTokens: number;
   cacheWriteTokens: number;
   reasoningTokens: number;
+  /** Request sent to reply finished, when the log shows both. */
+  generationTimeMs?: number;
 }
 
 export interface ParsedMessage {

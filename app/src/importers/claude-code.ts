@@ -1,4 +1,5 @@
-import {hash} from "./usage.ts";
+import { atMs, timedMs } from "./speeds.ts";
+import { hash } from "./hash.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -102,6 +103,9 @@ export function parseClaudeCodeFile(file: DiscoveredFile): ParsedSession | null 
   let project = file.project;
   let sessionId = `claude-code:${path.basename(file.filePath, ".jsonl")}`;
   let title = "";
+  // Claude Code logs an "api-request" line, then one assistant line per finished block.
+  let requestAt: number | null = null;
+  const startedAt = new Map<string, number>();
 
   for (const line of lines) {
     if (!line.trim()) continue;
@@ -122,6 +126,11 @@ export function parseClaudeCodeFile(file: DiscoveredFile): ParsedSession | null 
     }
     if (typeof obj.sessionId === "string" && obj.sessionId) {
       sessionId = `claude-code:${obj.sessionId}`;
+    }
+
+    if (obj.type === "api-request") {
+      requestAt = atMs(ts);
+      continue;
     }
 
     const msg = obj.message as Record<string, unknown> | undefined;
@@ -149,11 +158,17 @@ export function parseClaudeCodeFile(file: DiscoveredFile): ParsedSession | null 
           ? JSON.stringify([msg.id, obj.requestId])
           : "line:" + callsByKey.size;
         const prev = callsByKey.get(dedupKey);
+        if (!prev && requestAt !== null) {
+          startedAt.set(dedupKey, requestAt);
+          requestAt = null;
+        }
+        const generationTimeMs = timedMs(startedAt.get(dedupKey), atMs(ts));
+        if (prev) prev.generationTimeMs = generationTimeMs;
         if (!prev || out >= prev.outputTokens) {
           callsByKey.set(dedupKey, {
             model,
             provider: "Anthropic",
-            createdAt: ts,
+            createdAt: prev?.createdAt ?? ts,
             inputTokens: promptTotal,
             outputTokens: out,
             request:obj.requestId?hash(obj.requestId):undefined,
@@ -161,6 +176,7 @@ export function parseClaudeCodeFile(file: DiscoveredFile): ParsedSession | null 
             cacheReadTokens: cacheRead,
             cacheWriteTokens: cacheWrite,
             reasoningTokens: 0,
+            generationTimeMs,
           });
         }
       }

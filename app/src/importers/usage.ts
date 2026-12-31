@@ -2,9 +2,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createHash } from "node:crypto";
 import { Database } from "bun:sqlite";
 import spec from "../../../data/usage_sources.json";
+import { hash } from "./hash.ts";
 import type { DiscoveredFile, ParsedCallUsage, ParsedSession } from "./types.ts";
 
 export type UsageAgent = keyof typeof spec.sources;
@@ -12,7 +12,7 @@ export type NativeAgent = Exclude<UsageAgent, "cursor" | "otel">;
 export const native = (Object.keys(spec.sources) as UsageAgent[]).filter(
   (a): a is NativeAgent => !("flag" in spec.sources[a]),
 );
-export const hash = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 24);
+export { hash };
 type Row = Record<string, any>;
 export type Diagnostics = { skipped: number; duplicates: number };
 

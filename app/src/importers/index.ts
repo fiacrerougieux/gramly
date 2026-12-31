@@ -11,6 +11,7 @@ import { codexRoots, discoverCodexFiles, parseCodexFile } from "./codex.ts";
 import { discoverGeminiCliFiles, geminiCliRoots, parseGeminiCliFile } from "./gemini-cli.ts";
 import { discoverOpenCodeFiles, opencodeRoots, parseOpenCodeFile } from "./opencode.ts";
 import { discoverPiFiles, parsePiFile, piRoots } from "./pi.ts";
+import { replyMs, speedKey, speedSamples, speedTable, type SpeedSample, type SpeedTable } from "./speeds.ts";
 import type { AgentKind, AgentScanSummary, DiscoveredFile, ParsedSession } from "./types.ts";
 
 const hardwareSpecs: Record<string, { rack_profile: string }> = { ...hardwareDb.hardware, ...optInHardware.hardware };
@@ -36,6 +37,9 @@ export const ALL_AGENTS: AgentKind[] = [
   "antigravity",
   ...native,
 ];
+
+// Sources whose logs show when a reply started and finished.
+const TIMED_AGENTS = new Set<AgentKind>(["claude-code", "codex", "opencode"]);
 
 export interface ScanOptions {
   usageRoots?: Partial<Record<NativeAgent, string[]>>;
@@ -165,6 +169,32 @@ function parseFile(file: DiscoveredFile, result: ImportResult, upload?: string):
   }
 }
 
+/** Median reply speeds across every selected log, read before any session is estimated. */
+function measuredSpeeds(db: AppDatabase, files: DiscoveredFile[]): SpeedTable {
+  const samples: SpeedSample[] = [];
+  const ignored: ImportResult = {
+    scanned: 0, imported: 0, skippedUnchanged: 0, skippedEmpty: 0, errors: 0, skipped: 0, duplicates: 0,
+  };
+  for (const file of files) {
+    if (!TIMED_AGENTS.has(file.agent)) continue;
+    // A database can change through its write-ahead log while its own size and time stay the same.
+    const cacheable = !file.filePath.toLowerCase().endsWith(".db");
+    const saved = cacheable ? db.getFileSpeeds(file.filePath, file.mtimeMs, file.size) : null;
+    if (saved !== null) {
+      for (const sample of JSON.parse(saved) as SpeedSample[]) samples.push(sample);
+      continue;
+    }
+    try {
+      const found = speedSamples(parseFile(file, ignored));
+      for (const sample of found) samples.push(sample);
+      if (cacheable) db.saveFileSpeeds(file.filePath, file.mtimeMs, file.size, JSON.stringify(found));
+    } catch {
+      // The import below reports unreadable files.
+    }
+  }
+  return speedTable(samples);
+}
+
 export async function importLocalSessions(
   db: AppDatabase,
   emissions: EmissionsClient,
@@ -207,7 +237,9 @@ export async function importLocalSessions(
   // Keep earlier imports until a successful refresh. An unversioned estimate
   // or unavailable size settings cannot prove that cached numbers are current.
   const sizes = files.length ? await emissions.getSizes().catch(() => null) : null;
-  const estimateVersion = sizes?.ok ? hash([ESTIMATOR_REVISION, emissions.backend, sizes.custom]) : null;
+  const speeds = measuredSpeeds(db, options?.maxFiles ? files.slice(0, options.maxFiles) : files);
+  const estimateVersion = sizes?.ok
+    ? hash([ESTIMATOR_REVISION, emissions.backend, sizes.custom, speedKey(speeds)]) : null;
   const importedSessions = new Set<string>();
   for (const file of files) {
     if (options?.maxFiles && result.scanned >= options.maxFiles) break;
@@ -286,6 +318,7 @@ export async function importLocalSessions(
         cache_write_tokens: c.cacheWriteTokens,
         reasoning_tokens: c.reasoningTokens,
         created_at: c.createdAt,
+        generation_time_ms: replyMs(c, speeds),
       }));
 
       const emResults: EmissionResult[] = [];
