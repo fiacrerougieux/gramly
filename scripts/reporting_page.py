@@ -31,7 +31,7 @@ def field_table(title, summary, fields):
         f'<tr><th scope="row">{escape(f["label"])}</th><td>{f["published"]}</td><td>{f["full"]}</td></tr>'
         for f in fields if f["applicable"])
     return (f'<div><h3>{title}</h3><p>Evidence on {summary["published_fields"]} of {summary["applicable_fields"]} fields.'
-            f' API energy for {summary["api_energy"]} of {summary["companies"]}.</p>'
+            f' Allocated API energy for {summary["api_energy"]} of {summary["companies"]}.</p>'
             f'<table aria-label="{title} with public evidence"><thead><tr><th scope="col">Field</th>'
             '<th scope="col">Any grade above 0</th><th scope="col">3/3</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>')
@@ -162,7 +162,7 @@ Each row reveals just that supplier’s groups across all offered models. Do not
 
 **Recommendation.** For the router’s actual high strategy, {r["abstentions"]}/{r["models"]} models start with abstention. Reveal a single placement group and recompute upper estimates, the {data["threshold"]} paired rule and checks for load, placement, precision and accounting. Keep original energy and PUE distributions. Among {r["multizone"]} uncertain groups out of {r["groups"]}, {r["recommend"]} could gain a recommendation, {r["withdraw"]} could lose one, {r["reverse"]} could reverse and {r["unchanged"]} never change. Events can overlap for a given group. The p_ columns are conditional scenario probabilities. Single-zone rows have blank probabilities. A threshold crossing does not measure emissions avoided.
 
-**Disclosure coverage.** Any positive grade counts once in its role. Only a 3/3 request energy grade counts for API energy. The optional peer reference freezes the highest published grade per field and role, and its weight, on {data["reference_date"]}. Cap later grades at that reference and exclude zero or inapplicable caps. The official scale and scoring weights stay unchanged. No result establishes what anyone holds privately.
+**Disclosure coverage.** Any positive grade counts once in its role. Only a 3/3 request energy grade counts for allocated API energy. An API field based on assumed power does not qualify. The optional peer reference freezes the highest published grade per field and role, and its weight, on {data["reference_date"]}. Cap later grades at that reference and exclude zero or inapplicable caps. The official scale and scoring weights stay unchanged. No result establishes what anyone holds privately.
 
 ## Electricity allocation
 

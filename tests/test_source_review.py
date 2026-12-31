@@ -40,6 +40,24 @@ class ItemTests(unittest.TestCase):
         for change in ({"g": 2}, {"src": "https://b.test/"}, {"quote": "other"}):
             self.assertNotEqual(one(), one(**change))
 
+    def test_api_method_changes_require_a_fresh_review(self):
+        disc = json.loads((ROOT / "data/disclosure.json").read_text())
+        api = disc["providers"]["GreenPT"]["grades"]["per_request_energy"]["api_evidence"]
+
+        def fingerprint():
+            return sr.grade_items(disc)["GreenPT | per_request_energy"]["fingerprint"]
+
+        items = [sr.grade_items(disc)["GreenPT | per_request_energy"]]
+        row = sr.page_rows(items, [], {})[0]
+        self.assertIn(["API documentation", api["source"]], row["links"])
+        self.assertIn(api["method"], row["note"])
+        self.assertIn(api["source"], sr.render_markdown(items, [], {}))
+        previous = fingerprint()
+        api["checked"] = "2027-01-01"
+        self.assertEqual(previous, fingerprint())
+        api["method"] = "Different method"
+        self.assertNotEqual(previous, fingerprint())
+
     def test_zero_grade_carries_the_pages_that_were_searched(self):
         disc = {"_meta": {"rubric": {"pue": ["nothing"]}}, "providers": {"Acme": {
             "grades": {"pue": {"g": 0, "note": "none found"}},

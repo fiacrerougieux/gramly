@@ -100,7 +100,7 @@ DigitalOcean (Gradient AI),platform,power,not_found,,,2026-12-29
 Neuralwatt,api_platform,building,not_found,,It says it operates in several data centres but does not name them.,2026-12-29
 Neuralwatt,api_platform,cooling,not_found,,,2026-12-29
 Neuralwatt,api_platform,chips,not_found,,Its energy method reads NVIDIA counters but does not name the chip.,2026-12-29
-Neuralwatt,api_platform,meter,gpu,https://docs.neuralwatt.com/energy-methodology.md,,2026-12-29
+Neuralwatt,api_platform,meter,gpu,https://docs.neuralwatt.com/energy-methodology,,2026-12-29
 Neuralwatt,api_platform,pue,not_found,,,2026-12-29
 Neuralwatt,api_platform,water,not_found,,,2026-12-29
 Neuralwatt,api_platform,power,claim,https://docs.neuralwatt.com/energy-methodology.md,,2026-12-29

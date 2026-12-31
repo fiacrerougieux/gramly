@@ -15,7 +15,7 @@
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "741ee0dc5cbe1dcece639cd1681dbc083ba5d95add73b1b0f4775a7f9173c4ba",
+      "sha256": "431f8634a53dcbab84ccdb0ef0860cef3d83d123bcac742d79a0af355fcc1c7c",
       "scope": "Company grades and provider links"
     },
     {
