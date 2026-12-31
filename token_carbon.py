@@ -3380,14 +3380,17 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         pue_band, pue_source = provider_pue_band(provider, zones=zones)
     used_pue = pue_band[1]
 
-    est = estimate_it_energy(
-        model, provider, total_b, active_b, t_out, t_in_uncached, t_cached, gen_s,
-        q_bits, quant_source, widen_quant, user_sized=user_sized, hardware=hardware,
-        streamed_tps=streamed_tps, is_unlisted_model=is_unlisted_model, size_scenario=size_scenario,
-        serving_regime=serving_regime, batch=batch, speculative=speculative,
-        server_profile=server_profile, aggregate_tps=aggregate_tps, ac_w=ac_w,
-        tool_wait_share=tool_wait_share, gpus=gpus,
-    )
+    def estimate_prefix(fresh: int, reused: int) -> dict:
+        return estimate_it_energy(
+            model, provider, total_b, active_b, t_out, fresh, reused, gen_s,
+            q_bits, quant_source, widen_quant, user_sized=user_sized, hardware=hardware,
+            streamed_tps=streamed_tps, is_unlisted_model=is_unlisted_model, size_scenario=size_scenario,
+            serving_regime=serving_regime, batch=batch, speculative=speculative,
+            server_profile=server_profile, aggregate_tps=aggregate_tps, ac_w=ac_w,
+            tool_wait_share=tool_wait_share, gpus=gpus,
+        )
+
+    est = estimate_prefix(t_in_uncached, t_cached)
 
     at = gen.get("created_at")
     raw_grid_vals = [grid_intensity(z, at) for z in zones]
@@ -3494,7 +3497,30 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
                      f"at batch {est['batch']}, which a server cannot sustain. The energy is probably too high.")
     if active_b > 200 and est["energy_tier"] >= 4:
         notes.append("active params >200B: outside EcoLogits fit range")
-    if t_cached:
+    # Recurrent state restoration is unknown. GPT-OSS also has the hybrid_moe
+    # label, but alternates sliding and global attention without DeltaNet.
+    cache_reuse = None
+    if t_cached and model == "qwen/qwen3.5-397b-a17b":
+        cold = estimate_prefix(t_in, 0)
+        cold_wh = cold["it_wh_mid"] * used_pue
+        cold_g = cold_wh * i_mid / 1000
+        cache_reuse = {
+            "reported_cached_tokens": t_cached,
+            "restored_prefix_tokens": None,
+            "assumed_skipped_tokens": t_cached,
+            "full_recompute": {
+                "skipped_tokens": 0,
+                "energy_wh": cold_wh,
+                "usage_g_mid": cold_g,
+                "above_energy_range": cold_wh > e_req_high,
+            },
+        }
+        notes.append(
+            f"Recurrent state reuse unknown. The estimate assumes {t_cached} reported cached tokens "
+            f"skip prefill. Recomputing the full prompt would give {_sig3(cold_wh)} Wh and "
+            f"{_sig3(cold_g * 1000)} mg CO2e from electricity at the same load and grid mix."
+        )
+    elif t_cached:
         notes.append(f"{t_cached}/{t_in} input tokens served from cache (KV read + cross-attention only; excluded from linear prefill)")
     if est["context_prefill_mult"] > 1.25 or est["context_decode_mult"] > 1.25:
         notes.append(
@@ -3613,6 +3639,9 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         "range_coverage": None if server_profile or is_unlisted_model else RANGE_COVERAGE,
         "lca_scope": "inference_operational_and_infrastructure_embodied",
     }
+
+    if cache_reuse is not None:
+        provenance["cache_reuse"] = cache_reuse
 
     # Split by token type: allocate operational + embodied grams in proportion to modelled energy
     # (prefill to prompt tokens, cache reads to cached prompt tokens, decode to generated tokens,

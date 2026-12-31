@@ -98,6 +98,7 @@ For the [independent transfer audit](reports/Independent%20transfer.md), keep th
 
 | Study input | Source and reproduction |
 | --- | --- |
+| `studies/technical/2026-12-30.json` | [Technical evidence](reports/Technical%20evidence.md). Original summaries of dated public sources and the Gramly host index. Run `python3 -m studies.technical.ledger --index data/disclosure_index.json` with the matching index. |
 | `research_notes/Evidence depth/observations.txt` | Derived ML.ENERGY and TechFuelHQ observations. Follow [Evidence depth](reports/Evidence%20depth.md) to fetch pinned measurements outside the package and compare hashes. |
 
 For Qwen3 Coder, keep parameter counts, expert routing, KV bytes and precision together in `token_carbon.py`. The [source configurations](./DATA_LICENSES.md) supply the dimensions. The synthetic cases in `data/calculator_parity_cases.json` exercise the two browser presets.

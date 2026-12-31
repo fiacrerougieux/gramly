@@ -1,0 +1,567 @@
+{
+  "schema_version": 1,
+  "index_version": "0.13.0-2026-12-30",
+  "as_of": "2026-12-30",
+  "hosts": {
+    "Groq": {
+      "disclosure_points": 14,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "groq",
+          "source": "https://console.groq.com/docs/production-readiness/optimizing-latency",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "GroqCloud direct responses",
+          "boundary": "api",
+          "finding": "The x-groq-region header identifies the processing region.",
+          "limitation": "A router can omit this field. Grid assignment needs an observed response and region mapping.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "Baseten": {
+      "disclosure_points": 6,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "baseten",
+          "source": "https://www.baseten.co/blog/how-we-built-the-fastest-kimi-k2-5-on-artificial-analysis/",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "Kimi K2.5 Model API launch",
+          "boundary": "api",
+          "finding": "Baseten describes EAGLE-3 speculation and conversion to NVFP4 on Blackwell.",
+          "limitation": "Acceptance and verification work vary with the workload. Stream speed cannot establish node energy.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "Databricks (Mosaic AI)": {
+      "disclosure_points": 6,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "databricks-mosaic-ai",
+          "source": "https://docs.databricks.com/aws/en/machine-learning/model-serving/score-foundation-models",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "Databricks-hosted Claude",
+          "boundary": "api",
+          "finding": "The Foundation Model API exposes cache_control.",
+          "limitation": "Other hosted and external models need separate checks.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "DeepInfra": {
+      "disclosure_points": 6,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "deepinfra",
+          "source": "https://deepinfra.com/comparison/deepinfra-vs-fireworks-ai",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "DeepSeek V4.1 Flash 1017",
+          "boundary": "api",
+          "finding": "DeepInfra reports higher cache reuse than Fireworks on an agent benchmark.",
+          "limitation": "The provider cites cacheable input tokens. An independent per-endpoint value was unavailable in the chart text.",
+          "confidence": "medium",
+          "subject": "host"
+        }
+      ]
+    },
+    "DigitalOcean (Gradient AI)": {
+      "disclosure_points": 6,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "digitalocean-gradient-ai",
+          "source": "https://docs.digitalocean.com/products/inference/how-to/use-prompt-caching/",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "Gradient serverless inference",
+          "boundary": "api",
+          "finding": "Anthropic models expose separate cache creation and read counts.",
+          "limitation": "Short prompts can report zero reads. Third-party models require operator identification.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "Fireworks": {
+      "disclosure_points": 6,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "fireworks",
+          "source": "https://fireworks.ai/blog/glm-5-2-fast-inference",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "GLM 5.2 Fast and Standard",
+          "boundary": "api",
+          "finding": "Fireworks describes shared serving with tiered caching and distributed experts.",
+          "limitation": "More parallelism can raise communication work while reducing user latency.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "InferenceNet": {
+      "disclosure_points": 6,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "inferencenet",
+          "source": "https://inference.net/solutions/batch-async-inference/",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "Inference.net batch API",
+          "boundary": "api",
+          "finding": "Deferred jobs allow flexible scheduling.",
+          "limitation": "A submitted file does not establish a physical GPU batch or execution time.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "Modal": {
+      "disclosure_points": 6,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "modal",
+          "source": "https://frontend.modal.com/blog/truly-serverless-gpus",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "platform",
+          "scope": "Modal GPU scheduling",
+          "boundary": "fleet",
+          "finding": "The platform maintains a shared buffer of idle GPUs for new deployments.",
+          "limitation": "Billing duration omits reserve capacity. The buffer size for any particular endpoint is unknown.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "Novita AI": {
+      "disclosure_points": 6,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "novita-ai",
+          "source": "https://blogs.novita.ai/prompt-caching-use-novita-ai-for-stable-low-cost-caching/",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "platform",
+          "scope": "Novita prompt caching guide",
+          "boundary": "software",
+          "finding": "Repeated static prefixes can reuse computation.",
+          "limitation": "Changes near the start of retrieved context can limit reuse. Endpoint hit counts are missing.",
+          "confidence": "medium",
+          "subject": "host"
+        }
+      ]
+    },
+    "SambaNova": {
+      "disclosure_points": 6,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "sambanova",
+          "source": "https://arxiv.org/pdf/2604.10852#page=4",
+          "retrieved": "2026-12-30",
+          "source_kind": "independent_study",
+          "service": "experiment",
+          "scope": "Golden et al., pp. 4 and 7, SN30 research racks",
+          "boundary": "rack_pdu",
+          "finding": "The researchers used SN30 racks for physical power readings and had API access to SN40.",
+          "limitation": "The published idle fraction cannot be assigned to SN40L requests.",
+          "confidence": "high",
+          "subject": "host"
+        },
+        {
+          "id": "sambanova-deployment",
+          "source": "https://sambanova.ai/case-study/open-router-uses-sambanova-cloud-to-deliver-high-speed-llm-performance",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "OpenRouter case study",
+          "boundary": "api",
+          "finding": "SambaNova identifies SN40L in this deployment.",
+          "limitation": "Current routing and rack energy remain unknown.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "Together": {
+      "disclosure_points": 6,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "together",
+          "source": "https://docs.together.ai/docs/inference/chat/prompt-caching",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "Together serverless prompt caching",
+          "boundary": "api",
+          "finding": "A stable prompt_cache_key can improve affinity for replicas holding a prefix.",
+          "limitation": "Load and eviction affect observed reuse.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "Wafer": {
+      "disclosure_points": 6,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "wafer",
+          "source": "https://www.wafer.ai/blog/qwen36-mi355x",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "experiment",
+          "scope": "Qwen3.6-35B-A3B on eight MI355X devices, May 2026",
+          "boundary": "software",
+          "finding": "Wafer reports aggregate throughput using forced output length.",
+          "limitation": "Natural stopping, node power and current shared placement remain unresolved.",
+          "confidence": "medium",
+          "subject": "host"
+        }
+      ]
+    },
+    "Morph": {
+      "disclosure_points": 4,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "morph",
+          "source": "https://www.morphllm.com/blog/amazon-ergo-abliterated",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "morph-ergo-uncensored launch",
+          "boundary": "fleet",
+          "finding": "Morph describes an adapter running on shared eight-B300 nodes.",
+          "limitation": "The device count per node does not determine the allocation to a call.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "Particle AI": {
+      "disclosure_points": 4,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "particle-ai",
+          "source": "https://particle.ai/blog/tracebench-agentic",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "experiment",
+          "scope": "DeepSeek V4.1 Flash 1214, four B200s",
+          "boundary": "software",
+          "finding": "A scheduler change reduced synthetic short-request tail latency but increased replay tail latency and reduced throughput.",
+          "limitation": "The replay does not identify production power or fleet placement.",
+          "confidence": "medium",
+          "subject": "host"
+        }
+      ]
+    },
+    "Pearl Research": {
+      "disclosure_points": 4,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "pearl-research",
+          "source": "https://platform.pearlresearch.ai/docs/prompt-caching",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "Pearl direct API",
+          "boundary": "api",
+          "finding": "Usage exposes cached prompt tokens for matching prefixes.",
+          "limitation": "A reported token count cannot identify the serving machine.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "Sail Research": {
+      "disclosure_points": 4,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "sail-research",
+          "source": "https://www.sailresearch.com/blog/free-cache-hits",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "Sail Flex, DeepSeek V4.1 Flash",
+          "boundary": "api",
+          "finding": "Sail describes hierarchical cache storage and a one-hour write guarantee.",
+          "limitation": "Free cache reads still require resources. High-reuse customers are a selected group.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "Venice AI": {
+      "disclosure_points": 4,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "venice-ai",
+          "source": "https://venice.ai/blog/venice-launches-end-to-end-encrypted-ai",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "Venice encrypted inference at announcement",
+          "boundary": "api",
+          "finding": "Venice names NEAR AI Cloud and Phala Network as enclave operators.",
+          "limitation": "The disclosure covers selected privacy modes. Attestation alone does not establish location or energy.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "Chutes": {
+      "disclosure_points": 2,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "chutes",
+          "source": "https://chutes.ai/docs/miner-resources/scoring",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "network",
+          "scope": "Chutes miner scoring",
+          "boundary": "fleet",
+          "finding": "Eligible instance time is weighted by compute multipliers.",
+          "limitation": "Eligibility does not measure accepted tasks or powered idle time.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "FriendliAI": {
+      "disclosure_points": 2,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "friendliai",
+          "source": "https://friendli.ai/blog/llm-iteration-batching",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "platform",
+          "scope": "Friendli Inference engine",
+          "boundary": "software",
+          "finding": "Iteration scheduling can replace completed sequences during a batch.",
+          "limitation": "Sparse arrivals can leave slots empty. Shared endpoint occupancy is unknown.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    },
+    "Parasail": {
+      "disclosure_points": 2,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "parasail-reported",
+          "source": "https://www.parasail.io/blog/openrouter-2026-report-parasail-cache-rate-mixed-gpus",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "OpenRouter agentic prompt tokens, November 2026",
+          "boundary": "api",
+          "finding": "Parasail reads its cached share as approximately 90 percent.",
+          "limitation": "The model mix is unknown. This is a provider interpretation of router data.",
+          "confidence": "medium",
+          "metric": {
+            "unit": "fraction",
+            "value": 0.9
+          },
+          "subject": "host"
+        },
+        {
+          "id": "parasail-peers",
+          "source": "https://openrouter.ai/state-of-ai/2026",
+          "retrieved": "2026-12-30",
+          "source_kind": "router",
+          "service": "network",
+          "scope": "OpenRouter figure V.3, November 2026",
+          "boundary": "api",
+          "finding": "The median cached share across 75 qualifying providers was 91 percent.",
+          "limitation": "This is the peer median across open-weight agent traffic, not a Parasail reading.",
+          "confidence": "high",
+          "metric": {
+            "unit": "fraction",
+            "value": 0.91
+          },
+          "subject": "peer_group"
+        },
+        {
+          "id": "parasail-agentx-16",
+          "source": "https://www.parasail.io/blog/minimax-m3-1-flash-day-0",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "experiment",
+          "scope": "MiniMax M3.1 Flash, AgentX replay on four B300s, 25 October 2026",
+          "boundary": "software",
+          "finding": "Output throughput per GPU relative to the published vLLM baseline at the same session count.",
+          "limitation": "Single runs with different harness versions and durations. No paired watts or task success.",
+          "confidence": "medium",
+          "metric": {
+            "unit": "output_rate_ratio",
+            "value": 0.987,
+            "sessions": 16
+          },
+          "subject": "host"
+        },
+        {
+          "id": "parasail-agentx-32",
+          "source": "https://www.parasail.io/blog/minimax-m3-1-flash-day-0",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "experiment",
+          "scope": "MiniMax M3.1 Flash, AgentX replay on four B300s, 25 October 2026",
+          "boundary": "software",
+          "finding": "Output throughput per GPU relative to the published vLLM baseline at the same session count.",
+          "limitation": "Single runs with different harness versions and durations. No paired watts or task success.",
+          "confidence": "medium",
+          "metric": {
+            "unit": "output_rate_ratio",
+            "value": 1.134,
+            "sessions": 32
+          },
+          "subject": "host"
+        },
+        {
+          "id": "parasail-trace",
+          "source": "https://www.parasail.io/blog/prompt-caching-long-context-cost",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "MiniMax M3.1 Flash, 17-call coding session",
+          "boundary": "api",
+          "finding": "Every request reused some input. Only 337920 of 433665 input tokens were cached.",
+          "limitation": "A tool setting changed the prefix. The agent made an error despite completing all stages.",
+          "confidence": "high",
+          "metric": {
+            "unit": "fraction",
+            "value": 0.779219
+          },
+          "subject": "host"
+        }
+      ]
+    },
+    "Pareto Inference": {
+      "disclosure_points": 2,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "pareto-inference",
+          "source": "https://paretoinference.com/",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "shared",
+          "scope": "GLM 5.3 Flash",
+          "boundary": "api",
+          "finding": "The rolling hosted service panel reports a cached input share.",
+          "limitation": "The panel changes over time. Its denominator and the GPU assignment remain unknown.",
+          "confidence": "medium",
+          "subject": "host"
+        }
+      ]
+    },
+    "Relace": {
+      "disclosure_points": 2,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "relace",
+          "source": "https://relace.ai/blog/disgustingly-efficient-inference",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "experiment",
+          "scope": "DeepSeek V4.1 Flash on B200, AgentX",
+          "boundary": "software",
+          "finding": "Relace plots higher total throughput per GPU than Dynamo SGLang at fixed tail latency.",
+          "limitation": "The curves use interpolation and external baselines. Equal accepted tasks per counted token remain unverified.",
+          "confidence": "medium",
+          "subject": "host"
+        }
+      ]
+    },
+    "Tenstorrent": {
+      "disclosure_points": 2,
+      "production_comparison": "abstain",
+      "observations": [
+        {
+          "id": "tenstorrent-galaxy",
+          "source": "https://arxiv.org/pdf/2611.02975",
+          "retrieved": "2026-12-30",
+          "source_kind": "vendor_study",
+          "service": "experiment",
+          "scope": "Galaxy, Llama-3.3-70B BF16 at 16K, Jiang et al. sections 6.1 and 6.2",
+          "boundary": "core_rail",
+          "finding": "Reported tokens per joule for 32 Blackhole chips at 92 active sequences.",
+          "limitation": "Different telemetry coverage and concurrency prevent a whole-server comparison.",
+          "confidence": "high",
+          "metric": {
+            "unit": "tokens/J",
+            "value": 0.333,
+            "sessions": 92
+          },
+          "subject": "host"
+        },
+        {
+          "id": "tenstorrent-rtx",
+          "source": "https://arxiv.org/pdf/2611.02975",
+          "retrieved": "2026-12-30",
+          "source_kind": "vendor_study",
+          "service": "experiment",
+          "scope": "RTX server comparator, Llama-3.3-70B BF16 at 16K, Jiang et al. sections 6.1 and 6.2",
+          "boundary": "board",
+          "finding": "Reported tokens per joule for eight RTX PRO 6000 cards at 32 active sequences.",
+          "limitation": "Different telemetry coverage and concurrency prevent a whole-server comparison.",
+          "confidence": "high",
+          "metric": {
+            "unit": "tokens/J",
+            "value": 0.147,
+            "sessions": 32
+          },
+          "subject": "comparator"
+        },
+        {
+          "id": "tenstorrent-console",
+          "source": "https://docs.tenstorrent.com/tt-awesome/entry/tt-console/",
+          "retrieved": "2026-12-30",
+          "source_kind": "provider",
+          "service": "platform",
+          "scope": "TT Console",
+          "boundary": "fleet",
+          "finding": "The console provides inference on Tenstorrent hardware.",
+          "limitation": "An exact model-to-system assignment is missing. The laboratory result cannot be transferred.",
+          "confidence": "high",
+          "subject": "host"
+        }
+      ]
+    }
+  }
+}
