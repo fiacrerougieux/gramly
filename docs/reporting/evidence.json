@@ -1,7 +1,7 @@
 {
   "method_version": "1.1.0",
-  "index_version": "0.14.0-2026-12-30",
-  "index_date": "2026-12-30",
+  "index_version": "0.14.0-2026-12-31",
+  "index_date": "2026-12-31",
   "snapshot": "2026-12-05",
   "audit_digest": "1ec5c2005eacb970a1f7516ee5c40b847029a6e0c5bdea016b261191d426b754",
   "workload": {
@@ -15,7 +15,7 @@
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "1924513d2474b6a437108a169f2c9fe39754c25ae51e37d06cc1ea1caae9c777",
+      "sha256": "113ef9c9fcfdc5f4a76348e5bc1d0569c9b824fe32e40e1251de1fbf2e802f29",
       "scope": "Company grades and provider links"
     },
     {
@@ -3037,7 +3037,7 @@
         "grade_2": 4,
         "grade_3": 0,
         "earliest_check": "2026-12-24",
-        "latest_check": "2026-12-30",
+        "latest_check": "2026-12-31",
         "incomplete_rechecks": 0,
         "reference_date": "2026-12-26",
         "reference_weight": 1,
@@ -3121,7 +3121,7 @@
         "grade_2": 5,
         "grade_3": 1,
         "earliest_check": "2026-12-24",
-        "latest_check": "2026-12-30",
+        "latest_check": "2026-12-31",
         "incomplete_rechecks": 0,
         "reference_date": "2026-12-26",
         "reference_weight": 1,
@@ -3142,7 +3142,7 @@
         "grade_2": 0,
         "grade_3": 0,
         "earliest_check": "2026-12-24",
-        "latest_check": "2026-12-30",
+        "latest_check": "2026-12-31",
         "incomplete_rechecks": 0,
         "reference_date": "2026-12-26",
         "reference_weight": 1,
@@ -3205,7 +3205,7 @@
         "grade_2": 2,
         "grade_3": 0,
         "earliest_check": "2026-12-24",
-        "latest_check": "2026-12-26",
+        "latest_check": "2026-12-31",
         "incomplete_rechecks": 0,
         "reference_date": "2026-12-26",
         "reference_weight": 1,
@@ -3289,7 +3289,7 @@
         "grade_2": 6,
         "grade_3": 1,
         "earliest_check": "2026-12-24",
-        "latest_check": "2026-12-26",
+        "latest_check": "2026-12-31",
         "incomplete_rechecks": 0,
         "reference_date": "2026-12-26",
         "reference_weight": 1,
@@ -3331,7 +3331,7 @@
         "grade_2": 0,
         "grade_3": 0,
         "earliest_check": "2026-12-11",
-        "latest_check": "2026-12-28",
+        "latest_check": "2026-12-31",
         "incomplete_rechecks": 0,
         "reference_date": "2026-12-26",
         "reference_weight": 1,

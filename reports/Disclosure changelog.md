@@ -1,6 +1,6 @@
 # AI Inference Disclosure Changelog
 
-*Index version:* `0.14.0-2026-12-30` (schema `1.7.0`, data as of `2026-12-30`).
+*Index version:* `0.14.0-2026-12-31` (schema `1.7.0`, data as of `2026-12-31`).
 
 This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **55 graded companies**, **87 mapped endpoints**, and **54 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
 
@@ -33,7 +33,7 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 
 We apply today's weights and tier rules to the grades recorded at each review. Each score includes only the criteria reviewed then. A change can reflect a new review or a correction to our records.
 
-### 2026-12-30 (`current index`)
+### 2026-12-31 (`current index`)
 
 - Companies added (10): GreenPT, InferenceNet, Morph, Neuralwatt, Pareto Inference, Particle AI, Pearl Research, Relace, Sail Research, Wafer
 - Company **Amazon Nova**: main model Nova Pro -> Amazon Ergo, tier C -> A, score 15/54 -> 25/54, hardware (1 -> 2); location (2 -> 1); model_size (0 -> 3)

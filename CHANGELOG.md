@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Checked Anthropic's prospectuses and DigitalOcean's 2025 annual filing. Neither gives measured energy, so no grades change. Anthropic must report its emissions for 2026.
+
 ## [0.14.0] - 2026-12-31
 
 - **The npm package is now `@gramly/cli`.** Run `npx @gramly/cli`. The old `npx gramlyai` still works and runs the new package. If you installed `gramlyai` globally, uninstall it before installing the new one.
