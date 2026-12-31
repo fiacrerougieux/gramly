@@ -283,6 +283,18 @@ def format_statusline(data: dict[str, Any], *, verbose: bool = False,
     return " | ".join(parts)
 
 
+def format_short(data: dict[str, Any]) -> str:
+    """A segment for other status bars, such as ccstatusline: the full range across server loads."""
+    mid = float(data.get("mid_g") or 0.0)
+    if data.get("failed_calls") and data["failed_calls"] >= data.get("calls", 0):
+        return "CO2e n/a"
+    if mid <= 0:
+        return "CO2e 0 g"
+    ends = [g for c in tc.load_scenarios(mid, 0.0) for g in (c["usage_g_low"], c["usage_g_high"])]
+    lo, hi = min(float(data["lo_g"]), *ends), max(float(data["hi_g"]), *ends)
+    return f"CO2e {_fmt_g(lo)}-{_fmt_g(hi)}"
+
+
 def config_snippet(command: str = "grams-statusline") -> str:
     return json.dumps({"statusLine": {"type": "command", "command": command}}, indent=2)
 
@@ -295,6 +307,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="serving provider for Claude Code calls (Anthropic, Bedrock, Vertex)")
     ap.add_argument("--verbose", action="store_true", help="include token total, cache share and call count")
     ap.add_argument("--no-range", action="store_true", help="print the default scenario only, without the server load cases")
+    ap.add_argument("--short", action="store_true", help="print only the CO2e range, for a segment in another status bar")
     ap.add_argument("--with-cost", action="store_true", help="include Claude Code's session USD cost")
     ap.add_argument("--with-model", action="store_true", help="include the active model display name")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of a status line")
@@ -326,6 +339,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(data))
     elif args.quiet and data.get("calls", 0) == 0:
         return 0
+    elif args.short:
+        print(format_short(data))
     else:
         print(format_statusline(
             data,

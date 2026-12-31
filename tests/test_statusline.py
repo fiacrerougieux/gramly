@@ -61,6 +61,17 @@ class StatuslineTests(unittest.TestCase):
         self.assertRegex(line, r"CO2e [^,]+ on busy servers, [^,]+ on quiet ones")
         self.assertIn("(default scenario)", statusline.format_statusline(data, show_range=False))
 
+    def test_short_prints_only_the_full_range(self):
+        data = {"calls": 2, "failed_calls": 0, "lo_g": 0.5, "mid_g": 1.11, "hi_g": 20.0}
+        self.assertEqual(statusline.format_short(data), "CO2e 0.10 g-20.0 g")
+        self.assertEqual(statusline.format_short({**data, "hi_g": 2.0}), "CO2e 0.10 g-15.0 g")
+        self.assertEqual(statusline.format_short({**data, "mid_g": 0.0}), "CO2e 0 g")
+        self.assertEqual(statusline.format_short({**data, "failed_calls": 2}), "CO2e n/a")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            statusline.main(["--short", "--no-cache", "--transcript", str(_first_claude_jsonl())])
+        self.assertRegex(out.getvalue(), r"^CO2e [\d.]+ m?g-[\d.]+ m?g\n$")
+
     def test_failed_estimates_are_shown(self):
         tp = _first_claude_jsonl()
         real = statusline.report.estimate_call
