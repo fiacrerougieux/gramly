@@ -1261,6 +1261,17 @@ def _usage_note(usage: dict[str, Any] | None) -> str:
             'They list the 50 most used models a day and leave out each maker\'s own apps and API.')
 
 
+def _app_energy_finding(companies: list[dict[str, Any]]) -> str:
+    """Who publishes electricity per query for its own apps. These figures leave out API requests."""
+    names = sorted({re.sub(r" \(.*\)$", "", c["name"]) for c in companies
+                    if c["grades"]["per_request_energy"].get("evidence_kind") == "product_statistic"})
+    if len(names) < 2:
+        raise ValueError("The rankings headline needs at least two companies with product statistics. Rewrite it.")
+    listed = ", ".join(names[:-1]) + " and " + names[-1]
+    return (f"{listed} publish electricity per query for their own apps. "
+            f"{'Neither figure covers' if len(names) == 2 else 'None of the figures covers'} their API.")
+
+
 def render_rankings(index: dict[str, Any]) -> str:
     """Rank within roles by unrounded points. Each role has one denominator."""
     rubric = index["_meta"]["rubric"]
@@ -1269,7 +1280,7 @@ def render_rankings(index: dict[str, Any]) -> str:
     meters, router = results["frozen_18"], results["router"]
     # Each statement counts companies at or above the specified rubric level.
     findings = {
-        "per_request_energy": (3, "how it allocates GPU energy to API requests"),
+        "per_request_energy": (3, "allocated energy for each API request"),
         "location": (3, "the location of each request in the API or logs"),
         "hardware": (2, "which chips run each model or endpoint"),
         "model_size": (3, "the size of every model we count, total and active"),
@@ -1285,11 +1296,9 @@ def render_rankings(index: dict[str, Any]) -> str:
         count = sum(g >= threshold for g in grades)
         role = "companies" if len(grades) == len(companies) else "makers"
         verb = "reports" if count == 1 else "report"
-        if key == "per_request_energy":
-            verb = "documents" if count == 1 else "document"
         finding = f"{count} of {len(grades)} {role} {verb} {description}."
         if key == "per_request_energy":
-            initial_finding = finding
+            finding = initial_finding = _app_energy_finding(companies)
         buttons.append(f'<button type="button" data-key="{key}" data-finding="{escape(finding)}">'
                        '<svg aria-hidden="true">'
                        f'<use href="#{key}"/></svg>{escape(name)}</button>')

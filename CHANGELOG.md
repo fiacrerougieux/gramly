@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **`npx gramlyai` now prints a summary in the terminal, and `npx gramlyai dashboard` opens the dashboard.** The summary needs only Node.js. A first run takes about a second and 3 MB, down from 18 seconds and 180 MB. The dashboard's packages download when you first open it.
+- **The dashboard and `grams-report` now give the same total for the same logs.** The dashboard ignored how long replies took. It now reads reply times from Claude Code, Codex and OpenCode logs, and uses each model's usual speed when a log has none. Reimport to update saved sessions.
+- **The dashboard shows a range first, not one number.** The range covers our estimate and meter readings at three server loads. The single scenario behind the charts is now in a section you open.
+- The rankings page now opens with what Google and OpenAI publish: electricity per query for their own apps, not their API. No grades change.
+- The research page says when EcoLogits is the better choice, and why we have not lowered our default.
+- `grams-statusline --short` prints only the range, for a segment in another status bar.
+
 - Added an allocation sensitivity study and a worked example on the research page. Estimates, routing and disclosure grades stay unchanged.
 - Show a full-prompt recomputation scenario for Qwen3.5-397B-A17B cache hits in Python, CLI output and the calculator. Central estimates and ranges remain unchanged.
 - Added an offline [technical evidence ledger](reports/Technical%20evidence.md) for 23 inference hosts. Disclosure points, estimates and routing stay unchanged.

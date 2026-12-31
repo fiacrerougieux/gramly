@@ -180,7 +180,7 @@
     filter = null;
     const selected = criteria[index];
     const key = selected.dataset.key;
-    const [count] = selected.dataset.finding.match(/^\d+ of \d+/);
+    const count = selected.dataset.finding.match(/^\d+ of \d+/)?.[0] ?? '';
     const number = document.createElement('span');
     number.textContent = count;
     document.querySelector('.lead').replaceChildren(number, selected.dataset.finding.slice(count.length));
