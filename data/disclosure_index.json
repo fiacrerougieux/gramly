@@ -1,11 +1,11 @@
 {
   "_meta": {
     "schema_version": "1.7.0",
-    "index_version": "0.13.0-2026-12-30",
+    "index_version": "0.14.0-2026-12-30",
     "as_of": "2026-12-30",
     "repository": "https://github.com/fiacrerougieux/gramly",
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
-    "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-30). https://github.com/fiacrerougieux/gramly",
+    "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.14.0, snapshot 2026-12-30). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
       "data/disclosure.json": "806ec38b12c977d05cd5bf7a720a68f81b1c4eed70ec3dd16c4a074c543bfc51",
       "data/scorecard.json": "67f0a585887eaecdc8999c15d2dd6296e2ba06a5b51569928c44ddfa4378371c",

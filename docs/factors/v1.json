@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "gramly": "0.13.0",
+ "gramly": "0.14.0",
  "about": "Electricity per LLM request, in Wh, with cooling and other facility overhead. Estimates, not readings. Not for formal emissions reporting.",
  "formula": "wh = fresh*(p-c) + fresh_context*(p*p-c*c) + cached*c + output*o + output_context*o*p",
  "units": "p = all prompt tokens, c = cached prompt tokens, o = output tokens with reasoning. All in thousands, for one request. Do not add requests together first.",

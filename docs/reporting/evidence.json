@@ -1,6 +1,6 @@
 {
   "method_version": "1.1.0",
-  "index_version": "0.13.0-2026-12-30",
+  "index_version": "0.14.0-2026-12-30",
   "index_date": "2026-12-30",
   "snapshot": "2026-12-05",
   "audit_digest": "1ec5c2005eacb970a1f7516ee5c40b847029a6e0c5bdea016b261191d426b754",
@@ -15,7 +15,7 @@
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "431f8634a53dcbab84ccdb0ef0860cef3d83d123bcac742d79a0af355fcc1c7c",
+      "sha256": "1924513d2474b6a437108a169f2c9fe39754c25ae51e37d06cc1ea1caae9c777",
       "scope": "Company grades and provider links"
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "a2055da3d616ff9e93293417b8b974564e3f8351bcd8cabb237c2641b1ca4a60",
+      "sha256": "c0da78e3d4539b8567481937abd24d30f1b443a73ffe2a26d805004e914cb96c",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {

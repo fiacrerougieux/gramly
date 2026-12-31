@@ -1,12 +1,12 @@
 {
   "method_version": "1.1.0",
-  "index_version": "0.13.0-2026-12-30",
+  "index_version": "0.14.0-2026-12-30",
   "snapshot": "2026-12-05",
   "audit_digest": "1ec5c2005eacb970a1f7516ee5c40b847029a6e0c5bdea016b261191d426b754",
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "431f8634a53dcbab84ccdb0ef0860cef3d83d123bcac742d79a0af355fcc1c7c",
+      "sha256": "1924513d2474b6a437108a169f2c9fe39754c25ae51e37d06cc1ea1caae9c777",
       "scope": "Company grades and provider links"
     },
     {
@@ -16,7 +16,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "a2055da3d616ff9e93293417b8b974564e3f8351bcd8cabb237c2641b1ca4a60",
+      "sha256": "c0da78e3d4539b8567481937abd24d30f1b443a73ffe2a26d805004e914cb96c",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {
@@ -74,6 +74,6 @@
     "fields.csv": "c49fdf3fc78421d75107266ee88645c4aa5008358bc903dfcfabe4425977ea9b",
     "factors.csv": "b516c6b7a4cfc81d3c3ac1dad74f8e2372283386ec33362e99501a75aeef1eb7",
     "decisions.csv": "73d60598c7526a0647f3d181b292da45af8c66e6d9b452da2621db51db841c93",
-    "evidence.json": "4663a1f4a9783f001c712302b6d5c2037eca4046a803e07376debf7986135d22"
+    "evidence.json": "787b3c1bd423cc8ed87ba3953e52388f7bff379266790b4a33fe07a533690e49"
   }
 }

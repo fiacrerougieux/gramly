@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.14.0] - 2026-12-31
+
 - **The npm package is now `@gramly/cli`.** Run `npx @gramly/cli`. The old `npx gramlyai` still works and runs the new package. If you installed `gramlyai` globally, uninstall it before installing the new one.
 - **`npx @gramly/cli` now prints a summary in the terminal, and `npx @gramly/cli dashboard` opens the dashboard.** The summary needs only Node.js. A first run takes about a second and 3 MB, down from 18 seconds and 180 MB. The dashboard's packages download when you first open it.
 - **The dashboard and `grams-report` now give the same total for the same logs.** The dashboard ignored how long replies took. It now reads reply times from Claude Code, Codex and OpenCode logs, and uses each model's usual speed when a log has none. Reimport to update saved sessions.
@@ -100,6 +102,72 @@
 - The monthly disclosure watch now opens an issue and saves its page record to a branch, with a link to open the pull request. Its old pull request step needed a permission the repository does not grant. It also reads files up to 64 MB, where it used to compare only the first 8 MB.
 - Added a statement on funding, conflicts and AI use, and a no-warranty notice covering grades and estimates as well as software. Both are in `GOVERNANCE.md` and linked from the README and the rankings page.
 - **The router now makes no pick when moderate server load alone could reverse it.** The lead must be larger than 2.23 times, the spread of our readings at moderate load. The calculator's comparison uses the same rule. The audit result stays at no pick for 15 of 17 models, because the other two leads are 2.38 and 2.48 times. Pairs with non-GPU chips are not checked, because we have no load readings for them.
+
+### Features
+
+- **router:** make no pick when moderate server load could reverse it (c78320f)
+- **reporting:** reconcile inference bills and test the value of disclosure (8d2abbb)
+- **reporting:** track inference inside broader cloud totals (fdff35e)
+- **reporting:** show evidence and questions for matched supplier services (a15ffd9)
+- **server-meter:** check a supplier's energy-per-token claim against a meter (5c55a8d)
+- **server-meter:** guide and tool for sharing a meter reading (ac0e92a)
+- **disclosure:** score makers on the models people use (4be584d)
+- **estimator:** add an optional GPU count setting (59618cf)
+- **advisor:** say what skipping a request on a shared server saves (b6e6678)
+- **disclosure:** show how each host runs and where the electricity goes (9025cbe)
+- **sources:** list host labels and their quotes for review (b9a8b07)
+- **site:** put every page in a sidebar menu (c2adcf2)
+- **providers:** expand service catalogue and guard specialist estimates (388cdae)
+- **disclosure:** rank eight more hosts and qualify execution assumptions (8c00cb4)
+- **research:** validate and export dated host engineering evidence (e85d81f)
+- **estimator:** show recurrent cache recomputation sensitivity (2c7f400)
+- **cli:** print a terminal summary from npx gramlyai without Bun or Python (73865c3)
+- **dashboard:** show the range across server loads before any single figure (26282a2)
+- **factors:** publish energy per request as one JSON file for other tools (d4a7776)
+- **bench:** measure your own LLM server at idle and under load (90da6cb)
+- **npm:** publish as @gramly/cli and keep gramlyai as a forwarding package (feb0321)
+
+### Fixes
+
+- **disclosure:** report the monthly watch through an issue and a branch (d141ceb)
+- **dashboard:** show the whole command or edit before approval (7b013bb)
+- **model-speeds:** use a source link that opens (c350541)
+- **security:** make the report cache private and redact more key formats (f75fcfc)
+- **web:** fix accessibility defects and check the site in a browser in CI (5404016)
+- **web:** keep company names readable on a phone with large text (a811453)
+- **reporting:** force https on supplier source links (7e9f0e5)
+- **ci:** handle a usage refresh that changes nothing (0370272)
+- **methodology:** guard routing decisions and distinguish energy evidence (bc1fd3e)
+- **site:** read the company name from its own row in the browser check (528f7e2)
+- **estimator:** show how often our ranges hold readings we did not fit (cebc0cd)
+- **router:** show how well we rank two GPUs on one model (fb1af5f)
+- **disclosure:** show how far one wrong grade moves the rankings (a1885cd)
+- **site:** resolve E2E UX, SVG, dark-mode, metadata and nav issues (2d4ad7b)
+- **site:** enforce 44px touch target on mobile menu section links (28ea929)
+- **site:** add aria-label to datacenter icicle cells (5dc271e)
+- **site:** match icicle aria-label to visible cell text (7773464)
+- **site:** set aria-label only on hidden icicle cells (1baf9a1)
+- **disclosure:** distinguish API estimates from allocated GPU readings (252463c)
+- **reporting:** regenerate evidence checksum after integration (a139617)
+- **dashboard:** time replies as grams-report does so both give one total (f4a89e4)
+
+### Data
+
+- **model-speeds:** use open benchmark speeds and refresh list prices (e75e36c)
+- **disclosure:** correct Baidu's 2025 figures and confirm Tenstorrent's zero grades (a701476)
+- **disclosure:** confirm Perplexity's zero grades on its trust centre (ca437e0)
+- **disclosure:** confirm StepFun's and Novita AI's zero grades (7c483fe)
+- **disclosure:** confirm xAI's zero grades (caeeeb5)
+- **grid:** use balancing-area figures for three US zones (361870b)
+- **disclosure:** grade every company by three written rules (7e03d81)
+- **disclosure:** rank Neuralwatt and GreenPT as inference hosts (6908735)
+- **provider-zones:** cover every country a host says it runs in (9645b72)
+- **provider-zones:** use a worldwide mix for five hosts with unknown routing (8981985)
+- **disclosure:** raise Groq's location grade and add site research (07e6471)
+- **provider-zones:** correct where four companies run shared requests (19b05f4)
+- **sources:** cite company reports and size recent Grok models (6b03ae8)
+- use the global grid mix for Claude Platform on AWS and grade seven models (7fab6cf)
+- **provider-zones:** use the global grid mix for Anthropic's own API (7dfbb02)
 
 ## [0.13.0] - 2026-12-25
 
