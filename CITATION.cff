@@ -6,8 +6,8 @@ type: software
 authors:
   - family-names: Rougieux
     given-names: Fiacre
-version: "0.13.0"
-date-released: "2026-12-25"
+version: "0.14.0"
+date-released: "2026-12-31"
 license: "MIT"
 repository-code: "https://github.com/fiacrerougieux/gramly"
 repository-artifact: "https://pypi.org/project/grams-per-token/"

@@ -19,7 +19,7 @@
   "inputs": {
     "data/mlenergy_v3.json": "bb4f8796ccb9a107c7d16a76a9db579cb52433433fbbc6bc633ac64d44dc1666",
     "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
-    "token_carbon.py": "bc3cc42e7c33fd8e9e2811b7f39243b1fe53e190f1f62d98489a2b03a3fd4b9a"
+    "token_carbon.py": "229b616582c911435a6ab3ed2f2f0bddf148e16533c6084de95ec50682f2b0f6"
   },
   "intervals": [
     {
