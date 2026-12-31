@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added an offline [technical evidence ledger](reports/Technical%20evidence.md) for 23 inference hosts. Disclosure points, estimates and routing stay unchanged.
+- Clarified which API energy figures earn grade 3 and added the documented field, boundary, method and fallback to the rankings and disclosure index (schema 1.7.0). No grades or weights changed.
 
 - Added an independent H200 and MI300X board comparison, an audit of repeated measurements and an offline paired-meter check. No production settings changed.
 

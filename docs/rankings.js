@@ -163,7 +163,7 @@
   }
 
   const levelLabels = {
-    per_request_energy: ['Headline figure', 'Method published', 'In API response'],
+    per_request_energy: ['Headline figure', 'Method published', 'Allocated from readings'],
     location: ['Country', 'Region or grid', 'Per request'],
     hardware: ['Fleet', 'Per model', 'Per endpoint'],
     model_size: ['Size class', 'Total parameters', 'Total and active'],

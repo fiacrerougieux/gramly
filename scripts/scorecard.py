@@ -11,8 +11,8 @@ reference request, so the page can show what disclosure buys:
              mix; PUE at grade >= 1 uses its published figure (per region at grade >= 2);
              hardware at grade >= 1 uses its stated fleet mix.
   full       as if location, PUE and hardware were all disclosed for this request: one zone,
-             one PUE, one chip. The energy model's own band remains; a metered per-request
-             figure (grade 3) would replace it with the provider's number.
+             one PUE, one chip. The energy model's own band remains. A grade 3 allocation
+             can cover a narrower boundary than the estimate.
 
 The reference request is the same for every row (REF below), so rows compare infrastructure
 disclosure on equal terms. Whether a provider's own closed models can be estimated at all is
@@ -28,6 +28,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import copy
 import csv
 import io
@@ -170,6 +171,20 @@ ENERGY_KINDS = {
 
 def check_energy_kind(name: str, grade: dict) -> None:
     kind, value = grade.get("evidence_kind"), grade["g"]
+    api = grade.get("api_evidence")
+    if value == 3 and not api:
+        raise ValueError(f"{name}: grade 3 needs documented API evidence")
+    if "api_evidence" in grade:
+        keys = {"source", "field", "boundary", "method", "fallback", "checked"}
+        if (kind not in ("allocated_gpu_reading", "modelled_request")
+                or not isinstance(api, dict) or set(api) != keys
+                or any(not isinstance(v, str) or not v.strip() for v in api.values())):
+            raise ValueError(f"{name}: incomplete or incompatible API evidence")
+        parsed = urlsplit(api["source"])
+        if parsed.scheme != "https" or not parsed.hostname:
+            raise ValueError(f"{name}: invalid API evidence URL")
+        if date.fromisoformat(api["checked"]).isoformat() != api["checked"]:
+            raise ValueError(f"{name}: use YYYY-MM-DD for API evidence")
     if not value and kind is None:
         return
     if not value or kind not in ENERGY_KINDS:
@@ -190,7 +205,7 @@ def build() -> dict:
         grades = {}
         for c in CRITERIA:
             g = e.get("grades", {}).get(c, {})
-            fields = ("g", "src", "source_label", "quote", "date", "checked", "recheck_failed", "note", "evidence_kind")
+            fields = ("g", "src", "source_label", "quote", "date", "checked", "recheck_failed", "note", "evidence_kind", "api_evidence")
             grades[c] = {k: g[k] for k in fields if g.get(k) is not None}
         for review in e.get("reviews", []):
             _attach_review(name, grades, review)

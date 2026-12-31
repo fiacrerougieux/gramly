@@ -261,6 +261,19 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertIn("provider-data-correction.yml", md)
         self.assertIn("provider-data-correction.yml", html)
 
+    def test_api_delivery_and_allocation_are_distinct(self):
+        index = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
+        page = bdi.render_rankings(index)
+        for name, grade, kind in (("GreenPT", 1, "modelled_request"), ("Neuralwatt", 3, "allocated_gpu_reading")):
+            company = next(c for c in index["companies"] if c["name"] == name)
+            energy = company["grades"]["per_request_energy"]
+            self.assertEqual((energy["g"], energy["evidence_kind"]), (grade, kind))
+            api = energy["api_evidence"]
+            card = page.split(f'id="company-{name.lower()}"')[1].split('</details>')[0]
+            self.assertIn(api["field"], card)
+            self.assertIn(api["fallback"], card)
+            self.assertIn(api["source"], card)
+
     def test_any_public_evidence_and_api_energy_are_separate(self):
         index = json.loads(bdi.OUT_JSON.read_text(encoding="utf-8"))
         page = bdi.render_rankings(index)

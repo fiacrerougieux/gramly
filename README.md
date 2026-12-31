@@ -6,7 +6,9 @@
 
 As of 30 December 2026, Google and OpenAI published product-level electricity statistics per request. Mistral published emissions for a response without an electricity figure. Its disclosure still earns one point under the current rubric.
 
-Among the 35 hosts, Neuralwatt describes how it allocates GPU readings across requests when tracking is enabled, with an estimated fallback. Azure and GreenPT give modelled estimates. Crusoe reports benchmark energy per output token and SiliconFlow reports energy per million tokens.
+Among the 35 hosts, Neuralwatt and GreenPT both document an energy field in the API reply. Neuralwatt shares GPU readings by token count and earns 3/3. A failed reading can produce an estimate or a missing value. GreenPT uses measured runtime and assumed power and earns 1/3. [Compare the methods](https://fiacrerougieux.github.io/gramly/#request-energy).
+
+Azure cites a research estimate. Crusoe reports benchmark energy per output token and SiliconFlow reports energy per million tokens.
 
 | Companies that publish something about | Hosts (of 35) | Model makers (of 20) |
 |---|---:|---:|

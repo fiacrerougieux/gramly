@@ -48,7 +48,7 @@ from scripts.site_nav import menu  # noqa: E402
 from scripts import host_facts, scorecard, validate_rankings  # noqa: E402
 from disclosure import CRITERIA_WEIGHTS, TIERS, USAGE_CRITERIA, company_grades, grade_level, grade_totals, tier_for_share  # noqa: E402
 
-SCHEMA_VERSION = "1.6.0"
+SCHEMA_VERSION = "1.7.0"
 REPO_URL = "https://github.com/fiacrerougieux/gramly"
 
 INPUT_FILES = [
@@ -1198,6 +1198,13 @@ def _review(company_id: str, key: str, item: dict[str, Any], rubric: list[str]) 
     note = f'<p>{escape(item["note"])}</p>' if item.get("note") else ""
     if kind := item.get("evidence_kind"):
         note = f"<p><strong>{escape(scorecard.ENERGY_KINDS[kind])}</strong></p>" + note
+    if api := item.get("api_evidence"):
+        note += (
+            f'<p><a href="{escape(api["source"])}">API field</a> '
+            f'<code>{escape(api["field"])}</code> · {escape(api["boundary"])}<br>'
+            f'{escape(api["method"])}<br>Fallback: {escape(api["fallback"])}<br>'
+            f'API documentation checked {_display_date(api["checked"])}</p>'
+        )
     status = f'Last checked {date}'
     if failed:
         status += f'<br>Recheck failed <time datetime="{failed}">{_display_date(failed)}</time>'
@@ -1394,7 +1401,7 @@ def render_rankings(index: dict[str, Any]) -> str:
         return (f'<section style="--bars:{widths}" id="{role}s"><div class="list-head">'
                 f'<div class="group-title"><h3>{title} <span>{len(group)}</span></h3>'
                 f'<span class="basis"><a href="#coverage">Evidence on {counts["published_fields"]}/{counts["applicable_fields"]} fields</a>'
-                f' · API energy {counts["api_energy"]}/{counts["companies"]}</span></div>'
+                f' · Allocated API energy {counts["api_energy"]}/{counts["companies"]}</span></div>'
                 '<span class="rank-label">Rank<small>Range</small></span><span>Company</span>'
                 f'<details class="bar-key"><summary class="strip" aria-label="{title} criteria and weights">'
                 f'{heads}</summary><div>{labels}</div></details>'
@@ -1576,9 +1583,10 @@ details.ev ul{{margin:6px 0 0;padding-left:18px;font-size:13px}}
 
 <section aria-labelledby="sec-summary">
   <h2 id="sec-summary">How many companies in each tier</h2>
+  <p class="note">For request energy, grade 3 requires API figures based on readings from the serving hardware. An API estimate based on assumed power earns 1. <a href="./index.html#request-energy">Compare the methods</a>.</p>
   <div class="stats" id="stats"></div>
   <div class="tier-grid" id="tier-grid"></div>
-  <p class="note">We use eight criteria. Our editorial weights give location, model size and energy per request 4x. Hardware counts 2x. PUE, carbon accounting, water and manufacturing, and training count 1x. If a maker's models score below 2 for size on average and it does not give energy through the API, it can’t get above Tier C. Nobody has reached Tier S yet (75% or more). We only count documents the company has published itself and that we can link to.</p>
+  <p class="note">We use eight criteria. Our editorial weights give location, model size and energy per request 4x. Hardware counts 2x. PUE, carbon accounting, water and manufacturing, and training count 1x. If a maker's models score below 2 for size on average and it lacks a grade 3 API allocation, it can’t get above Tier C. Nobody has reached Tier S yet (75% or more). We only count documents the company has published itself and that we can link to.</p>
 </section>
 
 <section aria-labelledby="sec-companies">

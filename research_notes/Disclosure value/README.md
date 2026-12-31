@@ -70,7 +70,7 @@ Each row reveals just that supplier’s groups across all offered models. Do not
 
 **Recommendation.** For the router’s actual high strategy, 17/17 models start with abstention. Reveal a single placement group and recompute upper estimates, the 0.85 paired rule and checks for load, placement, precision and accounting. Keep original energy and PUE distributions. Among 62 uncertain groups out of 77, 1 could gain a recommendation, 0 could lose one, 0 could reverse and 61 never change. Events can overlap for a given group. The p_ columns are conditional scenario probabilities. Single-zone rows have blank probabilities. A threshold crossing does not measure emissions avoided.
 
-**Disclosure coverage.** Any positive grade counts once in its role. Only a 3/3 request energy grade counts for API energy. The optional peer reference freezes the highest published grade per field and role, and its weight, on 2026-12-26. Cap later grades at that reference and exclude zero or inapplicable caps. The official scale and scoring weights stay unchanged. No result establishes what anyone holds privately.
+**Disclosure coverage.** Any positive grade counts once in its role. Only a 3/3 request energy grade counts for allocated API energy. An API field based on assumed power does not qualify. The optional peer reference freezes the highest published grade per field and role, and its weight, on 2026-12-26. Cap later grades at that reference and exclude zero or inapplicable caps. The official scale and scoring weights stay unchanged. No result establishes what anyone holds privately.
 
 ## Electricity allocation
 

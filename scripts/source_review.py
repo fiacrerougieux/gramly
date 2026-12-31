@@ -88,8 +88,12 @@ def grade_items(disc: dict) -> dict[str, dict]:
                 key = " | ".join(x for x in (company, model, crit) if x)
                 looked = {} if model or g["g"] else pages.get(crit, {})
                 proof = [g["src"], g.get("quote", "")] if g.get("src") else [g.get("note", ""), looked]
+                if crit == "per_request_energy" and "api_evidence" in g:
+                    api = {k: v for k, v in g["api_evidence"].items() if k != "checked"}
+                    proof.extend([g.get("evidence_kind"), g.get("note"), api])
                 out[key] = {
                     "key": key, "company": company, "model": model, "criterion": crit, "grade": g["g"],
+                    "api": g.get("api_evidence"),
                     "meaning": rubric[crit][g["g"]], "url": g.get("src"), "quote": g.get("quote", ""),
                     "note": g.get("note", ""), "pages": looked, "fingerprint": fingerprint(g["g"], *proof),
                 }
@@ -345,6 +349,8 @@ def render_markdown(items: list[dict], decisions: list[dict], checks: dict) -> s
             out.append("  Nothing found. Pages checked: " + ", ".join(md_link(n, u) for n, u in i["pages"].items()))
         else:
             out.append(f"  Nothing found. {md(i['note'])}")
+        if api := i.get("api"):
+            out.append("  " + md_link("API documentation", api["source"]) + " · " + md(api["field"]))
         for d in current(i, decisions):
             out.append(f"  {VERDICTS[d['verdict']]}: {md(d['reviewer'])}, {d['date']}")
         if out_of_date(i, decisions):
@@ -362,8 +368,13 @@ def page_rows(items: list[dict], decisions: list[dict], checks: dict) -> list[di
         links = ([[f"Open PDF, page {pdf_page}" if pdf_page else "Open source",
                    open_link(i["url"], i["quote"], pdf_page)]] if i["url"]
                  else [[name, url] for name, url in i["pages"].items()])
+        note = i["note"]
+        if api := i.get("api"):
+            if api["source"] != i["url"]:
+                links.append(["API documentation", api["source"]])
+            note += " " + " · ".join(api[k] for k in ("field", "boundary", "method", "fallback", "checked"))
         rows.append({
-            "n": n, "title": title(i), "meaning": i["meaning"], "quote": i["quote"], "note": i["note"],
+            "n": n, "title": title(i), "meaning": i["meaning"], "quote": i["quote"], "note": note,
             "links": [x for x in links if urlsplit(x[1]).scheme in ("http", "https")],
             "found": seen["result"] if i["quote"] else "", "foundText": FOUND[seen["result"]] if i["quote"] else "",
             "question": question(i), "two": moved(i), "stale": out_of_date(i, decisions),
@@ -375,6 +386,8 @@ def page_rows(items: list[dict], decisions: list[dict], checks: dict) -> list[di
 def question(i: dict) -> str:
     if i["criterion"] == "link":
         return "Does this source support the text it is cited for?"
+    if i.get("api"):
+        return f"Do the sources support grade {i['grade']}, the API field, boundary, method and fallback?"
     if i["criterion"].endswith("_label"):
         return f"Does this quote support the label “{i['grade']}”?"
     if i["url"]:

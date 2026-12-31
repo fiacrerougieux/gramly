@@ -1,14 +1,14 @@
 {
   "_meta": {
-    "schema_version": "1.6.0",
+    "schema_version": "1.7.0",
     "index_version": "0.13.0-2026-12-30",
     "as_of": "2026-12-30",
     "repository": "https://github.com/fiacrerougieux/gramly",
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.13.0, snapshot 2026-12-30). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
-      "data/disclosure.json": "e5f68b9fffd354e39e7fd328c86ed665cfaccdf1103fff04d09b4bec1f8e131d",
-      "data/scorecard.json": "0ae425f7747b611b6408d4791d02c95b55e9973bf11c66eaf39d7b961e5f9ab4",
+      "data/disclosure.json": "806ec38b12c977d05cd5bf7a720a68f81b1c4eed70ec3dd16c4a074c543bfc51",
+      "data/scorecard.json": "67f0a585887eaecdc8999c15d2dd6296e2ba06a5b51569928c44ddfa4378371c",
       "data/provider_catalogue.json": "68c6394f8447cf2276e277e5ffb8e27d9fd2944db4ae2720e22e70f6c6d7c267",
       "data/provider_zones.json": "b862dfb76363177b08d4dfb2601249abcf0933a768bd848dfb3d5040e25ecc37",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
@@ -65,7 +65,7 @@
         "nothing",
         "one headline figure",
         "published method (boundary, prompt length)",
-        "per request, through the API"
+        "API energy allocated from serving hardware readings"
       ],
       "accounting": [
         "nothing",
@@ -222,11 +222,19 @@
         },
         "per_request_energy": {
           "g": 3,
-          "src": "https://docs.neuralwatt.com/energy-methodology.md",
+          "src": "https://docs.neuralwatt.com/energy-methodology",
           "quote": "We measure energy consumption directly from GPU hardware using NVIDIA's NVML (NVIDIA Management Library) interface.",
           "checked": "2026-12-27",
-          "note": "Each reply returns joules and says how they were worked out. GPU energy only: the page does not mention processors, networking or cooling. Requests that run together share the reading by token count, up to a cap, so the split is an approximation. If the counters fail it returns an estimate and labels it. Not independently checked. Page undated.",
-          "evidence_kind": "allocated_gpu_reading"
+          "note": "The API reports a share of GPU energy. The detailed field definitions distinguish consumption from billing caps and floors. Records before 2 November 2026 can include billing adjustments. A failed reading can yield a labelled estimate or null consumption even when a charge exists. The allocation does not establish whole-server energy or the savings from skipping a request.",
+          "evidence_kind": "allocated_gpu_reading",
+          "api_evidence": {
+            "source": "https://docs.neuralwatt.com/energy-methodology",
+            "field": "energy_joules (J)",
+            "boundary": "GPU only",
+            "method": "NVML counter differences shared by concurrent token count",
+            "fallback": "Labelled estimate or missing value",
+            "checked": "2026-12-31"
+          }
         },
         "accounting": {
           "g": 1,
@@ -733,8 +741,16 @@
           "src": "https://docs.greenpt.ai/sustainability/carbon-calculations",
           "quote": "We multiply measured inference runtime by three key factors",
           "checked": "2026-12-27",
-          "note": "Every reply returns an energy figure, but it is the time taken multiplied by an assumed GPU power, a processor allowance and PUE. That is a modelled estimate, so 1. The page is marked as an alpha version. Page undated.",
-          "evidence_kind": "modelled_request"
+          "note": "The chat example includes energy in watt-milliseconds and a version field. The alpha method uses assumed GPU power, so the figure earns grade 1 even though it comes with each reply.",
+          "evidence_kind": "modelled_request",
+          "api_evidence": {
+            "source": "https://docs.greenpt.ai/chat-completion",
+            "field": "impact.energy (Wms)",
+            "boundary": "GPU estimate plus CPU allowance and facility overhead",
+            "method": "Measured runtime times assumed power, CPU overhead and PUE",
+            "fallback": "Undocumented in the cited example",
+            "checked": "2026-12-31"
+          }
         },
         "accounting": {
           "g": 1,

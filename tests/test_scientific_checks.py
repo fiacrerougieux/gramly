@@ -101,6 +101,20 @@ class PhysicalTests(unittest.TestCase):
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_api_evidence_requires_a_method_and_source(self):
+        api = dict(field="energy (J)", boundary="GPU", method="Token share",
+                   fallback="Null", checked="2026-12-31", source="https://example.org/energy")
+        grade = dict(g=3, evidence_kind="allocated_gpu_reading")
+        scorecard.check_energy_kind("host", dict(grade, api_evidence=api))
+        with self.assertRaises(ValueError):
+            scorecard.check_energy_kind("host", grade)
+        for bad in [None, {}, dict(api, source="file:///tmp/x"), dict(api, checked="2026-02-30"),
+                    dict(api, checked="20261231"), dict(api, method=" "), dict(api, extra="x")]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                scorecard.check_energy_kind("host", dict(grade, api_evidence=bad))
+        with self.assertRaises(ValueError):
+            scorecard.check_energy_kind("host", dict(g=1, evidence_kind="emissions_only", api_evidence=api))
+
     def test_reject_missing_or_incompatible_evidence(self):
         for kind, grade in [(None, 1), ("unclassified", 1), ("allocated_gpu_reading", 1),
                             ("modelled_request", 3), ("emissions_only", 2), ("modelled_request", 2),

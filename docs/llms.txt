@@ -3,7 +3,7 @@
 Gramly checks what AI companies publish about their energy use and tests energy estimates against meters. A high disclosure score means a company publishes a lot. It does not mean it emits less.
 
 - [All pages](https://fiacrerougieux.github.io/gramly/pages.html) lists every page by the question it answers.
-- [Rankings](https://fiacrerougieux.github.io/gramly/) list inference hosts and model makers separately, with dated sources.
+- [Rankings](https://fiacrerougieux.github.io/gramly/) list inference hosts and model makers separately, with dated sources. Request energy grade 3 requires API allocations from serving hardware readings. Modelled API estimates earn 1.
 - [Disclosure index](https://fiacrerougieux.github.io/gramly/disclosure-index.html) shows every company grade, model score, provider region, changelog entry and downloadable table.
 - [Research](https://fiacrerougieux.github.io/gramly/research.html) compares our estimates with meters and links to studies you can rerun. On 21 busy server runs across six systems estimates before fleet idle averaged about 4 times the measured energy. On one lightly loaded server they were about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours).
 - [Calibration leaderboard](https://fiacrerougieux.github.io/gramly/lab/calibration.html) scores Gramly, EcoLogits, green-ai and Token-Energy Law run by run against 470 measured wall and GPU runs.
