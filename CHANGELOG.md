@@ -2,11 +2,15 @@
 
 ## Unreleased
 
+- Added an allocation sensitivity study and a worked example on the research page. Estimates, routing and disclosure grades stay unchanged.
+- Show a full-prompt recomputation scenario for Qwen3.5-397B-A17B cache hits in Python, CLI output and the calculator. Central estimates and ranges remain unchanged.
 - Added an offline [technical evidence ledger](reports/Technical%20evidence.md) for 23 inference hosts. Disclosure points, estimates and routing stay unchanged.
 - Clarified which API energy figures earn grade 3 and added the documented field, boundary, method and fallback to the rankings and disclosure index (schema 1.7.0). No grades or weights changed.
 
 - Added an independent H200 and MI300X board comparison, an audit of repeated measurements and an offline paired-meter check. No production settings changed.
 
+
+- Added a reproducible GPT-J study of how matching queries across runs affects allocated energy. Estimates and rankings stay unchanged.
 
 - Added a hardware transfer check, a replay of the routing limits and a separate audit of GPU telemetry. Estimates and grades stay unchanged.
 

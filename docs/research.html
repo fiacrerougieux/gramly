@@ -124,6 +124,16 @@ footer{border-top:1px solid var(--rule)}
 </section>
 <script src="./meter-runs.js?v=609bef7bcff7"></script>
 <script src="./meters.js?v=58299612d43a"></script>
+<section id="allocation">
+<h2>Which server uses less for one task?</h2>
+<p>In this synthetic example, two servers finish the same two jobs. A uses 10 kJ and B uses 12 kJ. Both start the jobs together. The target takes eight seconds on A and four on B. The other job takes four seconds on A and eight on B.</p>
+<div class="grid">
+<div><h3>Split the bill equally</h3><p><strong>A gets the lower figure.</strong> Half the electricity goes to the target on each server. That gives it 5 kJ on A and 6 kJ on B.</p></div>
+<div><h3>Split each busy second</h3><p><strong>B gets the lower figure.</strong> The jobs share the first four seconds. The longer job gets the next four alone. The target receives 7.5 kJ on A and 3 kJ on B.</p></div>
+</div>
+<p>On the real <a href="./evidence.html#factors">ORFEO server</a>, 66.4% of electricity fell in hours with no logged requests. Leaving those hours unassigned gives 29.4 J per output token. Sharing them across all traffic gives 87.5 J. This single server cannot tell us how often two services change places.</p>
+<a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Allocation.md">See all six rules and replay the study</a>
+</section>
 <section class="picks" id="routing">
 <div>
 <h2>For 17 of 17 models the router makes no pick</h2>

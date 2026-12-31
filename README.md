@@ -90,6 +90,12 @@ Grams are gCO2e for the one request, from electricity use only.
 
 If a model's size isn't published, you must supply one. The [methodology](https://github.com/fiacrerougieux/gramly/blob/main/METHODOLOGY.md) shows how.
 
+### Cached prompts and recurrent state
+
+For Qwen3.5-397B-A17B with reported cache hits, the calculator and Python summary also show the electricity and operational emissions if the server recomputes the full prompt. The server may need to restore recurrent state as well as attention data. The API count alone cannot confirm that it did.
+
+Python and CLI JSON expose this scenario in `provenance.cache_reuse.full_recompute`. The field `restored_prefix_tokens` in `cache_reuse` stays null when the actual restoration point is unknown. The alternative holds the load, hardware, PUE and grid assumptions fixed. It can exceed the usual energy range. Keep it separate from the main estimate and billing counts.
+
 ## Citation
 
 To cite the exact **v0.13.0** archive, use [10.5281/zenodo.25622539](https://doi.org/10.5281/zenodo.25622539). To cite Gramly across all versions, use [10.5281/zenodo.25550643](https://doi.org/10.5281/zenodo.25550643).

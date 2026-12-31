@@ -1,5 +1,6 @@
 # Reports index
 
+[Allocation sensitivity](Allocation.md) compares six rules on synthetic tasks and replays idle allocation on one measured server. Run `python3 -m studies.allocation.replay` and `python3 -m unittest tests.test_allocation`.
 [Technical evidence](Technical%20evidence.md) records engineering observations for 23 hosts and checks which comparisons lack matched measurements.
 
 [Independent transfer](Independent%20transfer.md) tests hardware selection, interval scores and paired GPU decisions, and checks the MaxQ timing denominator.
@@ -10,6 +11,8 @@
 The [30 December host review](OpenRouter%20provider%20data%20centre%20locations.md#december-30-review) covers the eight added hosts, direct routing controls, geographic gaps and the effect on estimates.
 
 The [service catalogue](https://fiacrerougieux.github.io/gramly/disclosure-index.html#sec-catalogue) includes unranked services. The [disclosure changelog](Disclosure%20changelog.md) tracks grades and mapped providers separately.
+
+[Query pairing](Query%20pairing.md) shows why two benchmark latency distributions leave individual allocations unresolved. Replay with `python3 -m studies.pairing.replay`. Regression tests cover the synthetic counts and the offline summaries.
 
 [Scientific checks](Scientific%20checks.md) varies the request shape, idle accounting, disclosure weights and placement signal. Run `python3 scripts/scientific_checks.py --check` to reproduce these sensitivity analyses. CI runs the check through `tests/test_scientific_checks.py`.
 

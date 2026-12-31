@@ -1,0 +1,64 @@
+[
+  {
+    "id": "v4.0-dell-h100-gptj-99.9-server",
+    "source": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/Dell/results/XE9680_H100_SXM_80GBx8_TRT_MaxQ/gptj-99.9/Server/performance/run_1",
+    "sha256": {
+      "mlperf_log_detail.txt": "56300b7603c44ecbf2cdf98821dc86da011ccfe778a982268ca7fc6a55f7e4a6",
+      "mlperf_log_summary.txt": "8488a5f4312103e052b0f03148170086c18bf261fef1e3a1f78c78e0f451736e",
+      "spl.txt": "a73b530446e18baddfcdbdd3776adf0ffb1b8c01cb5e4f0eb569b86c1c2fae15"
+    },
+    "queries": 93576,
+    "seconds": 626.64,
+    "previous_J": 2879982.0761999995,
+    "next_J": 2881931.4149999977,
+    "max_gap_s": 1.021,
+    "previous_J_per_query": 30.776930796358037,
+    "next_J_per_query": 30.797762407027417,
+    "throughput_based_J_per_query": 30.730172706606048,
+    "latency_mean_ns": 3402737670,
+    "latency_ranks_ns": {
+      "0": 1016759907,
+      "93575": 8252744610,
+      "46788": 3247259116,
+      "84218": 5003014012,
+      "88897": 5405861733,
+      "90768": 5626891943,
+      "92640": 6015691391,
+      "93482": 6767734838
+    },
+    "implied_outstanding": 508.12999522520107,
+    "latency_budget_ns": 20000000000,
+    "over_budget": 0
+  },
+  {
+    "id": "v4.0-nvidia-h100-gptj-99.9-server",
+    "source": "https://raw.githubusercontent.com/mlcommons/inference_results_v4.0/343c3d2cb03f2ae02b1023a44e4a45ba4b8422ef/closed/NVIDIA/results/DGX-H100_H100-SXM-80GBx8_TRT_MaxQ/gptj-99.9/Server/performance/run_1",
+    "sha256": {
+      "mlperf_log_detail.txt": "c67f606dc95e9271cad975dbffdc15b39f956a75100b0b7a3ef6ad01c58138e6",
+      "mlperf_log_summary.txt": "a6174ec49b4605f9b5ab3f3d470a6c6d915926f2719853b6261fbc386a5c5999",
+      "spl.txt": "2fc296b45034f371493f8c1c6dc0c6be9efc1018453c4d3853fa23af6e1df055"
+    },
+    "queries": 93576,
+    "seconds": 626.491,
+    "previous_J": 3026539.328,
+    "next_J": 3028744.6240000003,
+    "max_gap_s": 1.001,
+    "previous_J_per_query": 32.34311498674874,
+    "next_J_per_query": 32.366681884243825,
+    "throughput_based_J_per_query": 32.33280153846154,
+    "latency_mean_ns": 3065352376,
+    "latency_ranks_ns": {
+      "0": 870506745,
+      "93575": 7744251748,
+      "46788": 2920223150,
+      "84218": 4510616659,
+      "88897": 4860893248,
+      "90768": 5068581719,
+      "92640": 5406596126,
+      "93482": 6127642891
+    },
+    "implied_outstanding": 457.8571981665754,
+    "latency_budget_ns": 20000000000,
+    "over_budget": 0
+  }
+]
