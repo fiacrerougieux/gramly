@@ -5,6 +5,8 @@
 - Added an independent H200 and MI300X board comparison, an audit of repeated measurements and an offline paired-meter check. No production settings changed.
 
 
+- Added a reproducible GPT-J study of how matching queries across runs affects allocated energy. Estimates and rankings stay unchanged.
+
 - Added a hardware transfer check, a replay of the routing limits and a separate audit of GPU telemetry. Estimates and grades stay unchanged.
 
 - Added eight host reviews, bringing disclosure coverage to 35 hosts and 20 makers. Existing points and tiers are unchanged. Five more hosts document a geographic control and five identify hardware. None adds measured request energy.
