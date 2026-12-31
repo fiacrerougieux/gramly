@@ -8,7 +8,7 @@
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.14.0, snapshot 2026-12-31). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
       "data/disclosure.json": "34677e5b665384ed9e475c58d65a57d4824187ca31b7673f54adfdfa1a33df86",
-      "data/scorecard.json": "9e93a5497af9757d0f04084e71d2dc6f6c53bcbe830a8144875589eacae86431",
+      "data/scorecard.json": "4f94a01b1548134ddd04083f0ef82d85ed931aac7f4b8b736c37557a4086f9e0",
       "data/provider_catalogue.json": "68c6394f8447cf2276e277e5ffb8e27d9fd2944db4ae2720e22e70f6c6d7c267",
       "data/provider_zones.json": "b862dfb76363177b08d4dfb2601249abcf0933a768bd848dfb3d5040e25ecc37",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
@@ -299,7 +299,7 @@
       "own_models_estimable": true,
       "spread_name_only": 33.9,
       "spread_today": 7.81,
-      "spread_full": 14.41,
+      "spread_full": 8.13,
       "grades": {
         "location": {
           "g": 3,
@@ -4493,8 +4493,8 @@
       "applicable_criteria": 8,
       "own_models_estimable": true,
       "spread_name_only": 33.9,
-      "spread_today": 13.18,
-      "spread_full": 12.88,
+      "spread_today": 7.19,
+      "spread_full": 6.99,
       "grades": {
         "location": {
           "g": 1,
@@ -4718,8 +4718,8 @@
       "applicable_criteria": 8,
       "own_models_estimable": true,
       "spread_name_only": 33.9,
-      "spread_today": 14.97,
-      "spread_full": 18.38,
+      "spread_today": 8.47,
+      "spread_full": 10.93,
       "grades": {
         "location": {
           "g": 1,

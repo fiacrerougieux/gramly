@@ -3,7 +3,7 @@
   "index_version": "0.14.0-2026-12-31",
   "index_date": "2026-12-31",
   "snapshot": "2026-12-05",
-  "audit_digest": "1ec5c2005eacb970a1f7516ee5c40b847029a6e0c5bdea016b261191d426b754",
+  "audit_digest": "8de8391b63b416ed7540bf20bcb9616799e57c97d3bdcb776283fc214558480b",
   "workload": {
     "prompt_tokens": 1500,
     "output_tokens": 500
@@ -15,7 +15,7 @@
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "113ef9c9fcfdc5f4a76348e5bc1d0569c9b824fe32e40e1251de1fbf2e802f29",
+      "sha256": "d1817cacb2a38eead1cfdd3a8a212e728e615be988173e49361a5a2ef2bff993",
       "scope": "Company grades and provider links"
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "c0da78e3d4539b8567481937abd24d30f1b443a73ffe2a26d805004e914cb96c",
+      "sha256": "b568e9aeb8d1a853a10fb9977674bcd6fa0f6f85a22d51a6fec7ced291b55952",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {
@@ -45,7 +45,7 @@
     },
     {
       "path": "scripts/validate_light_load.py",
-      "sha256": "c1f68834fdd4bb600aa74161ef3fe473be200c5ad796596da91a5ee54be26ed1",
+      "sha256": "efcf309aab1cfec5fea2de4b09cae63ec2ae329ac81e1414af86e794c0d607cf",
       "scope": "Meter filter and measured idle baseline"
     },
     {
@@ -146,7 +146,7 @@
     "active_kwh": 560.5606,
     "all_wh": 24.318756281,
     "active_wh": 8.161220208,
-    "default_high_wh": 2.048613554,
+    "default_high_wh": 1.296640282,
     "edition": "2026.1-preview",
     "issued": "2026-12-26",
     "factors": 33,

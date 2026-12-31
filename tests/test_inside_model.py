@@ -91,7 +91,7 @@ class InsideModelTests(unittest.TestCase):
             self.assertAlmostEqual(inside_model.notes_gb(model, tokens)[1] / self.profiles[model]["summary_gb"], 1, delta=0.02)
             self.assertIn(f"{tokens:,}", page)
         self.assertIn("averaged 3.8 times", page)
-        self.assertIn("about 30 times too low", page)
+        self.assertIn("about 40 times too low", page)
         self.assertIn(f"a saved token costs {tc.CACHE_READ_FRACTION_BAND[1]:.0%} of a new one", page)
 
     def test_notes_read_never_pass_notes_stored_and_only_grow(self):

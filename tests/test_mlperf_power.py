@@ -111,12 +111,12 @@ class PublishedClaim(unittest.TestCase):
         self.assertIn(f"{s['system_mean']:.1f}x the measured energy, weighting systems equally "
                       f"(95% interval {s['low']:.1f} to {s['high']:.1f}x", tc.WALL_CHECK)
         month = light.score(light.usable(light.load()), 2500)
-        self.assertAlmostEqual(month["measured"] / month["mid"], 30, delta=5)
+        self.assertAlmostEqual(month["measured"] / month["mid"], 40, delta=5)
         for name in ("docs/research.html", "docs/tools.html", "docs/calculator.html", "docs/llms.txt", "app/public/dashboard.js",
                      "data/report_template.html", "METHODOLOGY.md", "README.md"):
             text = (root / name).read_text(encoding="utf-8")
             self.assertRegex(text, r"21 (busy|runs)", name)
-            self.assertRegex(text, r"30(×| times) too low", name)
+            self.assertRegex(text, r"40(×| times) too low", name)
             for old in ("3 to 7 times", "3–7× high", "3.05–7.14", "six whole-server tests"):
                 self.assertNotIn(old, text, name)
 

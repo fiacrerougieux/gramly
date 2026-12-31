@@ -13,7 +13,7 @@ These readings set none of the numbers in the default estimate, so they show how
 | Test | Measures | Status | Runs | Typical error | Estimate / reading | In band |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: |
 | [MLPerf chat runs](MLPerf%20power%20validation.md) | Whole server, AC | Informed design | 21 | 3.90x | 3.90x | 1/21 |
-| [Tsinghua benchmark](Tsinghua%20GPU%20validation.md) | GPU only | Seen | 24 | 1.91x | 1.43x | 15/24 |
+| [Tsinghua benchmark](Tsinghua%20GPU%20validation.md) | GPU only | Seen | 24 | 1.85x | 1.39x | 15/24 |
 | [SweetSpot, 7B and over](SweetSpot%20GPU%20validation.md) | GPU only | Blind | 245 | 1.60x | 1.22x | 155/245 |
 | [SweetSpot, under 7B](SweetSpot%20GPU%20validation.md) | GPU only | Blind, then used | 392 | 3.57x | 3.25x | 61/392 |
 
@@ -21,7 +21,7 @@ The 18-run suite below is part of the 21 MLPerf runs. Suites 2 and 3 use ML.ENER
 
 ## We need more meters
 
-Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--regime single_node`). On [21 busy server runs across six systems](MLPerf%20power%20validation.md) estimates before fleet idle averaged about 4 times the measured energy, with 1/21 in band. On [one lightly loaded server](Light%20load%20validation.md) they were about 30 times too low over a month (439 of 645 hours had no requests; about 11 times in active hours). Across all **18** standing whole-server AC/IT rows (18 MLPerf + 0 operator paired exports), the default sits at **3.9x typical error** (3.9x geometric bias, **1/18** in band). The benchmarks run flat out, so we need readings at other loads before we can fix the default.
+Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--regime single_node`). On [21 busy server runs across six systems](MLPerf%20power%20validation.md) estimates before fleet idle averaged about 4 times the measured energy, with 1/21 in band. On [one lightly loaded server](Light%20load%20validation.md) they were about 40 times too low over a month (439 of 645 hours had no requests; about 13 times in active hours). Across all **18** standing whole-server AC/IT rows (18 MLPerf + 0 operator paired exports), the default sits at **3.9x typical error** (3.9x geometric bias, **1/18** in band). The benchmarks run flat out, so we need readings at other loads before we can fix the default.
 
 | Stage | Milestone | Status | Detail |
 | :--- | :--- | :--- | :--- |

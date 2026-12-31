@@ -47,7 +47,7 @@ Tsinghua ran each model with 580 and 2,000 prompt tokens. Two runs give two equa
 | Ling 3.0 Flash | Mixture of experts | 0.25× / 0.28× | 1.46× / 1.22× | Similar architecture benchmark |
 | MiniMax-M3 | Mixture of experts | 0.70× / 0.94× | 3.79× / 2.85× | Similar architecture benchmark |
 | Mistral Medium 3.5 | Dense | 0.74× / 0.94× | 2.75× / 1.43× | Hardware and model estimate |
-| gpt-oss-120b | Mixture of experts | 2.06× / 9.45× | 8.10× / 2.76× | Hardware-scaled InferenceX benchmark |
+| gpt-oss-120b | Mixture of experts | 0.36× / 1.66× | 7.75× / 2.64× | Hardware-scaled InferenceX benchmark |
 | Qwen3.5-397B | Mixture of experts | 0.39× / 0.41× | 2.13× / 2.02× | Hardware-scaled InferenceX benchmark |
 | Gemma 4 31B | Dense | 0.55× / 0.73× | 1.15× / 0.72× | Hardware and model estimate |
 | Llama 4 Maverick | Mixture of experts | 0.44× / 0.54× | 2.02× / 1.51× | Modelled expert routing |

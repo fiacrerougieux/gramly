@@ -2013,8 +2013,8 @@
         "status": "Seen",
         "report": "Tsinghua GPU validation.md",
         "n_runs": 24,
-        "typical_error_x": 1.9079,
-        "average_ratio": 1.4289,
+        "typical_error_x": 1.852,
+        "average_ratio": 1.387,
         "in_band": 15
       },
       {

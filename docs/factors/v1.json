@@ -7,7 +7,7 @@
  "range": "Multiply wh by a model's range for size and serving setup. Multiply by any_load if you do not know how busy the server was, and show whichever range is wider.",
  "any_load": [
   0.088,
-  14.0
+  16.0
  ],
  "valid_for": {
   "prompt_tokens": [

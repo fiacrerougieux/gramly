@@ -12,18 +12,18 @@ Nothing is fitted to energy per token. Idle power is the median of quiet hours i
 
 ## Against constant power on the metered server
 
-The rule was set before running it: beat constant power (2,729 W) at every load and with 20 steady users. **It passes.** Each cell is the typical error, then the average ratio of estimate to meter.
+The rule was set before running it: beat constant power (2,729 W) at every load and with 20 steady users. **It does not pass.** Each cell is the typical error, then the average ratio of estimate to meter.
 
 | Output tokens/s | Hours or runs | Constant power | Load model | Rejected: time with requests |
 |---|---:|---:|---:|---:|
 | Under 30 | 75 | 1.07×, 1.07 | 1.01×, 1.00 | 1.06×, 1.06 |
-| 30 to 100 | 34 | 1.04×, 1.01 | 1.02×, 0.98 | 1.38×, 1.38 |
-| 100 to 300 | 67 | 1.05×, 0.97 | 1.04×, 0.99 | 1.35×, 1.35 |
-| Over 300 | 13 | 1.18×, 0.85 | 1.12×, 1.03 | 1.20×, 1.20 |
-| All later hours | 189 | 1.06×, 1.01 | 1.03×, 0.99 | 1.22×, 1.22 |
-| 20 steady users | 8 | 1.32×, 0.76 | 1.23×, 1.21 | not run |
+| 30 to 100 | 34 | 1.04×, 1.01 | 1.03×, 0.97 | 1.38×, 1.38 |
+| 100 to 300 | 67 | 1.05×, 0.97 | 1.05×, 0.97 | 1.35×, 1.35 |
+| Over 300 | 13 | 1.18×, 0.85 | 1.11×, 1.01 | 1.20×, 1.20 |
+| All later hours | 189 | 1.06×, 1.01 | 1.03×, 0.98 | 1.22×, 1.22 |
+| 20 steady users | 8 | 1.32×, 0.76 | 1.19×, 1.17 | not run |
 
-Across later hours the load model's typical error is 0.968 times constant power's (95% interval 0.956 to 0.978, resampling whole days). Using the first 3, 10 or 14 days instead gives at most 1.03× for the load model and at least 1.06× for constant power.
+Across later hours the load model's typical error is 0.971 times constant power's (95% interval 0.958 to 0.983, resampling whole days). Using the first 3, 10 or 14 days instead gives at most 1.03× for the load model and at least 1.06× for constant power.
 
 The gain is small because this server's power barely moves. The other systems are the harder test.
 
@@ -31,9 +31,9 @@ The gain is small because this server's power barely moves. The other systems ar
 
 | Model | GPUs used | Server W | Constant ÷ server | Load model ÷ server |
 |---|---:|---:|---:|---:|
-| gpt_oss_120b | 2 of 8 | 3,087 | 0.88 | 1.53 |
-| gpt_oss_120b | 4 of 8 | 3,406 | 0.80 | 1.40 |
-| gpt_oss_120b | 8 of 8 | 4,134 | 0.66 | 1.15 |
+| gpt_oss_120b | 2 of 8 | 3,087 | 0.88 | 1.37 |
+| gpt_oss_120b | 4 of 8 | 3,406 | 0.80 | 1.25 |
+| gpt_oss_120b | 8 of 8 | 4,134 | 0.66 | 1.03 |
 | llama4_scout | 2 of 8 | 2,940 | 0.93 | 1.28 |
 | llama4_scout | 4 of 8 | 3,359 | 0.81 | 1.17 |
 | llama4_scout | 8 of 8 | 4,101 | 0.67 | 0.93 |

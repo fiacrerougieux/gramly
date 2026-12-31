@@ -121,6 +121,8 @@ GPU calibration uses raw joules per output token. The parametric predictor uses 
 |---|---:|---:|---:|---:|---:|
 | ML.ENERGY dense H100 (`B ∈ [16, 256]`) | 64 | **92.2%** (59/64) | 0.91× | 4.52× | -0.20 |
 | ML.ENERGY dense B200 (`B ∈ [16, 256]`) | 51 | **78.4%** (40/51) | 0.64× | 5.05× | -0.17 |
+| ML.ENERGY MoE H100 (`B ∈ [16, 256]`) | 53 | **64.2%** (34/53) | 1.73× | 5.98× | -0.03 |
+| ML.ENERGY MoE B200 (`B ∈ [16, 256]`) | 27 | **88.9%** (24/27) | 0.87× | 7.22× | +0.00 |
 | InferenceX MoE GPU `p50` | 60 | **95.0%** (57/60) | 0.61× | 5.43× | -0.09 |
 
 ### External whole-server AC measurements

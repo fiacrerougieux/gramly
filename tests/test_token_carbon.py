@@ -754,7 +754,7 @@ class StandardsReportingTests(unittest.TestCase):
         self.assertEqual(dq["energy"], 2)       # Tier 1 empirical row
         self.assertEqual(dq["grid"], 3)         # all annual fallback
         self.assertEqual(dq["model_size"], 1)   # published parameters
-        self.assertIn("78–95%", fp.summary())
+        self.assertIn("64–95%", fp.summary())
         self.assertIn("63% of other GPU readings", fp.summary())
         unknown = tc.data_quality({"grid_live_share": 0.0}, "unknown – range over default candidates")
         self.assertEqual(unknown["grid"], 5)
@@ -771,6 +771,24 @@ class StandardsReportingTests(unittest.TestCase):
         tpu = tc._embodied_profile_detailed(70, 16, {"tpu_v5e": 1.0})
         self.assertEqual(tpu["emb_kg_low"], tpu["emb_kg_high"])   # Google LCA already covers host + DC
         self.assertEqual(tpu["infra_kg_mid"], 0.0)
+
+
+class PrecisionNameTests(unittest.TestCase):
+    CALL = {"model": "openai/gpt-oss-120b", "provider_name": "DeepInfra", "native_tokens_prompt": 1500, "native_tokens_completion": 500}
+
+    def test_an_unknown_name_never_becomes_16_bit(self):
+        plain = tc.footprint(self.CALL, offline=True).energy_wh
+        with self.assertRaisesRegex(ValueError, "Unknown quantization 'banana'"):
+            tc.footprint(self.CALL, quantization="banana", offline=True)
+        logged = tc.footprint({**self.CALL, "quantization": "nf4"}, offline=True)
+        self.assertEqual(logged.energy_wh, plain)
+        self.assertTrue(any("'nf4'" in n and "unreported" in n for n in logged.notes))
+        for name in ("unknown", " "):
+            self.assertEqual(tc.footprint(self.CALL, quantization=name, offline=True).energy_wh, plain)
+        self.assertEqual(tc.footprint(self.CALL, quantization="FP8 ", offline=True).energy_wh, tc.footprint(self.CALL, quantization="fp8", offline=True).energy_wh)
+
+    def test_logs_and_endpoint_lists_drop_names_without_a_size(self):
+        self.assertEqual([tc.known_precision(x) for x in (" FP8", "nf4", None, "unknown")], ["fp8", None, None, None])
 
 
 class EmpiricalCalibration2026Tests(unittest.TestCase):

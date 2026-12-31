@@ -300,7 +300,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
   }
 
   // Copied from LOAD_SCENARIOS in token_carbon.py; scripts/headline_results.py --check compares them.
-  const LOAD_SCENARIOS = [["Busy benchmark servers", 0.098, 0.69], ["20 users on an H100 server", 0.94, 2.1], ["Quiet H100 server", 2.8, 15]];
+  const LOAD_SCENARIOS = [["Busy benchmark servers", 0.098, 0.69], ["20 users on an H100 server", 1.2, 2.1], ["Quiet H100 server", 3.1, 18]];
   const IDLE_ALLOWANCE = 1.11;
   // The widest range: our estimate and the meter readings at the three server loads.
   function fullSpan(low, mid, high) {
@@ -350,7 +350,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       <details><summary>The figure behind the charts</summary>
         <p>Charts and tables use one scenario so you can compare sessions: ${fmt("carbon",shownMid)} CO₂e, or ${fmt("carbon",low)} to ${fmt("carbon",high)} if only the model size and serving setup are uncertain. Use it to see what is larger or smaller, not as your total.</p>
       </details>
-      <p class="regime-caveat"><strong>Assumed serving regime:</strong> single-node B=16–256 (default B=64). Uncalibrated against whole-server AC wall power (estimates before fleet idle averaged about 4× the measured energy on 21 busy 8-GPU server runs across 6 systems, 1/21 in band, and were about 30× too low over a month on one lightly loaded server — 439 of 645 hours had no requests, ~11× in active hours; large EP fleets can be ~3–7× lower). <a href="https://fiacrerougieux.github.io/gramly/calibration.html#sec-roadmap" target="_blank" rel="noopener noreferrer">Observed vs Predicted &amp; wall-power roadmap</a></p>
+      <p class="regime-caveat"><strong>Assumed serving regime:</strong> single-node B=16–256 (default B=64). Uncalibrated against whole-server AC wall power (estimates before fleet idle averaged about 4× the measured energy on 21 busy 8-GPU server runs across 6 systems, 1/21 in band, and were about 40× too low over a month on one lightly loaded server — 439 of 645 hours had no requests, ~11× in active hours; large EP fleets can be ~3–7× lower). <a href="https://fiacrerougieux.github.io/gramly/calibration.html#sec-roadmap" target="_blank" rel="noopener noreferrer">Observed vs Predicted &amp; wall-power roadmap</a></p>
       ${comparison ? `<p>${comparison}</p>` : ""}
       <details><summary>What does this mean?</summary>
         <p>CO₂e means carbon dioxide equivalent. It expresses the warming effect of different gases as the amount of CO₂ with the same effect.</p>

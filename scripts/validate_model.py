@@ -488,17 +488,24 @@ def run_gpqa_vs_chat_context(ml_rows: list[dict]) -> dict:
 
 
 def boundary_points(ml_rows: list[dict], ix_models: dict, hw_db: dict) -> dict[str, list[tuple]]:
-    """(model, measured, low, mid, high) GPU joules per output token for the three in-sample sets."""
+    """(model, measured, low, mid, high) GPU joules per output token for the five in-sample sets."""
     # Dense H100 & B200 coverage across serving batches B in [16, 256]
     dense_h100_pts, dense_b200_pts = [], []
+    # Expert models over the same batches. Batch 64 alone (Section 3) sits in the middle of the range by design.
+    moe_pts: dict[str, list[tuple]] = {"H100": [], "B200": []}
     for r in ml_rows:
-        if not (r["basis"] == "gpu_measured" and r["is_dense"] and r["task"] == "lm-arena-chat" and 16 <= r["max_num_seqs"] <= 256 and not r.get("known_artefact")):
+        if not (r["basis"] == "gpu_measured" and r["task"] == "lm-arena-chat" and 16 <= r["max_num_seqs"] <= 256 and not r.get("known_artefact")):
             continue
         or_id = r["openrouter_id"]
         p_b = float(r["total_params_b"])
         qb = tc.QUANT_TO_BITS[r["precision"]]
         out_len = int(round(r.get("avg_output_len") or 400))
         if r["gpu_model"] not in {"H100", "B200"}:
+            continue
+        if not r["is_dense"]:
+            if or_id in tc.MOE_ROUTING:
+                band = gpu_band_j(or_id, *tc.MODELS[or_id], out_len, 300, qb, r["gpu_model"].lower())
+                moe_pts[r["gpu_model"]].append((or_id, float(r["energy_per_token_joules"]), *band))
             continue
         band = gpu_band_j(or_id, p_b, p_b, out_len, 300, qb, r["gpu_model"].lower())
         tup = (or_id, float(r["energy_per_token_joules"]), *band)
@@ -520,7 +527,8 @@ def boundary_points(ml_rows: list[dict], ix_models: dict, hw_db: dict) -> dict[s
             u = 1000 if r["scenario"] == "1k/1k" else 8000
             band = gpu_band_j(m, tot_b, act_b, 1000, u, qb, g)
             ix_t4_pts.append((m, r["gpu_j_p50"], *band))
-    return {"dense_h100_B16_256": dense_h100_pts, "dense_b200_B16_256": dense_b200_pts, "inferencex_moe_tier4_p50": ix_t4_pts}
+    return {"dense_h100_B16_256": dense_h100_pts, "dense_b200_B16_256": dense_b200_pts,
+            "moe_h100_B16_256": moe_pts["H100"], "moe_b200_B16_256": moe_pts["B200"], "inferencex_moe_tier4_p50": ix_t4_pts}
 
 
 def run_boundary_checks(ml_rows: list[dict], ix_models: dict, wall_rows: list[dict], hw_db: dict) -> dict:
@@ -1007,6 +1015,8 @@ def format_markdown(res: dict) -> str:
     for name, key in [
         ("ML.ENERGY dense H100 (`B ∈ [16, 256]`)", "dense_h100_B16_256"),
         ("ML.ENERGY dense B200 (`B ∈ [16, 256]`)", "dense_b200_B16_256"),
+        ("ML.ENERGY MoE H100 (`B ∈ [16, 256]`)", "moe_h100_B16_256"),
+        ("ML.ENERGY MoE B200 (`B ∈ [16, 256]`)", "moe_b200_B16_256"),
         ("InferenceX MoE GPU `p50`", "inferencex_moe_tier4_p50"),
     ]:
         b = cov[key]

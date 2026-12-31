@@ -381,9 +381,9 @@
     },
     "full": {
      "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.04851,
-     "mid": 0.15624,
-     "hi": 0.69879,
+     "lo": 0.04927,
+     "mid": 0.12247,
+     "hi": 0.40064,
      "zones": [
       "US-MIDA-PJM"
      ],
@@ -398,7 +398,7 @@
    "spread": {
     "name_only": 33.9,
     "today": 7.81,
-    "full": 14.41
+    "full": 8.13
    }
   },
   {
@@ -7016,9 +7016,9 @@
     },
     "today": {
      "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.07516,
-     "mid": 0.22683,
-     "hi": 0.99028,
+     "lo": 0.07827,
+     "mid": 0.17749,
+     "hi": 0.56285,
      "zones": [
       "CN"
      ],
@@ -7030,9 +7030,9 @@
     },
     "full": {
      "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.07394,
-     "mid": 0.22145,
-     "hi": 0.95247,
+     "lo": 0.07718,
+     "mid": 0.1733,
+     "hi": 0.5392,
      "zones": [
       "CN"
      ],
@@ -7046,8 +7046,8 @@
    },
    "spread": {
     "name_only": 33.9,
-    "today": 13.18,
-    "full": 12.88
+    "today": 7.19,
+    "full": 6.99
    }
   },
   {
@@ -7339,9 +7339,9 @@
     },
     "today": {
      "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.07861,
-     "mid": 0.24948,
-     "hi": 1.17714,
+     "lo": 0.08054,
+     "mid": 0.19521,
+     "hi": 0.68223,
      "zones": [
       "CN"
      ],
@@ -7353,9 +7353,9 @@
     },
     "full": {
      "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.07346,
-     "mid": 0.26567,
-     "hi": 1.35038,
+     "lo": 0.07276,
+     "mid": 0.20788,
+     "hi": 0.79559,
      "zones": [
       "CN"
      ],
@@ -7369,8 +7369,8 @@
    },
    "spread": {
     "name_only": 33.9,
-    "today": 14.97,
-    "full": 18.38
+    "today": 8.47,
+    "full": 10.93
    }
   },
   {

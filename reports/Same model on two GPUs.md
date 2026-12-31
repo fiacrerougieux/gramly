@@ -36,12 +36,12 @@ The router makes no pick for any of the 17 models in the [audit](Router%20baseli
 | Nothing shared, locations as published | 0 of 14 | 0 of 14 |
 | 74% shared, the most we measured | 0 of 14 | 0 of 14 |
 | All shared | 0 of 14 | 0 of 14 |
-| Nothing shared, locations known | 3 of 14 | 2 of 14 |
-| 74% shared, locations known | 5 of 14 | 3 of 14 |
-| All shared, locations known | 12 of 14 | 3 of 14 |
+| Nothing shared, locations known | 3 of 14 | 3 of 14 |
+| 74% shared, locations known | 5 of 14 | 4 of 14 |
+| All shared, locations known | 12 of 14 | 4 of 14 |
 
 - **Cancelling energy error alone gives 0 picks, even if all of it cancels.** What remains is where the hosts run.
-- **Knowing where hosts run is not enough either.** It gives 2 on its own, and 3 with the most sharing we measured.
+- **Knowing where hosts run is not enough either.** It gives 3 on its own, and 4 with the most sharing we measured.
 - **So the missing facts are location and load.** Hosts would need to publish both.
 
 Known location means each host really is at our middle grid figure. The load rule asks for a lead bigger than the spread in our readings at moderate load. The replay skips the router's other checks, such as different precision, so real picks could be fewer.

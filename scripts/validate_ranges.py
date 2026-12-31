@@ -53,7 +53,7 @@ def grouped(pairs) -> dict[str, list[bool]]:
 
 
 def fitted() -> dict[str, dict]:
-    """The three GPU sets behind RANGE_COVERAGE. All of them helped to fit the estimate."""
+    """The five GPU sets behind RANGE_COVERAGE. All of them helped to fit the estimate."""
     points = model.boundary_points(read("data/mlenergy_v3.json")["rows"], read("data/inferencex_power.json")["models"],
                                    read("data/provider_hardware.json")["hardware"])
     return {k: share(grouped((name, lo <= m <= hi) for name, m, lo, _, hi in v)) for k, v in points.items()}
@@ -158,6 +158,8 @@ def report() -> str:
         "|---|---|---:|---:|---:|---:|---:|",
         line("ML.ENERGY, dense models, H100 GPU", "Yes", "models", fit["dense_h100_B16_256"]),
         line("ML.ENERGY, dense models, B200 GPU", "Yes", "models", fit["dense_b200_B16_256"]),
+        line("ML.ENERGY, mixture-of-experts, H100 GPU", "Yes", "models", fit["moe_h100_B16_256"]),
+        line("ML.ENERGY, mixture-of-experts, B200 GPU", "Yes", "models", fit["moe_b200_B16_256"]),
         line("InferenceX, mixture-of-experts, GPU", "Yes", "models", fit["inferencex_moe_tier4_p50"]),
         line("SweetSpot, 7B and over, H100 GPU", "No, predicted first", "models", out["sweetspot_7b_up"]),
         line("Tsinghua benchmark, GPU", "No, but seen before scoring", "models", out["tsinghua"]),
