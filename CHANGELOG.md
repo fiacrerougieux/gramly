@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- **`npx gramlyai` now prints a summary in the terminal, and `npx gramlyai dashboard` opens the dashboard.** The summary needs only Node.js. A first run takes about a second and 3 MB, down from 18 seconds and 180 MB. The dashboard's packages download when you first open it.
+- **The npm package is now `@gramly/cli`.** Run `npx @gramly/cli`. The old `npx gramlyai` still works and runs the new package. If you installed `gramlyai` globally, uninstall it before installing the new one.
+- **`npx @gramly/cli` now prints a summary in the terminal, and `npx @gramly/cli dashboard` opens the dashboard.** The summary needs only Node.js. A first run takes about a second and 3 MB, down from 18 seconds and 180 MB. The dashboard's packages download when you first open it.
 - **The dashboard and `grams-report` now give the same total for the same logs.** The dashboard ignored how long replies took. It now reads reply times from Claude Code, Codex and OpenCode logs, and uses each model's usual speed when a log has none. Reimport to update saved sessions.
 - **The dashboard shows a range first, not one number.** The range covers our estimate and meter readings at three server loads. The single scenario behind the charts is now in a section you open.
 - The rankings page now opens with what Google and OpenAI publish: electricity per query for their own apps, not their API. No grades change.

@@ -114,7 +114,7 @@ export function render(s: Summary, colour: boolean): string {
   const period = s.days === null ? "all dates" : s.days === 1 ? "today" : `last ${s.days} days`;
   if (!s.calls)
     return `No model calls found for ${period} in Claude Code, Codex, pi, Gemini CLI or Antigravity logs.\n`
-      + "Try --all, or run `npx gramlyai dashboard` for other tools.";
+      + "Try --all, or run `npx @gramly/cli dashboard` for other tools.";
   const width = Math.max(...s.sources.map(r => r.name.length), ...s.models.slice(0, 5).map(r => r.name.length), 14);
   const rows = (list: (Totals & { name: string })[]) => list.map(r => {
     const [lo, hi] = fullSpan(r.low, r.mid, r.high);
@@ -134,7 +134,7 @@ export function render(s: Summary, colour: boolean): string {
     ...(s.failed ? ["", `  ${s.failed} calls could not be estimated.`] : []),
     "",
     dim("Not for formal emissions reporting. Nothing left your computer."),
-    dim("Charts and more tools: npx gramlyai dashboard"),
+    dim("Charts and more tools: npx @gramly/cli dashboard"),
   ].join("\n");
 }
 

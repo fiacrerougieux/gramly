@@ -1,6 +1,6 @@
 # app/AGENTS.md
 
-Scoped instructions for AI coding and auditing agents working inside `app/` (the Gramly local dashboard and `gramlyai` npm package).
+Scoped instructions for AI coding and auditing agents working inside `app/` (the Gramly local dashboard and `@gramly/cli` npm package).
 Read the repository root [`AGENTS.md`](../AGENTS.md) first; the rules below add `app/`-specific requirements.
 
 ## Architecture
@@ -14,7 +14,7 @@ Read the repository root [`AGENTS.md`](../AGENTS.md) first; the rules below add 
 - `app/src/js_fallback.ts`: In-process zero-Python fallback engine backed directly by parity-tested `docs/estimator.js` and curated `data/*.json` tables (no forked physics or constants).
 - `app/sidecar/emissions_server.py`: Authenticated localhost Python HTTP sidecar calling root `report.py`, `token_carbon.py`, and `usage_import.py`.
 - `app/public/`: Static browser UI (`index.html`, `app.js`, `dashboard.js`, `api.js`, styles).
-- `app/cli.mjs`: Node CLI launcher published via `scripts/build_npm.py` as `gramlyai`.
+- `app/cli.mjs`: Node CLI launcher published via `scripts/build_npm.py` as `@gramly/cli`.
 - `app/test/`: Bun unit and integration tests (spin up an authenticated sidecar on a temporary loopback port).
 
 ## Verification commands

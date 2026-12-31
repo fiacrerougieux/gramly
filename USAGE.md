@@ -7,13 +7,13 @@
 On macOS or Linux, install [Node.js 22 or later](https://nodejs.org/) and run:
 
 ```sh
-npx gramlyai            # a summary in the terminal
-npx gramlyai dashboard  # charts, sessions and imports
+npx @gramly/cli            # a summary in the terminal
+npx @gramly/cli dashboard  # charts, sessions and imports
 ```
 
 The summary reads Claude Code, Codex, pi, Gemini CLI and Antigravity logs for the last 30 days. Use `--days 7`, `--all` or `--json` to change it. It works offline, needs no Python and saves nothing. Other tools appear in the dashboard, which downloads about 300 MB to `~/.grams-per-token/runtime` the first time you open each version.
 
-The dashboard uses the Python estimator when Python 3.11+ is available. Without Python, or with `npx gramlyai dashboard --js`, it uses the built-in JavaScript estimator and annual grid averages. Only Python can use live grid API keys. Approve installation of [gramlyai](https://www.npmjs.com/package/gramlyai) if prompted and open the private URL printed in the terminal (port `3187` by default). Press Ctrl+C to stop, and run the same command to reopen Gramly.
+The dashboard uses the Python estimator when Python 3.11+ is available. Without Python, or with `npx @gramly/cli dashboard --js`, it uses the built-in JavaScript estimator and annual grid averages. Only Python can use live grid API keys. Approve installation of [@gramly/cli](https://www.npmjs.com/package/@gramly/cli) if prompted and open the private URL printed in the terminal (port `3187` by default). Press Ctrl+C to stop, and run the same command to reopen Gramly.
 
 **Updating earlier estimates.** If you used the JavaScript dashboard before the corrections to units, facility overhead and grid weighting, import those sessions again. Choose **All time** to include your whole archive. Gramly checks the estimator version and your custom model sizes even when the log file is unchanged. Previously saved sessions remain available if reimport fails.
 
@@ -55,7 +55,7 @@ Add live offline CO₂e figures to Claude Code's terminal status bar in `~/.clau
 }
 ```
 
-Use `"command": "npx -y gramlyai statusline"` if you installed the npm package instead of the Python package. For a segment in another status bar, such as a custom command in [ccstatusline](https://github.com/sirmalloc/ccstatusline), use `grams-statusline --short`. It prints only the range, for example `CO2e 0.10 g-15.0 g`. Supported flags include `--verbose` (tokens and cache share), `--with-cost`, `--provider "Amazon Bedrock"` or `--provider Google`, and `--json`. It shows electricity CO₂e if the servers were busy and if they were quiet, because providers do not publish the load. Use `--no-range` for the default scenario only. It reads only the active local transcript and caches numeric aggregates keyed by hashed path (no prompts or raw paths stored).
+Use `"command": "npx -y @gramly/cli statusline"` if you installed the npm package instead of the Python package. For a segment in another status bar, such as a custom command in [ccstatusline](https://github.com/sirmalloc/ccstatusline), use `grams-statusline --short`. It prints only the range, for example `CO2e 0.10 g-15.0 g`. Supported flags include `--verbose` (tokens and cache share), `--with-cost`, `--provider "Amazon Bedrock"` or `--provider Google`, and `--json`. It shows electricity CO₂e if the servers were busy and if they were quiet, because providers do not publish the load. Use `--no-range` for the default scenario only. It reads only the active local transcript and caches numeric aggregates keyed by hashed path (no prompts or raw paths stored).
 
 ## Offline usage report
 
@@ -219,7 +219,7 @@ Run `grams-mcp --print-config` (or `grams-mcp --print-config --npx`) to configur
 }
 ```
 
-Use `"command": "npx", "args": ["-y", "gramlyai", "mcp"]` with the npm package. Exposed read-only tools: `estimate_footprint`, `estimate_response`, `compare_configurations`, `lookup_model_and_provider` and `analyze_usage_records` (plus `gramly://methodology/limits` and `gramly://catalog/summary` resources).
+Use `"command": "npx", "args": ["-y", "@gramly/cli", "mcp"]` with the npm package. Exposed read-only tools: `estimate_footprint`, `estimate_response`, `compare_configurations`, `lookup_model_and_provider` and `analyze_usage_records` (plus `gramly://methodology/limits` and `gramly://catalog/summary` resources).
 
 <details>
 <summary>Reduction advisor, experimental carbon-aware router and optional API keys</summary>

@@ -172,7 +172,7 @@ try {
   bun = join(dirname(runtime), require(runtime).bin.bun);
 } catch {
   if (spawnSync(bun, ["--version"]).status !== 0) {
-    console.error("Reinstall gramlyai or install Bun on your PATH.");
+    console.error("Reinstall @gramly/cli or install Bun on your PATH.");
     process.exit(1);
   }
 }

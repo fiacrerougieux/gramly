@@ -130,7 +130,7 @@ The maintainer cuts releases with `python3 scripts/release.py --write`. It compu
 Published versions cannot be replaced. Fix the problem in a new patch release, and steer people away from the bad one:
 
 1. **PyPI:** in the project's release settings, [yank](https://docs.pypi.org/project-management/yanking/) the version with a reason. New installs then skip it, and exact pins still work.
-2. **npm:** `npm deprecate gramlyai@X.Y.Z "Use X.Y.Z+1: <reason>"`. Unpublishing is [limited](https://docs.npmjs.com/policies/unpublish) and breaks people who pinned it. If the bad version is `latest`, run `npm dist-tag add gramlyai@<last good> latest` until the fix is out.
+2. **npm:** `npm deprecate @gramly/cli@X.Y.Z "Use X.Y.Z+1: <reason>"`. Unpublishing is [limited](https://docs.npmjs.com/policies/unpublish) and breaks people who pinned it. If the bad version is `latest`, run `npm dist-tag add @gramly/cli@<last good> latest` until the fix is out.
 3. **Site:** the site is `docs/` on `main`, so revert the commit in a pull request. The [live-site check](.github/workflows/live-site.yml) compares the public pages with `main` every day.
 4. **Leaked secret:** revoke it first. Then follow [SECURITY.md](SECURITY.md).
 

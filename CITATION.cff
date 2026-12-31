@@ -20,8 +20,8 @@ identifiers:
     value: "https://pypi.org/project/grams-per-token/"
     description: "PyPI package (grams-per-token)"
   - type: url
-    value: "https://www.npmjs.com/package/gramlyai"
-    description: "npm package (gramlyai)"
+    value: "https://www.npmjs.com/package/@gramly/cli"
+    description: "npm package (@gramly/cli)"
 keywords:
   - "disclosure"
   - "energy-measurement"

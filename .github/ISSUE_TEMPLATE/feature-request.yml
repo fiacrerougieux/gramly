@@ -18,7 +18,7 @@ body:
         - "Router / settlement (router.py)"
         - "Reduction advisor (advisor.py)"
         - "Web calculator / scorecard (docs/)"
-        - "Gramly local dashboard (app/ / gramlyai)"
+        - "Gramly local dashboard (app/ / @gramly/cli)"
         - "Packaging, CI or release tooling"
     validations:
       required: true
