@@ -12,6 +12,8 @@ The [30 December host review](OpenRouter%20provider%20data%20centre%20locations.
 
 The [service catalogue](https://fiacrerougieux.github.io/gramly/disclosure-index.html#sec-catalogue) includes unranked services. The [disclosure changelog](Disclosure%20changelog.md) tracks grades and mapped providers separately.
 
+[Query pairing](Query%20pairing.md) shows why two benchmark latency distributions leave individual allocations unresolved. Replay with `python3 -m studies.pairing.replay`. Regression tests cover the synthetic counts and the offline summaries.
+
 [Scientific checks](Scientific%20checks.md) varies the request shape, idle accounting, disclosure weights and placement signal. Run `python3 scripts/scientific_checks.py --check` to reproduce these sensitivity analyses. CI runs the check through `tests/test_scientific_checks.py`.
 
 The [research page](https://fiacrerougieux.github.io/gramly/research.html#meters) plots estimates against whole-server measurements. The [rankings](https://fiacrerougieux.github.io/gramly/) show the evidence available from each company. Logo background colours group companies by disclosure level for the selected criterion.
