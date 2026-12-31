@@ -3,6 +3,7 @@
 This document covers the physical model, data sources, grid backends, validation reports, limitations and standards alignment behind [Gramly (`grams-per-token`)](./README.md).
 
 - [Scope](#scope)
+- [Allocation sensitivity](#allocation-sensitivity)
 - [Closed models](#closed-models)
 - [Grid backends (tried in order)](#grid-backends-tried-in-order)
 - [How disclosure scores work](#how-disclosure-scores-work)
@@ -81,7 +82,7 @@ These terms are used for a server's electricity:
 | Term | Meaning | In the estimate |
 |---|---|---|
 | Idle | Power drawn with models loaded and no requests | Default: an 11% allowance (`IDLE_OVERHEAD_MID`). Load cases: already in the meter readings, so the allowance is removed first |
-| Incremental | Residual above a quiet baseline, which may include other activity | Reported only for the metered server, in [`reports/Light load validation.md`](./reports/Light%20load%20validation.md) |
+| Above baseline | Residual above a quiet baseline, which may include other activity | Reported only for the metered server, in [`reports/Light load validation.md`](./reports/Light%20load%20validation.md) |
 | Allocated | All server energy, idle included, shared across the output tokens of the period | The basis of every load case and meter comparison |
 | Startup | Loading a model before it can serve | Not counted |
 
@@ -92,6 +93,17 @@ Allocated energy is an accounting share. Skipping one request saves less. With e
 The [30B checkpoint](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct) uses 3.3B of 30.5B parameters per token and selects eight of 128 experts. The [480B checkpoint](https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct) uses 35B of 480B parameters and selects eight of 160 experts. OpenRouter calls the larger model [`qwen/qwen3-coder`](https://openrouter.ai/qwen/qwen3-coder). The explicit FP8 checkpoint defaults to eight-bit weights. Both sizes assume BF16 keys and values.
 
 Gramly models expert weight reads using the shared MoE routing curve. Actual expert overlap and communication across GPUs depend on the serving system. The 480B estimate may be low. The [power consistency check](./reports/Model%20validation.md#7a-berget-node-draw-conservation-invariant) also flags the 30B model at batch 64 on H100. Treat these estimates as provisional, especially for comparing deployments.
+
+## Allocation sensitivity
+
+A meter measures the server. Assigning part of that reading to a task requires a rule. The [allocation study](reports/Allocation.md) tests whether changing that rule changes which service appears to use less electricity.
+
+1. **Match the task.** Define success, quality, latency and the time window before comparing endpoints. Match model revision, precision, token mix, cache state and background load. Require comparable inlet meters and synchronised attempt logs. Keep GPU, server and facility readings separate.
+2. **Balance each window.** Assign retries to their parent once. Record orphaned work and energy with no eligible task as unassigned. For meter total E and unassigned U, distribute E − U in proportion to nonnegative weights. With zero total weight, hold all E unassigned. A later redistribution must debit the same pool. Check that assigned plus unassigned equals E.
+3. **Change one assumption at a time.** Apply the same rules to both endpoints. Compare attempt count, tokens, prefill and decode weights, shared execution time, estimated work and reserved capacity where logs support them. Vary idle treatment separately. Holding E, U and the number of successes N fixed preserves the overall mean (E − U) / N for N > 0. Individual tasks can change places.
+4. **Report disagreements.** Count opposite orderings over all eligible rule pairs, list ties within meter uncertainty and report exclusions. Cluster repeated observations by independent machine or day. With no eligible endpoint pairs the empirical rate is undefined. With missing evidence, ties or reversals, withhold a claim that one service uses less across conventions.
+
+This test informs research comparisons only. Estimating the incremental effect of adding a request needs a controlled comparison with and without it. Estimating avoided emissions from rerouting also requires both endpoints’ responses, timing and marginal grid emissions.
 
 ## Closed models
 
