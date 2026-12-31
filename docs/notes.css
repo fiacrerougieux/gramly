@@ -143,7 +143,7 @@ html:has(.dials:not([hidden])){scroll-padding-top:130px}
 .pairs li>div>span{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
 .pairs li>div i{flex:none;height:calc(var(--v)*190px)}
 .pairs li>div b{font-weight:600;font-size:.78rem}
-.pairs li{min-width:4.6rem}.pairs small{display:block;white-space:nowrap}
+.pairs li{min-width:5.2rem}.pairs small{display:block;white-space:nowrap}
 .ours{background:var(--bg);box-shadow:inset 0 0 0 2px var(--accent)}
 .job{display:grid;grid-template-columns:12rem 1fr;gap:4px 16px;align-items:center}
 .job .bar{gap:1px}.job .bar i{width:calc(var(--v)*(100% - 5.5rem));min-width:1px;border-radius:0}.job .bar span{margin-left:8px;white-space:nowrap}
@@ -168,7 +168,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:56px;padding:20px 0 4
  .dials{position:static;grid-template-columns:1fr}
  .inside{grid-template-columns:1fr}.inside .sub{min-height:0}#stack,#grid{height:220px}
  html:has(.dials:not([hidden])){scroll-padding-top:0}
- .columns{gap:3px;font-size:.75rem}[data-chart] .columns li{min-width:2.3rem}.job{grid-template-columns:1fr}
+ .columns{gap:3px;font-size:.75rem}.columns li{min-width:2.8rem}.pairs li{min-width:5.6rem}.job{grid-template-columns:1fr}
  .loss{height:var(--hn)}.loss svg.wide{display:none}.loss svg.narrow{display:block}
  .loss li{top:var(--yn);left:158px;font-size:.9rem}.loss li b{font-size:.96rem}
  .hall{grid-template-columns:1fr 1fr;gap:2px 10px;margin-bottom:12px}

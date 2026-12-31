@@ -291,5 +291,5 @@ def table() -> str:
 
 
 def coverage_figure() -> str:
-    return '<ol class="columns measured">' + "".join(
-        f'<li><b>{share:g}</b><i style="--v:{share / 100:g}"></i><span>{users}</span></li>' for users, share in COVERAGE) + "</ol>"
+    return '<div class="scroll" tabindex="0" role="region" aria-label="Percentage of the experts read, by requests at once"><ol class="columns measured">' + "".join(
+        f'<li><b>{share:g}</b><i style="--v:{share / 100:g}"></i><span>{users}</span></li>' for users, share in COVERAGE) + "</ol></div>"

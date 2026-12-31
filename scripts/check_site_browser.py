@@ -414,6 +414,8 @@ def check_inside(page):
               return Math.abs(box.getBoundingClientRect().right - last.getBoundingClientRect().right) < 1 &&
                 [...document.querySelectorAll('#by-users .columns li > div')].every(d => d.firstElementChild.offsetTop - d.offsetTop < 2);
             }"""), (model, context, users)
+    # Fonts differ between systems, so leave room for one that is wider than this computer's.
+    page.add_style_tag(content=".columns b{letter-spacing:.08em}")
     for width in (320, 390, 430, 1280):
         page.set_viewport_size({"width": width, "height": 800})
         for model in ("qwen/qwen3-30b-a3b", "meta-llama/llama-3.1-8b-instruct", "moonshotai/kimi-k3.1-pro"):
