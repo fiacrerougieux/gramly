@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build the two illustrated notes, docs/losses.html and docs/questions.html.
+"""Build the illustrated notes, docs/losses.html, docs/inside.html and docs/questions.html.
 
-The words live in scripts/losses.html.in and scripts/questions.html.in. Every number comes from
-the disclosure index, the host labels and the data centre power model. No figure relies on colour
+The words live in scripts/losses.html.in, scripts/inside.html.in and scripts/questions.html.in. Every number
+comes from the disclosure index, the host labels, the data centre power model or the estimator. No figure relies on colour
 alone: losses are striped and every bar has its value next to it.
 
-    python3 scripts/build_notes.py          # write both pages
+    python3 scripts/build_notes.py          # write the pages
     python3 scripts/build_notes.py --check  # exit non-zero if a page is stale
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts import host_facts, site_assets, site_nav  # noqa: E402
+from scripts import host_facts, inside_model, site_assets, site_nav  # noqa: E402
 from scripts.build_disclosure_index import _display_date  # noqa: E402
 
 CRITERIA = {
@@ -278,6 +278,7 @@ def fill(template: str, values: dict[str, Any]) -> str:
 
 
 def render() -> dict[Path, str]:
+    seen = [g for runs in inside_model.other_gaps().values() for g in runs]
     index = json.loads((ROOT / "data/disclosure_index.json").read_text(encoding="utf-8"))
     power = json.loads((ROOT / "data/dc_power_hierarchy.json").read_text(encoding="utf-8"))
     doc = host_facts.load()
@@ -310,9 +311,20 @@ def render() -> dict[Path, str]:
         "FIG_KIND": kind_figure(hosts, facts, top), "FIG_HAND": hand_figure(facts),
         "FIG_NEXT": next_figure(start, weights, top), "FIG_WALL": wall_figure(hosts),
         "THEME": site_assets.versioned("theme.css"), "STYLE": site_assets.versioned("notes.css"),
+        "INSIDE_OPTIONS": inside_model.options(), "INSIDE_TABLE": inside_model.table(), "INSIDE_COVERAGE": inside_model.coverage_figure(),
+        "INSIDE_DATA": json.dumps(inside_model.data(), separators=(",", ":")), "INSIDE_SCRIPT": site_assets.versioned("inside.js"),
+        "INSIDE_LAST_CONTEXT": len(inside_model.CONTEXTS) - 1, "INSIDE_LAST_USERS": len(inside_model.USERS) - 1,
+        "INSIDE_CONTEXT": f'{inside_model.START["context"]:,}', "INSIDE_USERS": inside_model.START["users"],
+        "INSIDE_KAPPA": inside_model.tc.KAPPA_MOE_GPU,
+        "INSIDE_SEEN": "between {:.1f} and {:.1f} times, with {} of {} runs below {}".format(
+            min(seen), max(seen), sum(g < inside_model.tc.KAPPA_MOE_GPU for g in seen), len(seen), inside_model.tc.KAPPA_MOE_GPU),
+        **{f"INSIDE_GAP_{key}": f"{inside_model.gap(model)[0]:.1f} times what weights and maths explain ({min(runs):.1f} to {max(runs):.1f} across {len(runs)} runs)"
+           for key, model in (("QWEN", "qwen/qwen3-30b-a3b"), ("OSS", "openai/gpt-oss-120b")) for runs in [inside_model.gaps(model)]},
     }
     pages = (("losses", "Where does the electricity go before it reaches the chip?",
               "A loss diagram for an AI data centre: what cooling, fans and power supplies take, and what each meter misses."),
+             ("inside", "What inside a model uses the electricity?",
+              "Pick a model and see where the electricity for one token goes: weights, maths, the notes it reads back, and what we can’t explain."),
              ("questions", "Who can get an answer about AI energy?",
               "Five people ask AI hosts about energy, place, carbon and water. How many hosts publish an answer?"))
     shell = (ROOT / "scripts/note.html.in").read_text(encoding="utf-8")
