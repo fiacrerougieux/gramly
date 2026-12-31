@@ -1,14 +1,14 @@
 {
   "_meta": {
     "schema_version": "1.7.0",
-    "index_version": "0.14.0-2026-12-30",
-    "as_of": "2026-12-30",
+    "index_version": "0.14.0-2026-12-31",
+    "as_of": "2026-12-31",
     "repository": "https://github.com/fiacrerougieux/gramly",
     "license": "MIT (index schema & compilations); upstream source terms in DATA_LICENSES.md",
-    "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.14.0, snapshot 2026-12-30). https://github.com/fiacrerougieux/gramly",
+    "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.14.0, snapshot 2026-12-31). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
-      "data/disclosure.json": "806ec38b12c977d05cd5bf7a720a68f81b1c4eed70ec3dd16c4a074c543bfc51",
-      "data/scorecard.json": "67f0a585887eaecdc8999c15d2dd6296e2ba06a5b51569928c44ddfa4378371c",
+      "data/disclosure.json": "34677e5b665384ed9e475c58d65a57d4824187ca31b7673f54adfdfa1a33df86",
+      "data/scorecard.json": "9e93a5497af9757d0f04084e71d2dc6f6c53bcbe830a8144875589eacae86431",
       "data/provider_catalogue.json": "68c6394f8447cf2276e277e5ffb8e27d9fd2944db4ae2720e22e70f6c6d7c267",
       "data/provider_zones.json": "b862dfb76363177b08d4dfb2601249abcf0933a768bd848dfb3d5040e25ecc37",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
@@ -1699,10 +1699,11 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-24",
-          "note": "No PUE from the company. A 1.15 in its 2023 forum comes from a user.",
+          "checked": "2026-12-31",
+          "note": "No PUE from the company, including in its 2025 annual filing. A 1.15 in its 2023 forum comes from a user.",
           "reviewed": {
-            "Social impact page": "https://www.digitalocean.com/impact"
+            "Social impact page": "https://www.digitalocean.com/impact",
+            "2025 annual filing": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0001582961/4895b53f-3c4e-42ae-9007-78f132b4d4d1.pdf"
           }
         },
         "hardware": {
@@ -1724,18 +1725,20 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-24",
-          "note": "No emissions inventory or renewable claim found.",
+          "checked": "2026-12-31",
+          "note": "No emissions inventory or renewable claim found. Its 2025 annual filing combines power costs with rent and other data centre fees.",
           "reviewed": {
-            "Social impact page": "https://www.digitalocean.com/impact"
+            "Social impact page": "https://www.digitalocean.com/impact",
+            "2025 annual filing": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0001582961/4895b53f-3c4e-42ae-9007-78f132b4d4d1.pdf"
           }
         },
         "water_embodied": {
           "g": 0,
-          "checked": "2026-12-24",
-          "note": "No water or embodied figures published.",
+          "checked": "2026-12-31",
+          "note": "No water or embodied figures published, including in its 2025 annual filing.",
           "reviewed": {
-            "Social impact page": "https://www.digitalocean.com/impact"
+            "Social impact page": "https://www.digitalocean.com/impact",
+            "2025 annual filing": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0001582961/4895b53f-3c4e-42ae-9007-78f132b4d4d1.pdf"
           }
         },
         "training": {
@@ -5891,10 +5894,13 @@
         },
         "pue": {
           "g": 0,
-          "checked": "2026-12-24",
-          "note": "No PUE, sustainability report or emissions inventory found; S-1 has risk-factor language only.",
+          "checked": "2026-12-31",
+          "note": "No PUE, sustainability report or emissions inventory found. Its November 2026 prospectuses describe energy risks but give no measured energy.",
           "reviewed": {
-            "2026 Public Benefit Report": "https://assets.claude.com/a9ceec76a54d28d27affffcdab6faf7c142cd587.pdf"
+            "2026 Public Benefit Report": "https://assets.claude.com/a9ceec76a54d28d27affffcdab6faf7c142cd587.pdf",
+            "US prospectus, 10 November 2026 (SEC filing list)": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=2130357&type=S-1",
+            "Australian prospectus, 11 November 2026": "https://ipo.anthropic.com",
+            "Beyond Inference, the source of the 62%": "https://reports.sustainableaigroup.com/beyond-inference/"
           }
         },
         "hardware": {
@@ -5917,10 +5923,13 @@
         },
         "accounting": {
           "g": 0,
-          "checked": "2026-12-24",
-          "note": "No renewable claim or emissions inventory; S-1 (Oct 2026) flags on-site gas generation at some planned sites.",
+          "checked": "2026-12-31",
+          "note": "No renewable claim or emissions inventory. Its prospectus flags on-site gas generation at some planned sites. The Australian version says it must report scope 1, 2 and 3 emissions for 2026 (p. 40 of the PDF).",
           "reviewed": {
-            "2026 Public Benefit Report": "https://assets.claude.com/a9ceec76a54d28d27affffcdab6faf7c142cd587.pdf"
+            "2026 Public Benefit Report": "https://assets.claude.com/a9ceec76a54d28d27affffcdab6faf7c142cd587.pdf",
+            "US prospectus, 10 November 2026 (SEC filing list)": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=2130357&type=S-1",
+            "Australian prospectus, 11 November 2026": "https://ipo.anthropic.com",
+            "Beyond Inference, the source of the 62%": "https://reports.sustainableaigroup.com/beyond-inference/"
           }
         },
         "water_embodied": {
@@ -5928,13 +5937,16 @@
           "checked": "2026-12-24",
           "note": "It has pledged to publish yearly site metrics checked by a third party (anthropic.com/policy/infrastructure). No figure yet.",
           "reviewed": {
-            "2026 Public Benefit Report": "https://assets.claude.com/a9ceec76a54d28d27affffcdab6faf7c142cd587.pdf"
+            "2026 Public Benefit Report": "https://assets.claude.com/a9ceec76a54d28d27affffcdab6faf7c142cd587.pdf",
+            "US prospectus, 10 November 2026 (SEC filing list)": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=2130357&type=S-1",
+            "Australian prospectus, 11 November 2026": "https://ipo.anthropic.com",
+            "Beyond Inference, the source of the 62%": "https://reports.sustainableaigroup.com/beyond-inference/"
           }
         },
         "training": {
           "g": 0,
-          "checked": "2026-12-24",
-          "note": "No training compute, energy or CO2e found for Claude Fable 5.2."
+          "checked": "2026-12-31",
+          "note": "No training compute, energy or CO2e found for Claude Fable 5.2. A press figure that 62% of its energy goes to model development is worked out from 2025 spending, not from energy readings."
         }
       },
       "scored": {
@@ -8121,8 +8133,8 @@
         },
         "training": {
           "g": 0,
-          "checked": "2026-12-24",
-          "note": "No training compute, energy or CO2e found for Claude Fable 5.2."
+          "checked": "2026-12-31",
+          "note": "No training compute, energy or CO2e found for Claude Fable 5.2. A press figure that 62% of its energy goes to model development is worked out from 2025 spending, not from energy readings."
         }
       }
     },

@@ -1,7 +1,7 @@
 {
  "_meta": {
   "version": "1.0",
-  "as_of": "2026-12-30",
+  "as_of": "2026-12-31",
   "scope": "Public, linkable documents by the company itself. Third-party estimates and press reports do not earn grades.",
   "rubric": {
    "location": [
@@ -667,8 +667,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-24",
-     "note": "No PUE, sustainability report or emissions inventory found; S-1 has risk-factor language only."
+     "checked": "2026-12-31",
+     "note": "No PUE, sustainability report or emissions inventory found. Its November 2026 prospectuses describe energy risks but give no measured energy."
     },
     "hardware": {
      "g": 1,
@@ -690,8 +690,8 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-24",
-     "note": "No renewable claim or emissions inventory; S-1 (Oct 2026) flags on-site gas generation at some planned sites."
+     "checked": "2026-12-31",
+     "note": "No renewable claim or emissions inventory. Its prospectus flags on-site gas generation at some planned sites. The Australian version says it must report scope 1, 2 and 3 emissions for 2026 (p. 40 of the PDF)."
     },
     "water_embodied": {
      "g": 0,
@@ -700,8 +700,8 @@
     },
     "training": {
      "g": 0,
-     "checked": "2026-12-24",
-     "note": "No training compute, energy or CO2e found for Claude Fable 5.2."
+     "checked": "2026-12-31",
+     "note": "No training compute, energy or CO2e found for Claude Fable 5.2. A press figure that 62% of its energy goes to model development is worked out from 2025 spending, not from energy readings."
     }
    },
    "published_figures": [],
@@ -844,7 +844,10 @@
       "water_embodied"
      ],
      "sources": {
-      "2026 Public Benefit Report": "https://assets.claude.com/a9ceec76a54d28d27affffcdab6faf7c142cd587.pdf"
+      "2026 Public Benefit Report": "https://assets.claude.com/a9ceec76a54d28d27affffcdab6faf7c142cd587.pdf",
+      "US prospectus, 10 November 2026 (SEC filing list)": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=2130357&type=S-1",
+      "Australian prospectus, 11 November 2026": "https://ipo.anthropic.com",
+      "Beyond Inference, the source of the 62%": "https://reports.sustainableaigroup.com/beyond-inference/"
      }
     }
    ],
@@ -4542,8 +4545,8 @@
     },
     "pue": {
      "g": 0,
-     "checked": "2026-12-24",
-     "note": "No PUE from the company. A 1.15 in its 2023 forum comes from a user."
+     "checked": "2026-12-31",
+     "note": "No PUE from the company, including in its 2025 annual filing. A 1.15 in its 2023 forum comes from a user."
     },
     "hardware": {
      "g": 1,
@@ -4564,13 +4567,13 @@
     },
     "accounting": {
      "g": 0,
-     "checked": "2026-12-24",
-     "note": "No emissions inventory or renewable claim found."
+     "checked": "2026-12-31",
+     "note": "No emissions inventory or renewable claim found. Its 2025 annual filing combines power costs with rent and other data centre fees."
     },
     "water_embodied": {
      "g": 0,
-     "checked": "2026-12-24",
-     "note": "No water or embodied figures published."
+     "checked": "2026-12-31",
+     "note": "No water or embodied figures published, including in its 2025 annual filing."
     },
     "training": {
      "g": "na",
@@ -4606,7 +4609,8 @@
       "water_embodied"
      ],
      "sources": {
-      "Social impact page": "https://www.digitalocean.com/impact"
+      "Social impact page": "https://www.digitalocean.com/impact",
+      "2025 annual filing": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0001582961/4895b53f-3c4e-42ae-9007-78f132b4d4d1.pdf"
      }
     }
    ]
