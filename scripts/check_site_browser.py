@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 BASE = "http://localhost/gramly/"
-PAGES = ("index", "pages", "calculator", "tools", "research", "losses", "inside", "questions", "evidence", "reporting", "copilot", "compare", "disclosure-index",
+PAGES = ("index", "pages", "calculator", "tools", "research", "losses", "inside", "bibliography", "questions", "evidence", "reporting", "copilot", "compare", "disclosure-index",
          "lab/gallery", "lab/calibration", "lab/datacenter", "lab/label")
 WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 sys.path.insert(0, str(DOCS.parent))
@@ -408,6 +408,37 @@ def check_calculator(page):
         assert wins == [a == small, b == small], (a, b, wins)
 
 
+def check_bibliography(page):
+    """Search narrows the list and says so, a tick survives a reload, and a start link lands on its paper."""
+    page.goto(BASE + "bibliography.html")
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    total = page.locator(".papers > li:visible").count()
+    page.locator("#q").fill("nvidia-smi yang")
+    assert page.locator(".papers > li:visible").count() == 1 and page.get_by_text("1 paper matches.").wait_for() is None
+    page.locator("#q").fill("no such paper")
+    assert page.locator(".papers > li:visible").count() == 0 and page.get_by_text("No papers match").wait_for() is None
+    page.locator("#q").fill("")
+    page.locator("#kind").select_option("full")
+    assert 0 < page.locator(".papers > li:visible").count() < total and page.locator(".papers > li:visible:not([data-kind~=full])").count() == 0
+    last = page.locator(".papers > li:visible .tick input").last
+    last.check()
+    assert last.evaluate("b => b.getBoundingClientRect().top > 0 && b.getBoundingClientRect().top < innerHeight"), "a tick must not scroll away"
+    last.uncheck()
+    page.locator("#all").click()
+    assert page.locator(".papers > li:visible").count() == total
+    page.locator(".papers > li .tick input").first.check()
+    page.reload()
+    assert page.locator(".papers > li .tick input").first.is_checked()
+    page.locator("#unread").check()
+    assert page.locator(".papers > li:visible").count() == total - 1
+    page.locator("#unread").uncheck()
+    page.evaluate("localStorage.clear()")
+    page.locator("#q").fill("no such paper")
+    page.evaluate("document.querySelector('.first a').click()")
+    assert page.locator(page.locator(".first a").first.get_attribute("href")).is_visible()
+
+
 def check_inside(page):
     """Every model fills its drawings, and the sliders move the parts they should."""
     page.goto(BASE + "inside.html")
@@ -515,7 +546,7 @@ def check(browser):
     page.set_default_timeout(5000)
     menu = page.locator(".site-bar button")
     nav = page.locator("#site-links")
-    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "inside", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
+    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "inside", "bibliography", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
         for width in (320, 390, 768, 1216, 1217, 1440):
             page.set_viewport_size({"width": width, "height": 800})
             page.emulate_media(color_scheme="dark" if width % 3 else "light")
@@ -811,12 +842,13 @@ def check(browser):
         # A company name squeezed into a sliver breaks one letter per line without widening the page.
         assert page.locator(".company > summary strong").evaluate_all("names => names.every(n => n.clientWidth >= 150)"), name
     check_inside(page)
+    check_bibliography(page)
     check_calculator(page)
     assert not errors, errors
     page.close()
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
     static.route("**/*", serve)
-    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "inside", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
+    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "inside", "bibliography", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
         static.goto(BASE + ("lab/" if name in {"gallery", "label", "calibration", "datacenter"} else "") + name + ".html")
         assert static.locator("#site-links").is_visible()
         assert not static.locator(".site-bar button").is_visible()

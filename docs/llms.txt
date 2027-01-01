@@ -10,6 +10,7 @@ Gramly checks what AI companies publish about their energy use and tests energy 
 - [Compare estimators](https://fiacrerougieux.github.io/gramly/compare.html) breaks down why different AI energy calculators disagree on wall-metered and synthetic requests.
 - [Where the electricity goes](https://fiacrerougieux.github.io/gramly/losses.html) follows 1,000 Wh from the utility meter to the chip in a modelled data centre and shows what each meter misses.
 - [Inside a model](https://fiacrerougieux.github.io/gramly/inside.html) splits the estimated electricity for one token between weights, maths, the KV cache and, for expert models, a part we can't explain, for one model at a time, as the conversation and the number of people sharing change.
+- [Papers to read](https://fiacrerougieux.github.io/gramly/bibliography.html) lists every paper Gramly uses, by question, with what each one found and how it is used. [BibTeX](https://fiacrerougieux.github.io/gramly/bibliography.bib).
 - [Power map of a data centre](https://fiacrerougieux.github.io/gramly/lab/datacenter.html) traces 1,000 W interactively across 8 electrical and cooling layers from the substation to the chip.
 - [Who can get an answer](https://fiacrerougieux.github.io/gramly/questions.html) counts the hosts that publish what a buyer, a developer, a regulator, a neighbour and someone who reports emissions would ask for.
 - [Copilot cache study](https://fiacrerougieux.github.io/gramly/copilot.html) explores prompt-cache shares in Microsoft's public June 2026 GitHub Copilot coding agent trace sample.
