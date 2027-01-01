@@ -21,15 +21,15 @@ def request(cached, model=QWEN, **kwargs):
 class CacheRecompute(unittest.TestCase):
     def test_reference_and_range(self):
         fp = request(32768, pue=1, batch=64)
-        self.assertAlmostEqual(fp.energy_wh, 0.13084394322113987)
-        self.assertAlmostEqual(fp.energy_wh_high, 0.36747843897919874)
+        self.assertAlmostEqual(fp.energy_wh, 0.09048864672717617)
+        self.assertAlmostEqual(fp.energy_wh_high, 0.34775970360542563)
         self.assertEqual((fp.tokens_in_uncached, fp.tokens_in_cached), (256, 32768))
         info = json.loads(json.dumps(asdict(fp)))["provenance"]["cache_reuse"]
         self.assertIsNone(info["restored_prefix_tokens"])
         self.assertEqual(info["assumed_skipped_tokens"], 32768)
         cold = info["full_recompute"]
         self.assertTrue(cold["above_energy_range"])
-        self.assertAlmostEqual(cold["energy_wh"], 0.8259598237224021)
+        self.assertAlmostEqual(cold["energy_wh"], 0.5712147223608111)
         self.assertIn("Recomputing the full prompt", fp.summary())
 
     def test_usage_and_grid(self):

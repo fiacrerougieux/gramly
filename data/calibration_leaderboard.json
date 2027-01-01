@@ -2220,9 +2220,9 @@
         "status": "Seen",
         "report": "Tsinghua GPU validation.md",
         "n_runs": 24,
-        "typical_error_x": 1.8731,
-        "average_ratio": 1.4028,
-        "in_band": 15
+        "typical_error_x": 1.5382,
+        "average_ratio": 1.0266,
+        "in_band": 18
       },
       {
         "name": "SweetSpot, 7B and over",

@@ -6,7 +6,7 @@ The [joint routing experiment](../../reports/Joint%20routing.md) replays the rou
 
 The [task efficiency study](../../reports/Task%20efficiency.md) compares 100 single and two-stage policies on the same 500 SWE-bench Verified tasks.
 
-The [batch scaling study](../../reports/Batch%20scaling.md) tests Phase B candidates against the v2 dense control and pooled masking model B.
+The [batch scaling study](../../reports/Batch%20scaling.md) tests Phase B candidates against the v3 dense control and pooled masking model B.
 
 See the [six-memo review](evidence-review.md) and [architecture holdouts](../../reports/Architecture%20masking.md) for the separate retrospective GPU and wall experiments.
 

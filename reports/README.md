@@ -96,7 +96,7 @@ The [comparative review](../studies/validation/README.md#review-a-candidate-for-
 
 [Batch scaling](Batch%20scaling.md) tests batch interactions, phase allocation and embodied duration on v2. Reproduce with `python3 scripts/no_network.py -- python3 scripts/batch_study.py --check`.
 
-[Architecture masking](Architecture%20masking.md) compares publisher holdouts with the [frozen baseline](../research/benchmarks/architecture-v2.json) and replays six wall measurements. See the [evidence review](../research/benchmarks/evidence-review.md). Reproduce with `python3 scripts/no_network.py -- python3 scripts/architecture_study.py --check`.
+[Architecture masking](Architecture%20masking.md) compares publisher holdouts with the [frozen baseline](../research/benchmarks/architecture-v3.json) and replays six wall measurements. See the [evidence review](../research/benchmarks/evidence-review.md). Reproduce with `python3 scripts/no_network.py -- python3 scripts/architecture_study.py --check`.
 
 [Server transfer and validation](../studies/validation/README.md) describes offline workload replay, a retrospective paired uncertainty check and a protocol for scoring new meter exports. No prospective results are claimed.
 

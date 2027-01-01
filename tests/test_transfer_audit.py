@@ -37,7 +37,7 @@ class Transfer(unittest.TestCase):
             {g for x, y, g in zip(a, b, labels) if x != y},
             {"openai/gpt-oss-120b"},  # Qwen3.5 now has its own H100 reading
         )
-        self.assertEqual(audit.metrics(b)[3], 1.436)
+        self.assertEqual(audit.metrics(b)[3], 1.4005)
 
     def test_width_and_holdout(self):
         rows = [(1, 2, 3, 2), (1, 2, 3, 4)]

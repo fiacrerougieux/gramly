@@ -21,18 +21,18 @@ class LoadModelTests(unittest.TestCase):
             with self.subTest(args), self.assertRaises(ValueError):
                 model.load_model(*args)
 
-    def test_beats_constant_power_except_for_one_tie(self):
+    def test_loses_to_constant_power_at_two_of_four_loads(self):
         found = model.orfeo()
         groups = [[r for r in found["rows"] if lo <= r["rate"] < hi] for _, lo, hi in model.BANDS] + [found["steady"]]
         self.assertEqual(sum(map(len, groups)), 189 + 8)
         for (label, *_), rows in zip([*model.BANDS, ("20 steady users",)], groups, strict=True):
             ours, constant = (light.errors([r[k] for r in rows])[0] for k in ("load", "constant"))
-            if label == "100 to 300":
-                self.assertAlmostEqual(ours, constant, delta=0.002)
+            if label in ("30 to 100", "100 to 300"):
+                self.assertGreater(ours, constant, label)
             else:
                 self.assertLess(ours, constant, label)
         self.assertIn("**It does not pass.**", model.report())
-        self.assertLess(model.day_interval(found["rows"])[1], 1)
+        self.assertAlmostEqual(model.day_interval(found["rows"])[1], 1, delta=0.005)   # no clear lead
 
     def test_later_hours_do_not_set_the_idle_or_constant_watts(self):
         data = light.load()

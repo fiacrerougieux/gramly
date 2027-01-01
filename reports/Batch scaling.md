@@ -1,12 +1,12 @@
 # Does batch change hardware and precision scaling?
 
-**Retain current production coefficients.** The small dense gain comes partly from fitting an intercept. Adding both interactions worsens dense bias, worst publisher and coverage versus v2. The pooled model lowers hardware regret, but precision regret is unchanged and precision transfer worsens on both unseen devices.
+**Retain current production coefficients.** The small dense gain comes partly from fitting an intercept. Adding both interactions worsens dense bias, worst publisher and coverage versus v3. The pooled model lowers hardware regret, but precision regret is unchanged and precision transfer worsens on both unseen devices.
 
 Reproduce with `python3 scripts/no_network.py -- python3 scripts/batch_study.py --check`. Use `--json` for fold results or `--write` to rebuild this page.
 
 ## Dense GPU energy
 
-The [v2 benchmark](../research/benchmarks/architecture-v2.json) pins inputs and publisher splits. These are retrospective ML.ENERGY chat runs. Each outer fold holds out one publisher across all batches and devices. Inner publisher holdouts set the nearest-rank 90th percentile absolute log error. Factor is median max(predicted/measured, measured/predicted), bias the geometric predicted/measured ratio, worst the largest publisher median and width the geometric upper/lower ratio. Rows within a publisher are correlated.
+The [v3 benchmark](../research/benchmarks/architecture-v3.json) pins inputs and publisher splits. These are retrospective ML.ENERGY chat runs. Each outer fold holds out one publisher across all batches and devices. Inner publisher holdouts set the nearest-rank 90th percentile absolute log error. Factor is median max(predicted/measured, measured/predicted), bias the geometric predicted/measured ratio, worst the largest publisher median and width the geometric upper/lower ratio. Rows within a publisher are correlated.
 
 Fixed replays the 174-run dense control across three publishers. Offset fits the mean log residual on training data. Hardware and precision add a slope on ln(configured batch / 64) for B200 or FP8 respectively, both includes the two slopes. All residual fits have a free intercept and unit ridge penalty on slopes. Delta compares median factor to frozen v1.
 

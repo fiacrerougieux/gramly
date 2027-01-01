@@ -390,19 +390,19 @@ INFRA_EMBODIED_UPLIFT_BAND = (1.25, 1.325, 1.40)
 # InferenceX MoE 93.8%). These readings helped to set the estimate.
 RANGE_COVERAGE = (0.64, 0.94)
 # The same share on GPU readings that set none of the numbers: SweetSpot models of 7B and over, and the
-# Tsinghua benchmark (170 of 269, reports/Range check.md).
-OUTSIDE_RANGE_COVERAGE = 0.63
+# Tsinghua benchmark (173 of 269, reports/Range check.md).
+OUTSIDE_RANGE_COVERAGE = 0.64
 # Default against whole-server AC meters (reports/MLPerf power validation.md, reports/Light load validation.md).
 WALL_CHECK = ("on 21 busy 8-GPU server runs across 6 systems, estimates before fleet idle averaged 3.8x the measured energy, "
-              "weighting systems equally (95% interval 2.4 to 6.0x, 1/21 in band); on one lightly loaded server they were about 40x too low "
-              "over a month (439 of 645 hours had no requests; about 13x in active hours)")
+              "weighting systems equally (95% interval 2.4 to 6.0x, 1/21 in band); on one lightly loaded server they were about 60x too low "
+              "over a month (439 of 645 hours had no requests; about 20x in active hours)")
 # Metered whole-server energy divided by the default estimate (without its idle allowance) at three loads:
 # (key, label, lowest, highest, where it was measured). Each pair is the spread of readings, not a confidence
 # interval, and no case is a best guess. scripts/headline_results.py --check recomputes the numbers.
 LOAD_SCENARIOS = (
     ("busy", "Busy benchmark servers", 0.098, 0.69, "21 benchmark runs at full load, 6 systems"),
-    ("moderate", "20 users on an H100 server", 1.2, 2.1, "one 8-GPU H100 server with 20 steady users, 8 runs"),
-    ("light", "Quiet H100 server", 3.1, 18.0, "three pooled bins at 30 or more output tokens/s, 117 hours on the same server"),
+    ("moderate", "20 users on an H100 server", 1.2, 3.7, "one 8-GPU H100 server with 20 steady users, 8 runs"),
+    ("light", "Quiet H100 server", 4.1, 30.0, "three pooled bins at 30 or more output tokens/s, 117 hours on the same server"),
 )
 LOAD_SCENARIO_NOTE = ("Illustrative: ranges of meter readings on a few NVIDIA servers, applied to this estimate. "
                       "We can't say how likely each one is, and together they are not an uncertainty range. "
@@ -1732,9 +1732,10 @@ Z90 = 1.645  # standard-normal quantile of a 5-95% interval
 
 
 def _row_it_j(row: dict) -> tuple[float, float, float, str, float | None]:
-    """Return (lo, mid, hi, basis_label, median_tps) in IT J/out-tok (no PUE, no idle).
+    """Return (lo, mid, hi, basis_label, speed) in IT J/out-tok (no PUE, no idle).
 
-    Reads every measured row at p50. The p25-p75 spread (p10/p90 if absent) is widened to a
+    The middle is the reading at 64 requests at once, the load we assume, or the median where the sweep
+    does not reach it. The range still covers the whole sweep, as a provider's load is unknown. The p25-p75 spread (p10/p90 if absent) is widened to a
     nominal 5-95% interval for this component. Where a row is GPU-only,
     applies the per-system it_to_gpu_ratio from data/provider_hardware.json.
     """
@@ -1754,8 +1755,10 @@ def _row_it_j(row: dict) -> tuple[float, float, float, str, float | None]:
     lo = p50 * (min(p_lo, p50) / p50) ** k if p50 > 0 and p_lo > 0 else min(p_lo, p50)
     hi = p50 * (max(p_hi, p50) / p50) ** k if p50 > 0 else max(p_hi, p50)
     basis_label = "it_modeled" if use_it else f"gpu_measured_x{mult_mid:.2f}"
-    med_tps = row.get("interactivity_tok_s_p50")
-    return (lo, p50, hi, basis_label, round(float(med_tps), 1) if med_tps else None)
+    at_load = row.get(f"{pref}at_{BATCH}")
+    mid = float(at_load) * mult_mid if at_load else p50
+    med_tps = (row.get(f"interactivity_tok_s_at_{BATCH}") if at_load else None) or row.get("interactivity_tok_s_p50")
+    return (min(lo, mid), mid, max(hi, mid), basis_label, round(float(med_tps), 1) if med_tps else None)
 
 
 def _streamed_speed_sensitivity_j(row: dict, streamed_tps: float | None) -> float | None:
@@ -2815,12 +2818,13 @@ class Footprint:
         ix_line = ""
         if self.inferencex_benchmark:
             ix = self.inferencex_benchmark
-            p25, p50, p75, b_lbl, _ = _row_it_j(ix)
+            lo_j, mid_j, hi_j, b_lbl, _ = _row_it_j(ix)
+            at = f"at {BATCH} requests" if ix.get(f"gpu_j_at_{BATCH}") or ix.get(f"it_j_at_{BATCH}") else "p50"
             sens_j = self.provenance.get("streamed_speed_sensitivity_j")
             sens_s = f", streamed-speed sens {sens_j:.2f}" if sens_j else ""
             ix_line = (f"\n  PowerX empirical ({ix['ix_model']}, {ix['gpu_family']} {ix['precision']}, "
                        f"{ix['scenario']}, {b_lbl}): "
-                       f"{p25:.2f}–{p75:.2f} J/out-tok (p50 {p50:.2f}{sens_s}, n={ix['n_points']})")
+                       f"{lo_j:.2f}–{hi_j:.2f} J/out-tok ({at} {mid_j:.2f}{sens_s}, n={ix['n_points']})")
         est_tag = " [estimated size]" if self.provenance.get("model_size_source") == "user_estimated" else ""
         prov_line = ""
         if self.provenance:
@@ -3637,7 +3641,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
                 "({1:.2f}x mid, {0:.2f}-{2:.2f}x over batched IT/GPU; arXiv:2609.29707v2; typical autonomous coding tool-wait share 35-67% per PASTE/Sisyphus)".format(*AGENTIC_SINGLE_STREAM_HOST_BAND)
             )
     elif (active_b < 0.99 * total_b) and total_b >= 200.0:
-        notes.append("single-node/benchmark MoE concurrency (B=16-256 / InferenceX p50); large disaggregated EP fleets (e.g. DeepSeek EP144) can be ~3-7x lower (use serving_regime='large_ep')")
+        notes.append("single-node/benchmark MoE concurrency (B=16-256, middle 64); large disaggregated EP fleets (e.g. DeepSeek EP144) can be ~3-7x lower (use serving_regime='large_ep')")
     if gpus is not None:
         notes.append(f"split across {gpus} GPUs: {est['gpu_count_mult']:.2f}x the energy of the fewest that hold the model "
                      "(reports/GPU count validation.md)")

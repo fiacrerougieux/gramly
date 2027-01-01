@@ -178,7 +178,7 @@ class RouterTests(unittest.TestCase):
                                         serving_regime="single_node", **{"hardware_class": "h200", **kw})
 
         best = endpoint("best", 1.0)
-        tie = router.confidence_tie_set([best, endpoint("near", 1.7), endpoint("far", 3.0)])
+        tie = router.confidence_tie_set([best, endpoint("near", 1.7), endpoint("far", 4.0)])
         self.assertGreaterEqual(tie["min_prob_lower"], 0.85)   # the score alone would recommend it
         self.assertTrue(tie["abstain"])
         self.assertEqual((tie["tie_tags"], tie["load_ties"]), (["best", "near"], ["near"]))
@@ -190,7 +190,7 @@ class RouterTests(unittest.TestCase):
         by_price = router.format_table([endpoint("cheap", 1.005), endpoint("best", 1.0)])
         self.assertIn("First-listed endpoint under this sort, not a carbon pick", by_price)
         self.assertNotIn("upper-bound pick", by_price)
-        self.assertFalse(router.confidence_tie_set([best, endpoint("far", 3.0)])["abstain"])
+        self.assertFalse(router.confidence_tie_set([best, endpoint("far", 4.0)])["abstain"])
         # The same checks apply when another endpoint leads.
         for other, beaten in ((endpoint("low", 0.3), ["low"]), (endpoint("low", 0.6), []), (endpoint("low", 0.3, hardware_class="non_gpu"), [])):
             tie = router.confidence_tie_set([best, other])
@@ -203,7 +203,7 @@ class RouterTests(unittest.TestCase):
 
     def test_load_check_says_when_load_could_reverse_a_pick(self):
         self.assertIsNone(tc.load_check(0.0, 1.0))
-        close, clear, huge = tc.load_check(1.0, 1.5), tc.load_check(1.0, 3.0), tc.load_check(1.0, 200.0)
+        close, clear, huge = tc.load_check(1.0, 1.5), tc.load_check(1.0, 4.0), tc.load_check(1.0, 500.0)
         self.assertEqual(close["flip_ratio"], 1.5)
         self.assertEqual([c["holds_at_moderate_load"] for c in (close, clear, huge)], [False, True, True])
         self.assertEqual([c["holds_quiet_against_busy"] for c in (close, clear, huge)], [False, False, True])

@@ -527,6 +527,49 @@ h1 span{color:var(--accent)}
   </div>
 </details>
 <details class="mcard"
+  data-id="openai/gpt-oss-120b"
+  data-name="gpt-oss-120b"
+  data-maker="openai"
+  data-open="open"
+  data-epistemic="metered"
+  data-arch="moe"
+  data-gmid="0.0601"
+  data-spread="92.21"
+  data-total="117.0"
+  data-payload="{&quot;id&quot;:&quot;openai/gpt-oss-120b&quot;,&quot;name&quot;:&quot;gpt-oss-120b&quot;,&quot;maker&quot;:&quot;OpenAI&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (ML.ENERGY + InferenceX)&quot;,&quot;size_text&quot;:&quot;117B / 5.1B (4.4%)&quot;,&quot;wh_low&quot;:0.0854,&quot;wh_mid&quot;:0.1521,&quot;wh_high&quot;:1.0759,&quot;g_low&quot;:0.005,&quot;g_mid&quot;:0.0601,&quot;g_high&quot;:0.4625,&quot;embodied_g&quot;:0.005,&quot;spread_factor&quot;:92.21,&quot;ctx_10k_wh&quot;:0.0897,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;C&quot;,&quot;disclosure_org&quot;:&quot;OpenAI&quot;,&quot;swe_bench&quot;:&quot;n/a&quot;,&quot;price_in_m&quot;:0.09,&quot;price_out_m&quot;:0.36,&quot;cost_ref_usd&quot;:0.00045,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
+  <summary>
+    <span class="model"><b>gpt-oss-120b</b> OpenAI</span>
+    <span class="range" role="img" aria-label="0.06 g CO2e, range 0.005 to 0.46 g" style="--lo:13.71%;--mid:34.88%;--hi:52.26%"><i></i></span>
+    <strong>0.06 g</strong>
+  </summary>
+  <div class="mcard-body">
+  <div class="mcard-badges">
+    <span class="badge ep-metered">Metered (ML.ENERGY + InferenceX)</span>
+    <span class="badge b-arch">MoE</span>
+    <span class="badge t-C" title="Maker impact-weighted disclosure tier (OpenAI)">Maker: Tier C</span>
+  </div>
+  <p><b>0.15 Wh</b> of electricity, range 0.085 to 1.1 Wh. Where the electricity goes:</p>
+  <div class="stack"><div class="s-active_silicon" style="flex-grow:0.3652"><i></i><b>37%</b> chips</div><div class="s-host_vrm" style="flex-grow:0.3555"><i></i><b>36%</b> host and power conversion</div><div class="s-fleet_idle" style="flex-grow:0.0793"><i></i><b>8%</b> idle fleet</div><div class="s-facility_pue" style="flex-grow:0.2"><i></i><b>20%</b> cooling and facility</div></div>
+  <dl class="facts">
+    <div><dt>Size &amp; sparsity</dt><dd>117B / 5.1B (4.4%)</dd></div>
+    <div><dt>Electricity, with cooling</dt><dd>0.15 Wh (0.085-1.1)</dd></div>
+    <div><dt>Carbon range</dt><dd>0.005-0.46 g (+0.005 g emb.)</dd></div>
+    <div><dt>+10k cached ctx</dt><dd>+0.09 Wh</dd></div>
+    <div><dt>SWE-bench (PJM)</dt><dd>n/a</dd></div>
+  </dl>
+  <div class="mcard-links">
+    <a href="./label.html?model=openai/gpt-oss-120b">Carbon label</a>
+    <a href="./datacenter.html">Power map</a>
+    <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Architecture (Raschka)</a>
+  </div>
+  <div class="mcard-cmp">
+    <button type="button" class="cmp-btn" data-slot="a" data-model="openai/gpt-oss-120b">Set as A</button>
+    <button type="button" class="cmp-btn" data-slot="b" data-model="openai/gpt-oss-120b">Set as B</button>
+    <button type="button" class="cmp-btn viz-btn">Download card</button>
+  </div>
+  </div>
+</details>
+<details class="mcard"
   data-id="mistralai/mistral-small-3.1-24b-instruct"
   data-name="mistral small 3.1 24b instruct"
   data-maker="mistral"
@@ -828,44 +871,44 @@ h1 span{color:var(--accent)}
   </div>
 </details>
 <details class="mcard"
-  data-id="openai/gpt-oss-120b"
-  data-name="gpt-oss-120b"
-  data-maker="openai"
+  data-id="minimax/minimax-m2.5"
+  data-name="minimax m2.5"
+  data-maker="minimax"
   data-open="open"
   data-epistemic="metered"
   data-arch="moe"
-  data-gmid="0.1339"
-  data-spread="54.02"
-  data-total="117.0"
-  data-payload="{&quot;id&quot;:&quot;openai/gpt-oss-120b&quot;,&quot;name&quot;:&quot;gpt-oss-120b&quot;,&quot;maker&quot;:&quot;OpenAI&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (ML.ENERGY + InferenceX)&quot;,&quot;size_text&quot;:&quot;117B / 5.1B (4.4%)&quot;,&quot;wh_low&quot;:0.134,&quot;wh_mid&quot;:0.339,&quot;wh_high&quot;:1.2144,&quot;g_low&quot;:0.0101,&quot;g_mid&quot;:0.1339,&quot;g_high&quot;:0.5442,&quot;embodied_g&quot;:0.005,&quot;spread_factor&quot;:54.02,&quot;ctx_10k_wh&quot;:0.0644,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;C&quot;,&quot;disclosure_org&quot;:&quot;OpenAI&quot;,&quot;swe_bench&quot;:&quot;n/a&quot;,&quot;price_in_m&quot;:0.09,&quot;price_out_m&quot;:0.36,&quot;cost_ref_usd&quot;:0.00045,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
+  data-gmid="0.1699"
+  data-spread="179.28"
+  data-total="230.0"
+  data-payload="{&quot;id&quot;:&quot;minimax/minimax-m2.5&quot;,&quot;name&quot;:&quot;MiniMax M2.5&quot;,&quot;maker&quot;:&quot;MiniMax&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (InferenceX)&quot;,&quot;size_text&quot;:&quot;230B / 10B (4.3%)&quot;,&quot;wh_low&quot;:0.0807,&quot;wh_mid&quot;:0.4303,&quot;wh_high&quot;:3.7842,&quot;g_low&quot;:0.009,&quot;g_mid&quot;:0.1699,&quot;g_high&quot;:1.6133,&quot;embodied_g&quot;:0.0107,&quot;spread_factor&quot;:179.28,&quot;ctx_10k_wh&quot;:0.2963,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;B&quot;,&quot;disclosure_org&quot;:&quot;MiniMax&quot;,&quot;swe_bench&quot;:&quot;7.0 g (76% solve)&quot;,&quot;price_in_m&quot;:0.3,&quot;price_out_m&quot;:1.2,&quot;cost_ref_usd&quot;:0.0015,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
   <summary>
-    <span class="model"><b>gpt-oss-120b</b> OpenAI</span>
-    <span class="range" role="img" aria-label="0.13 g CO2e, range 0.01 to 0.54 g" style="--lo:19.69%;--mid:41.70%;--hi:53.64%"><i></i></span>
-    <strong>0.13 g</strong>
+    <span class="model"><b>MiniMax M2.5</b> MiniMax</span>
+    <span class="range" role="img" aria-label="0.17 g CO2e, range 0.009 to 1.6 g" style="--lo:18.71%;--mid:43.73%;--hi:62.90%"><i></i></span>
+    <strong>0.17 g</strong>
   </summary>
   <div class="mcard-body">
   <div class="mcard-badges">
-    <span class="badge ep-metered">Metered (ML.ENERGY + InferenceX)</span>
+    <span class="badge ep-metered">Metered (InferenceX)</span>
     <span class="badge b-arch">MoE</span>
-    <span class="badge t-C" title="Maker impact-weighted disclosure tier (OpenAI)">Maker: Tier C</span>
+    <span class="badge t-B" title="Maker impact-weighted disclosure tier (MiniMax)">Maker: Tier B</span>
   </div>
-  <p><b>0.34 Wh</b> of electricity, range 0.13 to 1.2 Wh. Where the electricity goes:</p>
+  <p><b>0.43 Wh</b> of electricity, range 0.081 to 3.8 Wh. Where the electricity goes:</p>
   <div class="stack"><div class="s-active_silicon" style="flex-grow:0.3652"><i></i><b>37%</b> chips</div><div class="s-host_vrm" style="flex-grow:0.3555"><i></i><b>36%</b> host and power conversion</div><div class="s-fleet_idle" style="flex-grow:0.0793"><i></i><b>8%</b> idle fleet</div><div class="s-facility_pue" style="flex-grow:0.2"><i></i><b>20%</b> cooling and facility</div></div>
   <dl class="facts">
-    <div><dt>Size &amp; sparsity</dt><dd>117B / 5.1B (4.4%)</dd></div>
-    <div><dt>Electricity, with cooling</dt><dd>0.34 Wh (0.13-1.2)</dd></div>
-    <div><dt>Carbon range</dt><dd>0.01-0.54 g (+0.005 g emb.)</dd></div>
-    <div><dt>+10k cached ctx</dt><dd>+0.064 Wh</dd></div>
-    <div><dt>SWE-bench (PJM)</dt><dd>n/a</dd></div>
+    <div><dt>Size &amp; sparsity</dt><dd>230B / 10B (4.3%)</dd></div>
+    <div><dt>Electricity, with cooling</dt><dd>0.43 Wh (0.081-3.8)</dd></div>
+    <div><dt>Carbon range</dt><dd>0.009-1.6 g (+0.011 g emb.)</dd></div>
+    <div><dt>+10k cached ctx</dt><dd>+0.3 Wh</dd></div>
+    <div><dt>SWE-bench (PJM)</dt><dd>7.0 g (76% solve)</dd></div>
   </dl>
   <div class="mcard-links">
-    <a href="./label.html?model=openai/gpt-oss-120b">Carbon label</a>
+    <a href="./label.html?model=minimax/minimax-m2.5">Carbon label</a>
     <a href="./datacenter.html">Power map</a>
     <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Architecture (Raschka)</a>
   </div>
   <div class="mcard-cmp">
-    <button type="button" class="cmp-btn" data-slot="a" data-model="openai/gpt-oss-120b">Set as A</button>
-    <button type="button" class="cmp-btn" data-slot="b" data-model="openai/gpt-oss-120b">Set as B</button>
+    <button type="button" class="cmp-btn" data-slot="a" data-model="minimax/minimax-m2.5">Set as A</button>
+    <button type="button" class="cmp-btn" data-slot="b" data-model="minimax/minimax-m2.5">Set as B</button>
     <button type="button" class="cmp-btn viz-btn">Download card</button>
   </div>
   </div>
@@ -1038,6 +1081,49 @@ h1 span{color:var(--accent)}
   <div class="mcard-cmp">
     <button type="button" class="cmp-btn" data-slot="a" data-model="qwen/qwen-2.5-72b-instruct">Set as A</button>
     <button type="button" class="cmp-btn" data-slot="b" data-model="qwen/qwen-2.5-72b-instruct">Set as B</button>
+    <button type="button" class="cmp-btn viz-btn">Download card</button>
+  </div>
+  </div>
+</details>
+<details class="mcard"
+  data-id="qwen/qwen3.5-397b-a17b"
+  data-name="qwen3.5 397b-a17b"
+  data-maker="alibaba qwen"
+  data-open="open"
+  data-epistemic="metered"
+  data-arch="moe"
+  data-gmid="0.2372"
+  data-spread="88.53"
+  data-total="397.0"
+  data-payload="{&quot;id&quot;:&quot;qwen/qwen3.5-397b-a17b&quot;,&quot;name&quot;:&quot;Qwen3.5 397B-A17B&quot;,&quot;maker&quot;:&quot;Alibaba Qwen&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (InferenceX)&quot;,&quot;size_text&quot;:&quot;397B / 17B (4.3%)&quot;,&quot;wh_low&quot;:0.3438,&quot;wh_mid&quot;:0.6006,&quot;wh_high&quot;:4.091,&quot;g_low&quot;:0.0199,&quot;g_mid&quot;:0.2372,&quot;g_high&quot;:1.7612,&quot;embodied_g&quot;:0.0237,&quot;spread_factor&quot;:88.53,&quot;ctx_10k_wh&quot;:0.2462,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;A&quot;,&quot;disclosure_org&quot;:&quot;Alibaba (Qwen)&quot;,&quot;swe_bench&quot;:&quot;n/a&quot;,&quot;price_in_m&quot;:0.45,&quot;price_out_m&quot;:3.0,&quot;cost_ref_usd&quot;:0.00345,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
+  <summary>
+    <span class="model"><b>Qwen3.5 397B-A17B</b> Alibaba Qwen</span>
+    <span class="range" role="img" aria-label="0.24 g CO2e, range 0.02 to 1.8 g" style="--lo:25.47%;--mid:46.57%;--hi:63.64%"><i></i></span>
+    <strong>0.24 g</strong>
+  </summary>
+  <div class="mcard-body">
+  <div class="mcard-badges">
+    <span class="badge ep-metered">Metered (InferenceX)</span>
+    <span class="badge b-arch">MoE</span>
+    <span class="badge t-A" title="Maker impact-weighted disclosure tier (Alibaba (Qwen))">Maker: Tier A</span>
+  </div>
+  <p><b>0.6 Wh</b> of electricity, range 0.34 to 4.1 Wh. Where the electricity goes:</p>
+  <div class="stack"><div class="s-active_silicon" style="flex-grow:0.3652"><i></i><b>37%</b> chips</div><div class="s-host_vrm" style="flex-grow:0.3555"><i></i><b>36%</b> host and power conversion</div><div class="s-fleet_idle" style="flex-grow:0.0793"><i></i><b>8%</b> idle fleet</div><div class="s-facility_pue" style="flex-grow:0.2"><i></i><b>20%</b> cooling and facility</div></div>
+  <dl class="facts">
+    <div><dt>Size &amp; sparsity</dt><dd>397B / 17B (4.3%)</dd></div>
+    <div><dt>Electricity, with cooling</dt><dd>0.6 Wh (0.34-4.1)</dd></div>
+    <div><dt>Carbon range</dt><dd>0.02-1.8 g (+0.024 g emb.)</dd></div>
+    <div><dt>+10k cached ctx</dt><dd>+0.25 Wh</dd></div>
+    <div><dt>SWE-bench (PJM)</dt><dd>n/a</dd></div>
+  </dl>
+  <div class="mcard-links">
+    <a href="./label.html?model=qwen/qwen3.5-397b-a17b">Carbon label</a>
+    <a href="./datacenter.html">Power map</a>
+    <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Architecture (Raschka)</a>
+  </div>
+  <div class="mcard-cmp">
+    <button type="button" class="cmp-btn" data-slot="a" data-model="qwen/qwen3.5-397b-a17b">Set as A</button>
+    <button type="button" class="cmp-btn" data-slot="b" data-model="qwen/qwen3.5-397b-a17b">Set as B</button>
     <button type="button" class="cmp-btn viz-btn">Download card</button>
   </div>
   </div>
@@ -1258,44 +1344,44 @@ h1 span{color:var(--accent)}
   </div>
 </details>
 <details class="mcard"
-  data-id="minimax/minimax-m2.5"
-  data-name="minimax m2.5"
-  data-maker="minimax"
+  data-id="moonshotai/kimi-k2.5"
+  data-name="kimi k2.5"
+  data-maker="moonshot ai"
   data-open="open"
   data-epistemic="metered"
   data-arch="moe"
-  data-gmid="0.3033"
-  data-spread="82.8"
-  data-total="230.0"
-  data-payload="{&quot;id&quot;:&quot;minimax/minimax-m2.5&quot;,&quot;name&quot;:&quot;MiniMax M2.5&quot;,&quot;maker&quot;:&quot;MiniMax&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (InferenceX)&quot;,&quot;size_text&quot;:&quot;230B / 10B (4.3%)&quot;,&quot;wh_low&quot;:0.1831,&quot;wh_mid&quot;:0.768,&quot;wh_high&quot;:3.4386,&quot;g_low&quot;:0.0183,&quot;g_mid&quot;:0.3033,&quot;g_high&quot;:1.5143,&quot;embodied_g&quot;:0.0107,&quot;spread_factor&quot;:82.8,&quot;ctx_10k_wh&quot;:0.3048,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;B&quot;,&quot;disclosure_org&quot;:&quot;MiniMax&quot;,&quot;swe_bench&quot;:&quot;12.9 g (76% solve)&quot;,&quot;price_in_m&quot;:0.3,&quot;price_out_m&quot;:1.2,&quot;cost_ref_usd&quot;:0.0015,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
+  data-gmid="0.309"
+  data-spread="85.94"
+  data-total="1000.0"
+  data-payload="{&quot;id&quot;:&quot;moonshotai/kimi-k2.5&quot;,&quot;name&quot;:&quot;Kimi K2.5&quot;,&quot;maker&quot;:&quot;Moonshot AI&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (InferenceX)&quot;,&quot;size_text&quot;:&quot;1000B / 32B (3.2%)&quot;,&quot;wh_low&quot;:0.4833,&quot;wh_mid&quot;:0.7823,&quot;wh_high&quot;:5.254,&quot;g_low&quot;:0.0263,&quot;g_mid&quot;:0.309,&quot;g_high&quot;:2.2633,&quot;embodied_g&quot;:0.0423,&quot;spread_factor&quot;:85.94,&quot;ctx_10k_wh&quot;:0.1635,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;U&quot;,&quot;disclosure_org&quot;:&quot;Moonshot&quot;,&quot;swe_bench&quot;:&quot;7.9 g (71% solve)&quot;,&quot;price_in_m&quot;:0.6,&quot;price_out_m&quot;:3.0,&quot;cost_ref_usd&quot;:0.0036,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
   <summary>
-    <span class="model"><b>MiniMax M2.5</b> MiniMax</span>
-    <span class="range" role="img" aria-label="0.3 g CO2e, range 0.018 to 1.5 g" style="--lo:24.75%;--mid:48.66%;--hi:62.36%"><i></i></span>
-    <strong>0.3 g</strong>
+    <span class="model"><b>Kimi K2.5</b> Moonshot AI</span>
+    <span class="range" role="img" aria-label="0.31 g CO2e, range 0.026 to 2.3 g" style="--lo:27.84%;--mid:48.82%;--hi:65.78%"><i></i></span>
+    <strong>0.31 g</strong>
   </summary>
   <div class="mcard-body">
   <div class="mcard-badges">
     <span class="badge ep-metered">Metered (InferenceX)</span>
     <span class="badge b-arch">MoE</span>
-    <span class="badge t-B" title="Maker impact-weighted disclosure tier (MiniMax)">Maker: Tier B</span>
+    <span class="badge t-U" title="Maker impact-weighted disclosure tier (Moonshot)">Maker: Tier U</span>
   </div>
-  <p><b>0.77 Wh</b> of electricity, range 0.18 to 3.4 Wh. Where the electricity goes:</p>
+  <p><b>0.78 Wh</b> of electricity, range 0.48 to 5.3 Wh. Where the electricity goes:</p>
   <div class="stack"><div class="s-active_silicon" style="flex-grow:0.3652"><i></i><b>37%</b> chips</div><div class="s-host_vrm" style="flex-grow:0.3555"><i></i><b>36%</b> host and power conversion</div><div class="s-fleet_idle" style="flex-grow:0.0793"><i></i><b>8%</b> idle fleet</div><div class="s-facility_pue" style="flex-grow:0.2"><i></i><b>20%</b> cooling and facility</div></div>
   <dl class="facts">
-    <div><dt>Size &amp; sparsity</dt><dd>230B / 10B (4.3%)</dd></div>
-    <div><dt>Electricity, with cooling</dt><dd>0.77 Wh (0.18-3.4)</dd></div>
-    <div><dt>Carbon range</dt><dd>0.018-1.5 g (+0.011 g emb.)</dd></div>
-    <div><dt>+10k cached ctx</dt><dd>+0.3 Wh</dd></div>
-    <div><dt>SWE-bench (PJM)</dt><dd>12.9 g (76% solve)</dd></div>
+    <div><dt>Size &amp; sparsity</dt><dd>1000B / 32B (3.2%)</dd></div>
+    <div><dt>Electricity, with cooling</dt><dd>0.78 Wh (0.48-5.3)</dd></div>
+    <div><dt>Carbon range</dt><dd>0.026-2.3 g (+0.042 g emb.)</dd></div>
+    <div><dt>+10k cached ctx</dt><dd>+0.16 Wh</dd></div>
+    <div><dt>SWE-bench (PJM)</dt><dd>7.9 g (71% solve)</dd></div>
   </dl>
   <div class="mcard-links">
-    <a href="./label.html?model=minimax/minimax-m2.5">Carbon label</a>
+    <a href="./label.html?model=moonshotai/kimi-k2.5">Carbon label</a>
     <a href="./datacenter.html">Power map</a>
     <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Architecture (Raschka)</a>
   </div>
   <div class="mcard-cmp">
-    <button type="button" class="cmp-btn" data-slot="a" data-model="minimax/minimax-m2.5">Set as A</button>
-    <button type="button" class="cmp-btn" data-slot="b" data-model="minimax/minimax-m2.5">Set as B</button>
+    <button type="button" class="cmp-btn" data-slot="a" data-model="moonshotai/kimi-k2.5">Set as A</button>
+    <button type="button" class="cmp-btn" data-slot="b" data-model="moonshotai/kimi-k2.5">Set as B</button>
     <button type="button" class="cmp-btn viz-btn">Download card</button>
   </div>
   </div>
@@ -1344,44 +1430,87 @@ h1 span{color:var(--accent)}
   </div>
 </details>
 <details class="mcard"
-  data-id="qwen/qwen3.5-397b-a17b"
-  data-name="qwen3.5 397b-a17b"
-  data-maker="alibaba qwen"
+  data-id="deepseek/deepseek-r1"
+  data-name="deepseek-r1"
+  data-maker="deepseek"
   data-open="open"
   data-epistemic="metered"
   data-arch="moe"
-  data-gmid="0.3803"
-  data-spread="67.31"
-  data-total="397.0"
-  data-payload="{&quot;id&quot;:&quot;qwen/qwen3.5-397b-a17b&quot;,&quot;name&quot;:&quot;Qwen3.5 397B-A17B&quot;,&quot;maker&quot;:&quot;Alibaba Qwen&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (InferenceX)&quot;,&quot;size_text&quot;:&quot;397B / 17B (4.3%)&quot;,&quot;wh_low&quot;:0.3523,&quot;wh_mid&quot;:0.9628,&quot;wh_high&quot;:4.2445,&quot;g_low&quot;:0.0278,&quot;g_mid&quot;:0.3803,&quot;g_high&quot;:1.8712,&quot;embodied_g&quot;:0.0237,&quot;spread_factor&quot;:67.31,&quot;ctx_10k_wh&quot;:0.1578,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;A&quot;,&quot;disclosure_org&quot;:&quot;Alibaba (Qwen)&quot;,&quot;swe_bench&quot;:&quot;n/a&quot;,&quot;price_in_m&quot;:0.45,&quot;price_out_m&quot;:3.0,&quot;cost_ref_usd&quot;:0.00345,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
+  data-gmid="0.4798"
+  data-spread="84.2"
+  data-total="671.0"
+  data-payload="{&quot;id&quot;:&quot;deepseek/deepseek-r1&quot;,&quot;name&quot;:&quot;DeepSeek-R1&quot;,&quot;maker&quot;:&quot;DeepSeek&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (InferenceX)&quot;,&quot;size_text&quot;:&quot;671B / 37B (5.5%)&quot;,&quot;wh_low&quot;:0.6933,&quot;wh_mid&quot;:1.2149,&quot;wh_high&quot;:7.8465,&quot;g_low&quot;:0.0402,&quot;g_mid&quot;:0.4798,&quot;g_high&quot;:3.3859,&quot;embodied_g&quot;:0.0601,&quot;spread_factor&quot;:84.2,&quot;ctx_10k_wh&quot;:0.1604,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;B&quot;,&quot;disclosure_org&quot;:&quot;DeepSeek&quot;,&quot;swe_bench&quot;:&quot;67.6 g (60% solve)&quot;,&quot;price_in_m&quot;:null,&quot;price_out_m&quot;:null,&quot;cost_ref_usd&quot;:null,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
   <summary>
-    <span class="model"><b>Qwen3.5 397B-A17B</b> Alibaba Qwen</span>
-    <span class="range" role="img" aria-label="0.38 g CO2e, range 0.028 to 1.9 g" style="--lo:28.31%;--mid:50.59%;--hi:64.16%"><i></i></span>
-    <strong>0.38 g</strong>
+    <span class="model"><b>DeepSeek-R1</b> DeepSeek</span>
+    <span class="range" role="img" aria-label="0.48 g CO2e, range 0.04 to 3.4 g" style="--lo:31.46%;--mid:52.57%;--hi:69.21%"><i></i></span>
+    <strong>0.48 g</strong>
   </summary>
   <div class="mcard-body">
   <div class="mcard-badges">
     <span class="badge ep-metered">Metered (InferenceX)</span>
     <span class="badge b-arch">MoE</span>
-    <span class="badge t-A" title="Maker impact-weighted disclosure tier (Alibaba (Qwen))">Maker: Tier A</span>
+    <span class="badge t-B" title="Maker impact-weighted disclosure tier (DeepSeek)">Maker: Tier B</span>
   </div>
-  <p><b>0.96 Wh</b> of electricity, range 0.35 to 4.2 Wh. Where the electricity goes:</p>
+  <p><b>1.2 Wh</b> of electricity, range 0.69 to 7.8 Wh. Where the electricity goes:</p>
   <div class="stack"><div class="s-active_silicon" style="flex-grow:0.3652"><i></i><b>37%</b> chips</div><div class="s-host_vrm" style="flex-grow:0.3555"><i></i><b>36%</b> host and power conversion</div><div class="s-fleet_idle" style="flex-grow:0.0793"><i></i><b>8%</b> idle fleet</div><div class="s-facility_pue" style="flex-grow:0.2"><i></i><b>20%</b> cooling and facility</div></div>
   <dl class="facts">
-    <div><dt>Size &amp; sparsity</dt><dd>397B / 17B (4.3%)</dd></div>
-    <div><dt>Electricity, with cooling</dt><dd>0.96 Wh (0.35-4.2)</dd></div>
-    <div><dt>Carbon range</dt><dd>0.028-1.9 g (+0.024 g emb.)</dd></div>
+    <div><dt>Size &amp; sparsity</dt><dd>671B / 37B (5.5%)</dd></div>
+    <div><dt>Electricity, with cooling</dt><dd>1.2 Wh (0.69-7.8)</dd></div>
+    <div><dt>Carbon range</dt><dd>0.04-3.4 g (+0.06 g emb.)</dd></div>
     <div><dt>+10k cached ctx</dt><dd>+0.16 Wh</dd></div>
-    <div><dt>SWE-bench (PJM)</dt><dd>n/a</dd></div>
+    <div><dt>SWE-bench (PJM)</dt><dd>67.6 g (60% solve)</dd></div>
   </dl>
   <div class="mcard-links">
-    <a href="./label.html?model=qwen/qwen3.5-397b-a17b">Carbon label</a>
+    <a href="./label.html?model=deepseek/deepseek-r1">Carbon label</a>
     <a href="./datacenter.html">Power map</a>
     <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Architecture (Raschka)</a>
   </div>
   <div class="mcard-cmp">
-    <button type="button" class="cmp-btn" data-slot="a" data-model="qwen/qwen3.5-397b-a17b">Set as A</button>
-    <button type="button" class="cmp-btn" data-slot="b" data-model="qwen/qwen3.5-397b-a17b">Set as B</button>
+    <button type="button" class="cmp-btn" data-slot="a" data-model="deepseek/deepseek-r1">Set as A</button>
+    <button type="button" class="cmp-btn" data-slot="b" data-model="deepseek/deepseek-r1">Set as B</button>
+    <button type="button" class="cmp-btn viz-btn">Download card</button>
+  </div>
+  </div>
+</details>
+<details class="mcard"
+  data-id="deepseek/deepseek-v3.1"
+  data-name="deepseek-v3.1"
+  data-maker="deepseek"
+  data-open="open"
+  data-epistemic="metered"
+  data-arch="moe"
+  data-gmid="0.4798"
+  data-spread="84.2"
+  data-total="671.0"
+  data-payload="{&quot;id&quot;:&quot;deepseek/deepseek-v3.1&quot;,&quot;name&quot;:&quot;DeepSeek-V3.1&quot;,&quot;maker&quot;:&quot;DeepSeek&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (ML.ENERGY v3)&quot;,&quot;size_text&quot;:&quot;671B / 37B (5.5%)&quot;,&quot;wh_low&quot;:0.6933,&quot;wh_mid&quot;:1.2149,&quot;wh_high&quot;:7.8465,&quot;g_low&quot;:0.0402,&quot;g_mid&quot;:0.4798,&quot;g_high&quot;:3.3859,&quot;embodied_g&quot;:0.0601,&quot;spread_factor&quot;:84.2,&quot;ctx_10k_wh&quot;:0.1604,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;B&quot;,&quot;disclosure_org&quot;:&quot;DeepSeek&quot;,&quot;swe_bench&quot;:&quot;52.5 g (70% solve)&quot;,&quot;price_in_m&quot;:null,&quot;price_out_m&quot;:null,&quot;cost_ref_usd&quot;:null,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
+  <summary>
+    <span class="model"><b>DeepSeek-V3.1</b> DeepSeek</span>
+    <span class="range" role="img" aria-label="0.48 g CO2e, range 0.04 to 3.4 g" style="--lo:31.46%;--mid:52.57%;--hi:69.21%"><i></i></span>
+    <strong>0.48 g</strong>
+  </summary>
+  <div class="mcard-body">
+  <div class="mcard-badges">
+    <span class="badge ep-metered">Metered (ML.ENERGY v3)</span>
+    <span class="badge b-arch">MoE</span>
+    <span class="badge t-B" title="Maker impact-weighted disclosure tier (DeepSeek)">Maker: Tier B</span>
+  </div>
+  <p><b>1.2 Wh</b> of electricity, range 0.69 to 7.8 Wh. Where the electricity goes:</p>
+  <div class="stack"><div class="s-active_silicon" style="flex-grow:0.3652"><i></i><b>37%</b> chips</div><div class="s-host_vrm" style="flex-grow:0.3555"><i></i><b>36%</b> host and power conversion</div><div class="s-fleet_idle" style="flex-grow:0.0793"><i></i><b>8%</b> idle fleet</div><div class="s-facility_pue" style="flex-grow:0.2"><i></i><b>20%</b> cooling and facility</div></div>
+  <dl class="facts">
+    <div><dt>Size &amp; sparsity</dt><dd>671B / 37B (5.5%)</dd></div>
+    <div><dt>Electricity, with cooling</dt><dd>1.2 Wh (0.69-7.8)</dd></div>
+    <div><dt>Carbon range</dt><dd>0.04-3.4 g (+0.06 g emb.)</dd></div>
+    <div><dt>+10k cached ctx</dt><dd>+0.16 Wh</dd></div>
+    <div><dt>SWE-bench (PJM)</dt><dd>52.5 g (70% solve)</dd></div>
+  </dl>
+  <div class="mcard-links">
+    <a href="./label.html?model=deepseek/deepseek-v3.1">Carbon label</a>
+    <a href="./datacenter.html">Power map</a>
+    <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Architecture (Raschka)</a>
+  </div>
+  <div class="mcard-cmp">
+    <button type="button" class="cmp-btn" data-slot="a" data-model="deepseek/deepseek-v3.1">Set as A</button>
+    <button type="button" class="cmp-btn" data-slot="b" data-model="deepseek/deepseek-v3.1">Set as B</button>
     <button type="button" class="cmp-btn viz-btn">Download card</button>
   </div>
   </div>
@@ -1430,49 +1559,6 @@ h1 span{color:var(--accent)}
   </div>
 </details>
 <details class="mcard"
-  data-id="moonshotai/kimi-k2.5"
-  data-name="kimi k2.5"
-  data-maker="moonshot ai"
-  data-open="open"
-  data-epistemic="metered"
-  data-arch="moe"
-  data-gmid="0.5629"
-  data-spread="58.29"
-  data-total="1000.0"
-  data-payload="{&quot;id&quot;:&quot;moonshotai/kimi-k2.5&quot;,&quot;name&quot;:&quot;Kimi K2.5&quot;,&quot;maker&quot;:&quot;Moonshot AI&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (InferenceX)&quot;,&quot;size_text&quot;:&quot;1000B / 32B (3.2%)&quot;,&quot;wh_low&quot;:0.6145,&quot;wh_mid&quot;:1.4252,&quot;wh_high&quot;:5.731,&quot;g_low&quot;:0.0436,&quot;g_mid&quot;:0.5629,&quot;g_high&quot;:2.5435,&quot;embodied_g&quot;:0.0423,&quot;spread_factor&quot;:58.29,&quot;ctx_10k_wh&quot;:0.1033,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;U&quot;,&quot;disclosure_org&quot;:&quot;Moonshot&quot;,&quot;swe_bench&quot;:&quot;12.8 g (71% solve)&quot;,&quot;price_in_m&quot;:0.6,&quot;price_out_m&quot;:3.0,&quot;cost_ref_usd&quot;:0.0036,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
-  <summary>
-    <span class="model"><b>Kimi K2.5</b> Moonshot AI</span>
-    <span class="range" role="img" aria-label="0.56 g CO2e, range 0.044 to 2.5 g" style="--lo:32.15%;--mid:53.93%;--hi:66.77%"><i></i></span>
-    <strong>0.56 g</strong>
-  </summary>
-  <div class="mcard-body">
-  <div class="mcard-badges">
-    <span class="badge ep-metered">Metered (InferenceX)</span>
-    <span class="badge b-arch">MoE</span>
-    <span class="badge t-U" title="Maker impact-weighted disclosure tier (Moonshot)">Maker: Tier U</span>
-  </div>
-  <p><b>1.4 Wh</b> of electricity, range 0.61 to 5.7 Wh. Where the electricity goes:</p>
-  <div class="stack"><div class="s-active_silicon" style="flex-grow:0.3652"><i></i><b>37%</b> chips</div><div class="s-host_vrm" style="flex-grow:0.3555"><i></i><b>36%</b> host and power conversion</div><div class="s-fleet_idle" style="flex-grow:0.0793"><i></i><b>8%</b> idle fleet</div><div class="s-facility_pue" style="flex-grow:0.2"><i></i><b>20%</b> cooling and facility</div></div>
-  <dl class="facts">
-    <div><dt>Size &amp; sparsity</dt><dd>1000B / 32B (3.2%)</dd></div>
-    <div><dt>Electricity, with cooling</dt><dd>1.4 Wh (0.61-5.7)</dd></div>
-    <div><dt>Carbon range</dt><dd>0.044-2.5 g (+0.042 g emb.)</dd></div>
-    <div><dt>+10k cached ctx</dt><dd>+0.1 Wh</dd></div>
-    <div><dt>SWE-bench (PJM)</dt><dd>12.8 g (71% solve)</dd></div>
-  </dl>
-  <div class="mcard-links">
-    <a href="./label.html?model=moonshotai/kimi-k2.5">Carbon label</a>
-    <a href="./datacenter.html">Power map</a>
-    <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Architecture (Raschka)</a>
-  </div>
-  <div class="mcard-cmp">
-    <button type="button" class="cmp-btn" data-slot="a" data-model="moonshotai/kimi-k2.5">Set as A</button>
-    <button type="button" class="cmp-btn" data-slot="b" data-model="moonshotai/kimi-k2.5">Set as B</button>
-    <button type="button" class="cmp-btn viz-btn">Download card</button>
-  </div>
-  </div>
-</details>
-<details class="mcard"
   data-id="qwen/qwen3-235b-a22b"
   data-name="qwen3 235b-a22b"
   data-maker="alibaba qwen"
@@ -1516,6 +1602,49 @@ h1 span{color:var(--accent)}
   </div>
 </details>
 <details class="mcard"
+  data-id="z-ai/glm-5"
+  data-name="glm-5"
+  data-maker="z.ai (glm)"
+  data-open="open"
+  data-epistemic="metered"
+  data-arch="moe"
+  data-gmid="0.7023"
+  data-spread="88.16"
+  data-total="744.0"
+  data-payload="{&quot;id&quot;:&quot;z-ai/glm-5&quot;,&quot;name&quot;:&quot;GLM-5&quot;,&quot;maker&quot;:&quot;Z.ai (GLM)&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (InferenceX)&quot;,&quot;size_text&quot;:&quot;744B / 40B (5.4%)&quot;,&quot;wh_low&quot;:0.566,&quot;wh_mid&quot;:1.7783,&quot;wh_high&quot;:9.8366,&quot;g_low&quot;:0.0485,&quot;g_mid&quot;:0.7023,&quot;g_high&quot;:4.2772,&quot;embodied_g&quot;:0.062,&quot;spread_factor&quot;:88.16,&quot;ctx_10k_wh&quot;:1.7121,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;U&quot;,&quot;disclosure_org&quot;:&quot;Zhipu (GLM)&quot;,&quot;swe_bench&quot;:&quot;45.2 g (73% solve)&quot;,&quot;price_in_m&quot;:0.6,&quot;price_out_m&quot;:1.92,&quot;cost_ref_usd&quot;:0.00252,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
+  <summary>
+    <span class="model"><b>GLM-5</b> Z.ai (GLM)</span>
+    <span class="range" role="img" aria-label="0.7 g CO2e, range 0.049 to 4.3 g" style="--lo:33.05%;--mid:55.81%;--hi:71.20%"><i></i></span>
+    <strong>0.7 g</strong>
+  </summary>
+  <div class="mcard-body">
+  <div class="mcard-badges">
+    <span class="badge ep-metered">Metered (InferenceX)</span>
+    <span class="badge b-arch">MoE</span>
+    <span class="badge t-U" title="Maker impact-weighted disclosure tier (Zhipu (GLM))">Maker: Tier U</span>
+  </div>
+  <p><b>1.8 Wh</b> of electricity, range 0.57 to 9.8 Wh. Where the electricity goes:</p>
+  <div class="stack"><div class="s-active_silicon" style="flex-grow:0.3652"><i></i><b>37%</b> chips</div><div class="s-host_vrm" style="flex-grow:0.3555"><i></i><b>36%</b> host and power conversion</div><div class="s-fleet_idle" style="flex-grow:0.0793"><i></i><b>8%</b> idle fleet</div><div class="s-facility_pue" style="flex-grow:0.2"><i></i><b>20%</b> cooling and facility</div></div>
+  <dl class="facts">
+    <div><dt>Size &amp; sparsity</dt><dd>744B / 40B (5.4%)</dd></div>
+    <div><dt>Electricity, with cooling</dt><dd>1.8 Wh (0.57-9.8)</dd></div>
+    <div><dt>Carbon range</dt><dd>0.049-4.3 g (+0.062 g emb.)</dd></div>
+    <div><dt>+10k cached ctx</dt><dd>+1.7 Wh</dd></div>
+    <div><dt>SWE-bench (PJM)</dt><dd>45.2 g (73% solve)</dd></div>
+  </dl>
+  <div class="mcard-links">
+    <a href="./label.html?model=z-ai/glm-5">Carbon label</a>
+    <a href="./datacenter.html">Power map</a>
+    <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Architecture (Raschka)</a>
+  </div>
+  <div class="mcard-cmp">
+    <button type="button" class="cmp-btn" data-slot="a" data-model="z-ai/glm-5">Set as A</button>
+    <button type="button" class="cmp-btn" data-slot="b" data-model="z-ai/glm-5">Set as B</button>
+    <button type="button" class="cmp-btn viz-btn">Download card</button>
+  </div>
+  </div>
+</details>
+<details class="mcard"
   data-id="z-ai/glm-4.5"
   data-name="glm-4.5"
   data-maker="z.ai (glm)"
@@ -1554,92 +1683,6 @@ h1 span{color:var(--accent)}
   <div class="mcard-cmp">
     <button type="button" class="cmp-btn" data-slot="a" data-model="z-ai/glm-4.5">Set as A</button>
     <button type="button" class="cmp-btn" data-slot="b" data-model="z-ai/glm-4.5">Set as B</button>
-    <button type="button" class="cmp-btn viz-btn">Download card</button>
-  </div>
-  </div>
-</details>
-<details class="mcard"
-  data-id="deepseek/deepseek-r1"
-  data-name="deepseek-r1"
-  data-maker="deepseek"
-  data-open="open"
-  data-epistemic="metered"
-  data-arch="moe"
-  data-gmid="0.8215"
-  data-spread="62.49"
-  data-total="671.0"
-  data-payload="{&quot;id&quot;:&quot;deepseek/deepseek-r1&quot;,&quot;name&quot;:&quot;DeepSeek-R1&quot;,&quot;maker&quot;:&quot;DeepSeek&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (InferenceX)&quot;,&quot;size_text&quot;:&quot;671B / 37B (5.5%)&quot;,&quot;wh_low&quot;:0.7114,&quot;wh_mid&quot;:2.08,&quot;wh_high&quot;:8.2232,&quot;g_low&quot;:0.0585,&quot;g_mid&quot;:0.8215,&quot;g_high&quot;:3.6545,&quot;embodied_g&quot;:0.0601,&quot;spread_factor&quot;:62.49,&quot;ctx_10k_wh&quot;:0.1931,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;B&quot;,&quot;disclosure_org&quot;:&quot;DeepSeek&quot;,&quot;swe_bench&quot;:&quot;104.3 g (60% solve)&quot;,&quot;price_in_m&quot;:null,&quot;price_out_m&quot;:null,&quot;cost_ref_usd&quot;:null,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
-  <summary>
-    <span class="model"><b>DeepSeek-R1</b> DeepSeek</span>
-    <span class="range" role="img" aria-label="0.82 g CO2e, range 0.059 to 3.7 g" style="--lo:34.65%;--mid:57.15%;--hi:69.86%"><i></i></span>
-    <strong>0.82 g</strong>
-  </summary>
-  <div class="mcard-body">
-  <div class="mcard-badges">
-    <span class="badge ep-metered">Metered (InferenceX)</span>
-    <span class="badge b-arch">MoE</span>
-    <span class="badge t-B" title="Maker impact-weighted disclosure tier (DeepSeek)">Maker: Tier B</span>
-  </div>
-  <p><b>2.1 Wh</b> of electricity, range 0.71 to 8.2 Wh. Where the electricity goes:</p>
-  <div class="stack"><div class="s-active_silicon" style="flex-grow:0.3652"><i></i><b>37%</b> chips</div><div class="s-host_vrm" style="flex-grow:0.3555"><i></i><b>36%</b> host and power conversion</div><div class="s-fleet_idle" style="flex-grow:0.0793"><i></i><b>8%</b> idle fleet</div><div class="s-facility_pue" style="flex-grow:0.2"><i></i><b>20%</b> cooling and facility</div></div>
-  <dl class="facts">
-    <div><dt>Size &amp; sparsity</dt><dd>671B / 37B (5.5%)</dd></div>
-    <div><dt>Electricity, with cooling</dt><dd>2.1 Wh (0.71-8.2)</dd></div>
-    <div><dt>Carbon range</dt><dd>0.059-3.7 g (+0.06 g emb.)</dd></div>
-    <div><dt>+10k cached ctx</dt><dd>+0.19 Wh</dd></div>
-    <div><dt>SWE-bench (PJM)</dt><dd>104.3 g (60% solve)</dd></div>
-  </dl>
-  <div class="mcard-links">
-    <a href="./label.html?model=deepseek/deepseek-r1">Carbon label</a>
-    <a href="./datacenter.html">Power map</a>
-    <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Architecture (Raschka)</a>
-  </div>
-  <div class="mcard-cmp">
-    <button type="button" class="cmp-btn" data-slot="a" data-model="deepseek/deepseek-r1">Set as A</button>
-    <button type="button" class="cmp-btn" data-slot="b" data-model="deepseek/deepseek-r1">Set as B</button>
-    <button type="button" class="cmp-btn viz-btn">Download card</button>
-  </div>
-  </div>
-</details>
-<details class="mcard"
-  data-id="deepseek/deepseek-v3.1"
-  data-name="deepseek-v3.1"
-  data-maker="deepseek"
-  data-open="open"
-  data-epistemic="metered"
-  data-arch="moe"
-  data-gmid="0.8215"
-  data-spread="62.49"
-  data-total="671.0"
-  data-payload="{&quot;id&quot;:&quot;deepseek/deepseek-v3.1&quot;,&quot;name&quot;:&quot;DeepSeek-V3.1&quot;,&quot;maker&quot;:&quot;DeepSeek&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (ML.ENERGY v3)&quot;,&quot;size_text&quot;:&quot;671B / 37B (5.5%)&quot;,&quot;wh_low&quot;:0.7114,&quot;wh_mid&quot;:2.08,&quot;wh_high&quot;:8.2232,&quot;g_low&quot;:0.0585,&quot;g_mid&quot;:0.8215,&quot;g_high&quot;:3.6545,&quot;embodied_g&quot;:0.0601,&quot;spread_factor&quot;:62.49,&quot;ctx_10k_wh&quot;:0.1931,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;B&quot;,&quot;disclosure_org&quot;:&quot;DeepSeek&quot;,&quot;swe_bench&quot;:&quot;81.0 g (70% solve)&quot;,&quot;price_in_m&quot;:null,&quot;price_out_m&quot;:null,&quot;cost_ref_usd&quot;:null,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
-  <summary>
-    <span class="model"><b>DeepSeek-V3.1</b> DeepSeek</span>
-    <span class="range" role="img" aria-label="0.82 g CO2e, range 0.059 to 3.7 g" style="--lo:34.65%;--mid:57.15%;--hi:69.86%"><i></i></span>
-    <strong>0.82 g</strong>
-  </summary>
-  <div class="mcard-body">
-  <div class="mcard-badges">
-    <span class="badge ep-metered">Metered (ML.ENERGY v3)</span>
-    <span class="badge b-arch">MoE</span>
-    <span class="badge t-B" title="Maker impact-weighted disclosure tier (DeepSeek)">Maker: Tier B</span>
-  </div>
-  <p><b>2.1 Wh</b> of electricity, range 0.71 to 8.2 Wh. Where the electricity goes:</p>
-  <div class="stack"><div class="s-active_silicon" style="flex-grow:0.3652"><i></i><b>37%</b> chips</div><div class="s-host_vrm" style="flex-grow:0.3555"><i></i><b>36%</b> host and power conversion</div><div class="s-fleet_idle" style="flex-grow:0.0793"><i></i><b>8%</b> idle fleet</div><div class="s-facility_pue" style="flex-grow:0.2"><i></i><b>20%</b> cooling and facility</div></div>
-  <dl class="facts">
-    <div><dt>Size &amp; sparsity</dt><dd>671B / 37B (5.5%)</dd></div>
-    <div><dt>Electricity, with cooling</dt><dd>2.1 Wh (0.71-8.2)</dd></div>
-    <div><dt>Carbon range</dt><dd>0.059-3.7 g (+0.06 g emb.)</dd></div>
-    <div><dt>+10k cached ctx</dt><dd>+0.19 Wh</dd></div>
-    <div><dt>SWE-bench (PJM)</dt><dd>81.0 g (70% solve)</dd></div>
-  </dl>
-  <div class="mcard-links">
-    <a href="./label.html?model=deepseek/deepseek-v3.1">Carbon label</a>
-    <a href="./datacenter.html">Power map</a>
-    <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Architecture (Raschka)</a>
-  </div>
-  <div class="mcard-cmp">
-    <button type="button" class="cmp-btn" data-slot="a" data-model="deepseek/deepseek-v3.1">Set as A</button>
-    <button type="button" class="cmp-btn" data-slot="b" data-model="deepseek/deepseek-v3.1">Set as B</button>
     <button type="button" class="cmp-btn viz-btn">Download card</button>
   </div>
   </div>
@@ -1726,49 +1769,6 @@ h1 span{color:var(--accent)}
   <div class="mcard-cmp">
     <button type="button" class="cmp-btn" data-slot="a" data-model="qwen/qwen3-coder">Set as A</button>
     <button type="button" class="cmp-btn" data-slot="b" data-model="qwen/qwen3-coder">Set as B</button>
-    <button type="button" class="cmp-btn viz-btn">Download card</button>
-  </div>
-  </div>
-</details>
-<details class="mcard"
-  data-id="z-ai/glm-5"
-  data-name="glm-5"
-  data-maker="z.ai (glm)"
-  data-open="open"
-  data-epistemic="metered"
-  data-arch="moe"
-  data-gmid="1.1441"
-  data-spread="75.38"
-  data-total="744.0"
-  data-payload="{&quot;id&quot;:&quot;z-ai/glm-5&quot;,&quot;name&quot;:&quot;GLM-5&quot;,&quot;maker&quot;:&quot;Z.ai (GLM)&quot;,&quot;open_weight&quot;:true,&quot;architecture&quot;:&quot;MoE&quot;,&quot;epistemic_label&quot;:&quot;Metered (InferenceX)&quot;,&quot;size_text&quot;:&quot;744B / 40B (5.4%)&quot;,&quot;wh_low&quot;:0.5858,&quot;wh_mid&quot;:2.897,&quot;wh_high&quot;:10.6577,&quot;g_low&quot;:0.0632,&quot;g_mid&quot;:1.1441,&quot;g_high&quot;:4.7647,&quot;embodied_g&quot;:0.062,&quot;spread_factor&quot;:75.38,&quot;ctx_10k_wh&quot;:0.5934,&quot;stack&quot;:{&quot;active_silicon&quot;:0.3652,&quot;host_vrm&quot;:0.3555,&quot;fleet_idle&quot;:0.0793,&quot;facility_pue&quot;:0.2},&quot;disclosure_tier&quot;:&quot;U&quot;,&quot;disclosure_org&quot;:&quot;Zhipu (GLM)&quot;,&quot;swe_bench&quot;:&quot;45.6 g (73% solve)&quot;,&quot;price_in_m&quot;:0.6,&quot;price_out_m&quot;:1.92,&quot;cost_ref_usd&quot;:0.00252,&quot;basis&quot;:&quot;Published weights; calibrated against ML.ENERGY v3 / InferenceX power telemetry.&quot;}">
-  <summary>
-    <span class="model"><b>GLM-5</b> Z.ai (GLM)</span>
-    <span class="range" role="img" aria-label="1.1 g CO2e, range 0.063 to 4.8 g" style="--lo:35.31%;--mid:59.97%;--hi:72.12%"><i></i></span>
-    <strong>1.1 g</strong>
-  </summary>
-  <div class="mcard-body">
-  <div class="mcard-badges">
-    <span class="badge ep-metered">Metered (InferenceX)</span>
-    <span class="badge b-arch">MoE</span>
-    <span class="badge t-U" title="Maker impact-weighted disclosure tier (Zhipu (GLM))">Maker: Tier U</span>
-  </div>
-  <p><b>2.9 Wh</b> of electricity, range 0.59 to 11 Wh. Where the electricity goes:</p>
-  <div class="stack"><div class="s-active_silicon" style="flex-grow:0.3652"><i></i><b>37%</b> chips</div><div class="s-host_vrm" style="flex-grow:0.3555"><i></i><b>36%</b> host and power conversion</div><div class="s-fleet_idle" style="flex-grow:0.0793"><i></i><b>8%</b> idle fleet</div><div class="s-facility_pue" style="flex-grow:0.2"><i></i><b>20%</b> cooling and facility</div></div>
-  <dl class="facts">
-    <div><dt>Size &amp; sparsity</dt><dd>744B / 40B (5.4%)</dd></div>
-    <div><dt>Electricity, with cooling</dt><dd>2.9 Wh (0.59-11)</dd></div>
-    <div><dt>Carbon range</dt><dd>0.063-4.8 g (+0.062 g emb.)</dd></div>
-    <div><dt>+10k cached ctx</dt><dd>+0.59 Wh</dd></div>
-    <div><dt>SWE-bench (PJM)</dt><dd>45.6 g (73% solve)</dd></div>
-  </dl>
-  <div class="mcard-links">
-    <a href="./label.html?model=z-ai/glm-5">Carbon label</a>
-    <a href="./datacenter.html">Power map</a>
-    <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener">Architecture (Raschka)</a>
-  </div>
-  <div class="mcard-cmp">
-    <button type="button" class="cmp-btn" data-slot="a" data-model="z-ai/glm-5">Set as A</button>
-    <button type="button" class="cmp-btn" data-slot="b" data-model="z-ai/glm-5">Set as B</button>
     <button type="button" class="cmp-btn viz-btn">Download card</button>
   </div>
   </div>

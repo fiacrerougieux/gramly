@@ -12,10 +12,10 @@ For each model, compare the lowest current mean with the expected minimum condit
 
 | Scenario | Before, mg | With signal, mg | Reduction | Models with lower expected emissions |
 |---|---:|---:|---:|---:|
-| Base | 2194.93 | 1928.66 | 12.13% | 13 |
-| Uniform zones | 2138.47 | 1816.35 | 15.06% | 13 |
-| Price ≤ 2× cheapest per model | 2232.95 | 1997.87 | 10.53% | 11 |
-| Half the messages independently redrawn | 2194.93 | 2110.55 | 3.84% | 10 |
+| Base | 1497.96 | 1308.39 | 12.65% | 13 |
+| Uniform zones | 1461.08 | 1231.31 | 15.73% | 13 |
+| Price ≤ 2× cheapest per model | 1529.04 | 1372.29 | 10.25% | 11 |
+| Half the messages independently redrawn | 1497.96 | 1440.60 | 3.83% | 10 |
 
 Select the lowest conditional mean even if the router would decline to choose. Price limits use the original weights, excluding unknown prices. Actual workload, feasible regions, latency and paired meter winners remain unknown. These scenarios give no observed savings.
 
@@ -23,7 +23,7 @@ Select the lowest conditional mean even if the router would decline to choose. P
 
 In the noisy scenario, a message reports the true zone with probability one half and otherwise draws independently from the same prior. A redraw can coincide with the true zone. The buyer cannot tell which mechanism produced a given message. The posterior mean is halfway between the reported zone's value and the original mean. This is a sensitivity test. No operator accuracy was measured.
 
-With the original zone weights, revealing PUE alone gives 2189.12 mg. Revealing both location and PUE gives 1926.30 mg. Learning PUE after location adds 2.35 mg of improvement across 11 models, compared with 266.27 mg for location alone. Values are conditional. Neither coverage nor a threshold crossing estimates the value of information.
+With the original zone weights, revealing PUE alone gives 1493.99 mg. Revealing both location and PUE gives 1307.08 mg. Learning PUE after location adds 1.31 mg of improvement across 11 models, compared with 189.56 mg for location alone. Values are conditional. Neither coverage nor a threshold crossing estimates the value of information.
 
 Integrate the joint study’s symmetric uniform PUE shock shared within each supplier. For each supplier, enumerate its placement assignments. Between crossings of the linear endpoint estimates the lowest value varies uniformly or stays constant. Weight each piece by its probability. Multiply the suppliers’ survival probabilities, then integrate that product to obtain the expected minimum. With the PUE variation disabled this must reproduce the placement calculation for every model.
 
@@ -35,30 +35,30 @@ Each row reveals just that supplier’s groups across all offered models. Do not
 
 | Supplier | Helped / offered | Base mg reduction | Uniform zones mg | With price cap mg | Noisy message mg |
 |---|---:|---:|---:|---:|---:|
-| DeepInfra | 11/15 | 120.61 | 126.17 | 113.41 | 40.63 |
-| SiliconFlow | 6/6 | 47.59 | 71.60 | 43.05 | 13.24 |
-| Parasail | 6/6 | 39.16 | 65.97 | 36.94 | 15.16 |
-| Venice | 2/2 | 26.26 | 41.20 | 27.68 | 11.23 |
-| Groq | 4/4 | 22.29 | 22.28 | 0.00 | 0.00 |
-| Alibaba | 1/1 | 16.06 | 27.15 | 16.06 | 3.04 |
-| CoreWeave | 4/4 | 14.77 | 14.77 | 2.33 | 3.62 |
-| AkashML | 3/3 | 13.16 | 25.32 | 15.12 | 3.94 |
+| DeepInfra | 11/15 | 80.28 | 84.01 | 71.69 | 24.89 |
+| Parasail | 6/6 | 29.77 | 51.11 | 28.40 | 11.25 |
+| SiliconFlow | 6/6 | 29.54 | 43.74 | 25.84 | 7.88 |
+| Groq | 4/4 | 18.89 | 18.88 | 0.00 | 0.00 |
+| Venice | 2/2 | 16.88 | 26.35 | 17.65 | 7.32 |
+| CoreWeave | 4/4 | 13.38 | 13.38 | 0.00 | 3.36 |
+| AkashML | 3/3 | 12.32 | 23.53 | 13.63 | 3.94 |
+| Alibaba | 1/1 | 11.97 | 19.55 | 11.97 | 2.91 |
 | Cloudflare | 1/1 | 10.55 | 19.78 | 0.00 | 3.94 |
-| Nebius | 2/2 | 10.28 | 10.90 | 5.64 | 1.14 |
-| Crusoe | 1/1 | 9.43 | 9.43 | 15.01 | 0.93 |
-| BaseTen | 1/1 | 3.31 | 5.61 | 0.00 | 0.28 |
-| Together | 1/1 | 3.10 | 3.10 | 0.00 | 0.54 |
-| PrimeIntellect | 2/2 | 2.60 | 5.54 | 0.00 | 0.00 |
-| DigitalOcean | 1/1 | 1.99 | 1.99 | 0.00 | 0.00 |
+| Nebius | 2/2 | 7.98 | 8.29 | 5.64 | 1.11 |
+| Crusoe | 1/1 | 3.75 | 3.75 | 6.56 | 0.00 |
 | Tenstorrent | 1/1 | 1.82 | 2.21 | 1.82 | 0.00 |
-| Google | 1/1 | 1.82 | 3.88 | 0.00 | 0.00 |
-| Near AI | 1/1 | 1.73 | 3.68 | 3.15 | 0.00 |
+| PrimeIntellect | 2/2 | 1.76 | 3.75 | 0.00 | 0.00 |
+| BaseTen | 1/1 | 1.67 | 2.83 | 0.00 | 0.14 |
+| Together | 1/1 | 1.56 | 1.56 | 0.00 | 0.27 |
 | Mistral | 1/1 | 1.32 | 1.80 | 0.00 | 0.00 |
+| DigitalOcean | 1/1 | 1.05 | 1.05 | 0.00 | 0.00 |
+| Google | 1/1 | 0.93 | 1.99 | 0.00 | 0.00 |
+| Near AI | 1/1 | 0.89 | 1.89 | 1.66 | 0.00 |
 | Darkbloom | 1/1 | 0.87 | 1.86 | 1.42 | 0.00 |
-| Cerebras | 1/1 | 0.52 | 0.52 | 0.00 | 0.00 |
 | Io Net | 1/1 | 0.43 | 0.92 | 0.43 | 0.00 |
 | Amazon Bedrock | 0/6 | 0.00 | 0.00 | 0.00 | 0.00 |
 | Baidu | 0/1 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Cerebras | 0/1 | 0.00 | 0.00 | 0.00 | 0.00 |
 | NextBit | 0/4 | 0.00 | 0.00 | 0.00 | 0.00 |
 | SambaNova | 0/1 | 0.00 | 0.00 | 0.00 | 0.00 |
 | StreamLake | 0/4 | 0.00 | 0.00 | 0.00 | 0.00 |
@@ -82,4 +82,4 @@ Use these data only for the indicated workload and boundary. Rows overlap. There
 
 ## Reproduce
 
-Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` from a checkout. Replace `--check` with `--write` to regenerate. File hashes use UTF-8 with LF newlines. The audit result digest is `e4d1e58486b954fa4328602ce1b4b93647e3e0f0acb007b79d1f38d101c9da29`.
+Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` from a checkout. Replace `--check` with `--write` to regenerate. File hashes use UTF-8 with LF newlines. The audit result digest is `ecf3caf90086fa9a728ed345ea2ca077a23009ff85472636be8b32cf28be1939`.

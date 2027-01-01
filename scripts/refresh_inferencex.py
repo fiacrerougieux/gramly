@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import statistics
 import sys
 import urllib.error
@@ -60,6 +61,7 @@ SCENARIOS = [
     ("8k-1k", "8k/1k"),
 ]
 PRECISIONS = ["fp4", "fp8", "bf16"]
+DEFAULT_LOAD = 64  # requests at once that the estimator assumes (token_carbon.BATCH)
 
 
 def _binned_median_curve(pairs: list[tuple[float, float]], max_bins: int = 8) -> list[list[float]]:
@@ -96,6 +98,25 @@ def _quantile(vals: list[float], q: float) -> float:
     hi = min(lo + 1, len(s) - 1)
     frac = pos - lo
     return s[lo] + frac * (s[hi] - s[lo])
+
+
+def _at_load(points: list[tuple[float, float]], load: int) -> float | None:
+    """Median reading at one number of requests at once, or a log-log line between the nearest loads on either side.
+
+    None when the sweep does not reach both sides of that load.
+    """
+    by_load: dict[float, list[float]] = defaultdict(list)
+    for conc, value in points:
+        by_load[conc].append(value)
+    med = {c: statistics.median(v) for c, v in by_load.items()}
+    if load in med:
+        return med[load]
+    below, above = [c for c in med if 0 < c < load], [c for c in med if c > load]
+    if not below or not above:
+        return None
+    a, b = max(below), min(above)
+    share = math.log(load / a) / math.log(b / a)
+    return math.exp((1 - share) * math.log(med[a]) + share * math.log(med[b]))
 
 
 def _power_checked(row: dict) -> bool:
@@ -200,6 +221,7 @@ def collect() -> dict:
                     it_js: list[float] = []
                     gpu_pairs: list[tuple[float, float]] = []
                     it_pairs: list[tuple[float, float]] = []
+                    by_load: dict[str, list[tuple[float, float]]] = {"gpu_j": [], "it_j": [], "interactivity_tok_s": []}
                     ratios: list[float] = []
                     intvtys: list[float] = []
                     hw_keys: set[str] = set()
@@ -225,6 +247,10 @@ def collect() -> dict:
                             ratios.append(float(it_j) / gpu_j)
                         if tps_val is not None:
                             intvtys.append(tps_val)
+                        if conc := r.get("concurrency"):
+                            for key, value in (("gpu_j", gpu_j), ("it_j", it_j), ("interactivity_tok_s", tps_val)):
+                                if value is not None and value > 0 and (key != "interactivity_tok_s" or gpu_j is not None):
+                                    by_load[key].append((float(conc), float(value)))
                         if r.get("hwKey"):
                             hw_keys.add(r["hwKey"])
                         if r.get("date"):
@@ -256,6 +282,9 @@ def collect() -> dict:
                     }
                     if concurrency:
                         entry["concurrency_p50"] = statistics.median(concurrency)
+                    for key, points in by_load.items():
+                        if (value := _at_load(points, DEFAULT_LOAD)) is not None:
+                            entry[f"{key}_at_{DEFAULT_LOAD}"] = round(value, 4)
                     if gpu_js:
                         entry["gpu_j_p10"] = round(_quantile(gpu_js, 0.10), 4)
                         entry["gpu_j_p25"] = round(_quantile(gpu_js, 0.25), 4)
@@ -347,7 +376,7 @@ def collect() -> dict:
             "description": (
                 "Single-GPU-family, single-precision empirical energy per output token (J/out-tok, excl. PUE) "
                 "across 1k/1k and 8k/1k scenarios from InferenceX sweeps (p10/p25/p50/p75/p90 across concurrency "
-                "and framework configs, plus quantile-binned median speed-vs-energy curves)."
+                "and framework configs, the median at 64 requests at once, plus quantile-binned median speed-vs-energy curves)."
             ),
             "it_to_gpu_default_ratio": 1.6,
             "caveat": "No cross-GPU pooling. The estimator reads measured GPU energy wherever a row has it and converts it to whole-server IT energy with token_carbon.hw_it_to_gpu_band() (host base 150 W per GPU plus 1.35 x GPU power; 1.60x on H100, band 1.35-1.86x). InferenceX's modelled node power is used only for rows without a GPU measurement.",

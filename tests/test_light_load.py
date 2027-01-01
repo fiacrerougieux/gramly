@@ -62,7 +62,7 @@ class LightLoad(unittest.TestCase):
         self.assertAlmostEqual(result["constant_w"], 2729, delta=1)
         self.assertLess(scores["All later hours"]["constant"][0], 1.07)
         self.assertGreater(scores["20 steady users"]["constant"][0], 1.3)
-        self.assertGreater(scores["20 steady users"]["idle_plus"][0], scores["20 steady users"]["constant"][0])
+        self.assertGreater(scores["20 steady users"]["idle_plus"][0], 1.2)   # closer than constant power, still not close
 
     def test_profile_conversion_matches_the_estimator_constants(self):
         self.assertAlmostEqual(light.server_from_gpu(4000), light.tc.SERVER_NON_GPU_W + light.tc.SERVER_GPU_SLOPE * 4000)

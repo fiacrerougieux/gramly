@@ -47,6 +47,8 @@ Apply the router's upper ranking and confidence_tie_set to synthetic device scor
 
 ## What changed in Phase 3?
 
+*These figures predate January 2027, when the default moved to InferenceX readings at 64 requests at once. Rerun now, the exact rule gives a factor of 1.40 and 18 of 24.*
+
 The [earlier replay](Evidence%20depth.md) reproduces. On 24 Tsinghua settings the exact restriction replaces four AMD transfers (MI325X and MI355X) with modelled expert routing for gpt-oss-120b and Qwen3.5-397B-A17B. **No replacement H100 measurement caused the gain.** Restricting direct models alone reproduces it. Restricting other anchors alone changes nothing here. Deleting all other anchors moves ten cases to the legacy fallback. These masks test availability policies, not pure silicon effects.
 
 | Retrospective rule | Factor | Coverage | Log width | Score |

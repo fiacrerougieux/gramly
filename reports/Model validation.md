@@ -150,8 +150,8 @@ For a 500/500 dense 70B prompt at Google PUE `1.09` (`0.245 Wh` vs Google Aug 20
 
 | Deployment scenario | Total `hi / lo` | Grid + BTM variance share | IT energy variance share | PUE variance share |
 |---|---:|---:|---:|---:|
-| Pinned clean (Azure Sweden, DeepSeek-R1) | 10.8× | 0.0% | 99.9% | 0.1% |
-| Multi-region neocloud (DeepInfra, DeepSeek-R1) | 39.1× | 53.8% | 45.9% | 0.3% |
+| Pinned clean (Azure Sweden, DeepSeek-R1) | 10.5× | 0.0% | 99.9% | 0.1% |
+| Multi-region neocloud (DeepInfra, DeepSeek-R1) | 50.2× | 54.3% | 45.4% | 0.3% |
 | Unpinned + BTM (OpenAI, Llama-3.3-70B) | 4.0× | 4.7% | 93.8% | 1.5% |
 | Unpinned + closed size (OpenAI, GPT-4o 200B est) | 5.3× | 3.3% | 95.7% | 1.0% |
 

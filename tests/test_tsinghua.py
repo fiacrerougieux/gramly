@@ -42,17 +42,18 @@ class Tsinghua(unittest.TestCase):
                                     hardware="h100", apply_idle=False)
         self.assertAlmostEqual(ts.predict(row, meta)["mid"] * tc.IT_TO_GPU_RATIO, est["it_wh_mid"] * 3600 / out)
 
-    def test_the_amd_run_made_gpt_oss_worse_here_and_on_other_data(self):
+    def test_the_reading_at_64_requests_is_closer_than_the_median_here_and_on_other_data(self):
         def oss():
             return [r for r in ts.score(self.data) if r["id"] == ts.GPT_OSS]
         now, other = oss(), ts.mlenergy_ratios()
-        with ts.with_amd_run():
+        with ts.with_medians():
             old, old_other = oss(), ts.mlenergy_ratios()
-        self.assertEqual(({r["source"] for r in old}, {r["source"] for r in now}), ({"mi325x"}, {"h200"}))
+        self.assertEqual(({r["source"] for r in old}, {r["source"] for r in now}), ({"h200"}, {"h200"}))
         self.assertGreater(len(other), 5)
         for a, b in [*zip(other, old_other, strict=True), *((x["ratio"], y["ratio"]) for x, y in zip(now, old, strict=True))]:
-            self.assertTrue(1 < a < b)
-        self.assertTrue(tc.IX_CHIPS_NOT_TRANSFERRED)
+            self.assertLess(a, b)
+        self.assertLess(abs(math.log(ts.bias(other))), abs(math.log(ts.bias(old_other))))
+        self.assertIn("gpu_j_at_64", tc.INFERENCEX_POWER[ts.GPT_OSS]["rows"][0])   # the patch is gone again
 
     def test_error_measures(self):
         self.assertAlmostEqual(ts.typical([2, 0.5]), 2)

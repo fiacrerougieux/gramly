@@ -44,16 +44,16 @@ Tsinghua ran each model with 580 and 2,000 prompt tokens. Two runs give two equa
 |---|---|---:|---:|---|
 | Sarashina 2.2 | Dense | 0.23× / 0.28× | no valid split | Hardware and model estimate |
 | Granite 4.2 | Dense | 0.61× / 0.62× | 1.33× / 1.11× | Hardware and model estimate |
-| Ling 3.0 Flash | Mixture of experts | 0.25× / 0.28× | 1.46× / 1.22× | Similar architecture benchmark |
-| MiniMax-M3 | Mixture of experts | 0.70× / 0.94× | 3.79× / 2.85× | Similar architecture benchmark |
+| Ling 3.0 Flash | Mixture of experts | 0.22× / 0.25× | 0.88× / 0.74× | Similar architecture benchmark |
+| MiniMax-M3 | Mixture of experts | 0.68× / 0.91× | 2.27× / 1.70× | Similar architecture benchmark |
 | Mistral Medium 3.5 | Dense | 0.74× / 0.94× | 2.75× / 1.43× | Hardware and model estimate |
-| gpt-oss-120b | Mixture of experts | 0.36× / 1.66× | 7.75× / 2.64× | Hardware-scaled InferenceX benchmark |
-| Qwen3.5-397B | Mixture of experts | 0.27× / 0.28× | 2.58× / 2.44× | Matched InferenceX benchmark |
+| gpt-oss-120b | Mixture of experts | 0.66× / 3.04× | 2.60× / 0.89× | Hardware-scaled InferenceX benchmark |
+| Qwen3.5-397B | Mixture of experts | 0.28× / 0.29× | 1.20× / 1.14× | Matched InferenceX benchmark |
 | Gemma 4 31B | Dense | 0.55× / 0.73× | 1.15× / 0.72× | Hardware and model estimate |
 | Llama 4 Maverick | Mixture of experts | 0.44× / 0.54× | 2.02× / 1.51× | Modelled expert routing |
-| Hy3 | Mixture of experts | 0.82× / 0.99× | 4.99× / 3.35× | Similar architecture benchmark |
-| MiMo-V2.5 | Mixture of experts | 0.51× / 0.64× | 3.21× / 2.49× | Similar architecture benchmark |
-| GLM-5.3-Flash | Mixture of experts | 0.66× / 1.25× | 1.52× / 1.33× | Similar architecture benchmark |
+| Hy3 | Mixture of experts | 0.76× / 0.93× | 2.96× / 1.99× | Similar architecture benchmark |
+| MiMo-V2.5 | Mixture of experts | 0.48× / 0.60× | 1.93× / 1.50× | Similar architecture benchmark |
+| GLM-5.3-Flash | Mixture of experts | 0.63× / 1.18× | 0.91× / 0.80× | Similar architecture benchmark |
 
 Only Llama 4 Maverick uses the formula tested above. Its prompt energy is 0.44 to 0.54 times the reading, and its reply energy 1.51 to 2.02 times. That supports the finding, but it is one model. The dense models read low here too, at 0.49 to 0.59 times on average. Every model was spread across eight GPUs in this test, which may add prompt energy that one GPU would not use. The two gpt-oss-120b results disagree, so two runs are a weak basis for any single model.
 

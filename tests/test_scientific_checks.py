@@ -20,7 +20,7 @@ def endpoint(name, mid):
 
 class DecisionTests(unittest.TestCase):
     def test_wider_uncertainty_never_turns_into_certainty_at_zero(self):
-        a, b = endpoint("a", 1), endpoint("b", 3)
+        a, b = endpoint("a", 1), endpoint("b", 4)
         values = [router.paired_prob_lower(a, replace(b, carbon_g_low=x)) for x in (2.9, 1, 1e-9, 0)]
         self.assertEqual(values, sorted(values, reverse=True))
         self.assertEqual(values[-1], .5)
@@ -33,7 +33,7 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(router.paired_prob_lower(a, replace(b, carbon_g_mid=None)), .5)
 
     def test_each_veto_applies_even_when_score_clears(self):
-        a, b = endpoint("a", 1), endpoint("b", 3)
+        a, b = endpoint("a", 1), endpoint("b", 4)
         self.assertFalse(router.confidence_tie_set([a, b])["abstain"])
         for change, reason in [
             (dict(intensity_low=100), "placement can erase lead"),
@@ -56,11 +56,11 @@ class DecisionTests(unittest.TestCase):
 
     def test_embodied_totals_survive_shared_electricity_and_placement_checks(self):
         a = replace(endpoint("a", 1), includes_embodied=True)
-        b = replace(endpoint("b", 3), includes_embodied=True, it_wh_mid=1, energy_wh_mid=1,
-                    embodied_g=2, intensity_low=500)
+        b = replace(endpoint("b", 4), includes_embodied=True, it_wh_mid=1, energy_wh_mid=1,
+                    embodied_g=3, intensity_low=500)
         self.assertGreater(router.paired_prob_lower(a, b), .85)
         self.assertFalse(router.confidence_tie_set([a, b])["abstain"])
-        self.assertTrue(router.confidence_tie_set([replace(a, intensity_high=3000), b])["abstain"])
+        self.assertTrue(router.confidence_tie_set([replace(a, intensity_high=6000), b])["abstain"])
 
     def test_frozen_gemma_has_two_independent_reasons_to_withhold(self):
         groups, _ = checks.routing_study.inputs()

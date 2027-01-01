@@ -1,12 +1,12 @@
 # What does hiding architecture cost?
 
-Retrospective v2 study. Run `python3 scripts/no_network.py -- python3 scripts/architecture_study.py --check`. Use `--json` for fold metrics and `--write` to regenerate this report. See the [six-memo audit](../research/benchmarks/evidence-review.md).
+Retrospective v3 study. Run `python3 scripts/no_network.py -- python3 scripts/architecture_study.py --check`. Use `--json` for fold metrics and `--write` to regenerate this report. See the [six-memo audit](../research/benchmarks/evidence-review.md).
 
 ## Frozen research baseline
 
-Version 2 was frozen on 1 January 2027, after we corrected InferenceX readings that left out the GPUs reading the prompt and took in its newer runs. [Version 1](../research/benchmarks/architecture-v1.json) is kept unchanged. Its results used the old readings.
+Version 3 was frozen on 1 January 2027, when the InferenceX file gained its readings at 64 requests at once. This study doesn't use them, so its fits equal those of [version 2](../research/benchmarks/architecture-v2.json). Version 2 was frozen the same day, after we corrected InferenceX readings that left out the GPUs reading the prompt and took in its newer runs. [Version 1](../research/benchmarks/architecture-v1.json) is kept unchanged. Its results used the old readings.
 
-The [v2 reference](../research/benchmarks/architecture-v2.json) records input and source hashes, ordered publisher membership, fits and inner-fold bands. Training uses every other publisher. The dense auxiliary fit also excludes the held publisher. Changes to inputs or splits stop comparison. Delta is current minus frozen median factor.
+The [v3 reference](../research/benchmarks/architecture-v3.json) records input and source hashes, ordered publisher membership, fits and inner-fold bands. Training uses every other publisher. The dense auxiliary fit also excludes the held publisher. Changes to inputs or splits stop comparison. Delta is current minus frozen median factor.
 
 | GPU set | Rows | Publishers | Median factor | Bias | Coverage | Width | Seen n / factor | Unseen n / factor | Delta |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
