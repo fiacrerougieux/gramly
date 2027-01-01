@@ -39,22 +39,21 @@ Equal weights give every applicable grade the same weight. The electricity test 
 | host | Pareto Inference | 30 | 26 | 30 |
 | host | Relace | 30 | 26 | 30 |
 | host | Tenstorrent | 30 | 26 | 30 |
-| maker | Amazon Nova | 1 | 2 | 1 |
-| maker | Mistral | 2 | 6 | 6 |
-| maker | Google (Gemini) | 3 | 1 | 2 |
-| maker | Alibaba (Qwen) | 4 | 3 | 3 |
-| maker | Baidu (ERNIE) | 4 | 3 | 3 |
-| maker | Tencent (Hunyuan) | 4 | 3 | 3 |
+| maker | Mistral | 2 | 6 | 5 |
+| maker | Alibaba (Qwen) | 3 | 3 | 2 |
+| maker | Baidu (ERNIE) | 3 | 3 | 2 |
+| maker | Tencent (Hunyuan) | 3 | 3 | 2 |
+| maker | Google (Gemini) | 6 | 2 | 6 |
 | maker | DeepSeek | 7 | 9 | 7 |
 | maker | MiniMax | 7 | 9 | 7 |
-| maker | OpenAI | 9 | 7 | 9 |
-| maker | Cohere | 10 | 13 | 10 |
-| maker | Z.AI | 11 | 15 | 11 |
-| maker | Moonshot AI | 12 | 13 | 12 |
-| maker | NVIDIA (Nemotron / NIM) | 12 | 9 | 12 |
+| maker | Cohere | 9 | 13 | 9 |
+| maker | Z.AI | 10 | 15 | 10 |
+| maker | Moonshot AI | 11 | 13 | 11 |
+| maker | NVIDIA (Nemotron / NIM) | 11 | 9 | 11 |
+| maker | OpenAI | 13 | 7 | 13 |
 | maker | AI21 Labs (Jamba) | 14 | 16 | 14 |
 | maker | ByteDance (Seed) | 14 | 9 | 14 |
-| maker | Meta (Llama) | 16 | 8 | 16 |
+| maker | Meta (Llama) | 16 | 7 | 16 |
 
 ## Knowing the zone before dispatch
 

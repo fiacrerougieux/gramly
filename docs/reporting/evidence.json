@@ -1,7 +1,7 @@
 {
   "method_version": "1.1.0",
-  "index_version": "0.14.0-2026-12-31",
-  "index_date": "2026-12-31",
+  "index_version": "0.14.0-2027-01-01",
+  "index_date": "2027-01-01",
   "snapshot": "2026-12-05",
   "audit_digest": "e4d1e58486b954fa4328602ce1b4b93647e3e0f0acb007b79d1f38d101c9da29",
   "workload": {
@@ -15,7 +15,7 @@
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "05d9281b5068667722084580d1223b7244afff472de7028a32f51664a3b308b1",
+      "sha256": "983541c0cb738391b922727a00cde200b76507d74e6f0dac1a8cc7b92422c8a7",
       "scope": "Company grades and provider links"
     },
     {
@@ -3264,8 +3264,8 @@
         "published": 3,
         "full": 0,
         "grade_0": 17,
-        "grade_1": 1,
-        "grade_2": 2,
+        "grade_1": 3,
+        "grade_2": 0,
         "grade_3": 0,
         "earliest_check": "2026-12-10",
         "latest_check": "2026-12-28",
@@ -3273,7 +3273,7 @@
         "reference_date": "2026-12-26",
         "reference_weight": 4,
         "reference_cap": 2,
-        "points_at_cap": 20,
+        "points_at_cap": 12,
         "available_at_cap": 160,
         "routing_test": "untested"
       },

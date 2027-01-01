@@ -1,6 +1,6 @@
 # AI Inference Disclosure Changelog
 
-*Index version:* `0.14.0-2026-12-31` (schema `1.7.0`, data as of `2026-12-31`).
+*Index version:* `0.14.0-2027-01-01` (schema `1.7.0`, data as of `2027-01-01`).
 
 This log tracks public disclosure grades, tier transitions, and provider infrastructure updates across the **55 graded companies**, **87 mapped endpoints**, and **54 grid zones** in the Gramly AI Inference Disclosure Index (`data/disclosure_index.json`). It is generated mechanically from `data/disclosure_history.json` and the current repository data by `python3 scripts/build_disclosure_index.py`.
 
@@ -10,7 +10,7 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 | :--- | ---: |
 | Graded companies (makers / hosts) | 55 (20 / 35) |
 | Companies reaching Tier S (>=75% of disclosure points) | 0 |
-| Mean company disclosure score | 22.4% |
+| Mean company disclosure score | 22.2% |
 | Mapped inference providers / endpoints | 87 |
 | Providers with official location docs | 17 |
 | Providers with published PUE | 9 |
@@ -33,12 +33,13 @@ This log tracks public disclosure grades, tier transitions, and provider infrast
 
 We apply today's weights and tier rules to the grades recorded at each review. Each score includes only the criteria reviewed then. A change can reflect a new review or a correction to our records.
 
-### 2026-12-31 (`current index`)
+### 2027-01-01 (`current index`)
 
 - Companies added (10): GreenPT, InferenceNet, Morph, Neuralwatt, Pareto Inference, Particle AI, Pearl Research, Relace, Sail Research, Wafer
 - Company **Amazon Nova**: main model Nova Pro -> Amazon Ergo, tier C -> A, score 15/54 -> 25/54, hardware (1 -> 2); location (2 -> 1); model_size (0 -> 3)
-- Company **Google (Gemini)**: score 21/54 -> 22.2/54, averaged over the models in use: model_size 0.29
+- Company **Google (Gemini)**: score 21/54 -> 18.2/54, per_request_energy (2 -> 1), averaged over the models in use: model_size 0.29
 - Company **Groq**: tier D -> B, score 6/39 -> 14/39, location (1 -> 3)
+- Company **OpenAI**: score 17/54 -> 13/54, per_request_energy (2 -> 1)
 - Company **Z.AI**: score 12/54 -> 15.1/54, averaged over the models in use: model_size 2.78
 - Providers added (9): Celeris, GreenPT, Hyperbolic, Inworld, Neuralwatt, Relace, Sail Research, Scaleway Serverless, Wafer
 - Provider **Alibaba**: confidence: official -> unknown; zones added: @GLOBAL; zones removed: SG

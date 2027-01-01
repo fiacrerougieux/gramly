@@ -4,7 +4,7 @@
 
 **[See the full rankings](https://fiacrerougieux.github.io/gramly/)**, with a dated source for every grade.
 
-As of 30 December 2026, Google and OpenAI published product-level electricity statistics per request. Mistral published emissions for a response without an electricity figure. Its disclosure still earns one point under the current rubric.
+As of 30 December 2026, Google and OpenAI published product-level electricity statistics per request. Mistral published emissions for a response without an electricity figure. Each of the three earns grade 1 of 3 for request energy, because none states both the energy and the length of the request.
 
 Among the 35 hosts, Neuralwatt and GreenPT both document an energy field in the API reply. Neuralwatt shares GPU readings by token count and earns 3/3. A failed reading can produce an estimate or a missing value. GreenPT uses measured runtime and assumed power and earns 1/3. [Compare the methods](https://fiacrerougieux.github.io/gramly/#request-energy).
 

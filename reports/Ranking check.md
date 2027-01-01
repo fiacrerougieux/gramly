@@ -1,6 +1,6 @@
 # How far can we trust the disclosure rankings?
 
-**Trust the broad groups more than the exact places.** What if we misread a source? We moved every grade one step, one at a time. Among hosts, Neuralwatt always came first. Among makers, 22 of 220 such changes alter who comes first. Many hosts have almost the same score, so one grade can move a host by up to 19 places.
+**Trust the broad groups more than the exact places.** What if we misread a source? We moved every grade one step, one at a time. Among hosts, Neuralwatt always came first. Among makers, 19 of 220 such changes alter who comes first. Many hosts have almost the same score, so one grade can move a host by up to 19 places.
 
 The [rankings](../docs/index.html) score what companies publish, not what they emit. The page shows how far each rank moves when our weights change. Here we test the other choices behind it. No grades, weights or ranks change.
 
@@ -11,7 +11,7 @@ We moved each grade up or down one step and ranked the group again. This shows w
 | Group | Possible one-step errors | Change who is first, or tie for it | Typical move, heavy criterion | Largest move |
 |---|---:|---:|---:|---:|
 | Inference hosts | 287 | 0 | 4 places | 19 places |
-| Model makers | 220 | 22 | 3 places | 5 places |
+| Model makers | 220 | 19 | 3 places | 5 places |
 
 Heavy criteria count four times: location, energy per request and, for makers, model size. The move is for the company whose grade changed. A maker's size and training grades are averages over several models, so one misread model would move them by less than a full step.
 
@@ -59,22 +59,22 @@ Heavy criteria count four times: location, energy per request and, for makers, m
 
 | Company | Rank | Range if one of its grades is a step out |
 |---|---:|---:|
-| Amazon Nova | 1 | 1 to 6 |
-| Mistral | 2 | 1 to 6 |
-| Google (Gemini) | 3 | 1 to 6 |
-| Alibaba (Qwen) | 4 | 1 to 6 |
-| Baidu (ERNIE) | 4 | 1 to 6 |
-| Tencent (Hunyuan) | 4 | 1 to 6 |
-| DeepSeek | 7 | 4 to 11 |
-| MiniMax | 7 | 4 to 11 |
-| OpenAI | 9 | 7 to 13 |
-| Cohere | 10 | 7 to 13 |
-| Z.AI | 11 | 7 to 15 |
-| Moonshot AI | 12 | 7 to 15 |
-| NVIDIA (Nemotron / NIM) | 12 | 7 to 15 |
-| AI21 Labs (Jamba) | 14 | 10 to 16 |
-| ByteDance (Seed) | 14 | 10 to 16 |
-| Meta (Llama) | 16 | 12 to 16 |
+| Amazon Nova | 1 | 1 to 5 |
+| Mistral | 2 | 1 to 5 |
+| Alibaba (Qwen) | 3 | 1 to 6 |
+| Baidu (ERNIE) | 3 | 1 to 6 |
+| Tencent (Hunyuan) | 3 | 1 to 6 |
+| Google (Gemini) | 6 | 3 to 10 |
+| DeepSeek | 7 | 3 to 10 |
+| MiniMax | 7 | 3 to 10 |
+| Cohere | 9 | 6 to 13 |
+| Z.AI | 10 | 6 to 15 |
+| Moonshot AI | 11 | 7 to 15 |
+| NVIDIA (Nemotron / NIM) | 11 | 7 to 15 |
+| OpenAI | 13 | 9 to 16 |
+| AI21 Labs (Jamba) | 14 | 9 to 16 |
+| ByteDance (Seed) | 14 | 9 to 16 |
+| Meta (Llama) | 16 | 11 to 16 |
 | Anthropic | 17 | 16 to 20 |
 | Perplexity | 17 | 16 to 20 |
 | xAI | 17 | 16 to 20 |
@@ -87,29 +87,29 @@ A weight says how much we want a criterion to count. If every company gets the s
 | Criterion | Weight | Hosts: share of weight | Hosts: share of differences | Makers: share of weight | Makers: share of differences |
 |---|---:|---:|---:|---:|---:|
 | Location | 4 | 31% | 48% | 22% | 1% |
-| PUE | 1 | 8% | 6% | 6% | 6% |
+| PUE | 1 | 8% | 6% | 6% | 5% |
 | Hardware | 2 | 15% | -1% | 11% | 6% |
-| Model size | 4 | n/a | n/a | 22% | 59% |
-| Energy per request | 4 | 31% | 34% | 22% | 13% |
-| Carbon accounting | 1 | 8% | 11% | 6% | 8% |
-| Water and equipment | 1 | 8% | 3% | 6% | 7% |
+| Model size | 4 | n/a | n/a | 22% | 69% |
+| Energy per request | 4 | 31% | 34% | 22% | 5% |
+| Carbon accounting | 1 | 8% | 11% | 6% | 7% |
+| Water and equipment | 1 | 8% | 3% | 6% | 6% |
 | Training | 1 | n/a | n/a | 6% | 0% |
 
-Model size makes 59% of the differences between makers, and location makes 48% between hosts. Every maker has the same grade for training, so it separates none of them today. A negative share means companies that do well on that criterion tend to score lower overall.
+Model size makes 69% of the differences between makers, and location makes 48% between hosts. Every maker has the same grade for training, so it separates none of them today. A negative share means companies that do well on that criterion tend to score lower overall.
 
 ## What if we drop a criterion or use another formula?
 
 | Change | Hosts: first | Hosts: largest move | Makers: first | Makers: largest move |
 |---|---|---:|---|---:|
-| Drop location | Neuralwatt | 16 | Amazon Nova | 5 |
-| Drop PUE | Neuralwatt | 1 | Mistral | 3 |
+| Drop location | Neuralwatt | 16 | Amazon Nova | 4 |
+| Drop PUE | Neuralwatt | 1 | Mistral | 2 |
 | Drop hardware | Neuralwatt | 12 | Mistral | 3 |
-| Drop model size | n/a | n/a | Google (Gemini) | 10 |
-| Drop energy per request | AWS (Bedrock) | 16 | Amazon Nova | 7 |
+| Drop model size | n/a | n/a | Google (Gemini) | 11 |
+| Drop energy per request | AWS (Bedrock) | 16 | Amazon Nova | 4 |
 | Drop carbon accounting | Neuralwatt | 4 | Mistral | 3 |
-| Drop water and equipment | Neuralwatt | 0 | Amazon Nova | 3 |
+| Drop water and equipment | Neuralwatt | 0 | Amazon Nova | 2 |
 | Drop training | n/a | n/a | Amazon Nova | 0 |
-| Reward even disclosure (geometric mean of grade + 1) | Neuralwatt | 4 | Mistral | 2 |
+| Reward even disclosure (geometric mean of grade + 1) | Neuralwatt | 4 | Mistral | 4 |
 
 Our formula lets a high grade on one criterion make up for a zero on another. A plain geometric mean does not, but almost every company has a zero somewhere, so nearly all would score nothing. Adding 1 to each grade avoids that.
 

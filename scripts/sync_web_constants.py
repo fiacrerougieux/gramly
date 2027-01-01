@@ -838,18 +838,18 @@ def build_static_html_blocks() -> dict[str, str]:
         makers = [r for r in rows if r["role"] == "maker"]
         num_words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]
         c_word = num_words[len(crit)] if len(crit) < len(num_words) else str(len(crit))
-        meth = [r["name"].split(" (")[0] for r in makers if isinstance(r["grades"]["per_request_energy"]["g"], int) and r["grades"]["per_request_energy"]["g"] >= 2]
+        energy_n = sum(r["grades"]["per_request_energy"].get("evidence_kind") == "product_statistic" for r in makers)
+        full_n = sum(r["grades"]["per_request_energy"]["g"] >= 2 for r in makers)
         api_n = sum(1 for r in rows if r["grades"]["per_request_energy"]["g"] == 3)
         where_n = sum(1 for r in rows if isinstance(r["grades"]["location"]["g"], int) and r["grades"]["location"]["g"] >= 2)
         location_api = sum(r["grades"]["location"]["g"] == 3 for r in rows)
         trn_n = sum(1 for r in makers if isinstance(r["grades"]["training"]["g"], int) and r["grades"]["training"]["g"] >= 1)
-        meth_suffix = f": {' and '.join(meth)}" if meth else ""
         blocks["SC_LEDE"] = _esc(
             f"{c_word} disclosures, graded 0 to 3 from what each company has published itself, as of {_fmt_dmy(as_of)}. "
             f"{where_n} of {len(rows)} companies disclose a region or grid zone. "
             f"{location_api} {'reports' if location_api == 1 else 'report'} the location of each request in the API or logs. "
-            f"{len(meth)} of {len(makers)} model makers publish the "
-            f"energy per request and how they worked it out{meth_suffix}. {api_n or 'None'} of all {len(rows)} companies {'returns' if api_n == 1 else 'return'} measured energy through the API. "
+            f"{energy_n} of {len(makers)} model makers {'publishes' if energy_n == 1 else 'publish'} the electricity of a typical query, "
+            f"and {full_n or 'none'} {'says' if full_n <= 1 else 'say'} how long that query is. {api_n or 'None'} of all {len(rows)} companies {'returns' if api_n == 1 else 'return'} measured energy through the API. "
             f"{trn_n or 'None'} of {len(makers)} {'publishes' if trn_n == 1 else 'publish'} the training emissions of their current main model."
         )
         blocks["SC_TIER"] = "".join(tier_html)
