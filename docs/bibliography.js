@@ -1,6 +1,5 @@
-// Search and reading ticks for docs/bibliography.html. The page works without it.
+// Search for docs/bibliography.html. The page works without it.
 (() => {
-  const KEY = 'gramly-read-papers';
   const $ = id => document.getElementById(id);
   const main = document.querySelector('.bib');
   const sections = [...document.querySelectorAll('.theme')];
@@ -16,17 +15,10 @@
     return [li, plain(`${copy.textContent} ${li.dataset.find || ''}`)];
   }));
   const summaries = new Map([...document.querySelectorAll('.more summary')].map(s => [s, s.textContent]));
-  let read = new Set();
   let timer;
-  try { read = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch { /* storage is off or unreadable */ }
 
-  function status(found, listed, skipped, searching) {
-    const done = papers.filter(li => read.has(li.id)).length;
-    const parts = [];
-    if (searching) parts.push(found ? `${found} ${found === 1 ? 'paper matches' : 'papers match'}${listed ? `, ${listed} by title only` : ''}.` : skipped ? 'No unread papers match.' : 'No papers match. Try a shorter word or an author’s name.');
-    if (skipped) parts.push(`${skipped} hidden because you’ve read ${skipped === 1 ? 'it' : 'them'}.`);
-    else if (!searching && done) parts.push(`You’ve read ${done} of ${papers.length}.`);
-    $('count').textContent = parts.join(' ');
+  function status(found, listed, searching) {
+    $('count').textContent = !searching ? '' : found ? `${found} ${found === 1 ? 'paper matches' : 'papers match'}${listed ? `, ${listed} by title only` : ''}.` : 'No papers match. Try a shorter word or an author’s name.';
   }
 
   function show() {
@@ -34,19 +26,9 @@
     const kind = $('kind').value;
     const filtering = words.length > 0 || kind !== '';
     const match = li => words.every(w => text.get(li).includes(w)) && (!kind || (li.dataset.kind || '').split(' ').includes(kind));
-    let skipped = 0;
-    for (const li of papers) {
-      const hit = match(li);
-      const skip = hit && $('unread').checked && read.has(li.id);
-      skipped += skip;
-      li.hidden = !hit || skip;
-    }
-    for (const li of others) li.hidden = !match(li);
+    for (const li of [...papers, ...others]) li.hidden = !match(li);
     main.classList.toggle('searching', filtering);
     for (const section of sections) {
-      const mine = [...section.querySelectorAll('.papers > li')];
-      const done = mine.filter(li => read.has(li.id)).length;
-      section.querySelector('.tally').textContent = done ? `${done} of ${mine.length} read` : `${mine.length} papers`;
       const more = section.querySelector('.more');
       const left = more ? more.querySelectorAll('li:not([hidden])').length : 0;
       if (more) {
@@ -59,11 +41,11 @@
       }
       section.hidden = !left && !section.querySelector('.papers > li:not([hidden])');
     }
-    $('all').hidden = !filtering && !$('unread').checked;
+    $('all').hidden = !filtering;
     const found = [...papers, ...others].filter(li => !li.hidden).length;
     // Wait for a pause in typing, so a screen reader hears one result and not one a letter.
     clearTimeout(timer);
-    timer = setTimeout(status, 300, found, others.filter(li => !li.hidden).length, skipped, filtering);
+    timer = setTimeout(status, 300, found, others.filter(li => !li.hidden).length, filtering);
     mark(words);
   }
 
@@ -99,33 +81,10 @@
 
   function reset() {
     $('q').value = $('kind').value = '';
-    $('unread').checked = false;
     filter();
   }
 
-  for (const li of papers) {
-    const label = document.createElement('label');
-    const box = document.createElement('input');
-    box.type = 'checkbox';
-    box.checked = read.has(li.id);
-    box.setAttribute('aria-label', `I’ve read this: ${li.querySelector('h3').textContent}`);
-    label.className = 'tick';
-    label.append(box, ' I’ve read this');
-    const first = document.querySelector(`.first a[href="#${li.id}"]`)?.parentElement;
-    const shade = () => { for (const row of [li, first]) row?.classList.toggle('read', box.checked); };
-    shade();
-    box.onchange = () => {
-      read[box.checked ? 'add' : 'delete'](li.id);
-      shade();
-      try { localStorage.setItem(KEY, JSON.stringify([...read])); } catch { /* the tick lasts until the page closes */ }
-      show();
-      // The ticked paper has just been hidden, so move on to the next one instead of losing the focus.
-      if (li.hidden) (papers.slice(papers.indexOf(li)).find(p => !p.hidden)?.querySelector('.tick input') || $('unread')).focus();
-    };
-    li.append(label);
-  }
   $('q').oninput = $('kind').onchange = filter;
-  $('unread').onchange = show;
   $('all').onclick = () => { reset(); $('q').focus(); };
   // A link to a paper or group that a filter has hidden clears the filter first.
   document.addEventListener('click', event => {

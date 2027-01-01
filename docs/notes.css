@@ -164,14 +164,12 @@ html:has(.dials:not([hidden])){scroll-padding-top:130px}
 .jump ul{margin:0 0 10px;padding:0;list-style:none}
 .jump a{display:block;padding:10px 0;line-height:1.4;color:var(--ink);text-decoration:none}
 .bib .tip{margin:18px 0 0;max-width:44rem;line-height:1.6;text-wrap:pretty}
-.bib .first .read :is(a,span){color:var(--secondary)}
-.bib .first .read span::after{content:" You’ve read this."}
 .words{margin-top:28px;border-block:1px solid var(--rule)}
 .words summary,.more summary,.jump summary{padding:12px 0;font-weight:600;cursor:pointer}
 .words dl{margin:0 0 16px}
 .words dl div{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:0 20px;padding:6px 0;line-height:1.5}
 .words dt{font-weight:600}.words dd{margin:0;max-width:62ch;color:var(--secondary)}
-.find{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 14px;margin-top:28px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--rule);box-shadow:-4px 0 var(--bg),4px 0 var(--bg)}
+.find{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;margin-top:28px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--rule);box-shadow:-4px 0 var(--bg),4px 0 var(--bg)}
 .find[hidden]{display:none}
 html:has(.find:not([hidden])){scroll-padding-top:104px}
 .find :is(input[type=search],select){min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--grey);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
@@ -179,8 +177,6 @@ html:has(.find:not([hidden])){scroll-padding-top:104px}
 .find p{grid-column:1/-1;margin:0;font-size:.9rem;line-height:1.5;color:var(--secondary)}
 ::highlight(found){background:#ffe9a8;color:#1d1d1f}
 .find button{padding:0;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
-.tick{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.9rem;white-space:nowrap;cursor:pointer}
-.tick input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .theme[hidden],.papers li[hidden],.more[hidden],.more li[hidden]{display:none}
 .title{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
 .title span{flex:none;font-size:.9rem;color:var(--secondary)}
@@ -189,11 +185,10 @@ html:has(.find:not([hidden])){scroll-padding-top:104px}
 .theme>p+.part{margin-top:22px}
 .papers{margin:20px 0 0;padding:0;list-style:none}
 .part+.papers{margin-top:10px}
-.papers>li{display:grid;grid-template-columns:8.6rem minmax(0,1fr) auto;gap:0 22px;border-top:1px solid var(--rule);padding:16px 0}
+.papers>li{display:grid;grid-template-columns:8.6rem minmax(0,1fr);gap:0 22px;border-top:1px solid var(--rule);padding:16px 0}
 .papers>li>*{grid-column:2;margin:0}
 .papers>li>.by{grid-area:1/1/span 6;font-size:.86rem;line-height:1.5;color:var(--secondary)}
 .by span{display:block}.by span:first-child{color:var(--ink)}
-.papers>li>.tick{grid-area:1/3/span 6;align-self:start;margin-top:-10px;color:var(--secondary)}
 .papers h3{font:650 1.06rem/1.35 var(--sans)}
 .papers .flag{font-size:.86rem;font-weight:650;line-height:1.5;color:var(--accent)}
 .papers .lead{padding:20px 0 22px}
@@ -203,8 +198,6 @@ html:has(.find:not([hidden])){scroll-padding-top:104px}
 .papers .why{margin-top:5px}.papers .why b{font-weight:600}
 .papers .here{margin-top:5px;font-size:.92rem;color:var(--secondary)}
 .papers .here b{font-weight:500}.papers .here a{display:inline-block}
-.papers .read :is(h3 a,p,.by span,.flag){color:var(--secondary)}
-.papers .read>.tick{color:var(--ink)}
 .more{border-top:1px solid var(--rule)}
 .more ul{margin:0 0 12px;padding:0;list-style:none}
 .more li{padding:7px 0;line-height:1.45}
@@ -216,17 +209,15 @@ html:has(.find:not([hidden])){scroll-padding-top:104px}
 .more li a{color:var(--ink);text-decoration-color:var(--grey);text-decoration-thickness:1px;text-underline-offset:.2em}
 @media(min-width:76.01rem){.jump{display:none}}
 @media(max-width:52rem){
- .papers>li{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}
+ .papers>li{grid-template-columns:minmax(0,1fr)}
  .papers>li>*{grid-column:1/-1}
  .papers>li>.by{grid-area:auto/1;align-self:center}
  .by span{display:inline}.by span+span::before{content:"· "}
  .papers>li>.by+p{grid-row:auto}
- .papers>li>.tick{grid-area:var(--row,2)/2;margin:-6px 0;align-self:center}
- .papers>.lead{--row:3}
  .papers h3+.by+p{margin-top:4px}
  .words dl div{grid-template-columns:minmax(0,1fr)}
  .find{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:8px 0 6px}
- .find input[type=search]{grid-column:1/-1}.find .tick{font-size:.84rem}
+ .find :is(input[type=search],select){grid-column:1/-1}
  html:has(.find:not([hidden])){scroll-padding-top:140px}
 }
 footer{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:56px;padding:20px 0 40px;border-top:1px solid var(--rule);font-size:.9rem}

@@ -9,7 +9,6 @@
 <div class="find" id="find" hidden>
 <input type="search" id="q" aria-label="Search the papers" placeholder="Author, title or topic" autocomplete="off">
 <select id="kind" aria-label="Which papers to show"><option value="">All papers</option><option value="full">Worth reading in full</option><optgroup label="By type"><option value="measured">Measured</option><option value="model">Modelled</option><option value="lca">Life-cycle study</option><option value="system">System design</option><option value="trial">Trial with people</option><option value="review">Review</option><option value="theory">Theory</option><option value="data">Data analysis</option><option value="method">Method</option><option value="opinion">Position paper</option><option value="model-card">Model report</option></optgroup></select>
-<label class="tick" for="unread"><input type="checkbox" id="unread"> Hide what I’ve read</label>
 <p><span id="count" role="status"></span> <button type="button" id="all" hidden>Show all papers</button></p>
 </div>
 <details class="jump"><summary>Jump to a question</summary><ul>@BIB_CONTENTS@</ul></details>
@@ -45,6 +44,5 @@
 <h2 id="about">About this list</h2>
 <p>Most of these are preprints, so they may not have been peer reviewed. Another @BIB_OTHERS@ papers appear only in our research notes. They’re listed by title at the end of each group.</p>
 <p>This page covers papers. Company reports, datasets and standards are cited next to each grade in <a href="./disclosure-index.html">All the data</a> and in <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">our list of data sources</a>.</p>
-<p>You can tick the papers with notes. What you’ve ticked is saved in this browser only.</p>
 </main>
 <script src="./@BIB_SCRIPT@"></script>

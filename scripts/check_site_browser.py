@@ -409,10 +409,8 @@ def check_calculator(page):
 
 
 def check_bibliography(page):
-    """Search narrows the list and says so, a tick survives a reload, and a start link lands on its paper."""
+    """Search narrows the list and says so, and a start link lands on its paper."""
     page.goto(BASE + "bibliography.html")
-    page.evaluate("localStorage.clear()")
-    page.reload()
     total = page.locator(".papers > li:visible").count()
     page.locator("#q").fill("nvidia-smi yang")
     assert page.locator(".papers > li:visible").count() == 1 and page.get_by_text("1 paper matches.").wait_for() is None
@@ -421,19 +419,8 @@ def check_bibliography(page):
     page.locator("#q").fill("")
     page.locator("#kind").select_option("full")
     assert 0 < page.locator(".papers > li:visible").count() < total and page.locator(".papers > li:visible:not([data-kind~=full])").count() == 0
-    last = page.locator(".papers > li:visible .tick input").last
-    last.check()
-    assert last.evaluate("b => b.getBoundingClientRect().top > 0 && b.getBoundingClientRect().top < innerHeight"), "a tick must not scroll away"
-    last.uncheck()
     page.locator("#all").click()
     assert page.locator(".papers > li:visible").count() == total
-    page.locator(".papers > li .tick input").first.check()
-    page.reload()
-    assert page.locator(".papers > li .tick input").first.is_checked()
-    page.locator("#unread").check()
-    assert page.locator(".papers > li:visible").count() == total - 1
-    page.locator("#unread").uncheck()
-    page.evaluate("localStorage.clear()")
     page.locator("#q").fill("no such paper")
     page.evaluate("document.querySelector('.first a').click()")
     assert page.locator(page.locator(".first a").first.get_attribute("href")).is_visible()
