@@ -1,0 +1,4471 @@
+{
+ "_meta": {
+  "description": "Papers Gramly uses or cites. Entries with says and use have a note on the bibliography page. The others are cited only in research_notes/. Edit by hand, then run scripts/build_notes.py.",
+  "metadata_source": "Titles, authors and years: DataCite (arXiv records) and Crossref, retrieved 2027-01-01.",
+  "notes_basis": "says is written from the abstract, with AI help. use describes this repository.",
+  "license": "CC0 for titles, authors and years. MIT for our notes.",
+  "not_listed": {
+   "2606.18144": "Cited in data/opt_in_hardware.json for a GPU, but the paper is about robot memory. The citation needs checking."
+  }
+ },
+ "themes": [
+  {
+   "id": "answer",
+   "label": "Energy per answer",
+   "question": "How much does one answer use?",
+   "intro": "Most of these papers ran open models and measured them. Only Google’s measured the energy of a service used by the public."
+  },
+  {
+   "id": "meters",
+   "label": "What meters see",
+   "question": "What do power meters miss?",
+   "intro": "A sensor on the GPU, one on the server and a meter at the wall give three different answers. These papers explain the gaps, and what machines use while they wait. The last two split one GPU’s energy between the requests sharing it."
+  },
+  {
+   "id": "inside",
+   "label": "Inside a model",
+   "question": "Why do some models and prompts use more?",
+   "intro": "Reading weights, reading back the conversation, and doing the maths. These papers work out what each one costs, and what happens with long prompts and mixture-of-experts models."
+  },
+  {
+   "id": "hardware",
+   "label": "Chips and hosts",
+   "question": "Which chips, and how are they shared?",
+   "intro": "Chips that aren’t GPUs, guessing one chip from another, and the ways hosts split and schedule the work."
+  },
+  {
+   "id": "closed",
+   "label": "Closed models",
+   "question": "What can we know about closed models?",
+   "intro": "OpenAI, Anthropic and Google don’t publish the size of their main commercial models. These papers try to work it out from what the models say and how fast they say it."
+  },
+  {
+   "id": "agents",
+   "label": "Coding agents",
+   "question": "What do coding agents read and write?",
+   "intro": "Agents read far more than they write, and most of it is the same text again. So how much of it comes from cache can change the cost a lot."
+  },
+  {
+   "id": "less",
+   "label": "Doing it with less",
+   "question": "Can the same task take less?",
+   "intro": "A cheaper call isn’t a saving if the task fails and you run it again. These papers look at effort, smaller models and finished tasks, and at how cheaper AI can mean more AI."
+  },
+  {
+   "id": "where",
+   "label": "Where it runs",
+   "question": "Does it matter where it runs?",
+   "intro": "Grids differ a lot, so moving work sounds easy. These papers find out how much is left after delays, lost caches and who else uses the clean power."
+  },
+  {
+   "id": "making",
+   "label": "Making and training",
+   "question": "What about building and training?",
+   "intro": "Emissions from making the chips and training the models, and the few companies that publish them."
+  },
+  {
+   "id": "people",
+   "label": "What disclosure does",
+   "question": "Does publishing the numbers change anything?",
+   "intro": "How companies count AI emissions, what happens when people see them, and how much to trust a ranking."
+  },
+  {
+   "id": "sure",
+   "label": "How sure we are",
+   "question": "How sure can we be?",
+   "intro": "The statistics behind our ranges. If you know statistics, you could start here. If not, leave these for last."
+  }
+ ],
+ "papers": [
+  {
+   "id": "2508.15734",
+   "title": "Measuring the environmental impact of delivering AI at Google Scale",
+   "authors": [
+    "Elsworth, Cooper",
+    "Huang, Keguo",
+    "Patterson, David",
+    "Schneider, Ian",
+    "Sedivy, Robert",
+    "Goodman, Savannah",
+    "Townsend, Ben",
+    "Ranganathan, Parthasarathy",
+    "Dean, Jeff",
+    "Vahdat, Amin"
+   ],
+   "author_count": 12,
+   "year": 2025,
+   "theme": "answer",
+   "kind": "measured",
+   "says": "Google measured its production Gemini service. The median text prompt used 0.24 Wh, counting chips, processors, idle machines and cooling.",
+   "use": "Our idle allowance comes from its breakdown. It is also the method paper behind the Google figure we grade.",
+   "see": "METHODOLOGY.md",
+   "read": "how to draw a line around a real service: chips, processors, idle machines and cooling.",
+   "lead": true,
+   "part": "Measured on real hardware",
+   "start": [
+    1,
+    "Google’s own measurement of its public service: 0.24 Wh for the median text prompt. No other paper here measures the energy of one."
+   ]
+  },
+  {
+   "id": "2505.06371",
+   "title": "The ML.ENERGY Benchmark: Toward Automated Inference Energy Measurement and Optimization",
+   "authors": [
+    "Chung, Jae-Won",
+    "Ma, Jeff J.",
+    "Wu, Ruofan",
+    "Liu, Jiachen",
+    "Kweon, Oh Jun",
+    "Xia, Yuxuan",
+    "Wu, Zhiyu",
+    "Chowdhury, Mosharaf"
+   ],
+   "author_count": 8,
+   "year": 2025,
+   "theme": "answer",
+   "kind": "measured",
+   "says": "A benchmark that runs models as a real service would and records GPU energy, with 40 model architectures across six tasks.",
+   "use": "Much of our energy model for open models is fitted to its data.",
+   "see": "METHODOLOGY.md",
+   "read": "how to set up a fair energy test of a model as it is served."
+  },
+  {
+   "id": "2601.22076",
+   "title": "Where Do the Joules Go? Diagnosing Inference Energy Consumption",
+   "authors": [
+    "Chung, Jae-Won",
+    "Wu, Ruofan",
+    "Ma, Jeff J.",
+    "Chowdhury, Mosharaf"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "answer",
+   "kind": "measured",
+   "says": "1,858 configurations of 46 models on H100 and B200 GPUs. Energy can differ by a factor of 25 between types of task.",
+   "use": "We fit our estimates to these readings, and use its image and video results to say what we leave out.",
+   "see": "METHODOLOGY.md",
+   "read": "which choices move energy most, and why.",
+   "start": [
+    2,
+    "What moves energy most: the task, the model or the load. The type of task alone can change it by a factor of 25."
+   ]
+  },
+  {
+   "id": "2610.14389",
+   "title": "Measuring the Inference Energy Efficiency of Open-Weight LLMs across Benchmarks, Reasoning Modes, and Hardware",
+   "authors": [
+    "Yang, Zeyu",
+    "Armour, Wes"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "answer",
+   "kind": "measured",
+   "says": "86 open models on seven benchmarks and six machines. Turning thinking on raised energy about 3.7 times on average.",
+   "use": "It shows that thinking raises cut-off answers from 3% to 17%. We use that in our rough range for retries.",
+   "see": "METHODOLOGY.md"
+  },
+  {
+   "id": "2512.03024",
+   "title": "TokenPowerBench: Benchmarking the Power Consumption of LLM Inference",
+   "authors": [
+    "Niu, Chenxu",
+    "Zhang, Wei",
+    "Li, Jie",
+    "Zhao, Yongjian",
+    "Wang, Tongyang",
+    "Wang, Xi",
+    "Chen, Yong"
+   ],
+   "author_count": 7,
+   "year": 2025,
+   "theme": "answer",
+   "kind": "measured",
+   "says": "An open tool that reads GPU, server and system power and splits it between reading the prompt and writing the answer.",
+   "use": "We check how our 70B estimate grows with context against its ratio of about three.",
+   "see": "reports/Accuracy deep research.md"
+  },
+  {
+   "id": "2601.22362",
+   "title": "Understanding Efficiency: Quantization, Batching, and Serving Strategies in LLM Energy Use",
+   "authors": [
+    "Delavande, Julien",
+    "Pierrard, Regis",
+    "Luccioni, Sasha"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "answer",
+   "kind": "measured",
+   "says": "Number format, batching and request timing on H100 GPUs. Spacing requests well cut energy per request to as little as a hundredth.",
+   "use": "We considered fitting to it, but its answer lengths vary too much.",
+   "see": "reports/Dense model energy calibration data.md"
+  },
+  {
+   "id": "2604.09048",
+   "title": "Watt Counts: Energy-Aware Benchmark for Sustainable LLM Inference on Heterogeneous GPU Architectures",
+   "authors": [
+    "Argerich, Mauricio Fadel",
+    "Fürst, Jonathan",
+    "Patiño-Martínez, Marta"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "answer",
+   "kind": "measured",
+   "says": "Over 5,000 runs of 50 models on ten NVIDIA GPUs. The best GPU changes with the model and the load.",
+   "use": "We use it for GPUs that we only offer as an option. It could also test how we move estimates between chips.",
+   "see": "reports/Hardware and precision scaling.md"
+  },
+  {
+   "id": "2601.09527",
+   "title": "Private LLM Inference on Consumer Blackwell GPUs: A Practical Guide for Cost-Effective Local Deployment in SMEs",
+   "authors": [
+    "Knoop, Jonathan",
+    "Holtmann, Hendrik"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "answer",
+   "kind": "measured",
+   "says": "Consumer NVIDIA cards running four open models. A 4-bit format cut energy by 41% against 16-bit.",
+   "use": "It shows that using a quarter of the bits doesn’t cut energy to a quarter.",
+   "see": "reports/Related work flaws and improvements.md"
+  },
+  {
+   "id": "2606.21869",
+   "title": "The Language-Energy Divide: Measuring Energy Costs of Multilingual LLM Inference",
+   "authors": [
+    "Deng, Naihao",
+    "Shen, Alissa",
+    "Feng, Yiming",
+    "Nwatu, Joan",
+    "Chung, Jae-Won",
+    "Chowdhury, Mosharaf",
+    "Chen, Yulong",
+    "Mihalcea, Rada"
+   ],
+   "author_count": 8,
+   "year": 2026,
+   "theme": "answer",
+   "kind": "measured",
+   "says": "Energy per token differed by up to 8.3 times between languages, and the same set of requests by up to 179 times.",
+   "use": "Our estimates don’t account for language. Nothing we publish relies on this yet.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "2311.16863",
+   "title": "Power Hungry Processing: Watts Driving the Cost of AI Deployment?",
+   "authors": [
+    "Luccioni, Alexandra Sasha",
+    "Jernite, Yacine",
+    "Strubell, Emma"
+   ],
+   "author_count": 3,
+   "year": 2023,
+   "theme": "answer",
+   "kind": "measured",
+   "says": "Compared models built for one task with general ones. The general ones used orders of magnitude more energy for the same job.",
+   "use": "We cite its figure for fine-tuning in our report on training emissions.",
+   "see": "reports/Amortised model training per token.md"
+  },
+  {
+   "id": "2509.20241",
+   "title": "Energy Use of AI Inference, Efficiency Pathways, and Test-Time Scaling",
+   "authors": [
+    "Oviedo, Felipe",
+    "Kazhamiaka, Fiodar",
+    "Choukse, Esha",
+    "Kim, Allen",
+    "Luers, Amy",
+    "Nakagawa, Melanie",
+    "Bianchini, Ricardo",
+    "Ferres, Juan M. Lavista"
+   ],
+   "author_count": 8,
+   "year": 2025,
+   "theme": "answer",
+   "kind": "model",
+   "says": "Microsoft estimates a median of 0.31 Wh per query for very large models on H100 servers, and 13 times more for long reasoning.",
+   "use": "It is behind Azure’s grade for energy per request. Microsoft’s own page says 0.34 Wh. We grade it as modelled, not metered.",
+   "see": "docs/disclosure-index.html",
+   "part": "Estimates and tools"
+  },
+  {
+   "id": "2611.31960",
+   "title": "Typical-query energy figures mislead institutional AI electricity demand",
+   "authors": [
+    "Garland, Nathan",
+    "Heneghan, Ryan"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "answer",
+   "kind": "model",
+   "says": "Multiplying one “typical” query by the number of prompts understates an institution’s electricity about 3.4 times, and could reach 15 times by 2030.",
+   "use": "It supports our choice to add up every call instead of using an average query.",
+   "see": "reports/Narrowing closed model emission ranges.md"
+  },
+  {
+   "id": "10.21105/joss.07471",
+   "title": "EcoLogits: Evaluating the Environmental Impacts of Generative AI",
+   "authors": [
+    "Rincé, Samuel",
+    "Banse, Adrien"
+   ],
+   "author_count": 2,
+   "year": 2025,
+   "venue": "Journal of Open Source Software",
+   "theme": "answer",
+   "kind": "model",
+   "says": "The paper behind EcoLogits, an open library that estimates the impact of calls to AI services.",
+   "use": "We score it next to our own estimates on the same readings. We also use its formula as a fallback, and some of its server figures.",
+   "see": "docs/lab/calibration.html"
+  },
+  {
+   "id": "2410.02950",
+   "title": "LLMCO2: Advancing Accurate Carbon Footprint Prediction for LLM Inferences",
+   "authors": [
+    "Fu, Zhenxiao",
+    "Chen, Fan",
+    "Zhou, Shan",
+    "Li, Haitong",
+    "Jiang, Lei"
+   ],
+   "author_count": 5,
+   "year": 2024,
+   "theme": "answer",
+   "kind": "model",
+   "says": "A neural network that predicts the carbon of a request, treating the prompt and the answer separately.",
+   "use": "We cite it as a tool that reports an average error but no range.",
+   "see": "reports/Audit research agenda evidence.md"
+  },
+  {
+   "id": "2609.33965",
+   "title": "Greenpixie's AI Token Methodology: Assessing the Energy, Water and CO2-eq Impact of AI Tokens for Open and Closed Weight Models",
+   "authors": [
+    "Horswill, Joshua",
+    "Hunter, Ross",
+    "Clifford, Matt",
+    "Hall, James"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "answer",
+   "kind": "model",
+   "says": "Greenpixie’s method for energy, carbon and water per token. It measures open models, then groups closed ones by name and expected performance.",
+   "use": "We compare its way of grouping closed models with ours, and explain why we don’t add training as a percentage.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "2312.02741",
+   "title": "Part-time Power Measurements: nvidia-smi's Lack of Attention",
+   "authors": [
+    "Yang, Zeyu",
+    "Adamek, Karel",
+    "Armour, Wesley"
+   ],
+   "author_count": 3,
+   "year": 2023,
+   "theme": "meters",
+   "kind": "measured",
+   "says": "Tested over 70 NVIDIA GPUs. On the A100 and H100, the built-in sensor watches only a quarter of the time.",
+   "use": "It is one reason we treat GPU sensor readings with care, especially for short runs.",
+   "see": "reports/Audit research agenda evidence.md",
+   "read": "how a sensor’s sampling biases an energy reading.",
+   "lead": true,
+   "start": [
+    3,
+    "Why the GPU’s own power sensor can mislead you. On an A100 or H100 it watches only a quarter of the time."
+   ]
+  },
+  {
+   "id": "2612.41490",
+   "title": "One Run, Several Meters: How LLM-Inference Energy Is Measured and What That Does to Joules per Token",
+   "authors": [
+    "Kliukovkin, Georgii"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "theme": "meters",
+   "kind": "measured",
+   "says": "One desktop, the same runs, several meters. A second program reading the GPU’s energy counter can make the first one read too low.",
+   "use": "We test how our GPU power estimate rises with load on its readings. We score only the GPU, not the whole machine.",
+   "see": "reports/Server power validation.md"
+  },
+  {
+   "id": "2609.29707",
+   "title": "Where Does the Energy Go? Profiling LLM Agent Inference on Blackwell GPUs",
+   "authors": [
+    "Luo, Qi",
+    "Li, Kunlin",
+    "Wang, Ziwen",
+    "Wang, Dongsheng",
+    "Chen, Yun"
+   ],
+   "author_count": 5,
+   "year": 2026,
+   "theme": "meters",
+   "kind": "measured",
+   "says": "Coding agents on a two-GPU server. Reading only the GPUs missed 48% to 80% of the energy.",
+   "use": "We used it to estimate a whole server’s power from its GPUs. We also test light loads on it, so that test isn’t fully independent.",
+   "see": "reports/Light load validation.md",
+   "read": "what GPU readings leave out when agents run."
+  },
+  {
+   "id": "2604.04745",
+   "title": "The Energy Cost of Execution-Idle in GPU Clusters",
+   "authors": [
+    "Lei, Yiran",
+    "Fernandez, Jared",
+    "Kypriotis, Vasilis",
+    "Skarlatos, Dimitrios",
+    "Strubell, Emma",
+    "Sherry, Justine",
+    "Vosler, Daniel"
+   ],
+   "author_count": 7,
+   "year": 2026,
+   "theme": "meters",
+   "kind": "measured",
+   "says": "In a real cluster, GPUs waiting with work loaded used 10.7% of the energy.",
+   "use": "It shows why our idle allowance can be too small for quiet services.",
+   "see": "METHODOLOGY.md",
+   "read": "why a GPU that holds work but does nothing still costs a lot.",
+   "start": [
+    4,
+    "What GPUs use while they wait: 10.7% of the energy in one real cluster."
+   ]
+  },
+  {
+   "id": "2605.23918",
+   "title": "The Model Parking Tax: Configuration-Induced Idle Power in GPU LLM Inference Serving",
+   "authors": [
+    "Vadari, Sai Sathvik"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "theme": "meters",
+   "kind": "measured",
+   "says": "Seventeen days of H100 readings, plus tests on four GPU types. Keeping a GPU session open adds 26 to 67 W while nothing runs.",
+   "use": "We use its waiting power in an optional calculation for whole servers. No default estimate uses it.",
+   "see": "reports/Server power validation.md"
+  },
+  {
+   "id": "2611.22160",
+   "title": "Collecting Infrastructure-Level Measures for Energy Analysis in Modern Computing Infrastructures",
+   "authors": [
+    "Pasianotto, Isac",
+    "Cozzini, Stefano",
+    "Tosato, Niccolo"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "meters",
+   "kind": "measured",
+   "says": "A month of readings, every second, across a research data centre in Trieste.",
+   "use": "We test our month-long server estimate on it. That server was mostly idle, and we come out far too low.",
+   "see": "reports/Light load validation.md"
+  },
+  {
+   "id": "2604.07345",
+   "title": "Measurement of Generative AI Workload Power Profiles for Whole-Facility Data Center Infrastructure Planning",
+   "authors": [
+    "Vercellino, Roberto",
+    "Willard, Jared",
+    "Campos, Gustavo",
+    "Pereira, Weslley da Silva",
+    "Hull, Olivia",
+    "Selensky, Matthew",
+    "Mueller, Juliane"
+   ],
+   "author_count": 7,
+   "year": 2026,
+   "venue": "Advances in Applied Energy",
+   "doi": "10.1016/j.adapen.2026.100320",
+   "theme": "meters",
+   "kind": "measured",
+   "says": "Power of H100 jobs read ten times a second, then scaled up to a whole data centre.",
+   "use": "We use its public data to test whether our load curve works on another machine.",
+   "see": "studies/kestrel/README.md"
+  },
+  {
+   "id": "2507.16781",
+   "title": "Cooling Matters: Benchmarking Large Language Models and Vision-Language Models on Liquid-Cooled Versus Air-Cooled H100 GPU Systems",
+   "authors": [
+    "Latif, Imran",
+    "Shafique, Muhammad Ali",
+    "Ullah, Hayat",
+    "Newkirk, Alex C.",
+    "Yu, Xi",
+    "Munir, Arslan"
+   ],
+   "author_count": 6,
+   "year": 2025,
+   "venue": "IEEE Transactions on Cloud Computing",
+   "doi": "10.1109/TCC.2026.3700971",
+   "theme": "meters",
+   "kind": "measured",
+   "says": "Two servers with eight H100 GPUs each, one cooled by air and one by liquid. The liquid-cooled one did more work per watt.",
+   "use": "We test our step from GPU power to server power on both.",
+   "see": "reports/Light load validation.md"
+  },
+  {
+   "id": "2610.38315",
+   "title": "LLM-PowerTrace: A Dataset of Time-Resolved GPU Power Traces for AI Compute",
+   "authors": [
+    "Wang, Jiansheng",
+    "Singh, Jaskeerat",
+    "Xu, Haochen",
+    "Li, Xinyi",
+    "Yan, Mingyuan",
+    "Liu, Shaohui",
+    "Li, Yuzhuo",
+    "Chen, Yize",
+    "Cui, Wenqi"
+   ],
+   "author_count": 9,
+   "year": 2026,
+   "theme": "meters",
+   "kind": "measured",
+   "says": "GPU power every tenth of a second during training and inference, released as open data.",
+   "use": "We use its mixture-of-experts runs to check our estimate of how many experts are active.",
+   "see": "reports/Continuous sparse routing.md"
+  },
+  {
+   "id": "2612.12118",
+   "title": "The MIT AI Systems Dataset: Environmental, Compute, and Workload Traces",
+   "authors": [
+    "Luszczek, Piotr",
+    "Burrill, Daniel J.",
+    "Bergeron, William",
+    "Gadepally, Vijay",
+    "Hubbell, Matthew",
+    "Anderson, LaToya",
+    "Arcand, William",
+    "Bestor, David",
+    "Bonn, Alexander",
+    "Byun, Chansup"
+   ],
+   "author_count": 19,
+   "year": 2026,
+   "theme": "meters",
+   "kind": "measured",
+   "says": "Months of power, cooling and workload readings from a supercomputing centre, shared under a signed agreement.",
+   "use": "We list it as a source for future checks. You have to sign an agreement to get the data.",
+   "see": "reports/Server and facility electricity.md"
+  },
+  {
+   "id": "2308.12908",
+   "title": "POLCA: Power Oversubscription in LLM Cloud Providers",
+   "authors": [
+    "Patel, Pratyush",
+    "Choukse, Esha",
+    "Zhang, Chaojie",
+    "Goiri, Íñigo",
+    "Warrier, Brijesh",
+    "Mahalingam, Nithish",
+    "Bianchini, Ricardo"
+   ],
+   "author_count": 7,
+   "year": 2023,
+   "theme": "meters",
+   "kind": "both",
+   "says": "Microsoft finds that AI inference clusters have power to spare. In simulation, they could hold 30% more servers.",
+   "use": "It gives a production reading of how much of a server’s power goes to its GPUs.",
+   "see": "reports/Audit research agenda evidence.md"
+  },
+  {
+   "id": "2608.00026",
+   "title": "JouleShare: Request-Level Energy Attribution for Batched LLM Serving",
+   "authors": [
+    "Luo, Qi",
+    "Li, Kunlin",
+    "Wang, Ziwen",
+    "Wang, Dongsheng",
+    "Chen, Yun"
+   ],
+   "author_count": 5,
+   "year": 2026,
+   "theme": "meters",
+   "kind": "measured",
+   "says": "When requests share a GPU, splitting its energy by token count gives shares far from fair ones.",
+   "use": "It came before the StepSplit paper below, whose data we test on.",
+   "see": "reports/Shared batch check.md"
+  },
+  {
+   "id": "2611.13802",
+   "title": "Scaling Shapley Energy Attribution to Large LLM Batches",
+   "authors": [
+    "Luo, Qi",
+    "Wang, Ziwen",
+    "Li, Kunlin",
+    "Liu, Changxi",
+    "Chen, Yun"
+   ],
+   "author_count": 5,
+   "year": 2026,
+   "theme": "meters",
+   "kind": "measured",
+   "says": "StepSplit separates the energy everyone shares from the energy one request causes, and checks it with 529,513 GPU runs.",
+   "use": "We test our own split between shared and private energy on its data.",
+   "see": "reports/Shared batch check.md"
+  },
+  {
+   "id": "2610.39621",
+   "title": "The Real Cost of Context: Predicting Compute Time and Energy Consumption in LLM Prefill and Decode Phases",
+   "authors": [
+    "Krupp, Lars",
+    "Geißler, Daniel",
+    "Calatrava-Nicolas, Francisco M.",
+    "Fritsch, Stefan Gerd",
+    "Lukowicz, Paul",
+    "Karolus, Jakob"
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "inside",
+   "kind": "measured",
+   "says": "Energy grows in a straight line with the answer, but faster than that with the prompt.",
+   "use": "From its fit for one model, we work out that energy per prompt token doubles at about 35,000 tokens.",
+   "see": "reports/Accuracy deep research.md",
+   "read": "how to separate the cost of reading a prompt from the cost of writing an answer.",
+   "lead": true,
+   "part": "Prompts, answers and weights",
+   "start": [
+    5,
+    "Energy grows in a straight line with the answer, but faster than that with the prompt."
+   ]
+  },
+  {
+   "id": "2611.03330",
+   "title": "The SIMPLE Law for Energy Cost of LLM Inference",
+   "authors": [
+    "Cavagna, Hiari Pizzini",
+    "Proia, Andrea",
+    "Cesarini, Daniele",
+    "Kiziltan, Zeynep",
+    "Bartolini, Andrea"
+   ],
+   "author_count": 5,
+   "year": 2026,
+   "theme": "inside",
+   "kind": "model",
+   "says": "A four-number formula for dense models. Each token makes the next one use more, because the model rereads a longer KV cache.",
+   "use": "It is one of two papers behind our cost for rereading the KV cache. We also compare our formula with theirs.",
+   "see": "reports/Model validation.md",
+   "read": "a formula short enough to check by hand."
+  },
+  {
+   "id": "2610.28576",
+   "title": "The Token-Energy Law of LLM Decode: Active Bytes and Realized Time Account for Joules per Token",
+   "authors": [
+    "Niu, Chenxu",
+    "Sencer, Batuhan",
+    "Zhang, Wei",
+    "Chen, Yong"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "inside",
+   "kind": "measured",
+   "says": "Explains energy per token with two things: the bytes read and the time taken. Three models on two generations of NVIDIA GPU.",
+   "use": "It is one of two papers behind our cost for rereading the KV cache. We also check our Inside a model page against it.",
+   "see": "docs/inside.html"
+  },
+  {
+   "id": "2602.05695",
+   "title": "SweetSpot: An Analytical Model for Predicting Energy Efficiency of LLM Inference",
+   "authors": [
+    "Cavagna, Hiari Pizzini",
+    "Proia, Andrea",
+    "Madella, Giacomo",
+    "Esposito, Giovanni B.",
+    "Antici, Francesco",
+    "Cesarini, Daniele",
+    "Kiziltan, Zeynep",
+    "Bartolini, Andrea"
+   ],
+   "author_count": 8,
+   "year": 2026,
+   "theme": "inside",
+   "kind": "model",
+   "says": "A formula for the prompt and answer lengths where a token costs least, tested on models of 1B to 9B parameters.",
+   "use": "We ran our estimates against its readings for 13 models on an H100.",
+   "see": "reports/SweetSpot GPU validation.md"
+  },
+  {
+   "id": "2608.28044",
+   "title": "Characterization of Request and Token Energy Costs for LLM Inference Workloads on GPU Platforms",
+   "authors": [
+    "Vellaisamy, Prabhu",
+    "Lam, Vanessa",
+    "Blanton, Shawn",
+    "Shen, John Paul"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "inside",
+   "kind": "measured",
+   "says": "Splits a request into a fixed cost and a cost per step. Longer answers look cheaper per token while using more in total.",
+   "use": "We check only the direction: our saving from batching also shrinks as the context grows. For dense models, ours is much larger than its readings.",
+   "see": "reports/Model validation.md"
+  },
+  {
+   "id": "2607.26571",
+   "title": "From Tokens to Watt-hours: Analytical Energy Estimation for LLM Inference on Modern GPUs",
+   "authors": [
+    "Vartziotis, Tina",
+    "Kosteli, Rodopi",
+    "Vartziotis, Elli",
+    "Dasoulas, George",
+    "Keckeisen, Michael",
+    "Skianis, Konstantinos",
+    "Kotsopoulos, Sotirios",
+    "Dominici, Francesca"
+   ],
+   "author_count": 8,
+   "year": 2026,
+   "theme": "inside",
+   "kind": "model",
+   "says": "A formula for H100 energy that separates maths from reading memory.",
+   "use": "We cite it to show how little testing these tools get: four points, with errors of 4.7% to 27.2%.",
+   "see": "reports/Audit research agenda evidence.md"
+  },
+  {
+   "id": "2610.19819",
+   "title": "The Cost of Context: Profiling the Energy Footprint of Input Tokens in Large Language Models",
+   "authors": [
+    "Ruf, Boris",
+    "Detyniecki, Marcin"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "inside",
+   "kind": "measured",
+   "says": "Reads the cost of prompts up to 112,000 tokens, with and without an optimised server.",
+   "use": "We cross-check against its plain server. We don’t use its figures for the optimised one, which look too low to be possible.",
+   "see": "reports/Accuracy deep research.md"
+  },
+  {
+   "id": "2603.17280",
+   "title": "The 1/W Law: An Analytical Study of Context-Length Routing Topology and GPU Generation Gains for LLM Inference Energy Efficiency",
+   "authors": [
+    "Chen, Huamin",
+    "Liu, Xunzhuo",
+    "Liu, Yuhan",
+    "Jiang, Junchen",
+    "He, Bowei",
+    "Liu, Xue"
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "inside",
+   "kind": "model",
+   "says": "Argues that tokens per watt halve each time the context window doubles. It is worked out on paper, with no new readings.",
+   "use": "It is one of two sources for assuming that a busy GPU draws about 86% of its power limit.",
+   "see": "token_carbon.py"
+  },
+  {
+   "id": "2510.08055",
+   "title": "From Tokens to Layers: Redefining Stall-Free Scheduling for MoE Serving with Layered Prefill",
+   "authors": [
+    "Lee, Gunjun",
+    "Kim, Jiwon",
+    "Park, Jaiyoung",
+    "Lee, Younjoo",
+    "Ahn, Jung Ho"
+   ],
+   "author_count": 5,
+   "year": 2025,
+   "theme": "inside",
+   "kind": "system",
+   "says": "Reads long prompts layer by layer on mixture-of-experts models, cutting energy per token by up to 22%.",
+   "use": "We fitted our curve for how many experts a busy server uses to one of its tables.",
+   "see": "docs/inside.html"
+  },
+  {
+   "id": "2605.14249",
+   "title": "EnergyLens: Predictive Energy-Aware Exploration for Multi-GPU LLM Inference Optimization",
+   "authors": [
+    "Song, Zhiye",
+    "Lee, Kyungmi",
+    "Lee, Eun Kyung",
+    "Zhang, Xin",
+    "Eilam, Tamar",
+    "Chandrakasan, Anantha P."
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "inside",
+   "kind": "model",
+   "says": "Predicts energy when a model is spread over several GPUs, including mixture-of-experts models.",
+   "use": "We cite it on how uneven expert use leaves GPUs waiting. Our own GPU count adjustment comes from ML.ENERGY runs.",
+   "see": "reports/Hardware and precision scaling.md"
+  },
+  {
+   "id": "2512.12801",
+   "title": "Fine-Grained Energy Prediction For Parallellized LLM Inference With PIE-P",
+   "authors": [
+    "Dutt, Anurag",
+    "Choi, Young Won",
+    "Sil, Avirup",
+    "Gandhi, Anshul",
+    "Balasubramanian, Aruna",
+    "Balasubramanian, Niranjan"
+   ],
+   "author_count": 6,
+   "year": 2025,
+   "theme": "inside",
+   "kind": "model",
+   "says": "Predicts energy on several GPUs, including what they use to talk to each other.",
+   "use": "We cite it as a limit on our GPU count check. We didn’t use its figures.",
+   "see": "reports/GPU count validation.md"
+  },
+  {
+   "id": "2610.40287",
+   "title": "Only Accepted Tokens Count: An Energy Accounting of Speculative Decoding Under Latency Targets",
+   "authors": [
+    "Ma, Bole",
+    "Afzal, Ayesha",
+    "Eitzinger, Jan",
+    "Koestler, Harald",
+    "Wellein, Gerhard"
+   ],
+   "author_count": 5,
+   "year": 2026,
+   "theme": "inside",
+   "kind": "measured",
+   "says": "Speculative decoding saves energy only when enough guesses are kept. In large batches it can cost more.",
+   "use": "It is the main source for our speculative decoding ranges.",
+   "see": "docs/calculator.html",
+   "part": "Speculative decoding"
+  },
+  {
+   "id": "2602.09113",
+   "title": "Benchmarking the Energy Savings with Speculative Decoding Strategies",
+   "authors": [
+    "Dutta, Rohit",
+    "Koley, Paramita",
+    "Poddar, Soham",
+    "Misra, Janardan",
+    "Podder, Sanjay",
+    "Balani, Naveen",
+    "Ghosh, Saptarshi",
+    "Ganguly, Niloy"
+   ],
+   "author_count": 8,
+   "year": 2026,
+   "theme": "inside",
+   "kind": "measured",
+   "says": "Compares ways of doing speculative decoding across models and tasks. Its first table has both savings and losses.",
+   "use": "That table sets our range for small draft models, and our worst case for the EAGLE method.",
+   "see": "token_carbon.py"
+  },
+  {
+   "id": "2610.38981",
+   "title": "Why Speculative Decoding Works Better Than Predicted on Sparse MoE Models",
+   "authors": [
+    "Ranjan, Ekagra",
+    "Teru, Komal K.",
+    "Venkitesh, Bharat",
+    "Locatelli, Acyr"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "inside",
+   "kind": "measured",
+   "says": "Speculative decoding on ten mixture-of-experts models. Recent ones gain most in small batches, not in medium ones as theory predicted.",
+   "use": "It helps explain why these models use more than our maths predicts.",
+   "see": "reports/Dense model energy calibration data.md"
+  },
+  {
+   "id": "2604.10852",
+   "title": "The xPU-athalon: Quantifying the Competition of AI Acceleration",
+   "authors": [
+    "Golden, Alicia",
+    "Wu, Carole-Jean",
+    "Wei, Gu-Yeon",
+    "Brooks, David"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "hardware",
+   "kind": "measured",
+   "says": "Puts Cerebras, SambaNova, Groq, Gaudi and Google chips next to GPUs. Idle chips drew 30% of their power limit on Gaudi, 40% on SambaNova and 80% on Cerebras, against 20% on GPUs.",
+   "use": "Our idle power for Cerebras and SambaNova comes from here. For Gaudi we assume 45%, above the paper’s figure.",
+   "see": "reports/Non-GPU accelerators.md",
+   "read": "how very different chips compare in one study.",
+   "lead": true,
+   "part": "The chips"
+  },
+  {
+   "id": "2610.07094",
+   "title": "Evaluating Inference Compute for Generative AI: A Framework for Enterprise Workloads",
+   "authors": [
+    "Ali, Abbas Raza",
+    "Siddiqui, Muhammad Ajmal",
+    "Zahid, Moona"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "hardware",
+   "kind": "model",
+   "says": "Argues that agents favour chips with very fast memory, because they run one request at a time.",
+   "use": "We cite it in our review of chips that aren’t GPUs.",
+   "see": "reports/Non-GPU accelerators.md"
+  },
+  {
+   "id": "2405.07518",
+   "title": "SambaNova SN40L: Scaling the AI Memory Wall with Dataflow and Composition of Experts",
+   "authors": [
+    "Prabhakar, Raghu",
+    "Sivaramakrishnan, Ram",
+    "Gandhi, Darshan",
+    "Du, Yun",
+    "Wang, Mingran",
+    "Song, Xiangyu",
+    "Zhang, Kejie",
+    "Gao, Tianren",
+    "Wang, Angela",
+    "Li, Karen"
+   ],
+   "author_count": 30,
+   "year": 2024,
+   "theme": "hardware",
+   "kind": "system",
+   "says": "SambaNova describes its SN40L chip and the three layers of memory around it.",
+   "use": "We use it for the chip’s 500 W power limit and its memory. The rack’s 10 kW comes from the vendor.",
+   "see": "reports/Non-GPU accelerators.md"
+  },
+  {
+   "id": "2501.00210",
+   "title": "Debunking the CUDA Myth Towards GPU-based AI Systems",
+   "authors": [
+    "Lee, Yunjae",
+    "Lim, Juntaek",
+    "Bang, Jehyeon",
+    "Cho, Eunyeong",
+    "Jeong, Huijong",
+    "Kim, Taesu",
+    "Kim, Hyungjun",
+    "Lee, Joonhyung",
+    "Im, Jinseop",
+    "Hwang, Ranggi"
+   ],
+   "author_count": 13,
+   "year": 2024,
+   "theme": "hardware",
+   "kind": "measured",
+   "says": "Intel’s Gaudi 2 next to NVIDIA’s A100. Energy efficiency was comparable.",
+   "use": "We use it for Gaudi, which we only offer as an option.",
+   "see": "data/opt_in_hardware.json"
+  },
+  {
+   "id": "2506.12708",
+   "title": "Serving Large Language Models on Huawei CloudMatrix384",
+   "authors": [
+    "Zuo, Pengfei",
+    "Lin, Huimin",
+    "Deng, Junbo",
+    "Zou, Nan",
+    "Yang, Xingkun",
+    "Diao, Yingyu",
+    "Gao, Weifeng",
+    "Xu, Ke",
+    "Chen, Zhangyu",
+    "Lu, Shirui"
+   ],
+   "author_count": 46,
+   "year": 2025,
+   "theme": "hardware",
+   "kind": "system",
+   "says": "Huawei describes a 384-chip machine, serves DeepSeek-R1 on it, and reports tokens per second for each chip.",
+   "use": "It supports our estimate for Huawei’s chip, which also rests on Huawei’s own figures.",
+   "see": "reports/AI chip energy and embodied data.md"
+  },
+  {
+   "id": "2611.02975",
+   "title": "Introducing Cluster Efficiency to LLM Serving: Pooling Economical Accelerators over Fast Interconnects",
+   "authors": [
+    "Jiang, Youhe",
+    "Glušac, Pavle",
+    "Yuan, Binhang",
+    "Yoneki, Eiko"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "hardware",
+   "kind": "measured",
+   "says": "32 Tenstorrent chips against a server with eight NVIDIA cards. They gave 1.07 to 2.24 times the tokens per dollar.",
+   "use": "We use it to show why two power readings can’t be compared unless the meters match.",
+   "see": "reports/Technical evidence.md"
+  },
+  {
+   "id": "2607.02391",
+   "title": "WattGPU: Predicting Inference Power and Latency on Unseen GPUs and LLMs",
+   "authors": [
+    "Argerich, Mauricio Fadel",
+    "Fürst, Jonathan",
+    "Patiño-Martínez, Marta"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "hardware",
+   "kind": "model",
+   "says": "Predicts power on GPUs it has never seen, from public data on the chip and the model.",
+   "use": "We list it as a baseline for predicting power on a chip nobody has tested.",
+   "see": "reports/Proprietary inference energy.md"
+  },
+  {
+   "id": "2612.11374",
+   "title": "Estimating the Energy of LLM Inference Services on Unmeasured GPUs",
+   "authors": [
+    "Argerich, Mauricio Fadel",
+    "Fürst, Jonathan",
+    "Patiño-Martínez, Marta"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "hardware",
+   "kind": "model",
+   "says": "The follow-up to WattGPU, which also handles quiet services where idle power dominates.",
+   "use": "We test our estimate against its load tests, from nearly idle to full.",
+   "see": "reports/Traffic validation.md"
+  },
+  {
+   "id": "2311.18677",
+   "title": "Splitwise: Efficient generative LLM inference using phase splitting",
+   "authors": [
+    "Patel, Pratyush",
+    "Choukse, Esha",
+    "Zhang, Chaojie",
+    "Shah, Aashaka",
+    "Goiri, Íñigo",
+    "Maleki, Saeed",
+    "Bianchini, Ricardo"
+   ],
+   "author_count": 7,
+   "year": 2023,
+   "theme": "hardware",
+   "kind": "system",
+   "says": "Splits prefill and decode onto different machines, because the two jobs need different things from the hardware.",
+   "use": "It is in our review of server power data, with two related Microsoft studies.",
+   "see": "reports/Server and facility electricity.md",
+   "read": "why reading a prompt and writing an answer want different hardware.",
+   "part": "Splitting and scheduling the work"
+  },
+  {
+   "id": "2601.08833",
+   "title": "Revisiting Disaggregated Large Language Model Serving for Performance and Energy Implications",
+   "authors": [
+    "Li, Jiaxi",
+    "Zhu, Yue",
+    "Lee, Eun Kyung",
+    "Nahrstedt, Klara"
+   ],
+   "author_count": 4,
+   "year": 2025,
+   "theme": "hardware",
+   "kind": "measured",
+   "says": "Tests prefill and decode on separate GPUs, and finds that it uses more energy than keeping them together.",
+   "use": "It is why we don’t assume that disaggregated serving saves energy.",
+   "see": "reports/Related work flaws and improvements.md"
+  },
+  {
+   "id": "2602.18755",
+   "title": "DualScale: Energy-Efficient Disaggregated LLM Serving via Phase-Aware Placement and DVFS",
+   "authors": [
+    "Basit, Omar",
+    "Liu, Yunzhao",
+    "Kong, Z. Jonny",
+    "Hu, Y. Charlie"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "hardware",
+   "kind": "system",
+   "says": "Changes GPU speed step by step in disaggregated serving, and saves up to 39% on prefill and 48% on decode.",
+   "use": "We point out that the saving is against another disaggregated system, not an ordinary one. Our report uses its old name, BiScale.",
+   "see": "reports/Related work flaws and improvements.md"
+  },
+  {
+   "id": "2408.00741",
+   "title": "DynamoLLM: Designing LLM Inference Clusters for Performance and Energy Efficiency",
+   "authors": [
+    "Stojkovic, Jovan",
+    "Zhang, Chaojie",
+    "Goiri, Íñigo",
+    "Torrellas, Josep",
+    "Choukse, Esha"
+   ],
+   "author_count": 5,
+   "year": 2024,
+   "theme": "hardware",
+   "kind": "system",
+   "says": "Adjusts GPU speed and the number of servers to the load. The authors report 53% less energy.",
+   "use": "It is in our review of server power data, next to Splitwise.",
+   "see": "reports/Server and facility electricity.md"
+  },
+  {
+   "id": "2508.19559",
+   "title": "Taming the Chaos: Coordinated Autoscaling for Heterogeneous and Disaggregated LLM Inference",
+   "authors": [
+    "Li, Rongzhi",
+    "Du, Ruogu",
+    "Chu, Zefang",
+    "Zhao, Sida",
+    "Han, Chunlei",
+    "Shi, Zuocheng",
+    "Shao, Yiwen",
+    "Han, Huanle",
+    "Huang, Long",
+    "Liu, Zherui"
+   ],
+   "author_count": 11,
+   "year": 2025,
+   "theme": "hardware",
+   "kind": "system",
+   "says": "ByteDance scales the prefill and decode parts of its service together, on tens of thousands of GPUs.",
+   "use": "It is the source for ByteDance’s chip grade in our rankings.",
+   "see": "docs/index.html"
+  },
+  {
+   "id": "2407.00079",
+   "title": "Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving",
+   "authors": [
+    "Qin, Ruoyu",
+    "Li, Zheming",
+    "He, Weiran",
+    "Zhang, Mingxing",
+    "Wu, Yongwei",
+    "Zheng, Weimin",
+    "Xu, Xinran"
+   ],
+   "author_count": 7,
+   "year": 2024,
+   "venue": "USENIX FAST 2025",
+   "theme": "hardware",
+   "kind": "system",
+   "says": "How Kimi’s host stores and shares the KV cache, with traces of real traffic.",
+   "use": "We replay its traces to see how much of a prompt can come from cache. It also supports Moonshot AI’s chip grade.",
+   "see": "reports/Comparable repositories and validation experiments.md"
+  },
+  {
+   "id": "2502.05043",
+   "title": "EcoServe: Designing Carbon-Aware AI Inference Systems",
+   "authors": [
+    "Li, Yueying",
+    "Hu, Zhanqiu",
+    "Choukse, Esha",
+    "Fonseca, Rodrigo",
+    "Suh, G. Edward",
+    "Gupta, Udit"
+   ],
+   "author_count": 6,
+   "year": 2025,
+   "theme": "hardware",
+   "kind": "system",
+   "says": "Plans AI servers for running and manufacturing emissions together, cutting carbon by up to 47%.",
+   "use": "We compare its manufacturing figure for memory with ours.",
+   "see": "reports/AI chip energy and embodied data.md"
+  },
+  {
+   "id": "2505.09598",
+   "title": "How Hungry is AI? Benchmarking Energy, Water, and Carbon Footprint of LLM Inference",
+   "authors": [
+    "Jegham, Nidhal",
+    "Abdelatti, Marwan",
+    "Koh, Chan Young",
+    "Elmoubarki, Lassad",
+    "Hendawi, Abdeltawab"
+   ],
+   "author_count": 5,
+   "year": 2025,
+   "theme": "closed",
+   "kind": "model",
+   "says": "Estimates energy, water and carbon for 30 models from how fast their services answer. The most energy-hungry come out above 29 Wh for a long prompt.",
+   "use": "We explain why its small error bars describe timing, not the unknown hardware.",
+   "see": "reports/Narrowing closed model emission ranges.md",
+   "read": "how outsiders estimate closed models from their speed.",
+   "lead": true,
+   "part": "Estimating the energy"
+  },
+  {
+   "id": "2612.15475",
+   "title": "CLEER-Text: An Empirical Framework for Estimating Closed-Model Inference Energy from Pruned Proxies",
+   "authors": [
+    "Jegham, Nidhal",
+    "Koh, Chan Young",
+    "Gamazaychikov, Boris",
+    "Luccioni, Sasha"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "closed",
+   "kind": "model",
+   "says": "Estimates a closed model’s energy from open models that resemble it.",
+   "use": "We compare the published results of this method, called CLEER, with our own ranges for closed models.",
+   "see": "reports/Narrowing closed model emission ranges.md"
+  },
+  {
+   "id": "2603.15699",
+   "title": "This Is Taking Too Long -- Investigating Time as a Proxy for Energy Consumption of LLMs",
+   "authors": [
+    "Krupp, Lars",
+    "Geißler, Daniel",
+    "Calatrava-Nicolas, Francisco M.",
+    "Banwari, Vishal",
+    "Lukowicz, Paul",
+    "Karolus, Jakob"
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "closed",
+   "kind": "measured",
+   "says": "Tests whether answer time reveals energy. It can point to the GPU, but the energy came out about 38% low.",
+   "use": "It supports treating speed as a rough clue to energy, never an exact figure.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "2403.06634",
+   "title": "Stealing Part of a Production Language Model",
+   "authors": [
+    "Carlini, Nicholas",
+    "Paleka, Daniel",
+    "Dvijotham, Krishnamurthy Dj",
+    "Steinke, Thomas",
+    "Hayase, Jonathan",
+    "Cooper, A. Feder",
+    "Lee, Katherine",
+    "Jagielski, Matthew",
+    "Nasr, Milad",
+    "Conmy, Arthur"
+   ],
+   "author_count": 14,
+   "year": 2024,
+   "theme": "closed",
+   "kind": "measured",
+   "says": "Recovered part of a hidden model through its public interface, including its exact width.",
+   "use": "It shows that a route to model size once worked. Providers have since restricted it.",
+   "see": "reports/Closed model sizes by family.md",
+   "read": "how much an interface can give away about the model behind it.",
+   "part": "Guessing the size"
+  },
+  {
+   "id": "2607.01313",
+   "title": "Black-Box Inference of LLM Architectural Properties with Restrictive API Access",
+   "authors": [
+    "Ellis, Christopher",
+    "Chaudhari, Shreyas",
+    "Wang, Mei-Yu",
+    "Barnes, Leighton",
+    "Fanti, Giulia",
+    "Moura, José M. F."
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "closed",
+   "kind": "measured",
+   "says": "Estimates width, depth and size from what interfaces still show. Average errors were 21%, 36% and 25% on open models.",
+   "use": "We explain why it doesn’t yet settle the size of GPT, Claude or Gemini.",
+   "see": "reports/Proprietary inference energy.md"
+  },
+  {
+   "id": "2604.24827",
+   "title": "Incompressible Knowledge Probes: Estimating Black-Box LLM Parameter Counts via Factual Capacity",
+   "authors": [
+    "Li, Bojie"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "theme": "closed",
+   "kind": "measured",
+   "says": "Guesses a model’s size from the obscure facts it knows, to within a factor of about three.",
+   "use": "It is one of several clues behind our size ranges for closed models, with speed, price and minimum sizes.",
+   "see": "reports/Closed model sizes by family.md"
+  },
+  {
+   "id": "2605.29223",
+   "title": "Inferring the Size of Large Language Models From Popular Text Memorization",
+   "authors": [
+    "Nikolic, Ivica"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "theme": "closed",
+   "kind": "measured",
+   "says": "Sets a minimum size from how well a model completes famous texts.",
+   "use": "We use it as a minimum size for closed models. Any total in our range below that minimum is raised to it.",
+   "see": "reports/Closed model sizes by family.md"
+  },
+  {
+   "id": "2608.00101",
+   "title": "Agentic Coding in the Wild: Characterizing GitHub Copilot Traces at Production Scale",
+   "authors": [
+    "Liu, Banruo",
+    "Qiu, Haoran",
+    "Goiri, Íñigo",
+    "Fonseca, Rodrigo",
+    "Bianchini, Ricardo",
+    "Choukse, Esha"
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "agents",
+   "kind": "measured",
+   "says": "819 million Copilot conversations. Within one turn, 90% of the prompt came from cache. Just after a change of model, only 6% did.",
+   "use": "We analyse its public dataset on our page about cache in coding sessions.",
+   "see": "studies/copilot/README.md",
+   "read": "what real sessions look like at scale.",
+   "lead": true,
+   "start": [
+    6,
+    "What agents read and write, from 819 million Copilot conversations. Most of each prompt comes from cache."
+   ]
+  },
+  {
+   "id": "2606.30560",
+   "title": "TraceLab: Characterizing Coding Agent Workloads for LLM Serving",
+   "authors": [
+    "Zhu, Kan",
+    "Jacob, Mathew",
+    "Ma, Chenxi",
+    "Pan, Yi",
+    "Wang, Stephanie",
+    "Krishnamurthy, Arvind",
+    "Kasikci, Baris"
+   ],
+   "author_count": 7,
+   "year": 2026,
+   "theme": "agents",
+   "kind": "measured",
+   "says": "About 4,300 real Claude Code and Codex sessions, released as open data.",
+   "use": "It shows that almost everything an agent reads, it has read before.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "2604.22750",
+   "title": "How Do AI Agents Spend Your Money? Analyzing and Predicting Token Consumption in Agentic Coding Tasks",
+   "authors": [
+    "Bai, Longju",
+    "Huang, Zhemin",
+    "Zeng, Huimin",
+    "Wang, Xingyao",
+    "Sun, Jiao",
+    "Chang, Kai-Wei",
+    "Mihalcea, Rada",
+    "Brynjolfsson, Erik",
+    "Pentland, Alex",
+    "Pei, Jiaxin"
+   ],
+   "author_count": 10,
+   "year": 2026,
+   "theme": "agents",
+   "kind": "measured",
+   "says": "Where agents spend tokens. The most expensive run of a task typically used twice the tokens of the cheapest.",
+   "use": "We cite it to show that tokens and money split differently. We expect energy to differ again.",
+   "see": "reports/Recent arXiv approaches to learn from.md",
+   "read": "why two runs of the same task can cost very different amounts."
+  },
+  {
+   "id": "2607.12161",
+   "title": "Token Reduction Is Not Cost Reduction",
+   "authors": [
+    "Weinberger, Sarel",
+    "Hozez, Amir"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "agents",
+   "kind": "measured",
+   "says": "Compressing tool output cut those tokens by 38%, yet the bill went up 6.8%.",
+   "use": "It is in our list of what the calculator leaves out.",
+   "see": "docs/calculator.html"
+  },
+  {
+   "id": "2610.15093",
+   "title": "TurnCost: Turns, Not Observations: Cache-Aware Loop Engineering for Coding Agents",
+   "authors": [
+    "Kumar, Pramod",
+    "Pandey, Raj Kumar"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "agents",
+   "kind": "data",
+   "says": "Across 600 agent runs, the number of turns explained 84% of the differences in cost, and the size of tool output 4%.",
+   "use": "We use it to show when a shorter context is worth losing the cache. Our usage report doesn’t count that loss yet.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "2612.11850",
+   "title": "Where the Tokens Go: Decision Models and Harness Optimizations in a Production Coding Agent",
+   "authors": [
+    "Torun, Hakan",
+    "Yılmaz, Ali"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "agents",
+   "kind": "measured",
+   "says": "A company measures its own coding agent. Lower effort cut cost by 17% to 40%.",
+   "use": "It supports using a cheaper model for subagents. We may add advice on effort later.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "2601.06007",
+   "title": "Don't Break the Cache: An Evaluation of Prompt Caching for Long-Horizon Agentic Tasks",
+   "authors": [
+    "Lumer, Elias",
+    "Nizar, Faheem",
+    "Jangiti, Akshaya",
+    "Frank, Kevin",
+    "Gulati, Anmol",
+    "Phadate, Mandar",
+    "Subbiah, Vamse Kumar"
+   ],
+   "author_count": 7,
+   "year": 2026,
+   "theme": "agents",
+   "kind": "measured",
+   "says": "Caching cut costs by 41% to 80% across three providers. Keeping changing parts out of the cache made savings steadier.",
+   "use": "We cite it for how much caching can save. Background only: no estimate uses it.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "2610.34817",
+   "title": "Silent and Costly: Characterizing and Detecting Prompt-Caching Mis-Integration in LLM Agents",
+   "authors": [
+    "Zhang, Ying",
+    "Guo, Ruoqi",
+    "Liu, Yi",
+    "Deng, Gelei",
+    "Li, Yuekang",
+    "Liu, Yepang",
+    "Zhang, Leo"
+   ],
+   "author_count": 7,
+   "year": 2026,
+   "theme": "agents",
+   "kind": "measured",
+   "says": "Studied 120 caching mistakes in agent software. Most fail without any warning.",
+   "use": "It warns us that a cache can fail silently, and that logged cache counts can be wrong.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "2508.21433",
+   "title": "The Complexity Trap: Simple Observation Masking Is as Efficient as LLM Summarization for Agent Context Management",
+   "authors": [
+    "Lindenbauer, Tobias",
+    "Slinko, Igor",
+    "Felder, Ludwig",
+    "Bogomolov, Egor",
+    "Zharov, Yaroslav"
+   ],
+   "author_count": 5,
+   "year": 2025,
+   "theme": "agents",
+   "kind": "measured",
+   "says": "Hiding old tool output halved cost against doing nothing, and solved about as many tasks as summarising it.",
+   "use": "It supports keeping long sessions short. Background only: no estimate uses it.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "2509.23586",
+   "title": "Reducing Cost of LLM Agents with Trajectory Reduction",
+   "authors": [
+    "Xiao, Yuan-An",
+    "Gao, Pengfei",
+    "Peng, Chao",
+    "Xiong, Yingfei"
+   ],
+   "author_count": 4,
+   "year": 2025,
+   "theme": "agents",
+   "kind": "measured",
+   "says": "Removing stale information from a session cut cost by 21% to 36% with the same results.",
+   "use": "It supports clearing old tool output from long sessions. Background only: no estimate uses it.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "2608.01326",
+   "title": "Context Compaction Theory",
+   "authors": [
+    "Tirmazi, Hayder",
+    "Markelon, Sam",
+    "Bishop, Allison",
+    "Mitzenmacher, Michael"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "agents",
+   "kind": "theory",
+   "says": "Works out how much a summary of a conversation has to keep to still answer questions about it.",
+   "use": "We cite it in our report on energy per finished task, where sessions get summarised.",
+   "see": "reports/Task completion and rebound.md"
+  },
+  {
+   "id": "2603.18897",
+   "title": "Parallelizing Tool Execution and LLM Generation for Low-Latency Agent Serving",
+   "authors": [
+    "Sui, Yifan",
+    "Zhao, Han",
+    "Ma, Rui",
+    "He, Zhiyuan",
+    "Wang, Hao",
+    "Xu, Kaiqiang",
+    "Chen, Kai",
+    "Li, Jianxun",
+    "Yang, Yuqing"
+   ],
+   "author_count": 9,
+   "year": 2026,
+   "theme": "agents",
+   "kind": "system",
+   "says": "Runs likely tool calls early while the model is still writing, and finishes tasks 19% to 46% sooner.",
+   "use": "We quote its share of time spent waiting for tools, to guide people who enter their own.",
+   "see": "token_carbon.py"
+  },
+  {
+   "id": "2612.31724",
+   "title": "Demystifying the Microarchitectural Bottlenecks of Agentic Coding Workloads using Sisyphus: Characterization, Analysis, and Implications for Future CPUs",
+   "authors": [
+    "Mariciano, Jeferson Morales",
+    "Hu, Tianrui",
+    "Ferraro, Giulio",
+    "Demiri, Alesio",
+    "Cheng, Jianming",
+    "Zhang, Cheng",
+    "Liu, Bingyang",
+    "Kanellopoulos, Konstantinos",
+    "Mutlu, Onur",
+    "Picorel, Javier"
+   ],
+   "author_count": 11,
+   "year": 2026,
+   "theme": "agents",
+   "kind": "measured",
+   "says": "Measures the processor work of agent software and its tools separately. The processor’s share of the wait was 13% to 67%, depending on how fast the model answered.",
+   "use": "We quote its range for time spent outside the model, to guide people who enter their own.",
+   "see": "token_carbon.py"
+  },
+  {
+   "id": "2611.12128",
+   "title": "Toward Sustainable Agentic AI: Carbon Tradeoffs Across Iterative Self-Refinement and Tool-Augmented Coding",
+   "authors": [
+    "Ruf, Boris",
+    "Nesle, Adrien de Mailly",
+    "Detyniecki, Marcin"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "agents",
+   "kind": "model",
+   "says": "Estimates the carbon of agents that retry or use tools, counting only the tokens they write.",
+   "use": "We cite it for what gets missed: in its coding tests, the prompt was over 99% of the tokens.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "2610.41672",
+   "title": "Understanding the Energy Cost of Quantized Agents on Shared GPUs",
+   "authors": [
+    "Abkin, Stephen",
+    "Flesher, Alex",
+    "Yang, Aldric",
+    "Kodarapu, Nitheesh",
+    "Panigrahy, Deepak",
+    "Houngninou, David Kebo"
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "less",
+   "kind": "measured",
+   "says": "Against 8-bit, 4-bit used less energy per call but 49% more per finished task. When memory was tight, 4-bit won.",
+   "use": "We cite it as a saving per call that can disappear when you count finished tasks.",
+   "see": "reports/Audit research agenda evidence.md",
+   "read": "why finished tasks are a better unit than calls.",
+   "lead": true
+  },
+  {
+   "id": "2512.09543",
+   "title": "SWEnergy: An Empirical Study on Energy Efficiency in Agentic Issue Resolution Frameworks with SLMs",
+   "authors": [
+    "Tripathy, Arihant",
+    "Harshit, Ch Pavan",
+    "Vaidhyanathan, Karthik"
+   ],
+   "author_count": 3,
+   "year": 2025,
+   "theme": "less",
+   "kind": "measured",
+   "says": "Four agent frameworks with small models. One used 9.4 times more energy than another, and almost nothing got solved.",
+   "use": "We cite it to argue for energy per finished task.",
+   "see": "reports/Audit research agenda evidence.md"
+  },
+  {
+   "id": "2610.34491",
+   "title": "What Effort Level Should I Choose? On the Economics of Reasoning Effort in LLM Agents",
+   "authors": [
+    "Sun, Kaiser",
+    "Kwon, Yongchan",
+    "Hasan, Zain",
+    "Zhu, Shang",
+    "Zhou, Kaitlyn",
+    "Bianchi, Federico"
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "less",
+   "kind": "measured",
+   "says": "The highest effort setting cost up to 42 times more on easy tasks. Starting low and stepping up worked as well or better.",
+   "use": "It supports trying low effort first.",
+   "see": "reports/Audit research agenda evidence.md",
+   "read": "when more effort stops paying off."
+  },
+  {
+   "id": "2503.16419",
+   "title": "Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models",
+   "authors": [
+    "Sui, Yang",
+    "Chuang, Yu-Neng",
+    "Wang, Guanchu",
+    "Zhang, Jiamu",
+    "Zhang, Tianyi",
+    "Yuan, Jiayi",
+    "Liu, Hongyi",
+    "Wen, Andrew",
+    "Zhong, Shaochen",
+    "Zou, Na"
+   ],
+   "author_count": 12,
+   "year": 2025,
+   "theme": "less",
+   "kind": "review",
+   "says": "Surveys ways to stop models thinking longer than they need to.",
+   "use": "We start our review of thinking budgets from it.",
+   "see": "reports/Task completion and rebound.md"
+  },
+  {
+   "id": "2506.13752",
+   "title": "Steering LLM Thinking with Budget Guidance",
+   "authors": [
+    "Li, Junyan",
+    "Zhao, Wenshuo",
+    "Zhang, Yang",
+    "Gan, Chuang"
+   ],
+   "author_count": 4,
+   "year": 2025,
+   "theme": "less",
+   "kind": "measured",
+   "says": "Steers a model towards a thinking budget. Accuracy stayed close with 63% of the thinking tokens.",
+   "use": "We cite it as a softer option than cutting answers off.",
+   "see": "reports/Task completion and rebound.md"
+  },
+  {
+   "id": "2610.25768",
+   "title": "Truncated Reasoning Under a Budget: Evaluating System-1 Models as Decision-Makers",
+   "authors": [
+    "Wang, Zhongyin",
+    "Xue, Zhaoqian",
+    "Mu, Junting",
+    "Liu, Haozheng",
+    "Yuan, Ye",
+    "Wu, Haolun",
+    "Li, Lingyao"
+   ],
+   "author_count": 7,
+   "year": 2026,
+   "theme": "less",
+   "kind": "measured",
+   "says": "When thinking is cut short, a second model can pick the answer on multiple-choice questions.",
+   "use": "We cite it in our review of what hard limits on thinking cost.",
+   "see": "reports/Task completion and rebound.md"
+  },
+  {
+   "id": "2510.11977",
+   "title": "Holistic Agent Leaderboard: The Missing Infrastructure for AI Agent Evaluation",
+   "authors": [
+    "Kapoor, Sayash",
+    "Stroebl, Benedikt",
+    "Kirgis, Peter",
+    "Nadgir, Nitya",
+    "Siegel, Zachary S",
+    "Wei, Boyi",
+    "Xue, Tianci",
+    "Chen, Ziru",
+    "Chen, Felix",
+    "Utpala, Saiteja"
+   ],
+   "author_count": 31,
+   "year": 2025,
+   "theme": "less",
+   "kind": "measured",
+   "says": "21,730 agent runs over nine benchmarks. More effort lowered accuracy in most runs.",
+   "use": "Its public logs could feed a study we plan on energy per solved task.",
+   "see": "reports/Audit research agenda evidence.md"
+  },
+  {
+   "id": "2305.05176",
+   "title": "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance",
+   "authors": [
+    "Chen, Lingjiao",
+    "Zaharia, Matei",
+    "Zou, James"
+   ],
+   "author_count": 3,
+   "year": 2023,
+   "theme": "less",
+   "kind": "measured",
+   "says": "Tries cheap models first and more expensive ones only when needed, cutting cost by up to 98%.",
+   "use": "We cite it for cascades: try a cheap model first, and a bigger one only if needed.",
+   "see": "reports/Task completion and rebound.md"
+  },
+  {
+   "id": "2406.18665",
+   "title": "RouteLLM: Learning to Route LLMs with Preference Data",
+   "authors": [
+    "Ong, Isaac",
+    "Almahairi, Amjad",
+    "Wu, Vincent",
+    "Chiang, Wei-Lin",
+    "Wu, Tianhao",
+    "Gonzalez, Joseph E.",
+    "Kadous, M Waleed",
+    "Stoica, Ion"
+   ],
+   "author_count": 8,
+   "year": 2024,
+   "theme": "less",
+   "kind": "measured",
+   "says": "Learns from people’s preferences when a small model will do, and halves cost in some tests.",
+   "use": "We cite it for choosing the model before the call, instead of trying the cheap one first.",
+   "see": "reports/Task completion and rebound.md"
+  },
+  {
+   "id": "2310.12963",
+   "title": "AutoMix: Automatically Mixing Language Models",
+   "authors": [
+    "Aggarwal, Pranjal",
+    "Madaan, Aman",
+    "Anand, Ankit",
+    "Potharaju, Srividya Pranavi",
+    "Mishra, Swaroop",
+    "Zhou, Pei",
+    "Gupta, Aditya",
+    "Rajagopal, Dheeraj",
+    "Kappaganthu, Karthik",
+    "Yang, Yiming"
+   ],
+   "author_count": 13,
+   "year": 2023,
+   "theme": "less",
+   "kind": "measured",
+   "says": "Lets a small model check its own answer before asking a bigger one, and halves cost for similar results.",
+   "use": "We cite it for cascades where the small model judges itself.",
+   "see": "reports/Task completion and rebound.md"
+  },
+  {
+   "id": "2601.17551",
+   "title": "GreenServ: Energy-Efficient Context-Aware Dynamic Routing for Multi-Model LLM Inference",
+   "authors": [
+    "Ziller, Thomas",
+    "Ilager, Shashikant",
+    "Tundo, Alessandro",
+    "Bartocci, Ezio",
+    "Mariani, Leonardo",
+    "Brandic, Ivona"
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "less",
+   "kind": "measured",
+   "says": "Picks a model for each question by what it learns, using 31% less energy than picking at random.",
+   "use": "We cite it as a router that also picks the model. Ours compares hosts of the same model unless you ask for more.",
+   "see": "reports/Related work flaws and improvements.md"
+  },
+  {
+   "id": "2605.11603",
+   "title": "GAR: Carbon-Aware Routing for LLM Inference via Constrained Optimization",
+   "authors": [
+    "Sheshanarayana, Disha",
+    "Pal, Rajat Subhra",
+    "Sinha, Manjira",
+    "Dasgupta, Tirthankar"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "less",
+   "kind": "model",
+   "says": "Picks the lowest-carbon model for each request that still meets limits on accuracy and delay.",
+   "use": "When nothing meets every limit, our router falls back in a similar way.",
+   "see": "router.py"
+  },
+  {
+   "id": "2501.16548",
+   "title": "From Efficiency Gains to Rebound Effects: The Problem of Jevons' Paradox in AI's Polarized Environmental Debate",
+   "authors": [
+    "Luccioni, Alexandra Sasha",
+    "Strubell, Emma",
+    "Crawford, Kate"
+   ],
+   "author_count": 3,
+   "year": 2025,
+   "theme": "less",
+   "kind": "opinion",
+   "says": "Argues that cheaper AI can mean more AI, so efficiency alone may not cut the total.",
+   "use": "It is a limit on what our figures per request can tell you.",
+   "see": "reports/Task completion and rebound.md",
+   "read": "the case against counting on efficiency alone."
+  },
+  {
+   "id": "10.1016/j.enpol.2008.12.003",
+   "title": "Jevons’ Paradox revisited: The evidence for backfire from improved energy efficiency",
+   "authors": [
+    "Sorrell, Steve"
+   ],
+   "author_count": 1,
+   "year": 2009,
+   "venue": "Energy Policy",
+   "theme": "less",
+   "kind": "review",
+   "says": "Reviews the evidence that saving energy can raise total use, known as Jevons’ paradox.",
+   "use": "We cite it for the same warning, from energy research that is older than AI.",
+   "see": "reports/Task completion and rebound.md"
+  },
+  {
+   "id": "2107.07511",
+   "title": "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification",
+   "authors": [
+    "Angelopoulos, Anastasios N.",
+    "Bates, Stephen"
+   ],
+   "author_count": 2,
+   "year": 2021,
+   "theme": "sure",
+   "kind": "review",
+   "says": "A hands-on guide to making ranges that hold the truth as often as they claim.",
+   "use": "We recommend it for checking our ranges one chip type at a time. Readings from one chip don’t stand in for another.",
+   "see": "reports/Audit research agenda evidence.md",
+   "read": "a method you can try on your own data.",
+   "lead": true
+  },
+  {
+   "id": "1711.11359",
+   "title": "Why So Many Published Sensitivity Analyses Are False. A Systematic Review of Sensitivity Analysis Practices",
+   "authors": [
+    "Saltelli, Andrea",
+    "Aleksankina, Ksenia",
+    "Becker, William",
+    "Fennell, Pamela",
+    "Ferretti, Federico",
+    "Holst, Niels",
+    "Li, Sushan",
+    "Wu, Qiongli"
+   ],
+   "author_count": 8,
+   "year": 2017,
+   "theme": "sure",
+   "kind": "review",
+   "says": "Many published sensitivity analyses change one thing at a time and miss most of the picture.",
+   "use": "It is why we recommend changing inputs together when testing what drives our estimates.",
+   "see": "reports/Audit research agenda evidence.md",
+   "read": "what goes wrong when you vary one input at a time."
+  },
+  {
+   "id": "2411.00640",
+   "title": "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations",
+   "authors": [
+    "Miller, Evan"
+   ],
+   "author_count": 1,
+   "year": 2024,
+   "theme": "sure",
+   "kind": "method",
+   "says": "How to put error bars on benchmark scores, and how many tasks you need.",
+   "use": "We cite it for how many tasks a fair comparison of two models needs.",
+   "see": "reports/Audit research agenda evidence.md",
+   "read": "how many tasks you need before two scores really differ."
+  },
+  {
+   "id": "2504.01781",
+   "title": "Proper scoring rules for estimation and forecast evaluation",
+   "authors": [
+    "Waghmare, Kartik",
+    "Ziegel, Johanna"
+   ],
+   "author_count": 2,
+   "year": 2025,
+   "theme": "sure",
+   "kind": "review",
+   "says": "Reviews how to score a forecast that comes as a range or a set of chances.",
+   "use": "We recommend these scores for our ranges, so that a wide one can’t win by default.",
+   "see": "reports/Audit research agenda evidence.md"
+  },
+  {
+   "id": "10.1198/016214506000001437",
+   "title": "Strictly Proper Scoring Rules, Prediction, and Estimation",
+   "authors": [
+    "Gneiting, Tilmann",
+    "Raftery, Adrian E"
+   ],
+   "author_count": 2,
+   "year": 2007,
+   "venue": "Journal of the American Statistical Association",
+   "theme": "sure",
+   "kind": "theory",
+   "says": "The classic paper on scoring a forecast so that honesty pays.",
+   "use": "We cite it for the theory behind the same scores.",
+   "see": "reports/Routing and portfolio uncertainty.md"
+  },
+  {
+   "id": "1707.01334",
+   "title": "Shapley effects for sensitivity analysis with correlated inputs: comparisons with Sobol' indices, numerical estimation and applications",
+   "authors": [
+    "Iooss, Bertrand",
+    "Prieur, Clémentine"
+   ],
+   "author_count": 2,
+   "year": 2017,
+   "theme": "sure",
+   "kind": "theory",
+   "says": "Shares out uncertainty between inputs that move together.",
+   "use": "We recommend it for finding which hidden fact adds most to the spread in our estimates.",
+   "see": "reports/Audit research agenda evidence.md"
+  },
+  {
+   "id": "10.1021/acs.est.5b04634",
+   "title": "Comparison of Asian Aquaculture Products by Use of Statistically Supported Life Cycle Assessment",
+   "authors": [
+    "Henriksson, Patrik J. G.",
+    "Rico, Andreu",
+    "Zhang, Wenbo",
+    "Ahmad-Al-Nahid, Sk.",
+    "Newton, Richard",
+    "Phan, Lam T.",
+    "Zhang, Zongfeng",
+    "Jaithiang, Jintana",
+    "Dao, Hai M.",
+    "Phu, Tran M."
+   ],
+   "author_count": 21,
+   "year": 2015,
+   "venue": "Environmental Science & Technology",
+   "theme": "sure",
+   "kind": "lca",
+   "says": "A study of farmed seafood that compares products fairly by letting them share the same uncertainties.",
+   "use": "Our router does something simpler. It cancels shared errors only when model and hardware match.",
+   "see": "reports/Routing and portfolio uncertainty.md"
+  },
+  {
+   "id": "10.1007/s11367-013-0670-5",
+   "title": "Empirically based uncertainty factors for the pedigree matrix in ecoinvent",
+   "authors": [
+    "Ciroth, Andreas",
+    "Muller, Stéphanie",
+    "Weidema, Bo",
+    "Lesage, Pascal"
+   ],
+   "author_count": 4,
+   "year": 2013,
+   "venue": "The International Journal of Life Cycle Assessment",
+   "theme": "sure",
+   "kind": "data",
+   "says": "Uses data to test the uncertainty attached to quality scores in a large life-cycle database, which began as expert judgement.",
+   "use": "We cite it to show that other fields have had the same problem.",
+   "see": "reports/Audit research agenda evidence.md"
+  },
+  {
+   "id": "1807.03705",
+   "title": "Decision making under uncertainty using imprecise probabilities",
+   "authors": [
+    "Troffaes, Matthias C. M."
+   ],
+   "author_count": 1,
+   "year": 2018,
+   "theme": "sure",
+   "kind": "theory",
+   "says": "Compares rules for choosing when you can’t settle on one set of probabilities, from cautious to bold.",
+   "use": "We cite it on when our router should refuse to choose between two endpoints.",
+   "see": "reports/Routing and portfolio uncertainty.md"
+  },
+  {
+   "id": "1210.4853",
+   "title": "Weighted Sets of Probabilities and MinimaxWeighted Expected Regret: New Approaches for Representing Uncertainty and Making Decisions",
+   "authors": [
+    "Halpern, Joseph Y.",
+    "Leung, Samantha"
+   ],
+   "author_count": 2,
+   "year": 2012,
+   "theme": "sure",
+   "kind": "theory",
+   "says": "A decision rule that puts more weight on the probabilities you believe more.",
+   "use": "We cite it on how to handle a provider that lists its regions but not how much traffic each one gets.",
+   "see": "reports/Routing and portfolio uncertainty.md"
+  },
+  {
+   "id": "2607.06570",
+   "title": "Value of Information under Imprecise Probabilities: Decision-Rule-Specific Values and Fixed-Measure Envelopes on a Credal Set",
+   "authors": [
+    "Iskandar, Rowan"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "theme": "sure",
+   "kind": "theory",
+   "says": "Works out what a new fact is worth when your probabilities are themselves uncertain.",
+   "use": "We cite it when asking which disclosure would help most.",
+   "see": "reports/Routing and portfolio uncertainty.md"
+  },
+  {
+   "id": "2608.06188",
+   "title": "Routing LLM Inference to the Cleanest Grid in Real Time",
+   "authors": [
+    "Bernhard, Aleks",
+    "Yardimci, Arif Baran"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "where",
+   "kind": "both",
+   "says": "A live test sent AI traffic to cleaner regions. Separately, a modelled year cut emissions by up to 51% against taking turns.",
+   "use": "We compare our router with it. A 48-hour live run emitted 1.45% less than the usual router, too short a test to prove a saving.",
+   "see": "reports/Related work flaws and improvements.md",
+   "read": "a live test that sits next to its own model.",
+   "lead": true,
+   "part": "Moving the work",
+   "start": [
+    7,
+    "Cleaner grids could save up to 51% in a modelled year. The live test showed it works, but was too short to size the saving."
+   ]
+  },
+  {
+   "id": "2306.06502",
+   "title": "On the Limitations of Carbon-Aware Temporal and Spatial Workload Shifting in the Cloud",
+   "authors": [
+    "Sukprasert, Thanathorn",
+    "Souza, Abel",
+    "Bashir, Noman",
+    "Irwin, David",
+    "Shenoy, Prashant"
+   ],
+   "author_count": 5,
+   "year": 2023,
+   "theme": "where",
+   "kind": "model",
+   "says": "Looks at 123 regions and finds that moving work saves less than hoped. Simple rules capture most of the saving that is possible.",
+   "use": "It uses average grid emissions, as our router does.",
+   "see": "METHODOLOGY.md",
+   "read": "the limits on what moving work can save."
+  },
+  {
+   "id": "2610.35230",
+   "title": "Context Is Not Free: Carbon-Aware LLM Routing for Multi-Turn LLM Web Services across Geo-Distributed Data Centers",
+   "authors": [
+    "Zhang, Xiaoyang",
+    "Yan, Yuejun",
+    "Zhang, Qingang",
+    "Wen, Yonggang"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "where",
+   "kind": "model",
+   "says": "Moving a conversation means reading it all again, which can wipe out the gain from a cleaner grid.",
+   "use": "Because of this paper, our router adds a charge for the lost cache when it changes host.",
+   "see": "router.py"
+  },
+  {
+   "id": "2610.14571",
+   "title": "Dissecting the Carbon-SLO Tension in Geo-Distributed LLM Serving",
+   "authors": [
+    "Topcu, Burak",
+    "Cim, Musa",
+    "Ozturk, Zuhal",
+    "Kandemir, Mahmut Taylan"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "where",
+   "kind": "model",
+   "says": "Simulates moving AI requests between regions while keeping answers fast. The best method cut carbon by up to 60% against taking turns.",
+   "use": "We cite it to show that savings depend on load, which we usually can’t see.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "2507.11377",
+   "title": "Moving Beyond Marginal Carbon Intensity: A Poor Metric for Both Carbon Accounting and Grid Flexibility",
+   "authors": [
+    "Wiesner, Philipp",
+    "Kao, Odej"
+   ],
+   "author_count": 2,
+   "year": 2025,
+   "theme": "where",
+   "kind": "opinion",
+   "says": "Argues that marginal carbon intensity is neither reliable nor something you can act on.",
+   "use": "It is one reason our router doesn’t use marginal emissions. The authors don’t recommend averages either.",
+   "see": "reports/Inference carbon data gaps.md",
+   "read": "the case against marginal emissions as a guide.",
+   "part": "Counting what a move changes"
+  },
+  {
+   "id": "2611.12056",
+   "title": "One number per hour is not enough: directional carbon intensity of data-center ramps on the PJM fleet",
+   "authors": [
+    "Shi, Xiaoying",
+    "Yan, Jinyue"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "where",
+   "kind": "model",
+   "says": "On one US grid, the hourly marginal rate misstates a 1 GW change in load by over 10% in 60% to 83% of hours, in 11 months of 2025.",
+   "use": "It is one reason we suggest showing average and marginal emissions side by side.",
+   "see": "reports/Related work flaws and improvements.md"
+  },
+  {
+   "id": "2602.19310",
+   "title": "Carbon-Aware Data Center Workload Allocation: Emission Disclosure, Capacity Leasing, and Contract Reshuffling",
+   "authors": [
+    "Chen, Yihsu",
+    "Souza, Abel",
+    "Nematkhah, Fargol",
+    "Liu, Andrew L."
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "where",
+   "kind": "model",
+   "says": "Renting a cleaner data centre may only reshuffle who claims the clean power.",
+   "use": "We cite it as a warning: our router’s choice may not change total emissions.",
+   "see": "reports/Related work flaws and improvements.md"
+  },
+  {
+   "id": "2609.06784",
+   "title": "GreenPassport: Infrastructure- and Route-Resolved Carbon Accounting for Cross-Border AI Inference Services",
+   "authors": [
+    "Lu, Rui"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "theme": "where",
+   "kind": "model",
+   "says": "A record for each request that says where it ran, and refuses claims the evidence can’t carry.",
+   "use": "We cite its rule: call one option cleaner only when the ranges don’t overlap.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "10.2139/ssrn.4636218",
+   "title": "Does the purchase of voluntary renewable energy certificates lead to emission reductions? A review of studies quantifying the impact",
+   "authors": [
+    "Langer, Lissy",
+    "Brander, Matthew",
+    "Lloyd, Shannon M.",
+    "Keles, Dogan",
+    "Matthews, H. Damon",
+    "Bjørn, Anders"
+   ],
+   "author_count": 6,
+   "year": 2023,
+   "theme": "where",
+   "kind": "review",
+   "says": "Reviews eight studies of renewable certificates. What you buy, and how closely it matches your use, decides if emissions fall.",
+   "use": "We cite the journal version in our report on clean power claims.",
+   "see": "reports/Provider PPAs and renewable accounting.md"
+  },
+  {
+   "id": "2502.01671",
+   "title": "Life-Cycle Emissions of AI Hardware: A Cradle-To-Grave Approach and Generational Trends",
+   "authors": [
+    "Schneider, Ian",
+    "Xu, Hui",
+    "Benecke, Stephan",
+    "Patterson, David",
+    "Huang, Keguo",
+    "Ranganathan, Parthasarathy",
+    "Elsworth, Cooper"
+   ],
+   "author_count": 7,
+   "year": 2025,
+   "theme": "making",
+   "kind": "lca",
+   "says": "Google’s study of five of its AI chips, from raw materials to disposal. Carbon per unit of computing fell to about a third between two of its generations.",
+   "use": "We use it for Google chips’ manufacturing emissions and their six-year life.",
+   "see": "data/provider_hardware.json",
+   "read": "what a full life-cycle study of a chip has to count.",
+   "lead": true,
+   "part": "Making and training",
+   "start": [
+    8,
+    "Emissions from making, running and disposing of five of Google’s chips."
+   ]
+  },
+  {
+   "id": "2509.00093",
+   "title": "More than Carbon: Cradle-to-Grave environmental impacts of GenAI training on the Nvidia A100 GPU",
+   "authors": [
+    "Falk, Sophia",
+    "Ekchajzer, David",
+    "Pirson, Thibault",
+    "Lees-Perasso, Etienne",
+    "Wattiez, Augustin",
+    "Biber-Freudenberger, Lisa",
+    "Luccioni, Sasha",
+    "van Wynsberghe, Aimee"
+   ],
+   "author_count": 8,
+   "year": 2025,
+   "theme": "making",
+   "kind": "lca",
+   "says": "The impact of training GPT-4 on NVIDIA A100s, across 16 categories. Running the chips dominates carbon. Making them dominates six others, such as toxicity.",
+   "use": "We start from its figure for the 40 GB A100 and add memory to estimate the 80 GB card.",
+   "see": "data/opt_in_hardware.json"
+  },
+  {
+   "id": "2606.15870",
+   "title": "Google's Training Supercomputers from TPU v2 to Ironwood: Architectural Stability, Scale, Resilience, Power Efficiency, and Sustainability Across Five Generations",
+   "authors": [
+    "Jouppi, Norman P.",
+    "Lakshmanamurthy, Sridhar",
+    "Young, Cliff",
+    "Patterson, David"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "making",
+   "kind": "review",
+   "says": "Google looks back on eight years of its training chips. Memory per node grew 10 times, and performance per supercomputer 3,600 times.",
+   "use": "We use it to estimate manufacturing emissions for Ironwood, its seventh generation.",
+   "see": "reports/AI chip energy and embodied data.md"
+  },
+  {
+   "id": "2503.05804",
+   "title": "Holistically Evaluating the Environmental Impact of Creating Language Models",
+   "authors": [
+    "Morrison, Jacob",
+    "Na, Clara",
+    "Fernandez, Jared",
+    "Dettmers, Tim",
+    "Strubell, Emma",
+    "Dodge, Jesse"
+   ],
+   "author_count": 6,
+   "year": 2025,
+   "theme": "making",
+   "kind": "measured",
+   "says": "The footprint of building the OLMo models: 493 tonnes, with development adding about half as much as training.",
+   "use": "We use it for emissions from making the hardware, and as one guide to how much development adds to a final training run.",
+   "see": "reports/Amortised model training per token.md"
+  },
+  {
+   "id": "2605.01158",
+   "title": "The Hidden Cost of Thinking: Energy Use and Environmental Impact of LMs Beyond Pretraining",
+   "authors": [
+    "Morrison, Jacob",
+    "Smith, Noah A.",
+    "Strubell, Emma"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "making",
+   "kind": "measured",
+   "says": "The full footprint of building Olmo 3. Trial runs and experiments took 82% of the computing.",
+   "use": "It is one of the most complete training figures we have.",
+   "see": "reports/Amortised model training per token.md"
+  },
+  {
+   "id": "2211.02001",
+   "title": "Estimating the Carbon Footprint of BLOOM, a 176B Parameter Language Model",
+   "authors": [
+    "Luccioni, Alexandra Sasha",
+    "Viguier, Sylvain",
+    "Ligozat, Anne-Laure"
+   ],
+   "author_count": 3,
+   "year": 2022,
+   "theme": "making",
+   "kind": "lca",
+   "says": "BLOOM’s training emitted 24.7 tonnes from power alone, and 50.5 with idle time and equipment.",
+   "use": "It shows how much depends on what you count. We also use it to allow for failed runs and experiments.",
+   "see": "reports/Amortised model training per token.md",
+   "read": "how the total changes with what you count."
+  },
+  {
+   "id": "2510.09022",
+   "title": "The Environmental Impacts of Language Model Training Keep Rising Now is the Time to Catch Impacts on the Rebound",
+   "authors": [
+    "Morand, Clément",
+    "Ligozat, Anne-Laure",
+    "Névéol, Aurélie"
+   ],
+   "author_count": 3,
+   "year": 2025,
+   "theme": "making",
+   "kind": "model",
+   "says": "Ten years of training runs. Impacts keep growing even with cleaner power and better chips.",
+   "use": "We cite its estimate for GPT-4.",
+   "see": "reports/Amortised model training per token.md"
+  },
+  {
+   "id": "2412.19437",
+   "title": "DeepSeek-V3 Technical Report",
+   "authors": [
+    "DeepSeek-AI",
+    "Liu, Aixin",
+    "Feng, Bei",
+    "Xue, Bing",
+    "Wang, Bingxuan",
+    "Wu, Bochao",
+    "Lu, Chengda",
+    "Zhao, Chenggang",
+    "Deng, Chengqi",
+    "Zhang, Chenyu"
+   ],
+   "author_count": 200,
+   "year": 2024,
+   "theme": "making",
+   "kind": "model card",
+   "says": "DeepSeek-V3’s final training took 2.788 million GPU hours, leaving out earlier experiments.",
+   "use": "We turn those hours into energy for our training estimate.",
+   "see": "reports/Amortised model training per token.md",
+   "part": "Model reports, for looking up training figures"
+  },
+  {
+   "id": "10.1038/s41586-025-09422-z",
+   "title": "DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning",
+   "authors": [
+    "Guo, Daya",
+    "Yang, Dejian",
+    "Zhang, Haowei",
+    "Song, Junxiao",
+    "Wang, Peiyi",
+    "Zhu, Qihao",
+    "Xu, Runxin",
+    "Zhang, Ruoyu",
+    "Ma, Shirong",
+    "Bi, Xiao"
+   ],
+   "author_count": 194,
+   "year": 2025,
+   "venue": "Nature",
+   "theme": "making",
+   "kind": "model card",
+   "says": "How DeepSeek-R1 learned to reason.",
+   "use": "We use its GPU hours for the reasoning step added to DeepSeek-V3.",
+   "see": "data/training.json"
+  },
+  {
+   "id": "2508.10925",
+   "title": "gpt-oss-120b & gpt-oss-20b Model Card",
+   "authors": [
+    "OpenAI",
+    ":",
+    "Agarwal, Sandhini",
+    "Ahmad, Lama",
+    "Ai, Jason",
+    "Altman, Sam",
+    "Applebaum, Andy",
+    "Arbus, Edwin",
+    "Arora, Rahul K.",
+    "Bai, Yu"
+   ],
+   "author_count": 127,
+   "year": 2025,
+   "theme": "making",
+   "kind": "model card",
+   "says": "OpenAI’s report on its open models, gpt-oss-120b and gpt-oss-20b.",
+   "use": "We use its training hours. The model’s size in our estimates comes mainly from its published files.",
+   "see": "reports/Amortised model training per token.md"
+  },
+  {
+   "id": "2606.19348",
+   "title": "DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence",
+   "authors": [
+    "DeepSeek-AI",
+    "Xu, Anyi",
+    "Lin, Bangcai",
+    "Xue, Bing",
+    "Wang, Bingxuan",
+    "Xu, Bingzheng",
+    "Wu, Bochao",
+    "Zhang, Bowei",
+    "Lin, Chaofan",
+    "Dong, Chen"
+   ],
+   "author_count": 319,
+   "year": 2026,
+   "theme": "making",
+   "kind": "model card",
+   "says": "DeepSeek-V4, with up to 1.6 trillion parameters and a cheaper way to handle long contexts.",
+   "use": "Look here for the model’s design. We checked it for training hours and found none.",
+   "see": "docs/disclosure-index.html"
+  },
+  {
+   "id": "2403.08295",
+   "title": "Gemma: Open Models Based on Gemini Research and Technology",
+   "authors": [
+    "Gemma Team",
+    "Mesnard, Thomas",
+    "Hardin, Cassidy",
+    "Dadashi, Robert",
+    "Bhupatiraju, Surya",
+    "Pathak, Shreya",
+    "Sifre, Laurent",
+    "Rivière, Morgane",
+    "Kale, Mihir Sanjay",
+    "Love, Juliette"
+   ],
+   "author_count": 108,
+   "year": 2024,
+   "theme": "making",
+   "kind": "model card",
+   "says": "Google’s first Gemma models, with an estimate of training emissions.",
+   "use": "It is the only Google model in our training report with a published figure, about 131 tonnes.",
+   "see": "reports/Amortised model training per token.md"
+  },
+  {
+   "id": "2507.20534",
+   "title": "Kimi K2: Open Agentic Intelligence",
+   "authors": [
+    "Kimi Team",
+    "Bai, Yifan",
+    "Bao, Yiping",
+    "Charles, Y.",
+    "Chen, Cheng",
+    "Chen, Guanduo",
+    "Chen, Haiting",
+    "Chen, Huarong",
+    "Chen, Jiahao",
+    "Chen, Ningxin"
+   ],
+   "author_count": 200,
+   "year": 2025,
+   "theme": "making",
+   "kind": "model card",
+   "says": "Kimi K2, a trillion-parameter mixture-of-experts model trained on 15.5 trillion tokens.",
+   "use": "We list it as giving tokens but no hours or energy.",
+   "see": "reports/Amortised model training per token.md"
+  },
+  {
+   "id": "2406.11704",
+   "title": "Nemotron-4 340B Technical Report",
+   "authors": [
+    "Nvidia",
+    ":",
+    "Adler, Bo",
+    "Agarwal, Niket",
+    "Aithal, Ashwath",
+    "Anh, Dong H.",
+    "Bhattacharya, Pallab",
+    "Brundyn, Annika",
+    "Casper, Jared",
+    "Catanzaro, Bryan"
+   ],
+   "author_count": 83,
+   "year": 2024,
+   "theme": "making",
+   "kind": "model card",
+   "says": "NVIDIA’s 340-billion-parameter model, sized to fit one server with eight H100 GPUs.",
+   "use": "We list it as giving tokens and hardware but no hours or energy.",
+   "see": "reports/Amortised model training per token.md"
+  },
+  {
+   "id": "2610.15542",
+   "title": "Apertus 1.5: From Open Text Models to Open Multimodal Reasoners",
+   "authors": [
+    "Apertus, Project",
+    ":",
+    "Xu, Yixuan",
+    "Turki, Yassine",
+    "Sabolčec, Vinko",
+    "Pyatkin, Valentina",
+    "Chu, Tommy",
+    "Najem-Meyer, Sven",
+    "Carroll, Sean F.",
+    "Smith, Robert"
+   ],
+   "author_count": 133,
+   "year": 2026,
+   "theme": "making",
+   "kind": "model card",
+   "says": "Apertus 1.5, an open Swiss model with open training data.",
+   "use": "We cite it for the electricity used to train the first version.",
+   "see": "reports/Amortised model training per token.md"
+  },
+  {
+   "id": "10.1145/3772318.3791015",
+   "title": "Good for the Planet, Bad for Me? Intended and Unintended Consequences of AI Energy Consumption Disclosure",
+   "authors": [
+    "Klesel, Michael",
+    "Messer, Uwe"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "venue": "Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems",
+   "theme": "people",
+   "kind": "trial",
+   "says": "An A to G energy score moved many people to the efficient model. They were less satisfied, though both models were secretly the same.",
+   "use": "We describe it on the calculator page, where we ask whether labels work.",
+   "see": "docs/calculator.html",
+   "read": "how a label changes what people choose, and how good they think it is.",
+   "lead": true,
+   "part": "What people and companies do"
+  },
+  {
+   "id": "10.1016/j.chb.2026.109214",
+   "title": "Informing users about LLMs' environmental costs encourages ethical consumption",
+   "authors": [
+    "Rabinovitch, Hagai",
+    "Kashi, Isabel",
+    "Shalvi, Shaul"
+   ],
+   "author_count": 3,
+   "year": 2027,
+   "venue": "Computers in Human Behavior",
+   "theme": "people",
+   "kind": "trial",
+   "says": "Two experiments found that people used ChatGPT less after reading about its environmental cost.",
+   "use": "We cite it on the calculator page as evidence that showing impacts can reduce use.",
+   "see": "docs/calculator.html"
+  },
+  {
+   "id": "2505.24107",
+   "title": "GPTFootprint: Increasing Consumer Awareness of the Environmental Impacts of LLMs",
+   "authors": [
+    "Graves, Nora",
+    "Larrieu, Vitus",
+    "Zhang, Yingyue Trace",
+    "Peng, Joanne",
+    "Rao, Varun Nagaraj",
+    "Liu, Yuhan",
+    "Monroy-Hernández, Andrés"
+   ],
+   "author_count": 7,
+   "year": 2025,
+   "theme": "people",
+   "kind": "trial",
+   "says": "A browser add-on showed nine students their footprint. Awareness rose, but use didn’t fall.",
+   "use": "We cite it on the calculator page, and say how small it was.",
+   "see": "docs/calculator.html"
+  },
+  {
+   "id": "2606.10861",
+   "title": "From Perception to Action: Can UI Interventions Foster Sustainable LLM Chatbot",
+   "authors": [
+    "Patkar, Nitish",
+    "Rani, Pooja",
+    "Glässer, Jack",
+    "Lüscher, Simon",
+    "Kropp, Martin"
+   ],
+   "author_count": 5,
+   "year": 2026,
+   "theme": "people",
+   "kind": "trial",
+   "says": "Eleven people used a chatbot with an energy-saving mode for five days, and chose it for over half their prompts.",
+   "use": "We cite it to suggest that a switch works better than a dashboard.",
+   "see": "reports/Recent arXiv approaches to learn from.md"
+  },
+  {
+   "id": "10.1007/s11142-021-09611-x",
+   "title": "The impact of carbon disclosure mandates on emissions and financial operating performance",
+   "authors": [
+    "Downar, Benedikt",
+    "Ernstberger, Jürgen",
+    "Reichelstein, Stefan",
+    "Schwenen, Sebastian",
+    "Zaklan, Aleksandar"
+   ],
+   "author_count": 5,
+   "year": 2021,
+   "venue": "Review of Accounting Studies",
+   "theme": "people",
+   "kind": "data",
+   "says": "UK listed firms made to report their emissions cut them by about 8% against a group of European firms. Our notes put the sample at 24 UK firms.",
+   "use": "We cite it as evidence that disclosure can change behaviour. We also cite a paper where suppliers’ emissions rose and cancelled the gain.",
+   "see": "docs/calculator.html",
+   "read": "how to test whether disclosure changes what companies do."
+  },
+  {
+   "id": "2608.06733",
+   "title": "Estimating GHG Emissions from AI Use: Framework for Corporate-Level Measurement",
+   "authors": [
+    "Bistline, John",
+    "Ulissi, Shaena",
+    "Davis, Steven J.",
+    "Glidden, Jonathan",
+    "Joyce, James",
+    "Li, Mo",
+    "Mohsenin, Jackson",
+    "Suh, Sangwon"
+   ],
+   "author_count": 8,
+   "year": 2026,
+   "theme": "people",
+   "kind": "method",
+   "says": "Proposes a standard way for companies to estimate emissions from AI, with methods that depend on how much data they have.",
+   "use": "We take our allowance for racks and buildings from it.",
+   "see": "METHODOLOGY.md",
+   "part": "Counting AI in company reports"
+  },
+  {
+   "id": "2606.10660",
+   "title": "Accounting for Purchased Artificial Intelligence Inference in Corporate Greenhouse Gas Inventories: A Token-Based Method",
+   "authors": [
+    "Llopis-Garcia, Guillermo"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "theme": "people",
+   "kind": "method",
+   "says": "Counts bought AI by tokens instead of dollars. Spending-based factors gave 1.7 to 12.3 times the physical estimate.",
+   "use": "We compare its training allowance with ours.",
+   "see": "reports/Amortised model training per token.md"
+  },
+  {
+   "id": "10.1093/rof/rfac033",
+   "title": "Aggregate Confusion: The Divergence of ESG Ratings",
+   "authors": [
+    "Berg, Florian",
+    "Kölbel, Julian F",
+    "Rigobon, Roberto"
+   ],
+   "author_count": 3,
+   "year": 2022,
+   "venue": "Review of Finance",
+   "theme": "people",
+   "kind": "data",
+   "says": "Six ESG raters disagree, mostly because they measure the same things differently.",
+   "use": "We cite it to explain why we test how much our grades affect the ranks.",
+   "see": "reports/Ranking check.md",
+   "part": "Trusting a ranking"
+  },
+  {
+   "id": "1104.3009",
+   "title": "Ratings and rankings: Voodoo or Science?",
+   "authors": [
+    "Paruolo, Paolo",
+    "Saltelli, Andrea",
+    "Saisana, Michaela"
+   ],
+   "author_count": 3,
+   "year": 2011,
+   "theme": "people",
+   "kind": "theory",
+   "says": "The weights in a ranking rarely match what really drives it.",
+   "use": "We compare the weight of each criterion with how much it really separates companies.",
+   "see": "reports/Ranking check.md"
+  },
+  {
+   "id": "2007.07610",
+   "title": "Green Algorithms: Quantifying the carbon footprint of computation",
+   "authors": [
+    "Lannelongue, Loïc",
+    "Grealey, Jason",
+    "Inouye, Michael"
+   ],
+   "author_count": 3,
+   "year": 2020,
+   "theme": "answer"
+  },
+  {
+   "id": "2310.03003",
+   "title": "From Words to Watts: Benchmarking the Energy Costs of Large Language Model Inference",
+   "authors": [
+    "Samsi, Siddharth",
+    "Zhao, Dan",
+    "McDonald, Joseph",
+    "Li, Baolin",
+    "Michaleas, Adam",
+    "Jones, Michael",
+    "Bergeron, William",
+    "Kepner, Jeremy",
+    "Tiwari, Devesh",
+    "Gadepally, Vijay"
+   ],
+   "author_count": 10,
+   "year": 2023,
+   "theme": "answer"
+  },
+  {
+   "id": "2410.12032",
+   "title": "MLPerf Power: Benchmarking the Energy Efficiency of Machine Learning Systems from Microwatts to Megawatts for Sustainable AI",
+   "authors": [
+    "Tschand, Arya",
+    "Rajan, Arun Tejusve Raghunath",
+    "Idgunji, Sachin",
+    "Ghosh, Anirban",
+    "Holleman, Jeremy",
+    "Kiraly, Csaba",
+    "Ambalkar, Pawan",
+    "Borkar, Ritika",
+    "Chukka, Ramesh",
+    "Cockrell, Trevor"
+   ],
+   "author_count": 26,
+   "year": 2024,
+   "theme": "answer"
+  },
+  {
+   "id": "2504.17674",
+   "title": "Energy Considerations of Large Language Model Inference and Efficiency Optimizations",
+   "authors": [
+    "Fernandez, Jared",
+    "Na, Clara",
+    "Tiwari, Vashisth",
+    "Bisk, Yonatan",
+    "Luccioni, Sasha",
+    "Strubell, Emma"
+   ],
+   "author_count": 6,
+   "year": 2025,
+   "theme": "answer"
+  },
+  {
+   "id": "2505.14733",
+   "title": "The Energy Cost of Reasoning: Analyzing Energy Usage in LLMs with Test-time Compute",
+   "authors": [
+    "Jin, Yunho",
+    "Wei, Gu-Yeon",
+    "Brooks, David"
+   ],
+   "author_count": 3,
+   "year": 2025,
+   "theme": "answer"
+  },
+  {
+   "id": "2506.08727",
+   "title": "Breaking the ICE: Exploring promises and challenges of benchmarks for Inference Carbon & Energy estimation for LLMs",
+   "authors": [
+    "Sikand, Samarth",
+    "Mehra, Rohit",
+    "Pathania, Priyavanshi",
+    "Bamby, Nikhil",
+    "Sharma, Vibhu Saujanya",
+    "Kaulgud, Vikrant",
+    "Podder, Sanjay",
+    "Burden, Adam P."
+   ],
+   "author_count": 8,
+   "year": 2025,
+   "theme": "answer"
+  },
+  {
+   "id": "2506.09683",
+   "title": "Calculating Software's Energy Use and Carbon Emissions: A Survey of the State of Art, Challenges, and the Way Ahead",
+   "authors": [
+    "Pathania, Priyavanshi",
+    "Bamby, Nikhil",
+    "Mehra, Rohit",
+    "Sikand, Samarth",
+    "Sharma, Vibhu Saujanya",
+    "Kaulgud, Vikrant",
+    "Podder, Sanjay",
+    "Burden, Adam P."
+   ],
+   "author_count": 8,
+   "year": 2025,
+   "theme": "answer"
+  },
+  {
+   "id": "2509.22092",
+   "title": "Ground-Truthing AI Energy Consumption: Validating CodeCarbon Against External Measurements",
+   "authors": [
+    "Fischer, Raphael"
+   ],
+   "author_count": 1,
+   "year": 2025,
+   "theme": "answer"
+  },
+  {
+   "id": "2511.05597",
+   "title": "From Prompts to Power: Measuring the Energy Footprint of LLM Inference",
+   "authors": [
+    "Caravaca, Francisco",
+    "Cuevas, Ángel",
+    "Cuevas, Rubén"
+   ],
+   "author_count": 3,
+   "year": 2025,
+   "theme": "answer"
+  },
+  {
+   "id": "2512.01644",
+   "title": "A Systematic Characterization of LLM Inference on GPUs",
+   "authors": [
+    "Wang, Haonan",
+    "Xiao, Xuxin",
+    "Yan, Mingyu",
+    "Zhu, Zhuoyuan",
+    "Han, Dengke",
+    "Wang, Duo",
+    "Li, Wenming",
+    "Ye, Xiaochun",
+    "Hu, Cunchen",
+    "Chen, Hongyang"
+   ],
+   "author_count": 11,
+   "year": 2025,
+   "theme": "answer"
+  },
+  {
+   "id": "2601.22357",
+   "title": "Small Talk, Big Impact: The Energy Cost of Thanking AI",
+   "authors": [
+    "Delavande, Julien",
+    "Pierrard, Regis",
+    "Luccioni, Sasha"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "answer"
+  },
+  {
+   "id": "2602.05712",
+   "title": "Towards Green AI: Decoding the Energy of LLM Inference in Software Development",
+   "authors": [
+    "Solovyeva, Lola",
+    "Castor, Fernando"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "answer"
+  },
+  {
+   "id": "2603.20224",
+   "title": "Beyond Test-Time Compute Strategies: Advocating Energy-per-Token in LLM Inference",
+   "authors": [
+    "Wilhelm, Patrick",
+    "Wittkopp, Thorsten",
+    "Kao, Odej"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "answer"
+  },
+  {
+   "id": "2605.11733",
+   "title": "Position: LLM Inference Should Be Evaluated as Energy-to-Token Production",
+   "authors": [
+    "Liu, Xiang",
+    "Yuan, Shimiao",
+    "Tang, Zhenheng",
+    "Dong, Peijie",
+    "Zhao, Kaiyong",
+    "Wang, Qiang",
+    "Li, Bo",
+    "Chu, Xiaowen"
+   ],
+   "author_count": 8,
+   "year": 2026,
+   "theme": "answer"
+  },
+  {
+   "id": "2605.14624",
+   "title": "An Amortized Efficiency Threshold for Comparing Neural and Heuristic Solvers in Combinatorial Optimization",
+   "authors": [
+    "Afifi, Sohaib"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "theme": "answer"
+  },
+  {
+   "id": "2608.28667",
+   "title": "GreenBench: Benchmarking Energy Efficiency and Carbon Footprint of Open-Source LLM Inference on Apple Silicon",
+   "authors": [
+    "Kannan, Rajeswari",
+    "Firke, Raj",
+    "Bengle, Shreya",
+    "Deshmukh, Srushti"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "answer"
+  },
+  {
+   "id": "2611.18570",
+   "title": "Towards Energy-Efficient Large Language Model Inference: A Systematic Literature Review",
+   "authors": [
+    "Ali, Sabiya Banu Masthan",
+    "Danish, Syed Muhammad",
+    "Kaur, Rupinder",
+    "Litoiu, Marin",
+    "Asad, Arghavan"
+   ],
+   "author_count": 5,
+   "year": 2026,
+   "theme": "answer"
+  },
+  {
+   "id": "2512.04088",
+   "title": "Toward Sustainability-Aware LLM Inference on Edge Clusters",
+   "authors": [
+    "Rajashekar, Kolichala",
+    "Sharghivand, Nafiseh",
+    "Prodan, Radu",
+    "Farahani, Reza"
+   ],
+   "author_count": 4,
+   "year": 2025,
+   "theme": "answer"
+  },
+  {
+   "id": "2609.05565",
+   "title": "Toward Sustainable Distributed LLM Inference: A Systems Synthesis and Research Agenda for an Energy-, Carbon-, and Cache-Aware llm-d Control Plane",
+   "authors": [
+    "Sisodia, Twinkll"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "theme": "answer"
+  },
+  {
+   "id": "10.18653/v1/2025.naacl-long.632",
+   "title": "Towards Sustainable NLP: Insights from Benchmarking Inference Energy in Large Language Models",
+   "authors": [
+    "Poddar, Soham",
+    "Koley, Paramita",
+    "Misra, Janardan",
+    "Ganguly, Niloy",
+    "Ghosh, Saptarshi"
+   ],
+   "author_count": 5,
+   "year": 2025,
+   "venue": "Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)",
+   "theme": "answer"
+  },
+  {
+   "id": "2509.22679",
+   "title": "Analysis of the carbon footprint of HPC",
+   "authors": [
+    "Benhari, Abdessalam",
+    "Denneulin, Yves",
+    "Desprez, Frédéric",
+    "Dufossé, Fanny",
+    "Trystram, Denis"
+   ],
+   "author_count": 5,
+   "year": 2025,
+   "theme": "meters"
+  },
+  {
+   "id": "2611.09251",
+   "title": "Green500: Adventure in Qualifying a Cluster",
+   "authors": [
+    "Richart, Nicolas",
+    "Ouvrard, Xavier",
+    "Paolini, Julia",
+    "Cubero-Castan, Manuel",
+    "Fourestey, Gilles"
+   ],
+   "author_count": 5,
+   "year": 2026,
+   "theme": "meters"
+  },
+  {
+   "id": "2404.05405",
+   "title": "Physics of Language Models: Part 3.3, Knowledge Capacity Scaling Laws",
+   "authors": [
+    "Allen-Zhu, Zeyuan",
+    "Li, Yuanzhi"
+   ],
+   "author_count": 2,
+   "year": 2024,
+   "theme": "inside"
+  },
+  {
+   "id": "2412.07067",
+   "title": "MoE-CAP: Benchmarking Cost, Accuracy and Performance of Sparse Mixture-of-Experts Systems",
+   "authors": [
+    "Jiang, Yinsicheng",
+    "Fu, Yao",
+    "Huang, Yeqi",
+    "Nie, Ping",
+    "Lu, Zhan",
+    "Xue, Leyang",
+    "He, Congjie",
+    "Sit, Man-Kit",
+    "Xue, Jilong",
+    "Dong, Li"
+   ],
+   "author_count": 16,
+   "year": 2024,
+   "theme": "inside"
+  },
+  {
+   "id": "2503.05066",
+   "title": "Capacity-Aware Inference: Mitigating the Straggler Effect in Mixture of Experts",
+   "authors": [
+    "He, Shwai",
+    "Cai, Weilin",
+    "Huang, Jiayi",
+    "Li, Ang"
+   ],
+   "author_count": 4,
+   "year": 2025,
+   "theme": "inside"
+  },
+  {
+   "id": "2505.08944",
+   "title": "Toward Cost-Efficient Serving of Mixture-of-Experts with Asynchrony",
+   "authors": [
+    "Wang, Shaoyu",
+    "He, Guangrong",
+    "Kim, Geon-Woo",
+    "Zhou, Yanqi",
+    "Park, Seo Jin"
+   ],
+   "author_count": 5,
+   "year": 2025,
+   "theme": "inside"
+  },
+  {
+   "id": "2508.06978",
+   "title": "SSD Offloading for LLM Mixture-of-Experts Weights Considered Harmful in Energy Efficiency",
+   "authors": [
+    "Kyung, Kwanhee",
+    "Yun, Sungmin",
+    "Ahn, Jung Ho"
+   ],
+   "author_count": 3,
+   "year": 2025,
+   "theme": "inside"
+  },
+  {
+   "id": "2508.17467",
+   "title": "MoE-Inference-Bench: Performance Evaluation of Mixture of Expert Large Language and Vision Models",
+   "authors": [
+    "Chitty-Venkata, Krishna Teja",
+    "Howland, Sylvia",
+    "Azar, Golara",
+    "Soboleva, Daria",
+    "Vassilieva, Natalia",
+    "Raskar, Siddhisanket",
+    "Emani, Murali",
+    "Vishwanath, Venkatram"
+   ],
+   "author_count": 8,
+   "year": 2025,
+   "theme": "inside"
+  },
+  {
+   "id": "2511.02237",
+   "title": "Opportunistic Expert Activation: Batch-Aware Expert Routing for Faster Decode Without Retraining",
+   "authors": [
+    "Oncescu, Costin-Andrei",
+    "Wu, Qingyang",
+    "Chung, Wai Tong",
+    "Wu, Robert",
+    "Gopal, Bryan",
+    "Wang, Junxiong",
+    "Dao, Tri",
+    "Athiwaratkun, Ben"
+   ],
+   "author_count": 8,
+   "year": 2025,
+   "theme": "inside"
+  },
+  {
+   "id": "2602.07265",
+   "title": "XShare: Collaborative in-Batch Expert Sharing for Faster MoE Inference",
+   "authors": [
+    "Vankov, Daniil",
+    "Ivkin, Nikita",
+    "Ulrich, Kyle",
+    "Song, Xiang",
+    "Khetan, Ashish",
+    "Karypis, George"
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "inside"
+  },
+  {
+   "id": "2602.19938",
+   "title": "A Replicate-and-Quantize Strategy for Plug-and-Play Load Balancing of Sparse Mixture-of-Experts LLMs",
+   "authors": [
+    "Liu, Zijie",
+    "Peng, Jie",
+    "Duan, Jinhao",
+    "Liu, Zirui",
+    "Zhou, Kaixiong",
+    "Liang, Mingfu",
+    "Simon, Luke",
+    "Liu, Xi",
+    "Xu, Zhaozhuo",
+    "Chen, Tianlong"
+   ],
+   "author_count": 10,
+   "year": 2026,
+   "theme": "inside"
+  },
+  {
+   "id": "2603.08960",
+   "title": "The qs Inequality: Quantifying the Double Penalty of Mixture-of-Experts at Inference",
+   "authors": [
+    "Adhinarayanan, Vignesh",
+    "Jayasena, Nuwan"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "inside"
+  },
+  {
+   "id": "2606.04101",
+   "title": "UltraEP: Unleash MoE Training and Inference on Rack-Scale Nodes with Near-Optimal Load Balancing",
+   "authors": [
+    "Wei, Xinming",
+    "Jin, Chao",
+    "Dai, Tuo",
+    "Zhong, Yinmin",
+    "Yu, Shan",
+    "Yang, Chengxu",
+    "Wu, Bingyang",
+    "Zhang, Zili",
+    "Mai, Jing",
+    "Zhu, Qianchao"
+   ],
+   "author_count": 13,
+   "year": 2026,
+   "theme": "inside"
+  },
+  {
+   "id": "2610.01950",
+   "title": "MoE-CORE: Coordinated Expert Offloading and Residency for Memory-Constrained MoE Inference",
+   "authors": [
+    "Yang, Ke",
+    "Gao, Yongji",
+    "Li, Xushi",
+    "Luo, Kui",
+    "Zhang, Sicheng",
+    "Zhou, Tianming",
+    "Liu, Keyi",
+    "Lu, Shufang",
+    "Chen, Aoxuan",
+    "Meng, Jie"
+   ],
+   "author_count": 19,
+   "year": 2026,
+   "theme": "inside"
+  },
+  {
+   "id": "2611.10219",
+   "title": "Multi-GPU MoE Inference with Adaptive Expert Offloading",
+   "authors": [
+    "Zheng, William X.",
+    "Chen, Zhongjie",
+    "Yang, Shuo",
+    "Mao, Ziming",
+    "Fan, Xiaoze",
+    "Pan, Yi",
+    "Li, Kunjun",
+    "Yu, Hanfei",
+    "Xu, Chenfeng",
+    "Zhou, Yang"
+   ],
+   "author_count": 12,
+   "year": 2026,
+   "theme": "inside"
+  },
+  {
+   "id": "2612.16925",
+   "title": "Accessible History, Execution Strategy, and Training Energy of Recurrent Attention",
+   "authors": [
+    "Ettifouri, Imane",
+    "Zbakh, Mostapha",
+    "Tadonki, Claude"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "inside"
+  },
+  {
+   "id": "2407.21783",
+   "title": "The Llama 3 Herd of Models",
+   "authors": [
+    "Grattafiori, Aaron",
+    "Dubey, Abhimanyu",
+    "Jauhri, Abhinav",
+    "Pandey, Abhinav",
+    "Kadian, Abhishek",
+    "Al-Dahle, Ahmad",
+    "Letman, Aiesha",
+    "Mathur, Akhil",
+    "Schelten, Alan",
+    "Vaughan, Alex"
+   ],
+   "author_count": 561,
+   "year": 2024,
+   "theme": "inside"
+  },
+  {
+   "id": "2211.07260",
+   "title": "Going green: optimizing GPUs for energy efficiency through model-steered auto-tuning",
+   "authors": [
+    "Schoonhoven, Richard",
+    "Veenboer, Bram",
+    "van Werkhoven, Ben",
+    "Batenburg, Kees Joost"
+   ],
+   "author_count": 4,
+   "year": 2022,
+   "theme": "hardware"
+  },
+  {
+   "id": "2408.14158",
+   "title": "Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning",
+   "authors": [
+    "An, Wei",
+    "Bi, Xiao",
+    "Chen, Guanting",
+    "Chen, Shanhuang",
+    "Deng, Chengqi",
+    "Ding, Honghui",
+    "Dong, Kai",
+    "Du, Qiushi",
+    "Gao, Wenjun",
+    "Guan, Kang"
+   ],
+   "author_count": 52,
+   "year": 2024,
+   "theme": "hardware"
+  },
+  {
+   "id": "2501.01990",
+   "title": "Towards Sustainable Large Language Model Serving",
+   "authors": [
+    "Nguyen, Sophia",
+    "Zhou, Beihao",
+    "Ding, Yi",
+    "Liu, Sihang"
+   ],
+   "author_count": 4,
+   "year": 2024,
+   "theme": "hardware"
+  },
+  {
+   "id": "2504.16026",
+   "title": "Trends in AI Supercomputers",
+   "authors": [
+    "Pilz, Konstantin F.",
+    "Sanders, James",
+    "Rahman, Robi",
+    "Heim, Lennart"
+   ],
+   "author_count": 4,
+   "year": 2025,
+   "theme": "hardware"
+  },
+  {
+   "id": "2508.02520",
+   "title": "Huawei Cloud Model-as-a-Service on the CloudMatrix384 SuperPod",
+   "authors": [
+    "Xiao, Ao",
+    "He, Bangzheng",
+    "Zhang, Baoquan",
+    "Huai, Baoxing",
+    "Wang, Bingji",
+    "Wang, Bo",
+    "Xu, Bo",
+    "Hou, Boyi",
+    "Yang, Chan",
+    "Liu, Changhong"
+   ],
+   "author_count": 128,
+   "year": 2025,
+   "theme": "hardware"
+  },
+  {
+   "id": "2509.04827",
+   "title": "VoltanaLLM: Energy-Efficient and SLO-Aware Disaggregated LLM Serving via Adaptive Frequency Control and State-Space Routing",
+   "authors": [
+    "Yu, Jiahuan",
+    "Taneja, Aryan",
+    "Lin, Junfeng",
+    "Zhang, Minjia"
+   ],
+   "author_count": 4,
+   "year": 2025,
+   "theme": "hardware"
+  },
+  {
+   "id": "2512.02189",
+   "title": "Microbenchmarking NVIDIA's Blackwell Architecture: An in-depth Architectural Analysis",
+   "authors": [
+    "Jarmusch, Aaron",
+    "Chandrasekaran, Sunita"
+   ],
+   "author_count": 2,
+   "year": 2025,
+   "theme": "hardware"
+  },
+  {
+   "id": "2603.10031",
+   "title": "Architecture-Aware LLM Inference Optimization on AMD Instinct GPUs: A Comprehensive Benchmark and Deployment Study",
+   "authors": [
+    "Georgiou, Athos"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "theme": "hardware"
+  },
+  {
+   "id": "2603.16514",
+   "title": "FleetOpt: Analytical Fleet Provisioning for LLM Inference with Compress-and-Route as Implementation Mechanism",
+   "authors": [
+    "Chen, Huamin",
+    "Liu, Xunzhuo",
+    "Liu, Yuhan",
+    "Jiang, Junchen",
+    "He, Bowei",
+    "Liu, Xue"
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "hardware"
+  },
+  {
+   "id": "2605.25645",
+   "title": "Fine-Tuning and Serving Gemma 4 31B on Google Cloud TPU: A Technical Comparison with GPU Baselines",
+   "authors": [
+    "Kishnani, Jatin",
+    "Goel, Mayank",
+    "Singh, Amit",
+    "Agrawal, Pulkit",
+    "Mishra, Sairanjan"
+   ],
+   "author_count": 5,
+   "year": 2026,
+   "theme": "hardware"
+  },
+  {
+   "id": "2608.14614",
+   "title": "DumpsterCluster: From Dumpster Diving to Serving LLaMA-70B on $60 GPUs",
+   "authors": [
+    "Cao, Zeyu",
+    "Guo, Xuan",
+    "Zhang, Cheng",
+    "Lau, Cheuk Hang",
+    "Shumailov, Ilia",
+    "Zhao, Yiren"
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "hardware"
+  },
+  {
+   "id": "2608.28048",
+   "title": "AI Hardware Accelerators for Large Language Models: Architectures and the Memory Wall",
+   "authors": [
+    "Patel, Siddharth",
+    "Singh, Rohit"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "hardware"
+  },
+  {
+   "id": "2609.23085",
+   "title": "Measured Joules, Learned Routes: Learning to Route for Energy-Efficient LLM Serving",
+   "authors": [
+    "Siddiqui, Muhammad Abdur Rab",
+    "Rojas, Daniela",
+    "Yang, Chen",
+    "Cui, Wenqi",
+    "Shi, Yuanyuan",
+    "Chen, Yize"
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "hardware"
+  },
+  {
+   "id": "2612.35957",
+   "title": "When Power Is the Limit: Power-Aware Planning for LLM Training and Serving on AMD Instinct GPUs",
+   "authors": [
+    "Raina, Anshu",
+    "Poornachandran, Rajesh",
+    "Qin, Yanyuan",
+    "Gogineni, Kailash",
+    "Gupta, Ravi",
+    "Patel, Shiksha",
+    "Razaghi, Peyman",
+    "Rao, Lorri",
+    "Fu, Yao",
+    "Arunachalam, Meena"
+   ],
+   "author_count": 12,
+   "year": 2026,
+   "theme": "hardware"
+  },
+  {
+   "id": "10.1007/s44443-026-00900-6",
+   "title": "Energy efficiency of AI hardware: a systematic review of GPU, TPU, and NPU architectures in the LLM era",
+   "authors": [
+    "Gül, Fatih"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "venue": "Journal of King Saud University Computer and Information Sciences",
+   "theme": "hardware"
+  },
+  {
+   "id": "2403.05530",
+   "title": "Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context",
+   "authors": [
+    "Gemini Team",
+    "Georgiev, Petko",
+    "Lei, Ving Ian",
+    "Burnell, Ryan",
+    "Bai, Libin",
+    "Gulati, Anmol",
+    "Tanzer, Garrett",
+    "Vincent, Damien",
+    "Pan, Zhufeng",
+    "Wang, Shibo"
+   ],
+   "author_count": 1137,
+   "year": 2024,
+   "theme": "closed"
+  },
+  {
+   "id": "2403.09539",
+   "title": "Logits of API-Protected LLMs Leak Proprietary Information",
+   "authors": [
+    "Finlayson, Matthew",
+    "Ren, Xiang",
+    "Swayamdipta, Swabha"
+   ],
+   "author_count": 3,
+   "year": 2024,
+   "theme": "closed"
+  },
+  {
+   "id": "2505.24832",
+   "title": "How much do language models memorize?",
+   "authors": [
+    "Morris, John X.",
+    "Sitawarin, Chawin",
+    "Guo, Chuan",
+    "Kokhlikyan, Narine",
+    "Suh, G. Edward",
+    "Rush, Alexander M.",
+    "Chaudhuri, Kamalika",
+    "Mahloujifar, Saeed"
+   ],
+   "author_count": 8,
+   "year": 2025,
+   "theme": "closed"
+  },
+  {
+   "id": "2507.06261",
+   "title": "Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and Next Generation Agentic Capabilities",
+   "authors": [
+    "Comanici, Gheorghe",
+    "Bieber, Eric",
+    "Schaekermann, Mike",
+    "Pasupat, Ice",
+    "Sachdeva, Noveen",
+    "Dhillon, Inderjit",
+    "Blistein, Marcel",
+    "Ram, Ori",
+    "Zhang, Dan",
+    "Rosen, Evan"
+   ],
+   "author_count": 3435,
+   "year": 2025,
+   "theme": "closed"
+  },
+  {
+   "id": "2512.00193",
+   "title": "A Rosetta Stone for AI Benchmarks",
+   "authors": [
+    "Ho, Anson",
+    "Denain, Jean-Stanislas",
+    "Atanasov, David",
+    "Albanie, Samuel",
+    "Shah, Rohin"
+   ],
+   "author_count": 5,
+   "year": 2025,
+   "theme": "closed"
+  },
+  {
+   "id": "2606.06854",
+   "title": "The Geometry of Last-Layer Model Stealing",
+   "authors": [
+    "Khilar, Snigdha Chandan"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "theme": "closed"
+  },
+  {
+   "id": "2605.02821",
+   "title": "When Is the Same Model Not the Same Service? A Measurement Study of Hosted Open-Weight LLM APIs",
+   "authors": [
+    "Li, Haorui",
+    "He, Zhenghui",
+    "Liu, Xuanzi",
+    "Xu, Yang",
+    "Liu, Dongsheng",
+    "Ma, Jiakang",
+    "Wu, Lupan",
+    "Wu, Yangjie",
+    "Tang, Xiongchao",
+    "Shi, Tianhui"
+   ],
+   "author_count": 10,
+   "year": 2026,
+   "theme": "closed"
+  },
+  {
+   "id": "2601.10088",
+   "title": "State of AI: An Empirical 100 Trillion Token Study with OpenRouter",
+   "authors": [
+    "Aubakirova, Malika",
+    "Atallah, Alex",
+    "Clark, Chris",
+    "Summerville, Justin",
+    "Midha, Anjney"
+   ],
+   "author_count": 5,
+   "year": 2026,
+   "theme": "agents"
+  },
+  {
+   "id": "2604.17092",
+   "title": "AI Observability for Developer Productivity Tools: Bridging Cost Awareness and Code Quality",
+   "authors": [
+    "Bhati, Happy",
+    "Sisodia, Twinkll"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "agents"
+  },
+  {
+   "id": "2605.27787",
+   "title": "Long Live the Librarian! A Persistent Search Sub-Agent for Energy-Efficient Multi-Agent Software Engineering Systems",
+   "authors": [
+    "Cho, Seunghyuk",
+    "Choi, Sunghyun",
+    "Heo, Jaeseung",
+    "Choi, Youngbin",
+    "Moon, Saemi",
+    "Park, MoonJeong",
+    "Kim, Dongwoo"
+   ],
+   "author_count": 7,
+   "year": 2026,
+   "theme": "agents"
+  },
+  {
+   "id": "2607.13080",
+   "title": "Inference Economics of Enterprise Coding Agents: A Case Study of Cloud vs. On-Premise LLMs",
+   "authors": [
+    "Peng, Sheng-Wei",
+    "Lin, Yi-Hsun",
+    "Lee, Yi-Pei"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "agents"
+  },
+  {
+   "id": "2610.35496",
+   "title": "The Hidden Costs of Forgetting: A Study of Trajectory Deletion in Software Engineering Agents",
+   "authors": [
+    "Vallecillos-Ruiz, Fernando",
+    "Bouzenia, Islem",
+    "Pradel, Michael",
+    "Moonen, Leon"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "agents"
+  },
+  {
+   "id": "2611.13396",
+   "title": "The AI Era's Lines of Code? A Case Study on What an Engineer's Token Spend Measures",
+   "authors": [
+    "Agarwal, Shyam",
+    "Lvova, Olga",
+    "Sergeyuk, Agnia",
+    "Serova, Anastasiia",
+    "Bryksin, Timofey",
+    "Zimmermann, Thomas",
+    "Vasilescu, Bogdan"
+   ],
+   "author_count": 7,
+   "year": 2026,
+   "theme": "agents"
+  },
+  {
+   "id": "2611.23375",
+   "title": "Where the Tokens Go: Heat, Entropy and Error in Agentic Coding",
+   "authors": [
+    "Aspuru-Guzik, Alán",
+    "Bernales, Varinia"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "agents"
+  },
+  {
+   "id": "2611.24880",
+   "title": "Local AI Agents in Power Electronics Simulation: Deployment, Measurements and Costs",
+   "authors": [
+    "Li, Yuzhuo",
+    "Gunawardena, Pasan",
+    "Li, Yunwei"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "agents"
+  },
+  {
+   "id": "2608.20566",
+   "title": "AgentDecarbonizer: Carbon-Aware Execution for AI Agents",
+   "authors": [
+    "Yan, Leyi",
+    "Li, Shuangning",
+    "Liu, Sihang"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "agents"
+  },
+  {
+   "id": "2403.12900",
+   "title": "Toward Sustainable GenAI using Generation Directives for Carbon-Friendly Large Language Model Inference",
+   "authors": [
+    "Li, Baolin",
+    "Jiang, Yankai",
+    "Gadepally, Vijay",
+    "Tiwari, Devesh"
+   ],
+   "author_count": 4,
+   "year": 2024,
+   "theme": "less"
+  },
+  {
+   "id": "2406.12045",
+   "title": "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+   "authors": [
+    "Yao, Shunyu",
+    "Shinn, Noah",
+    "Razavi, Pedram",
+    "Narasimhan, Karthik"
+   ],
+   "author_count": 4,
+   "year": 2024,
+   "theme": "less"
+  },
+  {
+   "id": "2407.01502",
+   "title": "AI Agents That Matter",
+   "authors": [
+    "Kapoor, Sayash",
+    "Stroebl, Benedikt",
+    "Siegel, Zachary S.",
+    "Nadgir, Nitya",
+    "Narayanan, Arvind"
+   ],
+   "author_count": 5,
+   "year": 2024,
+   "theme": "less"
+  },
+  {
+   "id": "2410.10347",
+   "title": "A Unified Approach to Routing and Cascading for LLMs",
+   "authors": [
+    "Dekoninck, Jasper",
+    "Baader, Maximilian",
+    "Vechev, Martin"
+   ],
+   "author_count": 3,
+   "year": 2024,
+   "theme": "less"
+  },
+  {
+   "id": "2503.01747",
+   "title": "Position: Don't Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints",
+   "authors": [
+    "Bowyer, Sam",
+    "Aitchison, Laurence",
+    "Ivanova, Desi R."
+   ],
+   "author_count": 3,
+   "year": 2025,
+   "theme": "less"
+  },
+  {
+   "id": "2504.07164",
+   "title": "R2E-Gym: Procedural Environments and Hybrid Verifiers for Scaling Open-Weights SWE Agents",
+   "authors": [
+    "Jain, Naman",
+    "Singh, Jaskirat",
+    "Shetty, Manish",
+    "Zheng, Liang",
+    "Sen, Koushik",
+    "Stoica, Ion"
+   ],
+   "author_count": 6,
+   "year": 2025,
+   "theme": "less"
+  },
+  {
+   "id": "2505.20411",
+   "title": "SWE-rebench: An Automated Pipeline for Task Collection and Decontaminated Evaluation of Software Engineering Agents",
+   "authors": [
+    "Badertdinov, Ibragim",
+    "Golubev, Alexander",
+    "Nekrashevich, Maksim",
+    "Shevtsov, Anton",
+    "Karasik, Simon",
+    "Andriushchenko, Andrei",
+    "Trofimova, Maria",
+    "Litvintseva, Daria",
+    "Yangel, Boris"
+   ],
+   "author_count": 9,
+   "year": 2025,
+   "theme": "less"
+  },
+  {
+   "id": "2506.09289",
+   "title": "UTBoost: Rigorous Evaluation of Coding Agents on SWE-Bench",
+   "authors": [
+    "Yu, Boxi",
+    "Zhu, Yuxuan",
+    "He, Pinjia",
+    "Kang, Daniel"
+   ],
+   "author_count": 4,
+   "year": 2025,
+   "venue": "ACL 2025",
+   "doi": "10.18653/v1/2025.acl-long.189",
+   "theme": "less"
+  },
+  {
+   "id": "2506.12286",
+   "title": "The SWE-Bench Illusion: When State-of-the-Art LLMs Remember Instead of Reason",
+   "authors": [
+    "Liang, Shanchao",
+    "Garg, Spandan",
+    "Moghaddam, Roshanak Zilouchian"
+   ],
+   "author_count": 3,
+   "year": 2025,
+   "theme": "less"
+  },
+  {
+   "id": "2509.09853",
+   "title": "SWE-Effi: Re-Evaluating Software AI Agent System Effectiveness Under Resource Constraints",
+   "authors": [
+    "Fan, Zhiyu",
+    "Vasilevski, Kirill",
+    "Lin, Dayi",
+    "Chen, Boyuan",
+    "Chen, Yihao",
+    "Zhong, Zhiqing",
+    "Zhang, Jie M.",
+    "He, Pinjia",
+    "Hassan, Ahmed E."
+   ],
+   "author_count": 9,
+   "year": 2025,
+   "theme": "less"
+  },
+  {
+   "id": "2605.15206",
+   "title": "AgentStop: Terminating Local AI Agents Early to Save Energy in Consumer Devices",
+   "authors": [
+    "Pham, Dzung",
+    "Katevas, Kleomenis",
+    "Shamsabadi, Ali Shahin",
+    "Haddadi, Hamed"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "less"
+  },
+  {
+   "id": "2606.13111",
+   "title": "MÖVE: A Holistic LLM Benchmark for the German Public Sector",
+   "authors": [
+    "Dalerci, Camilla",
+    "Michael, Thilo",
+    "Schaefer, Robin",
+    "Weinland, Daniel"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "less"
+  },
+  {
+   "id": "1812.06679",
+   "title": "Real-Time Carbon Accounting Method for the European Electricity Markets",
+   "authors": [
+    "Tranberg, Bo",
+    "Corradi, Olivier",
+    "Lajoie, Bruno",
+    "Gibon, Thomas",
+    "Staffell, Iain",
+    "Andresen, Gorm Bruun"
+   ],
+   "author_count": 6,
+   "year": 2018,
+   "theme": "where"
+  },
+  {
+   "id": "2008.00893",
+   "title": "Tracing carbon dioxide emissions in the European electricity markets",
+   "authors": [
+    "Schäfer, Mirko",
+    "Tranberg, Bo",
+    "Jones, Dave",
+    "Weidlich, Anke"
+   ],
+   "author_count": 4,
+   "year": 2020,
+   "theme": "where"
+  },
+  {
+   "id": "2106.11750",
+   "title": "Carbon-Aware Computing for Datacenters",
+   "authors": [
+    "Radovanovic, Ana",
+    "Koningstein, Ross",
+    "Schneider, Ian",
+    "Chen, Bokan",
+    "Duarte, Alexandre",
+    "Roy, Binz",
+    "Xiao, Diyue",
+    "Haridasan, Maya",
+    "Hung, Patrick",
+    "Care, Nick"
+   ],
+   "author_count": 15,
+   "year": 2021,
+   "theme": "where"
+  },
+  {
+   "id": "2110.13234",
+   "title": "Let's Wait Awhile: How Temporal Workload Shifting Can Reduce Carbon Emissions in the Cloud",
+   "authors": [
+    "Wiesner, Philipp",
+    "Behnke, Ilja",
+    "Scheinert, Dominik",
+    "Gontarska, Kordian",
+    "Thamsen, Lauritz"
+   ],
+   "author_count": 5,
+   "year": 2021,
+   "theme": "where"
+  },
+  {
+   "id": "2206.05229",
+   "title": "Measuring the Carbon Intensity of AI in Cloud Instances",
+   "authors": [
+    "Dodge, Jesse",
+    "Prewitt, Taylor",
+    "Combes, Remi Tachet Des",
+    "Odmark, Erika",
+    "Schwartz, Roy",
+    "Strubell, Emma",
+    "Luccioni, Alexandra Sasha",
+    "Smith, Noah A.",
+    "DeCario, Nicole",
+    "Buchanan, Will"
+   ],
+   "author_count": 10,
+   "year": 2022,
+   "theme": "where"
+  },
+  {
+   "id": "2307.05494",
+   "title": "Towards Environmentally Equitable AI via Geographical Load Balancing",
+   "authors": [
+    "Li, Pengfei",
+    "Yang, Jianyi",
+    "Wierman, Adam",
+    "Ren, Shaolei"
+   ],
+   "author_count": 4,
+   "year": 2023,
+   "theme": "where"
+  },
+  {
+   "id": "2403.07876",
+   "title": "On the means, costs, and system-level impacts of 24/7 carbon-free energy procurement",
+   "authors": [
+    "Riepin, Iegor",
+    "Brown, Tom"
+   ],
+   "author_count": 2,
+   "year": 2023,
+   "venue": "Energy Strategy Reviews",
+   "doi": "10.1016/j.esr.2024.101488",
+   "theme": "where"
+  },
+  {
+   "id": "2411.06560",
+   "title": "ElectricityEmissions.jl: A Framework for the Comparison of Carbon Intensity Signals",
+   "authors": [
+    "Gorka, Joe",
+    "Rhodes, Noah",
+    "Roald, Line"
+   ],
+   "author_count": 3,
+   "year": 2024,
+   "theme": "where"
+  },
+  {
+   "id": "2412.17379",
+   "title": "Advanced Models for Hourly Marginal CO2 Emission Factor Estimation: A Synergy between Fundamental and Statistical Approaches",
+   "authors": [
+    "Amor, Souhir Ben",
+    "Sgarciu, Smaranda",
+    "BatzLineiro, Taimyra",
+    "Muesgens, Felix"
+   ],
+   "author_count": 4,
+   "year": 2024,
+   "theme": "where"
+  },
+  {
+   "id": "2505.23554",
+   "title": "Sustainable Carbon-Aware and Water-Efficient LLM Scheduling in Geo-Distributed Cloud Datacenters",
+   "authors": [
+    "Moore, Hayden",
+    "Qi, Sirui",
+    "Hogade, Ninad",
+    "Milojicic, Dejan",
+    "Bash, Cullen",
+    "Pasricha, Sudeep"
+   ],
+   "author_count": 6,
+   "year": 2025,
+   "theme": "where"
+  },
+  {
+   "id": "2507.09942",
+   "title": "Green-LLM: Optimal Workload Allocation for Environmentally-Aware Distributed Inference",
+   "authors": [
+    "Cheng, Jiaming",
+    "Nguyen, Duong Tung"
+   ],
+   "author_count": 2,
+   "year": 2025,
+   "theme": "where"
+  },
+  {
+   "id": "2510.20805",
+   "title": "Strategic Data Center Load Shifting: Implications for Market Efficiency and Transmission Value",
+   "authors": [
+    "Brenner, Aron",
+    "Roald, Line",
+    "Amin, Saurabh"
+   ],
+   "author_count": 3,
+   "year": 2025,
+   "theme": "where"
+  },
+  {
+   "id": "2512.18819",
+   "title": "Locational Marginal Emissions for Carbon-Aware Data Center Operations in Large-Scale Power Grids",
+   "authors": [
+    "Cote, Luc",
+    "Sun, Andy"
+   ],
+   "author_count": 2,
+   "year": 2025,
+   "theme": "where"
+  },
+  {
+   "id": "2609.13559",
+   "title": "Carbon-Aware Routing for Function Calling in Edge-Cloud LLM Systems",
+   "authors": [
+    "Panteleaki, Aikaterini Maria",
+    "Paramanayakam, Varatheepan",
+    "Tragoudas, Spyros",
+    "Anagnostopoulos, Iraklis"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "where"
+  },
+  {
+   "id": "2609.14775",
+   "title": "CATS: A Carbon-Aware Task Simulator for Reducing AI Data Center Emissions",
+   "authors": [
+    "Chen, Dayuan",
+    "Zong, Ziliang"
+   ],
+   "author_count": 2,
+   "year": 2026,
+   "theme": "where"
+  },
+  {
+   "id": "2611.00462",
+   "title": "Siting and Curtailment Depth Limit the Grid Headroom Available to New Large Loads",
+   "authors": [
+    "Johnson, Nils",
+    "Blanford, Geoff",
+    "Bistline, John E. T."
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "where"
+  },
+  {
+   "id": "10.1038/s41558-022-01379-5",
+   "title": "Renewable energy certificates threaten the integrity of corporate science-based targets",
+   "authors": [
+    "Bjørn, Anders",
+    "Lloyd, Shannon M.",
+    "Brander, Matthew",
+    "Matthews, H. Damon"
+   ],
+   "author_count": 4,
+   "year": 2022,
+   "venue": "Nature Climate Change",
+   "theme": "where"
+  },
+  {
+   "id": "10.1038/s41467-025-65125-z",
+   "title": "Temporal matching as an accounting principle for green electricity claims",
+   "authors": [
+    "Scholta, Hanna F.",
+    "Blaschke, Maximilian J."
+   ],
+   "author_count": 2,
+   "year": 2025,
+   "venue": "Nature Communications",
+   "theme": "where"
+  },
+  {
+   "id": "1906.02243",
+   "title": "Energy and Policy Considerations for Deep Learning in NLP",
+   "authors": [
+    "Strubell, Emma",
+    "Ganesh, Ananya",
+    "McCallum, Andrew"
+   ],
+   "author_count": 3,
+   "year": 2019,
+   "theme": "making"
+  },
+  {
+   "id": "1910.09700",
+   "title": "Quantifying the Carbon Emissions of Machine Learning",
+   "authors": [
+    "Lacoste, Alexandre",
+    "Luccioni, Alexandra",
+    "Schmidt, Victor",
+    "Dandres, Thomas"
+   ],
+   "author_count": 4,
+   "year": 2019,
+   "theme": "making"
+  },
+  {
+   "id": "2306.08323",
+   "title": "How to estimate carbon footprint when training deep learning models? A guide and review",
+   "authors": [
+    "Heguerte, Lucia Bouza",
+    "Bugeau, Aurélie",
+    "Lannelongue, Loïc"
+   ],
+   "author_count": 3,
+   "year": 2023,
+   "theme": "making"
+  },
+  {
+   "id": "2104.10350",
+   "title": "Carbon Emissions and Large Neural Network Training",
+   "authors": [
+    "Patterson, David",
+    "Gonzalez, Joseph",
+    "Le, Quoc",
+    "Liang, Chen",
+    "Munguia, Lluis-Miquel",
+    "Rothchild, Daniel",
+    "So, David",
+    "Texier, Maud",
+    "Dean, Jeff"
+   ],
+   "author_count": 9,
+   "year": 2021,
+   "theme": "making"
+  },
+  {
+   "id": "2111.00364",
+   "title": "Sustainable AI: Environmental Implications, Challenges and Opportunities",
+   "authors": [
+    "Wu, Carole-Jean",
+    "Raghavendra, Ramya",
+    "Gupta, Udit",
+    "Acun, Bilge",
+    "Ardalani, Newsha",
+    "Maeng, Kiwan",
+    "Chang, Gloria",
+    "Behram, Fiona Aga",
+    "Huang, James",
+    "Bai, Charles"
+   ],
+   "author_count": 25,
+   "year": 2021,
+   "theme": "making"
+  },
+  {
+   "id": "2204.05149",
+   "title": "The Carbon Footprint of Machine Learning Training Will Plateau, Then Shrink",
+   "authors": [
+    "Patterson, David",
+    "Gonzalez, Joseph",
+    "Hölzle, Urs",
+    "Le, Quoc",
+    "Liang, Chen",
+    "Munguia, Lluis-Miquel",
+    "Rothchild, Daniel",
+    "So, David",
+    "Texier, Maud",
+    "Dean, Jeff"
+   ],
+   "author_count": 10,
+   "year": 2022,
+   "theme": "making"
+  },
+  {
+   "id": "2309.14393",
+   "title": "LLMCarbon: Modeling the end-to-end Carbon Footprint of Large Language Models",
+   "authors": [
+    "Faiz, Ahmad",
+    "Kaneda, Sotaro",
+    "Wang, Ruhan",
+    "Osi, Rita",
+    "Sharma, Prateek",
+    "Chen, Fan",
+    "Jiang, Lei"
+   ],
+   "author_count": 7,
+   "year": 2023,
+   "theme": "making"
+  },
+  {
+   "id": "2311.16867",
+   "title": "The Falcon Series of Open Language Models",
+   "authors": [
+    "Almazrouei, Ebtesam",
+    "Alobeidli, Hamza",
+    "Alshamsi, Abdulaziz",
+    "Cappelli, Alessandro",
+    "Cojocaru, Ruxandra",
+    "Debbah, Mérouane",
+    "Goffinet, Étienne",
+    "Hesslow, Daniel",
+    "Launay, Julien",
+    "Malartic, Quentin"
+   ],
+   "author_count": 14,
+   "year": 2023,
+   "theme": "making"
+  },
+  {
+   "id": "2401.06270",
+   "title": "SCARIF: Towards Carbon Modeling of Cloud Servers with Accelerators",
+   "authors": [
+    "Ji, Shixin",
+    "Yang, Zhuoping",
+    "Chen, Xingzhen",
+    "Cahoon, Stephen",
+    "Hu, Jingtong",
+    "Shi, Yiyu",
+    "Jones, Alex K.",
+    "Zhou, Peipei"
+   ],
+   "author_count": 8,
+   "year": 2024,
+   "theme": "making"
+  },
+  {
+   "id": "2405.04324",
+   "title": "Granite Code Models: A Family of Open Foundation Models for Code Intelligence",
+   "authors": [
+    "Mishra, Mayank",
+    "Stallone, Matt",
+    "Zhang, Gaoyuan",
+    "Shen, Yikang",
+    "Prasad, Aditya",
+    "Soria, Adriana Meza",
+    "Merler, Michele",
+    "Selvam, Parameswaran",
+    "Surendran, Saptha",
+    "Singh, Shivdeep"
+   ],
+   "author_count": 46,
+   "year": 2024,
+   "theme": "making"
+  },
+  {
+   "id": "2407.19584",
+   "title": "SaulLM-54B & SaulLM-141B: Scaling Up Domain Adaptation for the Legal Domain",
+   "authors": [
+    "Colombo, Pierre",
+    "Pires, Telmo",
+    "Boudiaf, Malik",
+    "Melo, Rui",
+    "Culver, Dominic",
+    "Morgado, Sofia",
+    "Malaboeuf, Etienne",
+    "Hautreux, Gabriel",
+    "Charpentier, Johanne",
+    "Desa, Michael"
+   ],
+   "author_count": 10,
+   "year": 2024,
+   "theme": "making"
+  },
+  {
+   "id": "2507.01145",
+   "title": "CarbonClarity: Understanding and Addressing Uncertainty in Embodied Carbon for Sustainable Computing",
+   "authors": [
+    "Chen, Xuesi",
+    "Han, Leo",
+    "Bhagavathula, Anvita",
+    "Gupta, Udit"
+   ],
+   "author_count": 4,
+   "year": 2025,
+   "theme": "making"
+  },
+  {
+   "id": "2604.06290",
+   "title": "All LCA models are wrong. Are some of them useful? Towards open computational LCA in ICT",
+   "authors": [
+    "Corlay, Vincent",
+    "Bekri, David",
+    "Lacroix, Marie-Anne",
+    "Pelcat, Maxime",
+    "Peralta, Maxime",
+    "Pichon, Pierre-Yves",
+    "Saillenfest, Leo",
+    "Weppe, Olivier",
+    "Rumley, Sebastien"
+   ],
+   "author_count": 9,
+   "year": 2026,
+   "theme": "making"
+  },
+  {
+   "id": "2605.01549",
+   "title": "Hugging Carbon: Quantifying the Training Carbon Emissions of AI Models at Scale",
+   "authors": [
+    "Wang, Xinlei",
+    "Ming, Ruibo",
+    "Qiu, Jing",
+    "Zhao, Junhua",
+    "Gu, Jinjin"
+   ],
+   "author_count": 5,
+   "year": 2026,
+   "theme": "making"
+  },
+  {
+   "id": "2611.36719",
+   "title": "Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training",
+   "authors": [
+    "López-Rauhut, Marta",
+    "Landrieu, Loic",
+    "Aubry, Mathieu",
+    "Ligozat, Anne-Laure"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "making"
+  },
+  {
+   "id": "2305.10439",
+   "title": "An Allocation Model for Attributing Emissions in Multi-tenant Cloud Data Centers",
+   "authors": [
+    "Westerhof, Richard",
+    "Atherton, Richard",
+    "Andrikopoulos, Vasilios"
+   ],
+   "author_count": 3,
+   "year": 2023,
+   "theme": "people"
+  },
+  {
+   "id": "2405.00623",
+   "title": "\"I'm Not Sure, But...\": Examining the Impact of Large Language Models' Uncertainty Expression on User Reliance and Trust",
+   "authors": [
+    "Kim, Sunnie S. Y.",
+    "Liao, Q. Vera",
+    "Vorvoreanu, Mihaela",
+    "Ballard, Stephanie",
+    "Vaughan, Jennifer Wortman"
+   ],
+   "author_count": 5,
+   "year": 2024,
+   "theme": "people"
+  },
+  {
+   "id": "2406.09645",
+   "title": "Carbon accounting in the Cloud: a methodology for allocating emissions across data center users",
+   "authors": [
+    "Schneider, Ian",
+    "Mattia, Taylor"
+   ],
+   "author_count": 2,
+   "year": 2024,
+   "theme": "people"
+  },
+  {
+   "id": "2409.07471",
+   "title": "AI, Climate, and Transparency: Operationalizing and Improving the AI Act",
+   "authors": [
+    "Alder, Nicolas",
+    "Ebert, Kai",
+    "Herbrich, Ralf",
+    "Hacker, Philipp"
+   ],
+   "author_count": 4,
+   "year": 2024,
+   "theme": "people"
+  },
+  {
+   "id": "2505.22752",
+   "title": "Climate Finance Bench",
+   "authors": [
+    "Mankour, Rafik",
+    "Chafai, Yassine",
+    "Saleh, Hamada",
+    "Hassine, Ghassen Ben",
+    "Barreau, Thibaud",
+    "Tankov, Peter"
+   ],
+   "author_count": 6,
+   "year": 2025,
+   "theme": "people"
+  },
+  {
+   "id": "2604.04332",
+   "title": "EcoAssist: Embedding Sustainability into AI-Assisted Frontend Development",
+   "authors": [
+    "Barrocas, André",
+    "Nunes, Nuno Jardim",
+    "Nisi, Valentina",
+    "Martelaro, Nikolas"
+   ],
+   "author_count": 4,
+   "year": 2026,
+   "theme": "people"
+  },
+  {
+   "id": "2606.05420",
+   "title": "Assessing the Carbon Emissions and Energy Consumption of U.S. Hyperscale Data Centers",
+   "authors": [
+    "Guidi, Gianluca",
+    "Dominici, Francesca",
+    "Squartini, Tiziano",
+    "Sprinkle, Callaway",
+    "Gilmour, Jonathan",
+    "Butler, Kevin",
+    "Bell, Eric",
+    "Delaney, Scott",
+    "Bargagli-Stoffi, Falco J."
+   ],
+   "author_count": 9,
+   "year": 2026,
+   "theme": "people"
+  },
+  {
+   "id": "2607.22604",
+   "title": "The Fallacy of Sustainable Generative AI: Limitations in EU Environmental Regulation of Data Centres and Paths Forward",
+   "authors": [
+    "Onitiu, Daria",
+    "Wachter, Sandra",
+    "Mittelstadt, Brent"
+   ],
+   "author_count": 3,
+   "year": 2026,
+   "theme": "people"
+  },
+  {
+   "id": "2608.23968",
+   "title": "When LLMs Slow Down: How Environmental Impacts Mediate University Students' LLM Usage",
+   "authors": [
+    "Kim, Hyeonwook",
+    "Chen, Xuesi",
+    "Cabral, Alex",
+    "Lin, Cindy Kaiying",
+    "Gupta, Udit",
+    "Hester, Josiah"
+   ],
+   "author_count": 6,
+   "year": 2026,
+   "theme": "people"
+  },
+  {
+   "id": "1507.02513",
+   "title": "A Review of Methods for the Analysis of the Expected Value of Information",
+   "authors": [
+    "Heath, Anna",
+    "Manolopoulou, Ioanna",
+    "Baio, Gianluca"
+   ],
+   "author_count": 3,
+   "year": 2015,
+   "theme": "sure"
+  },
+  {
+   "id": "1703.08994",
+   "title": "Value of Information: Sensitivity Analysis and Research Design in Bayesian Evidence Synthesis",
+   "authors": [
+    "Jackson, Christopher",
+    "Presanis, Anne",
+    "Conti, Stefano",
+    "De Angelis, Daniela"
+   ],
+   "author_count": 4,
+   "year": 2017,
+   "theme": "sure"
+  },
+  {
+   "id": "1801.03300",
+   "title": "Shapley effects for sensitivity analysis with dependent inputs: bootstrap and kriging-based algorithms",
+   "authors": [
+    "Benoumechiara, Nazih",
+    "Elie-Dit-Cosaque, Kevin"
+   ],
+   "author_count": 2,
+   "year": 2018,
+   "theme": "sure"
+  },
+  {
+   "id": "2507.08488",
+   "title": "Sensitivity measures for engineering and environmental decision support",
+   "authors": [
+    "Straub, Daniel",
+    "Betz, Wolfgang",
+    "Ruf, Mara",
+    "Hoffmann, Amelie",
+    "Landgraf, Angela",
+    "Friedli, Lea",
+    "Papaioannou, Iason"
+   ],
+   "author_count": 7,
+   "year": 2025,
+   "theme": "sure"
+  }
+ ]
+}

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from html import escape
+import json
 from pathlib import Path
 import re
 import sys
@@ -65,6 +66,9 @@ GROUPS = (
         Page("copilot", "Cache in coding sessions", "How much of a coding session is read from cache.",
              (("size", "How big is a session?"), ("cache", "Who uses the cache most?"),
               ("assume", "Can you assume a share?"))),
+        Page("bibliography", "Papers to read", "The papers we use, by question, with what each one found.",
+             (("start", "Where to start"), *((t["id"], t["label"]) for t in json.loads(
+                 (ROOT / "data/bibliography.json").read_text(encoding="utf-8"))["themes"]), ("about", "About this list"))),
     )),
     Group("Tools", "What about my own use?", (
         Page("calculator", "Request calculator", "An estimate for one request: tokens, chip and region.",

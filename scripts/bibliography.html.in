@@ -1,0 +1,48 @@
+<header id="main-content" tabindex="-1">
+<p class="kicker">Papers to read</p>
+<h1>The papers behind Gramly</h1>
+<p>@BIB_NOTED@ papers, grouped by the question they answer. Some feed our estimates, some test them and some are background, and each note says which. If you’re short of time, stick to the @BIB_FULL@ with a “Read it for” line. They teach you more than one number.</p>
+<p>Most summaries come from the abstracts, written with help from AI, so read a paper before you quote it.</p>
+<p class="tools"><a href="./bibliography.bib" download>Download for Zotero (BibTeX)</a>: these, and @BIB_OTHERS@ more from our research notes.</p>
+</header>
+<main class="bib">
+<div class="find" id="find" hidden>
+<input type="search" id="q" aria-label="Search the papers" placeholder="Author, title or topic" autocomplete="off">
+<select id="kind" aria-label="Which papers to show"><option value="">All papers</option><option value="full">Worth reading in full</option><optgroup label="By type"><option value="measured">Measured</option><option value="model">Modelled</option><option value="lca">Life-cycle study</option><option value="system">System design</option><option value="trial">Trial with people</option><option value="review">Review</option><option value="theory">Theory</option><option value="data">Data analysis</option><option value="method">Method</option><option value="opinion">Position paper</option><option value="model-card">Model report</option></optgroup></select>
+<p><span id="count" role="status"></span> <button type="button" id="all" hidden>Show all papers</button></p>
+</div>
+<details class="jump"><summary>Jump to a question</summary><ul>@BIB_CONTENTS@</ul></details>
+<div id="intro">
+<h2 id="start">New to this? Read these eight first</h2>
+<ol class="first">@BIB_START@</ol>
+<p class="tip">If you use coding agents, number 6 is about you. If you know statistics, try <a href="#sure">How sure can we be?</a> If you know power grids, add <a href="#p-2306-06502">the limits of moving work</a>. If you want an overview, try the reviews of <a href="https://arxiv.org/abs/2611.18570">saving energy in AI answers</a> and <a href="https://doi.org/10.1007/s44443-026-00900-6">AI chips</a>. We’ve only listed those two, not used them.</p>
+</div>
+<details class="words"><summary>Words you’ll meet</summary>
+<dl>
+<div><dt>Token</dt><dd>A piece of text, often part of a word. Models read and write in tokens.</dd></div>
+<div><dt>Inference</dt><dd>Using a trained model to answer, as opposed to training it.</dd></div>
+<div><dt>Context</dt><dd>All the text the model has in front of it, including earlier messages.</dd></div>
+<div><dt>Agent</dt><dd>A model that works in steps and uses tools, such as running code.</dd></div>
+<div><dt>A100, H100, B200</dt><dd>Three generations of NVIDIA’s data centre GPUs, oldest first.</dd></div>
+<div><dt>Prefill and decode</dt><dd>Reading the prompt, then writing the answer one token at a time.</dd></div>
+<div><dt>KV cache</dt><dd>What the model stores about text it has already read, so it doesn’t have to read it again.</dd></div>
+<div><dt>Batching</dt><dd>Serving several requests at once on the same GPU.</dd></div>
+<div><dt>Mixture of experts</dt><dd>A model that uses only part of its weights for each token. A dense model uses them all.</dd></div>
+<div><dt>Speculative decoding</dt><dd>A small model, or an add-on to the big one, guesses the next tokens and the big one checks them.</dd></div>
+<div><dt>4-bit, 8-bit, 16-bit</dt><dd>How precisely each weight is stored. Fewer bits take less memory.</dd></div>
+<div><dt>Disaggregated serving</dt><dd>Prefill and decode run on different machines.</dd></div>
+<div><dt>Marginal emissions</dt><dd>What one more unit of electricity adds to emissions, as opposed to the average for the whole grid.</dd></div>
+<div><dt>Embodied emissions</dt><dd>Emissions from making the hardware.</dd></div>
+<div><dt>Measured</dt><dd>Our label when the main result comes from tests the authors ran. They may have measured cost or behaviour, not energy.</dd></div>
+<div><dt>Modelled</dt><dd>Our label when the result comes mostly from calculations.</dd></div>
+<div><dt>System design</dt><dd>Our label when the authors describe something they built.</dd></div>
+<div><dt>Method</dt><dd>Our label when the authors propose a way to calculate something.</dd></div>
+<div><dt>Position paper</dt><dd>Our label when the authors argue for a view.</dd></div>
+<div><dt>Model report</dt><dd>Our label when a company describes its own model. Good for looking things up.</dd></div>
+</dl></details>
+@BIB_THEMES@
+<h2 id="about">About this list</h2>
+<p>Most of these are preprints, so they may not have been peer reviewed. Another @BIB_OTHERS@ papers appear only in our research notes. They’re listed by title at the end of each group.</p>
+<p>This page covers papers. Company reports, datasets and standards are cited next to each grade in <a href="./disclosure-index.html">All the data</a> and in <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">our list of data sources</a>.</p>
+</main>
+<script src="./@BIB_SCRIPT@"></script>
