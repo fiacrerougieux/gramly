@@ -69,7 +69,7 @@ python3 scripts/source_review.py serve --base origin/main --reviewer YOUR_NAME
 python3 scripts/source_review.py list --base origin/main
 ```
 
-`serve` opens a page on your computer with each grade, its quote and a link to the passage. Decisions go in `data/source_reviews.json` with your name, so commit that file. A decision goes out of date when the grade, quote or link changes. A grade that moves needs two people. Paste the output of `list` into the pull request description. AI tools can run `check` and `list` but must never record a decision.
+`serve` opens a page on your computer with each grade, its quote and a link to the passage. Decisions go in `data/source_reviews.json` with your name, so commit that file. A decision goes out of date when the grade, quote or link changes. Paste the output of `list` into the pull request description. AI tools can run `check` and `list` but must never record a decision.
 
 Run these commands from the repository root in order.
 

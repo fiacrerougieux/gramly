@@ -159,13 +159,12 @@ class DecisionTests(unittest.TestCase):
         self.assertFalse(sr.done(later, self.saved()))
         self.assertTrue(sr.out_of_date(later, self.saved()))
 
-    def test_moved_grade_needs_two_different_people(self):
+    def test_moved_grade_needs_one_person(self):
         up = item(was=0, new=False)
+        self.assertFalse(sr.done(up, self.saved()))
         sr.save_decision(up, "supports", "Ann", path=self.path)
         sr.save_decision(up, "supports", "ann", path=self.path)
         self.assertEqual(len(self.saved()), 1)
-        self.assertFalse(sr.done(up, self.saved()))
-        sr.save_decision(up, "supports", "Ben", path=self.path)
         self.assertTrue(sr.done(up, self.saved()))
 
     def test_disagreement_stays_open(self):
