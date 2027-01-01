@@ -7,7 +7,7 @@
  "range": "Multiply wh by a model's range for size and serving setup. Multiply by any_load if you do not know how busy the server was, and show whichever range is wider.",
  "any_load": [
   0.088,
-  16.0
+  27.0
  ],
  "valid_for": {
   "prompt_tokens": [
@@ -302,92 +302,92 @@
   "deepseek/deepseek-chat": {
    "size": "published",
    "wh": {
-    "fresh": 0.03117,
-    "fresh_context": 0.001013,
-    "cached": 0.001613,
-    "output": 2.059,
-    "output_context": 0.00974
+    "fresh": 0.01896,
+    "fresh_context": 0.0005968,
+    "cached": 0.001036,
+    "output": 1.214,
+    "output_context": 0.006263
    },
    "range": [
-    0.33,
-    4.0
+    0.55,
+    6.5
    ],
-   "fit_error_pct": 2
+   "fit_error_pct": 5
   },
   "deepseek/deepseek-chat-v3": {
    "size": "published",
    "wh": {
-    "fresh": 0.03117,
-    "fresh_context": 0.001013,
-    "cached": 0.001613,
-    "output": 2.059,
-    "output_context": 0.00974
+    "fresh": 0.01896,
+    "fresh_context": 0.0005968,
+    "cached": 0.001036,
+    "output": 1.214,
+    "output_context": 0.006263
    },
    "range": [
-    0.33,
-    4.0
+    0.55,
+    6.5
    ],
-   "fit_error_pct": 2
+   "fit_error_pct": 5
   },
   "deepseek/deepseek-chat-v3-0324": {
    "size": "published",
    "wh": {
-    "fresh": 0.03117,
-    "fresh_context": 0.001013,
-    "cached": 0.001613,
-    "output": 2.059,
-    "output_context": 0.00974
+    "fresh": 0.01896,
+    "fresh_context": 0.0005968,
+    "cached": 0.001036,
+    "output": 1.214,
+    "output_context": 0.006263
    },
    "range": [
-    0.33,
-    4.0
+    0.55,
+    6.5
    ],
-   "fit_error_pct": 2
+   "fit_error_pct": 5
   },
   "deepseek/deepseek-r1": {
    "size": "published",
    "wh": {
-    "fresh": 0.03117,
-    "fresh_context": 0.001013,
-    "cached": 0.001613,
-    "output": 2.059,
-    "output_context": 0.00974
+    "fresh": 0.01896,
+    "fresh_context": 0.0005968,
+    "cached": 0.001036,
+    "output": 1.214,
+    "output_context": 0.006263
    },
    "range": [
-    0.33,
-    4.0
+    0.55,
+    6.5
    ],
-   "fit_error_pct": 2
+   "fit_error_pct": 5
   },
   "deepseek/deepseek-r1-0528": {
    "size": "published",
    "wh": {
-    "fresh": 0.03117,
-    "fresh_context": 0.001013,
-    "cached": 0.001613,
-    "output": 2.059,
-    "output_context": 0.00974
+    "fresh": 0.01896,
+    "fresh_context": 0.0005968,
+    "cached": 0.001036,
+    "output": 1.214,
+    "output_context": 0.006263
    },
    "range": [
-    0.33,
-    4.0
+    0.55,
+    6.5
    ],
-   "fit_error_pct": 2
+   "fit_error_pct": 5
   },
   "deepseek/deepseek-v3.1": {
    "size": "published",
    "wh": {
-    "fresh": 0.03117,
-    "fresh_context": 0.001013,
-    "cached": 0.001613,
-    "output": 2.059,
-    "output_context": 0.00974
+    "fresh": 0.01896,
+    "fresh_context": 0.0005968,
+    "cached": 0.001036,
+    "output": 1.214,
+    "output_context": 0.006263
    },
    "range": [
-    0.33,
-    4.0
+    0.55,
+    6.5
    ],
-   "fit_error_pct": 2
+   "fit_error_pct": 5
   },
   "google/gemini-3-flash-preview": {
    "size": "assumed",
@@ -632,17 +632,17 @@
   "minimax/minimax-m2.5": {
    "size": "published",
    "wh": {
-    "fresh": 0.007384,
-    "fresh_context": 0.0001694,
-    "cached": 0.000305,
-    "output": 0.7299,
-    "output_context": 0.02997
+    "fresh": 0.005641,
+    "fresh_context": 0.0001077,
+    "cached": 0.0003184,
+    "output": 0.4213,
+    "output_context": 0.02156
    },
    "range": [
-    0.24,
-    4.5
+    0.19,
+    8.8
    ],
-   "fit_error_pct": 3
+   "fit_error_pct": 10
   },
   "mistralai/mistral-7b-instruct": {
    "size": "published",
@@ -752,17 +752,17 @@
   "moonshotai/kimi-k2.5": {
    "size": "published",
    "wh": {
-    "fresh": 0.02257,
-    "fresh_context": 0.0007548,
-    "cached": 0.001105,
-    "output": 1.394,
-    "output_context": 0.007742
+    "fresh": 0.01499,
+    "fresh_context": 0.0004551,
+    "cached": 0.0008658,
+    "output": 0.7878,
+    "output_context": 0.005912
    },
    "range": [
-    0.43,
-    4.0
+    0.62,
+    6.7
    ],
-   "fit_error_pct": 1
+   "fit_error_pct": 7
   },
   "openai/gpt-5.2": {
    "size": "assumed",
@@ -1112,17 +1112,17 @@
   "openai/gpt-oss-120b": {
    "size": "published",
    "wh": {
-    "fresh": 0.005338,
-    "fresh_context": 7.815e-05,
-    "cached": 0.0002538,
-    "output": 0.3276,
-    "output_context": 0.006052
+    "fresh": 0.003628,
+    "fresh_context": 4.242e-05,
+    "cached": 0.0002222,
+    "output": 0.1552,
+    "output_context": 0.004241
    },
    "range": [
-    0.4,
-    3.6
+    0.56,
+    7.1
    ],
-   "fit_error_pct": 1
+   "fit_error_pct": 16
   },
   "openai/gpt-oss-20b": {
    "size": "published",
@@ -1277,17 +1277,17 @@
   "qwen/qwen3.5-397b-a17b": {
    "size": "published",
    "wh": {
-    "fresh": 0.01501,
-    "fresh_context": 9.723e-05,
-    "cached": 0.0008073,
-    "output": 0.9786,
-    "output_context": 0.004809
+    "fresh": 0.01236,
+    "fresh_context": 6.52e-05,
+    "cached": 0.0007462,
+    "output": 0.6407,
+    "output_context": 0.004698
    },
    "range": [
-    0.37,
-    4.4
+    0.57,
+    6.8
    ],
-   "fit_error_pct": 7
+   "fit_error_pct": 17
   },
   "x-ai/grok-4.5": {
    "size": "assumed",
@@ -1352,17 +1352,17 @@
   "z-ai/glm-5": {
    "size": "published",
    "wh": {
-    "fresh": 0.0437,
-    "fresh_context": 0.001288,
-    "cached": 0.002609,
-    "output": 2.95,
-    "output_context": 0.01808
+    "fresh": 0.05637,
+    "fresh_context": 0.001147,
+    "cached": 0.004876,
+    "output": 1.959,
+    "output_context": 0.03187
    },
    "range": [
-    0.2,
-    4.1
+    0.32,
+    5.5
    ],
-   "fit_error_pct": 8
+   "fit_error_pct": 32
   }
  },
  "unlisted": {

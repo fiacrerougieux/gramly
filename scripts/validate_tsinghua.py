@@ -63,9 +63,11 @@ def score(data: dict) -> list[dict]:
     return result
 
 
-def with_amd_run():
-    """The estimator as it was when AMD's 4-bit MI325X run could stand in for an NVIDIA chip."""
-    return patch.object(tc, "IX_CHIPS_NOT_TRANSFERRED", frozenset())
+def with_medians():
+    """The estimator as it was when it read InferenceX's median over all loads, not the reading at 64 requests."""
+    old = {m: {**e, "rows": [{k: v for k, v in r.items() if not k.endswith(f"_at_{tc.BATCH}")} for r in e["rows"]]}
+           for m, e in tc.INFERENCEX_POWER.items()}
+    return patch.object(tc, "INFERENCEX_POWER", old)
 
 
 def typical(ratios: list[float]) -> float:
@@ -104,7 +106,7 @@ def mlenergy_ratios() -> list[float]:
 def report(data: dict) -> str:
     rows = score(data)
     other = mlenergy_ratios()
-    with with_amd_run():
+    with with_medians():
         old, old_other = score(data), mlenergy_ratios()
     by = {t: [r for r in rows if r["task"] == t] for t in TASKS}
     ratios = [r["ratio"] for r in rows]
@@ -113,8 +115,7 @@ def report(data: dict) -> str:
     oss = [r for r in rows if r["id"] == GPT_OSS]
     old_oss = [r["ratio"] for r in old if r["id"] == GPT_OSS]
     ml = mlenergy_gpt_oss()
-    table = {r["gpu_family"]: r["gpu_j_p50"] for r in tc.INFERENCEX_POWER[GPT_OSS]["rows"] if r["scenario"] == "1k/1k"}
-    slow = min(next(r for r in tc.INFERENCEX_POWER[GPT_OSS]["rows"] if r["scenario"] == "1k/1k" and r["gpu_family"] == "h200")["curve_gpu"])
+    table = {r["gpu_family"]: r for r in tc.INFERENCEX_POWER[GPT_OSS]["rows"] if r["scenario"] == "1k/1k"}
     cycle = {t: stats.median(r["cycle_kj"] / r["request_kj"] for r in data["rows"] if r["task"] == t) for t in TASKS}
 
     def summary(label, pick, ratio_key="ratio", inside_key="inside", measure_key="steady_j"):
@@ -142,16 +143,18 @@ def report(data: dict) -> str:
         "| Model | Workload | Measured J/token | Default low / mid / high | Default ÷ measured | Estimate built from |", "|---|---|---:|---|---:|---|",
         *(f"| {r['model']} | {TASKS[r['task']]} | {r['steady_j']:.3f} | {r['low']:.2f} / {r['mid']:.2f} / {r['high']:.2f} | {r['ratio']:.2f} | "
           f"{r['method']}{' (' + r['source'].upper() + ')' if r['source'] else ''} |" for r in sorted(rows, key=lambda r: (r["task"], -r["ratio"]))), "",
-        "## Why gpt-oss-120b is so high", "",
-        f"The default is {min(r['ratio'] for r in oss):.1f} to {max(r['ratio'] for r in oss):.1f} times the reading. "
-        f"The measured table has no H100 row for this model, so the estimator scales one from another GPU, the {oss[0]['source'].upper()}. "
-        f"The table stores the median over all tested speeds, and many of those serve few users fast. On the H200, energy falls from {table['h200']:.2f} J/token at the median "
-        f"to {slow[1]:.2f} at the slowest setting ({slow[0]:.0f} tokens/s per user). ML.ENERGY reads {ml[64]:.2f} on H100s at 64 sequences and {ml[128]:.2f} at 128, close to Tsinghua.", "",
-        f"**It used to be worse.** Until December 2026 the estimator picked a 4-bit run on an AMD MI325X, which reads {table['mi325x']:.2f} J/token at the median. "
-        "That chip handles 4-bit weights in software, so its run says little about an NVIDIA chip, and now it only answers for its own chip. "
-        f"The default was {min(old_oss):.1f} to {max(old_oss):.1f} times the reading before that, and typical error over all runs was {typical([r['ratio'] for r in old]):.2f} times. "
-        f"We found this by looking at these runs, so we also checked {len(other)} ML.ENERGY runs of gpt-oss-120b on H100s, with 16 to 256 requests at once. "
-        f"There the average ratio went from {bias(old_other):.1f} to {bias(other):.1f}. That is better and still too high.", "",
+        "## Why the default fell in January 2027", "",
+        f"InferenceX tests each chip at many loads. The default used to take the median over all of them, and many of those serve few users fast. "
+        f"It now takes the reading at {tc.BATCH} requests at once, the load we say we assume. "
+        f"On these runs the average ratio went from {bias([r['ratio'] for r in old]):.2f} to {bias(ratios):.2f} and typical error from {typical([r['ratio'] for r in old]):.2f} to {typical(ratios):.2f} times. "
+        "We knew these readings before making the change, so this is not a blind test.", "",
+        f"gpt-oss-120b moved most. The measured table has no H100 row for it, so the estimator scales one from the {oss[0]['source'].upper()}, "
+        f"where the reading falls from {table['h200']['gpu_j_p50']:.2f} J/token at the median to {table['h200'][f'gpu_j_at_{tc.BATCH}']:.2f} at {tc.BATCH} requests. "
+        f"The default was {min(old_oss):.1f} to {max(old_oss):.1f} times Tsinghua's reading and is now {min(r['ratio'] for r in oss):.1f} to {max(r['ratio'] for r in oss):.1f} times. "
+        f"ML.ENERGY reads {ml[64]:.2f} on H100s at 64 sequences and {ml[128]:.2f} at 128. Against its {len(other)} runs with 16 to 256 requests at once, "
+        f"the average ratio went from {bias(old_other):.1f} to {bias(other):.1f}.", "",
+        f"Before that, until December 2026, the estimator scaled this model from a 4-bit run on an AMD MI325X, which reads {table['mi325x']['gpu_j_p50']:.2f} J/token at the median. "
+        "That chip handles 4-bit weights in software, so its run now only answers for its own chip.", "",
         f"Without gpt-oss-120b, typical error is {typical(rest):.2f} times.", "",
         "## Starting and stopping the server", "",
         f"Counting startup and shutdown, GPU energy was a median {cycle['chat']:.1f} times the request energy for chat ({data['_meta']['requests']['chat']} requests) "

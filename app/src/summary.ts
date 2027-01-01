@@ -10,7 +10,7 @@ import type { DiscoveredFile, ParsedCallUsage, ParsedSession } from "./importers
 import { JsFallbackEstimator } from "./js_fallback.ts";
 
 // Copied from LOAD_SCENARIOS in token_carbon.py; scripts/headline_results.py --check compares them.
-export const LOAD_SCENARIOS: [string, number, number][] = [["Busy benchmark servers", 0.098, 0.69], ["20 users on an H100 server", 1.2, 2.1], ["Quiet H100 server", 3.1, 18]];
+export const LOAD_SCENARIOS: [string, number, number][] = [["Busy benchmark servers", 0.098, 0.69], ["20 users on an H100 server", 1.2, 3.7], ["Quiet H100 server", 4.1, 30]];
 const IDLE_ALLOWANCE = 1.11;
 
 const SOURCES: [string, (roots?: string[]) => DiscoveredFile[], (file: DiscoveredFile) => ParsedSession | null, () => string[]][] = [

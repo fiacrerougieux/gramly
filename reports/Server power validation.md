@@ -27,7 +27,7 @@ Each cell is the typical error, then the average ratio of prediction to reading.
 | Desktop RTX 5080, irregular requests | GPU sensor | 6 | 1.06×, 1.05 | 6 of 6 | 1.9× | not run |
 | Desktop RTX 5080, steady users | GPU sensor | 30 | 1.04×, 0.99 | 30 of 30 | 1.8× | not run |
 | Two RTX PRO 6000 GPUs | server sensor | 10 | 1.14×, 1.14 | 10 of 10 | 2.1× | 1.35×, 0.78 |
-| Eight H100s, 20 steady users | server sensor | 8 | 1.25×, 1.25 | 8 of 8 | 2.2× | 1.19×, 1.17 |
+| Eight H100s, 20 steady users | server sensor | 8 | 1.25×, 1.25 | 8 of 8 | 2.2× | 1.15×, 1.06 |
 
 **Use the new rule when you know the requests. Use the older formula when you know only tokens per second.** The older formula is still closer on the eight-H100 server. There it is told the real speed and that server's own idle power, and the new rule is told neither.
 
@@ -39,9 +39,9 @@ Each cell is the typical error, then the average ratio of prediction to reading.
 
 | Model | GPUs used | Server W | New rule | Older formula |
 |---|---:|---:|---:|---:|
-| gpt_oss_120b | 2 of 8 | 3,087 | 1.14 | 1.37 |
-| gpt_oss_120b | 4 of 8 | 3,406 | 1.33 | 1.25 |
-| gpt_oss_120b | 8 of 8 | 4,134 | 1.29 | 1.03 |
+| gpt_oss_120b | 2 of 8 | 3,087 | 1.14 | 1.06 |
+| gpt_oss_120b | 4 of 8 | 3,406 | 1.33 | 0.96 |
+| gpt_oss_120b | 8 of 8 | 4,134 | 1.29 | 0.79 |
 | llama4_scout | 2 of 8 | 2,940 | 1.19 | 1.28 |
 | llama4_scout | 4 of 8 | 3,359 | 1.35 | 1.17 |
 | llama4_scout | 8 of 8 | 4,101 | 1.30 | 0.93 |

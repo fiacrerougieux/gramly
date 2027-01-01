@@ -8,9 +8,9 @@ Count of 41 model entries in France exceeding the upper estimate. The first two 
 
 | Input / output | Whole server | Fixed PUE | GPU only | Batch one |
 |---|---:|---:|---:|---:|
-| 100 / 300 | 0 | 0 | 0 | 41 |
-| 500 / 500 | 2 | 6 | 0 | 41 |
-| 10000 / 1500 | 24 | 26 | 14 | 41 |
+| 100 / 300 | 0 | 0 | 0 | 40 |
+| 500 / 500 | 2 | 6 | 0 | 40 |
+| 10000 / 1500 | 24 | 26 | 14 | 40 |
 
 Slugs can share a model family. These counts depend on the chosen lengths and say nothing about traffic frequencies.
 
@@ -62,9 +62,9 @@ One request per model across 17 models. The policy always picks the lowest condi
 | Signal | Portfolio reduction (mg) |
 |---|---:|
 | 0% | 0.00 |
-| 10% | 4.63 |
-| 20% | 15.93 |
-| 50% | 84.38 |
-| 100% | 266.27 |
+| 10% | 3.14 |
+| 20% | 11.50 |
+| 50% | 57.36 |
+| 100% | 189.56 |
 
-Perfect knowledge of PUE alone gives 5.81 mg under the study's symmetric prior. Symmetrizing drops part of the upper range on 78 of 97 endpoints. The comparison depends on both signal reliability and the assumed distributions.
+Perfect knowledge of PUE alone gives 3.96 mg under the study's symmetric prior. Symmetrizing drops part of the upper range on 78 of 97 endpoints. The comparison depends on both signal reliability and the assumed distributions.

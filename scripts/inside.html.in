@@ -21,7 +21,7 @@
 </div>
 <div class="joules"><p><b id="total"></b><span class="sub" id="range"></span></p><div id="split" aria-hidden="true"></div><ul id="parts"></ul></div>
 <p id="reading" class="reading" aria-live="polite"></p>
-<figcaption>Electricity at the chip, estimated for an NVIDIA H100. <a href="#readings">Compare it with GPU readings</a>. A whole server is harder: there our estimates, before adding idle time across a fleet, averaged 3.8 times the meter on 21 busy benchmark runs, and came out about 40 times too low over a month on one mostly idle server. <a href="./research.html">See how far off we are</a>.</figcaption>
+<figcaption>Electricity at the chip, estimated for an NVIDIA H100. <a href="#readings">Compare it with GPU readings</a>. A whole server is harder: there our estimates, before adding idle time across a fleet, averaged 3.8 times the meter on 21 busy benchmark runs, and came out about 60 times too low over a month on one mostly idle server. <a href="./research.html">See how far off we are</a>.</figcaption>
 </figure>
 
 <h2 id="context-effect">A longer conversation costs more per token</h2>

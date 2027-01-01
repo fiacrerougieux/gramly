@@ -115,7 +115,7 @@ class RouterAuditTests(unittest.TestCase):
         one = router.confidence_tie_set([mk("a", 1.0)])
         self.assertTrue(one["single_candidate"])
         self.assertIsNone(one["min_prob_lower"])
-        res = router.confidence_tie_set([mk("a", 3.0), mk("b", 1.0)])
+        res = router.confidence_tie_set([mk("a", 4.0), mk("b", 1.0)])
         self.assertEqual(res["defeated_by"], ["b"])
         self.assertEqual(res["tie_tags"], ["a"])
 

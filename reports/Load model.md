@@ -16,14 +16,14 @@ The rule was set before running it: beat constant power (2,729 W) at every load 
 
 | Output tokens/s | Hours or runs | Constant power | Load model | Rejected: time with requests |
 |---|---:|---:|---:|---:|
-| Under 30 | 75 | 1.07×, 1.07 | 1.01×, 1.00 | 1.06×, 1.06 |
-| 30 to 100 | 34 | 1.04×, 1.01 | 1.03×, 0.97 | 1.38×, 1.38 |
-| 100 to 300 | 67 | 1.05×, 0.97 | 1.05×, 0.97 | 1.35×, 1.35 |
-| Over 300 | 13 | 1.18×, 0.85 | 1.11×, 1.01 | 1.20×, 1.20 |
-| All later hours | 189 | 1.06×, 1.01 | 1.03×, 0.98 | 1.22×, 1.22 |
-| 20 steady users | 8 | 1.32×, 0.76 | 1.19×, 1.17 | not run |
+| Under 30 | 75 | 1.07×, 1.07 | 1.01×, 0.99 | 1.06×, 1.06 |
+| 30 to 100 | 34 | 1.04×, 1.01 | 1.05×, 0.95 | 1.38×, 1.38 |
+| 100 to 300 | 67 | 1.05×, 0.97 | 1.07×, 0.94 | 1.35×, 1.35 |
+| Over 300 | 13 | 1.18×, 0.85 | 1.12×, 0.95 | 1.20×, 1.20 |
+| All later hours | 189 | 1.06×, 1.01 | 1.05×, 0.96 | 1.22×, 1.22 |
+| 20 steady users | 8 | 1.32×, 0.76 | 1.15×, 1.06 | not run |
 
-Across later hours the load model's typical error is 0.971 times constant power's (95% interval 0.958 to 0.983, resampling whole days). Using the first 3, 10 or 14 days instead gives at most 1.03× for the load model and at least 1.06× for constant power.
+Across later hours the load model's typical error is 0.983 times constant power's (95% interval 0.965 to 1.001, resampling whole days). Using the first 3, 10 or 14 days instead gives at most 1.05× for the load model and at least 1.06× for constant power.
 
 The gain is small because this server's power barely moves. The other systems are the harder test.
 
@@ -31,16 +31,16 @@ The gain is small because this server's power barely moves. The other systems ar
 
 | Model | GPUs used | Server W | Constant ÷ server | Load model ÷ server |
 |---|---:|---:|---:|---:|
-| gpt_oss_120b | 2 of 8 | 3,087 | 0.88 | 1.37 |
-| gpt_oss_120b | 4 of 8 | 3,406 | 0.80 | 1.25 |
-| gpt_oss_120b | 8 of 8 | 4,134 | 0.66 | 1.03 |
+| gpt_oss_120b | 2 of 8 | 3,087 | 0.88 | 1.06 |
+| gpt_oss_120b | 4 of 8 | 3,406 | 0.80 | 0.96 |
+| gpt_oss_120b | 8 of 8 | 4,134 | 0.66 | 0.79 |
 | llama4_scout | 2 of 8 | 2,940 | 0.93 | 1.28 |
 | llama4_scout | 4 of 8 | 3,359 | 0.81 | 1.17 |
 | llama4_scout | 8 of 8 | 4,101 | 0.67 | 0.93 |
 | qwen3_vl_235b | 4 of 8 | 3,656 | 0.75 | 1.24 |
 | qwen3_vl_235b | 8 of 8 | 4,481 | 0.61 | 1.11 |
 
-The load model is closer in 5 of 8 runs. It reads high when only two GPUs are working, because it doesn't know how many are in use.
+The load model is closer in 7 of 8 runs. It reads high when only two GPUs are working, because it doesn't know how many are in use.
 
 ## On other systems
 

@@ -6,7 +6,7 @@ The [long prompt report](Long%20prompts.md) found our formula too low for mixtur
 
 - **The formula alone is too low again.** It gives 0.32 times the measured prompt energy for four mixture-of-experts models, about 3.1 times too little.
 - **The earlier correction helps the formula.** Multiplying prompt energy by 2.5 cuts the typical error on 8,192-token prompts from 1.69× to 1.43×.
-- **It does not help the default estimate.** The default borrows readings from similar models, and already averages 1.59 times the reading. The correction takes its typical error on those prompts from 1.54× to 1.65×.
+- **It does not help the default estimate.** The default borrows readings from similar models, and already averages 1.31 times the reading. The correction takes its typical error on those prompts from 1.43× to 1.40×.
 - **So the correction stays out.** The default's larger error here is reply energy, which is too high.
 
 ## What was measured
@@ -21,20 +21,20 @@ The split assumes a token costs the same in both. We checked it on 18 tests of o
 
 | Model | Type | Users | Prompt, mJ/token | Prompt, formula over reading | Prompt, default over reading | Reply, J/token | Reply, default over reading |
 |---|---|---:|---:|---:|---:|---:|---:|
-| DeepSeek V4 Flash | Mixture of experts | 16 | 27 | 0.41× | 1.44× | 0.60 | 2.49× |
-| DeepSeek V4 Flash | Mixture of experts | 64 | 27 | 0.38× | 0.99× | 0.30 | 2.40× |
-| GLM-5.3-Flash | Mixture of experts | 16 | 31 | 0.48× | 1.90× | 0.78 | 1.11× |
-| GLM-5.3-Flash | Mixture of experts | 64 | 34 | 0.42× | 1.30× | 0.39 | 1.05× |
-| gpt-oss-120b | Mixture of experts | 16 | 11 | 0.35× | 0.66× | 0.33 | 1.91× |
-| gpt-oss-120b | Mixture of experts | 64 | 13 | 0.30× | 0.57× | 0.15 | 2.19× |
+| DeepSeek V4 Flash | Mixture of experts | 16 | 27 | 0.41× | 1.09× | 0.60 | 2.52× |
+| DeepSeek V4 Flash | Mixture of experts | 64 | 27 | 0.38× | 0.78× | 0.30 | 2.44× |
+| GLM-5.3-Flash | Mixture of experts | 16 | 31 | 0.48× | 0.72× | 0.78 | 1.50× |
+| GLM-5.3-Flash | Mixture of experts | 64 | 34 | 0.42× | 0.63× | 0.39 | 1.47× |
+| gpt-oss-120b | Mixture of experts | 16 | 11 | 0.35× | 0.62× | 0.33 | 0.90× |
+| gpt-oss-120b | Mixture of experts | 64 | 13 | 0.30× | 0.44× | 0.15 | 1.02× |
 | Qwen3.8-27B (BF16) | Dense | 16 | 46 | 1.22× | 1.22× | 0.68 | 0.58× |
 | Qwen3.8-27B (BF16) | Dense | 64 | 46 | 1.20× | 1.20× | 0.25 | 0.51× |
 | Qwen3.8-27B (4-bit) | Dense | 16 | 30 | 1.02× | 1.02× | 0.32 | 0.49× |
 | Qwen3.8-27B (4-bit) | Dense | 64 | 29 | 1.07× | 1.07× | 0.14 | 0.63× |
-| Qwen3.8-Flash-Next | Mixture of experts | 16 | 25 | 0.19× | 0.70× | 0.48 | 1.35× |
-| Qwen3.8-Flash-Next | Mixture of experts | 64 | 28 | 0.17× | 0.53× | 0.23 | 1.43× |
+| Qwen3.8-Flash-Next | Mixture of experts | 16 | 25 | 0.19× | 0.54× | 0.48 | 1.37× |
+| Qwen3.8-Flash-Next | Mixture of experts | 64 | 28 | 0.17× | 0.43× | 0.23 | 1.45× |
 
-The formula column hides every InferenceX reading. Averages for the mixture-of-experts models: prompt 0.32× with the formula and 0.92× by default, reply 1.15× with the formula and 1.66× by default.
+The formula column hides every InferenceX reading. Averages for the mixture-of-experts models: prompt 0.32× with the formula and 0.63× by default, reply 1.15× with the formula and 1.49× by default.
 
 ## Whole requests, with and without the correction
 
@@ -42,8 +42,8 @@ The formula column hides every InferenceX reading. Averages for the mixture-of-e
 |---|---:|---:|---:|---:|---:|
 | Formula, 8,192-token prompts | 14 | 1.69× | 1.43× | 0.73× | 0.93× |
 | Formula, shorter prompts | 16 | 1.41× | 1.40× | 1.14× | 1.17× |
-| Default, 8,192-token prompts | 14 | 1.54× | 1.65× | 1.45× | 1.63× |
-| Default, shorter prompts | 16 | 1.72× | 1.68× | 1.72× | 1.68× |
+| Default, 8,192-token prompts | 14 | 1.43× | 1.40× | 1.12× | 1.25× |
+| Default, shorter prompts | 16 | 1.55× | 1.50× | 1.51× | 1.47× |
 | Default, dense model, all prompts | 12 | 1.25× | 1.47× | 0.83× | 1.13× |
 
 The dense model shows why one multiplier cannot apply to every model: its prompt energy is already 1.02 to 1.22 times the reading.

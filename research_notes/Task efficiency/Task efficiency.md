@@ -10,13 +10,13 @@ Divide total emissions across all attempts by resolutions. Equivalently, divide 
 
 | Model | Solved | g/task | Failed share of g | g/resolution | With inferred reuse |
 |---|---:|---:|---:|---:|---:|
-| minimax-m2.5 | 379 | 9.75 | 38.8% | 12.86 | 12.86 |
-| glm-5 | 364 | 33.20 | 38.5% | 45.61 | 45.61 |
-| kimi-k2.5 | 354 | 9.04 | 41.7% | 12.77 | 12.77 |
-| deepseek-v3.2 | 350 | 56.71 | 40.5% | 81.02 | 81.02 |
-| kimi-k2-thinking | 317 | 23.64 | 56.6% | 37.28 | 17.95 |
-| minimax-m2 | 305 | 51.47 | 70.9% | 84.37 | 84.37 |
-| deepseek-v3.2-reasoner | 300 | 62.57 | 48.6% | 104.29 | 104.29 |
+| minimax-m2.5 | 379 | 5.29 | 38.9% | 6.98 | 6.98 |
+| glm-5 | 364 | 32.91 | 38.6% | 45.21 | 45.21 |
+| kimi-k2.5 | 354 | 5.57 | 41.8% | 7.86 | 7.86 |
+| deepseek-v3.2 | 350 | 36.74 | 40.5% | 52.49 | 52.49 |
+| kimi-k2-thinking | 317 | 14.57 | 56.7% | 22.98 | 11.03 |
+| minimax-m2 | 305 | 28.05 | 70.9% | 45.98 | 45.98 |
+| deepseek-v3.2-reasoner | 300 | 40.54 | 48.6% | 67.57 | 67.57 |
 | devstral-small-2512 | 282 | 43.22 | 77.9% | 76.64 | 10.54 |
 | glm-4.6 | 277 | 8.56 | 60.9% | 15.45 | 15.45 |
 | devstral-2512 | 269 | 127.93 | 61.5% | 237.79 | 33.46 |
@@ -27,14 +27,14 @@ Select the lowest grams per resolution within each class meeting the same floor.
 
 | Floor | Class | Policy | Solved | g/resolution | Rescued | Extra g/rescue |
 |---|---|---|---:|---:|---:|---:|
-| 60% | Single | kimi-k2.5 | 354 | 12.77 | 0 | n/a |
-| 60% | Cascade | minimax-m2.5 -> kimi-k2.5 | 395 | 16.11 | 16 | 93.15 |
-| 70% | Single | kimi-k2.5 | 354 | 12.77 | 0 | n/a |
-| 70% | Cascade | minimax-m2.5 -> kimi-k2.5 | 395 | 16.11 | 16 | 93.15 |
-| 75% | Single | minimax-m2.5 | 379 | 12.86 | 0 | n/a |
-| 75% | Cascade | minimax-m2.5 -> kimi-k2.5 | 395 | 16.11 | 16 | 93.15 |
+| 60% | Single | minimax-m2.5 | 379 | 6.98 | 0 | n/a |
+| 60% | Cascade | minimax-m2.5 -> kimi-k2.5 | 395 | 9.02 | 16 | 57.44 |
+| 70% | Single | minimax-m2.5 | 379 | 6.98 | 0 | n/a |
+| 70% | Cascade | minimax-m2.5 -> kimi-k2.5 | 395 | 9.02 | 16 | 57.44 |
+| 75% | Single | minimax-m2.5 | 379 | 6.98 | 0 | n/a |
+| 75% | Cascade | minimax-m2.5 -> kimi-k2.5 | 395 | 9.02 | 16 | 57.44 |
 | 80% | Single | None eligible | | | | |
-| 80% | Cascade | minimax-m2.5 -> glm-5 | 405 | 25.33 | 26 | 207.15 |
+| 80% | Cascade | minimax-m2.5 -> glm-5 | 405 | 19.74 | 26 | 205.82 |
 | 85% | Single | None eligible | | | | |
 | 85% | Cascade | None eligible | | | | |
 
@@ -46,13 +46,13 @@ For reasoning, remove half the recorded reasoning tokens per turn, rounding the 
 
 | Model | Retry 0% recovery | Retry 25% | Retry 50% | Retry 100% | Halved reasoning, g/resolution at fixed quality | Break-even relative loss |
 |---|---:|---:|---:|---:|---:|---:|
-| minimax-m2.5 | 17.85 | 15.95 | 14.32 | 11.65 | 10.70 | 16.8% |
-| glm-5 | 63.17 | 56.16 | 50.24 | 40.83 | 40.28 | 11.7% |
-| kimi-k2.5 | 18.10 | 15.89 | 14.07 | 11.22 | 10.91 | 14.5% |
-| deepseek-v3.2 | 113.81 | 100.06 | 88.74 | 71.18 | 66.86 | 17.5% |
-| kimi-k2-thinking | 58.38 | 48.45 | 40.74 | 29.56 | n/a | n/a |
-| minimax-m2 | 144.15 | 114.79 | 92.54 | 61.06 | 52.52 | 37.8% |
-| deepseek-v3.2-reasoner | 154.92 | 129.61 | 110.62 | 84.04 | 61.53 | 41.0% |
+| minimax-m2.5 | 9.69 | 8.66 | 7.77 | 6.32 | 5.81 | 16.7% |
+| glm-5 | 62.67 | 55.69 | 49.82 | 40.46 | 39.97 | 11.6% |
+| kimi-k2.5 | 11.15 | 9.79 | 8.66 | 6.90 | 6.72 | 14.5% |
+| deepseek-v3.2 | 73.74 | 64.83 | 57.49 | 46.12 | 43.32 | 17.5% |
+| kimi-k2-thinking | 36.01 | 29.87 | 25.12 | 18.21 | n/a | n/a |
+| minimax-m2 | 78.59 | 62.57 | 50.43 | 33.26 | 28.61 | 37.8% |
+| deepseek-v3.2-reasoner | 100.37 | 83.97 | 71.67 | 54.45 | 39.87 | 41.0% |
 | devstral-small-2512 | 136.33 | 104.49 | 81.52 | 50.61 | n/a | n/a |
 | glm-4.6 | 24.86 | 19.75 | 16.10 | 11.25 | n/a | n/a |
 | devstral-2512 | 383.96 | 302.21 | 245.01 | 170.25 | n/a | n/a |
@@ -65,15 +65,15 @@ Invalidation compares the cold rewrite with the same shortened prompt retaining 
 
 | Model | Events | Paid back | Median turns | Summary g | Invalidation g | Net saved g |
 |---|---:|---:|---:|---:|---:|---:|
-| minimax-m2.5 | 389 | 268 | 13.0 | 142.5 | 14.8 | 306.7 |
+| minimax-m2.5 | 389 | 268 | 13.0 | 77.8 | 8.1 | 167.4 |
 | glm-5 | 459 | 265 | 24 | 438.3 | 72.3 | 713.7 |
-| kimi-k2.5 | 359 | 97 | 33 | 148.4 | 35.3 | -34.6 |
-| deepseek-v3.2 | 497 | 101 | 15 | 406.5 | 33.7 | 352.8 |
-| minimax-m2 | 439 | 240 | 5.0 | 202.9 | 0.0 | 1230.5 |
-| deepseek-v3.2-reasoner | 294 | 129 | 16 | 199.4 | 38.1 | 58.5 |
+| kimi-k2.5 | 359 | 97 | 33 | 91.8 | 21.8 | -21.4 |
+| deepseek-v3.2 | 497 | 101 | 15 | 263.4 | 21.8 | 228.6 |
+| minimax-m2 | 439 | 240 | 5.0 | 110.8 | 0.0 | 671.9 |
+| deepseek-v3.2-reasoner | 294 | 129 | 16 | 129.2 | 24.7 | 37.9 |
 | glm-4.6 | 273 | 167 | 15 | 115.3 | 14.9 | 174.8 |
 
-Across 2,710 eligible trajectories, 1,267 (46.8%) repay the intervention. Net savings total 2,802.3 g across the sample. Aggregate savings can mask losses on individual tasks. Avoid using the conditional median as a universal trigger.
+Across 2,710 eligible trajectories, 1,267 (46.8%) repay the intervention. Net savings total 1,972.9 g across the sample. Aggregate savings can mask losses on individual tasks. Avoid using the conditional median as a universal trigger.
 
 A prospective trial should randomise compaction and reasoning budgets, log actual cache hits and verifier energy, and score both task completion and total emissions. The replay assumes no change in turn count or user demand.
 

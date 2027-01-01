@@ -1047,7 +1047,7 @@
     }
   ],
   "sha256": {
-    "data/inferencex_power.json": "ac6cacd5f9970cd00aed7bd37b5307e54460b1eca317417db3b8bae5ddb97c1e",
+    "data/inferencex_power.json": "e1c573a9b33f0f8182d87b321fa79100bde578afff5dc88ab4d9dcc11018c73b",
     "data/mlperf_power.json": "a4652faad959bfe15c50f4ddfdc2355819a70206d4508f728034db0baa6e2dff",
     "reports/Throughput references.json": "e4274e209de462a5b34c775e55d726be4b00156dae1698ee4fd78e8c29e46edd",
     "reports/Wall measurements.json": "27725f802f984def3dd5716b571407b374003358a6ebd26dc7766a0fc123448e",
@@ -1055,7 +1055,7 @@
     "scripts/serving_candidate.py": "b69e7649d2c4e290c0c725a17d4c071e5c81060f106a2164a85241ed21dea1d0",
     "scripts/validate_candidate.py": "b7ebfc245375a0ac5908cb0f1055349a913dd9f7cf23c9e856b876ee15523096",
     "scripts/validate_hybrid.py": "c20264bda36bad0a9fc54557eb41a8f1e9acc258bdf17f5e0ccc0cb01a03d143",
-    "token_carbon.py": "da37b1841679442ffc031b2ffa0e4940f905ab0ea4062e473de1e2fd73e02f34"
+    "token_carbon.py": "59a645db1b17a2cffefa2928238ff1107fc342a065dfa24add53ef96e2bf183a"
   },
   "source_sha256": {
     "5.0": "5a9edf18b4272a85eaac8e15a96680b1562dee73d2fdae95efdfcd29ca63e570",

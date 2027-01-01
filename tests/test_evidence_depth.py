@@ -19,12 +19,12 @@ class EvidenceDepthTests(unittest.TestCase):
         self.assertIs(original, tc.INFERENCEX_POWER)
         self.assertEqual(wall["wall", "baseline"], wall["wall", "matched"])
         self.assertEqual(len(before), 24)
-        self.assertEqual([replay.metrics(side)[4] for side in (before, after)], [15, 17])
+        self.assertEqual([replay.metrics(side)[4] for side in (before, after)], [18, 18])
         self.assertEqual({a["model"] for a, b in zip(before, after) if a["mid"] != b["mid"]},
                          {"gpt-oss-120b"})
         self.assertEqual(counts["placement can erase lead"], 17)
         self.assertEqual(sum(v[1] for v in decisions.values()), 17)
-        self.assertEqual(signals["intensity", "below"], 51)
+        self.assertEqual(signals["intensity", "below"], 52)
         self.assertEqual(signals["it_wh pue intensity", "below"], 14)
         self.assertFalse(any(n for (_, key), n in signals.items() if key == "picks"))
 

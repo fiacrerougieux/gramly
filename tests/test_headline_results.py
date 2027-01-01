@@ -44,10 +44,10 @@ class HeadlineResults(unittest.TestCase):
 
     def test_wrong_claims_are_caught(self):
         good = ("On 21 busy server runs estimates before fleet idle averaged 3.8 times the reading (95% interval 2.4 to 6.0), 1/21 in band. "
-                "About 439 of 645 hours had no requests, so it was about 40 times too low. 17 of 17 models fell short.")
+                "About 439 of 645 hours had no requests, so it was about 60 times too low. 17 of 17 models fell short.")
         self.assertEqual(headline.problems("page", good, self.data), [])
         for old, new in (("3.8", "3.9"), ("2.4 to", "2.1 to"), ("21 busy", "18 busy"), ("1/21", "2/21"), ("439", "440"),
-                         ("40 times", "20 times"), ("1/21 in band", "our range contained 2 of the 21 readings"), ("17 of 17", "14 of 17"), ("fell short", "are confident picks")):
+                         ("60 times", "40 times"), ("1/21 in band", "our range contained 2 of the 21 readings"), ("17 of 17", "14 of 17"), ("fell short", "are confident picks")):
             with self.subTest(new):
                 self.assertTrue(headline.problems("page", good.replace(old, new), self.data))
 

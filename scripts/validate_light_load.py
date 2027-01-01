@@ -16,7 +16,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import token_carbon as tc  # noqa: E402
-from scripts.validate_tsinghua import with_amd_run  # noqa: E402
+from scripts.validate_tsinghua import with_medians  # noqa: E402
 
 DATA = ROOT / "data/orfeo_llm_server.json"
 SENSOR_DATA = ROOT / "data/server_sensor_power.json"
@@ -246,7 +246,7 @@ def report(data: dict) -> str:
     n_gpus = json.loads(SENSOR_DATA.read_text(encoding="utf-8"))["_meta"]["n_gpus"]
     conv = {m: [server_from_gpu(r["gpu_w"], n_gpus) / r["server_w"] for r, _ in sweep if r["model"] == m] for m in SENSOR_SHAPES}
     test, rack = load_test(), rack_check()
-    with with_amd_run():
+    with with_medians():
         old_month = score(hours, base)
         old_test = load_test()
     fit20 = [r["predicted_w"] / r["server_w"] for r in test]
@@ -318,16 +318,16 @@ def report(data: dict) -> str:
         f"From GPU power, the server conversion gives {min(fit20):.2f} to {max(fit20):.2f} times the server's own sensor. "
         "Reply limits were 1,000 to 2,000 tokens. We assume 1,500 out and 500 in, assume the paper's token rates count output tokens, "
         "and note that Table VI's energy figures are rounded to 0.01 Wh per 1,000 tokens. This is the same server, so it adds load levels and not another system.", "",
-        f"**These look worse than they did, and that is right.** Until December 2026 the H100 estimate for gpt-oss-120b came from an AMD run that reads far too high "
-        f"(see [Tsinghua GPU validation](Tsinghua%20GPU%20validation.md)). That hid part of how low we are at light load. The estimate for this model was "
-        f"{min(old_oss20):.2f} to {max(old_oss20):.2f} times the reading and is now {min(oss20):.2f} to {max(oss20):.2f}. Typical error over the eight runs went from "
+        f"**The default got worse here in January 2027.** It used to take InferenceX's median over all loads, and now takes the reading at {tc.BATCH} requests at once. "
+        f"That is closer on [GPU readings at ordinary loads](Tsinghua%20GPU%20validation.md) and further off on a quiet server, where few requests share the power. "
+        f"The estimate for gpt-oss-120b was {min(old_oss20):.2f} to {max(old_oss20):.2f} times the reading and is now {min(oss20):.2f} to {max(oss20):.2f}. Typical error over the eight runs went from "
         f"{math.exp(stats.mean(abs(math.log(x)) for x in old_miss)):.2f} to {math.exp(stats.mean(abs(math.log(x)) for x in miss)):.2f} times.", "",
         "## Totals", "",
         "| Period | Hours | Measured J/token | Default | Default with idle allowance |", "|---|---:|---:|---:|---:|",
         f"| All metered hours | {month['hours']} | {month['measured']:.1f} | {month['mid']:.1f} | {with_idle:.1f} |",
         f"| Hours with requests | {busy['hours']} | {busy['measured']:.1f} | {busy['mid']:.1f} | {with_idle:.1f} |", "",
         f"The idle allowance is the estimator's fleet average. It was never meant for a server this quiet. "
-        f"With the AMD run the whole-month default was {old_month['mid']:.1f} J/token, so the shortfall looked like {old_month['measured'] / old_month['mid']:.0f} times. It is about {month['measured'] / month['mid']:.0f}.", "",
+        f"With the median over all loads, the whole-month default was {old_month['mid']:.1f} J/token, so the shortfall was about {old_month['measured'] / old_month['mid']:.0f} times. It is about {month['measured'] / month['mid']:.0f}.", "",
         "## Why we quote different factors for this server", "",
         "They all come from the same readings, but they measure different things.", "",
         "| Figure | What it is |", "|---|---|",

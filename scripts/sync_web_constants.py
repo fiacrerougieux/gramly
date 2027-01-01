@@ -439,8 +439,8 @@ def build_generated_block() -> str:
     lines.append(f"const POWER_SHARE={_js(power_shares())};  // models and batch sizes that imply more power than the GPUs allow")
     lines.append(f"const PRICES_AS_OF={_js(as_of)};")
 
-    # 5. Single-GPU InferenceX rows [gpu, precBits, scenario, basis, p25, p50, p75, nPoints]
-    lines.append("// Single-GPU InferenceX rows [gpu, precBits, scenario, basis, p25, p50, p75, nPoints]")
+    # 5. Single-GPU InferenceX rows [gpu, precBits, scenario, basis, p25, p50, p75, nPoints, at64]
+    lines.append("// Single-GPU InferenceX rows [gpu, precBits, scenario, basis, p25, p50, p75, nPoints, at64]")
     ix_out: dict[str, list] = {}
     for mid in tc.INFERENCEX_POWER:
         if mid not in tc.MODELS:
@@ -460,6 +460,7 @@ def build_generated_block() -> str:
                 round(float(r[f"{pref}p50"]), 4),
                 round(float(r.get(f"{pref}p75", r[f"{pref}p90"])), 4),
                 int(r["n_points"]),
+                r.get(f"{pref}at_{tc.BATCH}"),
             ])
         ix_out[mid] = rows
     lines.append(f"const IX_ROWS={_js(ix_out)};")

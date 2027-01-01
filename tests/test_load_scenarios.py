@@ -62,7 +62,7 @@ class LoadScenarios(unittest.TestCase):
         self.assertEqual(headline.scenario_problems(data, tc.LOAD_SCENARIOS, page), [])
         summary = (ROOT / "app/src/summary.ts").read_text(encoding="utf-8")
         self.assertEqual(headline.scenario_problems(data, tc.LOAD_SCENARIOS, summary), [])
-        self.assertTrue(headline.scenario_problems(data, tc.LOAD_SCENARIOS, page.replace("3.1, 18]", "3.1, 19]")))
+        self.assertTrue(headline.scenario_problems(data, tc.LOAD_SCENARIOS, page.replace("4.1, 30]", "4.1, 31]")))
         self.assertTrue(headline.scenario_problems(data, tc.LOAD_SCENARIOS, page.replace("IDLE_ALLOWANCE = 1.11", "IDLE_ALLOWANCE = 1.2")))
         moved = copy.deepcopy(data)
         moved["load_scenarios"]["light"]["hours"] = 5
