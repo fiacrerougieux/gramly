@@ -52,20 +52,22 @@ Running exact matched-pair grouping on Gramly's pinned `data/mlenergy_v3.json` (
 
 Extracting exact p50 GPU energy (`gpu_j_p50`) from `data/inferencex_power.json` highlights how hardware generation, TDP, precision (`BF16` vs `FP8` vs `FP4`/`MXFP4`), and architecture (`MoE` vs `Dense`) interact:
 
+*Corrected on 1 January 2027. The GB200 and GB300 readings were half what they should be: these systems read the prompt on separate GPUs, and we had left those GPUs' energy out. The factors for these chips in `data/provider_hardware.json` have not been refitted. GB300 FP8 now reads about 0.73 of the H100 figure, above the range we use. GB300 FP4 reads about the same as an ordinary B200, so the claim in section 4.1 that larger racks save energy on communication has no support in these readings.*
+
 | Model (Scenario, Basis) | Hardware + Precision | p50 GPU Energy (J/tok) | Interactivity (tok/s/user) | Relative Ratio & Key Observation |
 | :--- | :--- | ---: | ---: | :--- |
 | **Qwen3.5-397B-A17B** (MoE, 8k/1k, `gpu_measured`) | `B200 BF16` | 3.402 | 113.9 | Baseline (`1.00x`) |
 | | `B200 FP8` | 1.383 | 87.8 | `0.41x` of BF16 (strong FP8 gain in SGLang at high batch) |
 | | `B200 FP4` | 0.971 | 111.7 | `0.70x` of FP8, `0.29x` of BF16 |
 | | `B300 FP4` | 0.928 | 106.5 | `0.96x` of B200 FP4 |
-| | `GB200 FP8` | **0.808** | 124.9 | NVL72 EP domain + MTP halves B200 FP8 (`0.58x`) |
-| | `GB300 FP8` | **1.113** | 126.7 | **`1.38x` INVERSION vs GB200 FP8** (1400W vs 1200W TDP, no MTP) |
-| | `GB300 FP4` | **0.518** | 112.6 | `0.47x` of GB300 FP8, `0.53x` of B200 FP4 (NVFP4 unlocks GB300) |
+| | `GB200 FP8` | **1.617** | 124.9 | `1.17x` of B200 FP8, even with MTP |
+| | `GB300 FP8` | **2.226** | 126.7 | **`1.38x` INVERSION vs GB200 FP8** (1400W vs 1200W TDP, no MTP), `1.61x` of B200 FP8 |
+| | `GB300 FP4` | **1.035** | 112.6 | `0.47x` of GB300 FP8, `1.07x` of B200 FP4 |
 | | `MI355X FP8` / `FP4` | 1.972 / 1.538 | 53.7 / 104.0 | `1.43x` / `1.58x` of B200 at same precision |
 | **DeepSeek-R1** (MoE 671B/37B, 8k/1k, `both`) | `MI300X FP8` | 11.089 | 33.9 | CDNA 3 baseline (`1.00x`) |
 | | `MI325X FP8` | **11.388** | 41.4 | **`1.03x` INVERSION vs MI300X** (`1000W` vs `750W` TDP offsets HBM3e) |
-| | `H200 FP8` / `MI355X FP8` | 5.258 / 5.418 | 47.5 / 57.1 | CDNA 4 (`MI355X`) reaches parity (`1.03x`) with H200 FP8 |
-| | `MI355X FP4` / `B200 FP4` | 4.154 / 2.951 | 72.9 / 81.1 | Native FP4 cuts MI355X `23%` (`0.77x`) and B200 reaches `0.56x` of H200 FP8 |
+| | `H200 FP8` / `MI355X FP8` | 5.264 / 5.418 | 47.5 / 57.1 | CDNA 4 (`MI355X`) reaches parity (`1.03x`) with H200 FP8 |
+| | `MI355X FP4` / `B200 FP4` | 4.162 / 2.951 | 72.9 / 81.1 | Native FP4 cuts MI355X `23%` (`0.77x`) and B200 reaches `0.56x` of H200 FP8 |
 | **Llama-3.3-70B** (Dense, 1k/1k, **`gpu_tdp_provisioned`**) | `H100 FP8` / `H200 FP8` | 2.387 / 1.537 | 63.9 / 70.6 | *Note: TDP-provisioned (`TDP/tok_s`), NOT metered GPU watts!* |
 | | `B200 FP8` / `FP4` | 1.780 / 1.651 | 92.9 / 99.7 | Minimal FP4 gain (`0.93x`) at high interactivity |
 | | `MI300X FP8` / `MI325X FP8` | 2.571 / 2.938 | 57.9 / 63.8 | Higher TDP increases provisioned J/tok |
@@ -137,7 +139,7 @@ $$E_{\text{GPU}}(h, q, B, G, L_{\text{ctx}}) = \underbrace{\frac{G \cdot P_{\tex
 **How this equation reproduces EVERY observed empirical phenomenon:**
 - **Small-batch newer-GPU inversion (`B200 > H100` by `1.94x` at `B=8`):** When $\tau_{\text{step}}$ hits the host/kernel-launch floor $\tau_0$, the first term scales directly with $P_{\text{idle}}(h) \propto \text{TDP}_h$ (`1000W / 700W = 1.43x`, `1400W / 700W = 2.0x`), overwhelming HBM gains.
 - **Small-batch FP8 > BF16 inversion (`+54-61%` on `Qwen3-235B` at `B=8`):** For un-tuned or low-occupancy MoE grouped GEMMs, $e_{\text{ovh}}(h, \text{FP8}, B)$ spikes while $\tau_{\text{step}}$ rises (`20.2 -> 25.5 ms`), inflating both the first and fourth terms until $B \ge 32-64$ amortizes them.
-- **Large-batch native-FP4 Blackwell/Ultra triumph (`0.30x` on MLPerf B200; `0.518 J/tok` on GB300 FP4):** At high $B$, the first term vanishes ($\propto 1/B$), $b_{\text{wt}}(\text{FP4}) = 0.25 \cdot b_{\text{wt}}(\text{BF16})$, $e_{\text{op}}(\text{Blackwell}, \text{FP4}) \ll e_{\text{op}}(\text{H100}, \text{FP8})$, and NVL72 EP collapses communication stalls.
+- **Large-batch native-FP4 Blackwell/Ultra triumph (`0.30x` on MLPerf B200; `1.035 J/tok` on GB300 FP4):** At high $B$, the first term vanishes ($\propto 1/B$), $b_{\text{wt}}(\text{FP4}) = 0.25 \cdot b_{\text{wt}}(\text{BF16})$, $e_{\text{op}}(\text{Blackwell}, \text{FP4}) \ll e_{\text{op}}(\text{H100}, \text{FP8})$, and NVL72 EP collapses communication stalls.
 
 ### 4.2 Controlled Experiments to Distinguish Competing Explanations
 

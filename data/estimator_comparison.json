@@ -12,7 +12,7 @@
       "reports/Wall measurements.json": "27725f802f984def3dd5716b571407b374003358a6ebd26dc7766a0fc123448e",
       "data/mlperf_power.json": "a4652faad959bfe15c50f4ddfdc2355819a70206d4508f728034db0baa6e2dff",
       "scripts/build_comparison.py": "99b2d1136130dc1ef89ce5f4dfc828410ef5b664faf4d324c73eee25329336c1",
-      "token_carbon.py": "04a120863aa8f31ec4610098480d520cb38552f333aac999f12cfc75ad4f3d32",
+      "token_carbon.py": "da37b1841679442ffc031b2ffa0e4940f905ab0ea4062e473de1e2fd73e02f34",
       "report.py#estimate_call": "5f6961fff7769923096bed57fb7dee3e3d3535f7513edd33865e4094a958beed",
       "report.py#estimate_response": "f04c490f6f88606bba843984fd967cdc10bd3e95b23ff5be4daa4bbd92cfbf8d"
     }
@@ -45,7 +45,7 @@
             1.6279287251
           ],
           "operational_g": 0.1313053341,
-          "embodied_g": 0.0143622813,
+          "embodied_g": 0.0117826185,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -152,7 +152,7 @@
             8.3210730971
           ],
           "operational_g": 0.687700991,
-          "embodied_g": 0.0725399214,
+          "embodied_g": 0.0595107562,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -259,7 +259,7 @@
             14.4127787657
           ],
           "operational_g": 1.5446276143,
-          "embodied_g": 0.0967048008,
+          "embodied_g": 0.0793352916,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -366,7 +366,7 @@
             8.9100968627
           ],
           "operational_g": 0.8768008094,
-          "embodied_g": 0.0737634596,
+          "embodied_g": 0.0605145301,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -473,7 +473,7 @@
             64.974047703
           ],
           "operational_g": 5.3634255142,
-          "embodied_g": 0.5736103037,
+          "embodied_g": 0.4705820224,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -580,7 +580,7 @@
             5.6781669711
           ],
           "operational_g": 0.5291377962,
-          "embodied_g": 0.0459261662,
+          "embodied_g": 0.0376771966,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -687,7 +687,7 @@
             0.8964553238
           ],
           "operational_g": 0.0931318269,
-          "embodied_g": 0.0055775199,
+          "embodied_g": 0.0045757208,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -794,7 +794,7 @@
             129.5587237021
           ],
           "operational_g": 10.7121757472,
-          "embodied_g": 1.1455356934,
+          "embodied_g": 0.9397817645,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -901,7 +901,7 @@
             2.0955300592
           ],
           "operational_g": 0.1734211093,
-          "embodied_g": 0.0183248597,
+          "embodied_g": 0.0150334635,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -1008,7 +1008,7 @@
             16.6785015704
           ],
           "operational_g": 1.3575334276,
-          "embodied_g": 0.1470794077,
+          "embodied_g": 0.1206619279,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -1115,7 +1115,7 @@
             0.2016717576
           ],
           "operational_g": 0.0122224673,
-          "embodied_g": 0.0012716702,
+          "embodied_g": 0.0010432608,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -1222,7 +1222,7 @@
             1.0547768689
           ],
           "operational_g": 0.0683998335,
-          "embodied_g": 0.0063791657,
+          "embodied_g": 0.00523338,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -1329,7 +1329,7 @@
             2.4800182601
           ],
           "operational_g": 0.2582337644,
-          "embodied_g": 0.0070695908,
+          "embodied_g": 0.0057997953,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -1436,7 +1436,7 @@
             1.387225841
           ],
           "operational_g": 0.1195090289,
-          "embodied_g": 0.0064141239,
+          "embodied_g": 0.0052620593,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -1543,7 +1543,7 @@
             8.2364764082
           ],
           "operational_g": 0.5237121483,
-          "embodied_g": 0.0508416379,
+          "embodied_g": 0.0417097821,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -1650,7 +1650,7 @@
             0.8265237603
           ],
           "operational_g": 0.0686135004,
-          "embodied_g": 0.0038961341,
+          "embodied_g": 0.0031963349,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -1757,7 +1757,7 @@
             0.1489959975
           ],
           "operational_g": 0.0156895461,
-          "embodied_g": 0.0003746875,
+          "embodied_g": 0.0003073885,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -1864,7 +1864,7 @@
             16.4532525536
           ],
           "operational_g": 1.0473934232,
-          "embodied_g": 0.1016351354,
+          "embodied_g": 0.0833800705,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -1971,7 +1971,7 @@
             0.2686542797
           ],
           "operational_g": 0.0171986654,
-          "embodied_g": 0.0016260561,
+          "embodied_g": 0.0013339941,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -2078,7 +2078,7 @@
             2.084540244
           ],
           "operational_g": 0.1289324933,
-          "embodied_g": 0.0130221784,
+          "embodied_g": 0.0106832165,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -2185,7 +2185,7 @@
             1.6279287251
           ],
           "operational_g": 0.1313053341,
-          "embodied_g": 0.0143622813,
+          "embodied_g": 0.0117826185,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -2292,7 +2292,7 @@
             8.3210730971
           ],
           "operational_g": 0.687700991,
-          "embodied_g": 0.0725399214,
+          "embodied_g": 0.0595107562,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -2399,7 +2399,7 @@
             14.4127787657
           ],
           "operational_g": 1.5446276143,
-          "embodied_g": 0.0967048008,
+          "embodied_g": 0.0793352916,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -2506,7 +2506,7 @@
             8.9100968627
           ],
           "operational_g": 0.8768008094,
-          "embodied_g": 0.0737634596,
+          "embodied_g": 0.0605145301,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -2613,7 +2613,7 @@
             64.974047703
           ],
           "operational_g": 5.3634255142,
-          "embodied_g": 0.5736103037,
+          "embodied_g": 0.4705820224,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -2720,7 +2720,7 @@
             5.6781669711
           ],
           "operational_g": 0.5291377962,
-          "embodied_g": 0.0459261662,
+          "embodied_g": 0.0376771966,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -2827,7 +2827,7 @@
             0.8964553238
           ],
           "operational_g": 0.0931318269,
-          "embodied_g": 0.0055775199,
+          "embodied_g": 0.0045757208,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -2934,7 +2934,7 @@
             129.5587237021
           ],
           "operational_g": 10.7121757472,
-          "embodied_g": 1.1455356934,
+          "embodied_g": 0.9397817645,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -3041,7 +3041,7 @@
             2.0955300592
           ],
           "operational_g": 0.1734211093,
-          "embodied_g": 0.0183248597,
+          "embodied_g": 0.0150334635,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {
@@ -3148,7 +3148,7 @@
             16.6785015704
           ],
           "operational_g": 1.3575334276,
-          "embodied_g": 0.1470794077,
+          "embodied_g": 0.1206619279,
           "hardware": "mix:b200+h200",
           "method": "Legacy EcoLogits fallback (GPU-count scaled)",
           "size": {

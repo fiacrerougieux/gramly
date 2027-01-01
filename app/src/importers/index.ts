@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import hardwareDb from "../../../data/provider_hardware.json";
 import optInHardware from "../../../data/opt_in_hardware.json";
 import spec from "../../../data/usage_sources.json";
@@ -40,6 +41,23 @@ export const ALL_AGENTS: AgentKind[] = [
 
 // Sources whose logs show when a reply started and finished.
 const TIMED_AGENTS = new Set<AgentKind>(["claude-code", "codex", "opencode"]);
+
+// Sources with one session in each file, whose calls are matched across files by request.
+const SPLIT_AGENTS = new Set<AgentKind>(["claude-code", "codex", "gemini-cli", "pi"]);
+
+/** The id this log already has, or a new one when another log still on disk holds the plain id. */
+function sessionIdFor(db: AppDatabase, { id, calls }: ParsedSession, filePath: string): string {
+  const own = `${id}:${hash(filePath).slice(0, 8)}`;
+  const holder = db.getSession(id).session?.file_path;
+  if (holder === filePath) return id;
+  if (db.getSession(own).session) return own;
+  // Gemini CLI copies an old .json chat into a .jsonl beside it, so the .jsonl takes its place.
+  if (!holder || `${holder}l` === filePath) return id;
+  if (fs.existsSync(holder)) return own;
+  // The other log is gone. If this one repeats its calls it was moved here. If not, keep the saved calls.
+  const saved = db.requestIds(id);
+  return saved.length && !calls.some((c) => c.request && saved.includes(c.request)) ? own : id;
+}
 
 export interface ScanOptions {
   usageRoots?: Partial<Record<NativeAgent, string[]>>;
@@ -254,7 +272,8 @@ export async function importLocalSessions(
     // A file already imported as usage only is read again once the user asks for its text.
     const unchanged = prev && estimateVersion !== null && prev.estimate_version === estimateVersion &&
       prev.mtime_ms === file.mtimeMs && prev.size === file.size &&
-      (!saveText || db.hasMessages(prev.session_id));
+      (!saveText || db.hasMessages(prev.session_id)) &&
+      (!SPLIT_AGENTS.has(file.agent) || db.getSession(prev.session_id).session?.file_path === file.filePath);
     if (unchanged && !isMultiSessionDb && !range && !options?.upload && file.agent !== "codex") {
       result.skippedUnchanged += 1;
       continue;
@@ -290,7 +309,9 @@ export async function importLocalSessions(
 
     for (let sIdx = 0; sIdx < matchedSessions.length; sIdx++) {
       const parsed = matchedSessions[sIdx];
-      if ((file.agent === "codex" || metadataOnly) && importedSessions.has(parsed.id)) {
+      // Two logs can carry one session id. Give the second its own, or it would replace the first.
+      if (SPLIT_AGENTS.has(file.agent)) parsed.id = sessionIdFor(db, parsed, file.filePath);
+      if (metadataOnly && importedSessions.has(parsed.id)) {
         result.duplicates += parsed.calls.length;
         continue;
       }

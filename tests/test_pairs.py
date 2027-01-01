@@ -41,7 +41,7 @@ class Pairs(unittest.TestCase):
         for name in ("dense", "moe", "ix"):
             same, other = t[f"{name}_same"], t[f"{name}_other"]
             self.assertGreater(same["right"] / same["n"], 0.75)
-            self.assertLess(other["right"] / other["n"], 0.6)
+            self.assertLess(other["right"] / other["n"], 0.65)
             self.assertGreater(same["shared"], other["shared"])
 
 

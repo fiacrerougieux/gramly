@@ -11,7 +11,8 @@ Accounting & abstention note: rankings use location-based average grid intensity
 (including upstream emissions for lifecycle factors, with no established abatement). When the
 top-ranked endpoint's paired uncertainty band overlaps alternatives (score P < 0.85),
 the router flags an abstention tie-set rather than claiming a confident winner. It also abstains
-when placement or moderate server load could reverse the pick, or load evidence is missing.
+when placement or moderate server load could reverse the pick, load evidence is missing, or an endpoint has
+no energy estimate, because comparing grids alone does not show which one emits less.
 
 P here is a model-based decision score: it scales the larger log distance from the midpoint
 by 1.645, a nominal 90% normal reference, retaining both sides of asymmetric scenarios. The bands are not calibrated probabilities
@@ -29,7 +30,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -824,9 +825,7 @@ def paired_prob_lower(a: EndpointScore, b: EndpointScore) -> float:
 
 def _load_known(a: EndpointScore, b: EndpointScore) -> bool:
     """Our load readings cover GPU servers with no fixed serving regime."""
-    return all(s.carbon_g_mid is not None and all(
-                   chip.startswith(tc.GPU_CHIP_PREFIXES)
-                   for chip in (s.hardware_class or "").removeprefix("mix:").split("+"))
+    return all(s.carbon_g_mid is not None and tc.on_gpus(s.hardware_class)
                and s.serving_regime == "single_node" and s.batch == tc.DENSE_DEFAULT_BATCH for s in (a, b))
 
 
@@ -873,14 +872,14 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
     P values are model-based decision scores, not calibrated probabilities (see the module note).
 
     Returns a dict with:
-      - abstain: True when at least one alternative has P(best < alt) < threshold, or when moderate server load
-        alone could reverse scores[0] and an alternative
+      - abstain: True when at least one alternative has P(best < alt) < threshold, when moderate server load
+        alone could reverse scores[0] and an alternative, or when the energy per request is unknown
       - threshold: decision-score cutoff (default 0.85)
       - best_tag: scores[0].tag
       - min_prob_lower: lowest P(best < alt) across alternatives (1.0 if single endpoint)
       - tie_tags: list of tags in the indistinguishable tie-set (always includes best_tag); an
         alternative is a tie only when 1 - threshold < P(best < alt) < threshold (two-sided)
-      - defeated_by: alternatives confidently lower than scores[0] (P(best < alt) <= 1 - threshold)
+      - defeated_by: alternatives lower than scores[0] that pass every check scores[0] would have to pass
       - single_candidate: True when only one endpoint survived (no comparison was made;
         min_prob_lower is then None)
       - one_host: True when every alternative is another listing of the same host with the same estimate
@@ -911,16 +910,20 @@ def confidence_tie_set(scores: list[EndpointScore], *, threshold: float = 0.85) 
         p = paired_prob_lower(best, alt)
         if p < min_p:
             min_p = p
-        if p <= 1.0 - threshold:
-            defeated_by.append(alt.tag)
-        elif p < threshold:
+        lower, higher = (best, alt) if p >= 0.5 else (alt, best)      # the same checks apply whichever one leads
+        if 1.0 - threshold < p < threshold:
             tie_tags.append(alt.tag)
-        elif use_carbon and (reasons := _comparison_limits(best, alt)):
+        elif not use_carbon:
+            limits[alt.tag] = ["energy unknown, so only the grids were compared"]
+            tie_tags.append(alt.tag)
+        elif reasons := _comparison_limits(lower, higher):
             limits[alt.tag] = reasons
             tie_tags.append(alt.tag)
-        elif _load_known(best, alt) and (c := tc.load_check(best.carbon_g_mid or 0.0, alt.carbon_g_mid or 0.0)) and not c["holds_at_moderate_load"]:
+        elif (c := tc.load_check(lower.carbon_g_mid or 0.0, higher.carbon_g_mid or 0.0)) and not c["holds_at_moderate_load"]:
             tie_tags.append(alt.tag)
             load_ties.append(alt.tag)
+        elif lower is alt:
+            defeated_by.append(alt.tag)
         if (use_carbon and best.carbon_g_high is not None and best.carbon_g_low is not None
                 and alt.carbon_g_high is not None and alt.carbon_g_low is not None):
             ov = (best.carbon_g_high >= alt.carbon_g_low) and (alt.carbon_g_high >= best.carbon_g_low)
@@ -1187,7 +1190,8 @@ def format_table(scores: list[EndpointScore], *, show_baselines: bool = True,
     if tie["single_candidate"]:
         lines.append(f"Only one candidate survived the filters; no comparison was made. Provider filter: {json.dumps(best.provider_preference())}")
     elif tie["one_host"]:
-        lines.append(f"Only one host serves this model here ({best.provider_name}, {len(scores)} listings with the same estimate), "
+        same = "with the same estimate" if best.carbon_g_mid is not None else "on the same grid. We can't estimate their energy"
+        lines.append(f"Only one host serves this model here ({best.provider_name}, {len(scores)} listings {same}), "
                      f"so there is nothing to choose on carbon. Provider filter: {json.dumps(best.provider_preference())}")
     elif tie["defeated_by"]:
         lines.append(
@@ -1347,6 +1351,7 @@ def rank_models_by_quality(
         raise ValueError(f"Unknown task {task!r}; expected one of {sorted(_adv.DEFAULT_MIN_QUALITY)}")
     q_floor = _adv.DEFAULT_MIN_QUALITY[task] if min_quality is None else float(min_quality)
 
+    endpoints: dict[str, list[EndpointScore]] = {}
     q_lookup: dict[str, tuple[float, str]] = {}
     for m, spec in _adv.QUALITY_BENCHMARKS.items():
         if task in spec:
@@ -1366,6 +1371,9 @@ def rank_models_by_quality(
     skipped: list[str] = []
     for raw_m in models:
         canon = tc.resolve_model_id(raw_m)
+        if canon in endpoints:
+            skipped.append(f"{raw_m} (same model as one already listed)")
+            continue
         if canon not in tc.MODELS:
             skipped.append(f"{raw_m} (not in open-weight catalog)")
             continue
@@ -1399,6 +1407,7 @@ def rank_models_by_quality(
             skipped.append(f"{raw_m} (no endpoints passed filters)")
             continue
         best_ep = ranked[0]
+        endpoints[canon] = ranked
         q_safe = q_val
         slo_pen = 0.0
         if not best_ep.feasible:
@@ -1435,6 +1444,7 @@ def rank_models_by_quality(
             "slo_fallback": False,
             "cascade": None,
             "skipped": skipped,
+            "verdict": None,
         }
 
     def _metric(r: ModelRouteScore) -> float:
@@ -1515,6 +1525,7 @@ def rank_models_by_quality(
         "baseline_model": ref.model if ref else baseline_model,
         "cascade": casc,
         "skipped": skipped,
+        "verdict": _route_verdict(ordered, endpoints, slo_fallback or quality_fallback),
     }
 
 
@@ -1564,13 +1575,22 @@ def format_quality_table(res: dict) -> str:
             if dec:
                 vs_s += f"; energy {dec['energy_g']*1000:+.1f} mg, grid/PUE {dec['grid_and_pue_g']*1000:+.1f} mg"
             vs_s += ")"
-        lines.append(f"{'Pick' if res.get('slo_fallback') else 'Winner'}: {best.model} via {best.endpoint.tag} ({best.quality_score:.1%} quality{vs_s}).")
+        verdict = res["verdict"]
+        lines.append(f"{verdict['label']}: {best.model} via {best.endpoint.tag} ({best.quality_score:.1%} quality{vs_s}).")
+        if others := verdict["cannot_separate"]:
+            lines.append(f"Not a clear winner. Our data cannot separate it from {len(others)} other route{'s' if len(others) > 1 else ''}: "
+                         + ", ".join(others[:3]) + (", ..." if len(others) > 3 else "") + ".")
+    if close := res["verdict"]["providers_too_close"]:
+        lines.append(f"We can't separate {best.endpoint.tag} from {len(close)} other provider{'s' if len(close) > 1 else ''} of this model: "
+                     + ", ".join(t.split(" via ")[-1] for t in close[:3]) + (", ..." if len(close) > 3 else "") + ".")
+    lines.append(f"Quality score from: {best.quality_source}.")
     lines.append(
         f"OpenRouter request target: {json.dumps({'model': best.model, 'provider': best.endpoint.provider_preference()})}"
     )
     casc = res.get("cascade")
     if casc:
-        verdict = "recommended" if casc["recommended"] else "not recommended (single model wins)"
+        verdict = ("lower than either model alone, on middle estimates only" if casc["recommended"]
+                   else "not recommended (single model wins)")
         lines.append(
             f"Cascade check ({casc['stage1_model']} -> {casc['stage2_model']}, noisy verifier TPR={casc['verifier_tpr']:.2f}/FPR={casc['verifier_fpr']:.2f}): "
             f"{casc['expected_quality']:.1%} est. quality, {casc['carbon_g_per_resolved']*1000:.1f} mg/solved ({casc['escalation_rate']*100:.0f}% escalated) -> {verdict}."
@@ -1578,6 +1598,41 @@ def format_quality_table(res: dict) -> str:
     if res.get("skipped"):
         lines.append("Skipped: " + "; ".join(res["skipped"]))
     return "\n".join(lines)
+
+
+def _route_verdict(routes: list[ModelRouteScore], endpoints: dict[str, list[EndpointScore]], fallback: bool) -> dict:
+    """Is the first route clearly lower than every endpoint of the other models, and than its own other endpoints?
+
+    label is "Winner" when it clears every rival model's endpoints, "Best guess" when it does not, and "Pick" when
+    there was nothing to compare or no route met every limit.
+    """
+    best = routes[0]
+    usable = [replace(r, endpoint=ep) for r in routes if r.meets_quality_floor and r.quality_score > 0
+              for ep in endpoints[r.model] if ep.feasible and ep.carbon_g_mid is not None]
+    mine = [r for r in usable if r.endpoint is best.endpoint]
+    rivals = [r for r in usable if r.model != best.model]
+    own = [r for r in usable if r.model == best.model and not same_listing(r.endpoint, best.endpoint)]
+    out: dict = {"label": "Pick", "model": best.model, "endpoint": best.endpoint.tag, "cannot_separate": [], "providers_too_close": []}
+    if fallback or not mine:
+        return out
+    for key, others in (("cannot_separate", rivals), ("providers_too_close", own)):
+        if others:
+            tie = _route_tie_set(mine + others)
+            out[key] = [t for t in [*tie["defeated_by"], *tie["tie_tags"]] if t != tie["best_tag"]]
+    if rivals:
+        out["label"] = "Best guess" if out["cannot_separate"] else "Winner"
+    return out
+
+
+def _route_tie_set(routes: list[ModelRouteScore]) -> dict:
+    """confidence_tie_set for whole routes: the same checks, on energy and carbon per solved task."""
+    fields = [f"{unit}_{q}" for unit in ("it_wh", "energy_wh", "carbon_g") for q in ("low", "mid", "high")] + ["embodied_g"]
+    scaled = []
+    for r in routes:
+        values = {f: getattr(r.endpoint, f) for f in fields}
+        scaled.append(replace(r.endpoint, tag=f"{r.model} via {r.endpoint.tag}",
+                              **{f: v / r.quality_score for f, v in values.items() if v is not None}))
+    return confidence_tie_set(scaled)
 
 
 # ----------------------------------------------------------------------------
@@ -2817,7 +2872,8 @@ def main(argv: list[str] | None = None) -> int:
                 include_embodied=a.include_embodied,
                 metric="per_resolved",
                 task_id=a.task_id, arm=a.arm, batch=a.batch,
-                notes=["forecast: no request was dispatched by router.py; attach execution evidence to settle as realised"],
+                notes=[f"verdict: {q_res['verdict']['label']}",
+                       "forecast: no request was dispatched by router.py; attach execution evidence to settle as realised"],
             )
             if not a.quiet:
                 print(f"Logged decision {logged['decision_id']} to {a.log_decision}", file=sys.stderr)
@@ -2862,7 +2918,9 @@ def main(argv: list[str] | None = None) -> int:
             include_embodied=a.include_embodied,
             metric="per_attempt",
             task_id=a.task_id, arm=a.arm, batch=a.batch,
-            notes=["single-model routing baseline: median active endpoint"]
+            notes=["single-model routing baseline: median active endpoint",
+                   "verdict: " + ("only one endpoint, nothing compared" if len(ranked) == 1 else
+                                  "no clear winner" if confidence_tie_set(ranked)["abstain"] else "clear winner")]
             + ([] if a.dispatch else
                ["forecast: no request was dispatched by router.py; attach execution evidence to settle as realised"]),
         )
@@ -2885,6 +2943,8 @@ def main(argv: list[str] | None = None) -> int:
                               "endpoints": [asdict(s) for s in ranked]}, indent=2))
         else:
             print(json.dumps([asdict(s) for s in ranked], indent=2))
+        if not a.quiet and confidence_tie_set(ranked)["abstain"]:
+            print("No clear winner: the first endpoint is only our best guess. --compare-baselines adds the details.", file=sys.stderr)
     else:
         print(format_table(ranked, strategy=a.strategy))
     return 0

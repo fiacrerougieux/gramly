@@ -145,6 +145,13 @@ GPU_DOUBLING_DENSE = (0.89, 1.00, 1.22)
 GPU_COUNTS = (1, 2, 4, 8)
 GPU_COUNT_MAX_BATCH = 256
 GPU_CHIP_PREFIXES = ("h1", "h2", "h8", "b2", "b3", "gb", "vr", "mi3", "mi4", "a100", "l4", "rtx")
+
+
+def on_gpus(hardware_class: str | None) -> bool:
+    """Is every chip in this class or mix a GPU, as on the servers behind our load readings?"""
+    return all(chip.startswith(GPU_CHIP_PREFIXES) for chip in re.sub(r"^(class|mix):", "", hardware_class or "").split("+"))
+
+
 # Token-Energy Law (arXiv:2610.28576) dense BF16 decode reference parameters: (c_J, alpha_J_GB, beta_J_GB, P_tau_W)
 TOKEN_ENERGY_LAW_HOPPER = (0.013, 0.118, 0.182, 139.0)
 TOKEN_ENERGY_LAW_BLACKWELL = (0.013, 0.116, 0.191, 200.0)
@@ -262,6 +269,66 @@ def it_to_gpu_band(tdp_w: float, rack_profile: str | None = None,
     )
 
 
+# GPU power while serving, as a share of its power limit: (low, mid, high) with 8 requests running, then with 256.
+# ML.ENERGY v3 on H100 and B200, one vote per base model and GPU count. Mid is the mean, low and high the extremes.
+# Keyed by whether one copy of the model is spread over 8 GPUs. Rebuilt by scripts/validate_server_power.py.
+SERVING_POWER_SHARE = {
+    False: ((0.46, 0.66, 0.90), (0.67, 0.85, 0.97)),  # 1 to 4 GPUs per copy
+    True: ((0.33, 0.48, 0.66), (0.57, 0.74, 0.91)),   # 8 GPUs per copy
+}
+# A GPU holding a model with nothing to do. 17% is an H100, 122 of 700 W (arXiv:2605.23918, Table 2). The same table gives
+# 23% for a B200, 27% for an A100 and 29% for an L40S, hence the top edge. The bottom edge is assumed.
+LOADED_IDLE_SHARE = (0.12, 0.17, 0.30)
+
+
+def server_power(tdp_w: float, n_gpus: int, requests_at_once: float, *, gpus_per_copy: int = 1, copies: int | None = None,
+                 steady: bool = False, idle_w: float | None = None, tokens_per_s: float | None = None,
+                 rack_profile: str = "air_node") -> dict:
+    """Whole-server watts for an operator who knows how many requests run at once. No default estimate uses this.
+
+    The rule: a GPU takes a big step up as soon as one request runs, then climbs more slowly as others join.
+    requests_at_once is the average over time, across all copies of the model. With irregular arrivals some of that time
+    is empty; pass steady=True if the number never drops to zero. copies defaults to as many as fit on the server.
+    idle_w is a measured reading with the model loaded. It replaces our guess and narrows the range, but the working part
+    keeps its error, so a reading can still fall outside. With tokens_per_s the result also
+    splits joules per output token into standing power and the rest.
+    """
+    if not all(math.isfinite(x) for x in (tdp_w, requests_at_once, idle_w or 1, tokens_per_s or 1)):
+        raise ValueError("Every number must be finite")
+    if any(x != int(x) for x in (n_gpus, gpus_per_copy, copies or 1)):
+        raise ValueError("GPUs and copies must be whole numbers")
+    if rack_profile not in RACK_PROFILES:
+        raise ValueError(f"Unknown rack_profile {rack_profile!r}; expected one of {sorted(RACK_PROFILES)}")
+    if not 1 <= gpus_per_copy <= 8:
+        raise ValueError("gpus_per_copy must be 1 to 8: we have no readings for a model spread over more")
+    copies = n_gpus // gpus_per_copy if copies is None else copies
+    if copies < 1 or copies * gpus_per_copy > n_gpus:
+        raise ValueError("The copies need between one GPU and all the GPUs in the server")
+    if tdp_w <= 0 or requests_at_once < 0 or (idle_w is not None and idle_w <= 0) or (tokens_per_s is not None and tokens_per_s <= 0):
+        raise ValueError("Watts and tokens per second must be positive, and requests zero or more")
+    prof = RACK_PROFILES[rack_profile]
+    bases, slopes = prof.get("base_w_band"), prof.get("slope_band")
+    if not isinstance(bases, tuple) or not isinstance(slopes, tuple):
+        raise ValueError(f"No base and slope for rack profile {rack_profile!r}")
+    each = requests_at_once / copies
+    running = 1.0 if steady and each > 0 else 1 - math.exp(-each)
+    climb = min(1.0, max(0.0, math.log2(max(each, 1.0) / 8) / 5))
+    few, many = SERVING_POWER_SHARE[gpus_per_copy > 4]
+    standing, watts = [], []
+    for i in range(3):
+        base, slope, idle = bases[i], slopes[i], LOADED_IDLE_SHARE[i]
+        still = idle_w if idle_w is not None else base * n_gpus + slope * idle * tdp_w * n_gpus
+        working = few[i] + (many[i] - few[i]) * climb
+        standing.append(still)
+        watts.append(still + slope * (working - idle) * running * tdp_w * copies * gpus_per_copy)
+    out = {"standing_w": tuple(standing), "server_w": tuple(watts)}
+    if tokens_per_s is not None:
+        out["standing_j_per_token"] = tuple(w / tokens_per_s for w in standing)
+        out["above_standing_j_per_token"] = tuple((w - s) / tokens_per_s for w, s in zip(watts, standing))
+        out["j_per_token"] = tuple(w / tokens_per_s for w in watts)
+    return out
+
+
 def agentic_idle_duty_band(tool_wait_share: float,
                            hardware_class: str | None = None) -> tuple[float, float, float]:
     """Explicit duty-cycle x idle-floor multiplier (lo, mid, hi) for dedicated single-user/agent servers.
@@ -313,14 +380,15 @@ PROVIDER_LIFETIME_YEARS: dict[str, float] = {
     "Google AI Studio": 6.0,
 }
 LIFETIME_S = 5 * 365 * 24 * 3600
-# Racks, networking and data-centre building on top of GPU + host chassis embodied carbon
-# (arXiv:2608.06733 corporate AI framework: +25-40%). Not applied where the hardware LCA already
+# Racks, networking and data-centre building, as a share of the GPUs' own embodied carbon. arXiv:2608.06733 (note 52)
+# says hosts, racks, networking and construction together add 25-40%. We count the host separately, so this is an
+# upper estimate for the rest, and it applies to the GPUs only. Not applied where the hardware LCA already
 # includes host and data centre (Google TPU cradle-to-grave, `embodied_includes_host_and_dc`).
 INFRA_EMBODIED_UPLIFT_BAND = (1.25, 1.325, 1.40)
 # Share of validation cases whose measured energy fell inside the modelled low-high energy range
 # (reports/Model validation.md §5: ML.ENERGY mixture-of-experts H100 64.2%, B200 88.9%; dense H100 92.2%, B200 78.4%;
-# InferenceX MoE 95.0%). These readings helped to set the estimate.
-RANGE_COVERAGE = (0.64, 0.95)
+# InferenceX MoE 93.8%). These readings helped to set the estimate.
+RANGE_COVERAGE = (0.64, 0.94)
 # The same share on GPU readings that set none of the numbers: SweetSpot models of 7B and over, and the
 # Tsinghua benchmark (170 of 269, reports/Range check.md).
 OUTSIDE_RANGE_COVERAGE = 0.63
@@ -1703,8 +1771,9 @@ def _streamed_speed_sensitivity_j(row: dict, streamed_tps: float | None) -> floa
     return round(_interp_curve(curve, clamped) * mult, 3)
 
 
-# The MI325X runs 4-bit weights in software. Its FP4 rows stand for that chip only, as in scripts/validate_model.py.
-IX_ROWS_NOT_TRANSFERRED = frozenset({("mi325x", 4)})
+# The MI325X runs 4-bit weights in software, and its 8-bit Qwen3.5 run reads 2.6 times the H100's where our factor for
+# the chip is 1.2. Its rows stand for that chip only.
+IX_CHIPS_NOT_TRANSFERRED = frozenset({"mi325x"})
 
 
 def _pick_ix_row(rows: list[dict], gpu_family: str | None, scenario: str,
@@ -1719,9 +1788,13 @@ def _pick_ix_row(rows: list[dict], gpu_family: str | None, scenario: str,
     if gpu_family is not None:
         cands = [r for r in cands if r["gpu_family"] == gpu_family]
     else:
-        cands = [r for r in cands if (r["gpu_family"], QUANT_TO_BITS.get(r["precision"], 16)) not in IX_ROWS_NOT_TRANSFERRED]
+        cands = [r for r in cands if r["gpu_family"] not in IX_CHIPS_NOT_TRANSFERRED]
     if not cands:
         return None
+    # A chip's reading at the assumed precision comes first, even at the other prompt length: 4-bit can halve the energy.
+    # That holds for a chip we borrow from too, or the precision would change with the length of the prompt.
+    exact = {r["gpu_family"] for r in cands if QUANT_TO_BITS.get(r["precision"], 16) == q_bits}
+    cands = [r for r in cands if r["gpu_family"] not in exact or QUANT_TO_BITS.get(r["precision"], 16) == q_bits]
     # Prefer requested scenario, else fall back to the other scenario
     sc_cands = [r for r in cands if r["scenario"] == scenario]
     cands = sc_cands or cands
@@ -1842,13 +1915,13 @@ def _embodied_profile_detailed(
         if band and len(band) == 3:
             mem_req = MEM_OVERHEAD * total_b * quant_bits / 8.0
             slots = 2 ** math.ceil(math.log2(max(1, math.ceil(mem_req / GPU_MEM_GB))))
-            u_lo, u_mid, u_hi = INFRA_EMBODIED_UPLIFT_BAND
+            # The uplift is a share of GPU emissions, and these bands cover whole systems, so none is added.
             return {
                 "gpus": float(slots),
-                "emb_kg_low": slots * float(band[0]) * u_lo,
-                "emb_kg_mid": slots * float(band[1]) * u_mid,
-                "emb_kg_high": slots * float(band[2]) * u_hi,
-                "infra_kg_mid": slots * float(band[1]) * (u_mid - 1.0),
+                "emb_kg_low": slots * float(band[0]),
+                "emb_kg_mid": slots * float(band[1]),
+                "emb_kg_high": slots * float(band[2]),
+                "infra_kg_mid": 0.0,
                 "lifetime_years": LIFETIME_YEARS_BAND[1],
                 "embodied_basis": prof.get("embodied_status", "unreported_proxy"),
             }
@@ -1870,7 +1943,7 @@ def _embodied_profile_detailed(
         avg_gpus += wt * gpus_g
         emb_kg += wt * ((gpus_g / 8.0) * srv_kg + gpus_g * gpu_kg)
         if not spec.get("embodied_includes_host_and_dc"):
-            infra_base_kg += wt * ((gpus_g / 8.0) * srv_kg + gpus_g * gpu_kg)
+            infra_base_kg += wt * gpus_g * gpu_kg
         bases.add(str(spec.get("embodied_basis", "primary_pcf")))
         if spec.get("lifetime_years"):
             hw_life_yrs.append(float(spec["lifetime_years"]))
@@ -2031,7 +2104,7 @@ def energy(total_b: float, active_b: float, out_tokens: int, gen_time_s: float,
         # Parametric path: host base for the request's share of the server's time, plus the slope on GPU energy
         e_rest = (gen_time_s / 3600) * SERVER_NON_GPU_W * (gpus / 8) / batch
         e_server = (e_rest + SERVER_GPU_SLOPE * e_gpu_total) * idle_overhead
-    embodied_kg = ((gpus / 8) * server_embodied_kg + gpus * gpu_embodied_kg) * infra_uplift
+    embodied_kg = (gpus / 8) * server_embodied_kg + gpus * gpu_embodied_kg * infra_uplift
     emb_g = gen_time_s / (batch * lifetime_s) * embodied_kg * 1000 * idle_overhead
     return Energy(
         gpus, active_b, gen_time_s, e_gpu_total, e_server, emb_g, quant_bits,
@@ -2727,7 +2800,7 @@ class Footprint:
         """Busy, moderate and light cases, or nothing where the caller fixed the load or the chip is not a GPU."""
         p = self.provenance
         if (p.get("server") or p.get("serving_regime") != "single_node" or p.get("batch") != DENSE_DEFAULT_BATCH
-                or p.get("speculative_mode") != "none" or p.get("hardware_class") == "non_gpu"):
+                or p.get("speculative_mode") != "none" or not on_gpus(p.get("hardware_class"))):
             return []
         return load_scenarios(self.usage_g_mid, self.energy_wh, self.idle_overhead)
 
@@ -2789,7 +2862,7 @@ class Footprint:
         }.get(regime, regime)
         load_line = ""
         if cases := self.load_scenarios():
-            load_line = "  server load unknown, so electricity could be:\n" + "".join(
+            load_line = "  server load unknown, so electricity could be (at our middle grid and cooling figures):\n" + "".join(
                 f"    {c['label']:<26} {_sig3(c['usage_g_low']*1000)}–{_sig3(c['usage_g_high']*1000)} mg CO2e "
                 f"(based on {c['measured_on']})\n" for c in cases)
         cov = (f"  [regime: {regime_label}; energy range held the measured value in {RANGE_COVERAGE[0]*100:.0f}–{RANGE_COVERAGE[1]*100:.0f}% "
@@ -3568,11 +3641,16 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
     if gpus is not None:
         notes.append(f"split across {gpus} GPUs: {est['gpu_count_mult']:.2f}x the energy of the fewest that hold the model "
                      "(reports/GPU count validation.md)")
+    row = est["inferencex_row"]
+    if row and widen_quant and QUANT_TO_BITS.get(row["precision"], 16) < q_bits:
+        notes.append(f"the closest benchmark ran at {QUANT_TO_BITS[row['precision']]}-bit; if this model is served at "
+                     f"{q_bits}-bit it could use up to about twice the energy. Pass the precision if you know it")
     if est["speculative_mode"] != "none":
         notes.append(
             f"opt-in speculative decoding ({est['speculative_mode']}): {est['speculative_mult']:.2f}x decode multiplier at B={est['batch']} (arXiv:2610.40287)"
         )
-    infra_s = ("racks/network/building +25–40%" if est["embodied_infra_kg"] > 0
+    infra_s = ("racks/network/building +25–40% of the GPUs" if est["embodied_infra_kg"] > 0
+               else "proxy for a whole system, no infrastructure uplift" if est["hardware_class"] == "non_gpu"
                else "facility already inside the hardware LCA, no infrastructure uplift")
     if server_profile is not None:
         run = est["server"]

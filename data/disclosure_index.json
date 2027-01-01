@@ -8,11 +8,11 @@
     "citation": "Rougieux, F. (2026). Gramly AI Inference Disclosure Index (v0.14.0, snapshot 2026-12-31). https://github.com/fiacrerougieux/gramly",
     "input_hashes": {
       "data/disclosure.json": "34677e5b665384ed9e475c58d65a57d4824187ca31b7673f54adfdfa1a33df86",
-      "data/scorecard.json": "4f94a01b1548134ddd04083f0ef82d85ed931aac7f4b8b736c37557a4086f9e0",
+      "data/scorecard.json": "eb0c62223a5f7f8f06a26b03b6710c6345af93db787416a403b3edc5c2f939e1",
       "data/provider_catalogue.json": "68c6394f8447cf2276e277e5ffb8e27d9fd2944db4ae2720e22e70f6c6d7c267",
       "data/provider_zones.json": "b862dfb76363177b08d4dfb2601249abcf0933a768bd848dfb3d5040e25ecc37",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
-      "data/annual_intensity.json": "5eaafddae9380c8c72246789ad0539b0c60daa52fb0b697fe917bb6815334fef",
+      "data/annual_intensity.json": "c1f843c491e24206f22765773c767195b3d8ed2be4ae53671117c55da24a4bdd",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7"
     },
     "criteria": [
@@ -184,9 +184,9 @@
       "published_criteria": 3,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 14.97,
-      "spread_full": 6.4,
+      "spread_name_only": 36.32,
+      "spread_today": 15.95,
+      "spread_full": 7.05,
       "grades": {
         "location": {
           "g": 3,
@@ -297,9 +297,9 @@
       "published_criteria": 5,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 7.81,
-      "spread_full": 8.13,
+      "spread_name_only": 36.32,
+      "spread_today": 7.91,
+      "spread_full": 8.21,
       "grades": {
         "location": {
           "g": 3,
@@ -395,9 +395,9 @@
       "published_criteria": 6,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 32.56,
-      "spread_full": 11.8,
+      "spread_name_only": 36.32,
+      "spread_today": 34.94,
+      "spread_full": 12.21,
       "grades": {
         "location": {
           "g": 2,
@@ -494,9 +494,9 @@
       "published_criteria": 4,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 27.96,
-      "spread_full": 12.1,
+      "spread_name_only": 36.32,
+      "spread_today": 30.98,
+      "spread_full": 12.46,
       "grades": {
         "location": {
           "g": 1,
@@ -606,9 +606,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 38.29,
-      "spread_full": 11.89,
+      "spread_name_only": 36.32,
+      "spread_today": 41.61,
+      "spread_full": 12.28,
       "grades": {
         "location": {
           "g": 3,
@@ -706,9 +706,9 @@
       "published_criteria": 5,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 13.68,
-      "spread_full": 6.4,
+      "spread_name_only": 36.32,
+      "spread_today": 14.58,
+      "spread_full": 7.05,
       "grades": {
         "location": {
           "g": 1,
@@ -812,9 +812,9 @@
       "published_criteria": 5,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 8.04,
-      "spread_full": 11.94,
+      "spread_name_only": 36.32,
+      "spread_today": 8.18,
+      "spread_full": 12.32,
       "grades": {
         "location": {
           "g": 1,
@@ -907,9 +907,9 @@
       "published_criteria": 5,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 27.76,
-      "spread_full": 10.69,
+      "spread_name_only": 36.32,
+      "spread_today": 30.77,
+      "spread_full": 11.2,
       "grades": {
         "location": {
           "g": 1,
@@ -1006,9 +1006,9 @@
       "published_criteria": 3,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 1,
@@ -1101,9 +1101,9 @@
       "published_criteria": 3,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 33.05,
-      "spread_full": 12.25,
+      "spread_name_only": 36.32,
+      "spread_today": 35.96,
+      "spread_full": 12.6,
       "grades": {
         "location": {
           "g": 1,
@@ -1202,9 +1202,9 @@
       "published_criteria": 3,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 27.48,
-      "spread_full": 12.14,
+      "spread_name_only": 36.32,
+      "spread_today": 29.52,
+      "spread_full": 12.5,
       "grades": {
         "location": {
           "g": 1,
@@ -1301,9 +1301,9 @@
       "published_criteria": 3,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 20.41,
-      "spread_full": 8.81,
+      "spread_name_only": 36.32,
+      "spread_today": 22.1,
+      "spread_full": 9.43,
       "grades": {
         "location": {
           "g": 1,
@@ -1397,9 +1397,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 31.85,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 34.21,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 1,
@@ -1493,9 +1493,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 33.9,
-      "spread_full": 11.7,
+      "spread_name_only": 36.32,
+      "spread_today": 36.32,
+      "spread_full": 12.12,
       "grades": {
         "location": {
           "g": 1,
@@ -1589,9 +1589,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 25.49,
-      "spread_full": 6.39,
+      "spread_name_only": 36.32,
+      "spread_today": 26.83,
+      "spread_full": 6.47,
       "grades": {
         "location": {
           "g": 1,
@@ -1686,9 +1686,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 25.38,
-      "spread_full": 12.2,
+      "spread_name_only": 36.32,
+      "spread_today": 26.68,
+      "spread_full": 12.56,
       "grades": {
         "location": {
           "g": 1,
@@ -1785,9 +1785,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 38.18,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 41.83,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 1,
@@ -1884,9 +1884,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 1,
@@ -2017,9 +2017,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 1,
@@ -2113,9 +2113,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 31.85,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 34.21,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 1,
@@ -2215,9 +2215,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 11.33,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 11.77,
       "grades": {
         "location": {
           "g": 1,
@@ -2311,9 +2311,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 33.9,
-      "spread_full": 12.16,
+      "spread_name_only": 36.32,
+      "spread_today": 36.32,
+      "spread_full": 12.51,
       "grades": {
         "location": {
           "g": 0,
@@ -2420,9 +2420,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 37.49,
-      "spread_full": 12.2,
+      "spread_name_only": 36.32,
+      "spread_today": 41.08,
+      "spread_full": 12.56,
       "grades": {
         "location": {
           "g": 1,
@@ -2521,9 +2521,9 @@
       "published_criteria": 2,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 1,
@@ -2651,9 +2651,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 33.9,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 36.32,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 0,
@@ -2778,9 +2778,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 12.22,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.57,
       "grades": {
         "location": {
           "g": 1,
@@ -2929,9 +2929,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 18.13,
-      "spread_full": 12.2,
+      "spread_name_only": 36.32,
+      "spread_today": 19.41,
+      "spread_full": 12.56,
       "grades": {
         "location": {
           "g": 1,
@@ -3045,9 +3045,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 1,
@@ -3196,9 +3196,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 1,
@@ -3291,9 +3291,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 34.78,
-      "spread_full": 6.41,
+      "spread_name_only": 36.32,
+      "spread_today": 36.64,
+      "spread_full": 6.48,
       "grades": {
         "location": {
           "g": 0,
@@ -3385,9 +3385,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 33.9,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 36.32,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 0,
@@ -3479,9 +3479,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 33.9,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 36.32,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 0,
@@ -3573,9 +3573,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 33.9,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 36.32,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 0,
@@ -3714,9 +3714,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 33.9,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 36.32,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 0,
@@ -3846,9 +3846,9 @@
       "published_criteria": 1,
       "applicable_criteria": 6,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 33.9,
-      "spread_full": 12.2,
+      "spread_name_only": 36.32,
+      "spread_today": 36.32,
+      "spread_full": 12.56,
       "grades": {
         "location": {
           "g": 0,
@@ -3948,9 +3948,9 @@
       "published_criteria": 6,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 25.52,
-      "spread_full": 12.03,
+      "spread_name_only": 36.32,
+      "spread_today": 26.91,
+      "spread_full": 12.41,
       "grades": {
         "location": {
           "g": 1,
@@ -4056,9 +4056,9 @@
       "published_criteria": 5,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 18.13,
-      "spread_full": 11.95,
+      "spread_name_only": 36.32,
+      "spread_today": 19.41,
+      "spread_full": 12.33,
       "grades": {
         "location": {
           "g": 1,
@@ -4191,7 +4191,7 @@
       "published_criteria": 7,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 33.9,
+      "spread_name_only": 36.32,
       "spread_today": 34.48,
       "spread_full": 33.55,
       "grades": {
@@ -4358,9 +4358,9 @@
       "published_criteria": 6,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 35.69,
-      "spread_full": 6.4,
+      "spread_name_only": 36.32,
+      "spread_today": 37.45,
+      "spread_full": 6.47,
       "grades": {
         "location": {
           "g": 1,
@@ -4492,9 +4492,9 @@
       "published_criteria": 6,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 7.19,
-      "spread_full": 6.99,
+      "spread_name_only": 36.32,
+      "spread_today": 7.23,
+      "spread_full": 7.03,
       "grades": {
         "location": {
           "g": 1,
@@ -4601,9 +4601,9 @@
       "published_criteria": 6,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 7.1,
-      "spread_full": 6.51,
+      "spread_name_only": 36.32,
+      "spread_today": 7.16,
+      "spread_full": 6.57,
       "grades": {
         "location": {
           "g": 1,
@@ -4717,9 +4717,9 @@
       "published_criteria": 3,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 8.47,
-      "spread_full": 10.93,
+      "spread_name_only": 36.32,
+      "spread_today": 8.52,
+      "spread_full": 11.01,
       "grades": {
         "location": {
           "g": 1,
@@ -4830,9 +4830,9 @@
       "published_criteria": 3,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 12.16,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.51,
       "grades": {
         "location": {
           "g": 1,
@@ -4951,9 +4951,9 @@
       "published_criteria": 5,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 12.09,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.45,
       "grades": {
         "location": {
           "g": 1,
@@ -5119,9 +5119,9 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 12.2,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.56,
       "grades": {
         "location": {
           "g": 1,
@@ -5219,9 +5219,9 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 8.38,
-      "spread_full": 12.5,
+      "spread_name_only": 36.32,
+      "spread_today": 8.49,
+      "spread_full": 12.82,
       "grades": {
         "location": {
           "g": 1,
@@ -5338,9 +5338,9 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 33.9,
-      "spread_full": 12.5,
+      "spread_name_only": 36.32,
+      "spread_today": 36.32,
+      "spread_full": 12.82,
       "grades": {
         "location": {
           "g": 0,
@@ -5449,9 +5449,9 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 33.9,
-      "spread_full": 12.2,
+      "spread_name_only": 36.32,
+      "spread_today": 36.32,
+      "spread_full": 12.56,
       "grades": {
         "location": {
           "g": 0,
@@ -5562,9 +5562,9 @@
       "published_criteria": 1,
       "applicable_criteria": 8,
       "own_models_estimable": true,
-      "spread_name_only": 33.9,
-      "spread_today": 33.9,
-      "spread_full": 11.99,
+      "spread_name_only": 36.32,
+      "spread_today": 36.32,
+      "spread_full": 12.37,
       "grades": {
         "location": {
           "g": 0,
@@ -5662,9 +5662,9 @@
       "published_criteria": 4,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 33.9,
-      "spread_today": 9.75,
-      "spread_full": 11.07,
+      "spread_name_only": 36.32,
+      "spread_today": 9.92,
+      "spread_full": 11.55,
       "grades": {
         "location": {
           "g": 2,
@@ -5764,9 +5764,9 @@
       "published_criteria": 5,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 33.9,
-      "spread_today": 25.06,
-      "spread_full": 11.9,
+      "spread_name_only": 36.32,
+      "spread_today": 26.51,
+      "spread_full": 12.3,
       "grades": {
         "location": {
           "g": 1,
@@ -5880,9 +5880,9 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 11.7,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.12,
       "grades": {
         "location": {
           "g": 1,
@@ -6016,9 +6016,9 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 11.33,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 11.77,
       "grades": {
         "location": {
           "g": 1,
@@ -6124,9 +6124,9 @@
       "published_criteria": 2,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 11.82,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.23,
       "grades": {
         "location": {
           "g": 1,
@@ -6233,9 +6233,9 @@
       "published_criteria": 1,
       "applicable_criteria": 8,
       "own_models_estimable": false,
-      "spread_name_only": 33.9,
-      "spread_today": 26.61,
-      "spread_full": 12.17,
+      "spread_name_only": 36.32,
+      "spread_today": 27.98,
+      "spread_full": 12.53,
       "grades": {
         "location": {
           "g": 1,
@@ -13451,7 +13451,7 @@
       "source": "egrid2023_lc",
       "source_name": "US EPA eGRID2023 Rev 2 + IPCC 2014 upstream lifecycle harmonisation",
       "basis": "lifecycle",
-      "note": "Estimate from an approximate BPA mix (~75% hydro, 10% nuclear, 8% wind, 7% gas), not an eGRID figure. eGRID gives 138.8 for the balancing area, which includes coal and gas plants missing from BPA's own hourly readings (47.9 average)"
+      "note": "Estimate from an approximate BPA mix (~75% hydro, 10% nuclear, 8% wind, 7% gas), not an eGRID figure. eGRID gives 138.8 for the balancing area, which includes coal and gas plants missing from BPA's own hourly readings (reports/Hourly grid variation.md)"
     },
     {
       "zone": "US-NW-NEVP",

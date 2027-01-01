@@ -82,6 +82,10 @@ function readJson<T>(filePath: string): T {
   return JSON.parse(fs.readFileSync(filePath, "utf8")) as T;
 }
 
+const EFFORT_SUFFIX = new RegExp(usageSpec.effort_suffix);
+/** Google's tools add the effort level to the model name: gemini-4-neon-high. */
+export const withoutEffort = (model: string) => model.trim().toLowerCase().replace(EFFORT_SUFFIX, "");
+
 export function normalizeModelSlug(rawModel: string, provider: string | null): string {
   let s = (rawModel || "").trim().toLowerCase();
   if (!s) return "unknown";
@@ -99,28 +103,10 @@ export function normalizeModelSlug(rawModel: string, provider: string | null): s
     const idx = s.indexOf("/");
     maker = s.slice(0, idx);
     body = s.slice(idx + 1);
-  } else if (s.includes("claude")) {
-    maker = "anthropic";
-  } else if (/^(gpt-|o1|o3|o4|codex)/.test(s)) {
-    maker = "openai";
-  } else if (s.includes("gemini")) {
-    maker = "google";
-  } else if (s.includes("deepseek")) {
-    maker = "deepseek";
-  } else if (s.includes("qwen")) {
-    maker = "qwen";
-  } else if (s.includes("llama")) {
-    maker = "meta-llama";
-  } else if (s.includes("mistral") || s.includes("devstral")) {
-    maker = "mistralai";
-  } else if (s.includes("minimax")) {
-    maker = "minimax";
-  } else if (s.includes("kimi")) {
-    maker = "moonshotai";
-  } else if (s.includes("glm-")) {
-    maker = "z-ai";
-  } else if (provider) {
-    maker = provider.toLowerCase().split(/\s+/)[0] || "";
+  } else {
+    const { prefix, contains, provider: byProvider } = usageSpec.makers;
+    maker = prefix.find(([start]) => s.startsWith(start))?.[1] ?? contains.find(([part]) => s.includes(part))?.[1]
+      ?? (byProvider as Record<string, string>)[(provider ?? "").trim().toLowerCase().split(/\s+/)[0]] ?? "";
   }
   // Strip trailing YYYYMMDD / YYYY-MM-DD snapshots and convert claude-sonnet-4-6 -> claude-sonnet-4.6
   body = body.replace(/(?:-\d{8}|-\d{4}-\d{2}-\d{2}|-latest)$/, "");

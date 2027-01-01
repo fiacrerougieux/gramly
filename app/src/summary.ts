@@ -65,11 +65,12 @@ export function summarize(days: number | null, now = Date.now(), roots?: Record<
   };
   const include = (name: string, agent: string, call: ParsedCallUsage) => {
     const at = Date.parse(call.createdAt ?? "");
-    if (call.excluded || (days !== null && !(at >= since && at <= now))) return;
+    if (call.excluded) return;
     if (call.request) {
       if (seen.has(call.request)) return; // resumed sessions repeat earlier replies
       seen.add(call.request);
     }
+    if (days !== null && !(at >= since && at <= now)) return;
     const request: EmissionRequest = {
       agent, model: call.model, provider: call.provider, created_at: call.createdAt,
       input_tokens: call.inputTokens, output_tokens: call.outputTokens,
@@ -89,8 +90,16 @@ export function summarize(days: number | null, now = Date.now(), roots?: Record<
     add(sources, name, row);
     add(models, (result.model_slug ?? call.model).replace(/^[^/]*\//, ""), row);
   };
-  for (const [name, session] of sessions)
-    for (const call of session.calls) include(name, session.agent, call);
+  // Forked sessions can restamp the calls they copy, or copy a reply that was still being written. Keep the longest
+  // copy of each call, then the earliest.
+  const time = (call: ParsedCallUsage) => Date.parse(call.createdAt ?? "") || Infinity;
+  const all = sessions.flatMap(([name, session]) => session.calls.map((call) => ({ name, agent: session.agent, call })));
+  const longest = new Map<string, number>();
+  for (const { call } of all)
+    if (call.request) longest.set(call.request, Math.max(longest.get(call.request) ?? 0, call.outputTokens));
+  all.filter(({ call }) => !call.request || call.outputTokens === longest.get(call.request))
+    .sort((a, b) => time(a.call) < time(b.call) ? -1 : time(a.call) > time(b.call) ? 1 : 0)
+    .forEach(({ name, agent, call }) => include(name, agent, call));
 
   const sorted = (rows: Map<string, Totals>) =>
     [...rows].map(([name, row]) => ({ name, ...row })).sort((a, b) => b.mid - a.mid);

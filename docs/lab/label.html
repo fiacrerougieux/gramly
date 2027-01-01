@@ -141,7 +141,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)
   These are estimates from <code>docs/estimator.js</code>. Nobody metered these sessions.
 </footer>
 </main>
-<script src="../estimator.js?v=cf4bd0bb0d07"></script>
+<script src="../estimator.js?v=847d78e6ad92"></script>
 <script src="../dc-power-data.js"></script>
 <script>
 const el = id => document.getElementById(id);
@@ -166,7 +166,7 @@ function evalEndpoint(m, p, hwSel, reg) {
       tier: it.tier,
       source: it.source,
       method: it.method,
-      nonGpu: it.hw.nonGpu,
+      nonGpu: it.hw.nonGpu, gpus: onGpus(it.hw),
       hwCls: it.hw.cls,
       hwSrc: it.hw.src,
       quality: estimateQuality(it, p.quality),
@@ -199,7 +199,7 @@ function evalEndpoint(m, p, hwSel, reg) {
   // Providers missing here have not published an ISO 30134-2 category.
   const pueCat = LABEL_INFO.pue_categories[p.provider] || 'undisclosed';
   const pbShares = computePowerShares(archId, pue[1], reg);
-  return { m, p, hwSel, reg, gLo, gMid, gHi, pue, sess, m1, disc, costSess, dq, dqMean, dqWorst, rackProfile, archId, meterBnd, pueCat, pbShares, loads: loadScenarios(sess.uMid, reg, sess.nonGpu) };
+  return { m, p, hwSel, reg, gLo, gMid, gHi, pue, sess, m1, disc, costSess, dq, dqMean, dqWorst, rackProfile, archId, meterBnd, pueCat, pbShares, loads: loadScenarios(sess.uMid, reg, sess.gpus) };
 }
 
 function computePowerShares(archId, pueVal, regime) {
@@ -227,7 +227,7 @@ function computePowerShares(archId, pueVal, regime) {
 
 function loadLine(r) {
   const names = { busy: 'Busy', moderate: '20 users', light: 'Quiet' };
-  return r.loads.length ? r.loads.map(c => names[c.key] + ' ' + fmtG(c.lo) + '-' + fmtG(c.hi)).join(' | ')
+  return r.loads.length ? r.loads.map(c => names[c.key] + ' ' + fmtG(c.lo) + '-' + fmtG(c.hi)).join(' | ') + ' (middle grid figure)'
     : 'Not available for this load setting or chip';
 }
 

@@ -397,7 +397,7 @@ def build_generated_block() -> str:
             "rackProfile": sp["rack_profile"],
             "gpuEmbKg": sp["gpu_embodied_kg"],
             "srvEmbKg": sp["server_embodied_kg"],
-            "lifeYr": sp.get("lifetime_years", tc.LIFETIME_YEARS_BAND[1]),
+            "lifeYr": sp.get("lifetime_years"),
             "allIn": bool(sp.get("embodied_includes_host_and_dc")),
             "fp4": bool(sp["fp4_native"]),
             "moe": sp["mult_moe"],
@@ -530,7 +530,8 @@ def build_generated_block() -> str:
     alternatives = {n: tc.provider_pue_band(e["pue_alternative"])[0] for n, e in tc.PROVIDER_ZONES.items()
                     if e.get("pue_alternative")}
     gaps = [n for n, e in tc.PROVIDER_ZONES.items() if e.get("annual_span")]
-    lines.append(f"const PUE_ALTERNATIVES={_js(alternatives)},ANNUAL_SPAN={_js(gaps)};")
+    lines.append(f"const PUE_ALTERNATIVES={_js(alternatives)},ANNUAL_SPAN={_js(gaps)},"
+                 f"NO_GRID_DATA={_js([n for n, e in tc.PROVIDER_ZONES.items() if e.get('unresolved_region')])};")
     p_lines = ["const PROV=["]
     for idx, (disp, pname, tag) in enumerate(WEB_PROVIDERS):
         pe = tc.PROVIDER_ZONES[pname]

@@ -12,10 +12,10 @@ For each model, compare the lowest current mean with the expected minimum condit
 
 | Scenario | Before, mg | With signal, mg | Reduction | Models with lower expected emissions |
 |---|---:|---:|---:|---:|
-| Base | 1990.57 | 1754.53 | 11.86% | 13 |
-| Uniform zones | 1945.27 | 1659.90 | 14.67% | 13 |
-| Price ≤ 2× cheapest per model | 2028.58 | 1823.75 | 10.10% | 11 |
-| Half the messages independently redrawn | 1990.57 | 1918.37 | 3.63% | 10 |
+| Base | 2194.93 | 1928.66 | 12.13% | 13 |
+| Uniform zones | 2138.47 | 1816.35 | 15.06% | 13 |
+| Price ≤ 2× cheapest per model | 2232.95 | 1997.87 | 10.53% | 11 |
+| Half the messages independently redrawn | 2194.93 | 2110.55 | 3.84% | 10 |
 
 Select the lowest conditional mean even if the router would decline to choose. Price limits use the original weights, excluding unknown prices. Actual workload, feasible regions, latency and paired meter winners remain unknown. These scenarios give no observed savings.
 
@@ -23,7 +23,7 @@ Select the lowest conditional mean even if the router would decline to choose. P
 
 In the noisy scenario, a message reports the true zone with probability one half and otherwise draws independently from the same prior. A redraw can coincide with the true zone. The buyer cannot tell which mechanism produced a given message. The posterior mean is halfway between the reported zone's value and the original mean. This is a sensitivity test. No operator accuracy was measured.
 
-With the original zone weights, revealing PUE alone gives 1986.35 mg. Revealing both location and PUE gives 1752.53 mg. Learning PUE after location adds 2.01 mg of improvement across 11 models, compared with 236.04 mg for location alone. Values are conditional. Neither coverage nor a threshold crossing estimates the value of information.
+With the original zone weights, revealing PUE alone gives 2189.12 mg. Revealing both location and PUE gives 1926.30 mg. Learning PUE after location adds 2.35 mg of improvement across 11 models, compared with 266.27 mg for location alone. Values are conditional. Neither coverage nor a threshold crossing estimates the value of information.
 
 Integrate the joint study’s symmetric uniform PUE shock shared within each supplier. For each supplier, enumerate its placement assignments. Between crossings of the linear endpoint estimates the lowest value varies uniformly or stays constant. Weight each piece by its probability. Multiply the suppliers’ survival probabilities, then integrate that product to obtain the expected minimum. With the PUE variation disabled this must reproduce the placement calculation for every model.
 
@@ -35,14 +35,14 @@ Each row reveals just that supplier’s groups across all offered models. Do not
 
 | Supplier | Helped / offered | Base mg reduction | Uniform zones mg | With price cap mg | Noisy message mg |
 |---|---:|---:|---:|---:|---:|
-| DeepInfra | 11/15 | 107.50 | 114.89 | 100.30 | 34.48 |
-| SiliconFlow | 6/6 | 42.82 | 64.30 | 38.29 | 11.89 |
-| Parasail | 6/6 | 31.79 | 54.69 | 29.57 | 11.79 |
+| DeepInfra | 11/15 | 120.61 | 126.17 | 113.41 | 40.63 |
+| SiliconFlow | 6/6 | 47.59 | 71.60 | 43.05 | 13.24 |
+| Parasail | 6/6 | 39.16 | 65.97 | 36.94 | 15.16 |
+| Venice | 2/2 | 26.26 | 41.20 | 27.68 | 11.23 |
 | Groq | 4/4 | 22.29 | 22.28 | 0.00 | 0.00 |
-| Venice | 2/2 | 18.89 | 29.93 | 20.31 | 7.85 |
+| Alibaba | 1/1 | 16.06 | 27.15 | 16.06 | 3.04 |
 | CoreWeave | 4/4 | 14.77 | 14.77 | 2.33 | 3.62 |
 | AkashML | 3/3 | 13.16 | 25.32 | 15.12 | 3.94 |
-| Alibaba | 1/1 | 10.76 | 18.66 | 10.76 | 1.79 |
 | Cloudflare | 1/1 | 10.55 | 19.78 | 0.00 | 3.94 |
 | Nebius | 2/2 | 10.28 | 10.90 | 5.64 | 1.14 |
 | Crusoe | 1/1 | 9.43 | 9.43 | 15.01 | 0.93 |
@@ -82,4 +82,4 @@ Use these data only for the indicated workload and boundary. Rows overlap. There
 
 ## Reproduce
 
-Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` from a checkout. Replace `--check` with `--write` to regenerate. File hashes use UTF-8 with LF newlines. The audit result digest is `8de8391b63b416ed7540bf20bcb9616799e57c97d3bdcb776283fc214558480b`.
+Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` from a checkout. Replace `--check` with `--write` to regenerate. File hashes use UTF-8 with LF newlines. The audit result digest is `e4d1e58486b954fa4328602ce1b4b93647e3e0f0acb007b79d1f38d101c9da29`.

@@ -641,7 +641,7 @@ def _load_line(lbl: EndpointLabel) -> str:
     if not lbl.load_scenarios:
         return "Not available for this load setting or chip"
     names = {"busy": "Busy", "moderate": "20 users", "light": "Quiet"}
-    return " | ".join(f"{names[c['key']]} {_fmt_g(c['usage_g_low'])}-{_fmt_g(c['usage_g_high'])}" for c in lbl.load_scenarios)
+    return " | ".join(f"{names[c['key']]} {_fmt_g(c['usage_g_low'])}-{_fmt_g(c['usage_g_high'])}" for c in lbl.load_scenarios) + " (middle grid figure)"
 
 
 def _fmt_g(val: float) -> str:

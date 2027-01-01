@@ -141,7 +141,7 @@ class UsageEdges(unittest.TestCase):
         )
         self.assertFalse(ui.parse_codex(path)[0])
 
-    def test_pi_and_opencode_provider_defaults(self):
+    def test_pi_and_opencode_leave_an_unnamed_provider_unknown(self):
         messages = [
             dict(
                 role="assistant",
@@ -171,10 +171,10 @@ class UsageEdges(unittest.TestCase):
         )
         self.assertTrue(names)
         self.assertEqual(st.duplicates, 1)
-        self.assertEqual([c.provider for c in calls], ["Anthropic", "OpenAI", "Google"])
+        self.assertEqual([c.provider for c in calls], [None] * 3)
         self.path.write_text(json.dumps({"messages": [None, *batch]}))
         calls, st = ui.parse_opencode(self.path)
-        self.assertEqual([c.provider for c in calls], ["Anthropic", "OpenAI", "Google"])
+        self.assertEqual([c.provider for c in calls], [None] * 3)
         self.assertEqual(st.duplicates, 1)
         self.assertEqual(sum(c.tokens_out for c in calls), 9)
         for text in ("{", "[]"):

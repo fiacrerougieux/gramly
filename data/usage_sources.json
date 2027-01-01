@@ -1,5 +1,13 @@
 {
   "local_providers": ["ollama","lmstudio","lm-studio","oss","local","llamacpp","llama.cpp","vllm"],
+  "makers": {
+    "prefix": [["gpt-","openai"],["chatgpt-","openai"],["o1","openai"],["o3","openai"],["o4","openai"],["codex","openai"]],
+    "contains": [["claude","anthropic"],["gemini","google"],["gemma","google"],["deepseek","deepseek"],["qwen","qwen"],["llama","meta-llama"],
+      ["mistral","mistralai"],["devstral","mistralai"],["codestral","mistralai"],["magistral","mistralai"],["mixtral","mistralai"],
+      ["minimax","minimax"],["kimi","moonshotai"],["glm-","z-ai"],["grok","x-ai"]],
+    "provider": {"anthropic":"anthropic","openai":"openai","google":"google","deepseek":"deepseek","xai":"x-ai","mistral":"mistralai"}
+  },
+  "effort_suffix": "-(?:minimal|low|medium|high|xhigh|max)$",
   "sources": {
     "copilot": {"label":"GitHub Copilot CLI","env":"COPILOT_HOME","roots":["~/.copilot"],"patterns":["session-state/*/events.jsonl"]},
     "openclaw": {"label":"OpenClaw","env":"OPENCLAW_STATE_DIR","roots":["~/.openclaw","~/.clawdbot","~/.moltbot","~/.moldbot"],"patterns":["agents/*/sessions/*.jsonl","agents/*/sessions/*.jsonl.reset.*","agents/*/sessions/*.jsonl.deleted.*"]},

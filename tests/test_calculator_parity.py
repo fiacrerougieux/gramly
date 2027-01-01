@@ -8,6 +8,7 @@ Note on fidelity vs. accuracy:
 
 Run: python3 -m unittest test_calculator_parity -v
 """
+import dataclasses
 import json
 import re
 import shutil
@@ -55,6 +56,48 @@ class CalculatorParityTests(unittest.TestCase):
             swc.sync_html(check_only=True),
             "docs/estimator.js constants are out of sync with Python/JSON; run: python3 scripts/sync_web_constants.py",
         )
+
+    @unittest.skipUnless(shutil.which("node"), "node binary not available")
+    def test_load_ranges_include_the_providers_sites(self):
+        script = ("const E=require(process.argv[1]);console.log(JSON.stringify(E.gridSpread({lo:20,md:100,hi:400},{pueBand:[1.1,1.2,1.5]})))")
+        low, high = json.loads(subprocess.check_output(["node", "-e", script, str(CORE_PATH)], text=True))
+        self.assertAlmostEqual(low, 0.2 * 1.1 / 1.2)
+        self.assertAlmostEqual(high, 4 * 1.5 / 1.2)
+
+    def test_side_by_side_verdict_matches_the_router(self):
+        import router
+        cases = []
+        for name, other, grids, same in (("far", 9.0, (100, 100, 100), False), ("near", 1.3, (100, 100, 100), False),
+                                         ("wide grid", 6.0, (20, 100, 700), False), ("same model", 9.0, (100, 100, 100), True)):
+            ends, web = [], []
+            for tag, mid in (("a", 1.0), ("b", other)):
+                lo, hi = mid * 0.8, mid * 1.6
+                g = [v * mid for v in grids] if same else list(grids)
+                wh = 1000 * mid / g[1]
+                ends.append(router.EndpointScore(
+                    tag, tag, None, intensity_low=g[0], intensity_mid=g[1], intensity_high=g[2], pue=1.2, pue_low=1.1, pue_high=1.4,
+                    model="m" if same else tag, hardware_class="h100", carbon_g_low=lo, carbon_g_mid=mid, carbon_g_high=hi,
+                    energy_wh_low=wh, energy_wh_mid=wh, energy_wh_high=wh, it_wh_mid=wh))
+                web.append({"m": ["", "m" if same else tag, 1, 1, 16], "p": {"tag": tag, "pueBand": [1.1, 1.2, 1.4]}, "cacheWarm": True,
+                            "e": {"hw": {"cls": "h100", "nonGpu": False}, "emb": 0}, "meter": wh, "loI": g[0], "mdI": g[1], "hiI": g[2],
+                            "totLo": lo, "totMid": mid, "totHi": hi})
+            cases.append((name, ends, web))
+            if name == cases[0][0]:                # the same pair on chips we have no load readings for
+                for chips in ("tpu_v6e", "mix:h100+trainium3"):
+                    other_ends = [dataclasses.replace(x, hardware_class=chips) for x in ends]
+                    other_web = [dict(w, e={**w["e"], "hw": {"cls": chips, "nonGpu": False}}) for w in web]
+                    cases.append((chips, other_ends, other_web))
+        # Every provider the router holds back for missing grid data is held back here, and no other.
+        source = CORE_PATH.read_text(encoding="utf-8")
+        self.assertEqual(json.loads(re.search(r"NO_GRID_DATA=(\[.*?\])", source)[1]),
+                         [n for n, e in tc.PROVIDER_ZONES.items() if e.get("unresolved_region")])
+        script = ("const E=require(process.argv[1]);console.log(JSON.stringify(JSON.parse(process.argv[2]).map(([a,b])=>"
+                  "[E.pairedProbLower(a,b),E.comparisonLimit(a,b,'single_node')])))")
+        got = json.loads(subprocess.check_output(["node", "-e", script, str(CORE_PATH), json.dumps([w for *_, w in cases])], text=True))
+        for (name, (a, b), _), (score, limit) in zip(cases, got, strict=True):
+            with self.subTest(name):
+                self.assertAlmostEqual(score, router.paired_prob_lower(a, b), places=4)
+                self.assertEqual(score >= 0.85 and not limit, not router.confidence_tie_set([a, b])["abstain"])
 
     def test_estimator_script_versions_follow_source_changes(self):
         from scripts import site_assets, sync_web_constants as swc

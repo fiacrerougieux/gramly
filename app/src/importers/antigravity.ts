@@ -1,3 +1,4 @@
+import { withoutEffort } from "../js_fallback.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -85,7 +86,7 @@ export function parseAntigravityFile(file: DiscoveredFile): ParsedSession | null
     const out = Math.max(0, Number(obj.output_tokens ?? 0) || 0);
     if (prompt > 0 || out > 0) {
       calls.push({
-        model: obj.model,
+        model: withoutEffort(obj.model),
         provider: "Google",
         createdAt: ts,
         inputTokens: prompt,

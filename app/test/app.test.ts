@@ -148,8 +148,8 @@ test("Codex response records take precedence over duplicate running totals", asy
   const record = { type: "token_usage_record", payload: {
     model: "gpt-5", response_id: "r1", usage: { input_tokens: 100, output_tokens: 5 },
   } };
-  const count = { type: "event_msg", payload: { type: "token_count", info: { last_token_usage: { input_tokens: 200 } } } };
-  fs.writeFileSync(path.join(root, "rollout-test.jsonl"), [count, record, record].map(o => JSON.stringify(o)).join("\n"));
+  const count = { type: "event_msg", payload: { type: "token_count", info: { last_token_usage: { input_tokens: 100, output_tokens: 5 } } } };
+  fs.writeFileSync(path.join(root, "rollout-test.jsonl"), [count, record, count, record].map(o => JSON.stringify(o)).join("\n"));
   const db = new AppDatabase(":memory:");
   try {
     await importLocalSessions(db, emissions, { claudeRoots: [], codexRoots: [root], piRoots: [], opencodeRoots: [], geminiRoots: [], antigravityRoots: [] });

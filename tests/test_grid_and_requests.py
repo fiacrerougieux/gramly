@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import grid
 from scripts import hourly_grid as hg
 from scripts import request_patterns as rp
 
@@ -15,7 +16,7 @@ class HourlyGrid(unittest.TestCase):
         self.assertEqual(hg.main(["--check"]), 0)
 
     def test_fuel_columns(self):
-        names = {"Hydropower Excluding Pumped Storage (Adjusted)": "hydro", "Pumped Storage  (Adjusted)": "storage",
+        names = {"Hydropower Excluding Pumped Storage (Adjusted)": "hydro", "Pumped Storage  (Adjusted)": "storage", "Hydropower and Pumped Storage (Adjusted)": "hydro",
                  "Solar with Integrated Battery Storage (Adjusted)": "solar", "Battery Storage (Adjusted)": "storage",
                  "Natural Gas (Adjusted)": "gas", "Other Fuel Sources (Adjusted)": "unknown"}
         self.assertEqual({n: hg.fuel(n) for n in names}, names)
@@ -30,17 +31,47 @@ class HourlyGrid(unittest.TestCase):
                 (folder / name).write_text("\n".join(",".join(f'"{c}"' for c in r) for r in [head, *body]))
             (folder / "gb.json").write_text(json.dumps({"2025-07-01T00:00Z": 100, "2025-07-01T00:30Z": 200, "2025-07-01T01:00Z": None}))
             with (mock.patch.object(hg, "summarise", lambda hours, annual: {"hours": hours}),
+                  mock.patch.object(hg, "corrections", lambda *_: (grid.EIA_FOSSIL_SCALE, grid.EIA_OTHER, grid.EIA_OTHER_STORAGE)),
                   mock.patch.object(hg, "read_epa", lambda path: {"ERCO": {"BAC2ERTA": 1000.0, **MIX, "BACLPR": 1.0}})):
                 zones = hg.import_data(folder)["zones"]
-        self.assertEqual(zones["US-TEX-ERCO"], {"hours": [(0, 820.0, 1000.0), (23, 11.0, 3000.0)], "net_imports": 0.1,
-                                                "epa_2023": {"direct": 453.6, "lifecycle": 489.4}})
+        self.assertEqual(zones["US-TEX-ERCO"], {"hours": [(0, 820.0 + 820.0 * (grid.EIA_FOSSIL_SCALE["US-TEX-ERCO"] - 1), 1000.0), (23, 11.0, 3000.0)], "net_imports": 0.1,
+                                                "epa_2023": {"direct": 453.6, "lifecycle": 489.4, "fossil_scale": 0.597}})
         self.assertEqual(len(zones["GB"]["hours"]), 2)
 
     def test_epa_figure_adds_supply_and_construction(self):
         # 453.6 g measured. Half coal scales by 820/760, half wind adds 0.5 x 11.
         self.assertEqual(hg.epa_area({"BAC2ERTA": 1000.0, **MIX, "BACLPR": 0.5, "BAWIPR": 0.5}),
-                         {"direct": 453.6, "lifecycle": 494.9})
-        self.assertEqual(hg.epa_area({"BAC2ERTA": 0.0, **MIX, "BAHYPR": 1.0}), {"direct": 0.0, "lifecycle": 24.0})
+                         {"direct": 453.6, "lifecycle": 494.9, "fossil_scale": 1.194})
+        self.assertEqual(hg.epa_area({"BAC2ERTA": 0.0, **MIX, "BAHYPR": 1.0}), {"direct": 0.0, "lifecycle": 24.0, "fossil_scale": None})
+
+    def test_corrections_come_from_epa_and_eias_2023_mix(self):
+        head = ["Balancing Authority"] + [f"Net Generation (MW) from {f} (Adjusted)" for f in ("Coal", "Wind", "Other Fuel Sources")]
+        epa = {"ERCO": {"BAC2ERTA": 1000.0, "BANGENAN": 200.0, **MIX, "BACLPR": 0.5, "BAWIPR": 0.4, "BABMPR": 0.1},
+               "PJM": {"BAC2ERTA": 1000.0, "BANGENAN": 200.0, **MIX, "BACLPR": 0.5, "BAWIPR": 0.5},
+               "CISO": {"BAC2ERTA": 1.0, "BANGENAN": 200.0, **MIX, "BACLPR": 0.01, "BAWIPR": 0.9, "BAGTPR": 0.09}}
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            # ERCO agrees with EPA's totals, so its own mix is used. PJM reports half the power, so EPA's is.
+            for name, rows in ((hg.EIA_2023_FILES[0], [["ERCO", 105, 75, 20], ["PJM", 50, 50, 0]]), (hg.EIA_2023_FILES[1], []),
+                               (hg.EIA_FILES[0], [["CISO", 1, 9, 5], ["CISO", 1, 9, -4], ["ERCO", 1, 1, 5]]), (hg.EIA_FILES[1], [])):
+                (folder / name).write_text("\n".join(",".join(f'"{c}"' for c in r) for r in [head, *rows]))
+            scales, others, storage = hg.corrections(folder, epa)
+            measured = 453.59237
+            self.assertEqual(scales, {"US-TEX-ERCO": round(measured * 200 / (105 * 760), 3), "US-MIDA-PJM": round(measured / 380, 3)})
+            self.assertEqual((others, storage), ({"US-TEX-ERCO": (1.0, 0.0)}, {"US-CAL-CISO"}))
+            with mock.patch.object(hg, "read_epa", lambda path: epa), self.assertRaisesRegex(SystemExit, "Update grid.py first"):
+                hg.import_data(folder)
+
+    def test_other_power_is_split_by_area(self):
+        life = grid.FACTORS["lifecycle"]
+        self.assertEqual(grid._eia_intensity({"unknown": 1.0}, "US-NW-PACW", "lifecycle"), life["biomass"])
+        self.assertEqual(grid._eia_intensity({"unknown": 1.0}, "US-CAL-CISO", "lifecycle"), life["storage"])
+        self.assertAlmostEqual(grid._eia_intensity({"unknown": 1.0}, "US-NW-NEVP", "lifecycle"), 0.01 * life["biomass"] + 0.99 * life["geothermal"])
+        self.assertEqual(grid._eia_intensity({"unknown": 1.0}, "ZZ", "lifecycle"), life["unknown"])
+
+    def test_live_us_readings_use_epas_measured_fossil_rate(self):
+        self.assertIsNone(grid._eia_intensity({}, "US-TEX-ERCO", "direct"))
+        self.assertEqual(grid._eia_intensity({"coal": 1.0}, "ZZ", "direct"), grid.FACTORS["direct"]["coal"])
 
     def test_corrected_zones_use_the_balancing_area(self):
         zones = json.loads(hg.DATA.read_text())["zones"]

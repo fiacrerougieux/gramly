@@ -2,7 +2,7 @@
   "inputs": {
     "data/mlenergy_v3.json": "bb4f8796ccb9a107c7d16a76a9db579cb52433433fbbc6bc633ac64d44dc1666",
     "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
-    "token_carbon.py": "04a120863aa8f31ec4610098480d520cb38552f333aac999f12cfc75ad4f3d32"
+    "token_carbon.py": "da37b1841679442ffc031b2ffa0e4940f905ab0ea4062e473de1e2fd73e02f34"
   },
   "parallelism": [
     {

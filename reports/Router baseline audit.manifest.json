@@ -1,6 +1,6 @@
 {
   "manifest_version": 2,
-  "generated": "2026-12-31",
+  "generated": "2027-01-01",
   "command": "python3 scripts/audit_router_baselines.py --offline --write-report",
   "workload": {
     "prompt_tokens": 1500,
@@ -15,7 +15,7 @@
   "provenance": {
     "estimator_version": "0.14.0",
     "code": {
-      "commit": "b4505fb7e7526829e2162feff22c267c4ec9f71c",
+      "commit": "0d4c22727ac44097498be4c62e84d25f9f9383ec",
       "dirty": true
     },
     "inputs": {
@@ -24,21 +24,21 @@
       "data/provider_zones.json": "b862dfb76363177b08d4dfb2601249abcf0933a768bd848dfb3d5040e25ecc37",
       "data/provider_hardware.json": "770a399555cc67290769611307e88ed1838920d24b33ac71e13d9bdc6b5dbb63",
       "data/opt_in_hardware.json": "1336a885651fee3d5c59e900e88d8b43ae7eedf14e3e9ee8d03bcf18ab9406d3",
-      "data/annual_intensity.json": "5eaafddae9380c8c72246789ad0539b0c60daa52fb0b697fe917bb6815334fef",
-      "data/inferencex_power.json": "de2ccfc9ffe0ca2c3fff73f4643a497a38a1ef174c97d4e18cbf54ea44db30bc",
+      "data/annual_intensity.json": "c1f843c491e24206f22765773c767195b3d8ed2be4ae53671117c55da24a4bdd",
+      "data/inferencex_power.json": "ac6cacd5f9970cd00aed7bd37b5307e54460b1eca317417db3b8bae5ddb97c1e",
       "data/google_cfe.json": "f2fd56f72e3477e1424bdfe91139721f9d3d76c03e54c6e7733d2bbeb2182dd7",
       "data/training.json": "8901d25832dce83812228ad04084d88802bce902834b951b36d731944efa4aa2",
       "zone_codes.json": "4b828e69819b64360e99b0697459c8d9dc006cf082413324661714b73e462f1c"
     }
   },
   "sources": {
-    "token_carbon.py": "04a120863aa8f31ec4610098480d520cb38552f333aac999f12cfc75ad4f3d32",
-    "grid.py": "0b27bce9c3dcb327930fe7cc10ae98b7728226b5a24947f74ddbdabe116a7d5a",
-    "router.py": "45b3ca74cfa75fb2f06442074b60800628951f3bcecef24a6efd3bbb4f95018c",
+    "token_carbon.py": "da37b1841679442ffc031b2ffa0e4940f905ab0ea4062e473de1e2fd73e02f34",
+    "grid.py": "77574ef81979af0f9ed30b1a589ab0d65a5fd6bfcc0d56a4006f61b1533f70b1",
+    "router.py": "3a89dbdb8023c159522f86dc7d68943fa3f309909b48a9673572e0c418456928",
     "provenance.py": "1df990cba2d8fff9a7802991da95f982691ced676309294f90a22b8fa0ca3965",
     "scripts/audit_router_baselines.py": "f70fb070745e594614b1cf3f47de21a522dcdc7ed152dbcb53cab2778fe75d81"
   },
-  "result_digest": "8de8391b63b416ed7540bf20bcb9616799e57c97d3bdcb776283fc214558480b",
+  "result_digest": "e4d1e58486b954fa4328602ce1b4b93647e3e0f0acb007b79d1f38d101c9da29",
   "headline": {
     "strategy": "high",
     "n_models": 17,

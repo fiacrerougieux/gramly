@@ -52,7 +52,9 @@ class RouterTests(unittest.TestCase):
         out = router.format_table(ranked)
         self.assertIn("azure/swedencentral", out)
         self.assertIn("PUE", out)
-        self.assertIn("Recommended OpenRouter provider filter", out)
+        # Without a model there is no energy estimate, so a cleaner grid alone is not a pick.
+        self.assertIn("energy unknown, so only the grids were compared", out)
+        self.assertNotIn("Recommended OpenRouter provider filter", out)
         ranked[0].grid_accounting = ["production"]
         ranked[1].grid_accounting = ["consumption"]
         self.assertIn("mix production and consumption", router.format_table(ranked))
@@ -160,7 +162,12 @@ class RouterTests(unittest.TestCase):
 
         # Two pinned single-zone endpoints on identical hardware with a large grid gap (SE-SE3 vs IE) should not abstain.
         with mock.patch("grid.data_centers", return_value=FAKE_DCS):
-            ranked_clear = router.rank_endpoints(SAMPLE_ENDPOINTS[:2], strategy="high")
+            grid_only = router.rank_endpoints(SAMPLE_ENDPOINTS[:2], strategy="high")
+            ranked_clear = router.rank_endpoints(SAMPLE_ENDPOINTS[:2], model="qwen/qwen3-32b", strategy="high", rank_by="carbon")
+        for score in ranked_clear:
+            score.hardware_class = "h100"  # their usual mix has chips without load readings, which also stops a pick
+        self.assertTrue(router.confidence_tie_set(grid_only)["abstain"])
+        self.assertIn("Recommended OpenRouter provider filter", router.format_table(ranked_clear))
         tie_clear = router.confidence_tie_set(ranked_clear)
         self.assertFalse(tie_clear["abstain"])
         self.assertEqual(tie_clear["tie_tags"], ["azure/swedencentral"])
@@ -184,6 +191,11 @@ class RouterTests(unittest.TestCase):
         self.assertIn("First-listed endpoint under this sort, not a carbon pick", by_price)
         self.assertNotIn("upper-bound pick", by_price)
         self.assertFalse(router.confidence_tie_set([best, endpoint("far", 3.0)])["abstain"])
+        # The same checks apply when another endpoint leads.
+        for other, beaten in ((endpoint("low", 0.3), ["low"]), (endpoint("low", 0.6), []), (endpoint("low", 0.3, hardware_class="non_gpu"), [])):
+            tie = router.confidence_tie_set([best, other])
+            self.assertEqual((tie["defeated_by"], tie["abstain"]), (beaten, True))
+        self.assertIn("First-listed endpoint is not the carbon winner", router.format_table([best, endpoint("low", 0.3)]))
         # Missing load evidence must not relax the decision.
         unsupported = router.confidence_tie_set([best, endpoint("chip", 2.0, hardware_class="non_gpu")])
         self.assertTrue(unsupported["abstain"])

@@ -118,17 +118,17 @@ footer{border-top:1px solid var(--rule)}
 <p class="note">The shaded bar is our range. The scale is logarithmic. <a href="./lab/calibration.html#sec-roadmap">See the table</a></p>
 </section>
 <section id="estimators" hidden>
-<h2>Other estimators run high too</h2>
-<p>Same 18 runs, one dot each. A dot on the meter line is spot on. EcoLogits and green-ai are typically off by 2.8 times and our default by 3.9 times. Our experimental forecast is off by 1.3 times, but it assumes a busy server, so the calculator does not use it.</p>
+<h2>Full servers only: other estimators run high too</h2>
+<p>Same 18 runs, one dot each. A dot on the meter line is spot on. EcoLogits and green-ai are typically off by 2.8 times and our default by 3.9 times. Our experimental forecast is off by 1.3 times, but it assumes a full server and covers few models. So the calculator never uses it as the main answer. It shows it as a note if you say the server is full, and in the section for people with their own eight-GPU server.</p>
 <h3 id="ecologits">Then why use Gramly?</h3>
 <p>If you know the server is full and want one number, EcoLogits is closer on these runs. All 18 were running flat out, and both tools overestimate at full load.</p>
-<p>We have not lowered our default to match, because most servers are not full. On <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md">one lightly used server</a> our default was already about 40 times too low, and lowering it would make that worse. No single number fits both.</p>
-<p>So Gramly shows what meters read at three server loads, next to its own estimate. Use that range. On 202 readings of the GPUs alone, our typical error is 2.1 times and EcoLogits’ is 2.4, but we fitted our model to half of those readings.</p>
+<p>We have not lowered our default to match, because providers rarely say how full their servers are. On <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md">one lightly used server</a> our default was already about 40 times too low, and lowering it would make that worse. No single number fits both.</p>
+<p>So Gramly shows what meters read at three server loads, next to its own estimate. Use that range. On 202 GPU readings of ordinary (dense) models, our typical error is 2.1 times and EcoLogits’ is 2.4. On 250 readings of expert models the two tie, at about 2.4. Neither is a blind test: both tools were fitted to data from the same benchmark.</p>
 <div id="estimator-plot" class="plot"></div>
 <p class="note">The number on the right is the typical error. 1× is perfect. <a href="./compare.html">See every run</a></p>
 </section>
 <script src="./meter-runs.js?v=609bef7bcff7"></script>
-<script src="./meters.js?v=58299612d43a"></script>
+<script src="./meters.js?v=77743a059012"></script>
 <section id="allocation">
 <h2>Which server uses less for one task?</h2>
 <p>In this synthetic example, two servers finish the same two jobs. A uses 10 kJ and B uses 12 kJ. Both start the jobs together. The target takes eight seconds on A and four on B. The other job takes four seconds on A and eight on B.</p>

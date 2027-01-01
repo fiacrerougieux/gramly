@@ -125,7 +125,7 @@ class GridTests(unittest.TestCase):
     @mock.patch("grid._get", return_value=EIA_JSON)
     def test_eia(self, _):
         r = grid.intensity("US-CAL-CISO", "2026-11-03T04:30:00Z")
-        self.assertAlmostEqual(r["carbonIntensity"], (5000 * 490 + 3000 * 24) / 8000, delta=0.1)
+        self.assertAlmostEqual(r["carbonIntensity"], (5000 * 490 * 1.074 + 3000 * 24) / 8000, delta=0.1)
         self.assertEqual(r["source"], "eia")
 
     @mock.patch("grid.secret", fake_secret)
@@ -133,14 +133,14 @@ class GridTests(unittest.TestCase):
     def test_eia_skips_partial_latest_hour(self, _):
         r = grid.intensity("US-CAL-CISO", "2026-11-03T05:30:00Z")
         self.assertEqual(r["datetime"], "2026-11-03T04:00Z")
-        expected = (5000 * 490 + 3000 * 24 + 1000 * 45 + 1000 * 12) / 10000
+        expected = (5000 * 490 * 1.074 + 3000 * 24 + 1000 * 45 + 1000 * 12) / 10000
         self.assertAlmostEqual(r["carbonIntensity"], expected, delta=0.1)
 
     @mock.patch("grid.secret", fake_secret)
     @mock.patch("grid._get", return_value=EIA_JSON)
     def test_direct_basis(self, _):
         r = grid.intensity("US-CAL-CISO", "2026-11-03T04:30:00Z", basis="direct")
-        self.assertAlmostEqual(r["carbonIntensity"], 5000 * 370 / 8000, delta=0.1)
+        self.assertAlmostEqual(r["carbonIntensity"], 5000 * 370 * 1.074 / 8000, delta=0.1)
 
     @mock.patch("grid.secret", fake_secret)
     def test_failed_lookup_not_cached(self):
@@ -264,7 +264,9 @@ class GridTests(unittest.TestCase):
         with mock.patch("grid.secret", return_value=None), mock.patch("grid._get", return_value=payload):
             r_lc = grid.intensity("GB", "2026-11-03T04:10:00Z", basis="lifecycle")
             r_dir = grid.intensity("GB", "2026-11-03T04:10:00Z", basis="direct")
-        self.assertGreater(r_lc["carbonIntensity"], r_dir["carbonIntensity"])
+        # 180 g in Britain is about half gas; the mix with lifecycle factors gives about 237.
+        self.assertAlmostEqual(r_lc["carbonIntensity"], 180 * 1.22 + 17.5, delta=0.1)
+        self.assertEqual(r_dir["carbonIntensity"], 180)
         self.assertIn("lifecycle", r_lc["basis"])
         self.assertIn("direct", r_dir["basis"])
 

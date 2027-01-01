@@ -1,6 +1,6 @@
 # How often our ranges hold the reading
 
-Our GPU energy ranges held 64% to 95% of the readings we used to fit them. **On GPU readings we did not fit, they held 63%.** On busy whole servers they held 1 of 21. No estimates change here.
+Our GPU energy ranges held 64% to 94% of the GPU readings we used to fit them. The ML.ENERGY groups are chats with a limit of 16 to 256 requests at once. With every task and limit counted, they fall to about 52% to 73%. **On GPU readings we did not fit, they held 63%.** On busy whole servers they held 1 of 21. No estimates change here.
 
 Runs on one server, or settings of one model, tend to miss together. So we also count each model or server once.
 
@@ -12,7 +12,7 @@ Runs on one server, or settings of one model, tend to miss together. So we also 
 | ML.ENERGY, dense models, B200 GPU | Yes | 40 of 51 (78%) | 9 models | 78% | 0 | 0 |
 | ML.ENERGY, mixture-of-experts, H100 GPU | Yes | 34 of 53 (64%) | 4 models | 66% | 0 | 0 |
 | ML.ENERGY, mixture-of-experts, B200 GPU | Yes | 24 of 27 (89%) | 3 models | 89% | 1 | 0 |
-| InferenceX, mixture-of-experts, GPU | Yes | 57 of 60 (95%) | 6 models | 92% | 4 | 0 |
+| InferenceX, mixture-of-experts, GPU | Yes | 61 of 65 (94%) | 6 models | 91% | 3 | 0 |
 | SweetSpot, 7B and over, H100 GPU | No, predicted first | 155 of 245 (63%) | 5 models | 63% | 0 | 1 |
 | Tsinghua benchmark, GPU | No, but seen before scoring | 15 of 24 (62%) | 12 models | 62% | 6 | 3 |
 | MLPerf chat runs, whole server | No, but informed the design | 1 of 21 (5%) | 6 servers | 4% | 0 | 5 |

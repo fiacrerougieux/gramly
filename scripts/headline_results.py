@@ -127,6 +127,7 @@ def problems(name: str, text: str, d: dict) -> list[str]:
     expect(r"(\d+) of (\d+) meter readings", str(d["frozen_18"]["in_band"]), str(d["frozen_18"]["runs"]))
     expect(r"(\d+) of (\d+) hours had no requests", str(load["hours_without_requests"]), str(load["hours"]))
     expect(r"(\d+) of (\d+) models", str(router["abstained"]), str(router["models"]))
+    expect(r"(\d+)[–-](\d+)% of the GPU readings we fitted", *(f"{100 * v:.0f}" for v in tc.RANGE_COVERAGE))
     expect(r"([01]\.\d+) (?:decision )?threshold", f"{router['threshold']:.2f}")
     expect(r"overlaps every alternative for (\d+) models", str(router["overlap_all"]))
     for m in re.finditer(r"about (\d+)(?: times|×|x) too low", text):

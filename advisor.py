@@ -255,6 +255,7 @@ class ScoredCall:
     serving_regime: str
     batch: int
     energy_method: str
+    power_limit_exceeded: bool = False
 
 
 @dataclass
@@ -591,10 +592,14 @@ def _resolve_provider_grid(provider: str | None, at_iso: str | None, *,
 
     grid_vals: list[dict[str, Any]] = []
     seen: set[str] = set()
+    missing = False
     for z in zones:
         g = tc.grid_intensity(z, at_iso) if live_grid else _offline_grid_intensity(z)
         zk = g.get("zone") or z
-        if zk in seen or g.get("carbonIntensity") is None:
+        if g.get("carbonIntensity") is None:
+            missing = True
+            continue
+        if zk in seen:
             continue
         seen.add(zk)
         grid_vals.append(g)
@@ -617,6 +622,11 @@ def _resolve_provider_grid(provider: str | None, at_iso: str | None, *,
     resolved_keys = [g["zone"] for g in grid_vals]
     zw = tc.zone_weights(resolved_keys, provider)
     i_mid, _ = tc.weighted_zone_mean(resolved_keys, mids, zw)
+    entry = tc.PROVIDER_ZONES.get(provider or "", {})
+    if missing or (conf != "user-specified" and (entry.get("unresolved_region") or entry.get("annual_span"))):
+        # The site could be anywhere in the observed range (as in tc.footprint).
+        span = [a["intensity"] for a in tc.ANNUAL_INTENSITY.values()]
+        lows, highs = [*lows, *span], [*highs, *span]
     return (
         min(lows),
         i_mid,
@@ -695,22 +705,10 @@ def _score_call_variant(
                 grid_cache[cache_key] = res
             i_lo, i_mid, i_hi, pue_band, zones = res
 
-    pue_lo, pue_mid, pue_hi = pue_band
-    it_low = est["it_wh_low"] * idle_scale
-    it_mid = est["it_wh_mid"] * idle_scale
-    it_hi = est["it_wh_high"] * idle_scale
-
-    e_mid = pue_mid * it_mid
-    e_lo, e_hi = tc._combine_log_rss(e_mid, [
-        (it_low, it_mid, it_hi),
-        (pue_lo, pue_mid, pue_hi),
-    ])
-
-    g_mid = i_mid * e_mid / 1000.0
-    g_lo, g_hi = tc._combine_log_rss(g_mid, [
-        (e_lo, e_mid, e_hi),
-        (i_lo, i_mid, i_hi),
-    ])
+    alternative = tc.PROVIDER_ZONES.get(prov or "", {}).get("pue_alternative") if override_grid is None else None
+    e_lo, e_mid, e_hi, g_lo, g_mid, g_hi = tc._meter_bands(
+        (est["it_wh_low"] * idle_scale, est["it_wh_mid"] * idle_scale, est["it_wh_high"] * idle_scale),
+        pue_band, (i_lo, i_mid, i_hi), alternative)
     emb_mid = est["embodied_g_mid"]
     if include_embodied:
         g_mid += emb_mid
@@ -727,14 +725,22 @@ def _score_call_variant(
         carbon_g_high=g_hi,
         embodied_g=emb_mid,
         intensity_mid=i_mid,
-        pue_mid=pue_mid,
+        pue_mid=pue_band[1],
         zones=zones,
         hardware_class=est["hardware_class"],
         quant_bits=q_bits,
         serving_regime=est["serving_regime"],
         batch=est["batch"],
         energy_method=est["energy_method"],
+        power_limit_exceeded=(est.get("implied_gpu_power_share") or 0) > 1,
     )
+
+
+def _confirmed_lower(low: ScoredCall, high: ScoredCall) -> bool:
+    """Separate ranges, on chips whose load we have readings for, and a lead that holds at moderate load."""
+    check = tc.load_check(low.carbon_g_mid, high.carbon_g_mid)
+    return bool(low.carbon_g_high < high.carbon_g_low and check and check["holds_at_moderate_load"]
+                and all(tc.on_gpus(s.hardware_class) and not s.power_limit_exceeded for s in (low, high)))
 
 
 def _group_sessions(scored: list[ScoredCall], max_gap_s: float = 600.0,
@@ -932,6 +938,7 @@ def analyze_logs(
     # ------------------------------------------------------------------
     rs_g_mid = rs_g_lo = rs_g_hi = rs_wh = 0.0
     rs_affected = 0
+    rs_confirmed = 0
     rs_swaps: dict[str, int] = defaultdict(int)
     model_choice_cache: dict[tuple[str, str | None, int, int], str | None] = {}
     for sc in scored:
@@ -960,6 +967,7 @@ def analyze_logs(
                 rs_affected += 1
                 rs_g_mid += dg
                 rs_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_high)
+                rs_confirmed += _confirmed_lower(alt, sc)
                 rs_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_low)
                 rs_wh += max(0.0, sc.energy_wh_mid - alt.energy_wh_mid)
                 rs_swaps[f"{c.model} -> {target_m}"] += 1
@@ -1316,7 +1324,7 @@ def analyze_logs(
             saved_usd=None,
             summary=f"{rs_affected}/{len(scored)} calls could move to a lower-carbon model clearing {task} quality >= {q_floor:.2f} (top swap: {top_swap}). Assumes equal token counts, retries and task completion.",
             recommendation=f"Route {task} traffic via `router.py --models ... --task {task} --min-quality {q_floor:.2f}` to optimise gCO2e per resolved task.",
-            details={"swaps": dict(rs_swaps), "task": task, "min_quality": q_floor},
+            details={"swaps": dict(rs_swaps), "calls_confirmed_lower": rs_confirmed, "task": task, "min_quality": q_floor},
         ))
     if reas_g_mid > 0:
         levers.append(LeverFinding(
@@ -1543,6 +1551,9 @@ def format_report(rep: AdvisorReport) -> str:
             f"{i:<5d} {lv.kind:14s} {lv.title[:42]:42s} {lv.affected_calls:<6d} "
             f"{lv.saved_g_mid:9.3f}g {lv.saved_pct:7.1f}%"
         )
+        if lv.lever == "model_right_sizing":
+            lines.append(f"      -> Could save {lv.saved_g_low:.3f} to {lv.saved_g_high:.3f} g."
+                         f" Our data confirms the other model is lower for {lv.details['calls_confirmed_lower']} of {lv.affected_calls} calls.")
         lines.append(f"      -> {lv.summary}")
         lines.append(f"         Action: {lv.recommendation}")
     if rep.levers:

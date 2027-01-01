@@ -258,6 +258,7 @@ def _fp_to_dict(fp: tc.Footprint, *, size_assumed: bool = False, include_trainin
         "embodied_g": round(fp.embodied_g, 6),
         "embodied_g_high": round(fp.embodied_g_high, 6),
         "load_scenarios": fp.load_scenarios(),
+        "load_scenarios_note": "At the middle grid and cooling figures. The provider's sites can be cleaner or dirtier.",
         "load_scenario_note": tc.LOAD_SCENARIO_NOTE,
         "total_g_low": round(fp.usage_g_low + fp.embodied_g_low, 6),
         "total_g_mid": round(fp.usage_g_mid + fp.embodied_g, 6),
@@ -341,10 +342,13 @@ def _prob_a_less_than_b(a_lo: float, a_mid: float, a_hi: float, b_lo: float, b_m
     """Model-based log-normal overlap score P(A < B) from 5-95% sensitivity bands."""
     if a_mid <= 0 or b_mid <= 0:
         return 0.5
-    z90 = 3.289707253902945  # 2 * 1.6448536
-    sig_a = math.log(max(a_hi, a_mid) / max(min(a_lo, a_mid), 1e-12)) / z90 if a_hi > a_lo > 0 else 0.0
-    sig_b = math.log(max(b_hi, b_mid) / max(min(b_lo, b_mid), 1e-12)) / z90 if b_hi > b_lo > 0 else 0.0
-    sigma = math.hypot(sig_a, sig_b)
+    def spread(lo: float, mid: float, hi: float) -> float:
+        # The wider side, as in router._paired_log_sigma. An open bound cannot support a comparison.
+        return max(math.log(mid / lo), math.log(hi / mid)) / 1.645 if 0 < lo <= mid <= hi < math.inf else math.inf
+
+    sigma = math.hypot(spread(a_lo, a_mid, a_hi), spread(b_lo, b_mid, b_hi))
+    if not math.isfinite(sigma):
+        return 0.5
     diff = math.log(b_mid / a_mid)
     if sigma < 1e-9:
         return 1.0 if diff > 1e-9 else (0.0 if diff < -1e-9 else 0.5)
@@ -406,6 +410,11 @@ def _tool_compare_configurations(args: dict[str, Any]) -> dict[str, Any]:
     ratio = round(a_mid / b_mid, 4) if b_mid > 0 else None
     delta = round(a_mid - b_mid, 6)
     p_a_lt_b = _prob_a_less_than_b(a_lo, a_mid, a_hi, b_lo, b_mid, b_hi)
+    check = tc.load_check(min(a_mid, b_mid), max(a_mid, b_mid)) if fp_a.load_scenarios() and fp_b.load_scenarios() else None
+    apart = bool(a_hi < b_lo or b_hi < a_lo) and max(p_a_lt_b, 1 - p_a_lt_b) >= 0.85
+    unusable = any(fp.provenance.get("grid_missing_zones") or (fp.provenance.get("implied_gpu_power_share") or 0) > 1
+                   for fp in (fp_a, fp_b))
+    clear = ("a" if a_mid < b_mid else "b") if apart and not unusable and check and check["holds_at_moderate_load"] else None
     return {
         "include_embodied": include_embodied,
         "a": _fp_to_dict(fp_a, size_assumed=ass_a),
@@ -413,7 +422,11 @@ def _tool_compare_configurations(args: dict[str, Any]) -> dict[str, Any]:
         "delta_g_mid": delta,
         "ratio_a_over_b_mid": ratio,
         "p_a_less_than_b": p_a_lt_b,
-        "load_check": tc.load_check(min(a_mid, b_mid), max(a_mid, b_mid)) if fp_a.load_scenarios() and fp_b.load_scenarios() else None,
+        "clear_winner": clear,
+        "clear_winner_note": "null means we don't name one: the ranges overlap, the score is under 0.85, a provider has sites with "
+                             "no grid data, an estimate needs more power than its chips can draw, or server load could reverse "
+                             "the order or has not been measured on these chips. This is stricter than the router.",
+        "load_check": check,
         "load_check_note": "flip_ratio: how many times more energy per token the lower option would need, because its server is quieter, to lose its lead.",
         "note": "p_a_less_than_b is a model-based sensitivity score assuming independent bands, not a calibrated probability.",
     }

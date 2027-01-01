@@ -1,6 +1,6 @@
 # Model validation report
 
-*Generated: 2026-12-31 (`grams-per-token v0.14.0`) by `scripts/validate_model.py`.*
+*Generated: 2027-01-01 (`grams-per-token v0.14.0`) by `scripts/validate_model.py`.*
 
 Offline calibration and validation across vendored ML.ENERGY v3, SemiAnalysis InferenceX and MLCommons MaxQ wall measurements.
 
@@ -11,7 +11,7 @@ Each outer fold withholds one publisher namespace across both datasets, includin
 | GPU observations | Groups | Rows | Predicted/measured (row geom) | Equal-group geom | Median error factor | Band hits | Geom high/low |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | dense | 3 | 174 | 1.032× | 0.965× | 1.16× | 158/174 (90.8%) | 2.93× |
-| moe | 6 | 61 | 1.031× | 0.943× | 1.19× | 56/61 (91.8%) | 4.12× |
+| moe | 6 | 66 | 1.003× | 0.927× | 1.16× | 58/66 (87.9%) | 3.62× |
 
 The error factor is the larger of predicted/measured and its inverse. For each outer fit, inner folds leave out each remaining group in turn and refit every coefficient. The band divides and multiplies the prediction by the nearest-rank 90th percentile of inner error factors. The hit rate measures held-out agreement. These few groups cannot establish a calibrated 90% interval.
 
@@ -20,12 +20,12 @@ The error factor is the larger of predicted/measured and its inverse. For each o
 | dense | google | 29 | 0.1989 | 0.00578 | n/a | 1.66× | 29 | 0.807× | none |
 | dense | meta-llama | 87 | 0.1912 | 0.00717 | n/a | 1.49× | 71 | 1.207× | none |
 | dense | qwen | 58 | 0.2158 | 0.00555 | n/a | 2.14× | 58 | 0.923× | none |
-| moe | deepseek | 9 | 0.2047 | 0.00589 | 2.65 | 1.84× | 8 | 0.848× | mi300x |
-| moe | minimax | 16 | 0.2047 | 0.00589 | 2.90 | 2.22× | 16 | 1.238× | h100 |
-| moe | moonshotai | 6 | 0.2047 | 0.00589 | 2.50 | 1.82× | 4 | 0.711× | none |
-| moe | openai | 6 | 0.2047 | 0.00589 | 2.65 | 2.13× | 6 | 0.788× | none |
-| moe | qwen | 17 | 0.2158 | 0.00555 | 2.70 | 1.97× | 15 | 1.245× | gb200, gb300, rtx6000pro |
-| moe | z-ai | 7 | 0.2047 | 0.00589 | 2.60 | 2.13× | 7 | 0.959× | none |
+| moe | deepseek | 9 | 0.2047 | 0.00589 | 2.65 | 2.13× | 8 | 0.909× | mi300x |
+| moe | minimax | 16 | 0.2047 | 0.00589 | 2.90 | 1.68× | 12 | 1.346× | none |
+| moe | moonshotai | 6 | 0.2047 | 0.00589 | 2.50 | 1.71× | 4 | 0.723× | none |
+| moe | openai | 6 | 0.2047 | 0.00589 | 2.65 | 1.92× | 6 | 0.802× | none |
+| moe | qwen | 22 | 0.2158 | 0.00555 | 2.70 | 1.97× | 21 | 1.025× | gb200, gb300, rtx6000pro |
+| moe | z-ai | 7 | 0.2047 | 0.00589 | 2.60 | 2.13× | 7 | 0.873× | none |
 
 Dense fits use relative least squares on ML.ENERGY H100 chat sweeps, with maximum sequences as a batch proxy. B200 gets a separate multiplier. Known artefacts are excluded. The MoE fit uses InferenceX GPU medians at assumed batch 64, excluding provisioned TDP and MI325X FP4. It includes RTX 6000 Pro even though the production hardware catalogue lacks that entry.
 
@@ -33,8 +33,8 @@ MoE decode uses the refitted dense coefficients and a routing scale fitted on B2
 
 Each non-reference GPU multiplier is the geometric mean measured/base ratio on training rows for that GPU. An unseen GPU uses the pooled training ratio for its sample. Per-fold multipliers are in `--json` under `grouped_cv`.
 
-- MoE hardware seen in training (54 rows) had a median error factor of 1.13× and geometric mean predicted/measured of 1.017×.
-- MoE hardware unseen in training (7 rows) had a median error factor of 1.85× and geometric mean predicted/measured of 1.147×.
+- MoE hardware seen in training (61 rows) had a median error factor of 1.15× and geometric mean predicted/measured of 1.016×.
+- MoE hardware unseen in training (5 rows) had a median error factor of 1.51× and geometric mean predicted/measured of 0.857×.
 
 ## Additional diagnostics
 
@@ -60,16 +60,16 @@ Fitting `(a_w, c)` by relative least squares on 8 models and predicting the held
 
 Only the routing coefficient is refitted. Targets use measured GPU medians and GPU curves, excluding provisioned TDP and modelled IT. Hardware multipliers retain information from InferenceX, including held-out families.
 
-Fitting `kappa_moe` on 5 MoE families and predicting the 6th held-out family across `n = 60` non-CDNA3-FP4 rows gives a `p50` geometric mean **`1.02×`** (`log-SD = 0.305`) and curve estimates at `75 tok/s` (clamped to available rates, median if missing) **`0.81×`** (`log-SD = 0.564`).
+Fitting `kappa_moe` on 5 MoE families and predicting the 6th held-out family across `n = 65` non-CDNA3-FP4 rows gives a `p50` geometric mean **`1.01×`** (`log-SD = 0.286`) and curve estimates at `75 tok/s` (clamped to available rates, median if missing) **`0.79×`** (`log-SD = 0.559`).
 
 | Held-out MoE family | Rows | Train `kappa` (`@60` / `p50`) | Fold `p50` geom (min–max) | Fold `@75 tok/s` geom |
 |---|---:|---|---:|---:|
-| `deepseek/deepseek-r1` | 9 | 4.30 / 6.00 | 0.91× (0.80×–1.13×) | 0.59× |
-| `minimax/minimax-m2.5` | 16 | 4.80 / 6.40 | 1.20× (0.82×–2.29×) | 0.90× |
-| `moonshotai/kimi-k2.5` | 6 | 4.40 / 5.90 | 0.76× (0.43×–1.00×) | 0.66× |
-| `openai/gpt-oss-120b` | 6 | 4.55 / 5.85 | 0.73× (0.57×–0.87×) | 1.36× |
-| `qwen/qwen3.5-397b-a17b` | 16 | 5.10 / 6.45 | 1.22× (0.85×–1.99×) | 1.18× |
-| `z-ai/glm-5` | 7 | 4.20 / 6.00 | 0.91× (0.64×–1.35×) | 0.32× |
+| `deepseek/deepseek-r1` | 9 | 4.55 / 6.40 | 0.97× (0.84×–1.21×) | 0.63× |
+| `minimax/minimax-m2.5` | 16 | 5.05 / 6.80 | 1.25× (0.77×–2.43×) | 0.94× |
+| `moonshotai/kimi-k2.5` | 6 | 4.65 / 6.30 | 0.81× (0.46×–1.06×) | 0.69× |
+| `openai/gpt-oss-120b` | 6 | 4.75 / 6.25 | 0.77× (0.60×–0.93×) | 1.42× |
+| `qwen/qwen3.5-397b-a17b` | 21 | 5.10 / 6.60 | 1.07× (0.54×–1.54×) | 0.92× |
+| `z-ai/glm-5` | 7 | 4.40 / 6.30 | 0.86× (0.67×–1.16×) | 0.30× |
 
 ## 3. Tier-3 calibration check (5 ML.ENERGY MoEs absent from InferenceX)
 
@@ -123,7 +123,7 @@ GPU calibration uses raw joules per output token. The parametric predictor uses 
 | ML.ENERGY dense B200 (`B ∈ [16, 256]`) | 51 | **78.4%** (40/51) | 0.64× | 5.05× | -0.17 |
 | ML.ENERGY MoE H100 (`B ∈ [16, 256]`) | 53 | **64.2%** (34/53) | 1.73× | 5.98× | -0.03 |
 | ML.ENERGY MoE B200 (`B ∈ [16, 256]`) | 27 | **88.9%** (24/27) | 0.87× | 7.22× | +0.00 |
-| InferenceX MoE GPU `p50` | 60 | **95.0%** (57/60) | 0.61× | 5.43× | -0.09 |
+| InferenceX MoE GPU `p50` | 65 | **93.8%** (61/65) | 0.58× | 5.41× | -0.09 |
 
 ### External whole-server AC measurements
 
@@ -150,8 +150,8 @@ For a 500/500 dense 70B prompt at Google PUE `1.09` (`0.245 Wh` vs Google Aug 20
 
 | Deployment scenario | Total `hi / lo` | Grid + BTM variance share | IT energy variance share | PUE variance share |
 |---|---:|---:|---:|---:|
-| Pinned clean (Azure Sweden, DeepSeek-R1) | 11.0× | 0.0% | 99.9% | 0.1% |
-| Multi-region neocloud (DeepInfra, DeepSeek-R1) | 40.0× | 53.3% | 46.4% | 0.3% |
+| Pinned clean (Azure Sweden, DeepSeek-R1) | 10.8× | 0.0% | 99.9% | 0.1% |
+| Multi-region neocloud (DeepInfra, DeepSeek-R1) | 39.1× | 53.8% | 45.9% | 0.3% |
 | Unpinned + BTM (OpenAI, Llama-3.3-70B) | 4.0× | 4.7% | 93.8% | 1.5% |
 | Unpinned + closed size (OpenAI, GPT-4o 200B est) | 5.3× | 3.3% | 95.7% | 1.0% |
 
@@ -234,6 +234,6 @@ The web comparison uses the dense EAGLE band at B=8 for Live and B=64 for Batch.
 
 | Anchor | Published Wh | Our Wh | Published CO2e | Our CO2e | Scope / basis note |
 |---|---|---|---|---|---|
-| [Google Gemini Apps (Aug 2025, median prompt)](https://arxiv.org/abs/2508.15734) | 0.24 Wh comprehensive (0.10 Wh active-chip narrow) | 0.244 Wh (70B dense proxy, PUE 1.09, 1.11x idle) | 0.030 gCO2e (market-based electricity + allocated Scope 1 + Scope 3 incl. embodied) | 0.084 g electricity only (US location-based 345 g/kWh); +0.0034 g server embodied | Electricity compared directly: 1.02x Google's comprehensive 0.24 Wh. CO2e not comparable: Google's total adds market-based factors and Scope 1/3 terms (incl. embodied) under its own allocation; we do not attribute the gap to one cause. |
-| [Mistral Large 2 (Jul 2025 LCA, 400-token Le Chat response)](https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai/) | not separately published | 0.413 Wh (123B dense, assumed 500-token prompt, FR PUE 1.25) | 1.14 gCO2e (marginal inference impact per response; training reported separately) | 0.022 gCO2e (FR 41 g/kWh, inference + server embodied) | UNRESOLVED ~51x gap. Mistral does not publish Wh, utilisation, batch, hardware count, or how embodied and facility impacts are allocated per response, so the cause cannot be isolated. Candidates (none confirmed): lower serving utilisation, LCA boundary and allocation, grid factor, and response length/mix. |
+| [Google Gemini Apps (Aug 2025, median prompt)](https://arxiv.org/abs/2508.15734) | 0.24 Wh comprehensive (0.10 Wh active-chip narrow) | 0.244 Wh (70B dense proxy, PUE 1.09, 1.11x idle) | 0.030 gCO2e (market-based electricity + allocated Scope 1 + Scope 3 incl. embodied) | 0.084 g electricity only (US location-based 345 g/kWh); +0.0027 g server embodied | Electricity compared directly: 1.02x Google's comprehensive 0.24 Wh. CO2e not comparable: Google's total adds market-based factors and Scope 1/3 terms (incl. embodied) under its own allocation; we do not attribute the gap to one cause. |
+| [Mistral Large 2 (Jul 2025 LCA, 400-token Le Chat response)](https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai/) | not separately published | 0.413 Wh (123B dense, assumed 500-token prompt, FR PUE 1.25) | 1.14 gCO2e (marginal inference impact per response; training reported separately) | 0.021 gCO2e (FR 41 g/kWh, inference + server embodied) | UNRESOLVED ~54x gap. Mistral does not publish Wh, utilisation, batch, hardware count, or how embodied and facility impacts are allocated per response, so the cause cannot be isolated. Candidates (none confirmed): lower serving utilisation, LCA boundary and allocation, grid factor, and response length/mix. |
 | [Epoch AI GPT-4o (Feb 2025, ~500 output tokens)](https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use) | ~0.30 Wh | 0.191 Wh (70B dense 8-bit proxy, PUE 1.17; band 0.120-0.420 Wh) | not published by Epoch (0.30 Wh x 367 g/kWh = 0.11 g for reference) | 0.070 gCO2e (US-PJM 367 g/kWh) | Single proxy run for all three values. Epoch's 0.30 Wh is inside our band; our mid is 0.64x Epoch. GPT-4o size and serving precision are undisclosed. |

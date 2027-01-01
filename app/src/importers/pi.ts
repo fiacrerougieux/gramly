@@ -1,3 +1,4 @@
+import { hash } from "./hash.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -126,7 +127,12 @@ export function parsePiFile(file: DiscoveredFile): ParsedSession | null {
         inTok = baseIn + cacheRead + cacheWrite;
         outTok = Number(usage.output ?? usage.outputTokens ?? 0) || 0;
         if (inTok > 0 || outTok > 0) {
-          calls.push({
+          // A forked session copies its parent's entries, id and time included.
+          const id = msg.id || obj.id;
+          const shared = id ? hash(["pi", id, obj.timestamp ?? msg.timestamp]) : undefined;
+          if (!shared || !calls.some((c) => c.key === shared)) calls.push({
+            key: shared,
+            request: shared,
             model,
             provider,
             createdAt: ts,

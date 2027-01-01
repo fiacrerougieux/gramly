@@ -63,9 +63,9 @@ One request per model across 17 models. The policy always picks the lowest condi
 | Signal | Portfolio reduction (mg) |
 |---|---:|
 | 0% | 0.00 |
-| 10% | 3.35 |
-| 20% | 12.44 |
-| 50% | 72.20 |
-| 100% | 236.04 |
+| 10% | 4.63 |
+| 20% | 15.93 |
+| 50% | 84.38 |
+| 100% | 266.27 |
 
-Perfect knowledge of PUE alone gives 4.22 mg under the study's symmetric prior. Symmetrizing drops part of the upper range on 78 of 97 endpoints. The comparison depends on both signal reliability and the assumed distributions.
+Perfect knowledge of PUE alone gives 5.81 mg under the study's symmetric prior. Symmetrizing drops part of the upper range on 78 of 97 endpoints. The comparison depends on both signal reliability and the assumed distributions.

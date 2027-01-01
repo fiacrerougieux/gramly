@@ -63,6 +63,7 @@ REQUIRED_FIELDS = (
     "license",
 )
 
+SHAPE_TOLERANCE = 0.2  # how far a run's average request may be from the one predicted
 METER_TYPES = ("external_ac", "server_sensor", "gpu_sensor")
 
 
@@ -107,9 +108,18 @@ def _check_prediction(pred: Any, rec: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(pred, dict) or not pred.get("estimator_sha256"):
         raise ValueError("prediction must be the output of --predict")
     for key in ("model", "hardware", "precision", "serving_regime"):
-        if str(pred.get(key)).lower() != str(rec[key]).lower():
+        if str(pred.get(key)).strip().lower() != str(rec[key]).strip().lower():
             raise ValueError(f"prediction and record disagree on {key}")
     _finite_pos((pred.get("default") or {}).get("mid_j"), "prediction default mid_j")
+    # Energy per output token depends on the shape of a request, so a forecast for another shape is not a test.
+    shapes = []
+    for name, row in (("prediction", pred), ("record", rec)):
+        requests = _finite_pos(row.get("n_requests"), f"{name} n_requests")
+        shapes.append([float(row.get(key) or 0) / requests for key in ("prompt_tokens", "cached_tokens", "output_tokens")])
+    for key, ahead, seen in zip(("prompt_tokens", "cached_tokens", "output_tokens"), *shapes, strict=True):
+        # Cached tokens are compared against the prompt, where a small count matters little.
+        if abs(ahead - seen) > SHAPE_TOLERANCE * (max(shapes[0][0], shapes[1][0]) if key == "cached_tokens" else max(ahead, seen)):
+            raise ValueError(f"prediction and record disagree on {key} per request ({ahead:.0f} and {seen:.0f})")
     try:
         made, ran = dt.datetime.fromisoformat(str(pred["made_at"])).date(), dt.date.fromisoformat(str(rec.get("date")))
     except (KeyError, ValueError) as exc:
@@ -164,6 +174,8 @@ def validate_record(rec: dict[str, Any]) -> dict[str, Any]:
         pue_val = _finite_pos(pue, "pue")
         if pue_val < 1.0:
             raise ValueError("pue must be >= 1.0")
+    elif str(rec.get("metered_scope") or "").strip().lower() == "facility":
+        raise ValueError("a facility reading needs pue, or its cooling would count as server electricity")
 
     # Apply the exact same settlement meter-scope rules as router.py
     meter_check = router._meter_reading(rec, pue_val if pue_val is not None else 1.0)

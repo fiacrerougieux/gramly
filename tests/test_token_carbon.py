@@ -754,7 +754,7 @@ class StandardsReportingTests(unittest.TestCase):
         self.assertEqual(dq["energy"], 2)       # Tier 1 empirical row
         self.assertEqual(dq["grid"], 3)         # all annual fallback
         self.assertEqual(dq["model_size"], 1)   # published parameters
-        self.assertIn("64–95%", fp.summary())
+        self.assertIn("64–94%", fp.summary())
         self.assertIn("63% of other GPU readings", fp.summary())
         unknown = tc.data_quality({"grid_live_share": 0.0}, "unknown – range over default candidates")
         self.assertEqual(unknown["grid"], 5)
@@ -765,9 +765,10 @@ class StandardsReportingTests(unittest.TestCase):
 
     def test_infrastructure_uplift_skips_all_in_lca(self):
         h100 = tc._embodied_profile_detailed(70, 16, {"h100": 1.0})
-        base = h100["emb_kg_mid"] / tc.INFRA_EMBODIED_UPLIFT_BAND[1]
-        self.assertAlmostEqual(h100["emb_kg_low"], base * tc.INFRA_EMBODIED_UPLIFT_BAND[0], places=6)
-        self.assertAlmostEqual(h100["emb_kg_high"], base * tc.INFRA_EMBODIED_UPLIFT_BAND[2], places=6)
+        # The host is counted on its own, so the uplift covers the GPUs only.
+        gpus, chip = h100["gpus"], tc.PROVIDER_HARDWARE["hardware"]["h100"]["gpu_embodied_kg"]
+        for key, uplift in zip(("emb_kg_low", "emb_kg_mid", "emb_kg_high"), tc.INFRA_EMBODIED_UPLIFT_BAND, strict=True):
+            self.assertAlmostEqual(h100[key], gpus / 8 * tc.SERVER_EMBODIED_KG + gpus * chip * uplift, places=6)
         tpu = tc._embodied_profile_detailed(70, 16, {"tpu_v5e": 1.0})
         self.assertEqual(tpu["emb_kg_low"], tpu["emb_kg_high"])   # Google LCA already covers host + DC
         self.assertEqual(tpu["infra_kg_mid"], 0.0)

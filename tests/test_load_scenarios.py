@@ -68,16 +68,35 @@ class LoadScenarios(unittest.TestCase):
         moved["load_scenarios"]["light"]["hours"] = 5
         self.assertTrue(headline.scenario_problems(moved, tc.LOAD_SCENARIOS, page))
 
+    def test_no_cases_for_chips_we_have_no_load_readings_for(self):
+        for chips, known in (("h100", True), ("mix:b200+h200", True), ("tpu_v6e", False), ("mix:h100+trainium3", False), (None, False)):
+            self.assertEqual(tc.on_gpus(chips), known, chips)
+        with tc.grid.offline_mode(pinned=True):
+            gen = {"model": "meta-llama/llama-3.1-8b-instruct", "native_tokens_prompt": 500, "native_tokens_completion": 200}
+            self.assertEqual([len(tc.footprint(gen, hardware=chip).load_scenarios()) for chip in ("h100", "trainium3")], [3, 0])
+
     @unittest.skipUnless(shutil.which("node"), "requires Node")
     def test_browser_gives_the_same_cases(self):
         code = ("const {loadScenarios:f}=require('./docs/estimator.js');"
-                "console.log(JSON.stringify([f(300),f(300,'interactive'),f(300,'single_node',true)]))")
+                "console.log(JSON.stringify([f(300),f(300,'interactive'),f(300,'single_node',false)]))")
         cases, other, chip = json.loads(subprocess.check_output(["node", "-e", code], cwd=ROOT))
         self.assertEqual((other, chip), ([], []))
         for js, py in zip(cases, tc.load_scenarios(300, 1), strict=True):
             self.assertEqual((js["key"], js["label"], js["where"]), (py["key"], py["label"], py["measured_on"]))
             self.assertAlmostEqual(js["lo"], py["usage_g_low"])
             self.assertAlmostEqual(js["hi"], py["usage_g_high"])
+
+
+    @unittest.skipUnless(shutil.which("node"), "requires Node")
+    def test_full_server_forecast_only_covers_matching_model_and_chip(self):
+        code = ("const {fullServerForecast:f,MODELS,HW}=require('./docs/estimator.js');"
+                "console.log(JSON.stringify([f('meta-llama/llama-3.1-8b-instruct','b200'),"
+                "MODELS.flatMap(m=>Object.keys(HW).filter(g=>f(m[1],g)).map(g=>[m[1],g]))]))")
+        web, covered = json.loads(subprocess.check_output(["node", "-e", code], cwd=ROOT))
+        self.assertEqual(sorted(covered), [["meta-llama/llama-3.1-405b-instruct", "b200"], ["meta-llama/llama-3.1-8b-instruct", "b200"]])
+        profile = tc.SERVER_PROFILES["b200-llama3.1-8b-server"]
+        self.assertEqual((web["prompt"], web["output"], web["bits"]), (profile["prompt"], profile["output"], profile["bits"]))
+        self.assertAlmostEqual(web["itMid"], profile["watts"] * profile["output"] / profile["output_tps"] / 3600)
 
 
 if __name__ == "__main__":

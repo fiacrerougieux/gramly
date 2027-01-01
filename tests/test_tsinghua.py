@@ -52,7 +52,7 @@ class Tsinghua(unittest.TestCase):
         self.assertGreater(len(other), 5)
         for a, b in [*zip(other, old_other, strict=True), *((x["ratio"], y["ratio"]) for x, y in zip(now, old, strict=True))]:
             self.assertTrue(1 < a < b)
-        self.assertTrue(tc.IX_ROWS_NOT_TRANSFERRED)
+        self.assertTrue(tc.IX_CHIPS_NOT_TRANSFERRED)
 
     def test_error_measures(self):
         self.assertAlmostEqual(ts.typical([2, 0.5]), 2)

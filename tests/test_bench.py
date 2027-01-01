@@ -138,6 +138,7 @@ class Bench(unittest.TestCase):
     def test_a_mac_uses_its_own_sensor(self):
         used = []
         with mock.patch.object(bench.sys, "platform", "darwin"), \
+                mock.patch.object(bench, "MAC_SETTLE_S", 0.02), \
                 mock.patch.object(bench, "power_reader", side_effect=lambda *a: used.append(a) or (lambda: 9.0)):
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 code = bench.main(["--url", f"{self.base}/v1", "--home", "--meter", "server", "--minutes", "0.01",
@@ -145,6 +146,12 @@ class Bench(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(used, [(bench.MAC_COMMAND, None, None)])
         self.assertEqual(bench.watts_from('  "SystemPowerIn"=13250\n', None), 13.25)
+
+    def test_a_mac_test_must_outlast_its_slow_sensor(self):
+        err = io.StringIO()
+        with mock.patch.object(bench.sys, "platform", "darwin"), contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            bench.main(["--home", "--meter", "server", "--minutes", "5", "--out", str(self.out)])
+        self.assertIn("needs --minutes 15 or more", err.getvalue())
 
     def test_failures_stop_the_test(self):
         Fake.fail = True
@@ -184,6 +191,31 @@ class Meters(unittest.TestCase):
         self.assertEqual(bench.watts_from("301.5\n298.5\n", None), 600)
         self.assertEqual(bench.watts_from("    Instantaneous power reading:                   412 Watts\n", None), 412)
         self.assertEqual(bench.watts_from('{"StatusSNS": {"ENERGY": {"Power": 88}}}', "StatusSNS.ENERGY.Power"), 88)
+
+    def test_several_readings_are_added_only_when_they_are_a_plain_list(self):
+        self.assertEqual(bench.watts_from("301.5 W\n298.5 W\n", None), 600)
+        self.assertEqual(bench.watts_from("Power: 1,234.5 W", None), 1234.5)
+        bmc = "Instantaneous power reading: 412 Watts\nMinimum during sampling period: 90 Watts\nMaximum: 700 Watts\n"
+        self.assertEqual(bench.watts_from(bmc, None), 412)
+        self.assertEqual(bench.watts_from("Instantaneous: 412 W (limit not shown)\nCap: 700 W", None), 412)
+        for text in ("PSU1: 300 W\nPSU2: 310 W\n", "Limit 700 W, now 412 W", "412W / 700W", "Power: 220 (limit 700 W)", "-5 W", "NOMPOWER : 900 Watts", "Power: 123,4 W", "", "no reading"):
+            with self.subTest(text=text), self.assertRaisesRegex(bench.BenchError, "need one"):
+                bench.watts_from(text, None)
+
+    def test_the_settling_time_is_left_out_of_watts_and_tokens(self):
+        start = bench.time.monotonic()
+
+        def read():
+            return 100.0 if bench.time.monotonic() - start < 0.2 else 300.0
+
+        def send(seed):
+            bench.time.sleep(0.4)
+            return 1000, 100
+
+        phase = bench.run_phase("One user", 1, 0.4, read, send, 0.01, settle=0.2)
+        self.assertAlmostEqual(phase.watts, 300, delta=1)
+        self.assertLess(phase.seconds, 0.4)
+        self.assertTrue(20 <= phase.output_tokens < 75, phase.output_tokens)
 
     def test_command_readings_and_their_failures(self):
         self.assertEqual(bench.power_reader("echo 250", None, None)(), 250)

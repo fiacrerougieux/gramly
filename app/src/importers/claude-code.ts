@@ -144,7 +144,7 @@ export function parseClaudeCodeFile(file: DiscoveredFile): ParsedSession | null 
     const usage = msg.usage as Record<string, unknown> | undefined;
     let inTok = 0;
     let outTok = 0;
-    if (usage && typeof usage === "object" && model && model !== "<synthetic>") {
+    if (usage && typeof usage === "object" && model && model !== "<synthetic>" && !obj.isApiErrorMessage) {
       const baseIn = Number(usage.input_tokens ?? 0) || 0;
       const cacheRead = Number(usage.cache_read_input_tokens ?? 0) || 0;
       const cacheWrite = Number(usage.cache_creation_input_tokens ?? 0) || 0;
@@ -171,7 +171,7 @@ export function parseClaudeCodeFile(file: DiscoveredFile): ParsedSession | null 
             createdAt: prev?.createdAt ?? ts,
             inputTokens: promptTotal,
             outputTokens: out,
-            request:obj.requestId?hash(obj.requestId):undefined,
+            request: obj.requestId ? hash(obj.requestId) : msg.id ? hash(["claude-code", msg.id]) : undefined,
             cacheObserved: usage.cache_read_input_tokens != null,
             cacheReadTokens: cacheRead,
             cacheWriteTokens: cacheWrite,
@@ -200,8 +200,8 @@ export function parseClaudeCodeFile(file: DiscoveredFile): ParsedSession | null 
   if (messages.length === 0 && callsByKey.size === 0) return null;
 
   return {
-    // Subagent files can carry the parent sessionId. Keep each transcript separate.
-    id: file.filePath.includes(path.sep + "subagents" + path.sep)
+    // Subagent files can carry the parent sessionId. Keep each transcript separate. Older ones sit beside it.
+    id: file.filePath.includes(path.sep + "subagents" + path.sep) || path.basename(file.filePath).startsWith("agent-")
       ? sessionId + ":subagent:" + path.basename(file.filePath, ".jsonl") : sessionId,
     agent: "claude-code",
     project,

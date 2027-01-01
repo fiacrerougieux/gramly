@@ -155,6 +155,8 @@ def extract_gen_ai_usage(
     """
     if not isinstance(attributes, Mapping):
         return None
+    if attributes.get("gen_ai.operation.name") in ("invoke_agent", "create_agent", "execute_tool"):
+        return None  # these add up the model calls below them, which have spans of their own
 
     model = _first_str(
         attributes,
@@ -211,8 +213,9 @@ def extract_gen_ai_usage(
     # Anthropic-style instrumentors sometimes report non-cached input_tokens separately from
     # cache_read + cache_creation. Ensure native_tokens_prompt covers cached tokens when needed.
     total_prompt = t_in
-    if t_cached is not None and total_prompt < t_cached:
-        total_prompt = t_in + t_cached + (t_cache_write or 0)
+    cache_tokens = (t_cached or 0) + (t_cache_write or 0)
+    if total_prompt < cache_tokens:
+        total_prompt = t_in + cache_tokens
 
     if total_prompt <= 0 and t_out <= 0 and t_reasoning <= 0:
         return None

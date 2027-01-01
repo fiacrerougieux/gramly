@@ -1,15 +1,17 @@
 # What does hiding architecture cost?
 
-Retrospective v1 study. Run `python3 scripts/no_network.py -- python3 scripts/architecture_study.py --check`. Use `--json` for fold metrics and `--write` to regenerate this report. See the [six-memo audit](../research/benchmarks/evidence-review.md).
+Retrospective v2 study. Run `python3 scripts/no_network.py -- python3 scripts/architecture_study.py --check`. Use `--json` for fold metrics and `--write` to regenerate this report. See the [six-memo audit](../research/benchmarks/evidence-review.md).
 
 ## Frozen research baseline
 
-The [v1 reference](../research/benchmarks/architecture-v1.json) records input and source hashes, ordered publisher membership, fits and inner-fold bands. Training uses every other publisher. The dense auxiliary fit also excludes the held publisher. Changes to inputs or splits stop comparison. Delta is current minus frozen median factor.
+Version 2 was frozen on 1 January 2027, after we corrected InferenceX readings that left out the GPUs reading the prompt and took in its newer runs. [Version 1](../research/benchmarks/architecture-v1.json) is kept unchanged. Its results used the old readings.
+
+The [v2 reference](../research/benchmarks/architecture-v2.json) records input and source hashes, ordered publisher membership, fits and inner-fold bands. Training uses every other publisher. The dense auxiliary fit also excludes the held publisher. Changes to inputs or splits stop comparison. Delta is current minus frozen median factor.
 
 | GPU set | Rows | Publishers | Median factor | Bias | Coverage | Width | Seen n / factor | Unseen n / factor | Delta |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | dense | 174 | 3 | 1.159 | 1.032 | 90.8% | 2.93 | 174 / 1.159 | 0 / n.a. | +0.000 |
-| moe | 61 | 6 | 1.188 | 1.031 | 91.8% | 4.12 | 54 / 1.132 | 7 / 1.849 | +0.000 |
+| moe | 66 | 6 | 1.163 | 1.003 | 87.9% | 3.62 | 61 / 1.155 | 5 / 1.513 | +0.000 |
 
 ## Architecture masking
 

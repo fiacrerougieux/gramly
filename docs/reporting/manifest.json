@@ -2,11 +2,11 @@
   "method_version": "1.1.0",
   "index_version": "0.14.0-2026-12-31",
   "snapshot": "2026-12-05",
-  "audit_digest": "8de8391b63b416ed7540bf20bcb9616799e57c97d3bdcb776283fc214558480b",
+  "audit_digest": "e4d1e58486b954fa4328602ce1b4b93647e3e0f0acb007b79d1f38d101c9da29",
   "sources": [
     {
       "path": "data/disclosure_index.json",
-      "sha256": "d1817cacb2a38eead1cfdd3a8a212e728e615be988173e49361a5a2ef2bff993",
+      "sha256": "05d9281b5068667722084580d1223b7244afff472de7028a32f51664a3b308b1",
       "scope": "Company grades and provider links"
     },
     {
@@ -16,7 +16,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "b568e9aeb8d1a853a10fb9977674bcd6fa0f6f85a22d51a6fec7ced291b55952",
+      "sha256": "b05f2506315a73765f43807aabf0f9e0700d4ad59837ffa9904170510933de2a",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {
@@ -67,13 +67,13 @@
   ],
   "factor_edition": "2026.1-preview",
   "files": {
-    "models.csv": "faea308e2bba64f00e6de84f069c403a3e18d5289c3d0aa344feece8c7f57c05",
-    "placements.csv": "0e00575fa5c0305eebacbcdb01735d7842b743e87dde5639a9c7eaa17f14b20c",
-    "providers.csv": "d03cf72b9b7d17b5aee3463c9076707140e50eda0ba5638682c6ad7e8373defd",
-    "by_model.csv": "950735e66e0c1ecccac603ce7a022b27d1f4c1f7bdc4a9a50c49a1dedbfb8928",
+    "models.csv": "7767164f851522f2ae8963cf725dfcb676f0895170a2bcc3beb94f7b7b7b40be",
+    "placements.csv": "9db05ab4d834ad91744a866ab8da92f1fddf9db1c887c06779d73afac416b5f8",
+    "providers.csv": "efcfc8a5a8547ef7f2fc138c77fea7add33f0cded57ae87586e7cfe6f5a15146",
+    "by_model.csv": "82587829ba2534bd5b9e46b6d5f46989c35fc382b97260e330a5080279c018d9",
     "fields.csv": "1eb0e02296ace7a5693fe0f49fde8aa5d5d058f9c1be63a19d412af04520faff",
     "factors.csv": "b516c6b7a4cfc81d3c3ac1dad74f8e2372283386ec33362e99501a75aeef1eb7",
-    "decisions.csv": "73d60598c7526a0647f3d181b292da45af8c66e6d9b452da2621db51db841c93",
-    "evidence.json": "dd8b5525ad290909be196e0054f62b2c1824cb288c8b0fefa459ddd46e47765b"
+    "decisions.csv": "587240a0d3cf558b54063b9ed22ecd13b8677584692daba9a3a42a634b7d139f",
+    "evidence.json": "ea2efe4dff3071e7f90b605efbe8915b0a8faa6a7e62c04d0b461d56653f3367"
   }
 }
