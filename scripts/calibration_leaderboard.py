@@ -109,6 +109,14 @@ METHODS_META: dict[str, dict[str, str]] = {
         "equation": "gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600 + t_tok * 1200 * (gpus/8) / 64",
         "citation": "Rince & Banse (2025), EcoLogits (JOSS, https://ecologits.ai/latest/methodology/llm_inference/)",
     },
+    "ecologits_batch": {
+        "name": "EcoLogits (benchmark batch)",
+        "category": "blind_forecast",
+        "calibration_status": "out-of-sample",
+        "basis": "server_it_j_per_out_tok",
+        "equation": "ecologits_joss2025 at each benchmark's configured batch (256, or 64 for interactive)",
+        "citation": "Rince & Banse (2025), EcoLogits (JOSS, https://ecologits.ai/latest/methodology/llm_inference/)",
+    },
     "green_ai_prompt_ext": {
         "name": "green-ai (EcoLogits + prompt alpha=0.0065)",
         "category": "blind_forecast",
@@ -128,7 +136,7 @@ METHODS_META: dict[str, dict[str, str]] = {
     "gramly_dense_with_batch": {
         "name": "Gramly two-term dense (actual batch)",
         "category": "batch_aware",
-        "calibration_status": "in-sample H100 / cross-chip B200",
+        "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
         "basis": "gpu_j_per_out_tok",
         "equation": "(0.203 * P * bytes_pp / avg_batch + 0.00566 * P) * hw_mult_dense",
         "citation": "Gramly token_carbon.dense_decode_j + data/provider_hardware.json",
@@ -136,7 +144,7 @@ METHODS_META: dict[str, dict[str, str]] = {
     "gramly_dense_default_b64": {
         "name": "Gramly two-term dense (blind B=64)",
         "category": "blind_forecast",
-        "calibration_status": "in-sample H100 / cross-chip B200",
+        "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
         "basis": "gpu_j_per_out_tok",
         "equation": "(0.203 * P * bytes_pp / 64 + 0.00566 * P) * hw_mult_dense",
         "citation": "Gramly token_carbon.dense_decode_j (default B=64) + data/provider_hardware.json",
@@ -144,9 +152,17 @@ METHODS_META: dict[str, dict[str, str]] = {
     "ecologits_gpu_b64": {
         "name": "EcoLogits GPU curve (H100 B=64)",
         "category": "blind_forecast",
-        "calibration_status": "out-of-sample",
+        "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
         "basis": "gpu_j_per_out_tok",
         "equation": "gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600",
+        "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
+    },
+    "ecologits_gpu_batch": {
+        "name": "EcoLogits GPU curve (actual batch)",
+        "category": "batch_aware",
+        "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
+        "basis": "gpu_j_per_out_tok",
+        "equation": "gpus * (1.17e-6 * exp(-0.0112 * avg_batch) * active_b + 4.05e-5) * 3600",
         "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
     },
     "token_energy_law_gpu": {
@@ -160,7 +176,7 @@ METHODS_META: dict[str, dict[str, str]] = {
     "gramly_moe_with_batch": {
         "name": "Gramly routing MoE (actual batch)",
         "category": "batch_aware",
-        "calibration_status": "jointly calibrated H100 / cross-chip B200",
+        "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
         "basis": "gpu_j_per_out_tok",
         "equation": "3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, avg_batch) * hw_mult_moe",
         "citation": "Gramly token_carbon.moe_decode_j_raw + data/provider_hardware.json",
@@ -168,7 +184,7 @@ METHODS_META: dict[str, dict[str, str]] = {
     "gramly_moe_default_b64": {
         "name": "Gramly routing MoE (blind B=64)",
         "category": "blind_forecast",
-        "calibration_status": "jointly calibrated H100 / cross-chip B200",
+        "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
         "basis": "gpu_j_per_out_tok",
         "equation": "3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, 64) * hw_mult_moe",
         "citation": "Gramly token_carbon.moe_decode_j_raw (default B=64) + data/provider_hardware.json",
@@ -292,6 +308,10 @@ def evaluate_wall_suite() -> dict[str, Any]:
             ecologits_server_j_per_tok(WORK[c.workload].total, WORK[c.workload].active, DEVICES[c.gpu].bits)
             for c, _, _ in cases
         ],
+        "ecologits_batch": [
+            ecologits_server_j_per_tok(WORK[c.workload].total, WORK[c.workload].active, DEVICES[c.gpu].bits, WORK[c.workload].batch)
+            for c, _, _ in cases
+        ],
         "green_ai_prompt_ext": [
             green_ai_server_j_per_tok(
                 WORK[c.workload].total,
@@ -401,6 +421,15 @@ def evaluate_mlenergy_dense_suite() -> dict[str, Any]:
                 )
                 for r in subset
             ],
+            "ecologits_gpu_batch": [
+                ecologits_gpu_j_per_tok(
+                    float(r["total_params_b"]),
+                    float(r["active_params_b"]),
+                    PREC_BITS[r["precision"]],
+                    batch=r["avg_batch_size"],
+                )
+                for r in subset
+            ],
             "token_energy_law_gpu": [_token_energy_law_gpu_j(r) for r in subset],
         }
         board = []
@@ -453,12 +482,12 @@ def evaluate_mlenergy_dense_suite() -> dict[str, Any]:
         "description": (
             "Measured Zeus/NVML GPU-only steady-state energy (vLLM 0.11.1, chunked prefill folded in) across "
             "dense models (8B to 70B+) on H100 and B200 over batch caps 8 to 256+. "
-            "H100 dense rows are in-sample for Gramly's two-term fit; B200 tests cross-chip scaling."
+            "We fitted our two-term formula to the H100 dense rows, and used the B200 rows when we set the B200 factor, so none of this is a blind test."
         ),
         "leaderboard": _run_slice(rows),
         "slices": {
             "h100_in_sample": {"label": "H100 dense (in-sample for Gramly fit)", "n_rows": len(h100_rows), "leaderboard": _run_slice(h100_rows)},
-            "b200_cross_chip": {"label": "B200 dense (cross-chip scaling)", "n_rows": len(b200_rows), "leaderboard": _run_slice(b200_rows)},
+            "b200_cross_chip": {"label": "B200 dense (we set the B200 factor with these)", "n_rows": len(b200_rows), "leaderboard": _run_slice(b200_rows)},
             "batch_64_matched": {"label": "Matched sequence cap B=64 (H100 + B200)", "n_rows": len(b64_rows), "leaderboard": _run_slice(b64_rows)},
         },
         "sample_rows_b64": sample_rows,
@@ -492,6 +521,15 @@ def evaluate_mlenergy_moe_suite() -> dict[str, Any]:
                     float(r["total_params_b"]),
                     float(r["active_params_b"]),
                     PREC_BITS[r["precision"]],
+                )
+                for r in subset
+            ],
+            "ecologits_gpu_batch": [
+                ecologits_gpu_j_per_tok(
+                    float(r["total_params_b"]),
+                    float(r["active_params_b"]),
+                    PREC_BITS[r["precision"]],
+                    batch=r["avg_batch_size"],
                 )
                 for r in subset
             ],
@@ -859,7 +897,7 @@ def render_markdown(board: dict[str, Any]) -> str:
         "",
         *_md_table(dense["slices"]["batch_64_matched"]["leaderboard"]),
         "",
-        "### H100 dense (in-sample for Gramly fit) vs. B200 dense (cross-chip scaling)",
+        "### H100 dense (in-sample for Gramly fit) vs. B200 dense (we set the B200 factor with these)",
         "",
         "**H100 dense (`N = 101`):**",
         "",
@@ -894,8 +932,8 @@ def render_markdown(board: dict[str, Any]) -> str:
         "1. **Benchmark servers are not interactive coding sessions.** The 18 MLPerf AC runs operate saturated 8-GPU nodes "
         "at very large batch sizes (up to 3,072 sequences). Do not apply a blanket constant divisor from Suite 1 to interactive "
         "single-user estimates, because Suite 2 shows that low-batch serving (`B <= 16`) can already run above `B = 64` defaults.",
-        "2. **Fair boundary matching for EcoLogits and green-ai.** Both EcoLogits (JOSS 2025) and `green-ai` were fitted "
-        "for H100-class serving around `B = 64` and do not include Blackwell/Hopper hardware multipliers or arbitrary batch scaling. "
+        "2. **Fair boundary matching for EcoLogits and green-ai.** EcoLogits (JOSS 2025) and `green-ai` have one H100 curve and no factor for newer GPUs. EcoLogits' curve "
+        "does take a batch size, so we score it at `B = 64`, which its own tool uses, and at the batch of each run. It was fitted to ML.ENERGY data, as ours was, so Suites 2 and 3 are not blind tests of either. "
         "In Suite 1 we give both methods the benchmark's exact weight precision (`bits`) and exclude facility PUE to match the server AC wall meter.",
         "3. **Missing ground truth.** None of the 470 runs here is an AC-metered, multi-turn interactive coding-agent workload with "
         "85 to 90% KV cache reuse and human pauses. Use `studies/server_meter/reconcile.py` to add the first real metered agent pilot.",

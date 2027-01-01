@@ -5,6 +5,10 @@ import os from "node:os";
 import path from "node:path";
 import type { DiscoveredFile, ParsedCallUsage, ParsedMessage, ParsedSession } from "./types.ts";
 
+const FIELDS = ["input_tokens", "cached_input_tokens", "output_tokens", "reasoning_output_tokens", "total_tokens"];
+
+const COPY_MS = 2000; // Codex writes the copied lines together with the fork's first line
+
 export function codexRoots(extraRoots?: string[]): string[] {
   const home = os.homedir();
   const candidates = [
@@ -77,6 +81,8 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
   let currentModel = "unknown";
   const records = new Map<string, ParsedCallUsage>();
   let provider = "OpenAI";
+  let family = ""; // the session this one was forked from, or itself
+  let copiedUntil = -Infinity; // a fork's file opens with lines copied from its parent
   let lastTotalTokens = -1;
   // Codex logs no request start, so time a reply from the message, tool result or reply before it.
   let trigger: number | null = null;
@@ -99,14 +105,23 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
     const type = String(obj.type ?? "");
     const payload = (obj.payload && typeof obj.payload === "object" ? obj.payload : obj) as Record<string, unknown>;
 
+    // Copied lines are stamped when they are copied, so the gaps between them time nothing.
+    if ((atMs(ts) ?? Infinity) <= copiedUntil) trigger = null;
     if (type === "response_item" && (String(payload.type ?? "").endsWith("_output") ||
         (payload.type === "message" && payload.role === "user"))) trigger = atMs(ts);
 
     if (type === "session_meta") {
-      if (typeof payload.model_provider === "string") provider = payload.model_provider;
-      if (typeof payload.id === "string" && payload.id) sessionId = `codex:${payload.id}`;
-      if (typeof payload.cwd === "string" && payload.cwd) project = path.basename(payload.cwd) || project;
-      if (typeof payload.model === "string" && payload.model) currentModel = payload.model;
+      const own = typeof payload.id === "string" && payload.id ? payload.id : sessionId;
+      if (!family) {
+        // Later session_meta lines are copied from the session this one was forked from.
+        if (typeof payload.model_provider === "string") provider = payload.model_provider;
+        if (own !== sessionId) sessionId = `codex:${own}`;
+        if (typeof payload.cwd === "string" && payload.cwd) project = path.basename(payload.cwd) || project;
+        if (typeof payload.model === "string" && payload.model) currentModel = payload.model;
+        const at = atMs(ts);
+        if (payload.forked_from_id && at !== null) copiedUntil = at + COPY_MS;
+      }
+      family = String(payload.forked_from_id || own);
       continue;
     }
 
@@ -168,14 +183,24 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
         const total = info?.total_token_usage as Record<string, unknown> | undefined;
         const last = info?.last_token_usage as Record<string, unknown> | undefined;
         const runningTotal = Number(total?.total_tokens ?? -1);
-        if (last && (runningTotal < 0 || runningTotal !== lastTotalTokens)) {
+        // Codex copies running totals into a subagent's file without the parent's usage records, so these
+        // calls could not be matched with the parent's. They are counted in the parent's file.
+        const at = atMs(ts);
+        if (at !== null && at <= copiedUntil) continue;
+        // Once usage records start, they already hold these calls.
+        if (last && !records.size && (runningTotal < 0 || runningTotal !== lastTotalTokens)) {
           if (runningTotal >= 0) lastTotalTokens = runningTotal;
           const inTok = Number(last.input_tokens ?? 0) || 0;
           const cached = Number(last.cached_input_tokens ?? 0) || 0;
           const outTok = Number(last.output_tokens ?? 0) || 0;
           const reasoning = Number(last.reasoning_output_tokens ?? 0) || 0;
           if (inTok > 0 || outTok > 0) {
+            // A fork copies its parent's lines, so name the call by the running total both files show.
+            const shared = total ? hash(["codex", family, currentModel, ...FIELDS.map((f) => [total[f], last[f]])]) : undefined;
+            if (shared && calls.some((c) => c.key === shared)) continue;
             calls.push({
+              key: shared,
+              request: shared,
               model: currentModel,
               provider,
               createdAt: ts,
@@ -192,6 +217,12 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
     }
   }
 
+  // A session begun by an older Codex has running totals first and usage records later. The last total can
+  // belong to the first record.
+  const [first] = records.values(), lastCount = calls.at(-1);
+  if (first && lastCount && first.inputTokens === lastCount.inputTokens && first.outputTokens === lastCount.outputTokens)
+    calls.pop();
+
   if (!records.size && messages.length === 0 && calls.length === 0) return null;
 
   return {
@@ -203,6 +234,6 @@ export function parseCodexFile(file: DiscoveredFile): ParsedSession | null {
     ended,
     filePath: file.filePath,
     messages,
-    calls: records.size ? [...records.values()] : calls,
+    calls: [...calls, ...records.values()],
   };
 }

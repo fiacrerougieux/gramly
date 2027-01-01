@@ -70,6 +70,27 @@
           "in_band_pct": null
         },
         {
+          "method_id": "ecologits_batch",
+          "name": "EcoLogits (benchmark batch)",
+          "category": "blind_forecast",
+          "calibration_status": "out-of-sample",
+          "basis": "server_it_j_per_out_tok",
+          "equation": "ecologits_joss2025 at each benchmark's configured batch (256, or 64 for interactive)",
+          "citation": "Rince & Banse (2025), EcoLogits (JOSS, https://ecologits.ai/latest/methodology/llm_inference/)",
+          "n": 18,
+          "typical_error_x": 2.126,
+          "median_error_x": 1.932,
+          "geometric_bias": 1.591,
+          "worst_error_x": 4.15,
+          "underestimates": 2,
+          "within_2x": 9,
+          "within_2x_pct": 50.0,
+          "within_1_5x": 2,
+          "within_1_5x_pct": 11.1,
+          "in_band": null,
+          "in_band_pct": null
+        },
+        {
           "method_id": "ecologits_joss2025",
           "name": "EcoLogits (JOSS 2025, H100 B=64)",
           "category": "blind_forecast",
@@ -195,6 +216,7 @@
             "gramly_candidate_roofline": 0.2222,
             "gramly_candidate_compute": 0.2183,
             "ecologits_joss2025": 0.9866,
+            "ecologits_batch": 0.4971,
             "green_ai_prompt_ext": 0.9976,
             "diagnostic_measured_tps": 0.3451
           }
@@ -218,6 +240,7 @@
             "gramly_candidate_roofline": 0.2298,
             "gramly_candidate_compute": 0.2258,
             "ecologits_joss2025": 0.9866,
+            "ecologits_batch": 0.4971,
             "green_ai_prompt_ext": 0.9976,
             "diagnostic_measured_tps": 0.3913
           }
@@ -241,6 +264,7 @@
             "gramly_candidate_roofline": 0.2015,
             "gramly_candidate_compute": 0.2513,
             "ecologits_joss2025": 0.9866,
+            "ecologits_batch": 0.4971,
             "green_ai_prompt_ext": 0.9976,
             "diagnostic_measured_tps": 0.2613
           }
@@ -264,6 +288,7 @@
             "gramly_candidate_roofline": 0.2063,
             "gramly_candidate_compute": 0.2573,
             "ecologits_joss2025": 0.9866,
+            "ecologits_batch": 0.4971,
             "green_ai_prompt_ext": 0.9976,
             "diagnostic_measured_tps": 0.2856
           }
@@ -287,6 +312,7 @@
             "gramly_candidate_roofline": 0.1374,
             "gramly_candidate_compute": 0.1753,
             "ecologits_joss2025": 0.2851,
+            "ecologits_batch": 0.2122,
             "green_ai_prompt_ext": 0.2915,
             "diagnostic_measured_tps": 0.1347
           }
@@ -310,6 +336,7 @@
             "gramly_candidate_roofline": 0.1364,
             "gramly_candidate_compute": 0.1739,
             "ecologits_joss2025": 0.2851,
+            "ecologits_batch": 0.2122,
             "green_ai_prompt_ext": 0.2915,
             "diagnostic_measured_tps": 0.1451
           }
@@ -333,6 +360,7 @@
             "gramly_candidate_roofline": 0.0523,
             "gramly_candidate_compute": 0.0396,
             "ecologits_joss2025": 0.2672,
+            "ecologits_batch": 0.2091,
             "green_ai_prompt_ext": 0.2781,
             "diagnostic_measured_tps": 0.0714
           }
@@ -356,6 +384,7 @@
             "gramly_candidate_roofline": 0.0526,
             "gramly_candidate_compute": 0.0398,
             "ecologits_joss2025": 0.2672,
+            "ecologits_batch": 0.2091,
             "green_ai_prompt_ext": 0.2781,
             "diagnostic_measured_tps": 0.0815
           }
@@ -379,6 +408,7 @@
             "gramly_candidate_roofline": 0.096,
             "gramly_candidate_compute": 0.1122,
             "ecologits_joss2025": 0.2851,
+            "ecologits_batch": 0.2122,
             "green_ai_prompt_ext": 0.2915,
             "diagnostic_measured_tps": 0.1303
           }
@@ -402,6 +432,7 @@
             "gramly_candidate_roofline": 0.1,
             "gramly_candidate_compute": 0.1118,
             "ecologits_joss2025": 0.2851,
+            "ecologits_batch": 0.2122,
             "green_ai_prompt_ext": 0.2915,
             "diagnostic_measured_tps": 0.1296
           }
@@ -425,6 +456,7 @@
             "gramly_candidate_roofline": 0.0859,
             "gramly_candidate_compute": 0.0701,
             "ecologits_joss2025": 0.4933,
+            "ecologits_batch": 0.2485,
             "green_ai_prompt_ext": 0.4988,
             "diagnostic_measured_tps": 0.1019
           }
@@ -448,6 +480,7 @@
             "gramly_candidate_roofline": 0.0895,
             "gramly_candidate_compute": 0.073,
             "ecologits_joss2025": 0.4933,
+            "ecologits_batch": 0.2485,
             "green_ai_prompt_ext": 0.4988,
             "diagnostic_measured_tps": 0.1058
           }
@@ -471,6 +504,7 @@
             "gramly_candidate_roofline": 0.1699,
             "gramly_candidate_compute": 0.187,
             "ecologits_joss2025": 0.9866,
+            "ecologits_batch": 0.4971,
             "green_ai_prompt_ext": 0.9976,
             "diagnostic_measured_tps": 0.2718
           }
@@ -494,6 +528,7 @@
             "gramly_candidate_roofline": 0.1718,
             "gramly_candidate_compute": 0.2162,
             "ecologits_joss2025": 0.9866,
+            "ecologits_batch": 0.9866,
             "green_ai_prompt_ext": 0.9976,
             "diagnostic_measured_tps": 0.316
           }
@@ -517,6 +552,7 @@
             "gramly_candidate_roofline": 0.1789,
             "gramly_candidate_compute": 0.1928,
             "ecologits_joss2025": 0.9866,
+            "ecologits_batch": 0.4971,
             "green_ai_prompt_ext": 0.9976,
             "diagnostic_measured_tps": 0.2917
           }
@@ -540,6 +576,7 @@
             "gramly_candidate_roofline": 0.3232,
             "gramly_candidate_compute": 0.4319,
             "ecologits_joss2025": 0.9866,
+            "ecologits_batch": 0.9866,
             "green_ai_prompt_ext": 0.9976,
             "diagnostic_measured_tps": 0.4452
           }
@@ -563,6 +600,7 @@
             "gramly_candidate_roofline": 5.4028,
             "gramly_candidate_compute": 4.7981,
             "ecologits_joss2025": 6.8585,
+            "ecologits_batch": 1.8474,
             "green_ai_prompt_ext": 7.4204,
             "diagnostic_measured_tps": 6.4064
           }
@@ -586,6 +624,7 @@
             "gramly_candidate_roofline": 9.2686,
             "gramly_candidate_compute": 8.2312,
             "ecologits_joss2025": 6.8585,
+            "ecologits_batch": 1.8474,
             "green_ai_prompt_ext": 7.4204,
             "diagnostic_measured_tps": 8.3968
           }
@@ -597,13 +636,13 @@
       "title": "ML.ENERGY v3 Dense GPU-Only Steady State",
       "unit": "GPU J / output token",
       "n_rows": 202,
-      "description": "Measured Zeus/NVML GPU-only steady-state energy (vLLM 0.11.1, chunked prefill folded in) across dense models (8B to 70B+) on H100 and B200 over batch caps 8 to 256+. H100 dense rows are in-sample for Gramly's two-term fit; B200 tests cross-chip scaling.",
+      "description": "Measured Zeus/NVML GPU-only steady-state energy (vLLM 0.11.1, chunked prefill folded in) across dense models (8B to 70B+) on H100 and B200 over batch caps 8 to 256+. We fitted our two-term formula to the H100 dense rows, and used the B200 rows when we set the B200 factor, so none of this is a blind test.",
       "leaderboard": [
         {
           "method_id": "gramly_dense_with_batch",
           "name": "Gramly two-term dense (actual batch)",
           "category": "batch_aware",
-          "calibration_status": "in-sample H100 / cross-chip B200",
+          "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
           "basis": "gpu_j_per_out_tok",
           "equation": "(0.203 * P * bytes_pp / avg_batch + 0.00566 * P) * hw_mult_dense",
           "citation": "Gramly token_carbon.dense_decode_j + data/provider_hardware.json",
@@ -621,10 +660,31 @@
           "in_band_pct": null
         },
         {
+          "method_id": "ecologits_gpu_batch",
+          "name": "EcoLogits GPU curve (actual batch)",
+          "category": "batch_aware",
+          "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
+          "basis": "gpu_j_per_out_tok",
+          "equation": "gpus * (1.17e-6 * exp(-0.0112 * avg_batch) * active_b + 4.05e-5) * 3600",
+          "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
+          "n": 202,
+          "typical_error_x": 1.924,
+          "median_error_x": 1.794,
+          "geometric_bias": 0.897,
+          "worst_error_x": 8.75,
+          "underestimates": 99,
+          "within_2x": 119,
+          "within_2x_pct": 58.9,
+          "within_1_5x": 72,
+          "within_1_5x_pct": 35.6,
+          "in_band": null,
+          "in_band_pct": null
+        },
+        {
           "method_id": "gramly_dense_default_b64",
           "name": "Gramly two-term dense (blind B=64)",
           "category": "blind_forecast",
-          "calibration_status": "in-sample H100 / cross-chip B200",
+          "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
           "basis": "gpu_j_per_out_tok",
           "equation": "(0.203 * P * bytes_pp / 64 + 0.00566 * P) * hw_mult_dense",
           "citation": "Gramly token_carbon.dense_decode_j (default B=64) + data/provider_hardware.json",
@@ -645,7 +705,7 @@
           "method_id": "ecologits_gpu_b64",
           "name": "EcoLogits GPU curve (H100 B=64)",
           "category": "blind_forecast",
-          "calibration_status": "out-of-sample",
+          "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
           "basis": "gpu_j_per_out_tok",
           "equation": "gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600",
           "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
@@ -693,7 +753,7 @@
               "method_id": "gramly_dense_with_batch",
               "name": "Gramly two-term dense (actual batch)",
               "category": "batch_aware",
-              "calibration_status": "in-sample H100 / cross-chip B200",
+              "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
               "basis": "gpu_j_per_out_tok",
               "equation": "(0.203 * P * bytes_pp / avg_batch + 0.00566 * P) * hw_mult_dense",
               "citation": "Gramly token_carbon.dense_decode_j + data/provider_hardware.json",
@@ -714,7 +774,7 @@
               "method_id": "gramly_dense_default_b64",
               "name": "Gramly two-term dense (blind B=64)",
               "category": "blind_forecast",
-              "calibration_status": "in-sample H100 / cross-chip B200",
+              "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
               "basis": "gpu_j_per_out_tok",
               "equation": "(0.203 * P * bytes_pp / 64 + 0.00566 * P) * hw_mult_dense",
               "citation": "Gramly token_carbon.dense_decode_j (default B=64) + data/provider_hardware.json",
@@ -732,10 +792,31 @@
               "in_band_pct": null
             },
             {
+              "method_id": "ecologits_gpu_batch",
+              "name": "EcoLogits GPU curve (actual batch)",
+              "category": "batch_aware",
+              "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
+              "basis": "gpu_j_per_out_tok",
+              "equation": "gpus * (1.17e-6 * exp(-0.0112 * avg_batch) * active_b + 4.05e-5) * 3600",
+              "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
+              "n": 101,
+              "typical_error_x": 1.872,
+              "median_error_x": 1.618,
+              "geometric_bias": 0.785,
+              "worst_error_x": 7.46,
+              "underestimates": 54,
+              "within_2x": 67,
+              "within_2x_pct": 66.3,
+              "within_1_5x": 38,
+              "within_1_5x_pct": 37.6,
+              "in_band": null,
+              "in_band_pct": null
+            },
+            {
               "method_id": "ecologits_gpu_b64",
               "name": "EcoLogits GPU curve (H100 B=64)",
               "category": "blind_forecast",
-              "calibration_status": "out-of-sample",
+              "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
               "basis": "gpu_j_per_out_tok",
               "equation": "gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600",
               "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
@@ -776,14 +857,14 @@
           ]
         },
         "b200_cross_chip": {
-          "label": "B200 dense (cross-chip scaling)",
+          "label": "B200 dense (we set the B200 factor with these)",
           "n_rows": 101,
           "leaderboard": [
             {
               "method_id": "gramly_dense_with_batch",
               "name": "Gramly two-term dense (actual batch)",
               "category": "batch_aware",
-              "calibration_status": "in-sample H100 / cross-chip B200",
+              "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
               "basis": "gpu_j_per_out_tok",
               "equation": "(0.203 * P * bytes_pp / avg_batch + 0.00566 * P) * hw_mult_dense",
               "citation": "Gramly token_carbon.dense_decode_j + data/provider_hardware.json",
@@ -801,10 +882,31 @@
               "in_band_pct": null
             },
             {
+              "method_id": "ecologits_gpu_batch",
+              "name": "EcoLogits GPU curve (actual batch)",
+              "category": "batch_aware",
+              "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
+              "basis": "gpu_j_per_out_tok",
+              "equation": "gpus * (1.17e-6 * exp(-0.0112 * avg_batch) * active_b + 4.05e-5) * 3600",
+              "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
+              "n": 101,
+              "typical_error_x": 1.979,
+              "median_error_x": 1.955,
+              "geometric_bias": 1.024,
+              "worst_error_x": 8.75,
+              "underestimates": 45,
+              "within_2x": 52,
+              "within_2x_pct": 51.5,
+              "within_1_5x": 34,
+              "within_1_5x_pct": 33.7,
+              "in_band": null,
+              "in_band_pct": null
+            },
+            {
               "method_id": "gramly_dense_default_b64",
               "name": "Gramly two-term dense (blind B=64)",
               "category": "blind_forecast",
-              "calibration_status": "in-sample H100 / cross-chip B200",
+              "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
               "basis": "gpu_j_per_out_tok",
               "equation": "(0.203 * P * bytes_pp / 64 + 0.00566 * P) * hw_mult_dense",
               "citation": "Gramly token_carbon.dense_decode_j (default B=64) + data/provider_hardware.json",
@@ -825,7 +927,7 @@
               "method_id": "ecologits_gpu_b64",
               "name": "EcoLogits GPU curve (H100 B=64)",
               "category": "blind_forecast",
-              "calibration_status": "out-of-sample",
+              "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
               "basis": "gpu_j_per_out_tok",
               "equation": "gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600",
               "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
@@ -873,7 +975,7 @@
               "method_id": "gramly_dense_with_batch",
               "name": "Gramly two-term dense (actual batch)",
               "category": "batch_aware",
-              "calibration_status": "in-sample H100 / cross-chip B200",
+              "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
               "basis": "gpu_j_per_out_tok",
               "equation": "(0.203 * P * bytes_pp / avg_batch + 0.00566 * P) * hw_mult_dense",
               "citation": "Gramly token_carbon.dense_decode_j + data/provider_hardware.json",
@@ -894,7 +996,7 @@
               "method_id": "gramly_dense_default_b64",
               "name": "Gramly two-term dense (blind B=64)",
               "category": "blind_forecast",
-              "calibration_status": "in-sample H100 / cross-chip B200",
+              "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
               "basis": "gpu_j_per_out_tok",
               "equation": "(0.203 * P * bytes_pp / 64 + 0.00566 * P) * hw_mult_dense",
               "citation": "Gramly token_carbon.dense_decode_j (default B=64) + data/provider_hardware.json",
@@ -915,7 +1017,7 @@
               "method_id": "ecologits_gpu_b64",
               "name": "EcoLogits GPU curve (H100 B=64)",
               "category": "blind_forecast",
-              "calibration_status": "out-of-sample",
+              "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
               "basis": "gpu_j_per_out_tok",
               "equation": "gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600",
               "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
@@ -923,6 +1025,27 @@
               "typical_error_x": 1.639,
               "median_error_x": 1.601,
               "geometric_bias": 1.028,
+              "worst_error_x": 3.84,
+              "underestimates": 12,
+              "within_2x": 20,
+              "within_2x_pct": 80.0,
+              "within_1_5x": 12,
+              "within_1_5x_pct": 48.0,
+              "in_band": null,
+              "in_band_pct": null
+            },
+            {
+              "method_id": "ecologits_gpu_batch",
+              "name": "EcoLogits GPU curve (actual batch)",
+              "category": "batch_aware",
+              "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
+              "basis": "gpu_j_per_out_tok",
+              "equation": "gpus * (1.17e-6 * exp(-0.0112 * avg_batch) * active_b + 4.05e-5) * 3600",
+              "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
+              "n": 25,
+              "typical_error_x": 1.639,
+              "median_error_x": 1.586,
+              "geometric_bias": 1.029,
               "worst_error_x": 3.84,
               "underestimates": 12,
               "within_2x": 20,
@@ -1345,7 +1468,7 @@
           "method_id": "gramly_moe_with_batch",
           "name": "Gramly routing MoE (actual batch)",
           "category": "batch_aware",
-          "calibration_status": "jointly calibrated H100 / cross-chip B200",
+          "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
           "basis": "gpu_j_per_out_tok",
           "equation": "3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, avg_batch) * hw_mult_moe",
           "citation": "Gramly token_carbon.moe_decode_j_raw + data/provider_hardware.json",
@@ -1363,10 +1486,31 @@
           "in_band_pct": null
         },
         {
+          "method_id": "ecologits_gpu_batch",
+          "name": "EcoLogits GPU curve (actual batch)",
+          "category": "batch_aware",
+          "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
+          "basis": "gpu_j_per_out_tok",
+          "equation": "gpus * (1.17e-6 * exp(-0.0112 * avg_batch) * active_b + 4.05e-5) * 3600",
+          "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
+          "n": 250,
+          "typical_error_x": 2.2,
+          "median_error_x": 1.977,
+          "geometric_bias": 0.787,
+          "worst_error_x": 12.57,
+          "underestimates": 146,
+          "within_2x": 126,
+          "within_2x_pct": 50.4,
+          "within_1_5x": 75,
+          "within_1_5x_pct": 30.0,
+          "in_band": null,
+          "in_band_pct": null
+        },
+        {
           "method_id": "gramly_moe_default_b64",
           "name": "Gramly routing MoE (blind B=64)",
           "category": "blind_forecast",
-          "calibration_status": "jointly calibrated H100 / cross-chip B200",
+          "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
           "basis": "gpu_j_per_out_tok",
           "equation": "3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, 64) * hw_mult_moe",
           "citation": "Gramly token_carbon.moe_decode_j_raw (default B=64) + data/provider_hardware.json",
@@ -1387,7 +1531,7 @@
           "method_id": "ecologits_gpu_b64",
           "name": "EcoLogits GPU curve (H100 B=64)",
           "category": "blind_forecast",
-          "calibration_status": "out-of-sample",
+          "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
           "basis": "gpu_j_per_out_tok",
           "equation": "gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600",
           "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
@@ -1414,7 +1558,7 @@
               "method_id": "gramly_moe_with_batch",
               "name": "Gramly routing MoE (actual batch)",
               "category": "batch_aware",
-              "calibration_status": "jointly calibrated H100 / cross-chip B200",
+              "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
               "basis": "gpu_j_per_out_tok",
               "equation": "3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, avg_batch) * hw_mult_moe",
               "citation": "Gramly token_carbon.moe_decode_j_raw + data/provider_hardware.json",
@@ -1432,10 +1576,31 @@
               "in_band_pct": null
             },
             {
+              "method_id": "ecologits_gpu_batch",
+              "name": "EcoLogits GPU curve (actual batch)",
+              "category": "batch_aware",
+              "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
+              "basis": "gpu_j_per_out_tok",
+              "equation": "gpus * (1.17e-6 * exp(-0.0112 * avg_batch) * active_b + 4.05e-5) * 3600",
+              "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
+              "n": 126,
+              "typical_error_x": 2.179,
+              "median_error_x": 1.848,
+              "geometric_bias": 0.638,
+              "worst_error_x": 12.57,
+              "underestimates": 85,
+              "within_2x": 67,
+              "within_2x_pct": 53.2,
+              "within_1_5x": 39,
+              "within_1_5x_pct": 31.0,
+              "in_band": null,
+              "in_band_pct": null
+            },
+            {
               "method_id": "gramly_moe_default_b64",
               "name": "Gramly routing MoE (blind B=64)",
               "category": "blind_forecast",
-              "calibration_status": "jointly calibrated H100 / cross-chip B200",
+              "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
               "basis": "gpu_j_per_out_tok",
               "equation": "3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, 64) * hw_mult_moe",
               "citation": "Gramly token_carbon.moe_decode_j_raw (default B=64) + data/provider_hardware.json",
@@ -1456,7 +1621,7 @@
               "method_id": "ecologits_gpu_b64",
               "name": "EcoLogits GPU curve (H100 B=64)",
               "category": "blind_forecast",
-              "calibration_status": "out-of-sample",
+              "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
               "basis": "gpu_j_per_out_tok",
               "equation": "gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600",
               "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
@@ -1483,7 +1648,7 @@
               "method_id": "gramly_moe_with_batch",
               "name": "Gramly routing MoE (actual batch)",
               "category": "batch_aware",
-              "calibration_status": "jointly calibrated H100 / cross-chip B200",
+              "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
               "basis": "gpu_j_per_out_tok",
               "equation": "3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, avg_batch) * hw_mult_moe",
               "citation": "Gramly token_carbon.moe_decode_j_raw + data/provider_hardware.json",
@@ -1501,10 +1666,31 @@
               "in_band_pct": null
             },
             {
+              "method_id": "ecologits_gpu_batch",
+              "name": "EcoLogits GPU curve (actual batch)",
+              "category": "batch_aware",
+              "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
+              "basis": "gpu_j_per_out_tok",
+              "equation": "gpus * (1.17e-6 * exp(-0.0112 * avg_batch) * active_b + 4.05e-5) * 3600",
+              "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
+              "n": 124,
+              "typical_error_x": 2.222,
+              "median_error_x": 2.083,
+              "geometric_bias": 0.973,
+              "worst_error_x": 10.04,
+              "underestimates": 61,
+              "within_2x": 59,
+              "within_2x_pct": 47.6,
+              "within_1_5x": 36,
+              "within_1_5x_pct": 29.0,
+              "in_band": null,
+              "in_band_pct": null
+            },
+            {
               "method_id": "gramly_moe_default_b64",
               "name": "Gramly routing MoE (blind B=64)",
               "category": "blind_forecast",
-              "calibration_status": "jointly calibrated H100 / cross-chip B200",
+              "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
               "basis": "gpu_j_per_out_tok",
               "equation": "3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, 64) * hw_mult_moe",
               "citation": "Gramly token_carbon.moe_decode_j_raw (default B=64) + data/provider_hardware.json",
@@ -1525,7 +1711,7 @@
               "method_id": "ecologits_gpu_b64",
               "name": "EcoLogits GPU curve (H100 B=64)",
               "category": "blind_forecast",
-              "calibration_status": "out-of-sample",
+              "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
               "basis": "gpu_j_per_out_tok",
               "equation": "gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600",
               "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
@@ -1552,7 +1738,7 @@
               "method_id": "gramly_moe_with_batch",
               "name": "Gramly routing MoE (actual batch)",
               "category": "batch_aware",
-              "calibration_status": "jointly calibrated H100 / cross-chip B200",
+              "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
               "basis": "gpu_j_per_out_tok",
               "equation": "3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, avg_batch) * hw_mult_moe",
               "citation": "Gramly token_carbon.moe_decode_j_raw + data/provider_hardware.json",
@@ -1573,7 +1759,7 @@
               "method_id": "gramly_moe_default_b64",
               "name": "Gramly routing MoE (blind B=64)",
               "category": "blind_forecast",
-              "calibration_status": "jointly calibrated H100 / cross-chip B200",
+              "calibration_status": "in-sample (fitted on H100, B200 factor set with these rows)",
               "basis": "gpu_j_per_out_tok",
               "equation": "3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, 64) * hw_mult_moe",
               "citation": "Gramly token_carbon.moe_decode_j_raw (default B=64) + data/provider_hardware.json",
@@ -1594,9 +1780,30 @@
               "method_id": "ecologits_gpu_b64",
               "name": "EcoLogits GPU curve (H100 B=64)",
               "category": "blind_forecast",
-              "calibration_status": "out-of-sample",
+              "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
               "basis": "gpu_j_per_out_tok",
               "equation": "gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600",
+              "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
+              "n": 27,
+              "typical_error_x": 1.685,
+              "median_error_x": 1.663,
+              "geometric_bias": 0.672,
+              "worst_error_x": 3.02,
+              "underestimates": 23,
+              "within_2x": 22,
+              "within_2x_pct": 81.5,
+              "within_1_5x": 8,
+              "within_1_5x_pct": 29.6,
+              "in_band": null,
+              "in_band_pct": null
+            },
+            {
+              "method_id": "ecologits_gpu_batch",
+              "name": "EcoLogits GPU curve (actual batch)",
+              "category": "batch_aware",
+              "calibration_status": "in-sample (EcoLogits is fitted to ML.ENERGY data)",
+              "basis": "gpu_j_per_out_tok",
+              "equation": "gpus * (1.17e-6 * exp(-0.0112 * avg_batch) * active_b + 4.05e-5) * 3600",
               "citation": "Rince & Banse (2025), EcoLogits GPU decode fit (JOSS)",
               "n": 27,
               "typical_error_x": 1.685,
@@ -2013,8 +2220,8 @@
         "status": "Seen",
         "report": "Tsinghua GPU validation.md",
         "n_runs": 24,
-        "typical_error_x": 1.852,
-        "average_ratio": 1.387,
+        "typical_error_x": 1.8731,
+        "average_ratio": 1.4028,
         "in_band": 15
       },
       {

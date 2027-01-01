@@ -202,6 +202,7 @@ class DataIntegrityRegressionTests(unittest.TestCase):
                 self.assertIn(prov, profiles)
                 prof = tc._embodied_profile_detailed(70.0, 16, provider=prov, is_non_gpu=True)
                 self.assertEqual(prof["embodied_basis"], "unreported_proxy")
+                self.assertEqual((prof["infra_kg_mid"], prof["emb_kg_mid"]), (0.0, prof["gpus"] * profiles[prov]["embodied_kg_per_slot_band"][1]))
                 self.assertLess(prof["emb_kg_low"], prof["emb_kg_mid"])
                 self.assertLess(prof["emb_kg_mid"], prof["emb_kg_high"])
 

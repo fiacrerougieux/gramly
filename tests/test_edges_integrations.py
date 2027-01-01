@@ -113,6 +113,18 @@ class Protocol(unittest.TestCase):
     def test_point_estimates(self):
         for x, y, expected in [(0, 1, 0.5), (1, 2, 1), (2, 1, 0), (1, 1, 0.5)]:
             self.assertEqual(rpc._prob_a_less_than_b(x, x, x, y, y, y), expected)
+        self.assertEqual(rpc._prob_a_less_than_b(0, 1, 2, 8, 9, 10), 0.5)      # an open bound supports no comparison
+
+    def test_comparison_names_a_winner_only_when_the_checks_pass(self):
+        def winner(a, b):
+            shape = {"prompt_tokens": 1500, "output_tokens": 500, "model": "meta-llama/llama-3.1-8b-instruct"}
+            return rpc._tool_compare_configurations({"a": {**shape, **a}, "b": {**shape, **b}})["clear_winner"]
+
+        clean, dirty = {"hardware": "h100", "zones": ["FR"]}, {"hardware": "h100", "zones": ["AU-NSW"]}
+        self.assertEqual((winner(clean, dirty), winner(dirty, clean)), ("a", "b"))
+        self.assertIsNone(winner(clean, clean))
+        self.assertIsNone(winner({**clean, "hardware": "trainium3"}, {**dirty, "hardware": "trainium3"}))   # no load readings
+        self.assertIsNone(winner(clean, {"provider": "InferenceNet", "model": "meta-llama/llama-3.1-405b-instruct"}))      # no grid data
 
     def test_bad_envelopes(self):
         for method, params in [

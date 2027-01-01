@@ -73,7 +73,7 @@ ENTSOE_PSR = {  # ENTSO-E production type codes -> fuel
 }
 EIA_FUEL = {"BM": "biomass", "COL": "coal", "NG": "gas", "GEO": "geothermal", "WAT": "hydro",
             "NUC": "nuclear", "OIL": "oil", "SUN": "solar", "WND": "wind", "OTH": "unknown",
-            "BAT": "storage", "PS": "storage", "SNB": "solar", "WNB": "wind"}
+            "BAT": "storage", "PS": "storage", "OES": "storage", "UES": "storage", "SNB": "solar", "WNB": "wind"}
 
 # Open Electricity fueltech codes -> fuel, by prefix. Loads (pumps, battery charging) are skipped.
 OE_SKIP = ("pumps", "battery_charging", "battery_charge")
@@ -159,6 +159,58 @@ def _mix_to_intensity(mix: dict[str, float], basis: str) -> float | None:
     return sum(v * f[k] for k, v in mix.items()) / total
 
 
+# Fossil plants in each US balancing area against the world-average factors above: EPA's measured 2023 CO2e over the
+# 2023 fuel mix times our direct factors (eGRID2023 Rev 2, sheet BA23). The mix is the one EIA's hourly readings add up
+# to, where they agree with EPA within 10% on fossil and total generation, and EPA's own elsewhere.
+# Areas with under 5% fossil power, or a ratio outside 0.9 to 1.6 (heat and power plants skew it), stay at 1.
+# scripts/hourly_grid.py --import computes this table and the next one, and stops if they have changed.
+EIA_FOSSIL_SCALE = {
+    "US-CAL-BANC": 1.095, "US-CAL-CISO": 1.074, "US-CAL-IID": 1.581, "US-CAL-LDWP": 1.313, "US-CAL-TIDC": 1.256,
+    "US-CAR-CPLE": 1.146, "US-CAR-DUK": 0.993, "US-CAR-SC": 1.322, "US-CAR-SCEG": 1.207, "US-CENT-SPA": 1.421,
+    "US-CENT-SWPP": 1.285, "US-FLA-FMPP": 1.197, "US-FLA-FPC": 1.156, "US-FLA-FPL": 1.082, "US-FLA-JEA": 1.027,
+    "US-FLA-SEC": 1.137, "US-FLA-TAL": 1.074, "US-FLA-TEC": 1.013, "US-MIDA-PJM": 1.174, "US-MIDW-AECI": 1.199,
+    "US-MIDW-LGEE": 1.265, "US-MIDW-MISO": 1.236, "US-NE-ISNE": 1.111, "US-NW-AVA": 1.324, "US-NW-AVRN": 1.139,
+    "US-NW-BPAT": 1.206, "US-NW-GRID": 1.079, "US-NW-IPCO": 1.2, "US-NW-NEVP": 1.159, "US-NW-NWMT": 1.523,
+    "US-NW-PACE": 1.432, "US-NW-PACW": 1.08, "US-NW-PGE": 1.306, "US-NW-PSCO": 1.353, "US-NW-PSEI": 1.055,
+    "US-NW-WACM": 1.448, "US-NY-NYIS": 1.098, "US-SE-SOCO": 1.195, "US-SW-AZPS": 1.248, "US-SW-DEAA": 1.071,
+    "US-SW-EPE": 1.371, "US-SW-GRIF": 1.057, "US-SW-HGMA": 1.022, "US-SW-PNM": 1.199, "US-SW-SRP": 1.205,
+    "US-SW-TEPC": 1.337, "US-SW-WALC": 1.238, "US-TEN-TVA": 1.272, "US-TEX-ERCO": 1.184,
+}
+
+
+# What EIA's "Other" is in each area: (biomass, geothermal) shares in EPA's 2023 figures. The rest is unidentified.
+# In EIA_OTHER_STORAGE areas it falls below zero as often as it rises above, so it is batteries charging and discharging.
+EIA_OTHER_STORAGE = {"US-CAL-CISO"}
+EIA_OTHER: dict[str, tuple[float, float]] = {
+    "US-CAL-BANC": (1.0, 0.0), "US-CAL-IID": (0.05, 0.95), "US-CAL-LDWP": (0.11, 0.0), "US-CAR-CPLE": (0.84, 0.0),
+    "US-CAR-DUK": (1.0, 0.0), "US-CAR-SC": (0.95, 0.0), "US-CAR-SCEG": (1.0, 0.0), "US-CENT-SWPP": (0.67, 0.0),
+    "US-FLA-FMPP": (1.0, 0.0), "US-FLA-FPC": (0.57, 0.0), "US-FLA-FPL": (0.57, 0.0), "US-FLA-GVL": (1.0, 0.0),
+    "US-FLA-JEA": (1.0, 0.0), "US-FLA-SEC": (1.0, 0.0), "US-FLA-TEC": (0.13, 0.0), "US-MIDA-PJM": (0.64, 0.0),
+    "US-MIDW-AECI": (1.0, 0.0), "US-MIDW-MISO": (0.52, 0.0), "US-NE-ISNE": (0.72, 0.0), "US-NW-AVA": (0.92, 0.0),
+    "US-NW-BPAT": (0.92, 0.08), "US-NW-IPCO": (0.25, 0.54), "US-NW-NEVP": (0.01, 0.99), "US-NW-PACE": (0.11, 0.42),
+    "US-NW-PACW": (1.0, 0.0), "US-NW-PGE": (0.6, 0.0), "US-NW-PSCO": (1.0, 0.0), "US-NW-PSEI": (0.44, 0.0),
+    "US-NW-SCL": (1.0, 0.0), "US-NW-TPWR": (1.0, 0.0), "US-NY-NYIS": (0.62, 0.0), "US-SE-SEPA": (1.0, 0.0),
+    "US-SE-SOCO": (1.0, 0.0), "US-SW-AZPS": (1.0, 0.0), "US-SW-EPE": (1.0, 0.0), "US-SW-PNM": (0.33, 0.67),
+    "US-TEN-TVA": (1.0, 0.0), "US-TEX-ERCO": (0.2, 0.0),
+}
+
+
+def _eia_intensity(mix: dict[str, float], zone: str, basis: str) -> float | None:
+    """Like _mix_to_intensity, with this area's own fossil plants and its own kinds of "Other" power."""
+    other = max(0.0, mix.get("unknown") or 0.0)
+    biomass, geothermal = EIA_OTHER.get(zone, (0.0, 0.0))
+    storage = 1.0 if zone in EIA_OTHER_STORAGE else 0.0
+    mix = {**mix, "unknown": other * (1 - biomass - geothermal - storage)}
+    for kind, share in (("biomass", biomass), ("geothermal", geothermal), ("storage", storage)):
+        mix[kind] = max(0.0, mix.get(kind) or 0.0) + other * share
+    ci = _mix_to_intensity(mix, basis)
+    total = sum(v for v in mix.values() if v and v > 0)
+    if ci is None:
+        return None
+    fossil = sum(max(0.0, mix.get(k) or 0.0) * FACTORS[basis][k] for k in ("coal", "gas", "oil", "unknown")) / total
+    return ci + fossil * (EIA_FOSSIL_SCALE.get(zone, 1.0) - 1)
+
+
 # --- backends ---------------------------------------------------------------
 def _electricitymaps(zone: str, at: datetime, live: bool, basis: str = "lifecycle") -> dict | None:
     key = secret("electricitymaps-api-key", "ELECTRICITYMAPS_API_KEY")
@@ -192,9 +244,9 @@ def _uk(zone: str, at: datetime, live: bool, basis: str = "lifecycle") -> dict |
     if raw is None:
         return None
     if basis == "lifecycle":
-        # NESO reports operational (combustion + imports) intensity. Apply UK upstream WTT/non-fossil
-        # lifecycle adjustment (~1.12x operational + 15 g/kWh non-fossil floor; maps ~180 direct -> ~217 lifecycle).
-        val = round(float(raw) * 1.12 + 15.0, 1)
+        # NESO reports combustion only (plus imports). This line fits NESO's own generation mix with the lifecycle
+        # factors above, over 7,475 half hours from 13 days of each month of 2025. Their average goes from 142 to 190.
+        val = round(float(raw) * 1.22 + 17.5, 1)
         basis_lbl = "lifecycle (NESO operational converted)"
     else:
         val = float(raw)
@@ -310,7 +362,7 @@ def _eia(zone: str, at: datetime, live: bool, basis: str) -> dict | None:
     # newest hour with most fuels reported (avoid partially published latest hour)
     width = max(len(m) for m in by_hour.values())
     hour = max(k for k, m in by_hour.items() if len(m) >= width - 1)
-    ci = _mix_to_intensity(by_hour[hour], basis)
+    ci = _eia_intensity(by_hour[hour], zone, basis)
     return None if ci is None else {"carbonIntensity": round(ci, 1), "datetime": hour + ":00Z", "basis": basis,
                    "accounting": "production", "source": "eia",
                    "resolution": "hourly", "mix_mwh": by_hour[hour]}

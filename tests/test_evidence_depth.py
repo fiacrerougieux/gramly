@@ -21,7 +21,7 @@ class EvidenceDepthTests(unittest.TestCase):
         self.assertEqual(len(before), 24)
         self.assertEqual([replay.metrics(side)[4] for side in (before, after)], [15, 17])
         self.assertEqual({a["model"] for a, b in zip(before, after) if a["mid"] != b["mid"]},
-                         {"gpt-oss-120b", "Qwen3.5-397B"})
+                         {"gpt-oss-120b"})
         self.assertEqual(counts["placement can erase lead"], 17)
         self.assertEqual(sum(v[1] for v in decisions.values()), 17)
         self.assertEqual(signals["intensity", "below"], 51)

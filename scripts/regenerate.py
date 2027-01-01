@@ -55,6 +55,7 @@ STEPS = (
     Step("validate_load"),
     Step("sparse_decision"),
     Step("validate_load_model"),
+    Step("validate_server_power"),
     Step("validate_load_scaling"),
     Step("validate_light_load"),
     Step("validate_gpu_count"),

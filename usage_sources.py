@@ -118,6 +118,8 @@ def counters(fmt, u):
     prompt = number(i)
     if fmt in SPEC["exclusive_input"]:
         prompt += read + write
+    if fmt == "otel" and read + write > prompt:
+        prompt += read + write      # this exporter left cached tokens out of the input, as in otel.py
     if read + write > prompt:
         raise ValueError("Invalid cache")
     output = (
@@ -310,6 +312,8 @@ def parse(agent, path, stats):
                 if typ != "assistant" or not row.get("usageMetadata"):
                     continue
                 u = row["usageMetadata"]
+                if row.get("uuid"):     # /branch copies the record and changes only its session
+                    sid, uid = "", (row["uuid"], stamp)
             elif agent == "kimi":
                 sid = str(path.parent)
                 if typ == "usage.record" and row.get("usageScope") == "turn":
@@ -346,12 +350,20 @@ def parse(agent, path, stats):
                 raw, prov = msg.get("modelID"), msg.get("providerID")
                 stamp = msg.get("time", {}).get("created")
                 u = {**msg["tokens"], **msg["tokens"].get("cache", {})}
+                if msg.get("time", {}).get("completed"):    # a fork copies the reply under a new id
+                    sid, uid = "", (stamp, msg["time"]["completed"], raw, json.dumps(msg["tokens"], sort_keys=True))
             elif agent in ("cline", "roo", "kilo"):
                 info = row.get("modelInfo") or {}
                 stamp = row.get("ts") or stamp
                 if row.get("say") == "api_req_started" and not row.get("partial"):
                     fmt = "editor"
                     u = json.loads(row["text"])
+                    if agent != "cline":
+                        # Roo's tokensIn includes cached tokens. Older logs left them out, which shows when
+                        # the cache is larger.
+                        cache = number(u.get("cacheReads") or 0) + number(u.get("cacheWrites") or 0)
+                        if number(u.get("tokensIn")) >= cache:
+                            u["tokensIn"] = number(u["tokensIn"]) - cache
                     raw = info.get("modelId") or u.get("modelId") or raw
                     prov = info.get("providerId")
                 elif row.get("role") == "assistant" and row.get("metrics"):

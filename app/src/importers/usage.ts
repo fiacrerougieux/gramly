@@ -78,7 +78,9 @@ function counters(fmt: keyof typeof spec.counters, u: Row) {
     write = count(w ?? 0),
     thinking = count(h ?? 0),
     total = count(t ?? 0);
-  const prompt = count(i) + (spec.exclusive_input.includes(fmt) ? read + write : 0);
+  // Some OpenTelemetry exporters leave cached tokens out of the input, as in otel.py.
+  const cacheOutside = spec.exclusive_input.includes(fmt) || (fmt === "otel" && read + write > count(i));
+  const prompt = count(i) + (cacheOutside ? read + write : 0);
   if (read + write > prompt) throw Error("Invalid cache");
   let output = fmt === "qwen" && o == null && total >= prompt ? total - prompt : count(o);
   if (["kilo", "qwen", "droid"].includes(fmt))
@@ -222,12 +224,12 @@ export function parseUsage(file: DiscoveredFile, diag: Diagnostics, upload?: str
     occurrences = new Map<string, number>();
   const sessions = new Map<string, ParsedSession>(),
     seen = new Set<string>();
-  function save(sid: unknown, uid: unknown, c: ParsedCallUsage) {
+  function save(sid: unknown, uid: unknown, c: ParsedCallUsage, copied?: unknown[]) {
     // Two shards can carry different calls from the same source session. Keep
     // their accounting distinct, then reconcile by call/request in ranked_usage.
     const fragment = agent === "cursor" || agent === "otel" ? uid : file.filePath;
     const id = agent + ":" + hash([agent, sid, fragment]);
-    const key = hash([agent, sid, uid]);
+    const key = copied ? hash([agent, ...copied]) : hash([agent, sid, uid]); // a fork's copies keep `copied`
     if (seen.has(key)) {
       diag.duplicates++;
       return;
@@ -254,6 +256,7 @@ export function parseUsage(file: DiscoveredFile, diag: Diagnostics, upload?: str
   for (const row of agent === "otel" ? spans(docs) : docs) {
     n++;
     try {
+      let copied: unknown[] | undefined;
       let fmt: keyof typeof spec.counters = agent === "cline" || agent === "roo" ? "editor" : agent;
       let stamp = row.timestamp,
         sid = row.sessionId || session,
@@ -328,6 +331,7 @@ export function parseUsage(file: DiscoveredFile, diag: Diagnostics, upload?: str
       } else if (agent === "qwen") {
         if (typ !== "assistant" || !row.usageMetadata) continue;
         u = row.usageMetadata;
+        if (row.uuid) copied = [row.uuid, stamp]; // /branch copies the record and changes only its session
       } else if (agent === "kimi") {
         sid = path.dirname(file.filePath);
         if (typ === "usage.record" && row.usageScope === "turn") {
@@ -359,12 +363,19 @@ export function parseUsage(file: DiscoveredFile, diag: Diagnostics, upload?: str
         prov = msg.providerID;
         stamp = msg.time?.created;
         u = { ...msg.tokens, ...msg.tokens.cache };
+        // A fork copies the reply under a new id.
+        if (msg.time?.completed) copied = [stamp, msg.time.completed, raw, msg.tokens];
       } else if (["cline", "roo", "kilo"].includes(agent)) {
         const info = row.modelInfo ?? {};
         stamp = row.ts || stamp;
         if (row.say === "api_req_started" && !row.partial) {
           fmt = "editor";
           u = JSON.parse(row.text);
+          if (agent !== "cline") {
+            // Roo's tokensIn includes cached tokens. Older logs left them out, which shows when the cache is larger.
+            const cache = count(u.cacheReads || 0) + count(u.cacheWrites || 0);
+            if (count(u.tokensIn) >= cache) u.tokensIn = count(u.tokensIn) - cache;
+          }
           raw = info.modelId || u.modelId || raw;
           prov = info.providerId;
         } else if (row.role === "assistant" && row.metrics) {
@@ -422,7 +433,7 @@ export function parseUsage(file: DiscoveredFile, diag: Diagnostics, upload?: str
         createdAt: iso(stamp),
         excluded,
         request: request ? hash(request) : undefined,
-      });
+      }, copied);
     } catch {
       diag.skipped++;
     }

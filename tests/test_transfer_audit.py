@@ -35,7 +35,7 @@ class Transfer(unittest.TestCase):
         self.assertEqual(b, audit.replay("direct")[0])
         self.assertEqual(
             {g for x, y, g in zip(a, b, labels) if x != y},
-            {"openai/gpt-oss-120b", "qwen/qwen3.5-397b-a17b"},
+            {"openai/gpt-oss-120b"},  # Qwen3.5 now has its own H100 reading
         )
         self.assertEqual(audit.metrics(b)[3], 1.436)
 

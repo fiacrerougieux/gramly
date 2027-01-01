@@ -92,6 +92,19 @@ class MeteredExportsTests(unittest.TestCase):
         self.assertFalse(sensor["wall_eligible"])
         self.assertIsNotNone(sensor["observed_it_j_per_out_tok"])
 
+    def test_a_facility_reading_needs_its_cooling_share(self):
+        for scope in ("facility", " Facility"):
+            with self.subTest(scope=scope), self.assertRaisesRegex(ValueError, "needs pue"):
+                ime.validate_record(_sample_record(metered_scope=scope, metered_attribution="request", pue=None))
+
+    def test_a_prediction_for_another_request_shape_is_refused(self):
+        pred = self._predict()
+        near = _sample_record(date="2099-01-01", prediction=pred, output_tokens=11000)
+        self.assertTrue(ime.validate_record(near))
+        for change in ({"output_tokens": 30000}, {"prompt_tokens": 60000}, {"cached_tokens": 15000}):
+            with self.subTest(change), self.assertRaisesRegex(ValueError, "per request"):
+                ime.validate_record({**near, **change})
+
     def test_precision_reaches_the_estimate(self):
         fp8, bf16 = (ime.score_record(ime.validate_record(_sample_record(precision=p)))["pred_default_single_node"]["mid_j"] for p in ("fp8", "bf16"))
         self.assertGreater(bf16, fp8)

@@ -1442,7 +1442,7 @@
         .attr("y", 30)
         .attr("fill", pal.mute)
         .attr("font-size", "11.5px")
-        .text("1.0x = fully utilized · higher idle floors spike at low load");
+        .text("1.0x = fully utilized · * idle share is our assumption");
 
       const maxPen = Math.max(3.0, d3.max(rows, (r) => r.penalty) * 1.05);
       const x = d3.scaleLinear().domain([0, maxPen]).range([mL, width - mR]);
@@ -1497,7 +1497,7 @@
         .attr("fill", (d) => (d.idle_pct >= 50 ? pal.loss : pal.ink))
         .attr("font-size", "11px")
         .attr("font-family", '"IBM Plex Mono", ui-monospace, monospace')
-        .text((d) => `${d.penalty.toFixed(2)}x (${d.idle_pct}% idle)`);
+        .text((d) => `${d.penalty.toFixed(2)}x (${d.idle_pct}% idle${d.idle_basis ? "*" : ""})`);
     }
 
     if (idleSlider) {

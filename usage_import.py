@@ -79,7 +79,7 @@ def _as_dict(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 USAGE_SPEC: dict[str, Any] = json.loads((Path(__file__).parent / "data" / "usage_sources.json").read_text(encoding="utf-8"))
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 AGENTS = ("claude-code", "codex", "pi", "opencode", "gemini-cli", "antigravity", "openrouter")
 AGENT_LABEL: dict[str, str] = {"claude-code": "Claude Code", "codex": "Codex CLI", "pi": "pi", "opencode": "OpenCode",
                "gemini-cli": "Gemini CLI", "antigravity": "Antigravity CLI", "openrouter": "OpenRouter"}
@@ -290,7 +290,9 @@ def session_files(dirs: Iterable[Path], agent: str = "") -> list[Path]:
     for d in dirs:
         root = Path(d)
         if agent == "gemini-cli":
-            files.update(p for p in root.glob("*/chats/*.json") if p.is_file())
+            # Gemini CLI writes .jsonl since 2026. Resuming an old .json chat copies all of it into a .jsonl beside it.
+            files.update(p for p in root.glob("*/chats/*.json") if p.is_file() and not p.with_suffix(".jsonl").is_file())
+            files.update(p for p in root.glob("*/chats/**/*.jsonl") if p.is_file())
         elif agent == "antigravity":
             # transcript_full.jsonl holds every step; transcript.jsonl and chunks/ repeat it.
             files.update(p for p in root.glob("*/.system_generated/logs/transcript_full.jsonl") if p.is_file())
@@ -458,6 +460,9 @@ class _RunningTotal:
         return self.done_in + self.cur[0] - b[0], self.done_out + self.cur[1] - b[1]
 
 
+CODEX_COPY_S = 2.0      # Codex writes the copied lines together with the fork's first line
+
+
 def parse_codex(path: Path, *, file_key: str = "",
                 names: dict[str, str] | None = None) -> tuple[list[Call], ParseStats]:
     """One Call per model response in a Codex CLI session (rollout) file."""
@@ -465,6 +470,8 @@ def parse_codex(path: Path, *, file_key: str = "",
     model = ""
     cwd = ""
     session = str(path)
+    family = ""                                    # the session this one was forked from, or itself
+    copied_until: float | None = None              # a fork's file opens with lines copied from its parent
     provider: str | None = "OpenAI"
     local = False
     records: list[tuple[str, dict, str, str | None, float | None]] = []   # (id, usage, model, time, ms)
@@ -489,15 +496,22 @@ def parse_codex(path: Path, *, file_key: str = "",
         t = o.get("type")
         p = _as_dict(o.get("payload"))
         now = _secs(o.get("timestamp"))
+        if copied_until is not None and now is not None and now <= copied_until:
+            trigger = None                         # copied lines are stamped when copied: the gaps time nothing
         if t == "response_item" and (str(p.get("type", "")).endswith("_output")
                                      or (p.get("type") == "message" and p.get("role") == "user")):
             trigger = now
         if t == "session_meta":
-            cwd = str(p.get("cwd") or cwd)
-            session = str(p.get("id") or p.get("session_id") or session)
-            mp = str(p.get("model_provider") or "openai").lower()
-            local = mp in LOCAL_CODEX_PROVIDERS
-            provider = CODEX_PROVIDERS.get(mp, mp)
+            own = str(p.get("id") or p.get("session_id") or session)
+            if not family:                         # later ones are copied from the session it was forked from
+                cwd = str(p.get("cwd") or cwd)
+                session = own
+                mp = str(p.get("model_provider") or "openai").lower()
+                local = mp in LOCAL_CODEX_PROVIDERS
+                provider = CODEX_PROVIDERS.get(mp, mp)
+                if p.get("forked_from_id") and now is not None:
+                    copied_until = now + CODEX_COPY_S
+            family = str(p.get("forked_from_id") or own)
         elif t == "turn_context":
             model = str(p.get("model") or model)
             cwd = str(p.get("cwd") or cwd)
@@ -517,7 +531,13 @@ def parse_codex(path: Path, *, file_key: str = "",
             if not isinstance(info, dict):
                 continue                               # rate-limit-only update, not a call
             tot, last = info.get("total_token_usage"), info.get("last_token_usage")
-            if isinstance(tot, dict) and not records:
+            if records:
+                continue                               # the usage records already hold this call
+            # Codex copies running totals into a subagent's file without the parent's usage records, so
+            # these calls could not be matched with the parent's. They are counted in the parent's file.
+            if copied_until is not None and now is not None and now <= copied_until:
+                continue
+            if isinstance(tot, dict):
                 logged.see(tot, last if isinstance(last, dict) else None)
             if not isinstance(last, dict):
                 st.skip("token_count without last_token_usage")
@@ -527,11 +547,20 @@ def parse_codex(path: Path, *, file_key: str = "",
                 continue
             prev_total = tot
             # Untimed: the running-total event is written after the tool output that follows the reply.
-            counts.append((f"codex:{session}:{o.get('ordinal', i)}", last, model, o.get("timestamp"), None))
+            # A fork copies its parent's lines, so name the call by the running total both files show.
+            mark = short_hash(json.dumps([tot, last], sort_keys=True), 24) if isinstance(tot, dict) else o.get("ordinal", i)
+            counts.append((f"codex:{family if isinstance(tot, dict) else session}:{mark}", last, model,
+                           o.get("timestamp"), None))
     if local:
         st.skip("local model session (estimated separately from v0.3)")
         return [], st
-    chosen = records if records else counts
+    # A session begun by an older Codex has running totals first and usage records later. The last total can
+    # belong to the first record.
+    if records and counts and all(_int(counts[-1][1].get(k)) == _int(records[0][1].get(k))
+                                  for k in ("input_tokens", "output_tokens")):
+        counts.pop()
+    recorded = {r[0] for r in records}
+    chosen = counts + records
     if not records:
         st.duplicates += repeated_totals
     p_hash = short_hash(cwd or str(Path(path).parent))
@@ -548,7 +577,7 @@ def parse_codex(path: Path, *, file_key: str = "",
         out = _int(u.get("output_tokens"))
         prompt = _int(u.get("input_tokens"))
         calls[cid] = Call(
-            request_hash=short_hash(cid.removeprefix("codex:"), 24) if records else None,
+            request_hash=short_hash(cid.removeprefix("codex:"), 24) if cid in recorded else None,
             call_id=cid, agent="codex", model_raw=mdl, model=model_slug(mdl, "openai"), provider=provider,
             created_at=_iso(ts), tokens_prompt=prompt,
             cache_observed=u.get("cached_input_tokens") is not None,
@@ -587,7 +616,7 @@ def codex_logged_totals(path: Path) -> dict[str, int]:
     return {k: _int(v) for k, v in last.items()}
 
 
-_EFFORT_SUFFIX = re.compile(r"-(?:minimal|low|medium|high|xhigh|max)$")
+_EFFORT_SUFFIX = re.compile(USAGE_SPEC["effort_suffix"])
 
 
 def _google_tool_slug(raw: str) -> tuple[str, str]:
@@ -600,33 +629,70 @@ def _google_tool_slug(raw: str) -> tuple[str, str]:
     return model_slug(s, "google"), "google"
 
 
+def _gemini_chat(path: Path, st: ParseStats) -> tuple[dict, list[dict]]:
+    """(chat details, messages) from either format: one JSON object, or a line per change to the chat.
+
+    A reply is written again when its tokens arrive, so the last copy with tokens counts. Replies the user
+    rewound past stay in: their tokens were used.
+    """
+    text = Path(path).read_text(encoding="utf-8", errors="replace")
+    if Path(path).suffix != ".jsonl":
+        whole = json.loads(text)
+        records = [whole]
+    else:
+        records = []
+        for line in text.splitlines():
+            if not line.strip():
+                continue
+            try:
+                records.append(json.loads(line))
+            except ValueError:
+                st.skip("bad JSON")
+    info: dict = {}
+    messages: dict[Any, dict] = {}
+    for o in records:
+        if not isinstance(o, dict):
+            st.skip("not a chat file")
+            continue
+        change = o["$set"] if isinstance(o.get("$set"), dict) else o
+        if "type" in change and "id" in change:
+            found = [change]
+        else:
+            for k in ("sessionId", "projectHash"):
+                info.setdefault(k, change.get(k)) if change.get(k) else None
+            found = change["messages"] if isinstance(change.get("messages"), list) else []
+        for m in found:
+            st.lines += 1
+            if isinstance(m, dict):
+                key = m.get("id") or f"line-{st.lines}"
+                st.duplicates += key in messages and len(records) == 1
+                if key not in messages or isinstance(m.get("tokens"), dict):
+                    messages[key] = {**m, "id": key}
+    return info, list(messages.values())
+
+
 def parse_gemini_cli(path: Path, *, file_key: str = "",
                      names: dict[str, str] | None = None) -> tuple[list[Call], ParseStats]:
-    """One Call per model reply in a Gemini CLI chat file (~/.gemini/tmp/<project>/chats/*.json).
+    """One Call per model reply in a Gemini CLI chat file (~/.gemini/tmp/<project>/chats/).
 
     Gemini counts thinking outside the output: total = input + output + thoughts + tool. Output here is
     output + thoughts, and tool-use prompt tokens are added to the prompt. Input already includes cache reads.
     """
     st = ParseStats()
-    d = json.loads(Path(path).read_text(encoding="utf-8", errors="replace"))
-    if not isinstance(d, dict):
-        st.skip("not a chat file")
-        return [], st
+    d, messages = _gemini_chat(path, st)
     session = str(d.get("sessionId") or path)
-    p_hash = short_hash(str(d.get("projectHash") or Path(path).parent.parent.name))
+    folder = Path(path).parent
+    subagent = folder.name != "chats"              # chats/<parent session>/<subagent>.jsonl
+    p_hash = short_hash(str(d.get("projectHash") or (folder.parent if subagent else folder).parent.name))
     calls: dict[str, Call] = {}
-    for m in d.get("messages") or []:
-        st.lines += 1
-        if not isinstance(m, dict) or m.get("type") != "gemini":
+    for m in messages:
+        if m.get("type") != "gemini":
             continue
         t = m.get("tokens")
         if not isinstance(t, dict) or not m.get("model"):
             st.skip("reply without tokens or model")
             continue
-        cid = f"gemini-cli:{session}:{m.get('id') or st.lines}"
-        if cid in calls:
-            st.duplicates += 1
-            continue
+        cid = f"gemini-cli:{session}:{m['id']}"
         thoughts = _int(t.get("thoughts"))
         out = _int(t.get("output")) + thoughts
         prompt = _int(t.get("input")) + _int(t.get("tool"))
@@ -636,7 +702,7 @@ def parse_gemini_cli(path: Path, *, file_key: str = "",
             created_at=_iso(m.get("timestamp")), tokens_prompt=prompt,
             cache_observed=t.get("cached") is not None,
             tokens_cached=min(_int(t.get("cached")), prompt), tokens_out=out, tokens_reasoning=thoughts,
-            project_hash=p_hash, session_hash=short_hash(session), file_key=file_key)
+            project_hash=p_hash, session_hash=short_hash(session), subagent=subagent, file_key=file_key)
     st.calls = len(calls)
     return list(calls.values()), st
 
@@ -681,25 +747,16 @@ def parse_antigravity(path: Path, *, file_key: str = "",
 
 
 def _infer_maker(raw_model: str, raw_provider: str | None = None) -> str:
+    """Who made a model named without its maker. The dashboard reads the same table."""
     low = (raw_model or "").strip().lower()
-    if low.startswith("claude"):
-        return "anthropic"
-    if low.startswith(("gpt-", "o1", "o3", "o4", "chatgpt-", "codex")):
-        return "openai"
-    if low.startswith("gemini"):
-        return "google"
-    if low.startswith("deepseek"):
-        return "deepseek"
-    if low.startswith("qwen"):
-        return "qwen"
-    if low.startswith("llama"):
-        return "meta-llama"
-    if low.startswith(("mistral", "devstral", "codestral")):
-        return "mistralai"
-    p = (raw_provider or "").strip().lower()
-    if p in {"anthropic", "openai", "google", "deepseek", "xai"}:
-        return "x-ai" if p == "xai" else p
-    return ""
+    table = USAGE_SPEC["makers"]
+    for start, maker in table["prefix"]:
+        if low.startswith(start):
+            return maker
+    for part, maker in table["contains"]:
+        if part in low:
+            return maker
+    return table["provider"].get(((raw_provider or "").strip().lower().split() or [""])[0], "")
 
 
 def _norm_provider(raw_provider: str | None) -> tuple[str | None, bool]:
@@ -761,14 +818,9 @@ def parse_pi(path: Path, *, file_key: str = "",
             continue
         maker = _infer_maker(str(model), msg.get("provider"))
         slug = model_slug(str(model), maker) if maker else str(model).strip().lower()
-        if provider is None and slug.startswith("anthropic/"):
-            provider = "Anthropic"
-        elif provider is None and slug.startswith("openai/"):
-            provider = "OpenAI"
-        elif provider is None and slug.startswith("google/"):
-            provider = "Google"
-        mid = str(msg.get("id") or o.get("id") or f"{session}:{i}")
-        cid = f"pi:{session}:{mid}"
+        # A forked session copies its parent's entries, id and time included, so leave the session out.
+        mid = msg.get("id") or o.get("id")
+        cid = f"pi:{mid}:{o.get('timestamp') or msg.get('timestamp')}" if mid else f"pi:{session}:{i}"
         if cid in calls:
             st.duplicates += 1
             continue
@@ -786,6 +838,16 @@ def parse_pi(path: Path, *, file_key: str = "",
         )
     st.calls = len(calls)
     return list(calls.values()), st
+
+
+def better_copy(a: Call, b: Call) -> Call:
+    """Which of two logged copies of one call to keep: the finished one, then the earlier one.
+
+    A fork can copy a reply that was still being written, and can restamp copied calls with a later time.
+    """
+    if a.tokens_out != b.tokens_out:
+        return a if a.tokens_out > b.tokens_out else b
+    return a if a.created_at and (not b.created_at or a.created_at <= b.created_at) else b
 
 
 def _opencode_call_from_msg(
@@ -825,12 +887,6 @@ def _opencode_call_from_msg(
         return None
     maker = _infer_maker(str(model_raw), provider_raw)
     slug = model_slug(str(model_raw), maker) if maker else str(model_raw).strip().lower()
-    if provider is None and slug.startswith("anthropic/"):
-        provider = "Anthropic"
-    elif provider is None and slug.startswith("openai/"):
-        provider = "OpenAI"
-    elif provider is None and slug.startswith("google/"):
-        provider = "Google"
     time_obj = _as_dict(data.get("time"))
     t_created = time_obj.get("created") or data.get("time_created") or data.get("createdAt")
     t_completed = time_obj.get("completed") or data.get("time_completed")
@@ -839,8 +895,10 @@ def _opencode_call_from_msg(
     p_hash = short_hash(project or session_id)
     if names is not None and project:
         names.setdefault(p_hash, Path(project).name or project)
+    # A fork copies every message under new ids but keeps its times and tokens, so name the call by those.
+    copy = short_hash(json.dumps([t_created, t_completed, str(model_raw), prompt, cache_read, cache_write, out]), 24)
     return Call(
-        call_id=f"opencode:{session_id}:{msg_id}",
+        call_id=f"opencode:{copy if t_created and t_completed else f'{session_id}:{msg_id}'}",
         agent="opencode",
         model_raw=str(model_raw),
         model=slug,
@@ -1142,11 +1200,16 @@ class UsageStore:
         """Store a file's calls; returns how many were already stored from another file (cross-file duplicates).
 
         A call seen in several files is stored once and linked to each of them, so selecting any one of those
-        files returns it, and dropping or re-reading one file never takes it from the others. The latest read
-        of a call replaces its stored fields.
+        files returns it, and dropping or re-reading one file never takes it from the others. Between files,
+        better_copy chooses which fields to store.
         """
         s = Path(path).stat()
         calls = [replace(c, call_id=stored_call_id(c.call_id)) for c in calls]
+        for n, c in enumerate(calls):
+            row = self.db.execute(f"SELECT {', '.join(_CALL_COLS)} FROM calls WHERE call_id=? AND EXISTS (SELECT 1 FROM "
+                                  "call_files WHERE call_files.call_id=calls.call_id AND file_key<>?)", (c.call_id, key)).fetchone()
+            if row:
+                calls[n] = better_copy(Call(**dict(zip(_CALL_COLS, row))), c)
         old = [r[0] for r in self.db.execute("SELECT call_id FROM call_files WHERE file_key=?", (key,))]
         self.db.execute("DELETE FROM call_files WHERE file_key=?", (key,))
         ids = list(dict.fromkeys(c.call_id for c in calls))
@@ -1275,6 +1338,8 @@ def parse_settings(agent: str, claude_provider: str) -> str:
     d: dict = {"parser": agent, "schema": SCHEMA_VERSION, "cache_presence": 1}
     if agent == "openrouter":
         d["usage_revision"] = 2
+    if agent in ("codex", "gemini-cli", "pi", "opencode", "antigravity"):
+        d["usage_revision"] = 3
     if agent == "claude-code":
         d["provider"] = claude_provider
         d["usage_revision"] = 2

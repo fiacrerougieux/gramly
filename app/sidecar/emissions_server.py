@@ -58,25 +58,8 @@ def _normalize_model(raw_model: str, provider: str | None) -> str:
         return "unknown"
     if "/" in m:
         return report.listed_model(ui.model_slug(m, m.split("/", 1)[0]))
-    low = m.lower()
-    maker = ""
-    if "claude" in low:
-        maker = "anthropic"
-    elif low.startswith(("gpt-", "o1", "o3", "o4", "codex")):
-        maker = "openai"
-    elif "gemini" in low:
-        maker = "google"
-    elif "deepseek" in low:
-        maker = "deepseek"
-    elif "qwen" in low:
-        maker = "qwen"
-    elif "llama" in low:
-        maker = "meta-llama"
-    elif "mistral" in low:
-        maker = "mistralai"
-    elif provider:
-        maker = provider.lower().split()[0]
-    return ui.model_slug(m, maker) if maker else low
+    maker = ui._infer_maker(m, provider)
+    return ui.model_slug(m, maker) if maker else m.lower()
 
 
 def _estimate_one(item: dict[str, Any], custom_sizes: dict[str, dict[str, float]], offline: bool) -> dict[str, Any]:

@@ -9,7 +9,7 @@ class ArchitectureStudy(unittest.TestCase):
         frozen = study.load(study.BASE)
         current = study.snapshot()
         self.assertEqual(
-            [174, 61, 299],
+            [174, 66, 299],
             [len(current["membership"][k]) for k in ("dense", "moe", "mask")],
         )
         current["grouped"]["dense"]["median_factor"] += 0.2

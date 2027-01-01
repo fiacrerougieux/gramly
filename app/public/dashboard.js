@@ -321,7 +321,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       : "All of it comes from closed models whose sizes we guessed."}</p>`;
   }
 
-  function context(rows, mid, low, high, comparison, span, shownMid = mid) {
+  function context(rows, mid, low, high, comparison, span, shownMid = mid, sessionRows = rows) {
     const dated = rows.filter(r=>r.started);
     const active = new Set(dated.map(r=>+day(new Date(r.started)))).size;
     const coverage = span || (active ? calendarSpan(day(new Date(dated.at(-1).started)),day(new Date(dated[0].started))) : "Dates unavailable");
@@ -344,7 +344,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       <p>The range is this wide because emissions depend on how busy the servers were, and providers do not publish that:</p>
       <ul>${LOAD_SCENARIOS.map(([label,lo,hi])=>`<li><strong>${label}:</strong> ${fmt("carbon",shownMid/IDLE_ALLOWANCE*lo)} to ${fmt("carbon",shownMid/IDLE_ALLOWANCE*hi)} CO₂e</li>`).join("")}</ul>
       <p class="small">Illustrative: ranges of meter readings on a few NVIDIA servers, applied to your estimate. The quiet range pools hours into three rate bins. Individual hours can fall outside it. Nearly idle servers use far more per token.</p>
-      ${sizeBasis(rows, mid)}
+      ${sizeBasis(sessionRows, mid)}
       ${tierNote}
       <p>For scale, that is ${fullSpan(low, shownMid, high).map(drivingDistance).join(" to ")} in an average US petrol vehicle.</p>
       <details><summary>The figure behind the charts</summary>
@@ -444,7 +444,7 @@ export function dashboard({esc, openSession, loadModels, loadTraces, loadRefinem
       <span>${label}</span><strong>${k==="carbon" ? spanText(low, shownMid, high) : fmt(k, sum(rows,k))}</strong><small>${k==="carbon" ? "at any server load" : k==="tokens" ? rows.length+" sessions" : fmt(k,sum(rows,k)/rows.length)+" per session"}</small></button>`).join("")}</div>`;
     const detail = page==="projects" || page==="models";
     const story = (page==="overview" && key==="carbon") || footprint
-      ? context(days,mid,low,high,trend(filtered.filter(r=>!r.legacy),new Date(range?.start),mid,tokens),range && label, shownMid) : "";
+      ? context(days,mid,low,high,trend(filtered.filter(r=>!r.legacy),new Date(range?.start),mid,tokens),range && label, shownMid, rows) : "";
     const assumptions = (page === "overview" || footprint || page === "models") ? assumptionsCard(rows, mid) : "";
     view.innerHTML = story + assumptions + stats + (page==="overview" || footprint ? coverage(selected) : "") + (detail ? rank(rows,page==="projects"?"project":"model",key, page==="models" ? "Models used together per session" : "Projects",true) :
       `<article class="card"><h3>${metrics[key]} over time</h3>${chart(days,key)}</article>

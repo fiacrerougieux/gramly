@@ -343,6 +343,32 @@ def check_calculator(page):
     """The page itself, not only the estimator it loads, shows Python's grams and names the lower option."""
     tc = inside_model.tc
     page.goto(BASE + "calculator.html")
+    big, forecast = page.locator("#big"), page.locator("#fullForecast")
+    assert "depending on server load" in big.inner_text() and not forecast.is_visible()
+    page.locator("#model").select_option(str(page.evaluate("MODELS.findIndex(m => m[0] === `Llama 3.1 8B`)")))
+    page.locator("#hw").evaluate("e=>{e.value='b200';e.dispatchEvent(new Event('input',{bubbles:true}))}")
+    for load, words in (("busy", "server is full"), ("moderate", "moderately busy"), ("light", "server is quiet")):
+        page.locator("#load").select_option(load)
+        assert words in big.inner_text() and page.locator("#loads li.on").count() == 1
+        assert forecast.is_visible() == (load == "busy")
+        if load == "busy":
+            profile, site = tc.SERVER_PROFILES["b200-llama3.1-8b-server"], page.evaluate("(p => [p.pueBand[0], gridBand(p).lo])(PROV[document.getElementById('prov').value])")
+            low = float(re.search(r"chips: ([\d.]+) mg", forecast.inner_text())[1])  # Wh times g/kWh is mg
+            cleanest = profile["watts"] * profile["output"] / profile["output_tps"] / 3600 * site[0] * site[1]
+            assert abs(low * tc.SERVER_SPREAD["server_forecast"] / cleanest - 1) < .06, (low, cleanest)
+    # The question goes away when no load reading applies, so it can't be answered and ignored.
+    load = page.locator("#load")
+    assert load.is_visible()
+    set_control = "([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }"
+    groq = page.evaluate("String(PROV.findIndex(p => p.name === 'Groq'))")
+    page.evaluate(set_control, ["hw", "auto"])
+    for control, value in (("reg", "interactive"), ("prov", groq)):
+        before = page.locator("#" + control).input_value()
+        page.evaluate(set_control, [control, value])
+        assert not load.is_visible() and "server is" not in big.inner_text(), control
+        page.evaluate(set_control, [control, before])
+        assert load.is_visible()
+    page.goto(BASE + "calculator.html")
 
     def choose(**values):
         """Move the real controls. A menu is set by the model or provider name in its text."""
@@ -706,7 +732,7 @@ def check(browser):
     page.locator("#out").press("Home")
     low = output.inner_text()
     page.locator("#out").press("End")
-    assert low and output.inner_text() != low
+    assert re.search(r"\d", low) and output.inner_text() != low
     # The provider chart and the select drive the same estimate.
     other = page.locator('.pp[aria-pressed="false"]').first
     provider, before = other.get_attribute("data-p"), output.inner_text()

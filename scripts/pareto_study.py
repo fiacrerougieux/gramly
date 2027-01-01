@@ -1315,7 +1315,8 @@ def build_report(res: dict) -> str:
         f"**`{lowest_g_solved['std_pjm_g_per_solved']:.2f} gCO2e/solved`** ({lowest_g_solved['label']}, "
         f"`{lowest_g_solved['resolved_sample_pct']:.0f}%` sample / `{lowest_g_solved['resolved_500_pct']:.1f}%` full-500) up to "
         f"**`{highest_g_solved['std_pjm_g_per_solved']:.2f} gCO2e/solved`** ({highest_g_solved['label']}, "
-        f"`{highest_g_solved['resolved_sample_pct']:.0f}%` sample / `{highest_g_solved['resolved_500_pct']:.1f}%` full-500).",
+        f"`{highest_g_solved['resolved_sample_pct']:.0f}%` sample / `{highest_g_solved['resolved_500_pct']:.1f}%` full-500). "
+        "The top figure counts every prompt as uncached, because Mistral's logs leave cached tokens out. With the cache rate assumed in the footnote, the spread is about half as large.",
         f"2. **Within the frontier open-weight cohort (`>= 70%` full-500 Verified), model choice alone creates a "
         f"`{hi_spread:.1f}x` carbon gap:** {hi_clean['label']} (`{hi_clean['resolved_500_pct']:.1f}%` full-500) emits "
         f"**`{hi_clean['std_pjm_g_per_solved']:.2f} g/solved`** versus **`{hi_dirty['std_pjm_g_per_solved']:.2f} g/solved`** "

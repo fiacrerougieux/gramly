@@ -1,4 +1,5 @@
 import { atMs, timedMs } from "./speeds.ts";
+import { hash } from "./hash.ts";
 import { Database } from "bun:sqlite";
 import fs from "node:fs";
 import os from "node:os";
@@ -179,7 +180,13 @@ function extractCallFromData(data: Record<string, unknown>, fallbackTs: unknown)
 
   const completedAt = toIso(timeObj.completed ?? data.time_completed ?? null);
 
+  // A fork copies every message under new ids but keeps its times and tokens, so name the call by those.
+  const shared = createdAt && completedAt
+    ? hash(["opencode", createdAt, completedAt, model, prompt, cacheRead, cacheWrite, out]) : undefined;
+
   return {
+    key: shared,
+    request: shared,
     model,
     provider,
     createdAt,

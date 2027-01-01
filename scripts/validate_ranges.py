@@ -150,7 +150,8 @@ def report() -> str:
 
     return "\n".join([
         "# How often our ranges hold the reading", "",
-        f"Our GPU energy ranges held {min(s['hits'] / s['n'] for s in fit.values()):.0%} to {max(s['hits'] / s['n'] for s in fit.values()):.0%} of the readings we used to fit them. "
+        f"Our GPU energy ranges held {min(s['hits'] / s['n'] for s in fit.values()):.0%} to {max(s['hits'] / s['n'] for s in fit.values()):.0%} of the GPU readings we used to fit them. The ML.ENERGY groups are chats with a limit of 16 to 256 requests at once. "
+        "With every task and limit counted, they fall to about 52% to 73%. "
         f"**On GPU readings we did not fit, they held {outside_rate(out):.0%}.** On busy whole servers they held {wall['hits']} of {wall['n']}. No estimates change here.", "",
         "Runs on one server, or settings of one model, tend to miss together. So we also count each model or server once.", "",
         "## The default range", "",

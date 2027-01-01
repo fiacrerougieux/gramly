@@ -146,7 +146,7 @@ export class AppDatabase {
 
   private migrate(): void {
     const { user_version } = this.db.query("PRAGMA user_version").get() as { user_version: number };
-    if (user_version > 3) throw new Error("This database requires a newer version of Gramly");
+    if (user_version > 4) throw new Error("This database requires a newer version of Gramly");
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS import_stats (
         id INTEGER PRIMARY KEY, skipped INTEGER, duplicates INTEGER, errors INTEGER
@@ -202,9 +202,11 @@ export class AppDatabase {
         PRIMARY KEY(session_id,call_id)
       );
       CREATE INDEX IF NOT EXISTS usage_calls_time ON usage_calls(at);
+      DROP VIEW IF EXISTS accounted_usage;
+      DROP VIEW IF EXISTS ranked_usage;
       CREATE VIEW IF NOT EXISTS ranked_usage AS
         SELECT u.*,row_number() OVER (
-          PARTITION BY coalesce(request_id,call_id) ORDER BY (s.agent='otel'),session_id,call_id
+          PARTITION BY coalesce(request_id,call_id) ORDER BY (s.agent='otel'),u.output_tokens DESC,at IS NULL,at,session_id,call_id
         ) AS copy FROM usage_calls u JOIN sessions s ON u.session_id=s.id;
       CREATE VIEW IF NOT EXISTS accounted_usage AS
         SELECT s.id,s.agent,s.project,s.title,s.size_kind,s.explain_json,u.at AS started,
@@ -266,6 +268,10 @@ export class AppDatabase {
       );
       CREATE INDEX IF NOT EXISTS refinements_trace_idx ON refinements(trace_id);
     `);
+    if (user_version > 0 && user_version < 4) {
+      // Version 4 reads Gemini's new chat files and recognises calls copied into forked sessions. Read every log again.
+      this.db.exec("DELETE FROM imported_files;");
+    }
     if (user_version < 2) {
       // Earlier versions stored only session totals, without call timestamps.
       // Invalidate only file fingerprints. Keep the archive until a successful re-import.
@@ -282,6 +288,7 @@ export class AppDatabase {
         CREATE INDEX spans_start_idx ON spans(start_ns DESC);
         PRAGMA user_version = 3; COMMIT;`);
     }
+    if (user_version < 4) this.db.exec("PRAGMA user_version = 4;");
   }
 
   // ---- Imported files & Sessions ----
@@ -518,6 +525,12 @@ export class AppDatabase {
     return this.db
       .query(`SELECT * FROM sessions ${where} ORDER BY COALESCE(started, '') DESC LIMIT ?`)
       .all(...params, limit) as SessionRow[];
+  }
+
+  /** Request ids of the calls saved for a session. Older versions did not keep them. */
+  requestIds(id: string): string[] {
+    return (this.db.query("SELECT request_id FROM usage_calls WHERE session_id = ? AND request_id IS NOT NULL").all(id) as
+      { request_id: string }[]).map((r) => r.request_id);
   }
 
   getSession(id: string): { session: SessionRow | null; messages: MessageRow[] } {

@@ -44,6 +44,8 @@ METERS = {
 GPU_COMMAND = "nvidia-smi --query-gpu=power.draw --format=csv,noheader,nounits"
 # What a Mac laptop draws, in mW. Only laptops report it, and it reads the wall adapter, so keep it plugged in.
 MAC_COMMAND = "ioreg -rn AppleSmartBattery"
+# It gives a new average only once a minute, so the first minute of each part still shows the part before.
+MAC_SETTLE_S = 60.0
 MAC_FIELD = re.compile(r'"SystemPowerIn"\s*=\s*(\d+)')
 # Name, requests at once (None: --full-users) and share of the test.
 SERVER_LOADS = (("Idle", 0, 0.2), ("One user", 1, 0.25), ("20 users", 20, 0.275), ("Full load", None, 0.275))
@@ -80,8 +82,11 @@ class Phase:
 
 
 # --- power -----------------------------------------------------------------------
+WATTS = r"(?<![\d.,-])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:\s*W(?:atts)?)?"
+
+
 def watts_from(text: str, field: str | None) -> float:
-    """Watts from a meter's reply: a named JSON field, one number a line (added up), or "123 Watts"."""
+    """Watts from a meter's reply: a named JSON field, one number a line (added up), or one "123 Watts"."""
     if field:
         value: Any = json.loads(text)
         for part in field.split("."):
@@ -89,8 +94,22 @@ def watts_from(text: str, field: str | None) -> float:
         return float(value)
     if mac := MAC_FIELD.search(text):
         return int(mac[1]) / 1000
-    named = re.search(r"([\d.]+)\s*(?:W|Watts)\b", text, re.I)
-    return float(named[1]) if named else sum(float(line) for line in text.split())
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if lines and all(re.fullmatch(WATTS, line, re.I) for line in lines):  # one number a line, such as one for each GPU
+        return sum(float(re.sub(r"[^\d.]", "", line)) for line in lines)
+    # A BMC prints the current, lowest, highest and average power, and other tools print a limit beside the reading.
+    # Only the current one is a reading, so take every number with a unit and refuse to guess between them.
+    def readings(line: str) -> list[str]:
+        return [m[1] for m in re.finditer(WATTS + r"\b", line, re.I) if re.search(r"[a-z]", m[0], re.I)]
+
+    named = [n for line in lines for n in readings(line)]
+    now = [n for line in lines if re.match("instant", line, re.I) for n in readings(line)]
+    found = now or named
+    if not now and any(re.search(r"\b(limit|max|maximum|cap|min|minimum|nom\w*|rated|rating)\b", line, re.I) for line in lines if readings(line)):
+        found = []      # the one number with a unit may be the limit, not the reading
+    if len(found) != 1:
+        raise BenchError(f"found {len(found)} readings in watts, and need one. Make the command print only the number.")
+    return float(found[0].replace(",", ""))
 
 
 def power_reader(command: str | None, url: str | None, field: str | None) -> Callable[[], float]:
@@ -162,8 +181,9 @@ def post(url: str, body: dict, key: str | None) -> dict:
 
 
 def run_phase(name: str, users: int, seconds: float, read: Callable[[], float],
-              send: Callable[[str], tuple[int, int]], every: float = SAMPLE_S) -> Phase:
-    """Keep `users` requests in progress for `seconds`, then wait for the last reply. Counts the whole window."""
+              send: Callable[[str], tuple[int, int]], every: float = SAMPLE_S, settle: float = 0.0) -> Phase:
+    """Keep `users` requests in progress for `seconds`, then wait for the last reply. Counts all but the first `settle`
+    seconds. A request already running then counts for the share of it that comes after."""
     done, lock = Phase(name, users, 0.0, 0.0), threading.Lock()
     start = time.monotonic()
 
@@ -171,26 +191,32 @@ def run_phase(name: str, users: int, seconds: float, read: Callable[[], float],
         turn = 0
         while time.monotonic() - start < seconds:
             turn += 1
+            began = time.monotonic()
             try:
                 tokens_in, tokens_out = send(f"{name}-{number}-{turn}")
             except (OSError, ValueError, KeyError, TypeError):
                 with lock:
-                    done.failed += 1
+                    done.failed += time.monotonic() - start >= settle
                 time.sleep(min(1.0, seconds / 10))
                 continue
-            with lock:
-                done.requests += 1
-                done.input_tokens += tokens_in
-                done.output_tokens += tokens_out
+            ended = time.monotonic()
+            share = min(1.0, max(0.0, (ended - start - settle) / max(ended - began, 1e-9)))
+            if share:
+                with lock:
+                    done.requests += 1
+                    done.input_tokens += round(tokens_in * share)
+                    done.output_tokens += round(tokens_out * share)
 
+    threads = [threading.Thread(target=user, args=(n,), daemon=True) for n in range(users)]
+    for thread in threads:
+        thread.start()
+    time.sleep(settle)
+    counted = time.monotonic()
     with Sampler(read, every) as sampler:
-        threads = [threading.Thread(target=user, args=(n,), daemon=True) for n in range(users)]
-        for thread in threads:
-            thread.start()
         for thread in threads:
             thread.join()
         time.sleep(max(0.0, seconds - (time.monotonic() - start)))
-    done.seconds, done.watts = time.monotonic() - start, sampler.mean()
+    done.seconds, done.watts = time.monotonic() - counted, sampler.mean()
     if users and done.failed > MAX_FAILED_SHARE * (done.requests + done.failed):
         raise BenchError(f"{name}: {done.failed} of {done.requests + done.failed} requests failed. Check the server's log.")
     return done
@@ -303,6 +329,10 @@ def main(argv: list[str] | None = None, *, every: float = SAMPLE_S) -> int:
         ap.error("addresses must start with http:// or https://")
     if a.minutes <= 0 or min(a.tokens_in, a.tokens_out, a.full_users, a.gpus) < 1:
         ap.error("--minutes, --tokens-in, --tokens-out, --full-users and --gpus must be above zero")
+    loads = HOME_LOADS if a.home else SERVER_LOADS
+    settle = MAC_SETTLE_S if a.power_command == MAC_COMMAND else 0.0
+    if (need := 3 * settle / min(share for _, _, share in loads) / 60) > a.minutes + 1e-9:
+        ap.error(f"this Mac's sensor updates once a minute, so the test needs --minutes {need:g} or more")
     if a.out.exists():
         ap.error(f"{a.out} already exists. Choose another --out, so that no earlier result is lost.")
     base = a.url.rstrip("/")
@@ -338,10 +368,10 @@ def main(argv: list[str] | None = None, *, every: float = SAMPLE_S) -> int:
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise BenchError(f"The server did not answer a test request: {exc}") from exc
         phases = []
-        for name, at_once, share in HOME_LOADS if a.home else SERVER_LOADS:
+        for name, at_once, share in loads:
             users = a.full_users if at_once is None else at_once
             print(f"  {name} ...", file=sys.stderr)
-            phases.append(run_phase(name, users, a.minutes * 60 * share, read, send, every))
+            phases.append(run_phase(name, users, a.minutes * 60 * share, read, send, every, settle))
             result["phases"] = [asdict(p) for p in phases]
             a.out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     except BenchError as exc:

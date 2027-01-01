@@ -13,7 +13,7 @@ These readings set none of the numbers in the default estimate, so they show how
 | Test | Measures | Status | Runs | Typical error | Estimate / reading | In band |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: |
 | [MLPerf chat runs](MLPerf%20power%20validation.md) | Whole server, AC | Informed design | 21 | 3.90x | 3.90x | 1/21 |
-| [Tsinghua benchmark](Tsinghua%20GPU%20validation.md) | GPU only | Seen | 24 | 1.85x | 1.39x | 15/24 |
+| [Tsinghua benchmark](Tsinghua%20GPU%20validation.md) | GPU only | Seen | 24 | 1.87x | 1.40x | 15/24 |
 | [SweetSpot, 7B and over](SweetSpot%20GPU%20validation.md) | GPU only | Blind | 245 | 1.60x | 1.22x | 155/245 |
 | [SweetSpot, under 7B](SweetSpot%20GPU%20validation.md) | GPU only | Blind, then used | 392 | 3.57x | 3.25x | 61/392 |
 
@@ -65,6 +65,7 @@ Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--r
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **Gramly loaded-server candidate (roofline)** | cross-vendor transfer | 1.328x | 1.324x | 0.777x | 18/18 (100%) | 1.82x | 15/18 | n/a |
 | **Gramly loaded-server candidate (compute-only)** | cross-vendor transfer | 1.340x | 1.419x | 0.805x | 18/18 (100%) | 1.76x | 14/18 | n/a |
+| **EcoLogits (benchmark batch)** | out-of-sample | 2.126x | 1.932x | 1.591x | 9/18 (50%) | 4.15x | 2/18 | n/a |
 | **EcoLogits (JOSS 2025, H100 B=64)** | out-of-sample | 2.773x | 3.050x | 2.740x | 2/18 (11%) | 4.88x | 1/18 | n/a |
 | **green-ai (EcoLogits + prompt alpha=0.0065)** | out-of-sample | 2.817x | 3.085x | 2.807x | 2/18 (11%) | 4.94x | 1/18 | n/a |
 | **Gramly default (benchmark batch)** | out-of-sample | 3.025x | 3.085x | 3.025x | 4/18 (22%) | 5.47x | 0/18 | n/a |
@@ -96,44 +97,48 @@ Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--r
 
 ## 2. Dense GPU-Only Steady State (ML.ENERGY v3, N = 202 rows)
 
-Measured Zeus/NVML GPU-only steady-state energy (vLLM 0.11.1, chunked prefill folded in) across dense models (8B to 70B+) on H100 and B200 over batch caps 8 to 256+. H100 dense rows are in-sample for Gramly's two-term fit; B200 tests cross-chip scaling.
+Measured Zeus/NVML GPU-only steady-state energy (vLLM 0.11.1, chunked prefill folded in) across dense models (8B to 70B+) on H100 and B200 over batch caps 8 to 256+. We fitted our two-term formula to the H100 dense rows, and used the B200 rows when we set the B200 factor, so none of this is a blind test.
 
 ### All dense rows (H100 + B200, all batch caps)
 
 | Method | Status | Typical error | Median error | Geom. bias | Within 2x | Worst | Underest. |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Gramly two-term dense (actual batch)** | in-sample H100 / cross-chip B200 | 1.363x | 1.298x | 0.776x | 182/202 (90%) | 4.64x | 142/202 |
-| **Gramly two-term dense (blind B=64)** | in-sample H100 / cross-chip B200 | 2.104x | 1.773x | 0.657x | 117/202 (58%) | 19.67x | 122/202 |
-| **EcoLogits GPU curve (H100 B=64)** | out-of-sample | 2.394x | 2.252x | 1.024x | 91/202 (45%) | 15.43x | 99/202 |
+| **Gramly two-term dense (actual batch)** | in-sample (fitted on H100, B200 factor set with these rows) | 1.363x | 1.298x | 0.776x | 182/202 (90%) | 4.64x | 142/202 |
+| **EcoLogits GPU curve (actual batch)** | in-sample (EcoLogits is fitted to ML.ENERGY data) | 1.924x | 1.794x | 0.897x | 119/202 (59%) | 8.75x | 99/202 |
+| **Gramly two-term dense (blind B=64)** | in-sample (fitted on H100, B200 factor set with these rows) | 2.104x | 1.773x | 0.657x | 117/202 (58%) | 19.67x | 122/202 |
+| **EcoLogits GPU curve (H100 B=64)** | in-sample (EcoLogits is fitted to ML.ENERGY data) | 2.394x | 2.252x | 1.024x | 91/202 (45%) | 15.43x | 99/202 |
 | *Token-Energy Law (actual batch + measured ITL)* | out-of-sample (uses measured ITL) | 1.552x | 1.423x | 0.650x | 158/202 (78%) | 4.87x | 192/202 |
 
 ### Matched batch cap B = 64 (H100 + B200)
 
 | Method | Status | Typical error | Median error | Geom. bias | Within 2x | Worst | Underest. |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Gramly two-term dense (actual batch)** | in-sample H100 / cross-chip B200 | 1.511x | 1.352x | 0.677x | 21/25 (84%) | 4.40x | 20/25 |
-| **Gramly two-term dense (blind B=64)** | in-sample H100 / cross-chip B200 | 1.515x | 1.354x | 0.675x | 21/25 (84%) | 4.40x | 20/25 |
-| **EcoLogits GPU curve (H100 B=64)** | out-of-sample | 1.639x | 1.601x | 1.028x | 20/25 (80%) | 3.84x | 12/25 |
+| **Gramly two-term dense (actual batch)** | in-sample (fitted on H100, B200 factor set with these rows) | 1.511x | 1.352x | 0.677x | 21/25 (84%) | 4.40x | 20/25 |
+| **Gramly two-term dense (blind B=64)** | in-sample (fitted on H100, B200 factor set with these rows) | 1.515x | 1.354x | 0.675x | 21/25 (84%) | 4.40x | 20/25 |
+| **EcoLogits GPU curve (H100 B=64)** | in-sample (EcoLogits is fitted to ML.ENERGY data) | 1.639x | 1.601x | 1.028x | 20/25 (80%) | 3.84x | 12/25 |
+| **EcoLogits GPU curve (actual batch)** | in-sample (EcoLogits is fitted to ML.ENERGY data) | 1.639x | 1.586x | 1.029x | 20/25 (80%) | 3.84x | 12/25 |
 | *Token-Energy Law (actual batch + measured ITL)* | out-of-sample (uses measured ITL) | 1.441x | 1.420x | 0.702x | 23/25 (92%) | 2.07x | 23/25 |
 
-### H100 dense (in-sample for Gramly fit) vs. B200 dense (cross-chip scaling)
+### H100 dense (in-sample for Gramly fit) vs. B200 dense (we set the B200 factor with these)
 
 **H100 dense (`N = 101`):**
 
 | Method | Status | Typical error | Median error | Geom. bias | Within 2x | Worst | Underest. |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Gramly two-term dense (actual batch)** | in-sample H100 / cross-chip B200 | 1.177x | 1.101x | 0.901x | 98/101 (97%) | 2.76x | 55/101 |
-| **Gramly two-term dense (blind B=64)** | in-sample H100 / cross-chip B200 | 1.868x | 1.635x | 0.729x | 66/101 (65%) | 6.29x | 56/101 |
-| **EcoLogits GPU curve (H100 B=64)** | out-of-sample | 2.186x | 2.057x | 0.841x | 49/101 (48%) | 9.49x | 56/101 |
+| **Gramly two-term dense (actual batch)** | in-sample (fitted on H100, B200 factor set with these rows) | 1.177x | 1.101x | 0.901x | 98/101 (97%) | 2.76x | 55/101 |
+| **Gramly two-term dense (blind B=64)** | in-sample (fitted on H100, B200 factor set with these rows) | 1.868x | 1.635x | 0.729x | 66/101 (65%) | 6.29x | 56/101 |
+| **EcoLogits GPU curve (actual batch)** | in-sample (EcoLogits is fitted to ML.ENERGY data) | 1.872x | 1.618x | 0.785x | 67/101 (66%) | 7.46x | 54/101 |
+| **EcoLogits GPU curve (H100 B=64)** | in-sample (EcoLogits is fitted to ML.ENERGY data) | 2.186x | 2.057x | 0.841x | 49/101 (48%) | 9.49x | 56/101 |
 | *Token-Energy Law (actual batch + measured ITL)* | out-of-sample (uses measured ITL) | 1.574x | 1.471x | 0.635x | 80/101 (79%) | 3.84x | 101/101 |
 
 **B200 dense (`N = 101`):**
 
 | Method | Status | Typical error | Median error | Geom. bias | Within 2x | Worst | Underest. |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Gramly two-term dense (actual batch)** | in-sample H100 / cross-chip B200 | 1.580x | 1.455x | 0.668x | 84/101 (83%) | 4.64x | 87/101 |
-| **Gramly two-term dense (blind B=64)** | in-sample H100 / cross-chip B200 | 2.370x | 1.988x | 0.593x | 51/101 (50%) | 19.67x | 66/101 |
-| **EcoLogits GPU curve (H100 B=64)** | out-of-sample | 2.622x | 2.394x | 1.246x | 42/101 (42%) | 15.43x | 43/101 |
+| **Gramly two-term dense (actual batch)** | in-sample (fitted on H100, B200 factor set with these rows) | 1.580x | 1.455x | 0.668x | 84/101 (83%) | 4.64x | 87/101 |
+| **EcoLogits GPU curve (actual batch)** | in-sample (EcoLogits is fitted to ML.ENERGY data) | 1.979x | 1.955x | 1.024x | 52/101 (52%) | 8.75x | 45/101 |
+| **Gramly two-term dense (blind B=64)** | in-sample (fitted on H100, B200 factor set with these rows) | 2.370x | 1.988x | 0.593x | 51/101 (50%) | 19.67x | 66/101 |
+| **EcoLogits GPU curve (H100 B=64)** | in-sample (EcoLogits is fitted to ML.ENERGY data) | 2.622x | 2.394x | 1.246x | 42/101 (42%) | 15.43x | 43/101 |
 | *Token-Energy Law (actual batch + measured ITL)* | out-of-sample (uses measured ITL) | 1.530x | 1.359x | 0.665x | 78/101 (77%) | 4.87x | 91/101 |
 
 ## 3. MoE GPU-Only Steady State (ML.ENERGY v3, N = 250 rows)
@@ -144,17 +149,19 @@ Measured Zeus/NVML GPU-only steady-state energy across 8 open-weight MoE familie
 
 | Method | Status | Typical error | Median error | Geom. bias | Within 2x | Worst | Underest. |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Gramly routing MoE (actual batch)** | jointly calibrated H100 / cross-chip B200 | 1.448x | 1.435x | 1.117x | 219/250 (88%) | 2.98x | 103/250 |
-| **Gramly routing MoE (blind B=64)** | jointly calibrated H100 / cross-chip B200 | 2.359x | 2.306x | 1.362x | 103/250 (41%) | 8.93x | 92/250 |
-| **EcoLogits GPU curve (H100 B=64)** | out-of-sample | 2.390x | 2.150x | 0.813x | 119/250 (48%) | 15.17x | 138/250 |
+| **Gramly routing MoE (actual batch)** | in-sample (fitted on H100, B200 factor set with these rows) | 1.448x | 1.435x | 1.117x | 219/250 (88%) | 2.98x | 103/250 |
+| **EcoLogits GPU curve (actual batch)** | in-sample (EcoLogits is fitted to ML.ENERGY data) | 2.200x | 1.977x | 0.787x | 126/250 (50%) | 12.57x | 146/250 |
+| **Gramly routing MoE (blind B=64)** | in-sample (fitted on H100, B200 factor set with these rows) | 2.359x | 2.306x | 1.362x | 103/250 (41%) | 8.93x | 92/250 |
+| **EcoLogits GPU curve (H100 B=64)** | in-sample (EcoLogits is fitted to ML.ENERGY data) | 2.390x | 2.150x | 0.813x | 119/250 (48%) | 15.17x | 138/250 |
 
 ### Matched batch cap B = 64 (H100 + B200)
 
 | Method | Status | Typical error | Median error | Geom. bias | Within 2x | Worst | Underest. |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Gramly routing MoE (actual batch)** | jointly calibrated H100 / cross-chip B200 | 1.431x | 1.419x | 1.122x | 23/27 (85%) | 2.43x | 12/27 |
-| **Gramly routing MoE (blind B=64)** | jointly calibrated H100 / cross-chip B200 | 1.431x | 1.420x | 1.121x | 24/27 (89%) | 2.42x | 12/27 |
-| **EcoLogits GPU curve (H100 B=64)** | out-of-sample | 1.685x | 1.663x | 0.672x | 22/27 (82%) | 3.02x | 23/27 |
+| **Gramly routing MoE (actual batch)** | in-sample (fitted on H100, B200 factor set with these rows) | 1.431x | 1.419x | 1.122x | 23/27 (85%) | 2.43x | 12/27 |
+| **Gramly routing MoE (blind B=64)** | in-sample (fitted on H100, B200 factor set with these rows) | 1.431x | 1.420x | 1.121x | 24/27 (89%) | 2.42x | 12/27 |
+| **EcoLogits GPU curve (H100 B=64)** | in-sample (EcoLogits is fitted to ML.ENERGY data) | 1.685x | 1.663x | 0.672x | 22/27 (82%) | 3.02x | 23/27 |
+| **EcoLogits GPU curve (actual batch)** | in-sample (EcoLogits is fitted to ML.ENERGY data) | 1.685x | 1.663x | 0.672x | 22/27 (82%) | 3.02x | 23/27 |
 
 ## Method equations, boundaries, and caveats
 
@@ -163,19 +170,21 @@ Measured Zeus/NVML GPU-only steady-state energy across 8 open-weight MoE familie
 - **Gramly loaded-server candidate (roofline)** (`gramly_candidate_roofline`, `cross-vendor transfer`): `node_watts(TDP, cap) / transferred_throughput(roofline), excluding target GPU and all 3 wall-power vendors`. Source: Gramly scripts/serving_candidate.py (MLPerf 5.0/5.1 reference transfer).
 - **Gramly loaded-server candidate (compute-only)** (`gramly_candidate_compute`, `cross-vendor transfer`): `node_watts(TDP, cap) / transferred_throughput(peak_tflops), excluding target GPU and wall-power vendors`. Source: Gramly scripts/serving_candidate.py (compute-scaling ablation).
 - **EcoLogits (JOSS 2025, H100 B=64)** (`ecologits_joss2025`, `out-of-sample`): `gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600 + t_tok * 1200 * (gpus/8) / 64`. Source: Rince & Banse (2025), EcoLogits (JOSS, https://ecologits.ai/latest/methodology/llm_inference/).
+- **EcoLogits (benchmark batch)** (`ecologits_batch`, `out-of-sample`): `ecologits_joss2025 at each benchmark's configured batch (256, or 64 for interactive)`. Source: Rince & Banse (2025), EcoLogits (JOSS, https://ecologits.ai/latest/methodology/llm_inference/).
 - **green-ai (EcoLogits + prompt alpha=0.0065)** (`green_ai_prompt_ext`, `out-of-sample`): `ecologits_joss2025 * (1 + 0.0065 * prompt_tokens / output_tokens)`. Source: georgiostsokas/green-ai (MIT, 2026; alpha=0.005-0.008 measured over ~100k H100 requests).
 - **Diagnostic: Gramly power / measured tok/s** (`diagnostic_measured_tps`, `diagnostic (uses target throughput)`): `(1200 W + 8 * 1.35 * min(0.86 * TDP, cap_w)) / measured_output_tokens_per_s`. Source: Gramly scripts/serving_candidate.py (isolates power error from throughput error).
-- **Gramly two-term dense (actual batch)** (`gramly_dense_with_batch`, `in-sample H100 / cross-chip B200`): `(0.203 * P * bytes_pp / avg_batch + 0.00566 * P) * hw_mult_dense`. Source: Gramly token_carbon.dense_decode_j + data/provider_hardware.json.
-- **Gramly two-term dense (blind B=64)** (`gramly_dense_default_b64`, `in-sample H100 / cross-chip B200`): `(0.203 * P * bytes_pp / 64 + 0.00566 * P) * hw_mult_dense`. Source: Gramly token_carbon.dense_decode_j (default B=64) + data/provider_hardware.json.
-- **EcoLogits GPU curve (H100 B=64)** (`ecologits_gpu_b64`, `out-of-sample`): `gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600`. Source: Rince & Banse (2025), EcoLogits GPU decode fit (JOSS).
+- **Gramly two-term dense (actual batch)** (`gramly_dense_with_batch`, `in-sample (fitted on H100, B200 factor set with these rows)`): `(0.203 * P * bytes_pp / avg_batch + 0.00566 * P) * hw_mult_dense`. Source: Gramly token_carbon.dense_decode_j + data/provider_hardware.json.
+- **Gramly two-term dense (blind B=64)** (`gramly_dense_default_b64`, `in-sample (fitted on H100, B200 factor set with these rows)`): `(0.203 * P * bytes_pp / 64 + 0.00566 * P) * hw_mult_dense`. Source: Gramly token_carbon.dense_decode_j (default B=64) + data/provider_hardware.json.
+- **EcoLogits GPU curve (H100 B=64)** (`ecologits_gpu_b64`, `in-sample (EcoLogits is fitted to ML.ENERGY data)`): `gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600`. Source: Rince & Banse (2025), EcoLogits GPU decode fit (JOSS).
+- **EcoLogits GPU curve (actual batch)** (`ecologits_gpu_batch`, `in-sample (EcoLogits is fitted to ML.ENERGY data)`): `gpus * (1.17e-6 * exp(-0.0112 * avg_batch) * active_b + 4.05e-5) * 3600`. Source: Rince & Banse (2025), EcoLogits GPU decode fit (JOSS).
 - **Token-Energy Law (actual batch + measured ITL)** (`token_energy_law_gpu`, `out-of-sample (uses measured ITL)`): `c + alpha * (P * bytes_pp / avg_batch) + beta * q_kv + gpus * P_tau / (avg_batch * 1000 / median_itl_ms)`. Source: Token-Energy Law (arXiv:2610.28576) Hopper/Blackwell coefficients in token_carbon.py.
-- **Gramly routing MoE (actual batch)** (`gramly_moe_with_batch`, `jointly calibrated H100 / cross-chip B200`): `3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, avg_batch) * hw_mult_moe`. Source: Gramly token_carbon.moe_decode_j_raw + data/provider_hardware.json.
-- **Gramly routing MoE (blind B=64)** (`gramly_moe_default_b64`, `jointly calibrated H100 / cross-chip B200`): `3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, 64) * hw_mult_moe`. Source: Gramly token_carbon.moe_decode_j_raw (default B=64) + data/provider_hardware.json.
+- **Gramly routing MoE (actual batch)** (`gramly_moe_with_batch`, `in-sample (fitted on H100, B200 factor set with these rows)`): `3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, avg_batch) * hw_mult_moe`. Source: Gramly token_carbon.moe_decode_j_raw + data/provider_hardware.json.
+- **Gramly routing MoE (blind B=64)** (`gramly_moe_default_b64`, `in-sample (fitted on H100, B200 factor set with these rows)`): `3.5 * moe_decode_j_raw(total_b, active_b, routing, bits, 64) * hw_mult_moe`. Source: Gramly token_carbon.moe_decode_j_raw (default B=64) + data/provider_hardware.json.
 
 ## Important limitations
 
 1. **Benchmark servers are not interactive coding sessions.** The 18 MLPerf AC runs operate saturated 8-GPU nodes at very large batch sizes (up to 3,072 sequences). Do not apply a blanket constant divisor from Suite 1 to interactive single-user estimates, because Suite 2 shows that low-batch serving (`B <= 16`) can already run above `B = 64` defaults.
-2. **Fair boundary matching for EcoLogits and green-ai.** Both EcoLogits (JOSS 2025) and `green-ai` were fitted for H100-class serving around `B = 64` and do not include Blackwell/Hopper hardware multipliers or arbitrary batch scaling. In Suite 1 we give both methods the benchmark's exact weight precision (`bits`) and exclude facility PUE to match the server AC wall meter.
+2. **Fair boundary matching for EcoLogits and green-ai.** EcoLogits (JOSS 2025) and `green-ai` have one H100 curve and no factor for newer GPUs. EcoLogits' curve does take a batch size, so we score it at `B = 64`, which its own tool uses, and at the batch of each run. It was fitted to ML.ENERGY data, as ours was, so Suites 2 and 3 are not blind tests of either. In Suite 1 we give both methods the benchmark's exact weight precision (`bits`) and exclude facility PUE to match the server AC wall meter.
 3. **Missing ground truth.** None of the 470 runs here is an AC-metered, multi-turn interactive coding-agent workload with 85 to 90% KV cache reuse and human pauses. Use `studies/server_meter/reconcile.py` to add the first real metered agent pilot.
 
 ## Reproducibility

@@ -695,7 +695,7 @@ def render_html(data: dict) -> str:
   {_stack_html(c)}
   <dl class="facts">
     <div><dt>Size &amp; sparsity</dt><dd>{html.escape(_fmt_size(c))}</dd></div>
-    <div><dt>IT electricity</dt><dd>{_fmt_num(c['wh_mid'])} Wh ({_fmt_num(c['wh_low'])}-{_fmt_num(c['wh_high'])})</dd></div>
+    <div><dt>Electricity, with cooling</dt><dd>{_fmt_num(c['wh_mid'])} Wh ({_fmt_num(c['wh_low'])}-{_fmt_num(c['wh_high'])})</dd></div>
     <div><dt>Carbon range</dt><dd>{_fmt_num(c['g_low'])}-{_fmt_num(c['g_high'])} g (+{_fmt_num(c['embodied_g'])} g emb.)</dd></div>
     <div><dt>+10k cached ctx</dt><dd>+{_fmt_num(c['ctx_10k_wh'])} Wh</dd></div>
     <div><dt>SWE-bench (PJM)</dt><dd>{html.escape(swe_cell)}</dd></div>
@@ -1066,7 +1066,7 @@ h1 span{{color:var(--accent)}}
     }}).join('');
     const rows = [
       ['Size & sparsity', d.size_text],
-      ['IT electricity (1k in, 1k out)', `${{fmtG(d.wh_mid)}} Wh (${{fmtG(d.wh_low)}}-${{fmtG(d.wh_high)}} Wh)`],
+      ['Electricity, with cooling (1k in, 1k out)', `${{fmtG(d.wh_mid)}} Wh (${{fmtG(d.wh_low)}}-${{fmtG(d.wh_high)}} Wh)`],
       ['Operational carbon', `${{fmtG(d.g_mid)}} g CO2e (${{fmtG(d.g_low)}}-${{fmtG(d.g_high)}} g, +${{fmtG(d.embodied_g)}} g emb.)`],
       ['+10k cached context', `+${{fmtG(d.ctx_10k_wh)}} Wh`],
       ['List price / SWE-bench (PJM)', `${{fmtCost(d.cost_ref_usd)}} | ${{d.swe_bench}}`],
@@ -1126,7 +1126,7 @@ h1 span{{color:var(--accent)}}
     const tableRows = [
       ['Epistemic / Disclosure', `${{a.epistemic_label}} (T-${{a.disclosure_tier}})`, `${{b.epistemic_label}} (T-${{b.disclosure_tier}})`],
       ['Size & sparsity', a.size_text, b.size_text],
-      ['IT electricity (mid)', `${{fmtG(a.wh_mid)}} Wh (${{fmtG(a.wh_low)}}-${{fmtG(a.wh_high)}})`, `${{fmtG(b.wh_mid)}} Wh (${{fmtG(b.wh_low)}}-${{fmtG(b.wh_high)}})`],
+      ['Electricity, with cooling (mid)', `${{fmtG(a.wh_mid)}} Wh (${{fmtG(a.wh_low)}}-${{fmtG(a.wh_high)}})`, `${{fmtG(b.wh_mid)}} Wh (${{fmtG(b.wh_low)}}-${{fmtG(b.wh_high)}})`],
       ['Operational carbon', `${{fmtG(a.g_mid)}} g (${{a.spread_factor}}x band)`, `${{fmtG(b.g_mid)}} g (${{b.spread_factor}}x band)`],
       ['List price (1k in/out)', fmtCost(a.cost_ref_usd), fmtCost(b.cost_ref_usd)],
     ].map(([k, va, vb], i) => {{
@@ -1236,7 +1236,7 @@ h1 span{{color:var(--accent)}}
     diffBody.innerHTML = `
       <tr><td>What we know</td><td>${{a.epistemic_label}}</td><td>${{b.epistemic_label}}</td><td>Tier ${{a.disclosure_tier}} vs ${{b.disclosure_tier}}</td></tr>
       <tr><td>Size &amp; sparsity</td><td>${{a.size_text}}</td><td>${{b.size_text}}</td><td>${{a.architecture}} vs ${{b.architecture}}</td></tr>
-      <tr><td>IT electricity (mid)</td><td>${{fmtG(a.wh_mid)}} Wh (${{fmtG(a.wh_low)}}-${{fmtG(a.wh_high)}})</td><td>${{fmtG(b.wh_mid)}} Wh (${{fmtG(b.wh_low)}}-${{fmtG(b.wh_high)}})</td><td>B/A = ${{whRatio}}</td></tr>
+      <tr><td>Electricity, with cooling (mid)</td><td>${{fmtG(a.wh_mid)}} Wh (${{fmtG(a.wh_low)}}-${{fmtG(a.wh_high)}})</td><td>${{fmtG(b.wh_mid)}} Wh (${{fmtG(b.wh_low)}}-${{fmtG(b.wh_high)}})</td><td>B/A = ${{whRatio}}</td></tr>
       <tr><td>Operational carbon</td><td><b>${{fmtG(a.g_mid)}} g</b> (${{fmtG(a.g_low)}}-${{fmtG(a.g_high)}} g)</td><td><b>${{fmtG(b.g_mid)}} g</b> (${{fmtG(b.g_low)}}-${{fmtG(b.g_high)}} g)</td><td>B/A = ${{gRatio}}</td></tr>
       <tr><td>Uncertainty band</td><td>${{a.spread_factor}}x</td><td>${{b.spread_factor}}x</td><td>${{(b.spread_factor / Math.max(a.spread_factor, 1e-6)).toFixed(2)}}x width</td></tr>
       <tr><td>+10k cached context</td><td>+${{fmtG(a.ctx_10k_wh)}} Wh</td><td>+${{fmtG(b.ctx_10k_wh)}} Wh</td><td>+${{fmtG(Math.abs(b.ctx_10k_wh - a.ctx_10k_wh))}} Wh diff</td></tr>
@@ -1346,7 +1346,7 @@ h1 span{{color:var(--accent)}}
       <dl class="facts" style="margin-top:8px">
         <div><dt>Model ID</dt><dd><code>${{d.id}}</code></dd></div>
         <div><dt>Architecture &amp; size</dt><dd>${{d.architecture}}: ${{d.size_text}}</dd></div>
-        <div><dt>IT electricity (1k in / 1k out)</dt><dd><b>${{d.wh_mid}} Wh</b> (range ${{d.wh_low}} to ${{d.wh_high}} Wh)</dd></div>
+        <div><dt>Electricity, with cooling (1k in / 1k out)</dt><dd><b>${{d.wh_mid}} Wh</b> (range ${{d.wh_low}} to ${{d.wh_high}} Wh)</dd></div>
         <div><dt>Operational carbon</dt><dd><b>${{d.g_mid}} g CO2e</b> (range ${{d.g_low}} to ${{d.g_high}} g; ${{d.spread_factor}}x band)</dd></div>
         <div><dt>Embodied carbon</dt><dd>+${{d.embodied_g}} g CO2e</dd></div>
         <div><dt>+10k cached context delta</dt><dd>+${{d.ctx_10k_wh}} Wh</dd></div>

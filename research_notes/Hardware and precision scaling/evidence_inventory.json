@@ -44,7 +44,7 @@
       "measurement_boundary": "GPU-only measured (`gpu_measured` / `both`) for MoE models; **WARNING: `gpu_tdp_provisioned` (TDP/tok_s, NOT metered watts) for Llama-3.3-70B**",
       "experimental_conditions": "SGLang, TensorRT-LLM, vLLM, Dynamo-SGLang, Atom; interactivity-binned Pareto curves (30-172 tok/s/user)",
       "sample_size": "79 model-gpu-precision-scenario curves (63 MoE, 16 Dense)",
-      "reported_values_and_units": "Qwen3.5-397B 8k/1k: B200 BF16 3.402 -> FP8 1.383 -> FP4 0.971 -> B300 FP4 0.928 -> GB300 FP4 0.518 J/tok; GB300 FP8 (1.113) > GB200 FP8 (0.808, 1.38x inversion); DeepSeek-R1 8k/1k: MI300X FP8 11.09, MI325X FP8 11.39, MI355X FP8 5.42, H200 FP8 5.26, MI355X FP4 4.15, B200 FP4 2.95 J/tok",
+      "reported_values_and_units": "Qwen3.5-397B 8k/1k: B200 BF16 3.402 -> FP8 1.383 -> FP4 0.971 -> B300 FP4 0.928 -> GB300 FP4 1.035 J/tok; GB300 FP8 (2.226) > GB200 FP8 (1.617, 1.38x inversion); GB values corrected 2027-01-01 to include prefill GPUs; DeepSeek-R1 8k/1k: MI300X FP8 11.09, MI325X FP8 11.39, MI355X FP8 5.42, H200 FP8 5.26, MI355X FP4 4.15, B200 FP4 2.95 J/tok",
       "overlaps_with": [],
       "limitations": "Frameworks, MTP (speculative decoding), and interactivity (tok/s/user) vary across hardware rows, confounding pure silicon comparisons; Llama-3.3-70B uses TDP-provisioned energy rather than metered GPU watts.",
       "reproducibility_instructions": "Inspect `data/inferencex_power.json` or run `python3 scripts/refresh_inferencex.py` in Gramly."
@@ -284,7 +284,7 @@
       "measurement_boundary": "Vendor peak-load claims (native NVFP4 saturated regimes); contradicted at small-batch BF16 by HW-01",
       "experimental_conditions": "Saturated FP4 TensorRT-LLM / Dynamo-SGLang rack-scale benchmarks",
       "sample_size": "Vendor architecture disclosures",
-      "reported_values_and_units": "3-5x claimed energy-per-token gain applies ONLY when combining Blackwell + NVFP4 + high batch/NVL72 EP (confirmed by HW-02 GB300 FP4 0.518 J/tok vs B200 BF16 3.402 J/tok on Qwen3.5-397B, whereas BF16 small-batch B200/H100 is 1.07-1.94x worse in HW-01)",
+      "reported_values_and_units": "3-5x claimed energy-per-token gain applies ONLY when combining Blackwell + NVFP4 + high batch/NVL72 EP (confirmed by HW-02 GB300 FP4 1.035 J/tok (corrected 2027-01-01) vs B200 BF16 3.402 J/tok on Qwen3.5-397B, whereas BF16 small-batch B200/H100 is 1.07-1.94x worse in HW-01)",
       "overlaps_with": ["HW-02", "HW-03"],
       "limitations": "Vendor headline ratios bundle hardware + precision (FP4 vs FP8/BF16) + software stack + rack-scale NVLink into one number.",
       "reproducibility_instructions": "Compare vendor claims against controlled matched pairs in HW-01 (`data/mlenergy_v3.json`) and HW-02 (`data/inferencex_power.json`)."

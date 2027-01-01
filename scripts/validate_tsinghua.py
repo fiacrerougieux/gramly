@@ -65,7 +65,7 @@ def score(data: dict) -> list[dict]:
 
 def with_amd_run():
     """The estimator as it was when AMD's 4-bit MI325X run could stand in for an NVIDIA chip."""
-    return patch.object(tc, "IX_ROWS_NOT_TRANSFERRED", frozenset())
+    return patch.object(tc, "IX_CHIPS_NOT_TRANSFERRED", frozenset())
 
 
 def typical(ratios: list[float]) -> float:

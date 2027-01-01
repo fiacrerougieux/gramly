@@ -113,8 +113,7 @@ class OpenCodeAndPiImportTests(unittest.TestCase):
             calls, st = ui.parse_opencode(db_path, names=names)
             self.assertEqual(len(calls), 2)
             self.assertEqual(st.skipped_reasons.get("local model call"), 1)
-            by_id = {c.call_id: c for c in calls}
-            c1 = by_id["opencode:ses_main:msg_1"]
+            c1, c2 = sorted(calls, key=lambda c: c.subagent)
             self.assertEqual(c1.model, "anthropic/claude-sonnet-4.6")
             self.assertEqual(c1.provider, "Anthropic")
             self.assertEqual(c1.tokens_prompt, 3300)  # 600 + 2500 + 200
@@ -126,7 +125,6 @@ class OpenCodeAndPiImportTests(unittest.TestCase):
             self.assertFalse(c1.subagent)
             self.assertEqual(c1.logged_cost_usd, 0.015)
 
-            c2 = by_id["opencode:ses_sub:msg_2"]
             self.assertEqual(c2.model, "deepseek/deepseek-v3.1")
             self.assertIsNone(c2.provider)
             self.assertTrue(c2.subagent)

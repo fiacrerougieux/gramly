@@ -1,56 +1,56 @@
 name,role,main_model,zones_key,tier,points,max_points,share_pct,rank,rank_low,rank_high,published_criteria,applicable_criteria,own_models_estimable,spread_name_only,spread_today,spread_full,boundary_score,pue_category,per_request_boundary,location,pue,hardware,model_size,per_request_energy,accounting,water_embodied,training
-Neuralwatt,host,,Neuralwatt,A,25,39,64.1,1,1,3,3,6,yes,33.9,14.97,6.4,1,undisclosed,published_method,3,0,0,na,3,1,0,na
-AWS (Bedrock),host,,Amazon Bedrock,A,19,39,48.7,2,1,5,5,6,yes,33.9,7.81,8.13,1,undisclosed,undisclosed,3,2,1,na,0,2,1,na
-Azure,host,,Azure,A,18,39,46.2,3,2,4,6,6,yes,33.9,32.56,11.8,0,undisclosed,headline_only_unbounded,2,1,1,na,1,2,1,na
-Crusoe,host,,Crusoe,A,16,39,41.0,4,2,7,4,6,yes,33.9,27.96,12.1,1,undisclosed,published_method,1,0,1,na,2,2,0,na
-Groq,host,,Groq,B,14,39,35.9,5,3,9,2,6,yes,33.9,38.29,11.89,0,undisclosed,undisclosed,3,0,1,na,0,0,0,na
-GreenPT,host,,GreenPT,B,13,39,33.3,6,4,8,5,6,yes,33.9,13.68,6.4,1,undisclosed,headline_only_unbounded,1,2,1,na,1,1,0,na
-Google Cloud (Vertex),host,,Google,B,12,39,30.8,7,4,7,5,6,yes,33.9,8.04,11.94,1,undisclosed,undisclosed,1,2,1,na,0,3,1,na
-Nebius,host,,Nebius,C,11,39,28.2,8,5,8,5,6,yes,33.9,27.76,10.69,1,undisclosed,undisclosed,1,2,1,na,0,2,1,na
-Cloudflare (Workers AI),host,,Cloudflare,C,8,39,20.5,9,8,10,3,6,yes,33.9,26.61,11.95,0,undisclosed,undisclosed,1,0,1,na,0,2,0,na
-Cerebras,host,,Cerebras,D,7,39,17.9,10,10,11,3,6,yes,33.9,33.05,12.25,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
-CoreWeave,host,,CoreWeave,D,7,39,17.9,10,10,11,3,6,yes,33.9,27.48,12.14,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
-Nscale,host,,Nscale,D,7,39,17.9,10,10,11,3,6,yes,33.9,20.41,8.81,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
-Baseten,host,,BaseTen,D,6,39,15.4,13,13,15,2,6,yes,33.9,31.85,11.95,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-Databricks (Mosaic AI),host,,Databricks,D,6,39,15.4,13,13,15,2,6,yes,33.9,33.9,11.7,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-DeepInfra,host,,DeepInfra,D,6,39,15.4,13,13,15,2,6,yes,33.9,25.49,6.39,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-DigitalOcean (Gradient AI),host,,DigitalOcean,D,6,39,15.4,13,13,15,2,6,yes,33.9,25.38,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-Fireworks,host,,Fireworks,D,6,39,15.4,13,13,15,2,6,yes,33.9,38.18,11.95,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-InferenceNet,host,,InferenceNet,D,6,39,15.4,13,13,15,2,6,yes,33.9,26.61,11.95,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-Modal,host,,Modal,D,6,39,15.4,13,13,15,2,6,yes,33.9,26.61,11.95,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-Novita AI,host,,Novita,D,6,39,15.4,13,13,15,2,6,yes,33.9,31.85,11.95,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-SambaNova,host,,SambaNova,D,6,39,15.4,13,13,15,2,6,yes,33.9,26.61,11.33,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-SiliconFlow,host,,SiliconFlow,D,6,39,15.4,13,7,28,2,6,yes,33.9,33.9,12.16,0,undisclosed,headline_only_unbounded,0,0,1,na,1,0,0,na
-Together,host,,Together,D,6,39,15.4,13,13,15,2,6,yes,33.9,37.49,12.2,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-Wafer,host,,Wafer,D,6,39,15.4,13,13,15,2,6,yes,33.9,26.61,11.95,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
-Morph,host,,Morph,F,4,39,10.3,25,10,29,1,6,yes,33.9,33.9,11.95,0,undisclosed,undisclosed,0,0,2,na,0,0,0,na
-Particle AI,host,,Particle AI,F,4,39,10.3,25,24,32,1,6,yes,33.9,26.61,12.22,0,undisclosed,undisclosed,1,0,0,na,0,0,0,na
-Pearl Research,host,,Pearl Research,F,4,39,10.3,25,24,32,1,6,yes,33.9,18.13,12.2,0,undisclosed,undisclosed,1,0,0,na,0,0,0,na
-Sail Research,host,,Sail Research,F,4,39,10.3,25,24,32,1,6,yes,33.9,26.61,11.95,0,undisclosed,undisclosed,1,0,0,na,0,0,0,na
-Venice AI,host,,Venice,F,4,39,10.3,25,24,32,1,6,yes,33.9,26.61,11.95,0,undisclosed,undisclosed,1,0,0,na,0,0,0,na
-Chutes,host,,Chutes,F,2,39,5.1,30,26,30,1,6,yes,33.9,34.78,6.41,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
-FriendliAI,host,,Friendli,F,2,39,5.1,30,26,30,1,6,yes,33.9,33.9,11.95,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
-Parasail,host,,Parasail,F,2,39,5.1,30,26,30,1,6,yes,33.9,33.9,11.95,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
-Pareto Inference,host,,Pareto Inference,F,2,39,5.1,30,26,30,1,6,yes,33.9,33.9,11.95,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
-Relace,host,,Relace,F,2,39,5.1,30,26,30,1,6,yes,33.9,33.9,11.95,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
-Tenstorrent,host,,Tenstorrent,F,2,39,5.1,30,26,30,1,6,yes,33.9,33.9,12.2,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
-Amazon Nova,maker,Amazon Ergo,Amazon Nova,A,25,54,46.3,1,1,4,6,8,yes,33.9,25.52,12.03,1,undisclosed,undisclosed,1,2,2,3,0,2,1,0
-Mistral,maker,Mistral Large 4,Mistral,A,24,54,44.4,2,1,6,5,8,yes,33.9,18.13,11.95,0,undisclosed,headline_only_unbounded,1,0,1,3,1,0,2,0
-Google (Gemini),maker,Gemini 4 Carbon,Google AI Studio,C,22.2,54,41.1,3,1,13,7,8,no,33.9,34.48,33.55,2,undisclosed,point_a_incl_idle,1,2,1,0.29,2,3,2,0
-Alibaba (Qwen),maker,Qwen4-Max,Alibaba,A,22,54,40.7,4,2,5,6,8,yes,33.9,35.69,6.4,0,undisclosed,undisclosed,1,1,1,3,0,2,1,0
-Baidu (ERNIE),maker,ERNIE 5.5 Flash Preview,Baidu,A,22,54,40.7,4,2,5,6,8,yes,33.9,7.19,6.99,0,undisclosed,undisclosed,1,1,1,3,0,2,1,0
-Tencent (Hunyuan),maker,Hy4,Tencent,A,22,54,40.7,4,2,5,6,8,yes,33.9,7.1,6.51,0,undisclosed,undisclosed,1,1,1,3,0,2,1,0
-DeepSeek,maker,DeepSeek-V4-Pro,DeepSeek,B,18,54,33.3,7,6,9,3,8,yes,33.9,8.47,10.93,0,undisclosed,undisclosed,1,0,1,3,0,0,0,0
-MiniMax,maker,MiniMax-M4,Minimax,B,18,54,33.3,7,6,9,3,8,yes,33.9,26.61,12.16,0,undisclosed,undisclosed,1,0,1,3,0,0,0,0
-OpenAI,maker,GPT-6.3 Astra,OpenAI,C,17,54,31.5,9,2,14,5,8,no,33.9,26.61,12.09,1,undisclosed,published_method,1,0,1,0,2,1,2,0
-Cohere,maker,Command A+,Cohere,C,16,54,29.6,10,8,13,2,8,yes,33.9,26.61,12.2,0,undisclosed,undisclosed,1,0,0,3,0,0,0,0
-Z.AI,maker,GLM-5.4,Z.AI,C,15.1,54,28.0,11,9,15,2,8,yes,33.9,8.38,12.5,0,undisclosed,undisclosed,1,0,0,2.78,0,0,0,0
-Moonshot AI,maker,Kimi K3.1 Pro,Moonshot AI,C,14,54,25.9,12,8,17,2,8,yes,33.9,33.9,12.5,0,undisclosed,undisclosed,0,0,1,3,0,0,0,0
-NVIDIA (Nemotron / NIM),maker,Nemotron 3 Ultra,Nvidia,C,14,54,25.9,12,8,18,2,8,yes,33.9,33.9,12.2,0,undisclosed,undisclosed,0,0,0,3,0,2,0,0
-AI21 Labs (Jamba),maker,Jamba Large 1.7,AI21,C,12,54,22.2,14,12,20,1,8,yes,33.9,33.9,11.99,0,undisclosed,undisclosed,0,0,0,3,0,0,0,0
-ByteDance (Seed),maker,Seed2.1 Pro,Seed,C,12,54,22.2,14,6,16,4,8,no,33.9,9.75,11.07,0,undisclosed,undisclosed,2,1,1,0,0,1,0,0
-Meta (Llama),maker,Muse Wonder,Meta,D,10,54,18.5,16,9,16,5,8,no,33.9,25.06,11.9,0,undisclosed,undisclosed,1,1,1,0,0,2,1,0
-Anthropic,maker,Claude Fable 5.2,Anthropic,F,6,54,11.1,17,14,17,2,8,no,33.9,26.61,11.7,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
-Perplexity,maker,Sonar Pro,Perplexity,F,6,54,11.1,17,14,17,2,8,no,33.9,26.61,11.33,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
-xAI,maker,Grok 4.7,xAI,F,6,54,11.1,17,14,17,2,8,no,33.9,26.61,11.82,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
-StepFun,maker,Step 5,StepFun,F,4,54,7.4,20,18,20,1,8,no,33.9,26.61,12.17,0,undisclosed,undisclosed,1,0,0,0,0,0,0,0
+Neuralwatt,host,,Neuralwatt,A,25,39,64.1,1,1,3,3,6,yes,36.32,15.95,7.05,1,undisclosed,published_method,3,0,0,na,3,1,0,na
+AWS (Bedrock),host,,Amazon Bedrock,A,19,39,48.7,2,1,5,5,6,yes,36.32,7.91,8.21,1,undisclosed,undisclosed,3,2,1,na,0,2,1,na
+Azure,host,,Azure,A,18,39,46.2,3,2,4,6,6,yes,36.32,34.94,12.21,0,undisclosed,headline_only_unbounded,2,1,1,na,1,2,1,na
+Crusoe,host,,Crusoe,A,16,39,41.0,4,2,7,4,6,yes,36.32,30.98,12.46,1,undisclosed,published_method,1,0,1,na,2,2,0,na
+Groq,host,,Groq,B,14,39,35.9,5,3,9,2,6,yes,36.32,41.61,12.28,0,undisclosed,undisclosed,3,0,1,na,0,0,0,na
+GreenPT,host,,GreenPT,B,13,39,33.3,6,4,8,5,6,yes,36.32,14.58,7.05,1,undisclosed,headline_only_unbounded,1,2,1,na,1,1,0,na
+Google Cloud (Vertex),host,,Google,B,12,39,30.8,7,4,7,5,6,yes,36.32,8.18,12.32,1,undisclosed,undisclosed,1,2,1,na,0,3,1,na
+Nebius,host,,Nebius,C,11,39,28.2,8,5,8,5,6,yes,36.32,30.77,11.2,1,undisclosed,undisclosed,1,2,1,na,0,2,1,na
+Cloudflare (Workers AI),host,,Cloudflare,C,8,39,20.5,9,8,10,3,6,yes,36.32,27.98,12.33,0,undisclosed,undisclosed,1,0,1,na,0,2,0,na
+Cerebras,host,,Cerebras,D,7,39,17.9,10,10,11,3,6,yes,36.32,35.96,12.6,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
+CoreWeave,host,,CoreWeave,D,7,39,17.9,10,10,11,3,6,yes,36.32,29.52,12.5,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
+Nscale,host,,Nscale,D,7,39,17.9,10,10,11,3,6,yes,36.32,22.1,9.43,0,undisclosed,undisclosed,1,0,1,na,0,1,0,na
+Baseten,host,,BaseTen,D,6,39,15.4,13,13,15,2,6,yes,36.32,34.21,12.33,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+Databricks (Mosaic AI),host,,Databricks,D,6,39,15.4,13,13,15,2,6,yes,36.32,36.32,12.12,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+DeepInfra,host,,DeepInfra,D,6,39,15.4,13,13,15,2,6,yes,36.32,26.83,6.47,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+DigitalOcean (Gradient AI),host,,DigitalOcean,D,6,39,15.4,13,13,15,2,6,yes,36.32,26.68,12.56,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+Fireworks,host,,Fireworks,D,6,39,15.4,13,13,15,2,6,yes,36.32,41.83,12.33,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+InferenceNet,host,,InferenceNet,D,6,39,15.4,13,13,15,2,6,yes,36.32,27.98,12.33,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+Modal,host,,Modal,D,6,39,15.4,13,13,15,2,6,yes,36.32,27.98,12.33,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+Novita AI,host,,Novita,D,6,39,15.4,13,13,15,2,6,yes,36.32,34.21,12.33,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+SambaNova,host,,SambaNova,D,6,39,15.4,13,13,15,2,6,yes,36.32,27.98,11.77,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+SiliconFlow,host,,SiliconFlow,D,6,39,15.4,13,7,28,2,6,yes,36.32,36.32,12.51,0,undisclosed,headline_only_unbounded,0,0,1,na,1,0,0,na
+Together,host,,Together,D,6,39,15.4,13,13,15,2,6,yes,36.32,41.08,12.56,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+Wafer,host,,Wafer,D,6,39,15.4,13,13,15,2,6,yes,36.32,27.98,12.33,0,undisclosed,undisclosed,1,0,1,na,0,0,0,na
+Morph,host,,Morph,F,4,39,10.3,25,10,29,1,6,yes,36.32,36.32,12.33,0,undisclosed,undisclosed,0,0,2,na,0,0,0,na
+Particle AI,host,,Particle AI,F,4,39,10.3,25,24,32,1,6,yes,36.32,27.98,12.57,0,undisclosed,undisclosed,1,0,0,na,0,0,0,na
+Pearl Research,host,,Pearl Research,F,4,39,10.3,25,24,32,1,6,yes,36.32,19.41,12.56,0,undisclosed,undisclosed,1,0,0,na,0,0,0,na
+Sail Research,host,,Sail Research,F,4,39,10.3,25,24,32,1,6,yes,36.32,27.98,12.33,0,undisclosed,undisclosed,1,0,0,na,0,0,0,na
+Venice AI,host,,Venice,F,4,39,10.3,25,24,32,1,6,yes,36.32,27.98,12.33,0,undisclosed,undisclosed,1,0,0,na,0,0,0,na
+Chutes,host,,Chutes,F,2,39,5.1,30,26,30,1,6,yes,36.32,36.64,6.48,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
+FriendliAI,host,,Friendli,F,2,39,5.1,30,26,30,1,6,yes,36.32,36.32,12.33,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
+Parasail,host,,Parasail,F,2,39,5.1,30,26,30,1,6,yes,36.32,36.32,12.33,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
+Pareto Inference,host,,Pareto Inference,F,2,39,5.1,30,26,30,1,6,yes,36.32,36.32,12.33,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
+Relace,host,,Relace,F,2,39,5.1,30,26,30,1,6,yes,36.32,36.32,12.33,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
+Tenstorrent,host,,Tenstorrent,F,2,39,5.1,30,26,30,1,6,yes,36.32,36.32,12.56,0,undisclosed,undisclosed,0,0,1,na,0,0,0,na
+Amazon Nova,maker,Amazon Ergo,Amazon Nova,A,25,54,46.3,1,1,4,6,8,yes,36.32,26.91,12.41,1,undisclosed,undisclosed,1,2,2,3,0,2,1,0
+Mistral,maker,Mistral Large 4,Mistral,A,24,54,44.4,2,1,6,5,8,yes,36.32,19.41,12.33,0,undisclosed,headline_only_unbounded,1,0,1,3,1,0,2,0
+Google (Gemini),maker,Gemini 4 Carbon,Google AI Studio,C,22.2,54,41.1,3,1,13,7,8,no,36.32,34.48,33.55,2,undisclosed,point_a_incl_idle,1,2,1,0.29,2,3,2,0
+Alibaba (Qwen),maker,Qwen4-Max,Alibaba,A,22,54,40.7,4,2,5,6,8,yes,36.32,37.45,6.47,0,undisclosed,undisclosed,1,1,1,3,0,2,1,0
+Baidu (ERNIE),maker,ERNIE 5.5 Flash Preview,Baidu,A,22,54,40.7,4,2,5,6,8,yes,36.32,7.23,7.03,0,undisclosed,undisclosed,1,1,1,3,0,2,1,0
+Tencent (Hunyuan),maker,Hy4,Tencent,A,22,54,40.7,4,2,5,6,8,yes,36.32,7.16,6.57,0,undisclosed,undisclosed,1,1,1,3,0,2,1,0
+DeepSeek,maker,DeepSeek-V4-Pro,DeepSeek,B,18,54,33.3,7,6,9,3,8,yes,36.32,8.52,11.01,0,undisclosed,undisclosed,1,0,1,3,0,0,0,0
+MiniMax,maker,MiniMax-M4,Minimax,B,18,54,33.3,7,6,9,3,8,yes,36.32,27.98,12.51,0,undisclosed,undisclosed,1,0,1,3,0,0,0,0
+OpenAI,maker,GPT-6.3 Astra,OpenAI,C,17,54,31.5,9,2,14,5,8,no,36.32,27.98,12.45,1,undisclosed,published_method,1,0,1,0,2,1,2,0
+Cohere,maker,Command A+,Cohere,C,16,54,29.6,10,8,13,2,8,yes,36.32,27.98,12.56,0,undisclosed,undisclosed,1,0,0,3,0,0,0,0
+Z.AI,maker,GLM-5.4,Z.AI,C,15.1,54,28.0,11,9,15,2,8,yes,36.32,8.49,12.82,0,undisclosed,undisclosed,1,0,0,2.78,0,0,0,0
+Moonshot AI,maker,Kimi K3.1 Pro,Moonshot AI,C,14,54,25.9,12,8,17,2,8,yes,36.32,36.32,12.82,0,undisclosed,undisclosed,0,0,1,3,0,0,0,0
+NVIDIA (Nemotron / NIM),maker,Nemotron 3 Ultra,Nvidia,C,14,54,25.9,12,8,18,2,8,yes,36.32,36.32,12.56,0,undisclosed,undisclosed,0,0,0,3,0,2,0,0
+AI21 Labs (Jamba),maker,Jamba Large 1.7,AI21,C,12,54,22.2,14,12,20,1,8,yes,36.32,36.32,12.37,0,undisclosed,undisclosed,0,0,0,3,0,0,0,0
+ByteDance (Seed),maker,Seed2.1 Pro,Seed,C,12,54,22.2,14,6,16,4,8,no,36.32,9.92,11.55,0,undisclosed,undisclosed,2,1,1,0,0,1,0,0
+Meta (Llama),maker,Muse Wonder,Meta,D,10,54,18.5,16,9,16,5,8,no,36.32,26.51,12.3,0,undisclosed,undisclosed,1,1,1,0,0,2,1,0
+Anthropic,maker,Claude Fable 5.2,Anthropic,F,6,54,11.1,17,14,17,2,8,no,36.32,27.98,12.12,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
+Perplexity,maker,Sonar Pro,Perplexity,F,6,54,11.1,17,14,17,2,8,no,36.32,27.98,11.77,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
+xAI,maker,Grok 4.7,xAI,F,6,54,11.1,17,14,17,2,8,no,36.32,27.98,12.23,0,undisclosed,undisclosed,1,0,1,0,0,0,0,0
+StepFun,maker,Step 5,StepFun,F,4,54,7.4,20,18,20,1,8,no,36.32,27.98,12.53,0,undisclosed,undisclosed,1,0,0,0,0,0,0,0

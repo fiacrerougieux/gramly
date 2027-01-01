@@ -1386,7 +1386,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Only excluded usage recorded. No carbon estimate. Report in {out}")
     elif not a.quiet:
         t = rep["total"]
-        print("\nElectricity CO2e, location-based. It depends on how busy the servers were, which providers do not publish:")
+        print("\nElectricity CO2e, location-based. It depends on how busy the servers were, which providers do not publish. At our middle grid and cooling figures:")
         for case in rep["load_scenarios"]:
             print(f"  {case['label']:<26} {fmt_g(case['usage_g_low'])} to {fmt_g(case['usage_g_high'])}")
         print(f"Default scenario: {fmt_g(t['lo'])} to {fmt_g(t['hi'])} (middle {fmt_g(t['mid'])}). "

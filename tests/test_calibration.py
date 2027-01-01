@@ -114,6 +114,11 @@ class CalibrationTests(unittest.TestCase):
                     t4_j = e_h100.server_wh * tc._hw_mult(gpu, True, quant_bits=qb)[1] * 3.6
                     iso_ratio = t4_j / ix_iso_j
                     p50_ratio = t4_j / p50_j
+                    if len(cv) >= 2 and cv[-1][0] < 0.75 * target_tps:
+                        # This curve stops well short of the target speed (an MI325X run tops out at 52 tok/s),
+                        # so comparing there would extrapolate. Its median still has to be near.
+                        self.assertTrue(0.25 <= p50_ratio <= 2.5, f"{model} {gpu} {prec} {scen}: p50={p50_ratio:.2f}x")
+                        continue
                     is_cdna3_fp4 = (prec == "fp4") and (gpu == "mi325x")
                     if is_cdna3_fp4:
                         # CDNA3 (MI325X) lacks native FP4 and incurs a steeper software-emulation penalty than Hopper
@@ -466,7 +471,7 @@ class CalibrationTests(unittest.TestCase):
                 for r in entry["rows"]:
                     r["gpu_j_p50"] *= 10
         changed = vm.run_grouped_cv(ml, ix)
-        for name, count, groups in [("dense", 174, 3), ("moe", 61, 6)]:
+        for name, count, groups in [("dense", 174, 3), ("moe", 66, 6)]:
             result = baseline[name]
             self.assertEqual(result["n"], count)
             self.assertEqual(len(result["folds"]), groups)
@@ -479,7 +484,7 @@ class CalibrationTests(unittest.TestCase):
             self.assertEqual(before["fit"], after["fit"])
             self.assertEqual(before["factor"], after["factor"])
             self.assertAlmostEqual(before["bias"], after["bias"] * 10)
-        self.assertEqual(baseline["moe"]["unseen"]["n"], 7)
+        self.assertEqual(baseline["moe"]["unseen"]["n"], 5)
         self.assertNotEqual(baseline["moe"]["folds"][0]["fit"], changed["moe"]["folds"][0]["fit"])
 
     def test_grouped_fits_do_not_use_production_calibration(self):
@@ -532,7 +537,7 @@ class CalibrationTests(unittest.TestCase):
                 mock.patch.object(tc, "IT_TO_GPU_RATIO_BAND", (1, 7, 100)), \
                 mock.patch.object(tc, "_row_it_j", side_effect=AssertionError):
             self.assertEqual(scores(), baseline)
-        self.assertEqual(baseline[1]["all_n"], 60)
+        self.assertEqual(baseline[1]["all_n"], 65)
         self.assertTrue(all(r["boundary"] == "gpu" for r in baseline[0]["rows"]))
         groups = [baseline[2][k] for k in ("dense_h100_B16_256", "dense_b200_B16_256", "moe_h100_B16_256", "moe_b200_B16_256",
                                            "inferencex_moe_tier4_p50")]
@@ -667,6 +672,26 @@ class CalibrationTests(unittest.TestCase):
                                    "native_tokens_completion": 1000}, zones=["CN"], hardware=g, offline=True)
                 self.assertEqual(fp.provenance["hardware_class"], g)
                 self.assertGreater(fp.energy_wh, 0)
+
+    def test_mi325x_rows_answer_only_for_that_chip(self):
+        model = "qwen/qwen3.5-397b-a17b"
+        rows = tc.INFERENCEX_POWER[model]["rows"]
+        self.assertEqual(tc._pick_ix_row(rows, "mi325x", "8k/1k", 8, False)["gpu_family"], "mi325x")
+        def wh(chip, prompt):
+            rec = {"model": model, "native_tokens_prompt": prompt, "native_tokens_completion": 500}
+            return tc.footprint(rec, zones=["CN"], hardware=chip, offline=True).energy_wh
+        # A longer prompt costs an unmeasured chip the same share more as the chip its reading comes from.
+        for chip in ("a100", "mi300x"):
+            self.assertAlmostEqual(wh(chip, 8000) / wh(chip, 1000), wh("h100", 8000) / wh("h100", 1000), places=2)
+
+    def test_a_chips_reading_at_the_assumed_precision_comes_first(self):
+        rows = tc.INFERENCEX_POWER["z-ai/glm-5"]["rows"]
+        self.assertEqual({r["precision"] for r in rows if r["gpu_family"] == "mi355x" and r["scenario"] == "1k/1k"}, {"fp4"})
+        self.assertEqual(tc._pick_ix_row(rows, "mi355x", "1k/1k", 8, False)["precision"], "fp8")
+        rec = {"model": "minimax/minimax-m2.5", "native_tokens_prompt": 1500, "native_tokens_completion": 500}
+        for quantization, said in ((None, True), ("fp4", False)):
+            fp = tc.footprint(rec, zones=["CN"], hardware="b300", quantization=quantization, offline=True)
+            self.assertEqual(any("closest benchmark ran at 4-bit" in n for n in fp.notes), said)
 
     def test_opt_in_chip_row_answers_only_for_that_chip(self):
         model = "qwen/qwen3.5-397b-a17b"

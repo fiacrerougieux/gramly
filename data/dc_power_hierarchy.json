@@ -930,6 +930,7 @@
       "unit": "~100 kW rack",
       "active_kw": 100.0,
       "idle_pct": 18,
+      "idle_basis": "our assumption, not in the source",
       "memory": "HBM + VMEM SRAM",
       "cooling": "Liquid",
       "source": "google_2025"
@@ -940,6 +941,7 @@
       "unit": "125 kW rack",
       "active_kw": 125.0,
       "idle_pct": 20,
+      "idle_basis": "our assumption, not in the source",
       "memory": "HBM3e + SRAM",
       "cooling": "Liquid",
       "source": "nvidia_superpod"
@@ -950,6 +952,7 @@
       "unit": "10.2 kW node",
       "active_kw": 10.2,
       "idle_pct": 20,
+      "idle_basis": "our assumption, not in the source",
       "memory": "HBM3 + SRAM",
       "cooling": "Air",
       "source": "nvidia_superpod"
@@ -960,6 +963,7 @@
       "unit": "10 kW 6U chassis",
       "active_kw": 10.0,
       "idle_pct": 25,
+      "idle_basis": "our assumption, not in the source",
       "memory": "GDDR6 + SRAM",
       "cooling": "Air",
       "source": "xpu_athalon_2026"
@@ -980,6 +984,7 @@
       "unit": "230 kW (8 racks)",
       "active_kw": 230.0,
       "idle_pct": 55,
+      "idle_basis": "our assumption, not in the source",
       "memory": "On-chip SRAM only",
       "cooling": "Air (v1) / Liquid (v3)",
       "source": "xpu_athalon_2026"

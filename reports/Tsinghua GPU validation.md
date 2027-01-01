@@ -6,19 +6,19 @@ On 24 runs of 12 open models, the default is typically off by **1.9 times** and 
 
 | Workload | Runs | Typical error | Average ratio | Inside range | Rank agreement |
 |---|---:|---:|---:|---:|---:|
-| Chat | 12 | 2.07× | 1.65× | 6 of 12 | 0.90 |
-| Code completion | 12 | 1.66× | 1.17× | 9 of 12 | 0.80 |
+| Chat | 12 | 2.10× | 1.68× | 6 of 12 | 0.90 |
+| Code completion | 12 | 1.67× | 1.17× | 9 of 12 | 0.80 |
 
 Average ratio is estimate divided by reading, so above 1 means too high. Rank agreement is Spearman's correlation: 1 means the models are in the same order.
 
 ### Request-only energy sensitivity
 
-The headline uses the paper's steady-state figure. Using request-only GPU energy per token (`cycle_j × request_kj ÷ cycle_kj`), typical error across all 24 runs is **1.73×** (vs 1.85× steady-state) and **19 of 24** readings fall inside the default range (vs 15 of 24). We keep steady-state as the headline rather than switching after seeing the smaller error.
+The headline uses the paper's steady-state figure. Using request-only GPU energy per token (`cycle_j × request_kj ÷ cycle_kj`), typical error across all 24 runs is **1.75×** (vs 1.87× steady-state) and **19 of 24** readings fall inside the default range (vs 15 of 24). We keep steady-state as the headline rather than switching after seeing the smaller error.
 
 | Workload (request-only) | Runs | Typical error | Average ratio | Inside range | Rank agreement |
 |---|---:|---:|---:|---:|---:|
-| Chat | 12 | 1.83× | 1.36× | 9 of 12 | 0.90 |
-| Code completion | 12 | 1.64× | 1.13× | 10 of 12 | 0.85 |
+| Chat | 12 | 1.86× | 1.38× | 9 of 12 | 0.90 |
+| Code completion | 12 | 1.65× | 1.14× | 10 of 12 | 0.85 |
 
 ## Every run
 
@@ -28,7 +28,7 @@ The headline uses the paper's steady-state figure. Using request-only GPU energy
 | gpt-oss-120b | Chat | 0.323 | 0.48 / 1.08 / 2.10 | 3.34 | Hardware-scaled InferenceX benchmark (H200) |
 | MiniMax-M3 | Chat | 1.202 | 1.44 / 3.92 / 10.92 | 3.26 | Similar architecture benchmark (H100) |
 | MiMo-V2.5 | Chat | 0.947 | 0.97 / 2.64 / 7.36 | 2.79 | Similar architecture benchmark (H100) |
-| Qwen3.5-397B | Chat | 1.100 | 0.60 / 2.19 / 8.79 | 1.99 | Hardware-scaled InferenceX benchmark (MI355X) |
+| Qwen3.5-397B | Chat | 1.100 | 0.68 / 2.63 / 6.77 | 2.39 | Matched InferenceX benchmark (H100) |
 | Llama 4 Maverick | Chat | 0.634 | 0.62 / 1.13 / 3.05 | 1.78 | Modelled expert routing |
 | Mistral Medium 3.5 | Chat | 0.747 | 0.79 / 1.24 / 2.68 | 1.66 | Hardware and model estimate |
 | GLM-5.3-Flash | Chat | 2.068 | 1.12 / 3.04 / 8.47 | 1.47 | Similar architecture benchmark (H100) |
@@ -43,7 +43,7 @@ The headline uses the paper's steady-state figure. Using request-only GPU energy
 | Llama 4 Maverick | Code completion | 1.025 | 0.73 / 1.30 / 3.29 | 1.27 | Modelled expert routing |
 | GLM-5.3-Flash | Code completion | 2.771 | 1.46 / 3.50 / 9.02 | 1.26 | Similar architecture benchmark (H100) |
 | Mistral Medium 3.5 | Code completion | 1.520 | 1.18 / 1.81 / 3.54 | 1.19 | Hardware and model estimate |
-| Qwen3.5-397B | Code completion | 2.579 | 0.88 / 2.77 / 9.70 | 1.08 | Hardware-scaled InferenceX benchmark (MI355X) |
+| Qwen3.5-397B | Code completion | 2.579 | 0.93 / 3.03 / 7.53 | 1.18 | Matched InferenceX benchmark (H100) |
 | Granite 4.2 | Code completion | 0.702 | 0.38 / 0.57 / 1.04 | 0.81 | Hardware and model estimate |
 | Ling 3.0 Flash | Code completion | 1.377 | 0.46 / 1.10 / 2.85 | 0.80 | Similar architecture benchmark (H100) |
 | Gemma 4 31B | Code completion | 1.129 | 0.51 / 0.80 / 1.65 | 0.71 | Hardware and model estimate |
@@ -53,9 +53,9 @@ The headline uses the paper's steady-state figure. Using request-only GPU energy
 
 The default is 2.5 to 3.3 times the reading. The measured table has no H100 row for this model, so the estimator scales one from another GPU, the H200. The table stores the median over all tested speeds, and many of those serve few users fast. On the H200, energy falls from 0.75 J/token at the median to 0.36 at the slowest setting (81 tokens/s per user). ML.ENERGY reads 0.27 on H100s at 64 sequences and 0.22 at 128, close to Tsinghua.
 
-**It used to be worse.** Until December 2026 the estimator picked a 4-bit run on an AMD MI325X, which reads 1.77 J/token at the median. That chip handles 4-bit weights in software, so its run says little about an NVIDIA chip, and now it only answers for its own chip. The default was 3.8 to 4.5 times the reading before that, and typical error over all runs was 1.91 times. We found this by looking at these runs, so we also checked 10 ML.ENERGY runs of gpt-oss-120b on H100s, with 16 to 256 requests at once. There the average ratio went from 4.8 to 3.6. That is better and still too high.
+**It used to be worse.** Until December 2026 the estimator picked a 4-bit run on an AMD MI325X, which reads 1.77 J/token at the median. That chip handles 4-bit weights in software, so its run says little about an NVIDIA chip, and now it only answers for its own chip. The default was 3.8 to 4.5 times the reading before that, and typical error over all runs was 1.93 times. We found this by looking at these runs, so we also checked 10 ML.ENERGY runs of gpt-oss-120b on H100s, with 16 to 256 requests at once. There the average ratio went from 4.8 to 3.6. That is better and still too high.
 
-Without gpt-oss-120b, typical error is 1.78 times.
+Without gpt-oss-120b, typical error is 1.80 times.
 
 ## Starting and stopping the server
 

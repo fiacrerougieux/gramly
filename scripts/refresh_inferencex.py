@@ -103,6 +103,21 @@ def _power_checked(row: dict) -> bool:
     return bool(row.get("measuredGpuWatts")) and row.get("unavailableReason") not in {"telemetry", "hardware"}
 
 
+def gpu_joules_per_output_token(row: dict) -> float | None:
+    """GPU joules per output token, counting every GPU that served the request.
+
+    When prefill and decode run on separate GPUs, InferenceX divides output speed by the decode GPUs only,
+    while the watts are an average over all of them. Multiply by all GPUs / decode GPUs to count both.
+    """
+    watts, rate = row.get("measuredGpuWatts"), (row.get("metrics") or {}).get("outputTputPerGpu")
+    if not watts or not rate or watts <= 0 or rate <= 0:
+        return None
+    decode = row.get("decodeGpus") or 0
+    if row.get("deployment") == "disagg" and decode <= 0:
+        return None  # cannot tell how much of the server the output speed covers
+    return watts / rate * ((decode + (row.get("prefillGpus") or 0)) / decode if decode else 1)
+
+
 def _fetch(ix_model: str, scenario_param: str, precision: str) -> tuple[str, dict | None]:
     qs = urllib.parse.urlencode({
         "model": ix_model,
@@ -113,7 +128,7 @@ def _fetch(ix_model: str, scenario_param: str, precision: str) -> tuple[str, dic
         "best": "false",
     })
     url = f"{API_BASE}?{qs}"
-    req = urllib.request.Request(url, headers={"User-Agent": "grams-per-token/0.2"})
+    req = urllib.request.Request(url, headers={"User-Agent": "python-urllib"})
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
             return url, json.loads(r.read())
@@ -138,7 +153,7 @@ def _fetch_tdp(ix_model: str, scenario_param: str) -> tuple[str, dict | None]:
         "allPoints": "true",
     })
     url = f"{API_BASE}?{qs}"
-    req = urllib.request.Request(url, headers={"User-Agent": "grams-per-token/0.3"})
+    req = urllib.request.Request(url, headers={"User-Agent": "python-urllib"})
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
             return url, json.loads(r.read())
@@ -190,15 +205,14 @@ def collect() -> dict:
                     hw_keys: set[str] = set()
                     dates: list[str] = []
                     run_ids: list[str] = []
+                    concurrency = [r["concurrency"] for r in grp if r.get("concurrency")]
                     for r in grp:
                         m = r.get("metrics") or {}
-                        out_tput = m.get("outputTputPerGpu")
-                        watts = r.get("measuredGpuWatts")
                         it_j = m.get("itModeledJPerOutputToken")
                         raw_x = float(r["x"]) if (r.get("x") is not None and r["x"] > 0) else None
                         # Convert e2e latency (s for 1k out tokens) to interactivity tok/s/user when API defaults to e2e
                         tps_val = (1000.0 / raw_x) if (raw_x is not None and x_mode == "e2e") else raw_x
-                        gpu_j = (watts / out_tput) if (watts and out_tput and watts > 0 and out_tput > 0) else None
+                        gpu_j = gpu_joules_per_output_token(r)
                         if gpu_j is not None:
                             gpu_js.append(gpu_j)
                             if tps_val is not None:
@@ -240,6 +254,8 @@ def collect() -> dict:
                         "date": max(dates) if dates else None,
                         "source": url,
                     }
+                    if concurrency:
+                        entry["concurrency_p50"] = statistics.median(concurrency)
                     if gpu_js:
                         entry["gpu_j_p10"] = round(_quantile(gpu_js, 0.10), 4)
                         entry["gpu_j_p25"] = round(_quantile(gpu_js, 0.25), 4)
@@ -365,6 +381,10 @@ def main() -> None:
             for k, v in (prev.get("aliases") or {}).items():
                 data["aliases"].setdefault(k, v)
         data["_meta"]["partial_refresh_failed_requests"] = len(FAILED)
+    if args.out.exists():  # written by hand: which basis each kind of row has
+        audit = json.loads(args.out.read_text())["_meta"].get("basis_audit")
+        if audit:
+            data["_meta"]["basis_audit"] = audit
     args.out.write_text(json.dumps(data, indent=2) + "\n")
     print(f"Wrote {args.out} ({len(data['models'])} canonical models, {len(data['aliases'])} aliases)", file=sys.stderr)
 

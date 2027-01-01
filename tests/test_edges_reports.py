@@ -108,6 +108,15 @@ class Analysis(unittest.TestCase):
         with patch.object(a.tc, "candidate_zones", return_value=([], None)):
             self.assertTrue(a._resolve_provider_grid(None, None)[-1])
 
+    def test_an_unknown_site_widens_the_grid_range(self):
+        with patch.object(a.tc, "candidate_zones", return_value=(["FR", "FR"], "official")):
+            known = a._resolve_provider_grid("x", None)
+        with patch.object(a.tc, "candidate_zones", return_value=(["FR", "nowhere"], "official")):
+            low, mid, high, *_ = a._resolve_provider_grid("x", None)
+        span = [row["intensity"] for row in a.tc.ANNUAL_INTENSITY.values()]
+        self.assertEqual((low, mid, high), (min(span), known[1], max(span)))
+        self.assertLess(known[2], high)
+
     def test_hypothetical_grouping_bursts_and_reasoning(self):
         rows = [
             dict(

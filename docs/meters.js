@@ -81,10 +81,10 @@
   }
 
   for (const [name, note, predict] of [
-    ['Gramly forecast', 'Experimental', run => run.others.gramly_candidate_roofline],
+    ['Gramly, if the server is full', 'Experimental', run => run.others.gramly_candidate_roofline],
     ['EcoLogits', 'Default', run => run.others.ecologits_joss2025],
     ['green-ai', 'Default', run => run.others.green_ai_prompt_ext],
-    ['Gramly', 'Default', run => run.estimate]
+    ['Gramly, load unknown', 'Default', run => run.estimate]
   ]) {
     const {label, track, value} = addRow($('#estimator-plot'), name);
     const errors = meterRuns.map(run => predict(run) / run.measured_j);

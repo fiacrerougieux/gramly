@@ -1,8 +1,8 @@
 model,provider,reduction_mg,noisy_reduction_mg,equal_reduction_mg,capped_reduction_mg,eligible
 deepseek/deepseek-chat,DeepInfra,0.0,0.0,0.0,0.0,True
 deepseek/deepseek-chat,StreamLake,0.0,0.0,0.0,0.0,True
-deepseek/deepseek-r1-0528,DeepInfra,39.700671391,10.484009097,45.76896132,39.700671391,True
-deepseek/deepseek-r1-0528,SiliconFlow,16.821950886,4.949884055,23.154782622,16.821950886,True
+deepseek/deepseek-r1-0528,DeepInfra,39.747795969,10.519827891,45.847365151,39.747795969,True
+deepseek/deepseek-r1-0528,SiliconFlow,16.833472,4.957115393,23.18104656,16.833472,True
 deepseek/deepseek-r1-0528,StreamLake,0.0,0.0,0.0,0.0,True
 google/gemma-3-12b-it,DeepInfra,0.796950375,0.0,0.796950375,0.0,True
 google/gemma-3-12b-it,NextBit,0.0,0.0,0.0,0.0,False
@@ -63,13 +63,13 @@ qwen/qwen3-30b-a3b,DeepInfra,0.0,0.0,0.0,0.0,True
 qwen/qwen3-32b,DeepInfra,8.357581829,2.875530896,9.331084925,0.0,True
 qwen/qwen3-32b,SiliconFlow,2.749568035,1.009632529,4.351187146,0.0,False
 qwen/qwen3-32b,Tenstorrent,1.823145416,0.0,2.20719784,1.823145416,True
-qwen/qwen3.5-397b-a17b,Alibaba,10.764166771,1.786400769,18.660946801,10.764166771,True
-qwen/qwen3.5-397b-a17b,DeepInfra,30.4131696,14.245006827,26.069900946,30.4131696,True
-qwen/qwen3.5-397b-a17b,Parasail,17.162910561,7.853059966,26.24591064,17.162910561,True
+qwen/qwen3.5-397b-a17b,Alibaba,16.06377822,3.044382615,27.153759916,16.06377822,True
+qwen/qwen3.5-397b-a17b,DeepInfra,43.47754127,20.364134366,37.268565204,43.47754127,True
+qwen/qwen3.5-397b-a17b,Parasail,24.535461514,11.226443783,37.520182146,24.535461514,True
 qwen/qwen3.5-397b-a17b,StreamLake,0.0,0.0,0.0,0.0,True
-qwen/qwen3.5-397b-a17b,Venice,17.162910561,7.853059966,26.24591064,17.162910561,True
+qwen/qwen3.5-397b-a17b,Venice,24.535461514,11.226443783,37.520182146,24.535461514,True
 z-ai/glm-5,Amazon Bedrock,0.0,0.0,0.0,0.0,True
 z-ai/glm-5,Baidu,0.0,0.0,0.0,0.0,True
-z-ai/glm-5,SiliconFlow,15.414133785,4.340516922,23.558164169,15.414133785,True
+z-ai/glm-5,SiliconFlow,20.169366457,5.67955862,30.825815632,20.169366457,True
 z-ai/glm-5,StreamLake,0.0,0.0,0.0,0.0,True
 z-ai/glm-5,Z.AI,0.0,0.0,0.0,0.0,True

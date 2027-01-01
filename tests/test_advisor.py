@@ -84,7 +84,18 @@ class AdvisorTests(unittest.TestCase):
         self.assertGreater(rep.total_g_mid, 0.0)
         busy, _, light = rep.load_scenarios
         self.assertLess(busy["usage_g_high"], light["usage_g_low"])
-        self.assertIn("By server load", advisor.format_report(rep))
+        text = advisor.format_report(rep)
+        self.assertIn("By server load", text)
+        swap = next(lv for lv in rep.levers if lv.lever == "model_right_sizing")
+        def scored(model, provider):
+            return advisor._score_call_variant(advisor.normalize_record(
+                {"model": model, "provider_name": provider, "tokens_prompt": 1500, "tokens_completion": 500}))
+
+        small, large = "meta-llama/llama-3.1-8b-instruct", "meta-llama/llama-3.1-405b-instruct"
+        self.assertEqual([advisor._confirmed_lower(scored(small, p), scored(large, p)) for p in ("Nebius", "Amazon Bedrock")], [True, False])
+        confirmed = swap.details["calls_confirmed_lower"]
+        self.assertIn(f"confirms the other model is lower for {confirmed} of {swap.affected_calls} calls", text)
+        self.assertEqual(confirmed == 0, swap.saved_g_low == 0)
         self.assertGreaterEqual(rep.total_g_lognormal_mean, rep.total_g_mid)
         self.assertGreater(rep.combined_physical_saved_g, 0.0)
         self.assertLess(rep.combined_physical_saved_pct, 100.0)

@@ -1,4 +1,4 @@
-"""Retrospective Phase B experiments on the frozen v1 publisher splits."""
+"""Retrospective Phase B experiments on the frozen v2 publisher splits."""
 
 import argparse
 import math
@@ -245,7 +245,7 @@ def study():
         not math.isclose(results["dense"]["fixed"][k], base[k], abs_tol=1e-9)
         for k in ("median_factor", "bias", "width", "hits", "n")
     ):
-        raise ValueError("Dense control no longer reproduces v1")
+        raise ValueError("Dense control no longer reproduces v2")
     results["timing"] = {
         m: evaluate(rows, m, timing=True) for m in ("bound", "fixed", "both")
     }
@@ -263,13 +263,13 @@ def markdown(s):
     lines = [
         """# Does batch change hardware and precision scaling?
 
-**Retain current production coefficients.** The small dense gain comes partly from fitting an intercept. Adding both interactions worsens dense bias, worst publisher and coverage versus v1. The pooled model lowers hardware regret, but precision regret is unchanged and precision transfer worsens on both unseen devices.
+**Retain current production coefficients.** The small dense gain comes partly from fitting an intercept. Adding both interactions worsens dense bias, worst publisher and coverage versus v2. The pooled model lowers hardware regret, but precision regret is unchanged and precision transfer worsens on both unseen devices.
 
 Reproduce with `python3 scripts/no_network.py -- python3 scripts/batch_study.py --check`. Use `--json` for fold results or `--write` to rebuild this page.
 
 ## Dense GPU energy
 
-The [v1 benchmark](../research/benchmarks/architecture-v1.json) pins inputs and publisher splits. These are retrospective ML.ENERGY chat runs. Each outer fold holds out one publisher across all batches and devices. Inner publisher holdouts set the nearest-rank 90th percentile absolute log error. Factor is median max(predicted/measured, measured/predicted), bias the geometric predicted/measured ratio, worst the largest publisher median and width the geometric upper/lower ratio. Rows within a publisher are correlated.
+The [v2 benchmark](../research/benchmarks/architecture-v2.json) pins inputs and publisher splits. These are retrospective ML.ENERGY chat runs. Each outer fold holds out one publisher across all batches and devices. Inner publisher holdouts set the nearest-rank 90th percentile absolute log error. Factor is median max(predicted/measured, measured/predicted), bias the geometric predicted/measured ratio, worst the largest publisher median and width the geometric upper/lower ratio. Rows within a publisher are correlated.
 
 Fixed replays the 174-run dense control across three publishers. Offset fits the mean log residual on training data. Hardware and precision add a slope on ln(configured batch / 64) for B200 or FP8 respectively, both includes the two slopes. All residual fits have a free intercept and unit ridge penalty on slopes. Delta compares median factor to frozen v1.
 

@@ -39,7 +39,7 @@ function inferKind(name: string, attrs: Record<string, unknown>): string {
   if (oi === "agent") return "agent";
   if (oi === "chain") return "chain";
   if (attrs["security.blocked"] === true || name.toLowerCase().includes("security")) return "security";
-  if (attrs["gen_ai.operation.name"] === "invoke_agent") return "agent";
+  if (attrs["gen_ai.operation.name"] === "invoke_agent" || attrs["gen_ai.operation.name"] === "create_agent") return "agent";
   if (attrs["gen_ai.operation.name"] === "execute_tool") return "tool";
   if (traceUsage(attrs).model) return "llm";
   if (attrs["tool.name"] || name.startsWith("tool:")) return "tool";
@@ -105,8 +105,9 @@ export async function ingestOtlpJson(
         const usage=traceUsage(attrs);
         const model=typeof usage.model==="string"?usage.model:null;
         const provider=typeof usage.provider==="string"?usage.provider:null;
-        const inputTokens=num(usage.input),outputTokens=num(usage.output);
-        const cacheReadTokens=num(usage.read),cacheWriteTokens=num(usage.write);
+        const cacheReadTokens=num(usage.read),cacheWriteTokens=num(usage.write),cached=cacheReadTokens+cacheWriteTokens;
+        // Some exporters leave cached tokens out of the input, as in otel.py.
+        const inputTokens=num(usage.input)+(cached>num(usage.input)?cached:0),outputTokens=num(usage.output);
         const reasoningTokens=num(usage.reasoning);
 
         const durationMs = Math.max(0, (endNs - startNs) / 1_000_000);

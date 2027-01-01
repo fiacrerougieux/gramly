@@ -1,6 +1,6 @@
 # Do we rank two GPUs correctly when they run the same model?
 
-**Usually, if both are equally loaded: 78% to 95% of pairs. If their load differs, 55% to 59%, not far from a coin toss.** Hosts do not publish their load, so the router is right to be cautious. No estimates or picks change here.
+**Usually, if both are equally loaded: 78% to 95% of pairs. If their load differs, 55% to 61%, not far from a coin toss.** Hosts do not publish their load, so the router is right to be cautious. No estimates or picks change here.
 
 Two hosts running one model share some of our error, such as a wrong guess about the model. Shared error cancels when we compare them. Here we measure how much is shared, and whether it would let the router make more picks.
 
@@ -10,7 +10,7 @@ Two hosts running one model share some of our error, such as a wrong guess about
 |---|---|---:|---:|---:|---:|
 | ML.ENERGY, dense models, H100 against B200 | Yes | 48 of 57 (84%) | 9 | 88% | 0.74 |
 | ML.ENERGY, mixture-of-experts, H100 against B200 | Yes | 56 of 72 (78%) | 4 | 82% | 0.60 |
-| InferenceX, mixture-of-experts, nine GPU types | Yes | 61 of 73 (84%) | 6 | 80% | 0.37 |
+| InferenceX, mixture-of-experts, nine GPU types | Yes | 81 of 96 (84%) | 6 | 85% | 0.29 |
 | MLPerf chat runs, whole server | No, but informed the design | 19 of 20 (95%) | 2 | 75% | 0.05 |
 
 Same load means the same limit on requests at once (ML.ENERGY), the middle of each test's settings (InferenceX), or a full server (MLPerf). Error shared is the correlation between the two errors: 1 means they cancel completely, and 0 means they do not cancel at all.
@@ -21,7 +21,7 @@ Same load means the same limit on requests at once (ML.ENERGY), the middle of ea
 |---|---|---:|---:|---:|---:|
 | ML.ENERGY, dense models, H100 against B200 | Yes | 173 of 314 (55%) | 9 | 54% | -0.18 |
 | ML.ENERGY, mixture-of-experts, H100 against B200 | Yes | 230 of 393 (59%) | 4 | 58% | -0.16 |
-| InferenceX, mixture-of-experts, nine GPU types | Yes | 85 of 146 (58%) | 6 | 60% | -0.56 |
+| InferenceX, mixture-of-experts, nine GPU types | Yes | 117 of 192 (61%) | 6 | 61% | -0.59 |
 
 For ML.ENERGY this covers every pair with different limits from 16 to 256 requests at once. For InferenceX it sets the lower quartile of one GPU's settings against the upper quartile of the other's. That pushes the two errors apart, which is why its shared figure is so low.
 

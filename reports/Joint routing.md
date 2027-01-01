@@ -10,8 +10,8 @@ Pair is the production score. Sim pair is the weakest head-to-head win frequency
 
 | Model | High pick | Pair | Sim pair | Joint | Mean mg | Regret mg | Most frequent winner |
 |---|---|---:|---:|---:|---:|---:|---|
-| deepseek/deepseek-chat | deepinfra/fp4/flex | 50.0% | 50.2% | 46.2% | 316.74 | 88.00 | deepinfra/fp4/flex |
-| deepseek/deepseek-r1-0528 | deepinfra/fp4/flex | 50.0% | 49.6% | 33.9% | 316.74 | 134.19 | deepinfra/fp4 |
+| deepseek/deepseek-chat | deepinfra/fp4/flex | 50.0% | 50.2% | 46.2% | 316.86 | 87.25 | deepinfra/fp4/flex |
+| deepseek/deepseek-r1-0528 | deepinfra/fp4/flex | 50.0% | 49.6% | 33.8% | 316.86 | 133.72 | deepinfra/fp4 |
 | google/gemma-3-12b-it | nextbit/int4 | 84.2% | 80.7% | 79.7% | 8.16 | 0.93 | nextbit/int4 |
 | google/gemma-3-27b-it | nextbit/fp8 | 60.6% | 53.0% | 36.3% | 17.56 | 7.81 | nebius/fp8 |
 | meta-llama/llama-3.1-8b-instruct | deepinfra/fp8 | 56.5% | 66.4% | 42.9% | 13.30 | 5.72 | deepinfra/fp8 |
@@ -25,8 +25,8 @@ Pair is the production score. Sim pair is the weakest head-to-head win frequency
 | qwen/qwen3-14b | nextbit/int4 | 77.2% | 78.7% | 77.3% | 8.91 | 1.26 | nextbit/int4 |
 | qwen/qwen3-30b-a3b | deepinfra/fp8/flex | 50.0% | 49.5% | 33.1% | 27.63 | 5.68 | deepinfra/fp8/priority |
 | qwen/qwen3-32b | deepinfra/fp8/flex | 50.0% | 49.6% | 21.0% | 47.22 | 16.47 | siliconflow/fp8 |
-| qwen/qwen3.5-397b-a17b | deepinfra/fp8/flex | 50.0% | 50.1% | 14.2% | 134.91 | 89.44 | venice |
-| z-ai/glm-5 | siliconflow/fp8 | 53.5% | 54.9% | 37.9% | 473.80 | 188.84 | siliconflow/fp8 |
+| qwen/qwen3.5-397b-a17b | deepinfra/fp8/flex | 50.0% | 50.1% | 14.1% | 192.86 | 120.78 | venice |
+| z-ai/glm-5 | siliconflow/fp8 | 53.4% | 54.6% | 37.0% | 619.97 | 270.42 | siliconflow/fp8 |
 
 ## Price and latency constraints
 
@@ -44,20 +44,20 @@ For one provider and candidate-zone distribution at a time, enumerate its possib
 
 | Model | Provider | Zones | Value in mg |
 |---|---|---:|---:|
-| deepseek/deepseek-r1-0528 | DeepInfra | 5 | 39.70 |
-| qwen/qwen3.5-397b-a17b | DeepInfra | 5 | 30.41 |
-| meta-llama/llama-3.3-70b-instruct | DeepInfra | 5 | 17.71 |
-| qwen/qwen3.5-397b-a17b | Venice | 22 | 17.16 |
-| qwen/qwen3.5-397b-a17b | Parasail | 22 | 17.16 |
+| qwen/qwen3.5-397b-a17b | DeepInfra | 5 | 43.48 |
+| deepseek/deepseek-r1-0528 | DeepInfra | 5 | 39.75 |
+| qwen/qwen3.5-397b-a17b | Venice | 22 | 24.54 |
+| qwen/qwen3.5-397b-a17b | Parasail | 22 | 24.54 |
+| z-ai/glm-5 | SiliconFlow | 14 | 20.17 |
 
 ## Correlated portfolio
 
-One request per model at the fixed minimum-mean picks, regardless of abstention. The exact sum of router midpoints is 1.991 g. Shuffle each model's draws separately to preserve marginal samples while breaking cross-model dependence. These are scenario percentiles for this synthetic mix.
+One request per model at the fixed minimum-mean picks, regardless of abstention. The exact sum of router midpoints is 2.195 g. Shuffle each model's draws separately to preserve marginal samples while breaking cross-model dependence. These are scenario percentiles for this synthetic mix.
 
 | Dependence | Mean g | 5th percentile g | 95th percentile g |
 |---|---:|---:|---:|
-| portfolio | 1.997 | 0.644 | 4.175 |
-| shuffled | 1.997 | 1.109 | 3.305 |
+| portfolio | 2.203 | 0.693 | 4.596 |
+| shuffled | 2.203 | 1.196 | 3.711 |
 
 ## Assumptions and sensitivity
 
@@ -70,4 +70,4 @@ One request per model at the fixed minimum-mean picks, regardless of abstention.
 
 Each scenario uses 10,000 draws with seed 20261222. The maximum Monte Carlo standard error for a single win share is 0.50 percentage points. This excludes uncertainty about the assumptions. Validate against future paired meter readings with recorded locations, prices and latency before changing thresholds.
 
-Run `python3 scripts/no_network.py -- python3 scripts/routing_study.py --check` to replay the audit and simulations. Use `--write` for the report and JSON/CSV under `research_notes/Joint routing/`. Audit result digest is `8de8391b63b416ed7540bf20bcb9616799e57c97d3bdcb776283fc214558480b`.
+Run `python3 scripts/no_network.py -- python3 scripts/routing_study.py --check` to replay the audit and simulations. Use `--write` for the report and JSON/CSV under `research_notes/Joint routing/`. Audit result digest is `e4d1e58486b954fa4328602ce1b4b93647e3e0f0acb007b79d1f38d101c9da29`.

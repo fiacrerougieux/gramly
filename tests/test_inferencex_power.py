@@ -14,6 +14,17 @@ def run(id, date, watts, valid=None, speed=10.0, **config):
             "isl": 1024, "osl": 1024, "conc": 8, "metrics": metrics, **config}
 
 
+class PerToken(unittest.TestCase):
+    def test_energy_counts_the_gpus_that_read_the_prompt(self):
+        row = {"measuredGpuWatts": 600, "metrics": {"outputTputPerGpu": 300}}
+        self.assertEqual(source.gpu_joules_per_output_token(row), 2)
+        split = {**row, "deployment": "disagg", "decodeGpus": 24, "prefillGpus": 12}
+        self.assertEqual(source.gpu_joules_per_output_token(split), 3)
+        for bad in ({**split, "decodeGpus": None}, {**row, "measuredGpuWatts": None}, {"measuredGpuWatts": 600}):
+            with self.subTest(bad):
+                self.assertIsNone(source.gpu_joules_per_output_token(bad))
+
+
 class Pairs(unittest.TestCase):
     def test_report_is_current(self):
         self.assertEqual(power.main(["--check"]), 0)

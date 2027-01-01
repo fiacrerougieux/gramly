@@ -103,8 +103,11 @@ def _fmt_tok(n: int) -> str:
 
 def _estimate_transcript(transcript_path: Path, *, provider: str = "Anthropic",
                          use_cache: bool = True) -> dict[str, Any]:
-    """Estimate cumulative usage CO2e for a Claude Code JSONL transcript, with mtime+size cache."""
-    st = transcript_path.stat()
+    """Estimate cumulative usage CO2e for a Claude Code JSONL transcript and its subagents, with mtime+size cache."""
+    session = transcript_path.with_suffix("")      # subagents write their own files in a folder beside it
+    files = [transcript_path, *sorted((session / "subagents").rglob("*.jsonl"))]
+    stats = [f.stat() for f in files]
+    size, mtime_ns = sum(s.st_size for s in stats), max(s.st_mtime_ns for s in stats)
     mkey = report.method_key()
     cache_key = hashlib.sha256(f"{transcript_path.resolve()}|{provider}|{mkey}".encode()).hexdigest()[:24]
     cpath = _cache_file()
@@ -112,16 +115,20 @@ def _estimate_transcript(transcript_path: Path, *, provider: str = "Anthropic",
     hit = cache.get(cache_key)
     if (
         isinstance(hit, dict)
-        and hit.get("size") == st.st_size
-        and hit.get("mtime_ns") == st.st_mtime_ns
+        and hit.get("size") == size
+        and hit.get("mtime_ns") == mtime_ns
         and "failed_calls" in hit  # entries written before failures were counted
     ):
         return {**hit, "cache_hit": True}
 
-    calls, _stats = ui.parse_claude_code(transcript_path, provider=provider)
+    found: dict[str, ui.Call] = {}
+    for f in files:
+        for call in ui.parse_claude_code(f, provider=provider)[0]:
+            found[call.call_id] = ui.better_copy(found.get(call.call_id, call), call)
+    calls = list(found.values())
     if not calls:
         summary = {
-            "size": st.st_size, "mtime_ns": st.st_mtime_ns,
+            "size": size, "mtime_ns": mtime_ns,
             "calls": 0, "failed_calls": 0, "lo_g": 0.0, "mid_g": 0.0, "hi_g": 0.0, "embodied_g": 0.0,
             "tokens_prompt": 0, "tokens_cached": 0, "tokens_out": 0,
             "cache_hit": False,
@@ -149,7 +156,7 @@ def _estimate_transcript(transcript_path: Path, *, provider: str = "Anthropic",
         t_out += c.tokens_out
 
     summary = {
-        "size": st.st_size, "mtime_ns": st.st_mtime_ns,
+        "size": size, "mtime_ns": mtime_ns,
         "calls": len(calls), "failed_calls": failed,
         "lo_g": round(lo, 6), "mid_g": round(mid, 6), "hi_g": round(hi, 6), "embodied_g": round(emb, 6),
         "tokens_prompt": t_in, "tokens_cached": t_cached, "tokens_out": t_out,
@@ -263,7 +270,7 @@ def format_statusline(data: dict[str, Any], *, verbose: bool = False,
     elif show_range:
         # Server load is the biggest unknown, so show both ends of it instead of one middle figure.
         cases = {c["key"]: f"{_fmt_g(c['usage_g_low'])}-{_fmt_g(c['usage_g_high'])}" for c in tc.load_scenarios(mid, 0.0)}
-        parts.append(f"CO2e {cases['busy']} on busy servers, {cases['light']} on quiet ones")
+        parts.append(f"CO2e {cases['busy']} on busy servers, {cases['light']} on quiet ones (middle grid figure)")
     else:
         parts.append(f"CO2e ~{_fmt_g(mid)} (default scenario)")
     if 0 < failed < calls:
@@ -284,15 +291,14 @@ def format_statusline(data: dict[str, Any], *, verbose: bool = False,
 
 
 def format_short(data: dict[str, Any]) -> str:
-    """A segment for other status bars, such as ccstatusline: the full range across server loads."""
+    """A segment for other status bars, such as ccstatusline: the range across server loads at our middle grid figure."""
     mid = float(data.get("mid_g") or 0.0)
     if data.get("failed_calls") and data["failed_calls"] >= data.get("calls", 0):
         return "CO2e n/a"
     if mid <= 0:
         return "CO2e 0 g"
     ends = [g for c in tc.load_scenarios(mid, 0.0) for g in (c["usage_g_low"], c["usage_g_high"])]
-    lo, hi = min(float(data["lo_g"]), *ends), max(float(data["hi_g"]), *ends)
-    return f"CO2e {_fmt_g(lo)}-{_fmt_g(hi)}"
+    return f"CO2e {_fmt_g(min(ends))}-{_fmt_g(max(ends))} (mid grid)"
 
 
 def config_snippet(command: str = "grams-statusline") -> str:
