@@ -1,5 +1,6 @@
 """The long-prompt study: arithmetic, and that hiding readings really hides them."""
 import unittest
+from unittest.mock import patch
 
 import token_carbon as tc
 from scripts import validate_prompts as vp
@@ -27,7 +28,27 @@ class LongPrompts(unittest.TestCase):
         self.assertIs(tc.INFERENCEX_POWER, before)
         self.assertEqual({r["sensor"] for r in rows if r["moe"]}, {True})
         # With the readings visible the estimate follows them, and the ratios sit near 1.
-        self.assertLess(max(vp.by_model([r for r in rows if r["moe"]], "p10").values()), 0.8)
+        self.assertLess(max(vp.by_model([r for r in rows if r["moe"]], vp.LOAD).values()), 0.8)
+
+    def test_readings_and_estimate_share_a_load(self):
+        """The median over every load once stood in for the reading at 64, which made the formula look too low."""
+        table = {m: {**e, "rows": [{**r, "gpu_j_p50": 1e9} for r in e["rows"]]} for m, e in tc.INFERENCEX_POWER.items()}
+        want = vp.large_models()
+        with patch.object(tc, "INFERENCEX_POWER", table):
+            self.assertEqual(vp.large_models(), want)
+        self.assertIn("gpu_j_" + vp.LOAD, tc.INFERENCEX_POWER["z-ai/glm-5"]["rows"][0])
+
+    def test_scoring_at_another_load_does_not_leak(self):
+        before = dict(tc.SERVING_REGIME_BATCH)
+        runs = vp.totals(1.0)
+        self.assertEqual(tc.SERVING_REGIME_BATCH, before)
+        by = {}
+        for (name, _), v in runs.items():
+            by.setdefault(name, []).append(vp.average(v))
+        pairs = [v for v in by.values() if len(v) == 2]
+        self.assertEqual(len(pairs), 2)
+        for default, limit in pairs:
+            self.assertLess(limit, default)
 
     def test_trial_correction_does_not_leak(self):
         value = tc.PREFILL_WH_PER_B_ACTIVE_BF16

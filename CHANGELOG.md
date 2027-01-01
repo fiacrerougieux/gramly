@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Our long-prompt report made the formula look worse than it is.** It compared an estimate for 64 requests at once with InferenceX's middle reading over every load, and most of those served fewer. At the same load, whole requests with 8,000-token prompts read 0.84 times the measured energy, not 0.53. The prompt part alone is about 2.3 times too low, not 2.6. Correcting only that part still makes two other sets of readings worse, so no estimate changes. See [Long prompts](reports/Long%20prompts.md).
 - **If you run your own server, `token_carbon.server_power` now predicts its watts from the number of requests running at once.** It also splits energy per token into standing power and the rest. One request already takes a GPU a long way up, which our older formula missed. On a two-GPU server the typical error falls from 1.35 to 1.14 times. On an eight-H100 server it reads about 1.25 times too high, where the older formula is still closer, and it can read about 30% low on a GPU with a low power limit. Default estimates don't change. See the [tests](reports/Server%20power%20validation.md).
 - **The calculator now asks how busy the server is.** Pick full, moderate or quiet to lead with what meters read at that load. If you don't know, you still see the whole range. For a full server it also shows our experimental forecast for the two models and one chip it covers: Llama 3.1 8B and 405B on the B200.
 - The accuracy chart on the research page now says it covers full servers only, and calls our forecast "Gramly, if the server is full".
