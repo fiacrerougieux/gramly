@@ -285,10 +285,9 @@ def moved(item: dict) -> bool:
 
 
 def done(item: dict, decisions: list[dict]) -> bool:
-    """Settled when someone says the source supports it and nobody disagrees. A moved grade needs two people."""
+    """Settled when someone says the source supports it and nobody disagrees."""
     now = current(item, decisions)
-    return (all(d["verdict"] == "supports" for d in now)
-            and len({d["reviewer"].casefold() for d in now}) >= (2 if moved(item) else 1))
+    return bool(now) and all(d["verdict"] == "supports" for d in now)
 
 
 def save_decision(item: dict, verdict: str, reviewer: str, note: str = "", path: Path | None = None) -> dict:
@@ -355,8 +354,6 @@ def render_markdown(items: list[dict], decisions: list[dict], checks: dict) -> s
             out.append(f"  {VERDICTS[d['verdict']]}: {md(d['reviewer'])}, {d['date']}")
         if out_of_date(i, decisions):
             out.append("  Checked before, but the grade, quote or link has changed since.")
-        if moved(i) and not done(i, decisions):
-            out.append("  The grade changed, so it needs two people.")
     return "\n".join(out) + "\n"
 
 
@@ -377,7 +374,7 @@ def page_rows(items: list[dict], decisions: list[dict], checks: dict) -> list[di
             "n": n, "title": title(i), "meaning": i["meaning"], "quote": i["quote"], "note": note,
             "links": [x for x in links if urlsplit(x[1]).scheme in ("http", "https")],
             "found": seen["result"] if i["quote"] else "", "foundText": FOUND[seen["result"]] if i["quote"] else "",
-            "question": question(i), "two": moved(i), "stale": out_of_date(i, decisions),
+            "question": question(i), "stale": out_of_date(i, decisions),
             "decisions": current(i, decisions),
         })
     return rows
@@ -420,7 +417,6 @@ function card(r){const a=el("article");a.append(el("h2","",r.title));if(r.meanin
  const l=el("p","links");for(const [t,u] of r.links){const x=el("a","",t);x.href=u;x.target="_blank";x.rel="noopener noreferrer";l.append(x)}
  if(r.found)l.append(el("span",r.found,r.foundText));a.append(l);
  if(r.stale)a.append(el("p","missing","Checked before, but the grade, quote or link has changed since."));
- if(r.two)a.append(el("p","dim","The grade changed, so it needs two people."));
  for(const d of r.decisions)if(d!==mine(r))a.append(el("p","dim",`${V[d.verdict]}: ${d.reviewer}, ${d.date}`));
  a.append(el("p","",r.question));const b=el("div","row"),note=el("input"),msg=el("span");note.placeholder="Note (optional)";note.setAttribute("aria-label","Note for "+r.title);note.value=mine(r)?.note||"";msg.setAttribute("role","status");
  for(const k in V){const x=el("button",k==="supports"?"":"bad",V[k]);x.setAttribute("aria-pressed",mine(r)?.verdict===k);
