@@ -1,5 +1,5 @@
 path,sha256,scope
-data/disclosure_index.json,05d9281b5068667722084580d1223b7244afff472de7028a32f51664a3b308b1,Company grades and provider links
+data/disclosure_index.json,983541c0cb738391b922727a00cde200b76507d74e6f0dac1a8cc7b92422c8a7,Company grades and provider links
 data/openrouter_endpoints_snapshot.json,6e5eea3c6c380b5be7c20ab18cd9a94fd1ac8036ddafa6cdb9b013e37e4ebae2,Endpoint availability and prices
 reports/Router baseline audit.manifest.json,b05f2506315a73765f43807aabf0f9e0700d4ad59837ffa9904170510933de2a,"Workload, original sources, input hashes and result digest"
 data/mlperf_power_runs.json,140bd6b2bc720a2650a4038040aaa9d1fc75bf56ad57c40e114715dc4b5aafe5,"MLCommons power logs and credited throughput, Apache-2.0"

@@ -1,7 +1,7 @@
 {
  "_meta": {
   "version": "1.0",
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-01",
   "reference_request": {
    "model": "openai/gpt-oss-120b",
    "tokens_prompt": 500,
@@ -54,8 +54,8 @@
    ],
    "per_request_energy": [
     "nothing",
-    "one headline figure",
-    "published method (boundary, prompt length)",
+    "a figure",
+    "a figure with its boundary and prompt length",
     "API energy allocated from serving hardware readings"
    ],
    "accounting": [
@@ -6458,241 +6458,6 @@
    }
   },
   {
-   "name": "Google (Gemini)",
-   "role": "maker",
-   "main_model": "Gemini 4 Carbon",
-   "grades": {
-    "location": {
-     "g": 1,
-     "src": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/data-residency",
-     "quote": "These endpoints (like us-central1, europe-west1) ensure that ML processing remains entirely within the broader multi-regional or country jurisdiction associated with that region…",
-     "date": "2026-12-09",
-     "checked": "2026-12-24",
-     "note": "Lowered from 2: for Gemini models a regional endpoint only keeps ML processing within the country or US/EU multi-region, and the locations page says \"Endpoints don't guarantee data residency or in-region ML processing.\" Regional processing outside the US and EU needs Single Zone Provisioned Throughput. The Gemini app and consumer API give no location."
-    },
-    "pue": {
-     "g": 2,
-     "src": "https://datacenters.google/efficiency/",
-     "quote": "We report individual campus TTM PUE only for campuses with at least twelve months of data",
-     "checked": "2026-12-24",
-     "note": "Fleet 1.09 (2025) plus per-campus quarterly/TTM PUE; assurance of PUE not confirmed, so not 3."
-    },
-    "hardware": {
-     "g": 1,
-     "src": "https://sustainability.google/files/google-2026-environmental-report.pdf",
-     "quote": "Ironwood, our seventh-generation TPU",
-     "date": "2026-06",
-     "checked": "2026-12-24",
-     "note": "TPUs at fleet level only; no per-model or per-endpoint serving hardware."
-    },
-    "model_size": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "No parameter count published for Gemini 4 Carbon or any other Gemini model."
-    },
-    "per_request_energy": {
-     "g": 2,
-     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
-     "source_label": "Gemini Apps energy study",
-     "quote": "the median Gemini Apps text prompt uses 0.24 watt-hours (Wh) of energy, emits 0.03 grams of carbon dioxide equivalent (gCO2e), and consumes 0.26 milliliters",
-     "date": "2025-08",
-     "checked": "2026-12-24",
-     "note": "Method paper (arXiv 2508.15734) with boundary; prompt length not given in tokens, so a strict reading gives 1. May 2025 data, older than 12 months, not updated in the 2026 report.",
-     "evidence_kind": "product_statistic"
-    },
-    "accounting": {
-     "g": 3,
-     "src": "https://sustainability.google/files/google-2026-environmental-report.pdf",
-     "quote": "at least 80% CFE across 9 out of 22 grid regions",
-     "date": "2026-06",
-     "checked": "2026-12-24",
-     "note": "Hourly CFE (~65% global, 2025) by grid region, plus location- and market-based scope 2."
-    },
-    "water_embodied": {
-     "g": 2,
-     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
-     "quote": "consumes 0.26 milliliters (or about five drops) of water",
-     "date": "2025-08",
-     "checked": "2026-12-24",
-     "note": "Per-prompt water and embodied emissions included in CO2e; per-prompt figures are not assured (EY assures fleet metrics only)."
-    },
-    "training": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "No training compute, energy or CO2e found for Gemini 4 Carbon."
-    }
-   },
-   "scored": {
-    "location": 1,
-    "pue": 2,
-    "hardware": 1,
-    "model_size": 0.29,
-    "per_request_energy": 2,
-    "accounting": 3,
-    "water_embodied": 2,
-    "training": 0
-   },
-   "mix": [
-    {
-     "name": "Gemini 4 Neon",
-     "weight": 0.4980181422458883,
-     "grades": {
-      "model_size": 0,
-      "training": 0
-     }
-    },
-    {
-     "name": "Gemini 3.8 Flash",
-     "weight": 0.22718735686003694,
-     "grades": {
-      "model_size": 0,
-      "training": 0
-     }
-    },
-    {
-     "name": "Gemma 4 31B",
-     "weight": 0.09639670913516836,
-     "grades": {
-      "model_size": 3,
-      "training": 0
-     }
-    },
-    {
-     "name": "Gemini 3 Flash Preview",
-     "weight": 0.0959121585310855,
-     "grades": {
-      "model_size": 0,
-      "training": 0
-     }
-    },
-    {
-     "name": "Gemini 4 Hydrogen",
-     "weight": 0.08248563322782092,
-     "grades": {
-      "model_size": 0,
-      "training": 0
-     }
-    }
-   ],
-   "published": 7,
-   "applicable": 8,
-   "points": 22.2,
-   "max_points": 54,
-   "own_models_estimable": false,
-   "published_figures": [
-    {
-     "what": "Median Gemini Apps text prompt, full boundary",
-     "wh": 0.24,
-     "g_co2e": 0.03,
-     "ml_water": 0.26,
-     "basis": "median Gemini Apps text prompt, May 2025, market-based; includes idle machines, host CPU/RAM and data-centre overhead",
-     "date": "2025-08-21",
-     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"
-    },
-    {
-     "what": "Median Gemini Apps text prompt, active accelerator only",
-     "wh": 0.1,
-     "g_co2e": 0.02,
-     "ml_water": 0.12,
-     "basis": "median Gemini Apps text prompt, May 2025, narrower accelerator-only boundary",
-     "date": "2025-08-21",
-     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"
-    }
-   ],
-   "bars": {
-    "name_only": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00746,
-     "mid": 0.06854,
-     "hi": 0.27095,
-     "zones": [
-      "AU-NSW",
-      "DE",
-      "FI",
-      "FR",
-      "GB",
-      "IE",
-      "IN",
-      "JP",
-      "KR",
-      "NL",
-      "SE-SE3",
-      "SG",
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-PACW",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "today": {
-     "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.00663,
-     "mid": 0.04257,
-     "hi": 0.22859,
-     "zones": [
-      "AU-NSW",
-      "DE",
-      "FI",
-      "FR",
-      "GB",
-      "IE",
-      "IN",
-      "JP",
-      "KR",
-      "NL",
-      "SE-SE3",
-      "SG",
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-PACW",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.06,
-      1.09,
-      1.14
-     ]
-    },
-    "full": {
-     "energy_method": "Hardware-scaled InferenceX benchmark",
-     "lo": 0.0124,
-     "mid": 0.05439,
-     "hi": 0.41596,
-     "zones": [
-      "US-TEN-TVA"
-     ],
-     "pue": [
-      1.09,
-      1.09,
-      1.09
-     ],
-     "chip": "tpu_v6e"
-    }
-   },
-   "spread": {
-    "name_only": 36.32,
-    "today": 34.48,
-    "full": 33.55
-   }
-  },
-  {
    "name": "Alibaba (Qwen)",
    "role": "maker",
    "main_model": "Qwen4-Max",
@@ -7214,6 +6979,241 @@
    }
   },
   {
+   "name": "Google (Gemini)",
+   "role": "maker",
+   "main_model": "Gemini 4 Carbon",
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/data-residency",
+     "quote": "These endpoints (like us-central1, europe-west1) ensure that ML processing remains entirely within the broader multi-regional or country jurisdiction associated with that region…",
+     "date": "2026-12-09",
+     "checked": "2026-12-24",
+     "note": "Lowered from 2: for Gemini models a regional endpoint only keeps ML processing within the country or US/EU multi-region, and the locations page says \"Endpoints don't guarantee data residency or in-region ML processing.\" Regional processing outside the US and EU needs Single Zone Provisioned Throughput. The Gemini app and consumer API give no location."
+    },
+    "pue": {
+     "g": 2,
+     "src": "https://datacenters.google/efficiency/",
+     "quote": "We report individual campus TTM PUE only for campuses with at least twelve months of data",
+     "checked": "2026-12-24",
+     "note": "Fleet 1.09 (2025) plus per-campus quarterly/TTM PUE; assurance of PUE not confirmed, so not 3."
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://sustainability.google/files/google-2026-environmental-report.pdf",
+     "quote": "Ironwood, our seventh-generation TPU",
+     "date": "2026-06",
+     "checked": "2026-12-24",
+     "note": "TPUs at fleet level only; no per-model or per-endpoint serving hardware."
+    },
+    "model_size": {
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "No parameter count published for Gemini 4 Carbon or any other Gemini model."
+    },
+    "per_request_energy": {
+     "g": 1,
+     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
+     "source_label": "Gemini Apps energy study",
+     "quote": "the median Gemini Apps text prompt uses 0.24 watt-hours (Wh) of energy, emits 0.03 grams of carbon dioxide equivalent (gCO2e), and consumes 0.26 milliliters",
+     "date": "2025-08",
+     "checked": "2026-12-24",
+     "note": "Method paper (arXiv 2508.15734) with the boundary, but no prompt length, so 1. May 2025 data, older than 12 months, not updated in the 2026 report.",
+     "evidence_kind": "product_statistic"
+    },
+    "accounting": {
+     "g": 3,
+     "src": "https://sustainability.google/files/google-2026-environmental-report.pdf",
+     "quote": "at least 80% CFE across 9 out of 22 grid regions",
+     "date": "2026-06",
+     "checked": "2026-12-24",
+     "note": "Hourly CFE (~65% global, 2025) by grid region, plus location- and market-based scope 2."
+    },
+    "water_embodied": {
+     "g": 2,
+     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
+     "quote": "consumes 0.26 milliliters (or about five drops) of water",
+     "date": "2025-08",
+     "checked": "2026-12-24",
+     "note": "Per-prompt water and embodied emissions included in CO2e; per-prompt figures are not assured (EY assures fleet metrics only)."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for Gemini 4 Carbon."
+    }
+   },
+   "scored": {
+    "location": 1,
+    "pue": 2,
+    "hardware": 1,
+    "model_size": 0.29,
+    "per_request_energy": 1,
+    "accounting": 3,
+    "water_embodied": 2,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "Gemini 4 Neon",
+     "weight": 0.4980181422458883,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "Gemini 3.8 Flash",
+     "weight": 0.22718735686003694,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "Gemma 4 31B",
+     "weight": 0.09639670913516836,
+     "grades": {
+      "model_size": 3,
+      "training": 0
+     }
+    },
+    {
+     "name": "Gemini 3 Flash Preview",
+     "weight": 0.0959121585310855,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "Gemini 4 Hydrogen",
+     "weight": 0.08248563322782092,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    }
+   ],
+   "published": 7,
+   "applicable": 8,
+   "points": 18.2,
+   "max_points": 54,
+   "own_models_estimable": false,
+   "published_figures": [
+    {
+     "what": "Median Gemini Apps text prompt, full boundary",
+     "wh": 0.24,
+     "g_co2e": 0.03,
+     "ml_water": 0.26,
+     "basis": "median Gemini Apps text prompt, May 2025, market-based; includes idle machines, host CPU/RAM and data-centre overhead",
+     "date": "2025-08-21",
+     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"
+    },
+    {
+     "what": "Median Gemini Apps text prompt, active accelerator only",
+     "wh": 0.1,
+     "g_co2e": 0.02,
+     "ml_water": 0.12,
+     "basis": "median Gemini Apps text prompt, May 2025, narrower accelerator-only boundary",
+     "date": "2025-08-21",
+     "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"
+    }
+   ],
+   "bars": {
+    "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00746,
+     "mid": 0.06854,
+     "hi": 0.27095,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "today": {
+     "energy_method": "Hardware-scaled InferenceX benchmark",
+     "lo": 0.00663,
+     "mid": 0.04257,
+     "hi": 0.22859,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.06,
+      1.09,
+      1.14
+     ]
+    },
+    "full": {
+     "energy_method": "Hardware-scaled InferenceX benchmark",
+     "lo": 0.0124,
+     "mid": 0.05439,
+     "hi": 0.41596,
+     "zones": [
+      "US-TEN-TVA"
+     ],
+     "pue": [
+      1.09,
+      1.09,
+      1.09
+     ],
+     "chip": "tpu_v6e"
+    }
+   },
+   "spread": {
+    "name_only": 36.32,
+    "today": 34.48,
+    "full": 33.55
+   }
+  },
+  {
    "name": "DeepSeek",
    "role": "maker",
    "main_model": "DeepSeek-V4-Pro",
@@ -7552,234 +7552,6 @@
     "name_only": 36.32,
     "today": 27.98,
     "full": 12.51
-   }
-  },
-  {
-   "name": "OpenAI",
-   "role": "maker",
-   "main_model": "GPT-6.3 Astra",
-   "grades": {
-    "location": {
-     "g": 1,
-     "src": "https://developers.openai.com/api/docs/guides/data-residency",
-     "quote": "In Australia, India, and Japan, `gpt-6-luna` supports regional processing.",
-     "checked": "2026-12-24",
-     "note": "Per-project regional processing at country level (also \"the United States and Europe (EEA + Switzerland)\" for listed endpoints); no region or site. Stargate sites are named but not tied to requests; the Dec 2026 paper's emissions cover US sites only."
-    },
-    "pue": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "PUE is an input in the December 2026 paper, with no value given. Its mean total and IT energy (2.9 and 2.5 Wh) imply about 1.16, but that is our calculation, so we don't grade it.",
-     "reviewed": {
-      "Inference energy and water report": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf"
-     }
-    },
-    "hardware": {
-     "g": 1,
-     "src": "https://openai.com/index/introducing-gpt-5-3-codex-spark/",
-     "quote": "Codex-Spark runs on Cerebras’ Wafer Scale Engine 3",
-     "date": "2026-02-12",
-     "checked": "2026-12-24",
-     "note": "Said of one small model. Another page says Codex on GPT-5.5 runs on NVIDIA GB200 and GB300. Nothing as clear for the main model."
-    },
-    "model_size": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "No parameter count published for GPT-6.3 Astra or the other GPT models in the API."
-    },
-    "per_request_energy": {
-     "g": 2,
-     "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
-     "source_label": "Inference energy and water report",
-     "quote": "In July 2026, median electricity use was 0.33 watt-hours per query, and median onsite water consumption was 0.002 milliliters per query.",
-     "date": "2026-12-09",
-     "checked": "2026-12-24",
-     "note": "Full method and boundary (all IT energy at a site allocated to requests, then PUE); a distribution of queries rather than a fixed prompt length. API traffic excluded.",
-     "evidence_kind": "product_statistic"
-    },
-    "accounting": {
-     "g": 1,
-     "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
-     "quote": "These reflect hourly average, location-based emissions… we do not account for renewable energy purchases",
-     "date": "2026-12-09",
-     "checked": "2026-12-24",
-     "note": "Hourly location-based per query (US only); market-based only for the Google-hosted subset, so not both methods; lower grade taken. No corporate inventory."
-    },
-    "water_embodied": {
-     "g": 2,
-     "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
-     "quote": "median onsite water consumption was 0.002 milliliters per query",
-     "date": "2026-12-09",
-     "checked": "2026-12-24",
-     "note": "Per-query direct and (US-only) indirect water; embodied impacts excluded; Watershed reviewed methodology only, not assurance."
-    },
-    "training": {
-     "g": 0,
-     "checked": "2026-12-24",
-     "note": "No training compute, energy or CO2e found for GPT-6.3 Astra."
-    }
-   },
-   "scored": {
-    "location": 1,
-    "pue": 0,
-    "hardware": 1,
-    "model_size": 0,
-    "per_request_energy": 2,
-    "accounting": 1,
-    "water_embodied": 2,
-    "training": 0
-   },
-   "mix": [
-    {
-     "name": "GPT-6 Luna",
-     "weight": 0.5961766115183053,
-     "grades": {
-      "model_size": 0,
-      "training": 0
-     }
-    },
-    {
-     "name": "GPT-6.2 Sol",
-     "weight": 0.18050999229242995,
-     "grades": {
-      "model_size": 0,
-      "training": 0
-     }
-    },
-    {
-     "name": "GPT-6.1 Sol",
-     "weight": 0.13707334788428105,
-     "grades": {
-      "model_size": 0,
-      "training": 0
-     }
-    },
-    {
-     "name": "GPT-6.1 Terra",
-     "weight": 0.08624004830498375,
-     "grades": {
-      "model_size": 0,
-      "training": 0
-     }
-    }
-   ],
-   "published": 5,
-   "applicable": 8,
-   "points": 17,
-   "max_points": 54,
-   "own_models_estimable": false,
-   "published_figures": [
-    {
-     "what": "Median ChatGPT/Codex query",
-     "wh": 0.33,
-     "g_co2e": 0.15,
-     "ml_water": 0.002,
-     "basis": "median ChatGPT/Codex query, July 2026, location-based hourly (US sites); water is direct onsite only (indirect US median 0.91 mL)",
-     "date": "2026-12-09",
-     "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf"
-    },
-    {
-     "what": "Mean ChatGPT/Codex query",
-     "wh": 2.9,
-     "g_co2e": 1.5,
-     "ml_water": 0.97,
-     "basis": "mean ChatGPT/Codex query, July 2026, location-based hourly (US sites); 2.5 Wh IT energy; water is direct only (indirect US mean 11 mL)",
-     "date": "2026-12-09",
-     "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf"
-    },
-    {
-     "what": "Average query (Altman blog)",
-     "wh": 0.34,
-     "g_co2e": null,
-     "ml_water": null,
-     "basis": "average query, no method; personal blog",
-     "date": "2025-06-10",
-     "src": "https://blog.samaltman.com/the-gentle-singularity"
-    }
-   ],
-   "bars": {
-    "name_only": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.00746,
-     "mid": 0.06854,
-     "hi": 0.27095,
-     "zones": [
-      "AU-NSW",
-      "DE",
-      "FI",
-      "FR",
-      "GB",
-      "IE",
-      "IN",
-      "JP",
-      "KR",
-      "NL",
-      "SE-SE3",
-      "SG",
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NW-BPAT",
-      "US-NW-PACW",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "today": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01013,
-     "mid": 0.07202,
-     "hi": 0.28342,
-     "zones": [
-      "US-CAL-CISO",
-      "US-CENT-SWPP",
-      "US-MIDA-PJM",
-      "US-MIDW-MISO",
-      "US-NE-ISNE",
-      "US-NW-BPAT",
-      "US-NW-NEVP",
-      "US-NW-PACE",
-      "US-NW-PACW",
-      "US-NY-NYIS",
-      "US-SE-SOCO",
-      "US-SW-AZPS",
-      "US-TEN-TVA",
-      "US-TEX-ERCO"
-     ],
-     "pue": [
-      1.1,
-      1.25,
-      1.54
-     ]
-    },
-    "full": {
-     "energy_method": "Matched InferenceX benchmark",
-     "lo": 0.01648,
-     "mid": 0.04591,
-     "hi": 0.20517,
-     "zones": [
-      "US-MIDA-PJM"
-     ],
-     "pue": [
-      1.17,
-      1.17,
-      1.17
-     ],
-     "chip": "b200"
-    }
-   },
-   "spread": {
-    "name_only": 36.32,
-    "today": 27.98,
-    "full": 12.45
    }
   },
   {
@@ -8467,6 +8239,234 @@
     "name_only": 36.32,
     "today": 36.32,
     "full": 12.56
+   }
+  },
+  {
+   "name": "OpenAI",
+   "role": "maker",
+   "main_model": "GPT-6.3 Astra",
+   "grades": {
+    "location": {
+     "g": 1,
+     "src": "https://developers.openai.com/api/docs/guides/data-residency",
+     "quote": "In Australia, India, and Japan, `gpt-6-luna` supports regional processing.",
+     "checked": "2026-12-24",
+     "note": "Per-project regional processing at country level (also \"the United States and Europe (EEA + Switzerland)\" for listed endpoints); no region or site. Stargate sites are named but not tied to requests; the Dec 2026 paper's emissions cover US sites only."
+    },
+    "pue": {
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "PUE is an input in the December 2026 paper, with no value given. Its mean total and IT energy (2.9 and 2.5 Wh) imply about 1.16, but that is our calculation, so we don't grade it.",
+     "reviewed": {
+      "Inference energy and water report": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf"
+     }
+    },
+    "hardware": {
+     "g": 1,
+     "src": "https://openai.com/index/introducing-gpt-5-3-codex-spark/",
+     "quote": "Codex-Spark runs on Cerebras’ Wafer Scale Engine 3",
+     "date": "2026-02-12",
+     "checked": "2026-12-24",
+     "note": "Said of one small model. Another page says Codex on GPT-5.5 runs on NVIDIA GB200 and GB300. Nothing as clear for the main model."
+    },
+    "model_size": {
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "No parameter count published for GPT-6.3 Astra or the other GPT models in the API."
+    },
+    "per_request_energy": {
+     "g": 1,
+     "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
+     "source_label": "Inference energy and water report",
+     "quote": "In July 2026, median electricity use was 0.33 watt-hours per query, and median onsite water consumption was 0.002 milliliters per query.",
+     "date": "2026-12-09",
+     "checked": "2026-12-24",
+     "note": "Full method and boundary (all IT energy at a site allocated to requests, then PUE), but it does not say how many tokens a typical query has, so 1. API traffic excluded.",
+     "evidence_kind": "product_statistic"
+    },
+    "accounting": {
+     "g": 1,
+     "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
+     "quote": "These reflect hourly average, location-based emissions… we do not account for renewable energy purchases",
+     "date": "2026-12-09",
+     "checked": "2026-12-24",
+     "note": "Hourly location-based per query (US only); market-based only for the Google-hosted subset, so not both methods; lower grade taken. No corporate inventory."
+    },
+    "water_embodied": {
+     "g": 2,
+     "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
+     "quote": "median onsite water consumption was 0.002 milliliters per query",
+     "date": "2026-12-09",
+     "checked": "2026-12-24",
+     "note": "Per-query direct and (US-only) indirect water; embodied impacts excluded; Watershed reviewed methodology only, not assurance."
+    },
+    "training": {
+     "g": 0,
+     "checked": "2026-12-24",
+     "note": "No training compute, energy or CO2e found for GPT-6.3 Astra."
+    }
+   },
+   "scored": {
+    "location": 1,
+    "pue": 0,
+    "hardware": 1,
+    "model_size": 0,
+    "per_request_energy": 1,
+    "accounting": 1,
+    "water_embodied": 2,
+    "training": 0
+   },
+   "mix": [
+    {
+     "name": "GPT-6 Luna",
+     "weight": 0.5961766115183053,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "GPT-6.2 Sol",
+     "weight": 0.18050999229242995,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "GPT-6.1 Sol",
+     "weight": 0.13707334788428105,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    },
+    {
+     "name": "GPT-6.1 Terra",
+     "weight": 0.08624004830498375,
+     "grades": {
+      "model_size": 0,
+      "training": 0
+     }
+    }
+   ],
+   "published": 5,
+   "applicable": 8,
+   "points": 13,
+   "max_points": 54,
+   "own_models_estimable": false,
+   "published_figures": [
+    {
+     "what": "Median ChatGPT/Codex query",
+     "wh": 0.33,
+     "g_co2e": 0.15,
+     "ml_water": 0.002,
+     "basis": "median ChatGPT/Codex query, July 2026, location-based hourly (US sites); water is direct onsite only (indirect US median 0.91 mL)",
+     "date": "2026-12-09",
+     "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf"
+    },
+    {
+     "what": "Mean ChatGPT/Codex query",
+     "wh": 2.9,
+     "g_co2e": 1.5,
+     "ml_water": 0.97,
+     "basis": "mean ChatGPT/Codex query, July 2026, location-based hourly (US sites); 2.5 Wh IT energy; water is direct only (indirect US mean 11 mL)",
+     "date": "2026-12-09",
+     "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf"
+    },
+    {
+     "what": "Average query (Altman blog)",
+     "wh": 0.34,
+     "g_co2e": null,
+     "ml_water": null,
+     "basis": "average query, no method; personal blog",
+     "date": "2025-06-10",
+     "src": "https://blog.samaltman.com/the-gentle-singularity"
+    }
+   ],
+   "bars": {
+    "name_only": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.00746,
+     "mid": 0.06854,
+     "hi": 0.27095,
+     "zones": [
+      "AU-NSW",
+      "DE",
+      "FI",
+      "FR",
+      "GB",
+      "IE",
+      "IN",
+      "JP",
+      "KR",
+      "NL",
+      "SE-SE3",
+      "SG",
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NW-BPAT",
+      "US-NW-PACW",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "today": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.01013,
+     "mid": 0.07202,
+     "hi": 0.28342,
+     "zones": [
+      "US-CAL-CISO",
+      "US-CENT-SWPP",
+      "US-MIDA-PJM",
+      "US-MIDW-MISO",
+      "US-NE-ISNE",
+      "US-NW-BPAT",
+      "US-NW-NEVP",
+      "US-NW-PACE",
+      "US-NW-PACW",
+      "US-NY-NYIS",
+      "US-SE-SOCO",
+      "US-SW-AZPS",
+      "US-TEN-TVA",
+      "US-TEX-ERCO"
+     ],
+     "pue": [
+      1.1,
+      1.25,
+      1.54
+     ]
+    },
+    "full": {
+     "energy_method": "Matched InferenceX benchmark",
+     "lo": 0.01648,
+     "mid": 0.04591,
+     "hi": 0.20517,
+     "zones": [
+      "US-MIDA-PJM"
+     ],
+     "pue": [
+      1.17,
+      1.17,
+      1.17
+     ],
+     "chip": "b200"
+    }
+   },
+   "spread": {
+    "name_only": 36.32,
+    "today": 27.98,
+    "full": 12.45
    }
   },
   {

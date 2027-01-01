@@ -109,7 +109,10 @@ def _boundary_transparency(raw_co: dict[str, Any], zones_entry: dict[str, Any]) 
     pue_cat = str(raw_cat) if raw_cat in {"PUE_1", "PUE_2", "PUE_3"} else "undisclosed"
     pue_disclosed = isinstance(pue_g, int) and pue_g >= 2
 
-    if isinstance(req_g, int) and req_g >= 2:
+    if stated := raw_co.get("request_boundary"):
+        # A published method can still earn grade 1, when the length of the request is missing.
+        req_boundary = str(stated)
+    elif isinstance(req_g, int) and req_g >= 2:
         if "2508.15734" in req_blob or ("idle" in req_blob and "pue" in req_blob):
             req_boundary = "point_a_incl_idle"
         else:

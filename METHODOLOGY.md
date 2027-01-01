@@ -153,11 +153,12 @@ A maker's size and training grades are averages over the models people use, beca
 - A maker listed on fewer than five days, or with less than half of its counted use graded, is scored on its main model. The page says so.
 - OpenRouter lists the 50 most used models each day. It misses use through a maker's own apps and API, so its mix can differ from the maker's total traffic.
 
-Four kinds of evidence are easy to grade unevenly, so each has a fixed rule. All rules are in [`data/disclosure.json`](./data/disclosure.json).
+Five kinds of evidence are easy to grade unevenly, so each has a fixed rule. All rules are in [`data/disclosure.json`](./data/disclosure.json).
 
 | Question | Rule | Examples |
 |---|---|---|
 | Where do requests run? | Grade 2 needs a region the caller can pick for the shared, pay-per-token service. A list of sites, a region choice only for dedicated servers, or a whole country earns 1. | Azure earns 2. Crusoe, Nebius and Databricks earn 1. |
+| Does a figure per query for a whole product earn grade 2? | Only if it states what was measured and how long the prompt or reply was. A published method without the length earns 1. | Google and OpenAI earn 1. |
 | Does a company's own benchmark count as request energy? | Yes, at grade 2, if it ran on the company's production setup and states what was measured and the prompt length. A modelled estimate earns at most 1. | Crusoe earns 2. Azure earns 1. |
 | Does an energy figure in the API reply earn full marks? | Only if it comes from power readings of the hardware that served the request. A figure worked out from an assumed power and the time taken is a modelled estimate, so it earns 1. | Neuralwatt earns 3. GreenPT earns 1. |
 | Does a company-wide total count for water or equipment emissions? | Only if it covers data centres or states their share. | Nebius earns 1. Cloudflare and NVIDIA earn 0. |

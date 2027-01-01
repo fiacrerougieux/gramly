@@ -1,7 +1,7 @@
 {
  "_meta": {
   "version": "1.0",
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-01",
   "scope": "Public, linkable documents by the company itself. Third-party estimates and press reports do not earn grades.",
   "rubric": {
    "location": [
@@ -30,8 +30,8 @@
    ],
    "per_request_energy": [
     "nothing",
-    "one headline figure",
-    "published method (boundary, prompt length)",
+    "a figure",
+    "a figure with its boundary and prompt length",
     "API energy allocated from serving hardware readings"
    ],
    "accounting": [
@@ -57,6 +57,7 @@
    "When unsure between two grades, the lower.",
    "Location counts where requests to the shared, pay-per-token service run. A list of sites that is not tied to that service, or a region choice only for dedicated servers, earns 1. A region the caller can pick for the shared service earns 2. Example: Azure's regional deployments earn 2; Crusoe's list of data centres earns 1.",
    "A place that spans a country or several countries earns 1, even when the caller can pick it. Where data is stored does not count if requests can run elsewhere. Example: Databricks keeps requests within an area such as Europe, so it earns 1.",
+   "Grade 2 for request energy needs both the boundary and the length of the prompt or reply the figure stands for. A typical query for a whole product, with no token count, earns 1 even when the method is published in full. Example: Google's and OpenAI's figures per query earn 1.",
    "A company's own benchmark counts as published request energy at grade 2 if it ran on the company's production setup and states what was measured and the prompt length. Say in the note that it is not live traffic. A modelled estimate or a study of other hardware earns at most 1. Example: Crusoe's GPU-only benchmark earns 2; Azure's research estimate earns 1.",
    "An energy figure returned with each reply earns 3 only if it comes from power readings of the hardware that served the request. Sharing a reading among requests that ran together is allowed; say in the note how it is shared and what it leaves out. A figure worked out from an assumed power and the time taken is a modelled estimate, so it earns 1. Example: Neuralwatt earns 3; GreenPT earns 1.",
    "A water or equipment-emissions total counts only if it covers data centres, or states their share. A company-wide total without that share earns 0. Example: Nebius's data-centre water total earns 1; Cloudflare's and NVIDIA's company-wide totals earn 0.",
@@ -86,6 +87,7 @@
   "Google (Gemini)": {
    "role": "maker",
    "zones_key": "Google AI Studio",
+   "request_boundary": "point_a_incl_idle",
    "grades": {
     "location": {
      "g": 1,
@@ -116,12 +118,12 @@
      "note": "No parameter count published for Gemini 4 Carbon or any other Gemini model."
     },
     "per_request_energy": {
-     "g": 2,
+     "g": 1,
      "src": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference",
      "quote": "the median Gemini Apps text prompt uses 0.24 watt-hours (Wh) of energy, emits 0.03 grams of carbon dioxide equivalent (gCO2e), and consumes 0.26 milliliters",
      "date": "2025-08",
      "checked": "2026-12-24",
-     "note": "Method paper (arXiv 2508.15734) with boundary; prompt length not given in tokens, so a strict reading gives 1. May 2025 data, older than 12 months, not updated in the 2026 report.",
+     "note": "Method paper (arXiv 2508.15734) with the boundary, but no prompt length, so 1. May 2025 data, older than 12 months, not updated in the 2026 report.",
      "source_label": "Gemini Apps energy study",
      "evidence_kind": "product_statistic"
     },
@@ -185,6 +187,13 @@
      "from": 2,
      "to": 1,
      "note": "Quote check: Vertex docs commit Gemini ML processing to country/multi-region, not the named region."
+    },
+    {
+     "date": "2027-01-01",
+     "criterion": "per_request_energy",
+     "from": 2,
+     "to": 1,
+     "note": "The paper gives the boundary but not the length of the median prompt. Grade 2 needs both. Google's figure has not changed."
     }
    ],
    "main_model": {
@@ -361,6 +370,7 @@
    "country_zones": [
     "@US"
    ],
+   "request_boundary": "published_method",
    "grades": {
     "location": {
      "g": 1,
@@ -388,12 +398,12 @@
      "note": "No parameter count published for GPT-6.3 Astra or the other GPT models in the API."
     },
     "per_request_energy": {
-     "g": 2,
+     "g": 1,
      "src": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
      "quote": "In July 2026, median electricity use was 0.33 watt-hours per query, and median onsite water consumption was 0.002 milliliters per query.",
      "date": "2026-12-09",
      "checked": "2026-12-24",
-     "note": "Full method and boundary (all IT energy at a site allocated to requests, then PUE); a distribution of queries rather than a fixed prompt length. API traffic excluded.",
+     "note": "Full method and boundary (all IT energy at a site allocated to requests, then PUE), but it does not say how many tokens a typical query has, so 1. API traffic excluded.",
      "source_label": "Inference energy and water report",
      "evidence_kind": "product_statistic"
     },
@@ -473,6 +483,13 @@
      "from": null,
      "to": 7,
      "note": "First graded."
+    },
+    {
+     "date": "2027-01-01",
+     "criterion": "per_request_energy",
+     "from": 2,
+     "to": 1,
+     "note": "The paper gives the boundary but not how many tokens a typical query has. Grade 2 needs both. OpenAI's figure has not changed."
     }
    ],
    "main_model": {

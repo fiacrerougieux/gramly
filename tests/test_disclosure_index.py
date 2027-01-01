@@ -185,6 +185,12 @@ class DisclosureIndexTests(unittest.TestCase):
         self.assertEqual(chutes["tier"], "F")
         self.assertEqual(google["boundary_transparency"]["per_request_boundary"], "point_a_incl_idle")
         self.assertEqual(google["boundary_transparency"]["boundary_score"], 2)
+        # Without a prompt length the figure earns grade 1, but the boundary is still published.
+        openai = next(c for c in index["companies"] if c["name"] == "OpenAI")
+        self.assertEqual(openai["boundary_transparency"]["per_request_boundary"], "published_method")
+        for company in (google, openai):
+            self.assertEqual(company["grades"]["per_request_energy"]["g"], 1)
+            self.assertNotIn("per-token meter boundary", company["boundary_transparency"]["rfp_question"])
         for hw in index["hardware"]:
             self.assertIn(hw["rack_profile"], {"air_node", "liquid_orv3", "tpu_pod"})
 
