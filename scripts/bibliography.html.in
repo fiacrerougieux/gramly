@@ -3,7 +3,7 @@
 <h1>The papers behind Gramly</h1>
 <p>@BIB_NOTED@ papers, grouped by the question they answer. Some feed our estimates, some test them and some are background, and each note says which. If you’re short of time, stick to the @BIB_FULL@ with a “Read it for” line. They teach you more than one number.</p>
 <p>Most summaries come from the abstracts, written with help from AI, so read a paper before you quote it.</p>
-<p class="tools"><a href="./bibliography.bib" download>Download for Zotero (BibTeX)</a>: these, and @BIB_OTHERS@ more from our research notes.</p>
+<p class="tools"><a href="./bibliography.bib" download>Download for Zotero (BibTeX)</a>: these, @BIB_OTHERS@ more from our research notes, and @BIB_FOUND@ we haven’t used yet.</p>
 </header>
 <main class="bib">
 <div class="find" id="find" hidden>
@@ -43,6 +43,7 @@
 @BIB_THEMES@
 <h2 id="about">About this list</h2>
 <p>Most of these are preprints, so they may not have been peer reviewed. Another @BIB_OTHERS@ papers appear only in our research notes. They’re listed by title at the end of each group.</p>
+<p>We found @BIB_FOUND@ more in a search on 1 January 2027 and haven’t used them yet. No estimate or grade depends on them. Where there’s no summary, we couldn’t read the abstract.</p>
 <p>This page covers papers. Company reports, datasets and standards are cited next to each grade in <a href="./disclosure-index.html">All the data</a> and in <a href="https://github.com/fiacrerougieux/gramly/blob/main/DATA_LICENSES.md">our list of data sources</a>.</p>
 </main>
 <script src="./@BIB_SCRIPT@"></script>

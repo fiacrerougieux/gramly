@@ -1,7 +1,9 @@
 """The papers on docs/bibliography.html and in docs/bibliography.bib, from data/bibliography.json.
 
 scripts/build_notes.py writes both files. To add a paper, add it to data/bibliography.json with a theme.
-Papers with says and use get a note. The others, which only research_notes/ cites, are listed by title.
+Papers with says and use get a note. Papers with found are ones we haven't used yet, listed with a gist if we could read the
+abstract. Once we use one, replace found and gist with says, use, kind and see. The others, which only research_notes/ cites,
+are listed by title.
 """
 from __future__ import annotations
 
@@ -80,15 +82,25 @@ def entry(paper: dict[str, Any], label: str) -> str:
 
 
 def short(paper: dict[str, Any]) -> str:
-    return f'<li><a href="{link(paper)}">{escape(paper["title"])}</a> <span>{escape(people(paper))}, {paper["year"]}</span></li>'
+    free = f' <span><a href="https://arxiv.org/abs/{paper["arxiv"]}">Free copy</a></span>' if "arxiv" in paper else ""
+    gist = f'<p>{escape(paper["gist"])}</p>' if "gist" in paper else ""
+    return f'<li><a href="{link(paper)}">{escape(paper["title"])}</a> <span>{escape(people(paper))}, {paper["year"]}</span>{free}{gist}</li>'
+
+
+def folded(papers: list[dict[str, Any]], label: str) -> str:
+    """Papers without a full note. The label follows the count, and search shows it too."""
+    if not papers:
+        return ""
+    return (f'<details class="more"><summary data-label="{escape(label, quote=True)}">{len(papers)} {escape(label)}</summary>'
+            f'<ul>{"".join(map(short, papers))}</ul></details>')
 
 
 def theme(t: dict[str, str], papers: list[dict[str, Any]]) -> str:
     mine = [p for p in papers if p["theme"] == t["id"]]
     noted = [p for p in mine if "says" in p]
-    rest = sorted((p for p in mine if "says" not in p), key=lambda p: (-p["year"], p["title"]))
-    more = (f'<details class="more"><summary>{len(rest)} more in our research notes, by title only</summary><ul>{"".join(map(short, rest))}</ul></details>'
-            if rest else "")
+    found = [p for p in mine if "found" in p]
+    rest = sorted((p for p in mine if "says" not in p and "found" not in p), key=lambda p: (-p["year"], p["title"]))
+    more = folded(found, "we\u2019ve found but not used yet") + folded(rest, "more in our research notes, by title only")
     return (f'<section class="theme" aria-labelledby="{t["id"]}"><div class="title"><h2 id="{t["id"]}">{escape(t["question"])}</h2><span class="tally">{len(noted)} papers</span></div>\n<p>{escape(t["intro"])}</p>\n'
             f'{listed(noted, t["label"])}{more}</section>')
 
@@ -116,8 +128,9 @@ def values() -> dict[str, Any]:
     doc = load()
     papers = doc["papers"]
     noted = sum("says" in p for p in papers)
+    found = sum("found" in p for p in papers)
     return {"BIB_START": start(papers), "BIB_CONTENTS": contents(doc["themes"]), "BIB_FULL": sum("read" in p for p in papers), "BIB_THEMES": "\n".join(theme(t, papers) for t in doc["themes"]),
-            "BIB_NOTED": noted, "BIB_OTHERS": len(papers) - noted, "BIB_TOTAL": len(papers)}
+            "BIB_NOTED": noted, "BIB_FOUND": found, "BIB_OTHERS": len(papers) - noted - found, "BIB_TOTAL": len(papers)}
 
 
 def bibtex(papers: list[dict[str, Any]]) -> str:
@@ -145,4 +158,4 @@ def bibtex(papers: list[dict[str, Any]]) -> str:
             fields |= {"eprint": p["id"], "archivePrefix": "arXiv"}
         fields["keywords"] = p["theme"]
         out.append(f"@{'article' if p.get('venue') else 'misc'}{{{key},\n" + "".join(f"  {k} = {{{v}}},\n" for k, v in fields.items()) + "}\n")
-    return "% Papers used or cited by Gramly. Written by scripts/build_notes.py from data/bibliography.json.\n\n" + "\n".join(out)
+    return "% Papers Gramly uses, cites or plans to look at. Written by scripts/build_notes.py from data/bibliography.json.\n\n" + "\n".join(out)

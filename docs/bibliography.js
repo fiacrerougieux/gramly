@@ -18,7 +18,7 @@
   let timer;
 
   function status(found, listed, searching) {
-    $('count').textContent = !searching ? '' : found ? `${found} ${found === 1 ? 'paper matches' : 'papers match'}${listed ? `, ${listed} by title only` : ''}.` : 'No papers match. Try a shorter word or an author’s name.';
+    $('count').textContent = !searching ? '' : found ? `${found} ${found === 1 ? 'paper matches' : 'papers match'}${listed ? `, ${listed} without a full note` : ''}.` : 'No papers match. Try a shorter word or an author’s name.';
   }
 
   function show() {
@@ -29,12 +29,13 @@
     for (const li of [...papers, ...others]) li.hidden = !match(li);
     main.classList.toggle('searching', filtering);
     for (const section of sections) {
-      const more = section.querySelector('.more');
-      const left = more ? more.querySelectorAll('li:not([hidden])').length : 0;
-      if (more) {
+      let left = 0;
+      for (const more of section.querySelectorAll('.more')) {
         const summary = more.querySelector('summary');
-        summary.textContent = filtering ? `${left} in our research notes, by title only` : summaries.get(summary);
-        more.hidden = !left;
+        const here = more.querySelectorAll('li:not([hidden])').length;
+        left += here;
+        summary.textContent = filtering ? `${here} ${summary.dataset.label.replace(/^more /, '')}` : summaries.get(summary);
+        more.hidden = !here;
         if (filtering) more.open = true;
         else if (more.dataset.searched) more.open = false;
         more.dataset.searched = filtering ? '1' : '';

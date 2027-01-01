@@ -32,7 +32,7 @@ class Bibliography(unittest.TestCase):
             files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
         except (OSError, subprocess.CalledProcessError):
             self.skipTest("needs a git checkout")
-        known = {p["id"] for p in self.papers} | set(self.doc["_meta"]["not_listed"])
+        known = {p["id"] for p in self.papers} | {p["arxiv"] for p in self.papers if "arxiv" in p} | set(self.doc["_meta"]["not_listed"])
         missing = {}
         for name in files:
             path = ROOT / name
@@ -52,6 +52,8 @@ class Bibliography(unittest.TestCase):
                 self.assertTrue(p["title"] and p["authors"])
                 self.assertLessEqual(len(p["authors"]), p["author_count"])
                 self.assertEqual("says" in p, "use" in p)
+                self.assertFalse("found" in p and "says" in p, "a paper we use is no longer one to look at")
+                self.assertTrue("found" in p or "gist" not in p)
                 if "says" in p:
                     self.assertIn(p["kind"], bibliography.KINDS)
                     self.assertIn(NAMED.get(p["id"], p["id"]), (ROOT / p["see"]).read_text(encoding="utf-8"), p["see"])
@@ -64,7 +66,9 @@ class Bibliography(unittest.TestCase):
         for anchor in re.findall(r'href="#([^"]+)"', page):
             self.assertIn(anchor, ids)
         self.assertEqual(page.count('<li id="p-'), self.values["BIB_NOTED"])
-        self.assertEqual(self.values["BIB_NOTED"] + self.values["BIB_OTHERS"], len(self.papers))
+        self.assertEqual(self.values["BIB_NOTED"] + self.values["BIB_OTHERS"] + self.values["BIB_FOUND"], len(self.papers))
+        for p in self.papers:
+            self.assertIn(f'href="{bibliography.link(p)}"', page)
         self.assertIn("&lt;b&gt;", bibliography.short({"id": "1", "title": "<b>", "authors": ["A, B"], "author_count": 1, "year": 2026}))
 
     def test_bibtex_has_one_unique_key_a_paper(self):
