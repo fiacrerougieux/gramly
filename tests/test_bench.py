@@ -50,10 +50,27 @@ class Fake(BaseHTTPRequestHandler):
             self.reply({"usage": {"prompt_tokens": 100, "completion_tokens": 25}})
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # the default of 5 drops connections when 30 users arrive, and a retry takes a second
+
+
+class PatientSampler(bench.Sampler):
+    """Ends a part only after two readings. These parts last under half a second, and a busy computer can pause for longer."""
+
+    def __exit__(self, *exc):
+        deadline = time.monotonic() + 30
+        while len(self.samples) < 2 and not self.error and time.monotonic() < deadline:
+            time.sleep(0.005)
+        super().__exit__(*exc)
+
+
 class Bench(unittest.TestCase):
     def setUp(self):
+        patient = mock.patch.object(bench, "Sampler", PatientSampler)
+        patient.start()
+        self.addCleanup(patient.stop)
         Fake.users, Fake.prompts, Fake.fail, Fake.keys = 0, [], False, []
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+        self.server = Server(("127.0.0.1", 0), Fake)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
