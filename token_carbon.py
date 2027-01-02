@@ -129,9 +129,9 @@ AGENTIC_SINGLE_STREAM_IT_TO_GPU = (1.70, 2.10, 5.00)
 # Sisyphus arXiv:2612.31724: 13.1-67.3% SWE-Agent, 26.2-50.3% OpenCode) and execution-idle power floor
 # (KTH thesis: ~50% GPU peak with weights resident in HBM; 8xH100 node ~24.5% bare idle; mid 40%).
 EXECUTION_IDLE_POWER_FLOOR_GPU = 0.40
-# Our assumption for a Gaudi waiting with a model loaded, not a reading. xPU-athalon (arXiv:2604.10852) measured idle
-# power at 30% of TDP on Gaudi and 20% on GPUs, without saying a model was loaded. We assume 40% for a loaded GPU, so the
-# mid sits between the Gaudi reading (30%) and that 40% scaled by 30/20 (60%). The low edge is the reading itself.
+# Our assumption for Gaudi 2 and 3 while they wait, not a reading. xPU-athalon (arXiv:2604.10852, Figure 8) measured the
+# first Gaudi at 30% of TDP between steps of a Llama 3.1 8B run, and GPUs at 20%. Our GPU figure above is 40%, also higher
+# than that paper's, so we keep the Gaudi mid above it. The low edge is the paper's reading.
 GAUDI_IDLE_FLOOR = 0.45
 GAUDI_IDLE_FLOOR_BAND = (0.30, GAUDI_IDLE_FLOOR, 0.65)
 SPECULATIVE_MODES: frozenset[str] = frozenset({"none", "mtp", "eagle", "draft_model"})

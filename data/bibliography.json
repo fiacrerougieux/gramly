@@ -892,7 +892,7 @@
    "theme": "hardware",
    "kind": "measured",
    "says": "Puts Cerebras, SambaNova, Groq, Gaudi and Google chips next to GPUs. Idle chips drew 30% of their power limit on Gaudi, 40% on SambaNova and 80% on Cerebras, against 20% on GPUs.",
-   "use": "Our idle power for Cerebras and SambaNova comes from here. For a Gaudi waiting with a model loaded we assume 45%, with the paper’s 30% as the low end.",
+   "use": "Our idle power for Cerebras and SambaNova comes from here. It tested the first Gaudi. For the newer ones we assume 45% while they wait, with the paper’s 30% as the low end.",
    "see": "reports/Non-GPU accelerators.md",
    "read": "how very different chips compare in one study.",
    "lead": true,
@@ -4914,7 +4914,7 @@
    "year": 2026,
    "theme": "hardware",
    "kind": "measured",
-   "says": "How fast four NVIDIA GPUs answer one request at a time. The small L4 reached 81% of the speed its memory allows, and the H100 27%. It measured speed, not energy.",
+   "says": "How fast four NVIDIA GPUs answer one request at a time. With short prompts, the small L4 reached 81% of the speed its memory allows, and the H100 27%. It measured speed, not energy.",
    "use": "We use it for the L4 and L40S, which we only offer as options.",
    "see": "data/opt_in_hardware.json"
   },
