@@ -25,7 +25,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "eda3e9b8810546fa3052bf6bf883f62333d5a9584193ba3f30df7146fc7553ac",
+      "sha256": "a10feeee27dc2b35d0e7e8cf9e74bfc50fcebebf7274e422dcb742ddb946f93a",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {

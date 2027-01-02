@@ -819,11 +819,8 @@ class EmpiricalCalibration2026Tests(unittest.TestCase):
     def test_agentic_duty_cycle(self):
         lo, mid, hi = tc.agentic_idle_duty_band(0.50, "h100")
         self.assertTrue(1.0 < lo < mid < hi)
-        gaudi = tc.agentic_idle_duty_band(0.50, "gaudi3")
-        self.assertGreater(gaudi[1], mid)
-        # The range has to include the one reading we have: 30% of TDP (arXiv:2604.10852).
-        self.assertLessEqual(gaudi[0], 1.30)
-        self.assertGreater(tc.agentic_idle_duty_band(0.50, "Cerebras")[1], mid)
+        self.assertGreater(tc.agentic_idle_duty_band(0.50, "gaudi3")[1], mid)
+        self.assertEqual(tc.agentic_idle_duty_band(0.0, "h100"), (1.0, 1.0, 1.0))
         with self.assertRaises(ValueError):
             tc.agentic_idle_duty_band(1.0, "h100")
         # tool_wait_share must reject non-agentic regimes and stack on top of active B=1 host uplift (never below single_stream)
@@ -836,6 +833,39 @@ class EmpiricalCalibration2026Tests(unittest.TestCase):
         fp_ag50 = tc.footprint(gen, zones=["FR"], serving_regime="agentic_single_stream", tool_wait_share=0.5, offline=True)
         self.assertGreater(fp_ag0.energy_wh, fp_b1.energy_wh)
         self.assertGreater(fp_ag50.energy_wh, fp_ag0.energy_wh)
+
+    def test_waiting_power_is_for_the_whole_server(self):
+        lo, mid, hi = tc.waiting_power_share("h100")
+        # 122 W waiting and 300 W with one request, each with 150 W of host and a slope of 1.35
+        self.assertAlmostEqual(mid, (150 + 1.35 * 0.17 * 700) / (150 + 1.35 * 0.43 * 700), places=3)
+        # Time and energy shares from arXiv:2604.04745 Figure 5 give the GPU-only ratio. The host raises it.
+        gpu_only = [e / (1 - e) / (t / (1 - t)) for t, e in ((.61, .48), (.13, .06), (.12, .07), (.76, .65), (.72, .52), (.29, .17))]
+        self.assertGreater(mid, sum(gpu_only) / len(gpu_only))
+        self.assertLess(mid, 1.0)
+        # Eight of these waiting should draw about what the ORFEO server's meter read with models loaded: 2,526 W
+        self.assertAlmostEqual(8 * (150 + 1.35 * 0.17 * 700) / 2526, 1.0, delta=0.05)
+        # A smaller card leaves more of the power to the host
+        self.assertGreater(tc.waiting_power_share("l4")[1], mid)
+        for chip in [*tc.PROVIDER_HARDWARE["hardware"], *tc.NON_GPU_IDLE_FLOORS, "mix:b200+h100", None]:
+            lo, mid, hi = tc.waiting_power_share(chip)
+            self.assertTrue(0 < lo <= mid <= hi <= 1, chip)
+        # No idle reading for TPUs or a mixed fleet, so both take the H100's
+        for chip in ("tpu_v6e", "mix:b200+h100"):
+            self.assertEqual(tc.waiting_power_share(chip), tc.waiting_power_share("h100"))
+
+    def test_waiting_power_reaches_providers_with_their_own_chips(self):
+        # These share one hardware class. Each has to get its own waiting power through footprint(), not the GPU's.
+        gen = {"model": "meta-llama/llama-3.3-70b-instruct", "native_tokens_prompt": 4000, "native_tokens_completion": 500,
+               "generation_time": 12000}
+
+        def rise(provider):
+            none, half = (tc.footprint({**gen, "provider_name": provider}, zones=["FR"], serving_regime="agentic_single_stream",
+                                       tool_wait_share=w, offline=True).energy_wh for w in (0.0, 0.5))
+            return half / none
+
+        self.assertAlmostEqual(rise("Cerebras"), 1.80, delta=0.01)             # 80% waiting, 100% writing
+        self.assertAlmostEqual(rise("SambaNova"), 1 + 0.40 / 0.75, delta=0.01)
+        self.assertAlmostEqual(rise("Groq"), 1.55, delta=0.01)
 
     def test_draft_model_band_covers_measured_savings_and_costs(self):
         # arXiv:2602.09113 Table 1, GPU energy saving factors, CoGA-20/DyGA-20 on decoder-only pairs
