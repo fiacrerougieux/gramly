@@ -1,0 +1,64 @@
+<header id="main-content" tabindex="-1">
+<p class="kicker">Gramly notes</p>
+<h1>Do fewer bits use less electricity?</h1>
+<p>Usually, but not always. Hosts often store a model in 8 or 4 bits for each number instead of 16, so there is less to read for every word. On one large model, 8 bits used @BITS_QWEN_BUSY@ energy than 16 with 256 requests at once, and @BITS_QWEN_QUIET@ with only 8.</p>
+</header>
+<main>
+<h2 id="bits">What are the bits?</h2>
+<p>A model is a long list of numbers, called weights. Each one can be stored precisely in 16 bits, or rounded to fit in 8 or 4. Qwen3 235B has 235 billion of them, so it takes about @BITS_16_GB@ GB at 16 bits, @BITS_8_GB@ GB at 8 and @BITS_4_GB@ GB at 4. This is called quantisation.</p>
+<p>A smaller model has two advantages. The chip reads less for each token, and the model fits on fewer GPUs. But the chip may have to convert the numbers before it can use them, and that is work too.</p>
+
+<h2 id="load">It depends on the model and on how busy the server is</h2>
+<p>The ML.ENERGY benchmark ran two large models in both formats. We compared each 8-bit run with the 16-bit run for the same number of requests, on half as many GPUs, because the model is half the size.</p>
+<figure>
+<h3>The expert model only saves once enough people share it</h3>
+<p>GPU energy per token at 8 bits, as a percentage of the same model at 16 bits. Above 100%, fewer bits cost more.</p>
+<div class="keys"><span><i class="use"></i>Less than 16 bits</span><span><i class="lost"></i>More than 16 bits</span></div>
+@FIG_BITS_LOAD@
+<figcaption>NVIDIA B200 GPUs answering chat requests with vLLM 0.11.1. Qwen went from 4 GPUs to 2, Llama from 8 to 4. One run for each setup, GPU power only. Readings: <a href="https://ml.energy/leaderboard">ML.ENERGY Benchmark v3</a>, Apache-2.0. The percentages are ours.</figcaption>
+</figure>
+<p>Llama saved @BITS_LLAMA_LEAST@ to @BITS_LLAMA_MOST@ at every load. Qwen, which splits its weights into <a href="./inside.html#experts">experts</a>, needed somewhere between 16 and 32 requests at once to come out ahead. On H100s it also used @BITS_H100_QUIET@ with 8 requests.</p>
+<p>Fewer GPUs are a big part of the saving. When Qwen kept all eight H100s, 8 bits used @BITS_SAME_QUIET@ with 8 requests, and only @BITS_SAME_BUSY@ with 64.</p>
+<p>Why does the quiet server lose? With 8 requests on those eight H100s, the 8-bit model drew @BITS_WATTS@ power and took @BITS_WAIT@ longer over each token. Converting the numbers is the likely reason, but these readings can’t prove it. And two models are not enough to say that experts are the cause.</p>
+
+<h2 id="software">The software matters too</h2>
+<p>There are many ways to store a number in 8 or 4 bits. Some chips can do the maths directly on the small format. Some software turns the numbers back into bigger ones first.</p>
+<figure>
+<h3>Same idea, three different answers</h3>
+<p>These come from two separate tests, so don’t compare the last row with the first two.</p>
+@FIG_BITS_SOFTWARE@
+<figcaption>First two rows: <a href="https://arxiv.org/abs/2601.22362">Delavande and others, 2026</a>, section 3.2. They blame many small conversion steps that leave the GPU idle in between. Last row: <a href="https://arxiv.org/abs/2601.09527">Knoop and Holtmann, 2026</a>, Table 7, with 8 requests at once, GPU power only.</figcaption>
+</figure>
+<p>So “8-bit” on its own doesn’t tell you much. A quarter of the bits didn’t cut the energy to a quarter either, even in the best of these.</p>
+
+<h2 id="tasks">A cheaper call can make a dearer task</h2>
+<p>Rounding can also make a model a little worse. An agent that makes more mistakes takes more steps, or gives up. One team measured that with a 24-billion-weight coding model, with its weights in 4 bits and in 8.</p>
+<figure>
+<h3>4 bits against 8 bits, in three situations</h3>
+<p>Processor and GPU energy. A task counts as finished when a separate check passes.</p>
+@FIG_BITS_AGENTS@
+<figcaption><a href="https://arxiv.org/abs/2610.41672">Abkin and others, 2026</a>, sections 5.1 and 5.2. The first row covers two models, the others Devstral Small 1.1 only. The 4-bit version did its maths in 16 bits and the 8-bit version in 8, so the weights are not the only difference. A preprint.</figcaption>
+</figure>
+<p>In the middle row, the 4-bit agents used 23.9% more energy in total and finished 16.7% fewer tasks. In the last row memory was the limit, and a smaller model leaves more room for each agent’s notes. So the same change can go either way.</p>
+
+<h2 id="ours">Do our estimates get this right?</h2>
+<p>No. We count less reading when there are fewer bits, and nothing for converting them. For both models we predict a saving at every load.</p>
+<figure>
+<h3>We miss the quiet server completely</h3>
+<p>Qwen3 235B: energy per token at 8 bits, as a percentage of 16 bits.</p>
+<div class="keys"><span><i class="use"></i>Less than 16 bits</span><span><i class="lost"></i>More than 16 bits</span></div>
+@FIG_BITS_OURS@
+<figcaption>Same runs as the first chart. We gave our estimator the same chips, GPUs and number of requests, and assumed a 300-token prompt and an 800-token answer. Our estimates were fitted to this benchmark, so it isn’t an independent test.</figcaption>
+</figure>
+<p>With 8 requests the GPUs used @BITS_QWEN_QUIET@ and we say @BITS_OURS_QUIET@. For Llama we are close with 8 requests, @BITS_OURS_LLAMA@ against @BITS_METER_LLAMA@. But with 256 we say only @BITS_OURS_LLAMA_BUSY@, and the GPUs used @BITS_METER_LLAMA_BUSY@.</p>
+<p>We haven’t changed the estimator. Two models are too few to fit a correction, and it could make the others worse. Until we have more, don’t use our calculator to choose between two formats of the same model.</p>
+
+<h2 id="ask">What should a host tell you?</h2>
+<p>We looked at @BITS_LISTED@ listings of @BITS_MODELS@ models on OpenRouter on 5 December 2026. @BITS_EIGHT@ said 8 bits, @BITS_FOUR@ said 4, @BITS_SIXTEEN@ said 16, and @BITS_UNKNOWN@ didn’t say. If a host tells you it saves energy with fewer bits, ask:</p>
+<ul class="asks">
+<li><b>Which format, and which software?</b> “NVFP4 in vLLM” says more than “4-bit”.</li>
+<li><b>How many requests at once?</b> A saving on a full server may not be there at night. <a href="./waiting.html">Quiet hours cost more than you’d think</a>.</li>
+<li><b>Energy for what?</b> Per token, per request or per finished task can give different answers.</li>
+</ul>
+<p>If you run a model in two formats on the same machine, <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=meter-reading.yml">send us both readings</a>. Quiet and busy, if you can. That is what we need to fix our estimate.</p>
+</main>

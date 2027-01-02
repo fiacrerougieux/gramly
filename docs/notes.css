@@ -71,6 +71,9 @@ figcaption{margin-top:16px;padding-top:10px;border-top:1px solid var(--rule);fon
 .fix{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px 22px}
 .fix .big{font-size:1.5rem;line-height:1.1}
 .asks{max-width:68ch;padding-left:1.2rem;font-size:1.06rem;line-height:1.62}.asks li{margin:8px 0}
+/* Number formats */
+.test{display:grid;grid-template-columns:1.2fr 1fr;gap:6px 22px;align-items:center}
+.test .big{font-size:1.5rem;line-height:1.1}
 /* Who asks */
 .ask{display:grid;grid-template-columns:1.1fr 1fr 5.5rem;gap:8px 22px;align-items:center}
 .ask q{display:block;font:400 1.22rem/1.25 var(--serif);margin:2px 0 4px;quotes:none}
