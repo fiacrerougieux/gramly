@@ -185,7 +185,7 @@ def report() -> str:
         "This is a first check, and not a guarantee. The range is for a server's average, so single runs can fall outside it more often. "
         "We had seen these runs when we designed the forecast. The servers also share GPUs, models and software, so they are less varied than the number suggests.", "",
         f"## What {k} servers cannot show", "",
-        f"- **A 90% range without assuming a distribution.** Taking the largest error from {k} servers gives at most {k / (k + 1):.0%}, if a new server is like the old ones. It takes {need} to reach 90%.",
+        f"- **A 90% range without assuming a distribution.** Taking the largest error from {k} servers gives at most {k / (k + 1):.0%}, if a new server is like the old ones. With {need}, that average reaches 90%. To be 95% sure that a range really holds 90%, it takes {math.ceil(math.log(0.05) / math.log(0.9))}.",
         f"- **Whether a range works.** If ranges meant to hold 90% really held two thirds, it would take {servers_needed(0.67)} independent servers to notice four times in five. If they held 75%, it would take {servers_needed(0.75)}.",
         "- **Anything about new kinds of hardware or quiet servers.** All of these are busy eight-GPU NVIDIA machines.", "",
         "One more server tells us more than more runs on these.", "",

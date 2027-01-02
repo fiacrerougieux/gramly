@@ -16,7 +16,7 @@
     },
     {
       "path": "reports/Router baseline audit.manifest.json",
-      "sha256": "c130f3b8c7b490de3b343a55cd1daddb5f283b7b72170f07b149f8e72e390a36",
+      "sha256": "eda3e9b8810546fa3052bf6bf883f62333d5a9584193ba3f30df7146fc7553ac",
       "scope": "Workload, original sources, input hashes and result digest"
     },
     {
@@ -74,6 +74,6 @@
     "fields.csv": "bbdbe82180519a98e645effbc5d68db8ac77986648a9ae3c26278359a7d71556",
     "factors.csv": "b516c6b7a4cfc81d3c3ac1dad74f8e2372283386ec33362e99501a75aeef1eb7",
     "decisions.csv": "d867fe0cd27501c5bf84fa8b73356808484e15f1670f18c84273f61d169ed13b",
-    "evidence.json": "8b82c88148ef4cd8d17501765a91c988575db55f56631ba404d242c0b7ada9b0"
+    "evidence.json": "182c058c5a34a97cd22ac8bf00f28cb00b00666f7899e68dd8850fa026cc12fa"
   }
 }

@@ -2539,7 +2539,7 @@ function runAdvisor(){
  const totG=calls.reduce((a,c)=>a+c.base.g,0),totWh=calls.reduce((a,c)=>a+c.base.wh,0);
  const qualCands=Object.entries(ADV_QUALITY).filter(([k,q])=>q>=minQ&&ADV_MODEL_MAP[k]);
  let rsG=0,rsN=0,reasG=0,reasN=0,cacG=0,cacN=0,swN=0,ctxG=0,ctxN=0,agG=0,agN=0,batG=0,batN=0,attrG=0;
- const bestMap=new Map(),tOutMap=new Map(),tCacMap=new Map(),tInMap=new Map();
+ const bestMap=new Map(),tCacMap=new Map();
  calls.forEach(c=>{
   // 1. Model right-sizing
   let bestId=c.id,bestScore=c.base.g/Math.max(ADV_QUALITY[c.id]||0.5,0.05),bestG=c.base.g;
@@ -2552,13 +2552,13 @@ function runAdvisor(){
   if(c.tReas>rCap){
    const nOut=Math.max(1,c.tOut-(c.tReas-rCap));
    const alt=advCallCarbon(c.mRow,c.pObj,c.tIn,nOut,c.tCac);
-   if(alt.g<c.base.g){reasG+=c.base.g-alt.g;reasN++;tOutMap.set(c.idx,nOut);}
+   if(alt.g<c.base.g){reasG+=c.base.g-alt.g;reasN++;}
   }
   // 2c. Context compaction
   if(c.tIn>cCap){
    const frac=c.tIn>0?c.tCac/c.tIn:0,nCac=Math.round(cCap*frac);
    const alt=advCallCarbon(c.mRow,c.pObj,cCap,c.tOut,nCac);
-   if(alt.g<c.base.g){ctxG+=c.base.g-alt.g;ctxN++;tInMap.set(c.idx,cCap);}
+   if(alt.g<c.base.g){ctxG+=c.base.g-alt.g;ctxN++;}
   }
   // 4. Async batch tier
   if(c.batchElig){
@@ -2587,31 +2587,29 @@ function runAdvisor(){
    for(const cu of grp.slice(-trim)){agG+=cu.base.g;agN++;dropped.add(cu.idx);}
   }
  }
- // Stacking-safe combined physical waterfall
+ // Stacking-safe combined physical waterfall, without the reasoning cap and shorter context: both could cost accuracy
  let combAfter=0;
  calls.forEach(c=>{
   if(dropped.has(c.idx))return;   // trimmed tail turn: removed entirely in the combined scenario
-  const mRow=ADV_MODEL_MAP[bestMap.get(c.idx)||c.id],nIn=tInMap.get(c.idx)??c.tIn,nOut=tOutMap.get(c.idx)??c.tOut;
-  let nCac=tCacMap.get(c.idx)??c.tCac;
-  if(nIn<c.tIn&&c.tIn>0)nCac=Math.min(nIn,Math.round(nIn*(Math.max(c.tCac,nCac)/c.tIn)));
-  const alt=advCallCarbon(mRow,c.pObj,nIn,nOut,Math.min(nIn,nCac),c.batchElig?{idleScale:1/1.11,batch:Math.max(256,2*c.base.bMid)}:{}).g;
+  const mRow=ADV_MODEL_MAP[bestMap.get(c.idx)||c.id],nCac=tCacMap.get(c.idx)??c.tCac;
+  const alt=advCallCarbon(mRow,c.pObj,c.tIn,c.tOut,Math.min(c.tIn,nCac),c.batchElig?{idleScale:1/1.11,batch:Math.max(256,2*c.base.bMid)}:{}).g;
   combAfter+=Math.min(c.base.g,alt);
  });
  const combSaved=Math.max(0,totG-combAfter),combPct=totG>0?combSaved/totG*100:0;
  const attrPct=totG>0?attrG/totG*100:0;
  const levers=[
   {k:"model",t:"Use a smaller model",kind:"phys",n:rsN,g:rsG,d:`Move the calls you can to the open model with the lowest carbon that still has quality >= ${minQ.toFixed(2)}.`},
-  {k:"reas",t:"Cap the reasoning",kind:"phys",n:reasN,g:reasG,d:`Stop reasoning at ${rCap.toLocaleString("en")} tokens (best accuracy per joule on SIMPLE).`},
+  {k:"reas",t:"Cap the reasoning",kind:"phys",out:1,n:reasN,g:reasG,d:`Stop reasoning at ${rCap.toLocaleString("en")} tokens, if your answers stay good. In <a href="https://arxiv.org/abs/2611.03330">one study</a>, two small models gave the most right answers per joule near 4,000 tokens. But only 14% to 15% were right, against 44% to 46% with two to three times as many.`},
   {k:"agent",t:"Fewer agent turns",kind:"phys",n:agN,g:agG,d:`Stop long tool loops earlier, and drop the last 25% of turns.`},
   {k:"batch",t:"Use the batch API",kind:"phys",n:batN,g:batG,d:`Send the calls you don’t need right away to a batch API. We assume bigger batches and no idle time. It is also ~50% cheaper.`},
-  {k:"ctx",t:"Shorter context",kind:"phys",n:ctxN,g:ctxG,d:`Compact the history above ${cCap.toLocaleString("en")} tokens, so the model reads less from the KV cache.`},
+  {k:"ctx",t:"Shorter context",kind:"phys",out:1,n:ctxN,g:ctxG,d:`Compact the history above ${cCap.toLocaleString("en")} tokens, so the model reads less each time. We don’t count writing the summary and reading it back. In <a href="https://arxiv.org/abs/2612.05657">one test</a>, a coding agent that did this too early cost more and solved fewer tasks.`},
   {k:"cache",t:"Cache your prompts",kind:"phys",n:cacN,g:cacG,d:`Don’t send the same prefix again without the cache${swN?` (${swN} from switching provider in the middle of a session)`:""}.`}
  ].filter(x=>x.g>0).sort((a,b)=>b.g-a.g);
  if(attrG>0)levers.push({k:"grid",t:"Move to a cleaner grid",kind:"attr",n:calls.length,g:attrG,d:`If it ran in Finland (58 g/kWh) the Scope 2 number would drop. You would still use the same Wh, and someone else may use the dirtier power.`});
- const topPhys=levers.find(l=>l.kind==="phys");
+ const topPhys=levers.find(l=>l.kind==="phys"&&!l.out);
  $("advKpis").innerHTML=(topPhys?`<div class="adv-lead">${esc(topPhys.t)}: on its own this would cut ${(topPhys.g/totG*100).toFixed(0)}% of these ${totG.toFixed(0)} g.</div>`:"")+
   `<div class="adv-kpi"><div class="k">Estimated CO<sub>2</sub>e</div><div class="v">${totG.toFixed(1)} g</div><div class="s">${calls.length} calls · ${totWh.toFixed(1)} Wh</div></div>`
-  +`<div class="adv-kpi hi"><div class="k">What you could cut</div><div class="v">−${combPct.toFixed(0)}%</div><div class="s">−${combSaved.toFixed(1)} g, all together</div></div>`
+  +`<div class="adv-kpi hi"><div class="k">What you could cut</div><div class="v">−${combPct.toFixed(0)}%</div><div class="s">−${combSaved.toFixed(1)} g, all together${levers.some(l=>l.out)?", without the ones to test first":""}</div></div>`
   +`<div class="adv-kpi"><div class="k">Biggest one</div><div class="v">${topPhys?"−"+(topPhys.g/totG*100).toFixed(0)+"%":"None"}</div><div class="s">${topPhys?esc(topPhys.t.split("(")[0].trim()):"Nothing big to cut"}</div></div>`
   +`<div class="adv-kpi attr"><div class="k">Cleaner grid (Scope 2)</div><div class="v">−${attrPct.toFixed(0)}%</div><div class="s">−${attrG.toFixed(1)} g, on paper only</div></div>`;
  const exNote=`<p class="small mute">Energy methods used: ${esc([...new Set(calls.map(c=>c.base.method))].join(", "))}. We have no meter readings for these calls.</p>`+(closed.size?`<p class="small mute" style="margin:10px 0 0">We left out ${[...closed.values()].reduce((a,b)=>a+b,0)} call(s) to models that are not in the calculator.</p>`:"")
@@ -2621,7 +2619,7 @@ function runAdvisor(){
     +(unkG>0?` If the ${unkN} follow-up turn(s) among them reused 90% of the previous prompt, it would be ${(totG-unkG).toFixed(1)} g instead of ${totG.toFixed(1)} g. We don’t count that as a saving.`:"")+`</p>`;})();
  $("advList").innerHTML=(levers.length?levers.map((l,i)=>{
   const pct=totG>0?l.g/totG*100:0;
-  return`<div class="adv-item"><div class="adv-item-hd"><div><span class="adv-kind ${l.kind}">${l.kind==="phys"?"":"On paper only · "}</span><b>${i+1}. ${esc(l.t)}</b></div><div class="val"><b>−${l.g.toFixed(1)} g</b> <span class="mute">−${pct.toFixed(0)}% · ${l.n} calls</span></div></div><div class="adv-bar"><i class="${l.kind==="attr"?"attr":""}" style="width:${Math.min(100,pct).toFixed(1)}%"></i></div><div class="small mute">${esc(l.d)}</div></div>`;
+  return`<div class="adv-item"><div class="adv-item-hd"><div><span class="adv-kind ${l.kind}">${l.kind==="attr"?"On paper only · ":l.out?"Test first · ":""}</span><b>${i+1}. ${esc(l.t)}</b></div><div class="val"><b>−${l.g.toFixed(1)} g</b> <span class="mute">−${pct.toFixed(0)}% · ${l.n} calls</span></div></div><div class="adv-bar"><i class="${l.kind==="attr"?"attr":""}" style="width:${Math.min(100,pct).toFixed(1)}%"></i></div><div class="small mute">${l.out?l.d:esc(l.d)}</div></div>`;
  }).join(""):`<p class="small mute" style="margin:0">Nothing big to cut here.</p>`)+exNote;
 }
 $("advDemo").addEventListener("click",()=>{$("advInput").value=advDemoText();runAdvisor();});

@@ -1,6 +1,6 @@
 # Model validation report
 
-*Generated: 2027-01-01 (`grams-per-token v0.14.0`) by `scripts/validate_model.py`.*
+*Generated: 2027-01-02 (`grams-per-token v0.14.0`) by `scripts/validate_model.py`.*
 
 Offline calibration and validation across vendored ML.ENERGY v3, SemiAnalysis InferenceX and MLCommons MaxQ wall measurements.
 
@@ -172,9 +172,9 @@ These cases exceed the nominal GPU power budget at the assumed step time. The ca
 | `qwen/qwen3-30b-a3b` | 64 | 778.7 | 700 |
 | `qwen/qwen3-coder-30b-a3b-instruct` | 64 | 778.7 | 700 |
 
-### 7b. Token-Energy Law (`arXiv:2610.28576`) GH200 & GB300 held-out dense cells
+### 7b. Token-Energy Law (`arXiv:2610.28576`) GH200 & GB300, model against model
 
-Geometric mean `pred / Token-Energy Law ref`: **`0.84×`** across `B = 8..32`, `4k..16k` context. GH200 cells track within `1.02–1.20×`; GB300 cells sit at `0.55–0.69×` because our flat `gb300 mult_dense = 0.52×` scales the byte terms down too, whereas `arXiv:2610.28576` measured GB300 `α ≈ 0.116` and `β ≈ 0.192 J/GB` nearly equal to GH200.
+Geometric mean `pred / Token-Energy Law ref`: **`0.84×`** across `B = 8..32`, `4k..16k` context. This compares our formula with theirs at a speed we assume, not with their readings, so it isn't a held-out test. GH200 cells track within `1.02–1.20×`; GB300 cells sit at `0.55–0.69×` because our flat `gb300 mult_dense = 0.52×` scales the byte terms down too, whereas `arXiv:2610.28576` measured GB300 `α ≈ 0.116` and `β ≈ 0.192 J/GB` nearly equal to GH200.
 
 | Model | GPU | `B` | Context | Token-Energy ref (J/tok) | `grams-per-token` (J/tok) | Ratio |
 |---|---|---:|---:|---:|---:|---:|
@@ -234,6 +234,6 @@ The web comparison uses the dense EAGLE band at B=8 for Live and B=64 for Batch.
 
 | Anchor | Published Wh | Our Wh | Published CO2e | Our CO2e | Scope / basis note |
 |---|---|---|---|---|---|
-| [Google Gemini Apps (Aug 2025, median prompt)](https://arxiv.org/abs/2508.15734) | 0.24 Wh comprehensive (0.10 Wh active-chip narrow) | 0.244 Wh (70B dense proxy, PUE 1.09, 1.11x idle) | 0.030 gCO2e (market-based electricity + allocated Scope 1 + Scope 3 incl. embodied) | 0.084 g electricity only (US location-based 345 g/kWh); +0.0027 g server embodied | Electricity compared directly: 1.02x Google's comprehensive 0.24 Wh. CO2e not comparable: Google's total adds market-based factors and Scope 1/3 terms (incl. embodied) under its own allocation; we do not attribute the gap to one cause. |
+| [Google Gemini Apps (Aug 2025, median prompt)](https://arxiv.org/abs/2508.15734) | 0.24 Wh comprehensive (0.10 Wh chip only, in the most efficient 10% of data centres) | 0.244 Wh (70B dense proxy, PUE 1.09, 1.11x idle) | 0.030 gCO2e (market-based electricity + allocated Scope 1 + Scope 3 incl. embodied) | 0.084 g electricity only (US location-based 345 g/kWh); +0.0027 g server embodied | Electricity compared directly: 1.02x Google's comprehensive 0.24 Wh. CO2e not comparable: Google's total adds market-based factors and Scope 1/3 terms (incl. embodied) under its own allocation; we do not attribute the gap to one cause. |
 | [Mistral Large 2 (Jul 2025 LCA, 400-token Le Chat response)](https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai/) | not separately published | 0.413 Wh (123B dense, assumed 500-token prompt, FR PUE 1.25) | 1.14 gCO2e (marginal inference impact per response; training reported separately) | 0.021 gCO2e (FR 41 g/kWh, inference + server embodied) | UNRESOLVED ~54x gap. Mistral does not publish Wh, utilisation, batch, hardware count, or how embodied and facility impacts are allocated per response, so the cause cannot be isolated. Candidates (none confirmed): lower serving utilisation, LCA boundary and allocation, grid factor, and response length/mix. |
 | [Epoch AI GPT-4o (Feb 2025, ~500 output tokens)](https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use) | ~0.30 Wh | 0.191 Wh (70B dense 8-bit proxy, PUE 1.17; band 0.120-0.420 Wh) | not published by Epoch (0.30 Wh x 367 g/kWh = 0.11 g for reference) | 0.070 gCO2e (US-PJM 367 g/kWh) | Single proxy run for all three values. Epoch's 0.30 Wh is inside our band; our mid is 0.64x Epoch. GPT-4o size and serving precision are undisclosed. |

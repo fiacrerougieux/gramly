@@ -24,7 +24,7 @@
 @FIG_SPEED_DEMAND@
 <figcaption>About a week of requests to two Azure services in 2024, counted by the hour. Data: <a href="https://github.com/Azure/AzurePublicDataset">Azure public dataset</a>, CC BY 4.0. This counts requests, not electricity. We don’t know how many servers Azure kept on.</figcaption>
 </figure>
-<p>And spare doesn’t mean off. <a href="./waiting.html">A server that waits still uses a lot</a>. Hosts can do better than this: run other work in the gaps, turn servers off, or slow the chips down. A team that included Microsoft researchers tried the last two with real traffic records. They <a href="https://arxiv.org/abs/2408.00741">reported 53% less energy</a> for the whole service, and still kept the speed promise. Part of that work was simulated.</p>
+<p>And spare doesn’t mean off. <a href="./waiting.html">A server that waits still uses a lot</a>. Hosts can do better than this: run other work in the gaps, turn servers off, or slow the chips down. A team that included Microsoft researchers tried the last two with real traffic records. They <a href="https://arxiv.org/abs/2408.00741">reported 53% less energy</a> for the whole service, and still kept the speed promise. On real servers the saving was 35% over an hour and 42% over a day. The longer runs were simulated.</p>
 
 <h2 id="who">Who needs it fast?</h2>
 <ul class="rows">

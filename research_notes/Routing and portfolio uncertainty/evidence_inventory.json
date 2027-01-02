@@ -164,7 +164,7 @@
     },
     {
       "id": "CARB-03",
-      "source_name": "Backfill & Attribution Limits in Third-Party Carbon-Aware API Routing (arXiv:2602.19310)",
+      "source_name": "Carbon-Aware Data Center Workload Allocation: Emission Disclosure, Capacity Leasing, and Contract Reshuffling (arXiv:2602.19310)",
       "category": "carbon_aware_routing_study",
       "domain": "Consequential vs attributional emissions & tenant backfill",
       "publication_date": "2026-02-20",
@@ -174,9 +174,9 @@
       "dataset_download_url": null,
       "license": "arXiv non-exclusive license",
       "measurement_boundary": "System-level consequential vs attributional Scope 2 emissions",
-      "experimental_conditions": "Multi-tenant pre-provisioned GPU capacity analysis",
+      "experimental_conditions": "Model of a hyperscaler leasing modular data centres in an electricity market",
       "sample_size": "Analytical/simulation study",
-      "reported_values_and_units": "Steering requests to a cleaner third-party endpoint can displace other tenants onto dirtier pre-provisioned capacity, yielding zero net physical abatement in the short run",
+      "reported_values_and_units": "Renting less polluting modular data centres yields limited system emission reductions because of contract reshuffling. The displacement of other API customers is Gramly's own argument, not this paper's.",
       "overlaps_with": [],
       "limitations": "Distinguishes short-run physical abatement from long-run market demand signals.",
       "reproducibility_instructions": "Frame API-level routing outputs as attributed Scope 2 differences / disclosure demand signals, never guaranteed physical abatement."

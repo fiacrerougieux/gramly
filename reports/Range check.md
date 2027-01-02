@@ -50,7 +50,7 @@ This is a first check, and not a guarantee. The range is for a server's average,
 
 ## What 6 servers cannot show
 
-- **A 90% range without assuming a distribution.** Taking the largest error from 6 servers gives at most 86%, if a new server is like the old ones. It takes 9 to reach 90%.
+- **A 90% range without assuming a distribution.** Taking the largest error from 6 servers gives at most 86%, if a new server is like the old ones. With 9, that average reaches 90%. To be 95% sure that a range really holds 90%, it takes 29.
 - **Whether a range works.** If ranges meant to hold 90% really held two thirds, it would take 19 independent servers to notice four times in five. If they held 75%, it would take 40.
 - **Anything about new kinds of hardware or quiet servers.** All of these are busy eight-GPU NVIDIA machines.
 

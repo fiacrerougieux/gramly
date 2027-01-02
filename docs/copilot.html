@@ -280,7 +280,7 @@ tr:last-child td{border:0}
 <p>Cached tokens don’t have to be read again in full. After a break the cache is often gone, so the server reads the same conversation from the start, and that takes electricity. We can’t say how much from token counts.</p>
 <div id="pause"></div>
 <p class="note">The time is from the end of one call to the start of the next with the same model, whether the person or the agent was busy. Each share is out of all the prompt tokens in that group. A longer break goes with less cache. That doesn’t tell us when the cache expires.</p>
-<p>Changing model can lose the cache too. When people changed model between two messages, <a href="https://arxiv.org/abs/2608.00101">the authors found</a> only 6% of the next prompt in cache, against 52% with the same model. Our own count of every change, including those in the middle of a message, gives <b id="switched"></b>.</p>
+<p>Changing model can lose the cache too. When people changed model between two messages, <a href="https://arxiv.org/abs/2608.00101">the authors found</a> only 6% of the next prompt in cache, against 52% with the same model. We don’t show our own figure: many of the changes in this data look like a helper model at work, not a person switching.</p>
 <p>So if you use a coding agent, finish what you are doing before a long break, and change model when you start something new.</p></section>
 <section><h2 id="assume">Can you just assume a cache share?</h2>
 <p>We worked out the cache shares on 1–5 June and tested them on 6–7 June. Every method knows the size of the prompt. The call-count one also knows how many calls the session ended up with.</p>
@@ -303,7 +303,7 @@ function update(){
  el('report').innerHTML='<div class="stats">'+[[fmt(s.sessions),'Sessions'],[pct(s.cache_share),'Share of input cached'],[pct(cache.p50),'Median session cache share']].map(([x,y])=>'<div><b>'+x+'</b>'+y+'</div>').join('')+'</div>'+table(['Per session','P10','Median','P90'],items)+'<p class="note">'+fmt(s.with_tokens)+' sessions have token counts. The cache share uses the '+fmt(s.positive_prompt_sessions)+' with some input. If a session is missing counts for some calls, those calls are not in the sums.</p>';
 }
 function chart(){
- const k=el('measure').value,gap=k==='gap', order=['first','0-2 min','2-10 min','10-30 min','30+ min','overlap','changed model','unknown'];
+ const k=el('measure').value,gap=k==='gap', order=['first','0-2 min','2-10 min','10-30 min','30+ min','overlap','unknown'];
  const a=gap?timing.slice().sort((a,b)=>order.indexOf(a.group)-order.indexOf(b.group)):calls;
  el('chart').innerHTML='<div class="plot">'+a.map(r=>{
  let v=k==='volume'?r.prompt/t.prompt:k==='sessions'?r.sessions/t.sessions:gap?+r.cache_share:+r[k];
@@ -318,6 +318,5 @@ function scores(){
 }
 el('scope').onchange=update;el('measure').onchange=chart;el('hold').onchange=scores;
 el('pause').innerHTML=table(['Time since the last call','Prompt from cache','Calls'],['0-2 min','2-10 min','10-30 min','30+ min'].map(g=>{const r=timing.find(x=>x.group===g);return [g.replace('-',' to ').replace('30+ min','More than 30 min'),pct(r.cache_share),fmt(r.calls)]}));
-el('switched').textContent=pct(timing.find(r=>r.group==='changed model').cache_share);
 update();chart();scores();
 </script></html>
