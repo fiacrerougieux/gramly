@@ -393,7 +393,7 @@
       },
       "evidence_grade": "D energy, E embodied",
       "opt_in": true,
-      "basis": "Opt-in placeholder, in no provider default. 96 GB HBM2e at 2.45 TB/s (4.08 GB/s/W); arXiv:2501.00210 measured comparable device energy efficiency to A100 on streaming GEMM / Llama-3.1-8B B=64.",
+      "basis": "Opt-in placeholder, in no provider default. 96 GB HBM2e at 2.45 TB/s (4.08 GB/s/W); arXiv:2501.00210 (takeaway 5) measured 48-52% more language-model work per joule than an A100, from device sensors. Our multipliers are spec-based and say the opposite, so they are probably too high.",
       "sources": [
         "https://arxiv.org/html/2501.00210v2",
         "https://arxiv.org/abs/2604.10852"

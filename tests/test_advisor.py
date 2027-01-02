@@ -107,6 +107,9 @@ class AdvisorTests(unittest.TestCase):
             self.assertGreater(by_key[key].saved_g_mid, 0.0)
             self.assertGreater(by_key[key].saved_energy_wh, 0.0)
 
+        self.assertEqual({k for k, lv in by_key.items() if not lv.in_combined}, {"reasoning_budget", "context_compaction"})
+        self.assertEqual(text.count("(not in total)"), 2)
+
         # Provider switches inside the demo session must be flagged specifically.
         self.assertEqual(by_key["prompt_caching"].details["provider_switch_misses"], 2)
         self.assertGreater(by_key["prompt_caching"].details["provider_switch_g"], 0.0)
@@ -282,6 +285,17 @@ class AvoidableCallTests(unittest.TestCase):
                 self._rec(2, prompt_hash="h")]
         lv = self._lever(advisor.analyze_logs(rows, task="chat", live_grid=False))
         self.assertEqual(lv.details["repeat_calls"], [2])
+
+    def test_cap_and_compaction_are_shown_but_not_added_up(self):
+        """Both could cost accuracy or energy we don't count (arXiv:2611.03330, arXiv:2612.05657)."""
+        rows = [self._rec(i, session_id="s", native_tokens_prompt=60000, native_tokens_cached=54000,
+                          native_tokens_completion=9000, native_tokens_reasoning=8000) for i in range(3)]
+        rep = advisor.analyze_logs(rows, task="coding", min_quality=1.0, live_grid=False)
+        shown = {lv.lever: lv for lv in rep.levers if lv.kind == "physical"}
+        self.assertEqual(set(shown), {"reasoning_budget", "context_compaction"})
+        self.assertGreater(shown["reasoning_budget"].saved_g_mid, 0)
+        self.assertEqual(rep.combined_physical_saved_g, 0.0)
+        self.assertIn("14-15%", shown["reasoning_budget"].recommendation)
 
     def test_same_prompt_on_another_model_is_not_a_repeat(self):
         rows = [self._rec(0, prompt_hash="h"), self._rec(1, prompt_hash="h", model="openai/gpt-oss-120b")]

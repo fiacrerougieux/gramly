@@ -265,7 +265,8 @@ class CalibrationTests(unittest.TestCase):
         self.assertGreaterEqual(r_oss, 0.30)
         self.assertLessEqual(r_oss, 0.60)
 
-        # Dense Qwen3-32B / MoE Qwen3-30B-A3B at B=256: measured 3.56x (arXiv:2601.22076)
+        # Dense Qwen3-32B / MoE Qwen3-30B-A3B at B=256, before KAPPA_MOE_GPU. A check on the raw formula, not on a reading:
+        # the 3.56x in arXiv:2601.22076 compares each model at its own best batch, and readings at one batch give 1.5-1.6x.
         j_32 = tc.dense_decode_j(32.8, quant_bits=16, batch=256)
         j_30a3 = tc.moe_decode_j_raw(30.5, 3.3, tc.MOE_ROUTING["qwen/qwen3-30b-a3b"], batch=256, mode="skewed")
         r_qwen = j_32 / j_30a3
@@ -343,7 +344,8 @@ class CalibrationTests(unittest.TestCase):
                     self.assertGreaterEqual(ratio, 0.55, f"Llama-70B {gpu} {scen}: pred={pred_it:.2f} vs bridge={bridge_it:.2f} ({ratio:.2f}x)")
                     self.assertLessEqual(ratio, 1.65, f"Llama-70B {gpu} {scen}: pred={pred_it:.2f} vs bridge={bridge_it:.2f} ({ratio:.2f}x)")
 
-        # TokenPowerBench dense 70B batch scaling: 32 -> 256 drops meaningfully, 256 -> 1024 flattens (<20% drop)
+        # ML.ENERGY reads a 60-61% fall for Llama 70B on H100 from batch 32 to 256. We fitted to those runs, so this guards the
+        # fit and isn't independent. (TokenPowerBench, arXiv:2512.03024, says about 25%.) 256 -> 1024 flattens.
         j32 = tc.dense_decode_j(70, 16, 32)
         j256 = tc.dense_decode_j(70, 16, 256)
         j1024 = tc.dense_decode_j(70, 16, 1024)
@@ -381,7 +383,7 @@ class CalibrationTests(unittest.TestCase):
         self.assertGreater(ratios["minimax/minimax-m2.5"], ratios["z-ai/glm-5"])
         self.assertGreater(ratios["minimax/minimax-m2.5"], ratios["qwen/qwen3.5-397b-a17b"])
 
-        # TokenPowerBench dense 70B: 2k -> 10k context scales ~2.5-3.8x
+        # Guards our own 70B growth from 2k to 10k. TokenPowerBench's text says about 3x, but its Figure 3 shows about 1.3x.
         ls70, lk70 = tc.model_context_profile("meta-llama/llama-3.3-70b-instruct", 70, 70)
         kv70 = tc.model_kv_bytes_per_tok("meta-llama/llama-3.3-70b-instruct", 70, 70)
         e_70_2k = tc.energy(70, 70, out_tokens=500, gen_time_s=8.0, quant_bits=16,

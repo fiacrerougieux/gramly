@@ -19,7 +19,7 @@ Three structural effects dominate non-GPU inference energy:
 1. **Multi-chip SRAM sprawl:** On-chip SRAM eliminates off-chip HBM energy per weight read, but SRAM density is ~300-500x lower per chip than HBM. Holding a 70B+ model in SRAM forces weights across hundreds of chips (Groq LPU v1: ~576 chips / ~230 kW) or multiple wafer-scale chassis (Cerebras CS-3: 2-4 wafers / 46-92 kW), multiplying fixed cluster power.
 2. **High idle power floors (`arXiv:2604.10852`):** In *The xPU-athalon: Quantifying the Competition of AI Acceleration* (Golden, Wu, Wei, Brooks; Harvard & Meta, ISPASS 2026), power traces showed that Cerebras, SambaNova and Gaudi idle at a share of TDP **10 to 60 percentage points higher** than NVIDIA/AMD GPUs:
    - **Cerebras CS-3:** idles at **~80% of peak TDP** (~18-20 kW continuously), vs. ~20% on H100/MI300X.
-   - **SambaNova SN40L:** idles at **~40% of TDP** and draws **~75% of TDP during decode** (vs. 50-60% on H100).
+   - **SambaNova SN30 (the generation before SN40L):** idles at **~40% of TDP** and draws **~75% of TDP during decode** (vs. 50-60% on H100).
    - **Intel Gaudi (first generation):** idles at **~30% of TDP**.
    - **Tenstorrent Blackhole p150:** idles at **75 W / 300 W (25% TDP)**, much closer to GPU power gating.
 3. **Low-batch interactivity vs. high-batch throughput:** Pure-SRAM and dataflow engines excel at **`B = 1` latency** (`arXiv:2604.10852` Fig. 7 measured Llama 3.1 8B low-batch latency at `22.9%` of H100 on Cerebras CS-3, `30.0%` on Groq, and `48.6%` on SambaNova SN-40). However, production GPU APIs batch 16-256 concurrent users (`B = 64` single-node, or `B = 4096` in large-EP MoE fleets), amortizing HBM weight reads by 16-64x.
@@ -42,7 +42,7 @@ GPU baselines below are computed directly from `token_carbon.py` at 500 uncached
 | **Groq 3 LPX (4nm, 2026)** | Undisclosed (256 LPUs, 128 GB SRAM) | Undisclosed | Disaggregated decode w/ Vera Rubin | Up to 3,431 tok/s/u (reasoning) | **Unverifiable** (no kW published) | Unknown | NVIDIA GTC 2026 marketing only |
 | **Cerebras CS-3 (WSE-3)** | **~23 kW**/sys (15 kW wafer; 8-node 240 kW) | **~80% TDP** (~18-20 kW) | Llama 3.1 8B (1 wafer, `B=1` -> `B=32` ceil) | 1,800 (`B=1`) -> ~57.6k (`B=32` ceil) | **12.8** (`B=1`) -> **~0.40** (`B=32`) | **~2.5x-80x** (vs 8B H100 `0.16 J`) | Vendor kW + `arXiv:2604.10852` idle |
 | **Cerebras CS-3 (WSE-3)** | **46-92 kW** (2-4 wafers) or 23 kW (MemoryX) | **~80% TDP** | Llama 3.1/3.3 70B (`B=1` -> `B=32` ceil) | 450-2,100 (`B=1`) | **11-51** (1 wafer `B=1`); **~1.4-44** (4 wafers) | **~1.3x-42x** | Vendor spec; no batch-kW curve |
-| **SambaNova SN40L (5nm)** | **~10 kW** avg (7-14.5 kW, 16 RDUs, air) | **~40% TDP** (~75% decode) | Llama 3.1 70B BF16 (`B=1` -> batched est.) | ~500 (`B=1`) -> ~5k-10k (est.) | **~20** (`B=1`) -> **~1.0-2.0** (batched) | **~0.9x-19x** | Vendor rack kW + `arXiv:2405.07518`, `2604.10852` |
+| **SambaNova SN40L (5nm)** | **~10 kW** avg (7-14.5 kW, 16 RDUs, air) | **~40% TDP** (~75% decode), read on SN30 | Llama 3.1 70B BF16 (`B=1` -> batched est.) | ~500 (`B=1`) -> ~5k-10k (est.) | **~20** (`B=1`) -> **~1.0-2.0** (batched) | **~0.9x-19x** | Vendor rack kW + `arXiv:2405.07518`, `2604.10852` |
 | **SambaNova SN40L (5nm)** | **~10 kW** avg (16 RDUs, 1 TB HBM + 24 TB DDR) | **~40% TDP** | DeepSeek-R1 671B (`B=1` -> batched est.) | ~200-250 (`B=1`) -> ~3k-6k (est.) | **~40-50** (`B=1`) -> **~1.7-3.3** (batched) | **~0.2x-5x** vs `B=64` H100 (`9.28 J`) | Vendor rack kW; aggregate batch unverified |
 | **Tenstorrent Wormhole Galaxy** | **6-10 kW** avg (~8 kW mid, 12 kW peak, 32 WH) | Low-moderate | Llama 3.3 70B (`TP=32`, **`B=32`**) | **2,268.8 tok/s** (`72.5 tok/s/u`) | **3.53** `[2.64-4.41]` | **~3.4x** H100 FP8 / `2.4x` FP16 | **Open `tt-metal` + official 6U spec** |
 | **Tenstorrent Blackhole Galaxy** | **8-10 kW** avg (12 kW peak, 32 BH, 1 TB GDDR6) | **~25% TDP** (p150: 75/300 W) | Llama 70B (**`B=32`**) | **4,000-5,000 tok/s** (`125-150 tok/s/u`) | **2.00** `[1.60-3.00]` | **~1.9x** H100 FP8 / `3.1x` B200 | Vendor batch-32 + official 6U spec |
@@ -77,7 +77,7 @@ GPU baselines below are computed directly from `token_carbon.py` at 500 uncached
 - **Silicon & Power:**
   - **SN40L RDU (TSMC 5nm CoWoS):** **500 W TDP per socket** (`arXiv:2405.07518`), with a 3-tier memory hierarchy: 520 MiB on-chip SRAM + **64 GB HBM** + up to **1.5 TB DDR** per socket.
   - **SambaRack SN40L-16:** 16-socket **air-cooled** rack drawing **~10 kW typical** (7-14.5 kW range; ~625 W/socket system-level including host CPUs, 1 TB HBM, and 24 TB DDR).
-  - **Idle & Decode Power (`arXiv:2604.10852`):** Idles at **~40% of TDP** and draws **~75% of TDP during decode** (higher relative decode draw than H100's 50-60%, but half Cerebras's idle fraction).
+  - **Idle & Decode Power (`arXiv:2604.10852`):** No reading for SN40L. The older SN30 idles at **~40% of TDP** and draws **~75% of TDP during decode** (higher relative decode draw than H100's 50-60%, but half Cerebras's idle fraction).
   - **SN50 (announced early 2026):** 16-socket air-cooled rack averages **~20 kW**, targeting ~895 tok/s/u on Llama 3.3 70B.
 - **Energy Assessment:**
   - **Best weight capacity per kW of the four:** One **10 kW** SN40L-16 rack holds **1 TB HBM + 24 TB DDR**, fitting Llama 70B BF16, Llama 405B BF16, and full non-distilled DeepSeek-R1 671B without multi-rack SRAM sprawl.

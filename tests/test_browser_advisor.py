@@ -47,6 +47,13 @@ class BrowserAdvisorTests(unittest.TestCase):
         m = re.search(r"What you could cut [-−]([\d.]+)%", out["k"])
         self.assertGreater(float(m.group(1)), 20.0)
 
+    def test_cap_and_shorter_context_are_not_added_up(self):
+        out = self._node("""
+          OUT.k=run(JSON.stringify({session_id:"s",model:"deepseek/deepseek-r1",provider_name:"DeepInfra",native_tokens_prompt:60000,
+            native_tokens_cached:54000,native_tokens_completion:9000,native_tokens_reasoning:8000}),"1");OUT.l=String($("advList").innerHTML);""")
+        self.assertRegex(out["k"], r"What you could cut [-−]0%")
+        self.assertEqual(out["l"].count("Test first"), 2)
+
     def test_absent_cache_count_is_unknown_not_a_miss(self):
         out = self._node('''
           const rows=c=>{let r=[];for(let t=0;t<4;t++){const o={session_id:"s",model:"meta-llama/llama-3.3-70b-instruct",

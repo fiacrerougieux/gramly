@@ -8,12 +8,15 @@ shifts:
   1. Model right-sizing (physical): switch to a lower-carbon open-weight model
      that clears a task quality floor (grounded in N=500 SWE-bench Verified
      Pareto data or custom user evals).
-  2. Reasoning-token diet (physical): cap runaway reasoning traces (default
-     4,000-token accuracy/joule sweet spot per SIMPLE, arXiv:2611.03330).
+  2. Reasoning-token diet (physical): cap long reasoning traces (default 4,000
+     tokens). Shown, but left out of the combined total: a cap can cost accuracy
+     (arXiv:2611.03330, Table 7).
   3. Prompt caching & session stickiness (physical): eliminate uncached repeated
      multi-turn prefixes and cache-busting mid-session provider switches.
   4. Context compaction (physical): cap long attended context lengths where
      additive KV reads (KV_BETA * K_KV * L_bar) and quadratic prefill dominate.
+     Shown, but left out of the combined total: writing the summary and reading it
+     back is not counted, and it can cost accuracy (arXiv:2612.05657).
   5. Agent workflow shape (physical): parallelise sequential single-stream loops
      and trim excessive tool-loop turns via early stopping.
   6. Batch / flex tiers (physical): shift non-interactive bulk workloads onto
@@ -273,6 +276,7 @@ class LeverFinding:
     summary: str
     recommendation: str
     details: dict[str, Any] = field(default_factory=dict)
+    in_combined: bool = True  # False: could cost accuracy or energy we don't count, so it stays out of the total
 
 
 @dataclass
@@ -927,9 +931,7 @@ def analyze_logs(
 
     # Track per-call counterfactual targets for the stacking-safe combined physical waterfall.
     call_right_model: dict[int, str] = {}
-    call_target_out: dict[int, int] = {}
     call_target_cached: dict[int, int] = {}
-    call_target_in: dict[int, int] = {}
     call_batch_async: set[int] = set()
     call_dropped: set[int] = set()
 
@@ -979,18 +981,13 @@ def analyze_logs(
     reas_g_mid = reas_g_lo = reas_g_hi = reas_wh = 0.0
     reas_affected = 0
     reas_trimmed_tokens = 0
-    reas_caps_used: dict[int, int] = defaultdict(int)
     for sc in scored:
         c = sc.call
         if c.tokens_reasoning <= 0:
             continue
         answer_tok = max(1, c.tokens_out - c.tokens_reasoning)
-        # Cap reasoning at reasoning_cap, or 3x answer tokens on short prompts (<2k in) when reasoning > 1.5k.
-        eff_cap = reasoning_cap
-        if c.tokens_in < 2000 and c.tokens_reasoning > max(1500, 3 * answer_tok):
-            eff_cap = min(eff_cap, max(1000, 2 * answer_tok))
-        if c.tokens_reasoning > eff_cap:
-            trim = c.tokens_reasoning - eff_cap
+        if c.tokens_reasoning > reasoning_cap:
+            trim = c.tokens_reasoning - reasoning_cap
             new_out = max(answer_tok, c.tokens_out - trim)
             alt = _score_call_variant(
                 c,
@@ -1004,12 +1001,10 @@ def analyze_logs(
             if dg > 0:
                 reas_affected += 1
                 reas_trimmed_tokens += trim
-                reas_caps_used[eff_cap] += 1
                 reas_g_mid += dg
                 reas_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_high)
                 reas_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_low)
                 reas_wh += max(0.0, sc.energy_wh_mid - alt.energy_wh_mid)
-                call_target_out[c.idx] = new_out
 
     # ------------------------------------------------------------------
     # Lever 2b: Prompt caching & session stickiness (physical)
@@ -1093,7 +1088,6 @@ def analyze_logs(
             ctx_g_lo += max(0.0, sc.carbon_g_low - alt.carbon_g_high)
             ctx_g_hi += max(0.0, sc.carbon_g_high - alt.carbon_g_low)
             ctx_wh += max(0.0, sc.energy_wh_mid - alt.energy_wh_mid)
-            call_target_in[c.idx] = new_in
 
     # ------------------------------------------------------------------
     # Lever 3: Agent workflow shape (sequential loops & turn bloat)
@@ -1272,15 +1266,7 @@ def analyze_logs(
         if c.idx in call_dropped:
             continue   # trimmed tail turn: removed entirely in the combined scenario
         new_m = call_right_model.get(c.idx, c.model)
-        new_in = call_target_in.get(c.idx, c.tokens_in)
-        new_out = call_target_out.get(c.idx, c.tokens_out)
-        new_cached = call_target_cached.get(c.idx, c.tokens_cached)
-        if new_in < c.tokens_in and c.tokens_in > 0:
-            # Preserve upgraded cache ratio on compacted context.
-            frac = max(c.tokens_cached, new_cached) / c.tokens_in
-            new_cached = min(new_in, int(round(new_in * frac)))
-        else:
-            new_cached = min(new_in, new_cached)
+        new_cached = min(c.tokens_in, call_target_cached.get(c.idx, c.tokens_cached))
         is_async = c.idx in call_batch_async
         new_reg = "single_node" if (serving_regime == "agentic_single_stream" or is_async) else serving_regime
         new_b = max(256, sc.batch * 2) if is_async else None
@@ -1288,8 +1274,6 @@ def analyze_logs(
         alt = _score_call_variant(
             c,
             model=new_m,
-            tokens_in=new_in,
-            tokens_out=new_out,
             tokens_cached=new_cached,
             serving_regime=new_reg,
             batch=new_b,
@@ -1338,15 +1322,13 @@ def analyze_logs(
             saved_pct=_pct(reas_g_mid),
             saved_energy_wh=reas_wh,
             saved_usd=None,
-            summary=(f"{reas_affected} calls spent {reas_trimmed_tokens:,} reasoning tokens above their effective cap ("
-                     + ", ".join(f"{n} at {cap:,}" for cap, n in sorted(reas_caps_used.items())) + ")."),
+            summary=f"{reas_affected} calls spent {reas_trimmed_tokens:,} reasoning tokens above a cap of {reasoning_cap:,}. Not in the combined total.",
             recommendation=(
-                f"Set `reasoning.max_tokens={reasoning_cap}` on long prompts"
-                + (f" and `reasoning.max_tokens={min(k for k in reas_caps_used):,}` on short prompts (<2k input tokens) with short answers"
-                   if min(reas_caps_used) < reasoning_cap else "")
-                + " (SIMPLE accuracy/J peak ~3.5-4k)."),
-            details={"trimmed_tokens": reas_trimmed_tokens, "reasoning_cap": reasoning_cap,
-                     "effective_caps": dict(reas_caps_used)},
+                f"Try `reasoning.max_tokens={reasoning_cap}` and check your answers. On one maths test, two small models gave "
+                "the most correct answers per joule near 4,000 tokens, but only 14-15% were correct, against 44-46% at "
+                "8,000-12,000 (arXiv:2611.03330, Table 7)."),
+            details={"trimmed_tokens": reas_trimmed_tokens, "reasoning_cap": reasoning_cap},
+            in_combined=False,
         ))
     if cache_g_mid > 0:
         sw_note = (f" ({provider_switch_misses} caused by mid-session provider switches costing {provider_switch_g:.3f} g)"
@@ -1382,9 +1364,13 @@ def analyze_logs(
             saved_pct=_pct(ctx_g_mid),
             saved_energy_wh=ctx_wh,
             saved_usd=None,
-            summary=f"{ctx_affected} calls exceeded {context_cap:,} input tokens ({ctx_trimmed_tokens:,} excess context tokens driving additive KV reads).",
-            recommendation=f"Compact older turns / tool outputs above {context_cap:,} tokens; KV-read energy scales linearly with attended history even when cached.",
+            summary=f"{ctx_affected} calls exceeded {context_cap:,} input tokens ({ctx_trimmed_tokens:,} excess context tokens driving additive KV reads). Not in the combined total.",
+            recommendation=(
+                f"Try compacting older turns and tool outputs above {context_cap:,} tokens, and check your answers. We don't count "
+                "writing the summary or reading it back. In one test of a coding agent, compacting at 100,800 tokens instead of "
+                "167,000 cost 1.7 times as much, and at 64,800 it solved fewer tasks (arXiv:2612.05657)."),
             details={"trimmed_tokens": ctx_trimmed_tokens, "context_cap": context_cap},
+            in_combined=False,
         ))
     if ag_g_mid > 0:
         levers.append(LeverFinding(
@@ -1489,7 +1475,8 @@ def analyze_logs(
         notes.append("Energy methods used without whole-server telemetry include " +
                      ", ".join(sorted({s.energy_method for s in scored})) + ".")
     notes.append("Advisor scenarios assume unchanged task success and no extra retries or cache retention energy.")
-    notes.append("Individual levers can overlap; use the stacking-safe combined physical total rather than summing levers directly.")
+    notes.append("Individual levers can overlap; use the stacking-safe combined physical total rather than summing levers directly. "
+                 "It leaves out the reasoning cap and context compaction, which could cost accuracy.")
 
     return AdvisorReport(
         n_records=len(records),
@@ -1549,7 +1536,7 @@ def format_report(rep: AdvisorReport) -> str:
     for i, lv in enumerate(rep.levers, 1):
         lines.append(
             f"{i:<5d} {lv.kind:14s} {lv.title[:42]:42s} {lv.affected_calls:<6d} "
-            f"{lv.saved_g_mid:9.3f}g {lv.saved_pct:7.1f}%"
+            f"{lv.saved_g_mid:9.3f}g {lv.saved_pct:7.1f}%" + ("" if lv.in_combined else "  (not in total)")
         )
         if lv.lever == "model_right_sizing":
             lines.append(f"      -> Could save {lv.saved_g_low:.3f} to {lv.saved_g_high:.3f} g."

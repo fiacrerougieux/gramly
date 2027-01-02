@@ -125,7 +125,7 @@ SERVING_REGIME_BATCH: dict[str, tuple[int, tuple[int, int]]] = {
 # (1.94-2.04x) and 73.6-80.1% for gpt-oss-20b (3.79-5.03x), whose GPUs are mostly idle. The mid follows
 # the model that fills its GPUs. Stored as an uplift on the batched H100 ratio, defined below.
 AGENTIC_SINGLE_STREAM_IT_TO_GPU = (1.70, 2.10, 5.00)
-# For `tool_wait_share`: reported share of wall-clock time spent outside the model (PASTE arXiv:2603.18897: 35-61%;
+# For `tool_wait_share`: reported share of wall-clock time spent outside the model (PASTE arXiv:2603.18897v4: 28-62%;
 # Sisyphus arXiv:2612.31724: 13.1-67.3% SWE-Agent, 26.2-50.3% OpenCode) and execution-idle power floor
 # (KTH thesis: ~50% GPU peak with weights resident in HBM; 8xH100 node ~24.5% bare idle; mid 40%).
 EXECUTION_IDLE_POWER_FLOOR_GPU = 0.40
@@ -280,7 +280,7 @@ SERVING_POWER_SHARE = {
     True: ((0.33, 0.48, 0.66), (0.57, 0.74, 0.91)),   # 8 GPUs per copy
 }
 # A GPU holding a model with nothing to do. 17% is an H100, 122 of 700 W (arXiv:2605.23918, Table 2). The same table gives
-# 23% for a B200, 27% for an A100 and 29% for an L40S, hence the top edge. The bottom edge is assumed.
+# 23% for a B200, 27% for a 300 W PCIe A100 and 29% for an L40S, hence the top edge. The bottom edge is assumed.
 LOADED_IDLE_SHARE = (0.12, 0.17, 0.30)
 
 
@@ -716,6 +716,8 @@ _NON_GPU_FLOOR_KEY = {
     "sambanova_sn40l": "SambaNova",
     "tenstorrent_galaxy": "Tenstorrent",
 }
+# arXiv:2604.10852 measured these two (SambaNova on the older SN30). Groq's and Tenstorrent's floors are our assumptions.
+MEASURED_IDLE_PROVIDERS = frozenset({"Cerebras", "SambaNova"})
 NON_GPU_IDLE_FLOORS: dict[str, float] = {
     _NON_GPU_FLOOR_KEY[str(row["id"])]: round(float(row["idle_pct"]) / 100.0, 3)
     for row in DC_POWER_HIERARCHY.get("non_gpu_idle_floors", [])
@@ -3585,7 +3587,9 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         chip_lbl = prof.get("label", NON_GPU_PROVIDERS[provider])
         mb = est["hardware_mult_band"]
         idle_floor = NON_GPU_IDLE_FLOORS.get(provider)
-        floor_s = (f"; measured idle power floor ~{int(round(idle_floor * 100))}% TDP (arXiv:2604.10852) "
+        floor_src = "measured idle" if provider in MEASURED_IDLE_PROVIDERS else "assumed idle"
+        floor_ref = " (arXiv:2604.10852)" if provider in MEASURED_IDLE_PROVIDERS else ""
+        floor_s = (f"; {floor_src} power floor ~{int(round(idle_floor * 100))}% TDP{floor_ref} "
                    f"raises off-peak sensitivity beyond the 10% GPU/TPU fleet idle assumption"
                    if idle_floor is not None else "")
         notes.append(
@@ -3641,7 +3645,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         else:
             notes.append(
                 "serving regime: dedicated single-stream agent (B=1, band 1-2) with unamortized host CPU/DRAM + tool-wait idle uplift "
-                "({1:.2f}x mid, {0:.2f}-{2:.2f}x over batched IT/GPU; arXiv:2609.29707v2; typical autonomous coding tool-wait share 35-67% per PASTE/Sisyphus)".format(*AGENTIC_SINGLE_STREAM_HOST_BAND)
+                "({1:.2f}x mid, {0:.2f}-{2:.2f}x over batched IT/GPU; arXiv:2609.29707v2; reported tool-wait shares run from 12% to 67% of the time: arXiv:2608.00101, 2603.18897, 2612.31724)".format(*AGENTIC_SINGLE_STREAM_HOST_BAND)
             )
     elif (active_b < 0.99 * total_b) and total_b >= 200.0:
         notes.append("single-node/benchmark MoE concurrency (B=16-256, middle 64); large disaggregated EP fleets (e.g. DeepSeek EP144) can be ~3-7x lower (use serving_regime='large_ep')")

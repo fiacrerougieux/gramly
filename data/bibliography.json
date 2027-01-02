@@ -196,7 +196,7 @@
    "year": 2026,
    "theme": "answer",
    "kind": "measured",
-   "says": "Number format, batching and request timing on H100 GPUs. Spacing requests well cut energy per request to as little as a hundredth.",
+   "says": "Number format, batching and request timing on H100 GPUs. Better serving software and well-spaced requests together cut energy per request to as little as a hundredth.",
    "use": "Our page on number formats uses its 8-bit and 4-bit results. We considered fitting to it, but its answer lengths vary too much.",
    "see": "docs/bits.html"
   },
@@ -446,7 +446,7 @@
    "year": 2026,
    "theme": "meters",
    "kind": "measured",
-   "says": "Seventeen days of H100 readings, plus tests on four GPU types. Keeping a GPU session open adds 26 to 67 W while nothing runs.",
+   "says": "Seventeen days of H100 readings, plus tests on four GPU types. Keeping a GPU session open adds 11 to 67 W while nothing runs, depending on the GPU.",
    "use": "Our page on waiting servers uses its GPU readings. An optional calculation for whole servers uses them too, but no default estimate does.",
    "see": "docs/waiting.html"
   },
@@ -934,7 +934,7 @@
    "theme": "hardware",
    "kind": "system",
    "says": "SambaNova describes its SN40L chip and the three layers of memory around it.",
-   "use": "We use it for the chip’s 500 W power limit and its memory. The rack’s 10 kW comes from the vendor.",
+   "use": "We use it for the chip’s memory. It gives no power figure: the 500 W limit comes second-hand from arXiv:2511.07885. The rack’s 10 kW comes from the vendor.",
    "see": "reports/Non-GPU accelerators.md"
   },
   {
@@ -956,7 +956,7 @@
    "year": 2024,
    "theme": "hardware",
    "kind": "measured",
-   "says": "Intel’s Gaudi 2 next to NVIDIA’s A100. Energy efficiency was comparable.",
+   "says": "Intel’s Gaudi 2 next to NVIDIA’s A100. On language models, Gaudi 2 did about 50% more work per joule. On recommendation models, it did 28% less.",
    "use": "We use it for Gaudi, which we only offer as an option.",
    "see": "data/opt_in_hardware.json"
   },
@@ -1067,7 +1067,7 @@
    "year": 2025,
    "theme": "hardware",
    "kind": "measured",
-   "says": "Tests prefill and decode on separate GPUs, and finds that it uses more energy than keeping them together.",
+   "says": "Tests prefill and decode on separate GPUs, and finds that it uses more energy than keeping them together. One 3B model on two A100s.",
    "use": "It is why we don’t assume that disaggregated serving saves energy.",
    "see": "reports/Related work flaws and improvements.md"
   },
@@ -1102,7 +1102,7 @@
    "year": 2024,
    "theme": "hardware",
    "kind": "system",
-   "says": "Adjusts GPU speed and the number of servers to the load. The authors report 53% less energy.",
+   "says": "Adjusts GPU speed and the number of servers to the load. The authors report 53% less energy. Their tests gave 35% over an hour and 42% over a day, and simulated weeks 47% and 56%.",
    "use": "Our page on fast answers cites its saving. It is also in our review of server power data, next to Splitwise.",
    "see": "docs/speed.html"
   },
@@ -1222,7 +1222,7 @@
    "year": 2026,
    "theme": "closed",
    "kind": "measured",
-   "says": "Tests whether answer time reveals energy. It can point to the GPU, but the energy came out about 38% low.",
+   "says": "Tests whether answer time reveals energy. It can point to the GPU type. Using the chip’s rated power gave about 38% less energy than a local sensor. Nobody measured the service’s own energy.",
    "use": "It supports treating speed as a rough clue to energy, never an exact figure.",
    "see": "reports/Recent arXiv approaches to learn from.md"
   },
@@ -1409,7 +1409,7 @@
    "theme": "agents",
    "kind": "measured",
    "says": "A company measures its own coding agent. Lower effort cut cost by 17% to 40%.",
-   "use": "It supports using a cheaper model for subagents. We may add advice on effort later.",
+   "use": "It supports using a cheaper model. Its agent never used subagents, so it doesn’t test those. We may add advice on effort later.",
    "see": "reports/Recent arXiv approaches to learn from.md"
   },
   {
@@ -1617,8 +1617,8 @@
    "year": 2026,
    "theme": "less",
    "kind": "measured",
-   "says": "The highest effort setting cost up to 42 times more on easy tasks. Starting low and stepping up worked as well or better.",
-   "use": "It supports trying low effort first.",
+   "says": "The highest effort setting cost up to 42 times more on easy tasks. Starting low and stepping up after a failed check worked as well or better.",
+   "use": "It supports trying low effort first, if you can check the answer.",
    "see": "reports/Audit research agenda evidence.md",
    "read": "when more effort stops paying off."
   },
@@ -1701,7 +1701,7 @@
    "year": 2025,
    "theme": "less",
    "kind": "measured",
-   "says": "21,730 agent runs over nine benchmarks. More effort lowered accuracy in most runs.",
+   "says": "21,730 agent runs over nine benchmarks. In 21 of 36 comparisons, more effort gave equal or lower accuracy.",
    "use": "Its public logs could feed a study we plan on energy per solved task.",
    "see": "reports/Audit research agenda evidence.md"
   },
@@ -2565,7 +2565,7 @@
    "theme": "people",
    "kind": "trial",
    "says": "Eleven people used a chatbot with an energy-saving mode for five days, and chose it for over half their prompts.",
-   "use": "We cite it to suggest that a switch works better than a dashboard.",
+   "use": "We cite it for what people did with a switch. Everyone had the same features, so it can’t show that a switch beats a dashboard.",
    "see": "reports/Recent arXiv approaches to learn from.md"
   },
   {
@@ -5443,7 +5443,7 @@
    "year": 2025,
    "theme": "people",
    "found": "2027-01-01",
-   "gist": "People compare two answers and learn which used less energy. For most questions, people who knew favoured the smaller model."
+   "gist": "People compare two answers and learn which used less energy. Told which used less, about 46% of those who had picked the larger model switched."
   },
   {
    "id": "10.1257/aer.20230700",

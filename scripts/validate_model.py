@@ -777,7 +777,7 @@ def run_external_2026_validation(hw_db: dict) -> dict:
     lit_anchors.append({
         "anchor": "Google Gemini Apps (Aug 2025, median prompt)",
         "source": "https://arxiv.org/abs/2508.15734",
-        "ref_wh": "0.24 Wh comprehensive (0.10 Wh active-chip narrow)",
+        "ref_wh": "0.24 Wh comprehensive (0.10 Wh chip only, in the most efficient 10% of data centres)",
         "our_wh": f"{g_wh:.3f} Wh (70B dense proxy, PUE 1.09, 1.11x idle)",
         "wh_ratio": round(g_wh / 0.24, 2),
         "ref_co2_g": "0.030 gCO2e (market-based electricity + allocated Scope 1 + Scope 3 incl. embodied)",
@@ -1092,9 +1092,9 @@ def format_markdown(res: dict) -> str:
             *(f"| `{v['model']}` | {v['B']} | {v['attr_w']:.1f} | {v['tdp_w']:.0f} |"
               for v in nd["violations"]),
             "",
-            "### 7b. Token-Energy Law (`arXiv:2610.28576`) GH200 & GB300 held-out dense cells",
+            "### 7b. Token-Energy Law (`arXiv:2610.28576`) GH200 & GB300, model against model",
             "",
-            f"Geometric mean `pred / Token-Energy Law ref`: **`{tel['gmean_ratio']}×`** across `B = 8..32`, `4k..16k` context. GH200 cells track within `1.02–1.20×`; GB300 cells sit at `0.55–0.69×` because our flat `gb300 mult_dense = 0.52×` scales the byte terms down too, whereas `arXiv:2610.28576` measured GB300 `α ≈ 0.116` and `β ≈ 0.192 J/GB` nearly equal to GH200.",
+            f"Geometric mean `pred / Token-Energy Law ref`: **`{tel['gmean_ratio']}×`** across `B = 8..32`, `4k..16k` context. This compares our formula with theirs at a speed we assume, not with their readings, so it isn't a held-out test. GH200 cells track within `1.02–1.20×`; GB300 cells sit at `0.55–0.69×` because our flat `gb300 mult_dense = 0.52×` scales the byte terms down too, whereas `arXiv:2610.28576` measured GB300 `α ≈ 0.116` and `β ≈ 0.192 J/GB` nearly equal to GH200.",
             "",
             "| Model | GPU | `B` | Context | Token-Energy ref (J/tok) | `grams-per-token` (J/tok) | Ratio |",
             "|---|---|---:|---:|---:|---:|---:|",
