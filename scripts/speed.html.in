@@ -1,0 +1,47 @@
+<header id="main-content" tabindex="-1">
+<p class="kicker">Gramly notes</p>
+<h1>What does a faster answer cost?</h1>
+<p>A lot of electricity, if the model is big. The fewer people share a server, the faster each answer comes, and the more energy each token takes. On a server running DeepSeek V3.1, giving everyone at least 50 tokens a second took @SPEED_DEEPSEEK@ times the energy per token of giving them 20.</p>
+</header>
+<main>
+<h2 id="promise">A speed promise limits the sharing</h2>
+<p>Hosts often set themselves a speed target, such as “at least 30 tokens a second”. Engineers call it a service level objective, or SLO. A token is a word or a piece of one. To keep the promise, the host can only let so many people share each server.</p>
+<figure>
+<h3>The last bit of speed costs the most</h3>
+<p>The lowest GPU energy per token among runs at least this fast for each person.</p>
+@FIG_SPEED@
+<figcaption>Chat requests with vLLM 0.11.1. Llama on four H100s, DeepSeek on eight B200s, each on its own scale. The speed is the median, so some people get less, and it leaves out the wait for the first word. GPU power only. Readings: <a href="https://ml.energy/leaderboard">ML.ENERGY Benchmark v3</a>, Apache-2.0. We picked the runs.</figcaption>
+</figure>
+<p>At 50 tokens a second, the best DeepSeek run had @SPEED_FAST_GROUP@ requests at once. At 20 it had @SPEED_SLOW_GROUP@. The faster one took @SPEED_DEEPSEEK@ times the energy per token. For Qwen3 235B on the same type of server it was @SPEED_QWEN@ times, and for Llama @SPEED_LLAMA@ times.</p>
+<p>This only works if the requests are there. A slower promise doesn’t save anything on a server that has 8 people on it anyway.</p>
+
+<h2 id="spare">Fast answers need spare servers</h2>
+<p>Demand goes up and down. To stay fast in the busiest hour, a host needs enough servers for that hour. If it keeps them all on, many have little to do the rest of the time.</p>
+<figure>
+<h3>If you build for the busiest hour</h3>
+<p>Requests in the average hour, as a share of the busiest one.</p>
+<div class="keys"><span><i class="use"></i>In use in an average hour</span><span><i class="lost"></i>Spare</span></div>
+@FIG_SPEED_DEMAND@
+<figcaption>About a week of requests to two Azure services in 2024, counted by the hour. Data: <a href="https://github.com/Azure/AzurePublicDataset">Azure public dataset</a>, CC BY 4.0. This counts requests, not electricity. We don’t know how many servers Azure kept on.</figcaption>
+</figure>
+<p>And spare doesn’t mean off. <a href="./waiting.html">A server that waits still uses a lot</a>. Hosts can do better than this: run other work in the gaps, turn servers off, or slow the chips down. A team that included Microsoft researchers tried the last two with real traffic records. They <a href="https://arxiv.org/abs/2408.00741">reported 53% less energy</a> for the whole service, and still kept the speed promise. Part of that work was simulated.</p>
+
+<h2 id="who">Who needs it fast?</h2>
+<ul class="rows">
+<li><b>Someone reading along.</b> They notice the wait for the first word, and a slow answer after that.</li>
+<li><b>A coding agent.</b> Nobody reads most of its calls. In GitHub Copilot, <a href="https://arxiv.org/abs/2608.00101">agents started 86% of model calls</a>. But those calls also take most of the working time, so slowing every call makes the whole task longer.</li>
+<li><b>An overnight job.</b> Nobody is waiting, so it could fill the quiet hours. <a href="https://developers.openai.com/api/docs/guides/batch">OpenAI</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">Anthropic</a> and <a href="https://ai.google.dev/gemini-api/docs/batch-api">Google</a> all sell this at half price, with up to 24 hours to answer. None of those three pages says if it uses less electricity.</li>
+</ul>
+
+<h2 id="guess">Can you tell the energy from the speed?</h2>
+<p>No. You can time a host from outside, but a fast answer can mean a nearly empty server, a newer chip or a smaller model. In the same benchmark, Qwen3 30B used @SPEED_SMALL_J@ J per token at @SPEED_SMALL@ tokens a second. DeepSeek V3.1 never got below @SPEED_BIG_J@ J, even at @SPEED_BIG@ tokens a second.</p>
+<p>Speed does help for one model on one known chip. Our estimates assume @SPEED_DEFAULT@ requests at once by default. In this benchmark that gave @SPEED_LLAMA_DEFAULT@ tokens a second for Llama and @SPEED_DEEPSEEK_DEFAULT@ for DeepSeek. A host that is much faster on the same chips probably has fewer people sharing, and our figure is then too low.</p>
+
+<h2 id="ask">What should a host tell you?</h2>
+<ul class="asks">
+<li><b>What speed do you promise?</b> For the first word and for the rest, and for how many of the requests.</li>
+<li><b>How many requests share a server at that speed?</b> On a normal day, not in a benchmark.</li>
+<li><b>Is there a slower option, and how much electricity does it save?</b> A lower price doesn’t tell you.</li>
+</ul>
+<p>If nobody is waiting for your answer, a batch service is worth trying. It gives the host a chance to use its quiet hours. We just can’t tell you yet how much it saves.</p>
+</main>

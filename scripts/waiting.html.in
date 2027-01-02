@@ -50,7 +50,7 @@
 <figcaption>First row: <a href="https://arxiv.org/abs/2605.23918">Vadari, 2026</a>, one H100 and a small model, one request at a time. NVIDIA says the setting can slow some work. The rest: <a href="https://arxiv.org/abs/2604.04745">Lei and others, 2026</a>, section 5. Both papers are preprints.</figcaption>
 </figure>
 <p>The GPU is also only part of it. In the empty hours on our server, the eight GPUs took @WAIT_GPUS@ W, or @WAIT_GPU_SHARE@ of the total. The fans, processors, memory and power supplies took the rest. If that setting saved as much on each of its GPUs as in the test, it would take off about @WAIT_SAVED@ W, or @WAIT_SAVED_SHARE@. That is our arithmetic. We haven’t seen anyone try it there.</p>
-<p>Giving the server more to do helps more. Sharing it between more people spreads the same power over more answers.</p>
+<p>Giving the server more to do helps more. Sharing it between more people spreads the same power over more answers, until <a href="./speed.html">the answers get too slow</a>.</p>
 
 <h2 id="ask">What should a host tell you?</h2>
 <p>Say a host gives you a figure for energy per request. Three questions tell you if the waiting is in it:</p>

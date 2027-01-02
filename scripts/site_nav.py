@@ -63,6 +63,9 @@ GROUPS = (
         Page("bits", "Number formats", "When a model in 8 or 4 bits saves electricity, and when it uses more.",
              (("bits", "What are the bits?"), ("load", "Quiet and busy servers"), ("software", "The software"),
               ("tasks", "Calls and finished tasks"), ("ours", "Our estimates"), ("ask", "What to ask a host"))),
+        Page("speed", "Fast answers", "What a speed promise costs in electricity.",
+             (("promise", "Speed and sharing"), ("spare", "Spare servers"), ("who", "Who needs it fast?"),
+              ("guess", "Speed is not energy"), ("ask", "What to ask a host"))),
         Page("questions", "Who can get an answer", "Five people, five questions, and how many hosts can answer.",
              (("people", "Five people"), ("types", "Like with like"), ("hand-offs", "Why can’t my host tell me?"),
               ("next", "What to publish next"), ("industry", "Where everyone stops"))),
@@ -71,6 +74,7 @@ GROUPS = (
               ("meter", "What your meter misses"), ("workload", "Quiet servers"), ("physics", "Inside the chip"))),
         Page("copilot", "Cache in coding sessions", "How much of a coding session is read from cache.",
              (("size", "How big is a session?"), ("cache", "Who uses the cache most?"),
+              ("breaks", "After a break"),
               ("assume", "Can you assume a share?"))),
         Page("bibliography", "Papers to read", "The papers we use, by question, with what each one found.",
              (("start", "Where to start"), *((t["id"], t["label"]) for t in json.loads(

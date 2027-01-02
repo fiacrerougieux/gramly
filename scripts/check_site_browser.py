@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 BASE = "http://localhost/gramly/"
-PAGES = ("index", "pages", "calculator", "tools", "research", "losses", "waiting", "inside", "bits", "bibliography", "questions", "evidence", "reporting", "copilot", "compare", "disclosure-index",
+PAGES = ("index", "pages", "calculator", "tools", "research", "losses", "waiting", "inside", "bits", "speed", "bibliography", "questions", "evidence", "reporting", "copilot", "compare", "disclosure-index",
          "lab/gallery", "lab/calibration", "lab/datacenter", "lab/label")
 WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 sys.path.insert(0, str(DOCS.parent))
@@ -533,7 +533,7 @@ def check(browser):
     page.set_default_timeout(5000)
     menu = page.locator(".site-bar button")
     nav = page.locator("#site-links")
-    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "waiting", "inside", "bits", "bibliography", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
+    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "waiting", "inside", "bits", "speed", "bibliography", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
         for width in (320, 390, 768, 1216, 1217, 1440):
             page.set_viewport_size({"width": width, "height": 800})
             page.emulate_media(color_scheme="dark" if width % 3 else "light")
@@ -835,7 +835,7 @@ def check(browser):
     page.close()
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 680})
     static.route("**/*", serve)
-    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "waiting", "inside", "bits", "bibliography", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
+    for name in ("index", "pages", "calculator", "tools", "gallery", "research", "losses", "waiting", "inside", "bits", "speed", "bibliography", "questions", "evidence", "reporting", "calibration", "datacenter", "disclosure-index", "label", "copilot", "compare"):
         static.goto(BASE + ("lab/" if name in {"gallery", "label", "calibration", "datacenter"} else "") + name + ".html")
         assert static.locator("#site-links").is_visible()
         assert not static.locator(".site-bar button").is_visible()

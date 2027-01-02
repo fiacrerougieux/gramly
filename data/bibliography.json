@@ -1105,8 +1105,8 @@
    "theme": "hardware",
    "kind": "system",
    "says": "Adjusts GPU speed and the number of servers to the load. The authors report 53% less energy.",
-   "use": "It is in our review of server power data, next to Splitwise.",
-   "see": "reports/Server and facility electricity.md"
+   "use": "Our page on fast answers cites its saving. It is also in our review of server power data, next to Splitwise.",
+   "see": "docs/speed.html"
   },
   {
    "id": "2508.19559",
@@ -1316,7 +1316,7 @@
    "theme": "agents",
    "kind": "measured",
    "says": "819 million Copilot conversations. Within one turn, 90% of the prompt came from cache. Just after a change of model, only 6% did.",
-   "use": "We analyse its public dataset on our page about cache in coding sessions.",
+   "use": "We analyse its public dataset on our page about cache in coding sessions. The PDF of version 2 is called “Agents in the Wild: Characterizing and Optimizing Coding Agents Workload at GitHub Copilot”.",
    "see": "studies/copilot/README.md",
    "read": "what real sessions look like at scale.",
    "lead": true,

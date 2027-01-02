@@ -36,6 +36,7 @@
     <li><a href="./waiting.html" aria-current="page">While a server waits</a><ul><li><a href="#quiet">Quiet and busy hours</a></li><li><a href="#clock">Why GPUs stay awake</a></li><li><a href="#share">How much it adds up to</a></li><li><a href="#fix">Can it be fixed?</a></li><li><a href="#ask">What to ask a host</a></li></ul></li>
     <li><a href="./inside.html">Inside a model</a></li>
     <li><a href="./bits.html">Number formats</a></li>
+    <li><a href="./speed.html">Fast answers</a></li>
     <li><a href="./questions.html">Who can get an answer</a></li>
     <li><a href="./lab/datacenter.html">Power map of a data centre</a></li>
     <li><a href="./copilot.html">Cache in coding sessions</a></li>
@@ -114,7 +115,7 @@
 <figcaption>First row: <a href="https://arxiv.org/abs/2605.23918">Vadari, 2026</a>, one H100 and a small model, one request at a time. NVIDIA says the setting can slow some work. The rest: <a href="https://arxiv.org/abs/2604.04745">Lei and others, 2026</a>, section 5. Both papers are preprints.</figcaption>
 </figure>
 <p>The GPU is also only part of it. In the empty hours on our server, the eight GPUs took 950 W, or 38% of the total. The fans, processors, memory and power supplies took the rest. If that setting saved as much on each of its GPUs as in the test, it would take off about 440 W, or 17%. That is our arithmetic. We haven’t seen anyone try it there.</p>
-<p>Giving the server more to do helps more. Sharing it between more people spreads the same power over more answers.</p>
+<p>Giving the server more to do helps more. Sharing it between more people spreads the same power over more answers, until <a href="./speed.html">the answers get too slow</a>.</p>
 
 <h2 id="ask">What should a host tell you?</h2>
 <p>Say a host gives you a figure for energy per request. Three questions tell you if the waiting is in it:</p>
@@ -125,6 +126,6 @@
 </ul>
 <p>Our default adds 11% for idle machines, which comes from Google. A host with fewer customers could need much more. If you run a server yourself, <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=meter-reading.yml">send us a reading</a>, quiet hours included.</p>
 </main>
-<footer><a href="./losses.html">Where the electricity goes</a><a href="./waiting.html">While a server waits</a><a href="./inside.html">Inside a model</a><a href="./bits.html">Number formats</a><a href="./questions.html">Who can get an answer</a><a href="./index.html">Rankings</a><a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Tell us if we got it wrong</a></footer>
+<footer><a href="./losses.html">Where the electricity goes</a><a href="./waiting.html">While a server waits</a><a href="./inside.html">Inside a model</a><a href="./bits.html">Number formats</a><a href="./speed.html">Fast answers</a><a href="./questions.html">Who can get an answer</a><a href="./index.html">Rankings</a><a href="https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml">Tell us if we got it wrong</a></footer>
 </body>
 </html>
