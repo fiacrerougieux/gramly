@@ -1,0 +1,556 @@
+{
+ "_meta": {
+  "source": "https://openrouter.ai/api/v1/models/{model}/endpoints",
+  "as_of": "2027-01-02",
+  "scope": "Open-weight models (those with a Hugging Face id), without the :free style variants",
+  "limit": "What hosts report to OpenRouter. We haven't checked it. Each endpoint counts once, whatever its traffic."
+ },
+ "endpoints_by_bits": {
+  "16": 56,
+  "32": 1,
+  "4": 255,
+  "8": 326,
+  "unstated": 268
+ },
+ "models": {
+  "aion-labs/aion-rp-llama-3.1-8b": {
+   "unstated": 1
+  },
+  "amazon/ergo-1.0": {
+   "4": 6,
+   "unstated": 3
+  },
+  "baidu/ernie-5.5-flash-preview": {
+   "unstated": 1
+  },
+  "bytedance/ui-tars-1.5-7b": {
+   "16": 1
+  },
+  "cognitivecomputations/dolphin-mistral-24b-venice-edition": {
+   "16": 1
+  },
+  "cohere/command-a": {
+   "unstated": 1
+  },
+  "cohere/command-a-plus": {
+   "8": 1
+  },
+  "cohere/command-r-08-2024": {
+   "unstated": 1
+  },
+  "cohere/command-r-plus-08-2024": {
+   "unstated": 1
+  },
+  "cohere/command-r7b-12-2024": {
+   "unstated": 1
+  },
+  "deepseek/deepseek-chat": {
+   "4": 2,
+   "unstated": 1
+  },
+  "deepseek/deepseek-chat-v3-0324": {
+   "4": 1,
+   "8": 1
+  },
+  "deepseek/deepseek-chat-v3.1": {
+   "4": 1,
+   "8": 1
+  },
+  "deepseek/deepseek-r1-0528": {
+   "4": 3,
+   "8": 1,
+   "unstated": 1
+  },
+  "deepseek/deepseek-v3.1-terminus": {
+   "8": 1
+  },
+  "deepseek/deepseek-v3.2": {
+   "4": 2,
+   "8": 4
+  },
+  "deepseek/deepseek-v3.2-exp": {
+   "8": 1
+  },
+  "deepseek/deepseek-v4-flash": {
+   "8": 8,
+   "unstated": 1
+  },
+  "deepseek/deepseek-v4-flash-0731": {
+   "32": 1,
+   "4": 6,
+   "8": 10,
+   "unstated": 2
+  },
+  "deepseek/deepseek-v4-flash-vision-exp": {
+   "8": 3
+  },
+  "deepseek/deepseek-v4-pro": {
+   "8": 8,
+   "unstated": 2
+  },
+  "deepseek/deepseek-v4-pro-0813": {
+   "4": 3,
+   "8": 10,
+   "unstated": 4
+  },
+  "deepseek/deepseek-v4.1-flash": {
+   "4": 2,
+   "8": 14,
+   "unstated": 14
+  },
+  "deepseek/deepseek-v4.1-flash-1017": {
+   "4": 8,
+   "8": 22,
+   "unstated": 24
+  },
+  "deepseek/deepseek-v4.1-flash-1214": {
+   "4": 9,
+   "8": 34,
+   "unstated": 29
+  },
+  "google/gemma-2-27b-it": {
+   "4": 1
+  },
+  "google/gemma-3-12b-it": {
+   "16": 3,
+   "4": 1
+  },
+  "google/gemma-3-27b-it": {
+   "8": 4
+  },
+  "google/gemma-3-4b-it": {
+   "16": 4
+  },
+  "google/gemma-4-26b-a4b-it": {
+   "16": 3,
+   "4": 5,
+   "8": 3,
+   "unstated": 4
+  },
+  "google/gemma-4-31b-it": {
+   "4": 9,
+   "8": 7,
+   "unstated": 5
+  },
+  "gryphe/mythomax-l2-13b": {
+   "16": 1
+  },
+  "ibm-granite/granite-4.2-8b": {
+   "16": 1
+  },
+  "inclusionai/ling-3.1-flash": {
+   "8": 1
+  },
+  "inclusionai/ling-3.2-air": {
+   "8": 1
+  },
+  "inclusionai/ling-3.2-flash": {
+   "4": 1
+  },
+  "inclusionai/lingsante-3.1-air-vl": {
+   "4": 1
+  },
+  "inference-net/schematron-v2-small": {
+   "16": 2
+  },
+  "inference-net/schematron-v2-turbo": {
+   "16": 2
+  },
+  "liquid/lfm-2.5-24b-a2b": {
+   "unstated": 1
+  },
+  "liquid/lfm-3-1.7b": {
+   "unstated": 1
+  },
+  "meta-llama/llama-3.1-70b-instruct": {
+   "unstated": 1
+  },
+  "meta-llama/llama-3.1-8b-instruct": {
+   "16": 1,
+   "8": 1,
+   "unstated": 2
+  },
+  "meta-llama/llama-3.2-3b-instruct": {
+   "16": 1
+  },
+  "meta-llama/llama-3.3-70b-instruct": {
+   "16": 1,
+   "8": 4,
+   "unstated": 2
+  },
+  "meta-llama/llama-4-maverick": {
+   "8": 1
+  },
+  "meta-llama/llama-4-scout": {
+   "8": 3
+  },
+  "meta-llama/llama-guard-4-12b": {
+   "16": 3
+  },
+  "meta/muse-glimmer-1.5": {
+   "4": 6
+  },
+  "meta/muse-glimmer-30b": {
+   "16": 1,
+   "unstated": 2
+  },
+  "meta/muse-spark-open": {
+   "4": 1,
+   "unstated": 4
+  },
+  "minimax/minimax-m2.5": {
+   "unstated": 1
+  },
+  "minimax/minimax-m2.7": {
+   "unstated": 1
+  },
+  "minimax/minimax-m3": {
+   "4": 1,
+   "8": 4,
+   "unstated": 1
+  },
+  "minimax/minimax-m3.1-flash": {
+   "4": 3,
+   "8": 1,
+   "unstated": 6
+  },
+  "mistralai/ministral-14b-2512": {
+   "unstated": 1
+  },
+  "mistralai/ministral-3b-2512": {
+   "unstated": 1
+  },
+  "mistralai/ministral-8b-2512": {
+   "unstated": 1
+  },
+  "mistralai/mistral-5-flash": {
+   "unstated": 2
+  },
+  "mistralai/mistral-5-nano": {
+   "unstated": 2
+  },
+  "mistralai/mistral-large-2512": {
+   "unstated": 3
+  },
+  "mistralai/mistral-large-4-0": {
+   "unstated": 1
+  },
+  "mistralai/mistral-medium-3-5": {
+   "unstated": 1
+  },
+  "mistralai/mistral-nemo": {
+   "4": 1,
+   "8": 5
+  },
+  "mistralai/mistral-small-24b-instruct-2501": {
+   "8": 2
+  },
+  "mistralai/mistral-small-2603": {
+   "unstated": 1
+  },
+  "mistralai/mistral-small-3.1-24b-instruct": {
+   "unstated": 1
+  },
+  "mistralai/mistral-small-3.2-24b-instruct": {
+   "16": 1,
+   "8": 3
+  },
+  "mistralai/voxtral-small-24b-2507": {
+   "unstated": 1
+  },
+  "moonshotai/kimi-k2.5": {
+   "4": 1,
+   "unstated": 2
+  },
+  "moonshotai/kimi-k2.6": {
+   "16": 1,
+   "4": 6,
+   "8": 1,
+   "unstated": 3
+  },
+  "moonshotai/kimi-k2.7-code": {
+   "4": 2,
+   "8": 2,
+   "unstated": 3
+  },
+  "moonshotai/kimi-k3": {
+   "4": 14,
+   "8": 1,
+   "unstated": 13
+  },
+  "moonshotai/kimi-k3.1-pro": {
+   "16": 1,
+   "4": 26,
+   "8": 3,
+   "unstated": 15
+  },
+  "motif-technologies/motif-3": {
+   "4": 1
+  },
+  "nex-agi/nex-ic": {
+   "8": 1
+  },
+  "nvidia/nemotron-3-super-120b-a12b": {
+   "16": 3
+  },
+  "nvidia/nemotron-3-ultra-550b-a55b": {
+   "4": 5,
+   "unstated": 2
+  },
+  "nvidia/nemotron-3.5-lightning": {
+   "16": 1,
+   "4": 2,
+   "unstated": 2
+  },
+  "nvidia/nemotron-3.5-super-vl": {
+   "16": 1,
+   "4": 5,
+   "unstated": 4
+  },
+  "openai/gpt-oss-120b": {
+   "16": 3,
+   "4": 9,
+   "8": 1,
+   "unstated": 6
+  },
+  "openai/gpt-oss-20b": {
+   "16": 2,
+   "4": 5,
+   "8": 1,
+   "unstated": 3
+  },
+  "openai/gpt-oss-safeguard-20b": {
+   "unstated": 2
+  },
+  "prime-intellect/intellect-4": {
+   "unstated": 1
+  },
+  "prism-ml/ternary-bonsai-2-27b": {
+   "4": 1
+  },
+  "prism-ml/ternary-bonsai-2-9b": {
+   "4": 1
+  },
+  "qwen/qwen-2.5-72b-instruct": {
+   "8": 2
+  },
+  "qwen/qwen-2.5-coder-32b-instruct": {
+   "unstated": 1
+  },
+  "qwen/qwen2.5-vl-72b-instruct": {
+   "8": 1
+  },
+  "qwen/qwen3-14b": {
+   "4": 1,
+   "8": 3
+  },
+  "qwen/qwen3-235b-a22b-2507": {
+   "8": 4
+  },
+  "qwen/qwen3-30b-a3b": {
+   "8": 3
+  },
+  "qwen/qwen3-30b-a3b-instruct-2507": {
+   "4": 1,
+   "8": 1
+  },
+  "qwen/qwen3-32b": {
+   "8": 5
+  },
+  "qwen/qwen3-coder": {
+   "4": 1
+  },
+  "qwen/qwen3-coder-30b-a3b-instruct": {
+   "8": 1,
+   "unstated": 1
+  },
+  "qwen/qwen3-coder-next": {
+   "16": 1,
+   "4": 1
+  },
+  "qwen/qwen3-next-80b-a3b-instruct": {
+   "8": 4
+  },
+  "qwen/qwen3-vl-235b-a22b-instruct": {
+   "8": 3
+  },
+  "qwen/qwen3-vl-30b-a3b-instruct": {
+   "4": 1,
+   "8": 2
+  },
+  "qwen/qwen3-vl-8b-instruct": {
+   "16": 1
+  },
+  "qwen/qwen3.5-122b-a10b": {
+   "unstated": 1
+  },
+  "qwen/qwen3.5-27b": {
+   "8": 5,
+   "unstated": 1
+  },
+  "qwen/qwen3.5-35b-a3b": {
+   "4": 1,
+   "8": 5,
+   "unstated": 1
+  },
+  "qwen/qwen3.5-397b-a17b": {
+   "8": 4,
+   "unstated": 2
+  },
+  "qwen/qwen3.5-9b": {
+   "16": 7,
+   "4": 1,
+   "8": 1,
+   "unstated": 1
+  },
+  "qwen/qwen3.6-27b": {
+   "8": 5,
+   "unstated": 2
+  },
+  "qwen/qwen3.6-35b-a3b": {
+   "4": 1,
+   "8": 11
+  },
+  "qwen/qwen3.8-2.4t-a95b": {
+   "unstated": 3
+  },
+  "qwen/qwen3.8-27b": {
+   "16": 2,
+   "4": 3,
+   "8": 15,
+   "unstated": 5
+  },
+  "qwen/qwen4-35b-a3b": {
+   "16": 2,
+   "4": 4,
+   "8": 12,
+   "unstated": 2
+  },
+  "radixark/daisyrose-27b": {
+   "8": 1
+  },
+  "reflection/beam-1.0-501b-a23b": {
+   "4": 2,
+   "unstated": 2
+  },
+  "rekaai/reka-edge": {
+   "unstated": 1
+  },
+  "rekaai/reka-flash-3": {
+   "unstated": 1
+  },
+  "ricursiveai/ripple-65b-preview": {
+   "unstated": 1
+  },
+  "river/river-1-base": {
+   "unstated": 1
+  },
+  "sao10k/l3-lunaris-8b": {
+   "16": 1
+  },
+  "stepfun/step-3.7-flash": {
+   "8": 1
+  },
+  "stepfun/step-5": {
+   "8": 1,
+   "unstated": 1
+  },
+  "tencent/hy-mt2-1.8b": {
+   "8": 1
+  },
+  "tencent/hy-mt2-30b-a3b": {
+   "8": 1
+  },
+  "tencent/hy-mt2-7b": {
+   "8": 1
+  },
+  "tencent/hy4": {
+   "4": 2,
+   "8": 1,
+   "unstated": 1
+  },
+  "tencent/hy4-flash": {
+   "8": 3,
+   "unstated": 2
+  },
+  "tencent/hy4.1-flash": {
+   "4": 3,
+   "8": 2
+  },
+  "thedrummer/cydonia-24b-v4.1": {
+   "16": 1
+  },
+  "thedrummer/skyfall-36b-v2": {
+   "8": 1
+  },
+  "thedrummer/unslopnemo-12b": {
+   "16": 1
+  },
+  "thinkingmachines/inkling": {
+   "4": 1
+  },
+  "thinkingmachines/inkling-2-mini": {
+   "4": 8
+  },
+  "thinkingmachines/inkling-2-small": {
+   "16": 1,
+   "4": 6,
+   "unstated": 5
+  },
+  "tngtech/deepseek-r1t2-chimera": {
+   "4": 1
+  },
+  "xiaomi/mimo-v2.6-flash": {
+   "8": 4
+  },
+  "xiaomi/mimo-v2.6-flash-mopd": {
+   "8": 1
+  },
+  "xiaomi/mimo-v2.6-pro": {
+   "8": 4
+  },
+  "z-ai/glm-4.5-air": {
+   "8": 2
+  },
+  "z-ai/glm-4.6": {
+   "4": 2
+  },
+  "z-ai/glm-4.6v": {
+   "8": 1
+  },
+  "z-ai/glm-4.7": {
+   "4": 2
+  },
+  "z-ai/glm-4.7-flash": {
+   "unstated": 1
+  },
+  "z-ai/glm-5": {
+   "8": 3,
+   "unstated": 1
+  },
+  "z-ai/glm-5.1": {
+   "8": 5
+  },
+  "z-ai/glm-5.2": {
+   "4": 7,
+   "8": 11,
+   "unstated": 3
+  },
+  "z-ai/glm-5.3": {
+   "4": 22,
+   "8": 7,
+   "unstated": 16
+  },
+  "z-ai/glm-5.3-flash": {
+   "16": 1,
+   "4": 23,
+   "8": 12,
+   "unstated": 13
+  },
+  "z-ai/glm-5.4": {
+   "4": 10,
+   "8": 7,
+   "unstated": 10
+  }
+ }
+}

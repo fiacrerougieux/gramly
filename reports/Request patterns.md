@@ -4,15 +4,15 @@
 
 The calculator opens with 1,500 input tokens and 500 output tokens. We compared that with 46 million requests in three public traces. **The traces contain no energy readings.** Further down we use GPU readings from two other datasets.
 
-- **Real replies are much shorter.** The median reply is 8 to 41 tokens, not 500. At those sizes our estimate for one model (Llama 3.3 70B) is 11% to 57% of the calculator's starting figure.
-- **Reading the input matters more than in our starting request.** It is 61% to 98% of the estimated energy at those sizes, against 33% for the starting request.
+- **Real replies are much shorter.** The median reply is 8 to 41 tokens, not 500. At those sizes our estimate for one model (Llama 3.3 70B) is 10% to 43% of the calculator's starting figure.
+- **Reading the input matters more than in our starting request.** It is 52% to 97% of the estimated energy at those sizes, against 24% for the starting request.
 - **Demand is uneven.** An average hour has 33% (Azure coding) and 61% (Azure chat) of the peak hour's requests. In BurstGPT it is 3%, because of a few large surges. Servers sized for the peak and left on would often be quiet.
 
 | Trace | Requests | Hours | Input tokens, median (10th to 90th percentile) | Output tokens, median (10th to 90th percentile) | Average hour over peak | Estimate against starting request |
 |---|---:|---:|---:|---:|---:|---:|
-| Azure coding service, May 2024 | 16,803,695 | 166 | 1,930 (320 to 6,251) | 8 (1 to 43) | 33% | 57% |
-| Azure chat service, May 2024 | 27,303,999 | 166 | 928 (302 to 3,830) | 41 (3 to 342) | 61% | 31% |
-| BurstGPT, a university service, 2 months | 1,404,294 | 1,462 | 262 (76 to 1,824) | 36 (3 to 276) | 3% | 11% |
+| Azure coding service, May 2024 | 16,803,695 | 166 | 1,930 (320 to 6,251) | 8 (1 to 43) | 33% | 43% |
+| Azure chat service, May 2024 | 27,303,999 | 166 | 928 (302 to 3,830) | 41 (3 to 342) | 61% | 25% |
+| BurstGPT, a university service, 2 months | 1,404,294 | 1,462 | 262 (76 to 1,824) | 36 (3 to 276) | 3% | 10% |
 
 ## Does our error change at these sizes?
 

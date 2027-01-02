@@ -114,7 +114,7 @@ test("both estimators flag results that need more power than the GPUs allow", as
     const call = { provider: "DeepInfra", input_tokens: 300, output_tokens: 256 };
     const over = await backend.estimate({ ...call, model: "mistralai/mixtral-8x7b-instruct" });
     const fine = await backend.estimate({ ...call, model: "openai/gpt-oss-120b" });
-    expect(over.notes?.join(" ")).toContain("122% of the GPUs' power limit at batch 64");
+    expect(over.notes?.join(" ")).toContain("147% of the GPUs' power limit at batch 64");
     expect(fine.notes?.join(" ")).not.toContain("power limit");
   }
 });

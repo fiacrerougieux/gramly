@@ -1760,7 +1760,7 @@ Water, embodied: 0 of 3">Tenstorrent<small>host · 5%</small></a></div></div><!-
  <div><p>MIT licence. <a href="https://github.com/fiacrerougieux/gramly">source</a>, <a href="https://github.com/fiacrerougieux/gramly/blob/main/CHANGELOG.md">changelog</a></p></div>
 </div></footer>
 
-<script src="estimator.js?v=d6df6b8b3a1a"></script>
+<script src="estimator.js?v=4751e9a1a510"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1960,7 +1960,7 @@ function render(){
  if(m[3]>200&&e.tier>=4)notes.push("active >200B: extrapolated EcoLogits fit");
  if(S.cac>0&&!cold)notes.push(`${S.cac.toLocaleString("en")}/${(S.inp+S.cac).toLocaleString("en")} input tokens cached (KV read + cross-attention only)`);
  if(e.cmP>1.25||e.cmD>1.25)notes.push(`context scaling: prefill ${e.cmP.toFixed(2)}× (L*=${(m[6]/1000).toFixed(0)}k), decode ${e.cmD.toFixed(2)}× (L_kv=${(m[7]/1000).toFixed(1)}k)`);
- if(m[4]<16)notes.push(`sized for native ${m[4]}-bit weights (high bound widens toward 16-bit when serving precision is unreported)`);
+ if(m[4]<16)notes.push(`sized for ${m[4]}-bit weights, the model’s own format or what most hosts report (the high bound allows for 16-bit)`);
  $("notes").innerHTML=notes.map(n=>`<li>${esc(n)}</li>`).join("");
  {const cv=contractView(p,r),src=cv?` <a href="${esc(cv.src)}">${cv.yr} source</a>`:"";
   const phys=`<div class="cr"><b>Physical grid, location-based (this estimate)</b><span>${sig(r.useLo)}–${sig(r.useHi)} mg electricity · ${r.lo!==r.hi?`${Math.round(r.lo)}–${Math.round(r.hi)}`:Math.round(r.lo)} g/kWh</span></div>`;

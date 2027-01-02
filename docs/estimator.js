@@ -79,31 +79,31 @@ const NON_GPU_BANDS={"groq":[0.8,2.5,10.0],"cerebras":[0.9,2.5,8.0],"sambanova":
 // [name, id, totalB, activeB, nativeBits, arch, Lstar, kvBytesPerTok, routing, kvLocal=[bytesPerTok,window]|null]
 const MODELS=[
  ["Llama 3.1 8B","meta-llama/llama-3.1-8b-instruct",8,8,16,"dense",61000,131072,null,null],
- ["Qwen3 14B","qwen/qwen3-14b",14.8,14.8,16,"dense",35000,163840,null,null],
- ["Mistral Small 3.1","mistralai/mistral-small-3.1-24b-instruct",24,24,16,"dense",35000,163840,null,null],
- ["Gemma 3 27B","google/gemma-3-27b-it",27.4,27.4,16,"dense",669000,81920,null,[425984,1024]],
- ["Gemma 4 26B A4B","google/gemma-4-26b-a4b-it",25.2,3.8,16,"gqa_moe",93000,20480,[128,8,2.0,2.0],[204800,1024]],
- ["Gemma 4 31B","google/gemma-4-31b-it",30.7,30.7,16,"dense",187000,81920,null,[819200,1024]],
- ["Qwen3 32B","qwen/qwen3-32b",32.8,32.8,16,"dense",35000,262144,null,null],
- ["Llama 3.3 70B","meta-llama/llama-3.3-70b-instruct",70,70,16,"dense",108000,327680,null,null],
- ["Llama 3.1 405B","meta-llama/llama-3.1-405b-instruct",405,405,16,"dense",120000,516096,null,null],
- ["Llama 4 Maverick","meta-llama/llama-4-maverick",400,17,16,"gqa_moe",45000,49152,[128,1,1.0,2.0],null],
- ["Qwen3 235B A22B","qwen/qwen3-235b-a22b",235,22,16,"gqa_moe",45000,192512,[128,8,2.0,2.0],null],
+ ["Qwen3 14B","qwen/qwen3-14b",14.8,14.8,8,"dense",35000,163840,null,null],
+ ["Mistral Small 3.1","mistralai/mistral-small-3.1-24b-instruct",24,24,8,"dense",35000,163840,null,null],
+ ["Gemma 3 27B","google/gemma-3-27b-it",27.4,27.4,8,"dense",669000,81920,null,[425984,1024]],
+ ["Gemma 4 26B A4B","google/gemma-4-26b-a4b-it",25.2,3.8,8,"gqa_moe",93000,20480,[128,8,2.0,2.0],[204800,1024]],
+ ["Gemma 4 31B","google/gemma-4-31b-it",30.7,30.7,8,"dense",187000,81920,null,[819200,1024]],
+ ["Qwen3 32B","qwen/qwen3-32b",32.8,32.8,8,"dense",35000,262144,null,null],
+ ["Llama 3.3 70B","meta-llama/llama-3.3-70b-instruct",70,70,8,"dense",108000,327680,null,null],
+ ["Llama 3.1 405B","meta-llama/llama-3.1-405b-instruct",405,405,8,"dense",120000,516096,null,null],
+ ["Llama 4 Maverick","meta-llama/llama-4-maverick",400,17,8,"gqa_moe",45000,49152,[128,1,1.0,2.0],null],
+ ["Qwen3 235B A22B","qwen/qwen3-235b-a22b",235,22,8,"gqa_moe",45000,192512,[128,8,2.0,2.0],null],
  ["Qwen3.5 397B A17B","qwen/qwen3.5-397b-a17b",397,17,8,"hybrid_moe",138000,30720,[512,10,1.0,2.0],null],
  ["DeepSeek V3 / R1","deepseek/deepseek-r1",671,37,8,"mla_moe",30000,70272,[256,8,1.0,2.0],null],
  ["Kimi K2.5","moonshotai/kimi-k2.5",1000,32,4,"mla_moe",30000,70272,[384,8,0.53,2.0],null],
  ["GLM-5","z-ai/glm-5",744,40,8,"mla_moe",30000,89856,[256,8,1.0,2.0],null],
  ["MiniMax M2.5","minimax/minimax-m2.5",230,10,8,"gqa_moe",45000,253952,[256,8,1.0,2.0],null],
  ["gpt-oss-120b","openai/gpt-oss-120b",117,5.1,4,"hybrid_moe",69000,36864,[128,4,0.53,2.0],[36864,128]],
- ["Qwen3 Coder 30B A3B","qwen/qwen3-coder-30b-a3b-instruct",30.5,3.3,16,"gqa_moe",45000,98304,[128,8,2.0,2.0],null],
- ["Qwen3 Coder 480B A35B","qwen/qwen3-coder",480,35,16,"gqa_moe",45000,253952,[160,8,2.0,2.0],null]
+ ["Qwen3 Coder 30B A3B","qwen/qwen3-coder-30b-a3b-instruct",30.5,3.3,8,"gqa_moe",45000,98304,[128,8,2.0,2.0],null],
+ ["Qwen3 Coder 480B A35B","qwen/qwen3-coder",480,35,8,"gqa_moe",45000,253952,[160,8,2.0,2.0],null]
 ];
 // USD per 1M tokens [prompt, completion]: OpenRouter list prices as of 2026-12-25 (data/list_prices.json), or indicative where MODEL_PRICE_BASIS says so
 const MODEL_PRICES={"meta-llama/llama-3.1-8b-instruct":[0.02,0.04],"qwen/qwen3-14b":[0.12,0.24],"mistralai/mistral-small-3.1-24b-instruct":[0.351,0.555],"google/gemma-3-27b-it":[0.08,0.16],"google/gemma-4-26b-a4b-it":[0.075,0.225],"google/gemma-4-31b-it":[0.069,0.115],"qwen/qwen3-32b":[0.08,0.28],"meta-llama/llama-3.3-70b-instruct":[0.59,0.79],"meta-llama/llama-3.1-405b-instruct":[0.8,1.0],"meta-llama/llama-4-maverick":[0.35,1.0],"qwen/qwen3-235b-a22b":[0.14,0.8],"qwen/qwen3.5-397b-a17b":[0.45,3.0],"deepseek/deepseek-r1":[0.5,2.15],"moonshotai/kimi-k2.5":[0.6,3.0],"z-ai/glm-5":[0.6,1.92],"minimax/minimax-m2.5":[0.3,1.2],"openai/gpt-oss-120b":[0.09,0.36],"qwen/qwen3-coder-30b-a3b-instruct":[0.15,0.6],"qwen/qwen3-coder":[0.3,1.0]};
 const MODEL_CACHE_READ={"meta-llama/llama-3.1-8b-instruct":0.02,"qwen/qwen3-14b":0.12,"mistralai/mistral-small-3.1-24b-instruct":0.351,"google/gemma-3-27b-it":0.08,"google/gemma-4-26b-a4b-it":0.0375,"google/gemma-4-31b-it":0.034,"qwen/qwen3-32b":0.08,"meta-llama/llama-3.3-70b-instruct":0.295,"meta-llama/llama-4-maverick":0.17,"qwen/qwen3-235b-a22b":0.05,"qwen/qwen3.5-397b-a17b":0.22,"deepseek/deepseek-r1":0.35,"moonshotai/kimi-k2.5":0.1,"z-ai/glm-5":0.12,"minimax/minimax-m2.5":0.06,"openai/gpt-oss-120b":0.09,"qwen/qwen3-coder-30b-a3b-instruct":0.15,"qwen/qwen3-coder":0.1};
 const MODEL_PRICE_BASIS={"meta-llama/llama-3.1-8b-instruct":"list","qwen/qwen3-14b":"list","mistralai/mistral-small-3.1-24b-instruct":"list","google/gemma-3-27b-it":"list","google/gemma-4-26b-a4b-it":"list","google/gemma-4-31b-it":"list","qwen/qwen3-32b":"list","meta-llama/llama-3.3-70b-instruct":"list","meta-llama/llama-3.1-405b-instruct":"indicative","meta-llama/llama-4-maverick":"list","qwen/qwen3-235b-a22b":"list","qwen/qwen3.5-397b-a17b":"list","deepseek/deepseek-r1":"list","moonshotai/kimi-k2.5":"list","z-ai/glm-5":"list","minimax/minimax-m2.5":"list","openai/gpt-oss-120b":"list","qwen/qwen3-coder-30b-a3b-instruct":"list","qwen/qwen3-coder":"list"};
 const MODEL_CAVEATS={"qwen/qwen3-coder":"Qwen3 Coder 480B estimates may be low. The model does not explicitly account for communication between GPUs.","qwen/qwen3-coder-480b-a35b-instruct-fp8":"Qwen3 Coder 480B estimates may be low. The model does not explicitly account for communication between GPUs."};
-const POWER_SHARE={"qwen/qwen3-30b-a3b":{"64":1.112},"qwen/qwen3-coder-30b-a3b-instruct":{"64":1.112},"mistralai/mixtral-8x7b-instruct":{"64":1.219,"8":1.011},"google/gemma-4-26b-a4b-it":{"64":1.062}};  // models and batch sizes that imply more power than the GPUs allow
+const POWER_SHARE={"mistralai/mixtral-8x7b-instruct":{"64":1.466,"8":1.05},"meta-llama/llama-4-scout":{"64":1.104}};  // models and batch sizes that imply more power than the GPUs allow
 const PRICES_AS_OF="2026-12-25";
 // Single-GPU InferenceX rows [gpu, precBits, scenario, basis, p25, p50, p75, nPoints, at64]
 const IX_ROWS={"deepseek/deepseek-r1":[["b200",4,"1k/1k","gpu",0.9453,2.2264,4.7203,18,0.9906],["mi355x",4,"1k/1k","gpu",2.0947,3.226,5.4782,10,1.5875],["mi355x",8,"1k/1k","gpu",2.4521,3.8549,6.7773,13,2.1264],["b200",4,"8k/1k","gpu",1.4788,2.9515,4.9098,18,1.541],["mi355x",4,"8k/1k","gpu",3.1377,4.162,7.4314,30,2.8354],["h200",8,"8k/1k","gpu",3.8128,5.2639,7.029,22,3.4104],["mi300x",8,"8k/1k","gpu",9.0598,11.0894,14.6489,5,7.7352],["mi325x",8,"8k/1k","gpu",9.1847,11.3879,14.4674,10,8.3195],["mi355x",8,"8k/1k","gpu",3.9888,5.4181,8.3712,18,3.5716]],"moonshotai/kimi-k2.5":[["b200",4,"1k/1k","gpu",2.1367,5.0087,9.4046,11,1.3155],["b300",4,"1k/1k","gpu",1.4146,3.1768,7.3142,11,1.1296],["mi355x",4,"1k/1k","gpu",2.1426,3.1364,4.5414,16,1.6015],["b200",4,"8k/1k","gpu",2.0447,3.1886,7.4443,42,2.3683],["b300",4,"8k/1k","gpu",1.3033,2.2876,5.0168,25,1.7708],["mi355x",4,"8k/1k","gpu",2.546,3.1906,4.5622,18,2.1344]],"qwen/qwen3.5-397b-a17b":[["b200",4,"1k/1k","gpu",0.4028,0.7814,1.5793,30,0.6232],["b300",4,"1k/1k","gpu",0.469,0.7578,1.2336,24,0.4577],["mi355x",4,"1k/1k","gpu",0.7028,1.2904,1.8687,19,0.6386],["b200",8,"1k/1k","gpu",0.6716,1.3501,2.6714,16,0.7772],["h100",8,"1k/1k","gpu",1.529,2.6524,3.8868,13,1.2513],["h200",8,"1k/1k","gpu",1.3971,1.8379,2.7806,11,1.2083],["mi355x",8,"1k/1k","gpu",0.7929,1.3259,2.292,14,0.9693],["b200",16,"1k/1k","gpu",1.8581,3.0215,4.5059,10,1.4087],["b200",4,"8k/1k","gpu",0.6354,0.9705,1.7818,27,0.5756],["b300",4,"8k/1k","gpu",0.7138,0.9278,1.342,24,0.6927],["gb300",4,"8k/1k","gpu",0.4886,1.0351,2.0523,10,0.8948],["mi355x",4,"8k/1k","gpu",0.939,1.5384,2.0767,19,0.8558],["rtx6000pro",4,"8k/1k","gpu",1.8104,2.6764,4.851,16,1.4855],["b200",8,"8k/1k","gpu",0.8004,1.3827,2.6284,24,1.0911],["b300",8,"8k/1k","gpu",1.0056,1.3696,1.8224,14,1.1286],["gb200",8,"8k/1k","gpu",0.749,1.6168,3.119,21,1.364],["gb300",8,"8k/1k","gpu",1.3018,2.2258,4.2852,9,1.3018],["h100",8,"8k/1k","gpu",2.1183,3.063,4.2998,13,2.1183],["h200",8,"8k/1k","gpu",2.1072,2.5954,3.5282,11,1.9169],["mi325x",8,"8k/1k","gpu",5.5312,8.0989,12.1556,5,4.4756],["mi355x",8,"8k/1k","gpu",1.3685,1.9722,2.8893,35,1.5414],["b200",16,"8k/1k","gpu",2.4804,3.4021,4.7351,10,2.0676]],"z-ai/glm-5":[["b200",4,"1k/1k","gpu",1.1003,2.2116,4.5445,16,1.2776],["mi355x",4,"1k/1k","gpu",1.6313,3.3105,5.1682,10,1.4847],["b200",8,"1k/1k","gpu",2.1259,3.9633,6.0091,13,2.4328],["b200",4,"8k/1k","gpu",2.2726,3.3752,5.6299,16,2.4616],["mi355x",4,"8k/1k","gpu",2.9148,4.8618,6.9125,10,2.7844],["b200",8,"8k/1k","gpu",4.2264,6.1159,9.1842,15,4.5989],["mi355x",8,"8k/1k","gpu",7.4181,7.7077,12.3655,7,7.7077]],"openai/gpt-oss-120b":[["b200",4,"1k/1k","gpu",0.2264,0.3907,0.6985,19,0.1852],["h200",4,"1k/1k","gpu",0.4301,0.7508,0.9038,16,0.3171],["mi325x",4,"1k/1k","gpu",1.1416,1.7668,2.7741,20,0.7248],["mi355x",4,"1k/1k","gpu",0.2973,0.7977,1.2705,11,0.1723],["b200",4,"8k/1k","gpu",0.3227,0.4744,0.7091,18,0.2881],["h200",4,"8k/1k","gpu",0.7489,0.8943,1.1861,19,0.5494],["mi325x",4,"8k/1k","gpu",1.8633,3.0609,4.0395,12,0.7741],["mi355x",4,"8k/1k","gpu",0.3633,0.6341,1.7002,9,0.2922]],"minimax/minimax-m2.5":[["b200",4,"1k/1k","gpu",0.2038,0.703,1.4633,26,0.4596],["b300",4,"1k/1k","gpu",0.1221,0.3104,1.1975,24,0.4062],["mi355x",4,"1k/1k","gpu",0.7101,1.0285,1.5716,14,0.5739],["b200",8,"1k/1k","gpu",0.3069,0.6748,1.4305,9,0.6748],["h100",8,"1k/1k","gpu",1.2483,1.8372,2.7326,6,1.1225],["h200",8,"1k/1k","gpu",0.7532,2.1014,3.46,9,0.7532],["mi325x",8,"1k/1k","gpu",1.0212,1.8128,3.166,13,1.2353],["mi355x",8,"1k/1k","gpu",0.5558,1.1761,2.623,17,0.7449],["b200",4,"8k/1k","gpu",0.5038,0.8453,1.565,21,0.6103],["b300",4,"8k/1k","gpu",0.4847,0.8227,1.4973,20,0.54],["mi355x",4,"8k/1k","gpu",1.1757,1.5053,2.0274,14,1.1042],["b200",8,"8k/1k","gpu",0.8601,1.149,1.8571,16,1.0277],["h100",8,"8k/1k","gpu",2.1165,2.7377,3.6886,6,1.9965],["h200",8,"8k/1k","gpu",1.3062,1.9387,3.3671,9,1.3062],["mi325x",8,"8k/1k","gpu",2.5271,3.1908,4.6399,12,2.5135],["mi355x",8,"8k/1k","gpu",1.3583,2.5287,4.767,24,1.4215]],"meta-llama/llama-3.3-70b-instruct":[]};
@@ -516,7 +516,7 @@ function estimateIT(m,p,out,u,c,gen,hwSel,reg="single_node",batchOv=null){
  const pMid=physH100(m,out,u,c,gen,bMid,MFU[1],CREAD[1],m[4],useEco,"skewed");
  const pB8=physH100(m,out,u,c,gen,bHi,MFU[2],CREAD[2],m[4],useEco,"skewed");
  const pUni=useRtMoe?physH100(m,out,u,c,gen,bMid,MFU[1],CREAD[1],m[4],false,"uniform"):null;
- const p16=m[4]<16?physH100(m,out,u,c,gen,bMid,MFU[2],CREAD[2],16,useEco,"skewed"):null;
+ const p16=m[4]<16?physH100(m,out,u,c,gen,bMid,MFU[1],CREAD[1],16,useEco,"skewed"):null;
  const[hwGpus,hwEmbKg,hwEmbLo,hwEmbHi,hwLifeYr,hwInfraKg]=hwEmbProfile(m[2],m[4],hw.w,p,hw.nonGpu);
  const[,,,hwEmbHi16]=m[4]<16?hwEmbProfile(m[2],16,hw.w,p,hw.nonGpu):[hwGpus,hwEmbKg,hwEmbLo,hwEmbHi,hwLifeYr];
  const hwLifeS=hwLifeYr*365*24*3600;
@@ -595,8 +595,8 @@ function estimateIT(m,p,out,u,c,gen,hwSel,reg="single_node",batchOv=null){
  let itLo,itMid,itHi;
  if(tier>=4||useParam){
   itMid=pMid.server*mb[1]*IDLE[1];
-  const pHi=Math.max(pB8.server,p16?p16.server:0);
-  rss.push([pLo.server,pMid.server,pHi]);
+  rss.push([pLo.server,pMid.server,pB8.server]);
+  if(p16&&pMid.server>0)rss.push([1,1,Math.max(1,p16.server/pMid.server)]);
   if(useTwoDen)rss.push(D_FIT);
   if(useRtMoe)rss.push(KAPPA_BAND);
   if(useTwoDen||useRtMoe)rss.push(IT_RATIO);

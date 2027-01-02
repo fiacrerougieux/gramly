@@ -36,9 +36,9 @@ The router makes no pick for any of the 17 models in the [audit](Router%20baseli
 | Nothing shared, locations as published | 0 of 14 | 0 of 14 |
 | 74% shared, the most we measured | 0 of 14 | 0 of 14 |
 | All shared | 0 of 14 | 0 of 14 |
-| Nothing shared, locations known | 3 of 14 | 1 of 14 |
+| Nothing shared, locations known | 2 of 14 | 1 of 14 |
 | 74% shared, locations known | 5 of 14 | 2 of 14 |
-| All shared, locations known | 13 of 14 | 2 of 14 |
+| All shared, locations known | 11 of 14 | 2 of 14 |
 
 - **Cancelling energy error alone gives 0 picks, even if all of it cancels.** What remains is where the hosts run.
 - **Knowing where hosts run is not enough either.** It gives 1 on its own, and 2 with the most sharing we measured.

@@ -3,28 +3,28 @@
 export const PRICE_ALIASES: Record<string, string> = {"deepseek/deepseek-r1":"deepseek/deepseek-r1-0528","qwen/qwen3-235b-a22b":"qwen/qwen3-235b-a22b-2507"};
 export const MODEL_ALIASES: Record<string, string> = {"qwen/qwen3-coder-480b-a35b-instruct":"qwen/qwen3-coder","qwen3-coder-480b-a35b-instruct":"qwen/qwen3-coder","qwen3-coder-480b-a35b-instruct-fp8":"qwen/qwen3-coder-480b-a35b-instruct-fp8","qwen3-coder-30b-a3b-instruct":"qwen/qwen3-coder-30b-a3b-instruct"};
 export const EXTRA_MODELS = [
-  ["meta-llama/llama-3.1-70b-instruct","meta-llama/llama-3.1-70b-instruct",70,70,16,"dense",108000,327680,null,null],
-  ["meta-llama/llama-4-scout","meta-llama/llama-4-scout",109,17,16,"gqa_moe",45000,49152,[16,1,2.0,2.0],null],
-  ["mistralai/mixtral-8x7b-instruct","mistralai/mixtral-8x7b-instruct",46.7,12.9,16,"gqa_moe",45000,131072,[8,2,2.0,2.0],null],
-  ["mistralai/mixtral-8x22b-instruct","mistralai/mixtral-8x22b-instruct",141,39,16,"gqa_moe",45000,229376,[8,2,2.0,2.0],null],
+  ["meta-llama/llama-3.1-70b-instruct","meta-llama/llama-3.1-70b-instruct",70,70,8,"dense",108000,327680,null,null],
+  ["meta-llama/llama-4-scout","meta-llama/llama-4-scout",109,17,8,"gqa_moe",45000,49152,[16,1,2.0,2.0],null],
+  ["mistralai/mixtral-8x7b-instruct","mistralai/mixtral-8x7b-instruct",46.7,12.9,8,"gqa_moe",45000,131072,[8,2,2.0,2.0],null],
+  ["mistralai/mixtral-8x22b-instruct","mistralai/mixtral-8x22b-instruct",141,39,8,"gqa_moe",45000,229376,[8,2,2.0,2.0],null],
   ["mistralai/mistral-7b-instruct","mistralai/mistral-7b-instruct",7.2,7.2,16,"dense",35000,131072,null,null],
-  ["mistralai/mistral-nemo","mistralai/mistral-nemo",12.2,12.2,16,"dense",35000,163840,null,null],
-  ["mistralai/mistral-large-2411","mistralai/mistral-large-2411",123,123,16,"dense",35000,360448,null,null],
+  ["mistralai/mistral-nemo","mistralai/mistral-nemo",12.2,12.2,8,"dense",35000,163840,null,null],
+  ["mistralai/mistral-large-2411","mistralai/mistral-large-2411",123,123,8,"dense",35000,360448,null,null],
   ["deepseek/deepseek-chat","deepseek/deepseek-chat",671,37,8,"mla_moe",30000,70272,[256,8,1.0,2.0],null],
   ["deepseek/deepseek-chat-v3","deepseek/deepseek-chat-v3",671,37,8,"mla_moe",30000,70272,[256,8,1.0,2.0],null],
   ["deepseek/deepseek-chat-v3-0324","deepseek/deepseek-chat-v3-0324",671,37,8,"mla_moe",30000,70272,[256,8,1.0,2.0],null],
   ["deepseek/deepseek-v3.1","deepseek/deepseek-v3.1",671,37,8,"mla_moe",30000,70272,[256,8,1.0,2.0],null],
   ["deepseek/deepseek-r1-0528","deepseek/deepseek-r1-0528",671,37,8,"mla_moe",30000,70272,[256,8,1.0,2.0],null],
-  ["qwen/qwen-2.5-72b-instruct","qwen/qwen-2.5-72b-instruct",72.7,72.7,16,"dense",108000,327680,null,null],
+  ["qwen/qwen-2.5-72b-instruct","qwen/qwen-2.5-72b-instruct",72.7,72.7,8,"dense",108000,327680,null,null],
   ["qwen/qwen3-8b","qwen/qwen3-8b",8.2,8.2,16,"dense",35000,147456,null,null],
-  ["qwen/qwen3-30b-a3b","qwen/qwen3-30b-a3b",30.5,3.3,16,"gqa_moe",45000,98304,[128,8,2.0,2.0],null],
+  ["qwen/qwen3-30b-a3b","qwen/qwen3-30b-a3b",30.5,3.3,8,"gqa_moe",45000,98304,[128,8,2.0,2.0],null],
   ["qwen/qwen3-coder-480b-a35b-instruct-fp8","qwen/qwen3-coder-480b-a35b-instruct-fp8",480,35,8,"gqa_moe",45000,253952,[160,8,1.0,1.0],null],
   ["google/gemma-2-9b-it","google/gemma-2-9b-it",9.2,9.2,16,"dense",35000,172032,null,[172032,4096]],
-  ["google/gemma-2-27b-it","google/gemma-2-27b-it",27.2,27.2,16,"dense",35000,188416,null,[188416,4096]],
-  ["google/gemma-3-12b-it","google/gemma-3-12b-it",12.2,12.2,16,"dense",35000,65536,null,[327680,1024]],
+  ["google/gemma-2-27b-it","google/gemma-2-27b-it",27.2,27.2,8,"dense",35000,188416,null,[188416,4096]],
+  ["google/gemma-3-12b-it","google/gemma-3-12b-it",12.2,12.2,8,"dense",35000,65536,null,[327680,1024]],
   ["openai/gpt-oss-20b","openai/gpt-oss-20b",21,3.6,4,"hybrid_moe",69000,24576,[32,4,0.53,2.0],[24576,128]],
   ["moonshotai/kimi-k2","moonshotai/kimi-k2",1000,32,8,"mla_moe",30000,70272,[384,8,1.0,2.0],null],
-  ["z-ai/glm-4.5","z-ai/glm-4.5",355,32,16,"gqa_moe",45000,376832,[160,8,2.0,2.0],null],
+  ["z-ai/glm-4.5","z-ai/glm-4.5",355,32,8,"gqa_moe",45000,376832,[160,8,2.0,2.0],null],
 ];
 export const PROVIDER_PROFILES = {
   "": {"hwMoe":{"h200":0.5,"b200":0.5},"hwDen":{"h100":0.8,"b200":0.2},"gemini":null,"chip":null,"defaultGrid":{"zones":["AU-NSW","DE","FI","FR","GB","IE","IN","JP","KR","NL","SE-SE3","SG","US-CAL-CISO","US-CENT-SWPP","US-MIDA-PJM","US-MIDW-MISO","US-NW-BPAT","US-NW-PACW","US-SE-SOCO","US-SW-AZPS","US-TEN-TVA","US-TEX-ERCO"],"conf":"unknown – range over default candidates","pueBand":[1.1,1.25,1.54],"quality":{"energy":4,"grid":5,"location":5,"PUE":4,"hardware":4,"model_size":1,"embodied":4},"grid":{"lo":35.3,"md":394.9303,"hi":706.6},"gridWeighting":"capacity_prior"},"dated":[]},
@@ -116,4 +116,4 @@ export const PROVIDER_PROFILES = {
   "Wafer": {"hwMoe":{"h200":0.5,"b200":0.5},"hwDen":{"h100":0.8,"b200":0.2},"gemini":null,"chip":null,"defaultGrid":{"annualSpan":true,"zones":["AU-NSW","DE","FI","FR","GB","IE","IN","JP","KR","NL","SE-SE3","SG","US-CAL-CISO","US-CENT-SWPP","US-MIDA-PJM","US-MIDW-MISO","US-NW-BPAT","US-NW-PACW","US-SE-SOCO","US-SW-AZPS","US-TEN-TVA","US-TEX-ERCO"],"conf":"provider table: unknown","pueBand":[1.1,1.25,1.54],"quality":{"energy":4,"grid":5,"location":5,"PUE":4,"hardware":4,"model_size":1,"embodied":4},"grid":{"lo":25.0,"md":394.9303,"hi":855.7},"gridWeighting":"capacity_prior"},"dated":[]},
   "Sail Research": {"hwMoe":{"h200":0.5,"b200":0.5},"hwDen":{"h100":0.8,"b200":0.2},"gemini":null,"chip":null,"defaultGrid":{"annualSpan":true,"zones":["AU-NSW","DE","FI","FR","GB","IE","IN","JP","KR","NL","SE-SE3","SG","US-CAL-CISO","US-CENT-SWPP","US-MIDA-PJM","US-MIDW-MISO","US-NW-BPAT","US-NW-PACW","US-SE-SOCO","US-SW-AZPS","US-TEN-TVA","US-TEX-ERCO"],"conf":"provider table: unknown","pueBand":[1.1,1.25,1.54],"quality":{"energy":4,"grid":5,"location":5,"PUE":4,"hardware":4,"model_size":1,"embodied":4},"grid":{"lo":25.0,"md":394.9303,"hi":855.7},"gridWeighting":"capacity_prior"},"dated":[]},
 };
-export const ESTIMATOR_REVISION = "5b2b9da8630a36bb";
+export const ESTIMATOR_REVISION = "c10cd0778e2f28f5";

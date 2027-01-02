@@ -12,10 +12,10 @@ For each model, compare the lowest current mean with the expected minimum condit
 
 | Scenario | Before, mg | With signal, mg | Reduction | Models with lower expected emissions |
 |---|---:|---:|---:|---:|
-| Base | 1497.96 | 1308.39 | 12.65% | 13 |
-| Uniform zones | 1461.08 | 1231.31 | 15.73% | 13 |
+| Base | 1496.98 | 1304.26 | 12.87% | 13 |
+| Uniform zones | 1460.12 | 1228.65 | 15.85% | 13 |
 | Price ≤ 2× cheapest per model | 1529.04 | 1372.29 | 10.25% | 11 |
-| Half the messages independently redrawn | 1497.96 | 1440.60 | 3.83% | 10 |
+| Half the messages independently redrawn | 1496.98 | 1438.28 | 3.92% | 11 |
 
 Select the lowest conditional mean even if the router would decline to choose. Price limits use the original weights, excluding unknown prices. Actual workload, feasible regions, latency and paired meter winners remain unknown. These scenarios give no observed savings.
 
@@ -23,7 +23,7 @@ Select the lowest conditional mean even if the router would decline to choose. P
 
 In the noisy scenario, a message reports the true zone with probability one half and otherwise draws independently from the same prior. A redraw can coincide with the true zone. The buyer cannot tell which mechanism produced a given message. The posterior mean is halfway between the reported zone's value and the original mean. This is a sensitivity test. No operator accuracy was measured.
 
-With the original zone weights, revealing PUE alone gives 1493.99 mg. Revealing both location and PUE gives 1307.08 mg. Learning PUE after location adds 1.31 mg of improvement across 11 models, compared with 189.56 mg for location alone. Values are conditional. Neither coverage nor a threshold crossing estimates the value of information.
+With the original zone weights, revealing PUE alone gives 1491.96 mg. Revealing both location and PUE gives 1303.12 mg. Learning PUE after location adds 1.13 mg of improvement across 11 models, compared with 192.73 mg for location alone. Values are conditional. Neither coverage nor a threshold crossing estimates the value of information.
 
 Integrate the joint study’s symmetric uniform PUE shock shared within each supplier. For each supplier, enumerate its placement assignments. Between crossings of the linear endpoint estimates the lowest value varies uniformly or stays constant. Weight each piece by its probability. Multiply the suppliers’ survival probabilities, then integrate that product to obtain the expected minimum. With the PUE variation disabled this must reproduce the placement calculation for every model.
 
@@ -35,22 +35,22 @@ Each row reveals just that supplier’s groups across all offered models. Do not
 
 | Supplier | Helped / offered | Base mg reduction | Uniform zones mg | With price cap mg | Noisy message mg |
 |---|---:|---:|---:|---:|---:|
-| DeepInfra | 11/15 | 80.28 | 84.01 | 71.69 | 24.89 |
-| Parasail | 6/6 | 29.77 | 51.11 | 28.40 | 11.25 |
+| DeepInfra | 11/15 | 84.40 | 83.44 | 71.69 | 29.02 |
 | SiliconFlow | 6/6 | 29.54 | 43.74 | 25.84 | 7.88 |
-| Groq | 4/4 | 18.89 | 18.88 | 0.00 | 0.00 |
+| Parasail | 6/6 | 29.52 | 50.72 | 28.40 | 11.06 |
+| Groq | 4/4 | 23.01 | 23.01 | 0.00 | 0.00 |
 | Venice | 2/2 | 16.88 | 26.35 | 17.65 | 7.32 |
-| CoreWeave | 4/4 | 13.38 | 13.38 | 0.00 | 3.36 |
-| AkashML | 3/3 | 12.32 | 23.53 | 13.63 | 3.94 |
+| CoreWeave | 4/4 | 13.26 | 13.26 | 0.00 | 3.23 |
+| AkashML | 3/3 | 12.07 | 23.14 | 13.63 | 3.74 |
 | Alibaba | 1/1 | 11.97 | 19.55 | 11.97 | 2.91 |
-| Cloudflare | 1/1 | 10.55 | 19.78 | 0.00 | 3.94 |
+| Cloudflare | 1/1 | 10.30 | 19.39 | 0.00 | 3.74 |
 | Nebius | 2/2 | 7.98 | 8.29 | 5.64 | 1.11 |
 | Crusoe | 1/1 | 3.75 | 3.75 | 6.56 | 0.00 |
 | Tenstorrent | 1/1 | 1.82 | 2.21 | 1.82 | 0.00 |
 | PrimeIntellect | 2/2 | 1.76 | 3.75 | 0.00 | 0.00 |
 | BaseTen | 1/1 | 1.67 | 2.83 | 0.00 | 0.14 |
+| Mistral | 1/1 | 1.61 | 2.24 | 0.00 | 0.19 |
 | Together | 1/1 | 1.56 | 1.56 | 0.00 | 0.27 |
-| Mistral | 1/1 | 1.32 | 1.80 | 0.00 | 0.00 |
 | DigitalOcean | 1/1 | 1.05 | 1.05 | 0.00 | 0.00 |
 | Google | 1/1 | 0.93 | 1.99 | 0.00 | 0.00 |
 | Near AI | 1/1 | 0.89 | 1.89 | 1.66 | 0.00 |
@@ -82,4 +82,4 @@ Use these data only for the indicated workload and boundary. Rows overlap. There
 
 ## Reproduce
 
-Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` from a checkout. Replace `--check` with `--write` to regenerate. File hashes use UTF-8 with LF newlines. The audit result digest is `ecf3caf90086fa9a728ed345ea2ca077a23009ff85472636be8b32cf28be1939`.
+Run `python3 scripts/no_network.py -- python3 scripts/build_reporting.py --check` from a checkout. Replace `--check` with `--write` to regenerate. File hashes use UTF-8 with LF newlines. The audit result digest is `73593c8003a81a3125bbe7aa7f18de5b8eeede25c35c2509959ecc07b4c2cbc9`.

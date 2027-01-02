@@ -24,7 +24,7 @@ class EvidenceDepthTests(unittest.TestCase):
                          {"gpt-oss-120b"})
         self.assertEqual(counts["placement can erase lead"], 17)
         self.assertEqual(sum(v[1] for v in decisions.values()), 17)
-        self.assertEqual(signals["intensity", "below"], 52)
+        self.assertEqual(signals["intensity", "below"], 57)
         self.assertEqual(signals["it_wh pue intensity", "below"], 14)
         self.assertFalse(any(n for (_, key), n in signals.items() if key == "picks"))
 

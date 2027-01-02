@@ -252,10 +252,11 @@ console.log(JSON.stringify(regimes.flatMap(reg => MODELS.flatMap(m => PROV.map(p
         const out = {};
         for (const m of E.MODELS) for (const name of ["single_node", "interactive", "single_stream"])
           out[m[1] + "|" + name] = Object.fromEntries([1, 8, 64].map(b => [b, Boolean(E.powerWarning(m, {source: "tier3_moe_routing_physics", bMid: b}))]));
-        console.log(JSON.stringify(out));
+        const mixtral = ["Mixtral", "mistralai/mixtral-8x7b-instruct"];
+        console.log(JSON.stringify([out, E.powerWarning(mixtral, {source: "tier3_moe_routing_physics", bMid: 64})]));
         """
-        web = json.loads(subprocess.run(["node", "-e", script, str(CORE_PATH)],
-                                        capture_output=True, text=True, check=True).stdout)
+        web, web_mixtral = json.loads(subprocess.run(["node", "-e", script, str(CORE_PATH)],
+                                                   capture_output=True, text=True, check=True).stdout)
         warned = set()
         for key, by_batch in web.items():
             model, regime = key.split("|")
@@ -267,7 +268,11 @@ console.log(JSON.stringify(regimes.flatMap(reg => MODELS.flatMap(m => PROV.map(p
             self.assertEqual(by_batch[str(fp.provenance["batch"])], expected, key)
             if expected:
                 warned.add(key)
-        self.assertIn("google/gemma-4-26b-a4b-it|single_node", warned)
+        # No model in the menu is over the limit at the precision we assume. Mixtral is, and both tools say so.
+        fp = tc.footprint({"model": "mistralai/mixtral-8x7b-instruct", "native_tokens_prompt": 500, "native_tokens_completion": 500},
+                          zones=["DE"], offline=True)
+        self.assertGreater(fp.provenance["implied_gpu_power_share"], 1)
+        self.assertIn(f"{fp.provenance['implied_gpu_power_share']:.0%} of the GPUs' power limit", web_mixtral)
         self.assertNotIn("openai/gpt-oss-120b|single_node", warned)
 
     def test_js_syntax_valid(self):

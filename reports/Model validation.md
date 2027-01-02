@@ -152,25 +152,23 @@ For a 500/500 dense 70B prompt at Google PUE `1.09` (`0.245 Wh` vs Google Aug 20
 |---|---:|---:|---:|---:|
 | Pinned clean (Azure Sweden, DeepSeek-R1) | 10.5× | 0.0% | 99.9% | 0.1% |
 | Multi-region neocloud (DeepInfra, DeepSeek-R1) | 50.2× | 54.3% | 45.4% | 0.3% |
-| Unpinned + BTM (OpenAI, Llama-3.3-70B) | 4.0× | 4.7% | 93.8% | 1.5% |
+| Unpinned + BTM (OpenAI, Llama-3.3-70B) | 3.6× | 5.5% | 92.8% | 1.7% |
 | Unpinned + closed size (OpenAI, GPT-4o 200B est) | 5.3× | 3.3% | 95.7% | 1.0% |
 
 ## 7. External 2026 benchmarks, node-draw conservation & literature anchors
 
 ### 7a. Berget node-draw conservation invariant
 
-- Checked `123` `(model, batch)` cells (`B ∈ {1, 8, 64}` across all `41` catalog models): **`0` dense TDP violations** (max `60.6%` TDP), **`5` total violations** under MoE effective-bandwidth step floor (max `121.9%` of node GPU TDP).
+- Checked `123` `(model, batch)` cells (`B ∈ {1, 8, 64}` across all `41` catalog models): **`0` dense TDP violations** (max `45.1%` TDP), **`3` total violations** under MoE effective-bandwidth step floor (max `146.6%` of node GPU TDP).
 - H100 HBM3 roofline check: `DENSE_A_W_J_PER_GB × 3350 GB/s = 680.1 W <= 700 W` TDP.
 
 These cases exceed the nominal GPU power budget at the assumed step time. The calculation combines modeled energy and timing. Neither is a power measurement.
 
 | Model | Batch | Implied GPU power (W) | Node GPU TDP (W) |
 |---|---:|---:|---:|
-| `google/gemma-4-26b-a4b-it` | 64 | 743.1 | 700 |
-| `mistralai/mixtral-8x7b-instruct` | 8 | 1414.9 | 1400 |
-| `mistralai/mixtral-8x7b-instruct` | 64 | 1706.2 | 1400 |
-| `qwen/qwen3-30b-a3b` | 64 | 778.7 | 700 |
-| `qwen/qwen3-coder-30b-a3b-instruct` | 64 | 778.7 | 700 |
+| `meta-llama/llama-4-scout` | 64 | 1546.0 | 1400 |
+| `mistralai/mixtral-8x7b-instruct` | 8 | 734.9 | 700 |
+| `mistralai/mixtral-8x7b-instruct` | 64 | 1026.1 | 700 |
 
 ### 7b. Token-Energy Law (`arXiv:2610.28576`) GH200 & GB300, model against model
 

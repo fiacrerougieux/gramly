@@ -127,12 +127,12 @@ METHODS_META: dict[str, dict[str, str]] = {
         "citation": "georgiostsokas/green-ai 0.2.0 (MIT, 2026; default alpha=0.008, the median over ~100k H100 requests)",
     },
     "gramly_default_precision": {
-        "name": "Gramly default (B=64, precision not given: 16-bit)",
+        "name": "Gramly default (B=64, precision not given: 8-bit for Mixtral and 405B, else 16)",
         "category": "blind_forecast",
         "calibration_status": "out-of-sample",
         "basis": "server_it_j_per_out_tok",
-        "equation": "gramly_default at the 16-bit weights it assumes for these models when nobody states a precision",
-        "citation": "Gramly token_carbon.py (QUANT_BITS)",
+        "equation": "gramly_default at the precision it assumes when nobody states one: 8 bits for listed open models above 10B parameters, else 16. Llama 2 70B is not listed",
+        "citation": "Gramly token_carbon.assumed_precision, from the precision hosts report (data/served_precision.json)",
     },
     "ecologits_default_precision": {
         "name": "EcoLogits (B=64, precision not given: 16-bit)",
@@ -348,7 +348,7 @@ def evaluate_wall_suite() -> dict[str, Any]:
             )
             for c, _, _ in cases
         ],
-        "gramly_default_precision": [gramly_wall_band(c, bits=tc.QUANT_BITS)[1] for c, _, _ in cases],
+        "gramly_default_precision": [gramly_wall_band(c, bits=tc.assumed_precision(WORK[c.workload].name)[2])[1] for c, _, _ in cases],
         "ecologits_default_precision": [
             ecologits_server_j_per_tok(WORK[c.workload].total, WORK[c.workload].active, PEER_DEFAULT_BITS)
             for c, _, _ in cases
@@ -977,7 +977,7 @@ def render_markdown(board: dict[str, Any]) -> str:
         "2. **Fair boundary matching for EcoLogits and green-ai.** EcoLogits (JOSS 2025) and `green-ai` have one H100 curve and no factor for newer GPUs. EcoLogits' curve "
         "does take a batch size, so we score it at `B = 64`, which its own tool uses, and at the batch of each run. It was fitted to ML.ENERGY data, as ours was, so Suites 2 and 3 are not blind tests of either. "
         "In Suite 1 we give all three tools the weight precision we assume for each chip (8-bit on H100 and H200, 4-bit on B200) and exclude facility PUE to match the server AC wall meter. "
-        "Most users don't know the precision, and all three tools then assume 16-bit for these models. The rows marked \"precision not given\" score that.",
+        "Most users don't know the precision, and EcoLogits and green-ai then assume 16-bit. We assume 8-bit for the open models we list above 10 billion parameters, as most hosts report 8 bits or fewer. We chose that after seeing these results, but from what hosts report. Llama 2 70B is not on our list, so it stays at 16. The rows marked \"precision not given\" score that.",
         "3. **Missing ground truth.** None of the 470 runs here is an AC-metered, multi-turn interactive coding-agent workload with "
         "85 to 90% KV cache reuse and human pauses. Use `studies/server_meter/reconcile.py` to add the first real metered agent pilot.",
         "",

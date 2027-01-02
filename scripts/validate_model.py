@@ -634,8 +634,7 @@ def run_external_2026_validation(hw_db: dict) -> dict:
     max_dense_tdp_frac = 0.0
     max_all_tdp_frac = 0.0
     for m, (tot_b, act_b) in sorted(tc.MODELS.items()):
-        nat_q = tc.MODEL_NATIVE_QUANT.get(m)
-        qb = tc.QUANT_TO_BITS.get(nat_q, 16) if nat_q else 16
+        qb = tc.assumed_precision(m)[2]
         ls, lk = tc.model_context_profile(m, tot_b, act_b)
         kv_b = tc.model_kv_bytes_per_tok(m, tot_b, act_b)
         is_moe = act_b < 0.99 * tot_b

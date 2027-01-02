@@ -56,10 +56,7 @@ def _model_g_per_million_tokens(model_id: str, prompt_share: float = DEFAULT_PRO
     if canon not in tc.MODELS:
         return None
     total_b, active_b = tc.MODELS[canon]
-    nat_q = tc.MODEL_NATIVE_QUANT.get(canon)
-    q_bits = tc.QUANT_TO_BITS.get(nat_q or "", tc.QUANT_BITS)
-    q_src = "model_native" if nat_q else "default_16bit"
-    widen = q_src == "model_native" and q_bits < tc.QUANT_BITS
+    _, q_src, q_bits, widen = tc.assumed_precision(canon)
 
     # Representative single call scaled to 1M tokens (2k prompt / ~667 out) avoids 1M-token quadratic blowup.
     # Both counts come from one fixed representative total, so the request mix equals prompt_share

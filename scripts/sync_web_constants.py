@@ -215,7 +215,7 @@ def _weights_dict(spec) -> dict[str, float]:
 def model_tuple(lbl: str, mid: str) -> list:
     """The JS estimator's positional model record, including local attention layers."""
     tot_b, act_b = tc.MODELS[mid]
-    nat_bits = tc.QUANT_TO_BITS.get(tc.MODEL_NATIVE_QUANT.get(mid), tc.QUANT_BITS)
+    nat_bits = tc.assumed_precision(mid)[2]
     arch = tc.model_arch(mid, tot_b, act_b)
     l_star, _ = tc.model_context_profile(mid, tot_b, act_b)
     kv_bytes = int(round(tc.model_kv_bytes_per_tok(mid, tot_b, act_b)))
