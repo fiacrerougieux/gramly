@@ -129,8 +129,11 @@ AGENTIC_SINGLE_STREAM_IT_TO_GPU = (1.70, 2.10, 5.00)
 # Sisyphus arXiv:2612.31724: 13.1-67.3% SWE-Agent, 26.2-50.3% OpenCode) and execution-idle power floor
 # (KTH thesis: ~50% GPU peak with weights resident in HBM; 8xH100 node ~24.5% bare idle; mid 40%).
 EXECUTION_IDLE_POWER_FLOOR_GPU = 0.40
-# ISPASS 2026 xPU-athalon (arXiv:2604.10852): Cerebras, SambaNova, and Intel Gaudi exhibit 10-60% higher idle power than GPUs.
+# Our assumption for Gaudi 2 and 3 while they wait, not a reading. xPU-athalon (arXiv:2604.10852, Figure 8) measured the
+# first Gaudi at 30% of TDP between steps of a Llama 3.1 8B run, and GPUs at 20%. Our GPU figure above is 40%, also higher
+# than that paper's, so we keep the Gaudi mid above it. The low edge is the paper's reading.
 GAUDI_IDLE_FLOOR = 0.45
+GAUDI_IDLE_FLOOR_BAND = (0.30, GAUDI_IDLE_FLOOR, 0.65)
 SPECULATIVE_MODES: frozenset[str] = frozenset({"none", "mtp", "eagle", "draft_model"})
 # Additive KV-cache decode energy coefficient (J per decimal GB of KV read per output token on H100).
 # Anchored between Token-Energy Law (arXiv:2610.28576: 0.180-0.184 J/GB on GH200, 0.189-0.193 on GB300
@@ -335,12 +338,12 @@ def agentic_idle_duty_band(tool_wait_share: float,
 
     Computes 1 + (f_wait / (1 - f_wait)) * (P_idle / P_active) using PASTE (arXiv:2603.18897: 35-61%)
     and Sisyphus (arXiv:2612.31724: 13-67%) tool-wait shares and hardware-specific idle power floors
-    (KTH thesis ~50% HBM-resident GPU idle; ISPASS 2026 xPU-athalon +10-60% for Cerebras/SambaNova/Gaudi).
+    (KTH thesis ~50% HBM-resident GPU idle; xPU-athalon idle readings for Cerebras and SambaNova; GAUDI_IDLE_FLOOR_BAND is assumed).
     """
     hw = (hardware_class or "").lower()
     non_gpu_floors = {k.lower(): float(v) for k, v in NON_GPU_IDLE_FLOORS.items()}
     if hw in {"gaudi2", "gaudi3"}:
-        floor_band = (0.35, GAUDI_IDLE_FLOOR, 0.65)
+        floor_band = GAUDI_IDLE_FLOOR_BAND
     elif hw in non_gpu_floors:
         f = non_gpu_floors[hw]
         floor_band = (max(0.20, f - 0.10), f, min(0.90, f + 0.10))

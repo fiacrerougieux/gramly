@@ -819,7 +819,10 @@ class EmpiricalCalibration2026Tests(unittest.TestCase):
     def test_agentic_duty_cycle(self):
         lo, mid, hi = tc.agentic_idle_duty_band(0.50, "h100")
         self.assertTrue(1.0 < lo < mid < hi)
-        self.assertGreater(tc.agentic_idle_duty_band(0.50, "gaudi3")[1], mid)
+        gaudi = tc.agentic_idle_duty_band(0.50, "gaudi3")
+        self.assertGreater(gaudi[1], mid)
+        # The range has to include the one reading we have: 30% of TDP (arXiv:2604.10852).
+        self.assertLessEqual(gaudi[0], 1.30)
         self.assertGreater(tc.agentic_idle_duty_band(0.50, "Cerebras")[1], mid)
         with self.assertRaises(ValueError):
             tc.agentic_idle_duty_band(1.0, "h100")

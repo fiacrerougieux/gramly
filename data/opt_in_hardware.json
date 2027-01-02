@@ -263,7 +263,7 @@
       "sources": [
         "https://arxiv.org/html/2604.09048v1",
         "https://arxiv.org/html/2607.02391v1",
-        "https://arxiv.org/pdf/2606.18144"
+        "https://arxiv.org/abs/2605.30571"
       ]
     },
     "l4": {
@@ -293,10 +293,10 @@
       },
       "evidence_grade": "D energy, E embodied",
       "opt_in": true,
-      "basis": "Opt-in placeholder, in no provider default. 0.300 TB/s GDDR6 at 72 W (4.17 GB/s/W), reaching 81% analytic BW ceiling at B=1 (~2.26 J/tok for 8B FP8, arXiv:2606.18144), with high host-to-GPU share.",
+      "basis": "Opt-in placeholder, in no provider default. 0.300 TB/s GDDR6 at 72 W (4.17 GB/s/W), reaching up to 81% of that at B=1 (Qwen2.5 7B in BF16, short prompts) (arXiv:2605.30571, which measured speed, not energy). Our arithmetic, not a reading: an 8B model in FP8 at that 81% and 68.7 W would use ~2.3 J/tok. High host-to-GPU share.",
       "sources": [
         "https://arxiv.org/html/2604.09048v1",
-        "https://arxiv.org/pdf/2606.18144"
+        "https://arxiv.org/abs/2605.30571"
       ]
     },
     "mi350x": {
@@ -338,7 +338,7 @@
       "rack_profile": "air_node",
       "mem_gb": 128,
       "tdp_w": 600,
-      "tdp_w_note": "600 W passive PCIe / air OAM (900 W liquid OAM); idle power +10-60% above NVIDIA/AMD GPUs (ISPASS 2026 xPU-athalon).",
+      "tdp_w_note": "600 W passive PCIe / air OAM (900 W liquid OAM); the first Gaudi idled at 30% of TDP, against 20% on GPUs (arXiv:2604.10852). No reading for this one.",
       "fp4_native": false,
       "mult_moe": [
         0.85,
@@ -371,7 +371,7 @@
       "rack_profile": "air_node",
       "mem_gb": 96,
       "tdp_w": 600,
-      "tdp_w_note": "600 W OAM air-cooled (8-chip HLS-Gaudi2); idle power +10-60% above GPUs (arXiv:2604.10852).",
+      "tdp_w_note": "600 W OAM air-cooled (8-chip HLS-Gaudi2); the first Gaudi idled at 30% of TDP, against 20% on GPUs (arXiv:2604.10852). No reading for this one.",
       "fp4_native": false,
       "mult_moe": [
         1.25,
@@ -656,8 +656,9 @@
       },
       "evidence_grade": "E",
       "opt_in": true,
-      "basis": "Opt-in placeholder, in no provider default. 128 GB LPDDR4X at 0.548 TB/s (3.65 GB/s/W) + 576 MB SRAM; no HBM/CoWoS interposer; no metered LLM J/out-tok.",
+      "basis": "Opt-in placeholder, in no provider default. 128 GB LPDDR4X at 0.548 TB/s (3.65 GB/s/W) + 576 MB SRAM; no HBM/CoWoS interposer. arXiv:2507.00418 (Table 2, card sensors, 4 requests at once) gives 1.4 J/tok for Granite 3.2 8B, 5.8 for DeepSeek Llama 8B and 31-37 for two 70B models on two cards. Against A100s in the same test, energy per token was lower on 3 of 12 models. The load is too light to set our multipliers, so they stay spec-based.",
       "sources": [
+        "https://arxiv.org/abs/2507.00418",
         "https://gpusmith.com/hardware/gpus/qualcomm-cloud-ai-100-ultra",
         "https://flopper.io/gpu/qualcomm-cloud-ai-100-ultra"
       ]

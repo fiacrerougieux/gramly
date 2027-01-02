@@ -17,9 +17,10 @@ J/token = Full Cluster IT Power (W) / Aggregate Throughput (tok/s across all con
 Three structural effects dominate non-GPU inference energy:
 
 1. **Multi-chip SRAM sprawl:** On-chip SRAM eliminates off-chip HBM energy per weight read, but SRAM density is ~300-500x lower per chip than HBM. Holding a 70B+ model in SRAM forces weights across hundreds of chips (Groq LPU v1: ~576 chips / ~230 kW) or multiple wafer-scale chassis (Cerebras CS-3: 2-4 wafers / 46-92 kW), multiplying fixed cluster power.
-2. **High idle power floors (`arXiv:2604.10852`):** In *The xPU-athalon: Quantifying the Competition of AI Acceleration* (Golden, Wu, Wei, Brooks; Harvard & Meta, ISPASS 2026), direct empirical power traces showed that alternative accelerators exhibit **10-60% higher idle power** than NVIDIA/AMD GPUs:
+2. **High idle power floors (`arXiv:2604.10852`):** In *The xPU-athalon: Quantifying the Competition of AI Acceleration* (Golden, Wu, Wei, Brooks; Harvard & Meta, ISPASS 2026), power traces showed that Cerebras, SambaNova and Gaudi idle at a share of TDP **10 to 60 percentage points higher** than NVIDIA/AMD GPUs:
    - **Cerebras CS-3:** idles at **~80% of peak TDP** (~18-20 kW continuously), vs. ~20% on H100/MI300X.
    - **SambaNova SN40L:** idles at **~40% of TDP** and draws **~75% of TDP during decode** (vs. 50-60% on H100).
+   - **Intel Gaudi (first generation):** idles at **~30% of TDP**.
    - **Tenstorrent Blackhole p150:** idles at **75 W / 300 W (25% TDP)**, much closer to GPU power gating.
 3. **Low-batch interactivity vs. high-batch throughput:** Pure-SRAM and dataflow engines excel at **`B = 1` latency** (`arXiv:2604.10852` Fig. 7 measured Llama 3.1 8B low-batch latency at `22.9%` of H100 on Cerebras CS-3, `30.0%` on Groq, and `48.6%` on SambaNova SN-40). However, production GPU APIs batch 16-256 concurrent users (`B = 64` single-node, or `B = 4096` in large-EP MoE fleets), amortizing HBM weight reads by 16-64x.
 
