@@ -1,0 +1,63 @@
+<header id="main-content" tabindex="-1">
+<p class="kicker">Gramly notes</p>
+<h1>What does an AI server use while it waits?</h1>
+<p>Nearly as much as when it is answering a few people. We have a month of meter readings from one server with eight H100s. Nobody sent it anything for @WAIT_EMPTY@ of the @WAIT_HOURS@ hours, and it still drew about @WAIT_IDLE@ W. Those empty hours took @WAIT_EMPTY_SHARE@ of its electricity.</p>
+</header>
+<main>
+<h2 id="quiet">Nearly the same power, shared by fewer words</h2>
+<p>From its quietest hours to its busiest, the server’s power went up by only @WAIT_RISE@. The energy for each token went from @WAIT_FIRST@ J down to @WAIT_LAST@ J, because the same electricity was spread over many more of them.</p>
+<figure>
+<h3>Power rises by a quarter, energy per token collapses</h3>
+<p>Hours with at least one request, grouped by how many tokens the server wrote each second.</p>
+@FIG_WAIT_LOAD@
+<figcaption>One research server at Area Science Park in Trieste, March 2026, with three models loaded for a few users. Power is for the whole server. Energy per token is all of it divided by the tokens written. <a href="https://github.com/fiacrerougieux/gramly/blob/main/reports/Light%20load%20validation.md">How we worked it out</a>. Readings: <a href="https://doi.org/10.5281/zenodo.19468082">ORFEO dataset</a>, CC BY 4.0, averaged by hour.</figcaption>
+</figure>
+<p>This is where our own estimates do worst. Over the whole month the meter says @WAIT_MONTH@ J per token and our default says @WAIT_DEFAULT@, so we are about @WAIT_GAP@ times too low. We assume a busy server, and this one wasn’t. We don’t know how quiet commercial servers get.</p>
+
+<h2 id="clock">Why doesn’t the GPU power down?</h2>
+<p>It does, until you open a program on it. Then its clock jumps to full speed and stays there, even with nothing to do. In one test the power was still up after 2,048 seconds, about 34 minutes. Researchers call this execution-idle: a program is loaded, the GPU does almost nothing, and the power stays high.</p>
+<figure>
+<h3>An open program is enough to raise the power</h3>
+<p>GPU power with no work running.</p>
+<div class="keys"><span><i class="help"></i>Nothing loaded</span><span><i class="lost"></i>Added by an open program</span></div>
+@FIG_WAIT_GPU@
+<figcaption>One card of each type, GPU only. <a href="https://arxiv.org/abs/2605.23918">Vadari, 2026</a>, Table 5. Another group measured 105 W and 35 W on <a href="https://arxiv.org/abs/2604.04745">their own L40S</a>.</figcaption>
+</figure>
+<p>The size of the model made no measurable difference. What counts is having a program open at all. Why design it that way? The likely reason is speed, as a GPU that is already awake can answer straight away. That is the researchers’ explanation, not something they measured.</p>
+
+<h2 id="share">How much does the waiting add up to?</h2>
+<p>It depends on the work. A team followed 756 GPUs at a university for 31 days. Training kept its GPUs busy most of the time. Live requests come in bursts, and the GPU sits ready between them.</p>
+<figure>
+<h3>Live requests leave the most waiting</h3>
+<p>Share of the time and GPU energy of running jobs.</p>
+@FIG_WAIT_CLUSTER@
+<figcaption>Jobs of two hours or more, counting pauses of at least five seconds. <a href="https://arxiv.org/abs/2604.04745">Lei and others, 2026</a>, Figure 5.</figcaption>
+</figure>
+<p>A university isn’t a commercial host. So the team also replayed public records of real traffic on their own L40S GPUs, scaled down to fit. The answer runs from 7% to 65% of the energy, depending on whose traffic it is.</p>
+<figure>
+<h3>The same test with traffic from real services</h3>
+<p>Share of the time and GPU energy, all with the same 13B model.</p>
+@FIG_WAIT_REPLAY@
+<figcaption>These count every gap between requests, however short, so don’t compare them with the chart above. They show the pattern of the traffic, not what Azure or Qwen used. Same paper, Figure 5.</figcaption>
+</figure>
+
+<h2 id="fix">Can it be fixed?</h2>
+<p>Partly. The most promising fix is a setting in NVIDIA’s driver, called <code>CUDA_DISABLE_PERF_BOOST</code>, that stops the clock jumping up. The others save electricity but make people wait.</p>
+<figure>
+<h3>What each fix saved, and what it cost</h3>
+<p>The savings are not measured against the same thing, so read each row on its own.</p>
+@FIG_WAIT_FIX@
+<figcaption>First row: <a href="https://arxiv.org/abs/2605.23918">Vadari, 2026</a>, one H100 and a small model, one request at a time. NVIDIA says the setting can slow some work. The rest: <a href="https://arxiv.org/abs/2604.04745">Lei and others, 2026</a>, section 5. Both papers are preprints.</figcaption>
+</figure>
+<p>The GPU is also only part of it. In the empty hours on our server, the eight GPUs took @WAIT_GPUS@ W, or @WAIT_GPU_SHARE@ of the total. The fans, processors, memory and power supplies took the rest. If that setting saved as much on each of its GPUs as in the test, it would take off about @WAIT_SAVED@ W, or @WAIT_SAVED_SHARE@. That is our arithmetic. We haven’t seen anyone try it there.</p>
+<p>Giving the server more to do helps more. Sharing it between more people spreads the same power over more answers.</p>
+
+<h2 id="ask">What should a host tell you?</h2>
+<p>Say a host gives you a figure for energy per request. Three questions tell you if the waiting is in it:</p>
+<ul class="asks">
+<li><b>Does it include idle time?</b> Google’s does. Machines kept ready are 10% of the energy of its <a href="./losses.html#prompt">median Gemini prompt</a>.</li>
+<li><b>How busy were the servers?</b> Tokens per second for each server, over a normal week, would do.</li>
+<li><b>Who pays for the quiet hours?</b> Someone has to choose how to split them between customers, and <a href="./evidence.html#factors">the choice changes the answer</a>.</li>
+</ul>
+<p>Our default adds 11% for idle machines, which comes from Google. A host with fewer customers could need much more. If you run a server yourself, <a href="https://github.com/fiacrerougieux/gramly/issues/new?template=meter-reading.yml">send us a reading</a>, quiet hours included.</p>
+</main>
