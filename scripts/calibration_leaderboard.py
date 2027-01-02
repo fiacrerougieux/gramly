@@ -66,7 +66,8 @@ OUT_REPORT = ROOT / "reports" / "Calibration leaderboard.md"
 OUT_HTML = ROOT / "docs" / "lab" / "calibration.html"
 
 PREC_BITS = {"bf16": 16, "fp16": 16, "fp8": 8, "mxfp4": 4, "fp4": 4}
-GREEN_AI_PROMPT_ALPHA = 0.0065  # midpoint of 0.005-0.008 (georgiostsokas/green-ai)
+GREEN_AI_PROMPT_ALPHA = 0.008  # the "central" default in green-ai 0.2.0 (docs/METHODOLOGY.md)
+PEER_DEFAULT_BITS = 16  # EcoLogits 0.12.0 and green-ai 0.2.0 assume 16-bit weights unless told otherwise
 
 METHODS_META: dict[str, dict[str, str]] = {
     "gramly_default": {
@@ -118,12 +119,36 @@ METHODS_META: dict[str, dict[str, str]] = {
         "citation": "Rince & Banse (2025), EcoLogits (JOSS, https://ecologits.ai/latest/methodology/llm_inference/)",
     },
     "green_ai_prompt_ext": {
-        "name": "green-ai (EcoLogits + prompt alpha=0.0065)",
+        "name": "green-ai (EcoLogits + prompt alpha=0.008)",
         "category": "blind_forecast",
         "calibration_status": "out-of-sample",
         "basis": "server_it_j_per_out_tok",
-        "equation": "ecologits_joss2025 * (1 + 0.0065 * prompt_tokens / output_tokens)",
-        "citation": "georgiostsokas/green-ai (MIT, 2026; alpha=0.005-0.008 measured over ~100k H100 requests)",
+        "equation": "ecologits_joss2025 + 0.008 * prompt_tokens / output_tokens * (GPU part of ecologits_joss2025)",
+        "citation": "georgiostsokas/green-ai 0.2.0 (MIT, 2026; default alpha=0.008, the median over ~100k H100 requests)",
+    },
+    "gramly_default_precision": {
+        "name": "Gramly default (B=64, precision not given: 16-bit)",
+        "category": "blind_forecast",
+        "calibration_status": "out-of-sample",
+        "basis": "server_it_j_per_out_tok",
+        "equation": "gramly_default at the 16-bit weights it assumes for these models when nobody states a precision",
+        "citation": "Gramly token_carbon.py (QUANT_BITS)",
+    },
+    "ecologits_default_precision": {
+        "name": "EcoLogits (B=64, precision not given: 16-bit)",
+        "category": "blind_forecast",
+        "calibration_status": "out-of-sample",
+        "basis": "server_it_j_per_out_tok",
+        "equation": "ecologits_joss2025 at 16 bits, which EcoLogits 0.12.0 assumes for every model",
+        "citation": "EcoLogits 0.12.0, MODEL_QUANTIZATION_BITS (https://github.com/mlco2/ecologits/blob/0.12.0/ecologits/impacts/llm.py)",
+    },
+    "green_ai_default_precision": {
+        "name": "green-ai (B=64, precision not given: 16-bit)",
+        "category": "blind_forecast",
+        "calibration_status": "out-of-sample",
+        "basis": "server_it_j_per_out_tok",
+        "equation": "green_ai_prompt_ext at 16 bits, which green-ai 0.2.0 assumes for every model",
+        "citation": "georgiostsokas/green-ai 0.2.0 (MIT, 2026; docs/METHODOLOGY.md)",
     },
     "diagnostic_measured_tps": {
         "name": "Diagnostic: Gramly power / measured tok/s",
@@ -225,18 +250,19 @@ def green_ai_server_j_per_tok(
     output_tokens: int,
     alpha: float = GREEN_AI_PROMPT_ALPHA,
 ) -> float:
-    """georgiostsokas/green-ai extension of EcoLogits with measured prompt correction."""
+    """georgiostsokas/green-ai: EcoLogits plus a prompt term on the GPU energy only."""
     base = ecologits_server_j_per_tok(total_b, active_b, bits)
-    return base * (1.0 + alpha * (float(prompt_tokens) / max(float(output_tokens), 1.0)))
+    gpu_j = ecologits_gpu_j_per_tok(total_b, active_b, bits)
+    return base + alpha * gpu_j * (float(prompt_tokens) / max(float(output_tokens), 1.0))
 
 
-def gramly_wall_band(case: Case, *, apply_idle: bool = False) -> tuple[float, float, float]:
+def gramly_wall_band(case: Case, *, apply_idle: bool = False, bits: int | None = None) -> tuple[float, float, float]:
     """Gramly default (low, mid, high) server IT J/output token on a wall-power case."""
     x = WORK[case.workload]
-    device = DEVICES[case.gpu]
+    bits = bits or DEVICES[case.gpu].bits
     hw_key = "h100" if case.gpu == "h100_nvl" else case.gpu
     ls, _ = tc.model_context_profile(x.name, x.total, x.active)
-    sec = tc._pred_duration_s(x.active, x.output, x.prompt, 0, device.bits, ls)
+    sec = tc._pred_duration_s(x.active, x.output, x.prompt, 0, bits, ls)
     est = tc.estimate_it_energy(
         x.name,
         None,
@@ -246,7 +272,7 @@ def gramly_wall_band(case: Case, *, apply_idle: bool = False) -> tuple[float, fl
         x.prompt,
         0,
         sec,
-        device.bits,
+        bits,
         "user",
         False,
         hardware=hw_key,
@@ -322,6 +348,21 @@ def evaluate_wall_suite() -> dict[str, Any]:
             )
             for c, _, _ in cases
         ],
+        "gramly_default_precision": [gramly_wall_band(c, bits=tc.QUANT_BITS)[1] for c, _, _ in cases],
+        "ecologits_default_precision": [
+            ecologits_server_j_per_tok(WORK[c.workload].total, WORK[c.workload].active, PEER_DEFAULT_BITS)
+            for c, _, _ in cases
+        ],
+        "green_ai_default_precision": [
+            green_ai_server_j_per_tok(
+                WORK[c.workload].total,
+                WORK[c.workload].active,
+                PEER_DEFAULT_BITS,
+                WORK[c.workload].prompt,
+                WORK[c.workload].output,
+            )
+            for c, _, _ in cases
+        ],
         "diagnostic_measured_tps": [gramly_wall_measured_tps(c, t) for c, _, t in cases],
     }
 
@@ -357,7 +398,8 @@ def evaluate_wall_suite() -> dict[str, Any]:
         "description": (
             "18 audited 8-GPU AC wall-power runs (6 MaxQ MLPerf 4.0/4.1 runs + 12 MLPerf 5.0/5.1 runs) "
             "spanning H100, H100 NVL, H200 and B200 across dense (8B, 70B, 405B) and MoE (Mixtral 8x7B) models. "
-            "These are benchmark servers running flat out, so they say little about a server with light traffic."
+            "These are benchmark servers running flat out, so they say little about a server with light traffic. "
+            "Rows marked \"precision not given\" show each tool when nobody tells it how many bits the weights use. The others get the precision we assume for the chip."
         ),
         "leaderboard": leaderboard,
         "rows": rows,
@@ -934,7 +976,8 @@ def render_markdown(board: dict[str, Any]) -> str:
         "single-user estimates, because Suite 2 shows that low-batch serving (`B <= 16`) can already run above `B = 64` defaults.",
         "2. **Fair boundary matching for EcoLogits and green-ai.** EcoLogits (JOSS 2025) and `green-ai` have one H100 curve and no factor for newer GPUs. EcoLogits' curve "
         "does take a batch size, so we score it at `B = 64`, which its own tool uses, and at the batch of each run. It was fitted to ML.ENERGY data, as ours was, so Suites 2 and 3 are not blind tests of either. "
-        "In Suite 1 we give both methods the benchmark's exact weight precision (`bits`) and exclude facility PUE to match the server AC wall meter.",
+        "In Suite 1 we give all three tools the weight precision we assume for each chip (8-bit on H100 and H200, 4-bit on B200) and exclude facility PUE to match the server AC wall meter. "
+        "Most users don't know the precision, and all three tools then assume 16-bit for these models. The rows marked \"precision not given\" score that.",
         "3. **Missing ground truth.** None of the 470 runs here is an AC-metered, multi-turn interactive coding-agent workload with "
         "85 to 90% KV cache reuse and human pauses. Use `studies/server_meter/reconcile.py` to add the first real metered agent pilot.",
         "",

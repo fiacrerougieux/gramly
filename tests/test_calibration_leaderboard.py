@@ -80,6 +80,26 @@ class CalibrationLeaderboardTests(unittest.TestCase):
         gai_pos = cl.green_ai_server_j_per_tok(70.0, 70.0, 8, prompt_tokens=1000, output_tokens=200)
         self.assertAlmostEqual(gai_zero, eco_70, places=9)
         self.assertGreater(gai_pos, eco_70)
+        # green-ai adds the prompt to GPU energy only, so the host share must not grow.
+        self.assertAlmostEqual(gai_pos - gai_zero, 0.008 * 5 * cl.ecologits_gpu_j_per_tok(70.0, 70.0, 8), places=9)
+
+    def test_peer_formulas_match_the_real_packages(self):
+        native = json.loads((cl.ROOT / "data" / "estimator_comparison.json").read_text(encoding="utf-8"))["wall"]["rows"]
+        rows = {r["id"]: r for r in cl.evaluate_wall_suite()["rows"]}
+        self.assertEqual({r["spec"]["id"] for r in native}, set(rows))
+        for r in native:
+            ours = rows[r["spec"]["id"]]["predictions"]
+            for package, method in (("EcoLogits", "ecologits_joss2025"), ("green-ai", "green_ai_prompt_ext")):
+                self.assertAlmostEqual(ours[method] / r["predictions"][package], 1.0, delta=0.002)
+
+    def test_every_tool_is_scored_without_a_stated_precision(self):
+        board = {r["method_id"]: r for r in cl.evaluate_wall_suite()["leaderboard"]}
+        self.assertEqual(cl.tc.QUANT_BITS, cl.PEER_DEFAULT_BITS)
+        for given, not_given in (("gramly_default", "gramly_default_precision"),
+                                 ("ecologits_joss2025", "ecologits_default_precision"),
+                                 ("green_ai_prompt_ext", "green_ai_default_precision")):
+            self.assertGreater(board[not_given]["typical_error_x"], board[given]["typical_error_x"])
+            self.assertEqual(board[not_given]["within_2x"], 0)
 
     def test_no_em_dashes_and_self_contained_html(self):
         md = cl.OUT_REPORT.read_text(encoding="utf-8")
