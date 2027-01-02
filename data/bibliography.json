@@ -4,9 +4,7 @@
   "metadata_source": "Titles, authors and years: DataCite (arXiv records) and Crossref, retrieved 2027-01-01.",
   "notes_basis": "says and gist are written from the abstract, with AI help. use describes this repository. An entry with found and no gist has no abstract we could read.",
   "license": "CC0 for titles, authors and years. MIT for our notes.",
-  "not_listed": {
-   "2606.18144": "Cited in data/opt_in_hardware.json for a GPU, but the paper is about robot memory. The citation needs checking."
-  }
+  "not_listed": {}
  },
  "themes": [
   {
@@ -894,7 +892,7 @@
    "theme": "hardware",
    "kind": "measured",
    "says": "Puts Cerebras, SambaNova, Groq, Gaudi and Google chips next to GPUs. Idle chips drew 30% of their power limit on Gaudi, 40% on SambaNova and 80% on Cerebras, against 20% on GPUs.",
-   "use": "Our idle power for Cerebras and SambaNova comes from here. For Gaudi we assume 45%, above the paper’s figure.",
+   "use": "Our idle power for Cerebras and SambaNova comes from here. For a Gaudi waiting with a model loaded we assume 45%, with the paper’s 30% as the low end.",
    "see": "reports/Non-GPU accelerators.md",
    "read": "how very different chips compare in one study.",
    "lead": true,
@@ -4907,6 +4905,20 @@
    "gist": "Seventeen models on one and two DGX Spark desktop machines. One machine used less GPU energy per token than two at the same load."
   },
   {
+   "id": "2605.30571",
+   "title": "Memory-Bound but Not Bandwidth-Limited: The Physical AI Inference Gap in Batch-1 LLM Decode",
+   "authors": [
+    "Chen, Josef"
+   ],
+   "author_count": 1,
+   "year": 2026,
+   "theme": "hardware",
+   "kind": "measured",
+   "says": "How fast four NVIDIA GPUs answer one request at a time. The small L4 reached 81% of the speed its memory allows, and the H100 27%. It measured speed, not energy.",
+   "use": "We use it for the L4 and L40S, which we only offer as options.",
+   "see": "data/opt_in_hardware.json"
+  },
+  {
    "id": "2507.00418",
    "title": "Serving LLMs in HPC Clusters: A Comparative Study of Qualcomm Cloud AI 100 Ultra and NVIDIA Data Center GPUs",
    "authors": [
@@ -4924,8 +4936,10 @@
    "author_count": 10,
    "year": 2025,
    "theme": "hardware",
-   "found": "2027-01-01",
-   "gist": "Qualcomm’s AI 100 Ultra against NVIDIA’s A100 on 12 open models, with power readings for both."
+   "kind": "measured",
+   "says": "Qualcomm’s AI 100 Ultra against NVIDIA’s A100 on 12 open models, four requests at a time. It drew up to 35 times less power, but it was also slower. From the paper’s table, we work out that it used less energy per token on 3 of the 12.",
+   "use": "We note the readings beside this chip, which we only offer as an option. The load is too light to set our estimate.",
+   "see": "data/opt_in_hardware.json"
   },
   {
    "id": "2511.15950",
