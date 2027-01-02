@@ -53,7 +53,7 @@
 @INSIDE_COVERAGE@
 <figcaption>This one is a measurement, from <a href="https://arxiv.org/html/2510.08055">table 1 of arXiv:2510.08055</a>. Our estimate for every expert model follows a curve fitted to it, so it leans on one model and one set of conversations.</figcaption>
 </figure>
-<p>The weights are still read once for the whole group, so sharing is worth it. It is just worth less than the number of experts suggests. The bits per weight matter too: a 4-bit model has about a quarter as much to read as the same model at 16 bits. The models here don’t all use the same number of bits, so don’t credit experts for the whole difference between two of them.</p>
+<p>The weights are still read once for the whole group, so sharing is worth it. It is just worth less than the number of experts suggests. The bits per weight matter too: a 4-bit model has about a quarter as much to read as the same model at 16 bits. The models here don’t all use the same number of bits, so don’t credit experts for the whole difference between two of them. Less to read doesn’t always mean less electricity, though: <a href="./bits.html#load">an expert model in 8 bits used more on a quiet server</a>.</p>
 
 <h2 id="prompt">Reading the prompt is a different job</h2>
 <p>Before the first word comes out, the model has to read what you sent. Here every token gets compared with the ones before it, so a prompt twice as long can cost more than twice as much. If the host still has the notes from your last message, it can skip most of this.</p>
