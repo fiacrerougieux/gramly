@@ -38,7 +38,7 @@ Dell and NVIDIA ran the same GPU, model and power cap in v4.0, so their meters c
 |---|---:|---:|---:|---:|
 | Gramly loaded-server forecast | 1.34× | 0.77× | 21/21 | 1.7× |
 | EcoLogits (JOSS 2025) | 2.84× | 2.81× | 2/21 | 4.9× |
-| green-ai | 2.88× | 2.87× | 2/21 | 4.9× |
+| green-ai | 2.87× | 2.85× | 2/21 | 4.9× |
 | Gramly default | 3.90× | 3.90× | 3/21 | 10.2× |
 
 The loaded-server forecast uses 163 reference speeds and excludes every vendor that supplied a metered run. Dell now supplies two, so its reference speeds are removed here. The frozen 18-run suite and the shipped server profiles keep them.

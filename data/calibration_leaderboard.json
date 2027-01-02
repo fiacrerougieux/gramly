@@ -25,7 +25,7 @@
       "title": "Whole-Server AC Wall Power (8-GPU MLPerf)",
       "unit": "AC J / output token",
       "n_rows": 18,
-      "description": "18 audited 8-GPU AC wall-power runs (6 MaxQ MLPerf 4.0/4.1 runs + 12 MLPerf 5.0/5.1 runs) spanning H100, H100 NVL, H200 and B200 across dense (8B, 70B, 405B) and MoE (Mixtral 8x7B) models. These are benchmark servers running flat out, so they say little about a server with light traffic.",
+      "description": "18 audited 8-GPU AC wall-power runs (6 MaxQ MLPerf 4.0/4.1 runs + 12 MLPerf 5.0/5.1 runs) spanning H100, H100 NVL, H200 and B200 across dense (8B, 70B, 405B) and MoE (Mixtral 8x7B) models. These are benchmark servers running flat out, so they say little about a server with light traffic. Rows marked \"precision not given\" show each tool when nobody tells it how many bits the weights use. The others get the precision we assume for the chip.",
       "leaderboard": [
         {
           "method_id": "gramly_candidate_roofline",
@@ -113,17 +113,17 @@
         },
         {
           "method_id": "green_ai_prompt_ext",
-          "name": "green-ai (EcoLogits + prompt alpha=0.0065)",
+          "name": "green-ai (EcoLogits + prompt alpha=0.008)",
           "category": "blind_forecast",
           "calibration_status": "out-of-sample",
           "basis": "server_it_j_per_out_tok",
-          "equation": "ecologits_joss2025 * (1 + 0.0065 * prompt_tokens / output_tokens)",
-          "citation": "georgiostsokas/green-ai (MIT, 2026; alpha=0.005-0.008 measured over ~100k H100 requests)",
+          "equation": "ecologits_joss2025 + 0.008 * prompt_tokens / output_tokens * (GPU part of ecologits_joss2025)",
+          "citation": "georgiostsokas/green-ai 0.2.0 (MIT, 2026; default alpha=0.008, the median over ~100k H100 requests)",
           "n": 18,
-          "typical_error_x": 2.817,
-          "median_error_x": 3.085,
-          "geometric_bias": 2.807,
-          "worst_error_x": 4.94,
+          "typical_error_x": 2.805,
+          "median_error_x": 3.075,
+          "geometric_bias": 2.789,
+          "worst_error_x": 4.92,
           "underestimates": 1,
           "within_2x": 2,
           "within_2x_pct": 11.1,
@@ -175,6 +175,69 @@
           "in_band_pct": 5.6
         },
         {
+          "method_id": "ecologits_default_precision",
+          "name": "EcoLogits (B=64, precision not given: 16-bit)",
+          "category": "blind_forecast",
+          "calibration_status": "out-of-sample",
+          "basis": "server_it_j_per_out_tok",
+          "equation": "ecologits_joss2025 at 16 bits, which EcoLogits 0.12.0 assumes for every model",
+          "citation": "EcoLogits 0.12.0, MODEL_QUANTIZATION_BITS (https://github.com/mlco2/ecologits/blob/0.12.0/ecologits/impacts/llm.py)",
+          "n": 18,
+          "typical_error_x": 5.918,
+          "median_error_x": 4.846,
+          "geometric_bias": 5.918,
+          "worst_error_x": 19.52,
+          "underestimates": 0,
+          "within_2x": 0,
+          "within_2x_pct": 0.0,
+          "within_1_5x": 0,
+          "within_1_5x_pct": 0.0,
+          "in_band": null,
+          "in_band_pct": null
+        },
+        {
+          "method_id": "green_ai_default_precision",
+          "name": "green-ai (B=64, precision not given: 16-bit)",
+          "category": "blind_forecast",
+          "calibration_status": "out-of-sample",
+          "basis": "server_it_j_per_out_tok",
+          "equation": "green_ai_prompt_ext at 16 bits, which green-ai 0.2.0 assumes for every model",
+          "citation": "georgiostsokas/green-ai 0.2.0 (MIT, 2026; docs/METHODOLOGY.md)",
+          "n": 18,
+          "typical_error_x": 6.024,
+          "median_error_x": 5.003,
+          "geometric_bias": 6.024,
+          "worst_error_x": 19.68,
+          "underestimates": 0,
+          "within_2x": 0,
+          "within_2x_pct": 0.0,
+          "within_1_5x": 0,
+          "within_1_5x_pct": 0.0,
+          "in_band": null,
+          "in_band_pct": null
+        },
+        {
+          "method_id": "gramly_default_precision",
+          "name": "Gramly default (B=64, precision not given: 16-bit)",
+          "category": "blind_forecast",
+          "calibration_status": "out-of-sample",
+          "basis": "server_it_j_per_out_tok",
+          "equation": "gramly_default at the 16-bit weights it assumes for these models when nobody states a precision",
+          "citation": "Gramly token_carbon.py (QUANT_BITS)",
+          "n": 18,
+          "typical_error_x": 6.228,
+          "median_error_x": 5.523,
+          "geometric_bias": 6.228,
+          "worst_error_x": 17.21,
+          "underestimates": 0,
+          "within_2x": 0,
+          "within_2x_pct": 0.0,
+          "within_1_5x": 0,
+          "within_1_5x_pct": 0.0,
+          "in_band": null,
+          "in_band_pct": null
+        },
+        {
           "method_id": "diagnostic_measured_tps",
           "name": "Diagnostic: Gramly power / measured tok/s",
           "category": "diagnostic",
@@ -217,7 +280,10 @@
             "gramly_candidate_compute": 0.2183,
             "ecologits_joss2025": 0.9866,
             "ecologits_batch": 0.4971,
-            "green_ai_prompt_ext": 0.9976,
+            "green_ai_prompt_ext": 0.9945,
+            "gramly_default_precision": 1.6794,
+            "ecologits_default_precision": 1.9731,
+            "green_ai_default_precision": 1.9891,
             "diagnostic_measured_tps": 0.3451
           }
         },
@@ -241,7 +307,10 @@
             "gramly_candidate_compute": 0.2258,
             "ecologits_joss2025": 0.9866,
             "ecologits_batch": 0.4971,
-            "green_ai_prompt_ext": 0.9976,
+            "green_ai_prompt_ext": 0.9945,
+            "gramly_default_precision": 1.6794,
+            "ecologits_default_precision": 1.9731,
+            "green_ai_default_precision": 1.9891,
             "diagnostic_measured_tps": 0.3913
           }
         },
@@ -265,7 +334,10 @@
             "gramly_candidate_compute": 0.2513,
             "ecologits_joss2025": 0.9866,
             "ecologits_batch": 0.4971,
-            "green_ai_prompt_ext": 0.9976,
+            "green_ai_prompt_ext": 0.9945,
+            "gramly_default_precision": 1.4275,
+            "ecologits_default_precision": 1.9731,
+            "green_ai_default_precision": 1.9891,
             "diagnostic_measured_tps": 0.2613
           }
         },
@@ -289,7 +361,10 @@
             "gramly_candidate_compute": 0.2573,
             "ecologits_joss2025": 0.9866,
             "ecologits_batch": 0.4971,
-            "green_ai_prompt_ext": 0.9976,
+            "green_ai_prompt_ext": 0.9945,
+            "gramly_default_precision": 1.4275,
+            "ecologits_default_precision": 1.9731,
+            "green_ai_default_precision": 1.9891,
             "diagnostic_measured_tps": 0.2856
           }
         },
@@ -313,7 +388,10 @@
             "gramly_candidate_compute": 0.1753,
             "ecologits_joss2025": 0.2851,
             "ecologits_batch": 0.2122,
-            "green_ai_prompt_ext": 0.2915,
+            "green_ai_prompt_ext": 0.2899,
+            "gramly_default_precision": 1.5193,
+            "ecologits_default_precision": 0.5702,
+            "green_ai_default_precision": 0.5797,
             "diagnostic_measured_tps": 0.1347
           }
         },
@@ -337,7 +415,10 @@
             "gramly_candidate_compute": 0.1739,
             "ecologits_joss2025": 0.2851,
             "ecologits_batch": 0.2122,
-            "green_ai_prompt_ext": 0.2915,
+            "green_ai_prompt_ext": 0.2899,
+            "gramly_default_precision": 1.5193,
+            "ecologits_default_precision": 0.5702,
+            "green_ai_default_precision": 0.5797,
             "diagnostic_measured_tps": 0.1451
           }
         },
@@ -361,7 +442,10 @@
             "gramly_candidate_compute": 0.0396,
             "ecologits_joss2025": 0.2672,
             "ecologits_batch": 0.2091,
-            "green_ai_prompt_ext": 0.2781,
+            "green_ai_prompt_ext": 0.2753,
+            "gramly_default_precision": 0.2299,
+            "ecologits_default_precision": 0.2672,
+            "green_ai_default_precision": 0.2753,
             "diagnostic_measured_tps": 0.0714
           }
         },
@@ -385,7 +469,10 @@
             "gramly_candidate_compute": 0.0398,
             "ecologits_joss2025": 0.2672,
             "ecologits_batch": 0.2091,
-            "green_ai_prompt_ext": 0.2781,
+            "green_ai_prompt_ext": 0.2753,
+            "gramly_default_precision": 0.2299,
+            "ecologits_default_precision": 0.2672,
+            "green_ai_default_precision": 0.2753,
             "diagnostic_measured_tps": 0.0815
           }
         },
@@ -409,7 +496,10 @@
             "gramly_candidate_compute": 0.1122,
             "ecologits_joss2025": 0.2851,
             "ecologits_batch": 0.2122,
-            "green_ai_prompt_ext": 0.2915,
+            "green_ai_prompt_ext": 0.2899,
+            "gramly_default_precision": 2.2677,
+            "ecologits_default_precision": 0.5702,
+            "green_ai_default_precision": 0.5797,
             "diagnostic_measured_tps": 0.1303
           }
         },
@@ -433,7 +523,10 @@
             "gramly_candidate_compute": 0.1118,
             "ecologits_joss2025": 0.2851,
             "ecologits_batch": 0.2122,
-            "green_ai_prompt_ext": 0.2915,
+            "green_ai_prompt_ext": 0.2899,
+            "gramly_default_precision": 2.2677,
+            "ecologits_default_precision": 0.5702,
+            "green_ai_default_precision": 0.5797,
             "diagnostic_measured_tps": 0.1296
           }
         },
@@ -457,7 +550,10 @@
             "gramly_candidate_compute": 0.0701,
             "ecologits_joss2025": 0.4933,
             "ecologits_batch": 0.2485,
-            "green_ai_prompt_ext": 0.4988,
+            "green_ai_prompt_ext": 0.4973,
+            "gramly_default_precision": 1.0413,
+            "ecologits_default_precision": 1.9731,
+            "green_ai_default_precision": 1.9891,
             "diagnostic_measured_tps": 0.1019
           }
         },
@@ -481,7 +577,10 @@
             "gramly_candidate_compute": 0.073,
             "ecologits_joss2025": 0.4933,
             "ecologits_batch": 0.2485,
-            "green_ai_prompt_ext": 0.4988,
+            "green_ai_prompt_ext": 0.4973,
+            "gramly_default_precision": 1.0413,
+            "ecologits_default_precision": 1.9731,
+            "green_ai_default_precision": 1.9891,
             "diagnostic_measured_tps": 0.1058
           }
         },
@@ -505,7 +604,10 @@
             "gramly_candidate_compute": 0.187,
             "ecologits_joss2025": 0.9866,
             "ecologits_batch": 0.4971,
-            "green_ai_prompt_ext": 0.9976,
+            "green_ai_prompt_ext": 0.9945,
+            "gramly_default_precision": 1.6794,
+            "ecologits_default_precision": 1.9731,
+            "green_ai_default_precision": 1.9891,
             "diagnostic_measured_tps": 0.2718
           }
         },
@@ -529,7 +631,10 @@
             "gramly_candidate_compute": 0.2162,
             "ecologits_joss2025": 0.9866,
             "ecologits_batch": 0.9866,
-            "green_ai_prompt_ext": 0.9976,
+            "green_ai_prompt_ext": 0.9945,
+            "gramly_default_precision": 1.6794,
+            "ecologits_default_precision": 1.9731,
+            "green_ai_default_precision": 1.9891,
             "diagnostic_measured_tps": 0.316
           }
         },
@@ -553,7 +658,10 @@
             "gramly_candidate_compute": 0.1928,
             "ecologits_joss2025": 0.9866,
             "ecologits_batch": 0.4971,
-            "green_ai_prompt_ext": 0.9976,
+            "green_ai_prompt_ext": 0.9945,
+            "gramly_default_precision": 1.6794,
+            "ecologits_default_precision": 1.9731,
+            "green_ai_default_precision": 1.9891,
             "diagnostic_measured_tps": 0.2917
           }
         },
@@ -577,7 +685,10 @@
             "gramly_candidate_compute": 0.4319,
             "ecologits_joss2025": 0.9866,
             "ecologits_batch": 0.9866,
-            "green_ai_prompt_ext": 0.9976,
+            "green_ai_prompt_ext": 0.9945,
+            "gramly_default_precision": 1.6794,
+            "ecologits_default_precision": 1.9731,
+            "green_ai_default_precision": 1.9891,
             "diagnostic_measured_tps": 0.4452
           }
         },
@@ -601,7 +712,10 @@
             "gramly_candidate_compute": 4.7981,
             "ecologits_joss2025": 6.8585,
             "ecologits_batch": 1.8474,
-            "green_ai_prompt_ext": 7.4204,
+            "green_ai_prompt_ext": 7.2533,
+            "gramly_default_precision": 20.2394,
+            "ecologits_default_precision": 27.4341,
+            "green_ai_default_precision": 29.0131,
             "diagnostic_measured_tps": 6.4064
           }
         },
@@ -625,7 +739,10 @@
             "gramly_candidate_compute": 8.2312,
             "ecologits_joss2025": 6.8585,
             "ecologits_batch": 1.8474,
-            "green_ai_prompt_ext": 7.4204,
+            "green_ai_prompt_ext": 7.2533,
+            "gramly_default_precision": 20.2394,
+            "ecologits_default_precision": 27.4341,
+            "green_ai_default_precision": 29.0131,
             "diagnostic_measured_tps": 8.3968
           }
         }

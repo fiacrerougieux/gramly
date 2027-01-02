@@ -59,7 +59,7 @@ Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--r
 
 ## 1. Whole-Server AC Wall Power (N = 18 audited 8-GPU MLPerf runs)
 
-18 audited 8-GPU AC wall-power runs (6 MaxQ MLPerf 4.0/4.1 runs + 12 MLPerf 5.0/5.1 runs) spanning H100, H100 NVL, H200 and B200 across dense (8B, 70B, 405B) and MoE (Mixtral 8x7B) models. These are benchmark servers running flat out, so they say little about a server with light traffic.
+18 audited 8-GPU AC wall-power runs (6 MaxQ MLPerf 4.0/4.1 runs + 12 MLPerf 5.0/5.1 runs) spanning H100, H100 NVL, H200 and B200 across dense (8B, 70B, 405B) and MoE (Mixtral 8x7B) models. These are benchmark servers running flat out, so they say little about a server with light traffic. Rows marked "precision not given" show each tool when nobody tells it how many bits the weights use. The others get the precision we assume for the chip.
 
 | Method | Status | Typical error | Median error | Geom. bias | Within 2x | Worst | Underest. | In band |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -67,33 +67,36 @@ Gramly's default estimator assumes **single-node B=16-256 (default B=64)** (`--r
 | **Gramly loaded-server candidate (compute-only)** | cross-vendor transfer | 1.340x | 1.419x | 0.805x | 18/18 (100%) | 1.76x | 14/18 | n/a |
 | **EcoLogits (benchmark batch)** | out-of-sample | 2.126x | 1.932x | 1.591x | 9/18 (50%) | 4.15x | 2/18 | n/a |
 | **EcoLogits (JOSS 2025, H100 B=64)** | out-of-sample | 2.773x | 3.050x | 2.740x | 2/18 (11%) | 4.88x | 1/18 | n/a |
-| **green-ai (EcoLogits + prompt alpha=0.0065)** | out-of-sample | 2.817x | 3.085x | 2.807x | 2/18 (11%) | 4.94x | 1/18 | n/a |
+| **green-ai (EcoLogits + prompt alpha=0.008)** | out-of-sample | 2.805x | 3.075x | 2.789x | 2/18 (11%) | 4.92x | 1/18 | n/a |
 | **Gramly default (benchmark batch)** | out-of-sample | 3.025x | 3.085x | 3.025x | 4/18 (22%) | 5.47x | 0/18 | n/a |
 | **Gramly default (B=64)** | out-of-sample | 3.904x | 3.832x | 3.904x | 3/18 (17%) | 10.17x | 0/18 | 1/18 |
+| **EcoLogits (B=64, precision not given: 16-bit)** | out-of-sample | 5.918x | 4.846x | 5.918x | 0/18 (0%) | 19.52x | 0/18 | n/a |
+| **green-ai (B=64, precision not given: 16-bit)** | out-of-sample | 6.024x | 5.003x | 6.024x | 0/18 (0%) | 19.68x | 0/18 | n/a |
+| **Gramly default (B=64, precision not given: 16-bit)** | out-of-sample | 6.228x | 5.523x | 6.228x | 0/18 (0%) | 17.21x | 0/18 | n/a |
 | *Diagnostic: Gramly power / measured tok/s* | diagnostic (uses target throughput) | 1.047x | 1.031x | 1.038x | 18/18 (100%) | 1.16x | 5/18 | n/a |
 
 ### Per-run AC wall comparison (J / output token)
 
 | Run | AC measured | Gramly default | Gramly candidate | EcoLogits | green-ai | Diagnostic (meas. tok/s) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `h100-llama2-70b-offline` | 0.3353 | 1.1654 | 0.2222 | 0.9866 | 0.9976 | 0.3451 |
-| `h100-llama2-70b-server` | 0.3815 | 1.1654 | 0.2298 | 0.9866 | 0.9976 | 0.3913 |
-| `h200-llama2-70b-offline` | 0.2436 | 0.9906 | 0.2015 | 0.9866 | 0.9976 | 0.2613 |
-| `h200-llama2-70b-server` | 0.2717 | 0.9906 | 0.2063 | 0.9866 | 0.9976 | 0.2856 |
-| `h200-mixtral-8x7b-offline` | 0.1256 | 0.8977 | 0.1374 | 0.2851 | 0.2915 | 0.1347 |
-| `h200-mixtral-8x7b-server` | 0.1357 | 0.8977 | 0.1364 | 0.2851 | 0.2915 | 0.1451 |
-| `b200-llama3.1-8b-offline` | 0.0642 | 0.1300 | 0.0523 | 0.2672 | 0.2781 | 0.0714 |
-| `b200-llama3.1-8b-server` | 0.0700 | 0.1300 | 0.0526 | 0.2672 | 0.2781 | 0.0815 |
-| `h100_nvl-mixtral-8x7b-offline` | 0.1318 | 1.3398 | 0.0960 | 0.2851 | 0.2915 | 0.1303 |
-| `h100_nvl-mixtral-8x7b-server` | 0.1338 | 1.3398 | 0.1000 | 0.2851 | 0.2915 | 0.1296 |
-| `b200-llama2-70b-offline` | 0.1011 | 0.6191 | 0.0859 | 0.4933 | 0.4988 | 0.1019 |
-| `b200-llama2-70b-server` | 0.1053 | 0.6191 | 0.0895 | 0.4933 | 0.4988 | 0.1058 |
-| `h100_nvl-llama2-70b-offline` | 0.2738 | 1.1654 | 0.1699 | 0.9866 | 0.9976 | 0.2718 |
-| `h100_nvl-llama2-70b-interactive-offline` | 0.3120 | 1.1654 | 0.1718 | 0.9866 | 0.9976 | 0.3160 |
-| `h100_nvl-llama2-70b-server` | 0.2964 | 1.1654 | 0.1789 | 0.9866 | 0.9976 | 0.2917 |
-| `h100_nvl-llama2-70b-interactive-server` | 0.4490 | 1.1654 | 0.3232 | 0.9866 | 0.9976 | 0.4452 |
-| `b200-llama3.1-405b-offline` | 6.0422 | 11.1086 | 5.4028 | 6.8585 | 7.4204 | 6.4064 |
-| `b200-llama3.1-405b-server` | 7.6588 | 11.1086 | 9.2686 | 6.8585 | 7.4204 | 8.3968 |
+| `h100-llama2-70b-offline` | 0.3353 | 1.1654 | 0.2222 | 0.9866 | 0.9945 | 0.3451 |
+| `h100-llama2-70b-server` | 0.3815 | 1.1654 | 0.2298 | 0.9866 | 0.9945 | 0.3913 |
+| `h200-llama2-70b-offline` | 0.2436 | 0.9906 | 0.2015 | 0.9866 | 0.9945 | 0.2613 |
+| `h200-llama2-70b-server` | 0.2717 | 0.9906 | 0.2063 | 0.9866 | 0.9945 | 0.2856 |
+| `h200-mixtral-8x7b-offline` | 0.1256 | 0.8977 | 0.1374 | 0.2851 | 0.2899 | 0.1347 |
+| `h200-mixtral-8x7b-server` | 0.1357 | 0.8977 | 0.1364 | 0.2851 | 0.2899 | 0.1451 |
+| `b200-llama3.1-8b-offline` | 0.0642 | 0.1300 | 0.0523 | 0.2672 | 0.2753 | 0.0714 |
+| `b200-llama3.1-8b-server` | 0.0700 | 0.1300 | 0.0526 | 0.2672 | 0.2753 | 0.0815 |
+| `h100_nvl-mixtral-8x7b-offline` | 0.1318 | 1.3398 | 0.0960 | 0.2851 | 0.2899 | 0.1303 |
+| `h100_nvl-mixtral-8x7b-server` | 0.1338 | 1.3398 | 0.1000 | 0.2851 | 0.2899 | 0.1296 |
+| `b200-llama2-70b-offline` | 0.1011 | 0.6191 | 0.0859 | 0.4933 | 0.4973 | 0.1019 |
+| `b200-llama2-70b-server` | 0.1053 | 0.6191 | 0.0895 | 0.4933 | 0.4973 | 0.1058 |
+| `h100_nvl-llama2-70b-offline` | 0.2738 | 1.1654 | 0.1699 | 0.9866 | 0.9945 | 0.2718 |
+| `h100_nvl-llama2-70b-interactive-offline` | 0.3120 | 1.1654 | 0.1718 | 0.9866 | 0.9945 | 0.3160 |
+| `h100_nvl-llama2-70b-server` | 0.2964 | 1.1654 | 0.1789 | 0.9866 | 0.9945 | 0.2917 |
+| `h100_nvl-llama2-70b-interactive-server` | 0.4490 | 1.1654 | 0.3232 | 0.9866 | 0.9945 | 0.4452 |
+| `b200-llama3.1-405b-offline` | 6.0422 | 11.1086 | 5.4028 | 6.8585 | 7.2533 | 6.4064 |
+| `b200-llama3.1-405b-server` | 7.6588 | 11.1086 | 9.2686 | 6.8585 | 7.2533 | 8.3968 |
 
 ## 2. Dense GPU-Only Steady State (ML.ENERGY v3, N = 202 rows)
 
@@ -171,7 +174,10 @@ Measured Zeus/NVML GPU-only steady-state energy across 8 open-weight MoE familie
 - **Gramly loaded-server candidate (compute-only)** (`gramly_candidate_compute`, `cross-vendor transfer`): `node_watts(TDP, cap) / transferred_throughput(peak_tflops), excluding target GPU and wall-power vendors`. Source: Gramly scripts/serving_candidate.py (compute-scaling ablation).
 - **EcoLogits (JOSS 2025, H100 B=64)** (`ecologits_joss2025`, `out-of-sample`): `gpus * (1.17e-6 * exp(-0.0112 * 64) * active_b + 4.05e-5) * 3600 + t_tok * 1200 * (gpus/8) / 64`. Source: Rince & Banse (2025), EcoLogits (JOSS, https://ecologits.ai/latest/methodology/llm_inference/).
 - **EcoLogits (benchmark batch)** (`ecologits_batch`, `out-of-sample`): `ecologits_joss2025 at each benchmark's configured batch (256, or 64 for interactive)`. Source: Rince & Banse (2025), EcoLogits (JOSS, https://ecologits.ai/latest/methodology/llm_inference/).
-- **green-ai (EcoLogits + prompt alpha=0.0065)** (`green_ai_prompt_ext`, `out-of-sample`): `ecologits_joss2025 * (1 + 0.0065 * prompt_tokens / output_tokens)`. Source: georgiostsokas/green-ai (MIT, 2026; alpha=0.005-0.008 measured over ~100k H100 requests).
+- **green-ai (EcoLogits + prompt alpha=0.008)** (`green_ai_prompt_ext`, `out-of-sample`): `ecologits_joss2025 + 0.008 * prompt_tokens / output_tokens * (GPU part of ecologits_joss2025)`. Source: georgiostsokas/green-ai 0.2.0 (MIT, 2026; default alpha=0.008, the median over ~100k H100 requests).
+- **Gramly default (B=64, precision not given: 16-bit)** (`gramly_default_precision`, `out-of-sample`): `gramly_default at the 16-bit weights it assumes for these models when nobody states a precision`. Source: Gramly token_carbon.py (QUANT_BITS).
+- **EcoLogits (B=64, precision not given: 16-bit)** (`ecologits_default_precision`, `out-of-sample`): `ecologits_joss2025 at 16 bits, which EcoLogits 0.12.0 assumes for every model`. Source: EcoLogits 0.12.0, MODEL_QUANTIZATION_BITS (https://github.com/mlco2/ecologits/blob/0.12.0/ecologits/impacts/llm.py).
+- **green-ai (B=64, precision not given: 16-bit)** (`green_ai_default_precision`, `out-of-sample`): `green_ai_prompt_ext at 16 bits, which green-ai 0.2.0 assumes for every model`. Source: georgiostsokas/green-ai 0.2.0 (MIT, 2026; docs/METHODOLOGY.md).
 - **Diagnostic: Gramly power / measured tok/s** (`diagnostic_measured_tps`, `diagnostic (uses target throughput)`): `(1200 W + 8 * 1.35 * min(0.86 * TDP, cap_w)) / measured_output_tokens_per_s`. Source: Gramly scripts/serving_candidate.py (isolates power error from throughput error).
 - **Gramly two-term dense (actual batch)** (`gramly_dense_with_batch`, `in-sample (fitted on H100, B200 factor set with these rows)`): `(0.203 * P * bytes_pp / avg_batch + 0.00566 * P) * hw_mult_dense`. Source: Gramly token_carbon.dense_decode_j + data/provider_hardware.json.
 - **Gramly two-term dense (blind B=64)** (`gramly_dense_default_b64`, `in-sample (fitted on H100, B200 factor set with these rows)`): `(0.203 * P * bytes_pp / 64 + 0.00566 * P) * hw_mult_dense`. Source: Gramly token_carbon.dense_decode_j (default B=64) + data/provider_hardware.json.
@@ -184,7 +190,7 @@ Measured Zeus/NVML GPU-only steady-state energy across 8 open-weight MoE familie
 ## Important limitations
 
 1. **Benchmark servers are not interactive coding sessions.** The 18 MLPerf AC runs operate saturated 8-GPU nodes at very large batch sizes (up to 3,072 sequences). Do not apply a blanket constant divisor from Suite 1 to interactive single-user estimates, because Suite 2 shows that low-batch serving (`B <= 16`) can already run above `B = 64` defaults.
-2. **Fair boundary matching for EcoLogits and green-ai.** EcoLogits (JOSS 2025) and `green-ai` have one H100 curve and no factor for newer GPUs. EcoLogits' curve does take a batch size, so we score it at `B = 64`, which its own tool uses, and at the batch of each run. It was fitted to ML.ENERGY data, as ours was, so Suites 2 and 3 are not blind tests of either. In Suite 1 we give both methods the benchmark's exact weight precision (`bits`) and exclude facility PUE to match the server AC wall meter.
+2. **Fair boundary matching for EcoLogits and green-ai.** EcoLogits (JOSS 2025) and `green-ai` have one H100 curve and no factor for newer GPUs. EcoLogits' curve does take a batch size, so we score it at `B = 64`, which its own tool uses, and at the batch of each run. It was fitted to ML.ENERGY data, as ours was, so Suites 2 and 3 are not blind tests of either. In Suite 1 we give all three tools the weight precision we assume for each chip (8-bit on H100 and H200, 4-bit on B200) and exclude facility PUE to match the server AC wall meter. Most users don't know the precision, and all three tools then assume 16-bit for these models. The rows marked "precision not given" score that.
 3. **Missing ground truth.** None of the 470 runs here is an AC-metered, multi-turn interactive coding-agent workload with 85 to 90% KV cache reuse and human pauses. Use `studies/server_meter/reconcile.py` to add the first real metered agent pilot.
 
 ## Reproducibility
