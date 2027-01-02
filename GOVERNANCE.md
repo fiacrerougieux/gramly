@@ -10,6 +10,18 @@
 - While Gramly has one maintainer, self-review is allowed. When merging without independent review, record the checks performed, unresolved limitations and the reason for proceeding in the PR. Count only review by another person as independent review.
 - If reviewers disagree, document the evidence and trade-offs in the issue or PR. The maintainer records the decision and reasoning. Anyone may request reconsideration with new evidence.
 
+## Right of reply
+
+Any company we rank can reply to its grades, on the same terms as every other.
+
+- **How:** email [gramly.research@gmail.com](mailto:gramly.research@gmail.com) or use the [provider correction form](https://github.com/fiacrerougieux/gramly/issues/new?template=provider-data-correction.yml). Say which grade, and link the public page that supports your view. We only grade what is public.
+- **When:** we aim to answer within 14 days.
+- **If we agree:** we correct the grade and record it in the [disclosure changelog](reports/Disclosure%20changelog.md).
+- **If we disagree:** we give our reasons. The company can send a statement of up to 100 words. We publish it unedited in a public issue, unless it is unlawful or makes claims about someone else, and link it from the company's entry.
+- **What we keep public:** the grade, the evidence and the outcome. Tell us if part of your email is private.
+
+A reply doesn't change a grade by itself, and nobody can pay to change or remove one. We haven't written to every company before publishing its grades.
+
 ## Independence and AI use
 
 Gramly is an early research project run by an academic. It currently has no funding. The maintainer intends to apply for research grants in this area, and any funding will be listed here.

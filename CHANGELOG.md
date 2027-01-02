@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Companies we rank now have a written right of reply.** It says how to contest a grade, that we aim to answer within 14 days, and that we publish a statement of up to 100 words if we still disagree. See [GOVERNANCE.md](GOVERNANCE.md#right-of-reply).
 - **If nobody states a model's precision, we now assume 8-bit for open models above 10 billion parameters.** We assumed 16-bit, but only 9% of the 639 OpenRouter endpoints that state one say so: 51% say 8-bit and 40% say 4-bit. On an unknown host, the formula's middle estimate falls 28% to 45% for the 23 models this changes. The high end now allows for 16-bit. It was meant to for models with a low-precision format of their own, but when we used the formula it changed nothing. Small models stay at 16-bit, as most hosts serve them that way, and so do closed models, because nobody publishes theirs. The router still makes no pick for any of its 17 models.
 - **The meter comparison now shows each tool when nobody states the precision.** On the 18 wall-metered runs Gramly, EcoLogits and green-ai are then off by 5.2, 5.9 and 6.0 times. Ours was 6.2 before the change above. Given the precision, they are off by 3.9, 2.8 and 2.8 times, and ours is the furthest off. These servers ran flat out, so this isn't everyday use.
 - We had green-ai's prompt formula slightly wrong. It adds the prompt to GPU energy only, at 0.8%, and we added 0.65% to the whole server. Its error on those runs moves from 2.82 to 2.81 times. A test now checks our copies of EcoLogits and green-ai against the real packages.
