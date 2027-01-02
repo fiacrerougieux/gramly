@@ -428,7 +428,7 @@
    "theme": "meters",
    "kind": "measured",
    "says": "In a real cluster, GPUs waiting with work loaded used 10.7% of the energy.",
-   "use": "It shows why our idle allowance can be too small for quiet services. Our page on waiting servers uses its charts of who waits most.",
+   "use": "It shows why our idle allowance can be too small for quiet services. Our page on waiting servers uses its charts of who waits most, and we check our figure for agents waiting on tools against them.",
    "see": "docs/waiting.html",
    "read": "why a GPU that holds work but does nothing still costs a lot.",
    "start": [
@@ -447,7 +447,7 @@
    "theme": "meters",
    "kind": "measured",
    "says": "Seventeen days of H100 readings, plus tests on four GPU types. Keeping a GPU session open adds 11 to 67 W while nothing runs, depending on the GPU.",
-   "use": "Our page on waiting servers uses its GPU readings. An optional calculation for whole servers uses them too, but no default estimate does.",
+   "use": "Our page on waiting servers uses its GPU readings. Two optional calculations use them too: one for whole servers, one for agents that wait on tools. No default estimate does.",
    "see": "docs/waiting.html"
   },
   {
@@ -892,7 +892,7 @@
    "theme": "hardware",
    "kind": "measured",
    "says": "Puts Cerebras, SambaNova, Groq, Gaudi and Google chips next to GPUs. Idle chips drew 30% of their power limit on Gaudi, 40% on SambaNova and 80% on Cerebras, against 20% on GPUs.",
-   "use": "Our idle power for Cerebras and SambaNova comes from here. It tested the first Gaudi. For the newer ones we assume 45% while they wait, with the paper’s 30% as the low end.",
+   "use": "Our idle power for Cerebras and SambaNova comes from here. It tested the first Gaudi. We use its 30% for Gaudi 2 and 3 too, as nobody has measured those while they wait.",
    "see": "reports/Non-GPU accelerators.md",
    "read": "how very different chips compare in one study.",
    "lead": true,

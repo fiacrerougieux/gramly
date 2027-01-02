@@ -125,15 +125,14 @@ SERVING_REGIME_BATCH: dict[str, tuple[int, tuple[int, int]]] = {
 # (1.94-2.04x) and 73.6-80.1% for gpt-oss-20b (3.79-5.03x), whose GPUs are mostly idle. The mid follows
 # the model that fills its GPUs. Stored as an uplift on the batched H100 ratio, defined below.
 AGENTIC_SINGLE_STREAM_IT_TO_GPU = (1.70, 2.10, 5.00)
-# For `tool_wait_share`: reported share of wall-clock time spent outside the model (PASTE arXiv:2603.18897v4: 28-62%;
-# Sisyphus arXiv:2612.31724: 13.1-67.3% SWE-Agent, 26.2-50.3% OpenCode) and execution-idle power floor
-# (KTH thesis: ~50% GPU peak with weights resident in HBM; 8xH100 node ~24.5% bare idle; mid 40%).
-EXECUTION_IDLE_POWER_FLOOR_GPU = 0.40
-# Our assumption for Gaudi 2 and 3 while they wait, not a reading. xPU-athalon (arXiv:2604.10852, Figure 8) measured the
-# first Gaudi at 30% of TDP between steps of a Llama 3.1 8B run, and GPUs at 20%. Our GPU figure above is 40%, also higher
-# than that paper's, so we keep the Gaudi mid above it. The low edge is the paper's reading.
-GAUDI_IDLE_FLOOR = 0.45
-GAUDI_IDLE_FLOOR_BAND = (0.30, GAUDI_IDLE_FLOOR, 0.65)
+# For `tool_wait_share`: reported share of wall-clock time spent outside the model is 28-62% (PASTE, arXiv:2603.18897v4),
+# 13.1-67.3% with SWE-Agent and 26.2-50.3% with OpenCode (Sisyphus, arXiv:2612.31724).
+# Gaudi while it waits, as a share of its power limit: (low, mid, high). The mid is the first Gaudi between steps of a
+# Llama 3.1 8B run (xPU-athalon, arXiv:2604.10852, Figure 8). We have no reading for Gaudi 2 or 3, and the edges are assumed.
+GAUDI_IDLE_SHARE = (0.20, 0.30, 0.45)
+# What these systems draw while writing, as a share of their power limit (same paper). Their idle readings are
+# NON_GPU_IDLE_FLOORS. For Groq and Tenstorrent we only have an assumed waiting figure, used as it is.
+NON_GPU_WORKING_SHARE = {"Cerebras": 1.00, "SambaNova": 0.75}
 SPECULATIVE_MODES: frozenset[str] = frozenset({"none", "mtp", "eagle", "draft_model"})
 # Additive KV-cache decode energy coefficient (J per decimal GB of KV read per output token on H100).
 # Anchored between Token-Energy Law (arXiv:2610.28576: 0.180-0.184 J/GB on GH200, 0.189-0.193 on GB300
@@ -332,28 +331,48 @@ def server_power(tdp_w: float, n_gpus: int, requests_at_once: float, *, gpus_per
     return out
 
 
-def agentic_idle_duty_band(tool_wait_share: float,
-                           hardware_class: str | None = None) -> tuple[float, float, float]:
-    """Explicit duty-cycle x idle-floor multiplier (lo, mid, hi) for dedicated single-user/agent servers.
+def waiting_power_share(hardware_class: str | None = None) -> tuple[float, float, float]:
+    """A whole server's power while it waits with the model loaded, over its power with one request running.
 
-    Computes 1 + (f_wait / (1 - f_wait)) * (P_idle / P_active) using PASTE (arXiv:2603.18897: 35-61%)
-    and Sisyphus (arXiv:2612.31724: 13-67%) tool-wait shares and hardware-specific idle power floors
-    (KTH thesis ~50% HBM-resident GPU idle; xPU-athalon idle readings for Cerebras and SambaNova; GAUDI_IDLE_FLOOR_BAND is assumed).
+    (low, mid, high). Both sides include the host, which doesn't stop when the GPUs do. Idle GPU power is a reading, the
+    host part is this estimator's server model, and the two sources of spread are combined rather than stacked.
+    As a check, time and energy shares from one university cluster and three replayed traces (arXiv:2604.04745, Figure 5)
+    give 0.42 to 0.59 for the GPU alone. A whole server should sit above that.
     """
     hw = (hardware_class or "").lower()
-    non_gpu_floors = {k.lower(): float(v) for k, v in NON_GPU_IDLE_FLOORS.items()}
-    if hw in {"gaudi2", "gaudi3"}:
-        floor_band = GAUDI_IDLE_FLOOR_BAND
-    elif hw in non_gpu_floors:
-        f = non_gpu_floors[hw]
-        floor_band = (max(0.20, f - 0.10), f, min(0.90, f + 0.10))
-    else:
-        floor_band = (0.25, EXECUTION_IDLE_POWER_FLOOR_GPU, 0.55)
+    for name, floor in NON_GPU_IDLE_FLOORS.items():
+        if hw == name.lower():
+            f = float(floor) / NON_GPU_WORKING_SHARE.get(name, 1.0)
+            return (round(max(0.20, f - 0.10), 3), round(f, 3), round(min(0.90, f + 0.10), 3))
+    spec = PROVIDER_HARDWARE.get("hardware", {}).get(hw) or {}
+    profile = RACK_PROFILES[spec.get("rack_profile") or "air_node"]
+    if "slope_band" not in profile:    # TPUs: no idle reading, so they take the H100's value
+        spec, profile = {}, RACK_PROFILES["air_node"]
+    tdp = float(spec.get("tdp_w") or 700.0)
+    base, slope = float(profile["base_w_band"][1]), float(profile["slope_band"][1])
+    idle = GAUDI_IDLE_SHARE if hw in {"gaudi2", "gaudi3"} else LOADED_IDLE_SHARE
+
+    def watts(share: float) -> float:
+        return base + slope * share * tdp
+
+    work = [watts(x) for x in GPU_LOAD_FRACTION_B1_BAND]
+    wait = [watts(x) for x in idle]
+    mid = wait[1] / work[1]
+    lo, hi = _combine_log_rss(mid, [(wait[0], wait[1], wait[2]), (1 / work[0], 1 / work[1], 1 / work[2])])
+    return (round(lo, 3), round(mid, 3), round(min(hi, 1.0), 3))
+
+
+def agentic_idle_duty_band(tool_wait_share: float,
+                           hardware_class: str | None = None) -> tuple[float, float, float]:
+    """Multiplier (lo, mid, hi) for a server kept for one agent that waits on tools for part of the time.
+
+    1 + (waiting time / working time) * (waiting power / working power), from waiting_power_share.
+    """
     w = float(tool_wait_share)
     if not (0.0 <= w < 0.99):
         raise ValueError(f"tool_wait_share must be in [0.0, 0.99), got {tool_wait_share!r}")
     ratio = w / (1.0 - w)
-    return tuple(round(1.0 + ratio * fl, 3) for fl in floor_band)  # type: ignore[return-value]
+    return tuple(round(1.0 + ratio * x, 3) for x in waiting_power_share(hardware_class))  # type: ignore[return-value]
 
 
 # H100 SXM (700 W) is the reference: the parametric and ML.ENERGY paths compute at H100 then scale.
@@ -1724,12 +1743,13 @@ def hw_it_to_gpu_ratio(gpu_family: str | None, batch: int = DENSE_DEFAULT_BATCH)
     return hw_it_to_gpu_band(gpu_family, batch=batch)[1]
 
 
-def _agentic_tool_wait_bands(tool_wait_share: float, hardware_class: str | None) -> tuple[
+def _agentic_tool_wait_bands(tool_wait_share: float, hardware_class: str | None, provider: str | None = None) -> tuple[
         tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]:
     """(B=1 host uplift over B=64, tool-wait idle uplift, their product) for an agent on its own server."""
     b1, b64 = hw_it_to_gpu_band(hardware_class, batch=1), hw_it_to_gpu_band(hardware_class)
     host = (round(b1[0] / b64[0], 3), round(b1[1] / b64[1], 3), round(b1[2] / b64[2], 3))
-    duty = agentic_idle_duty_band(tool_wait_share, hardware_class)
+    # Groq, Cerebras, SambaNova and Tenstorrent share one hardware class, so look them up by name.
+    duty = agentic_idle_duty_band(tool_wait_share, provider_key(provider) if hardware_class == "non_gpu" else hardware_class)
     return host, duty, (round(host[0] * duty[0], 3), round(host[1] * duty[1], 3), round(host[2] * duty[2], 3))
 
 
@@ -2609,7 +2629,7 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
     # ON TOP OF the unamortized B=1 active host share (it_to_gpu_band at B=1 vs B=64), never replacing it.
     if serving_regime == "agentic_single_stream":
         if tool_wait_share is not None:
-            ag_band = _agentic_tool_wait_bands(tool_wait_share, hw["hardware_class"])[2]
+            ag_band = _agentic_tool_wait_bands(tool_wait_share, hw["hardware_class"], provider)[2]
         else:
             ag_band = AGENTIC_SINGLE_STREAM_HOST_BAND
         it_mid *= ag_band[1]
@@ -3636,11 +3656,11 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
         notes.append("serving regime: disaggregated large-EP fleet (B=4096, band 1024-16384; matches DeepSeek EP144 disclosure scale)")
     elif serving_regime == "agentic_single_stream":
         if tool_wait_share is not None:
-            host_b1, duty, ag_b = _agentic_tool_wait_bands(tool_wait_share, est["hardware_class"])
+            host_b1, duty, ag_b = _agentic_tool_wait_bands(tool_wait_share, est["hardware_class"], provider)
             notes.append(
                 f"serving regime: dedicated single-stream agent (B=1, tool_wait_share={tool_wait_share:.0%}) "
-                f"with B=1 host uplift ({host_b1[1]:.2f}x) x duty-cycle idle ({duty[1]:.2f}x) = "
-                f"{ag_b[1]:.2f}x mid ({ag_b[0]:.2f}-{ag_b[2]:.2f}x; PASTE arXiv:2603.18897, Sisyphus arXiv:2612.31724, xPU-athalon arXiv:2604.10852)"
+                f"with B=1 host uplift ({host_b1[1]:.2f}x) x waiting power ({duty[1]:.2f}x) = "
+                f"{ag_b[1]:.2f}x mid ({ag_b[0]:.2f}-{ag_b[2]:.2f}x; waiting power is the whole server, one request at a time: arXiv:2605.23918, 2604.10852)"
             )
         else:
             notes.append(
