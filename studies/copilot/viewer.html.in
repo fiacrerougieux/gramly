@@ -37,6 +37,12 @@ tr:last-child td{border:0}
 <p>This uses every session with token counts. You can see how much of the prompt came from cache, and how much of the total input each group makes up.</p>
 <select id="measure" aria-label="Measure"><option value="cache_share">Share of the prompt from cache</option><option value="session_median_cache">Cache share of the median session</option><option value="volume">Share of all prompt tokens</option><option value="sessions">Share of all sessions</option><option value="gap">Cache share by time between calls</option></select>
 <div id="chart" aria-live="polite"></div><p id="axis" class="note"></p></section>
+<section><h2 id="breaks">What does a break cost?</h2>
+<p>Cached tokens don’t have to be read again in full. After a break the cache is often gone, so the server reads the same conversation from the start, and that takes electricity. We can’t say how much from token counts.</p>
+<div id="pause"></div>
+<p class="note">The time is from the end of one call to the start of the next with the same model, whether the person or the agent was busy. Each share is out of all the prompt tokens in that group. A longer break goes with less cache. That doesn’t tell us when the cache expires.</p>
+<p>Changing model can lose the cache too. When people changed model between two messages, <a href="https://arxiv.org/abs/2608.00101">the authors found</a> only 6% of the next prompt in cache, against 52% with the same model. Our own count of every change, including those in the middle of a message, gives <b id="switched"></b>.</p>
+<p>So if you use a coding agent, finish what you are doing before a long break, and change model when you start something new.</p></section>
 <section><h2 id="assume">Can you just assume a cache share?</h2>
 <p>We worked out the cache shares on 1–5 June and tested them on 6–7 June. Every method knows the size of the prompt. The call-count one also knows how many calls the session ended up with.</p>
 <select aria-label="Holdout sample" id="hold"><option value="observed">All sessions with some input</option><option value="complete">Only those with token counts on every call</option></select>
@@ -72,5 +78,7 @@ function scores(){
  el('score').innerHTML='<p class="note">'+fmt(a[0].test_n)+' test sessions · '+pct(a[0].actual_weekend_cache)+' of reported input cached</p>'+table(['Assumption','Bias','Absolute error'],a.map(r=>[methods[r.method],pct(r.signed_error),pct(r.sum_absolute_error_over_actual)]));
 }
 el('scope').onchange=update;el('measure').onchange=chart;el('hold').onchange=scores;
+el('pause').innerHTML=table(['Time since the last call','Prompt from cache','Calls'],['0-2 min','2-10 min','10-30 min','30+ min'].map(g=>{const r=timing.find(x=>x.group===g);return [g.replace('-',' to ').replace('30+ min','More than 30 min'),pct(r.cache_share),fmt(r.calls)]}));
+el('switched').textContent=pct(timing.find(r=>r.group==='changed model').cache_share);
 update();chart();scores();
 </script></html>
