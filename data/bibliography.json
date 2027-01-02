@@ -430,8 +430,8 @@
    "theme": "meters",
    "kind": "measured",
    "says": "In a real cluster, GPUs waiting with work loaded used 10.7% of the energy.",
-   "use": "It shows why our idle allowance can be too small for quiet services.",
-   "see": "METHODOLOGY.md",
+   "use": "It shows why our idle allowance can be too small for quiet services. Our page on waiting servers uses its charts of who waits most.",
+   "see": "docs/waiting.html",
    "read": "why a GPU that holds work but does nothing still costs a lot.",
    "start": [
     4,
@@ -449,8 +449,8 @@
    "theme": "meters",
    "kind": "measured",
    "says": "Seventeen days of H100 readings, plus tests on four GPU types. Keeping a GPU session open adds 26 to 67 W while nothing runs.",
-   "use": "We use its waiting power in an optional calculation for whole servers. No default estimate uses it.",
-   "see": "reports/Server power validation.md"
+   "use": "Our page on waiting servers uses its GPU readings. An optional calculation for whole servers uses them too, but no default estimate does.",
+   "see": "docs/waiting.html"
   },
   {
    "id": "2611.22160",

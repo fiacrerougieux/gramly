@@ -96,7 +96,7 @@ Add any new generator to `STEPS` in that script. `disclosure_study.py --write-re
    - `GENERATED CONSTANTS` block in `docs/estimator.js` and pre-rendered `GENERATED` static HTML tables (`SC_*`, `PARETO_TBODY`, `RANK_ROWS`) in `docs/calculator.html` (`scripts/sync_web_constants.py`)
    - `data/scorecard.json`, `data/scorecard.csv` (`scripts/scorecard.py`)
    - `data/disclosure_index.json`, `data/disclosure_index_*.csv`, `reports/Disclosure changelog.md`, `docs/disclosure-index.html`, `docs/index.html` from `scripts/rankings.html.in` (`scripts/build_disclosure_index.py`)
-   - `data/host_facts.csv` from the hand-edited `data/host_facts.json` (`scripts/host_facts.py`), and `docs/losses.html`, `docs/inside.html`, `docs/questions.html`, `docs/bibliography.html` and `docs/bibliography.bib` from the templates in `scripts/` and `data/bibliography.json` (`scripts/build_notes.py`)
+   - `data/host_facts.csv` from the hand-edited `data/host_facts.json` (`scripts/host_facts.py`), and `docs/losses.html`, `docs/waiting.html`, `docs/inside.html`, `docs/questions.html`, `docs/bibliography.html` and `docs/bibliography.bib` from the templates in `scripts/` and `data/bibliography.json` (`scripts/build_notes.py`)
    - The menu on every page and `docs/pages.html` (`scripts/site_nav.py`). Add new pages to `GROUPS` in that script. After changing the menu or shared styles also run `python3 -m studies.copilot.view`, which `regenerate.py` does not cover.
    - `data/calibration_leaderboard.json`, `reports/Calibration leaderboard.md`, `docs/lab/calibration.html`, `docs/meter-runs.js` (`scripts/calibration_leaderboard.py`)
    - `data/energy_gallery.json`, `data/energy_gallery.csv`, `docs/lab/gallery.html` (`scripts/build_energy_gallery.py`)

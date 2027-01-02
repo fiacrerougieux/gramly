@@ -64,6 +64,13 @@ figcaption{margin-top:16px;padding-top:10px;border-top:1px solid var(--rule);fon
 .nest ul{margin:0;padding:0;list-style:none}
 .nest li{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:9px 0}
 .nest li i{width:20px;height:20px;margin-top:3px;border-radius:3px}
+/* While a server waits */
+.ready{display:grid;grid-template-columns:5rem 1fr;gap:2px 16px;align-items:center}
+.ready p{margin:0;gap:0}.ready .sub{grid-column:2}
+.ready .bar i{width:calc(var(--v)*(100% - 4.5rem));border-radius:0}.ready .bar span{margin-left:8px;white-space:nowrap}
+.fix{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px 22px}
+.fix .big{font-size:1.5rem;line-height:1.1}
+.asks{max-width:68ch;padding-left:1.2rem;font-size:1.06rem;line-height:1.62}.asks li{margin:8px 0}
 /* Who asks */
 .ask{display:grid;grid-template-columns:1.1fr 1fr 5.5rem;gap:8px 22px;align-items:center}
 .ask q{display:block;font:400 1.22rem/1.25 var(--serif);margin:2px 0 4px;quotes:none}
@@ -246,6 +253,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:56px;padding:20px 0 4
  .hall .left{grid-area:2/1;flex-direction:row}.hall>:last-child{grid-column:2}
  .hall.head>:first-child{text-align:left}
  .meter,.nest,.pair,.kind,.next{grid-template-columns:1fr}
+ .ready{grid-template-columns:3.4rem 1fr}.fix{grid-template-columns:1fr 1fr}.fix>:first-child{grid-column:1/-1}
  .ask{grid-template-columns:1fr 4.5rem}.ask>:first-child{grid-column:1/-1}
  .hand{grid-template-columns:2.6rem 1fr}.hand .chain{grid-column:1/-1}
  .chain span{padding:6px 9px;font-size:.84rem}.chain span+span{margin-left:14px}.chain span+span::before{width:14px}

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build the illustrated notes, docs/losses.html, docs/inside.html and docs/questions.html, and the bibliography.
+"""Build the illustrated notes, docs/losses.html, docs/waiting.html, docs/inside.html and docs/questions.html,
+and the bibliography.
 
-The words live in scripts/losses.html.in, scripts/inside.html.in, scripts/questions.html.in, scripts/bibliography.html.in
-and data/bibliography.json. Every number
-comes from the disclosure index, the host labels, the data centre power model or the estimator. No figure relies on colour
+The words live in scripts/losses.html.in, scripts/waiting.html.in, scripts/inside.html.in, scripts/questions.html.in,
+scripts/bibliography.html.in and data/bibliography.json. Every number comes from the disclosure index, the host labels,
+the data centre power model, the estimator, a metered server or a cited paper. No figure relies on colour
 alone: losses are striped and every bar has its value next to it.
 
     python3 scripts/build_notes.py          # write the pages
@@ -25,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts import bibliography, host_facts, inside_model, site_assets, site_nav  # noqa: E402
+from scripts import bibliography, host_facts, inside_model, site_assets, site_nav, waiting  # noqa: E402
 from scripts.build_disclosure_index import _display_date  # noqa: E402
 
 CRITERIA = {
@@ -324,12 +325,15 @@ def render() -> dict[Path, str]:
     }
     pages = (("losses", "Where does the electricity go before it reaches the chip?",
               "A loss diagram for an AI data centre: what cooling, fans and power supplies take, and what each meter misses."),
+             ("waiting", "What does an AI server use while it waits?",
+              "A server with eight H100s drew about 2,500 W with no requests. Why GPUs stay awake, what it adds up to, and what fixes it."),
              ("inside", "What inside a model uses the electricity?",
               "Pick a model and see where the electricity for one token goes: weights, maths, the notes it reads back, and what we can’t explain."),
              ("questions", "Who can get an answer about AI energy?",
               "Five people ask AI hosts about energy, place, carbon and water. How many hosts publish an answer?"),
              ("bibliography", "The papers behind Gramly",
               "The papers Gramly uses on AI energy and carbon, by question: what each one found, and what we do with it."))
+    values |= waiting.values()
     values |= bibliography.values() | {"BIB_SCRIPT": site_assets.versioned("bibliography.js")}
     shell = (ROOT / "scripts/note.html.in").read_text(encoding="utf-8")
     out = {ROOT / "docs/bibliography.bib": bibliography.bibtex(bibliography.load()["papers"])}
