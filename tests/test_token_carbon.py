@@ -379,7 +379,7 @@ class TokenCarbonTests(unittest.TestCase):
         fp_lp = tc.footprint(long_pre, zones=["FR"])
         self.assertFalse(any("capped at EcoLogits bound" in n for n in fp_lp.notes))
         ls70, lk70 = tc.model_context_profile("meta-llama/llama-3.3-70b-instruct", 70, 70)
-        e_lp = tc.energy(70, 70, 10, 2.2, quant_bits=16, uncached_in_tokens=16000,
+        e_lp = tc.energy(70, 70, 10, 2.2, quant_bits=8, uncached_in_tokens=16000,
                          l_star=ls70, l_kv=lk70, idle_overhead=tc.IDLE_OVERHEAD_MID,
                          gpu_mem_gb=141,
                          gpu_embodied_kg=tc.PROVIDER_HARDWARE["hardware"]["h200"]["gpu_embodied_kg"],
@@ -471,9 +471,9 @@ class TokenCarbonTests(unittest.TestCase):
     def test_qwen3_coder_checkpoint_routing_and_precision(self):
         for raw, canonical, sizes, experts, kv_bytes, bits in (
             ("Qwen/Qwen3-Coder-30B-A3B-Instruct:free", "qwen/qwen3-coder-30b-a3b-instruct",
-             (30.5, 3.3), 128, 98_304, 16),
+             (30.5, 3.3), 128, 98_304, 8),
             ("Qwen/Qwen3-Coder-480B-A35B-Instruct", "qwen/qwen3-coder",
-             (480, 35), 160, 253_952, 16),
+             (480, 35), 160, 253_952, 8),
             ("Qwen3-Coder-480B-A35B-Instruct-FP8", "qwen/qwen3-coder-480b-a35b-instruct-fp8",
              (480, 35), 160, 253_952, 8),
         ):

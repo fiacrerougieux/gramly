@@ -282,17 +282,15 @@ def _model_it_estimate(resolved_model: str | None, provider: str, ep_q: str | No
     if m_tot is None or not (u_tok > 0 or c_tok > 0 or o_tok > 0):
         return None
     m_act_f = m_act if m_act is not None else m_tot
-    nat_q = tc.MODEL_NATIVE_QUANT.get(resolved_model or "")
+    widen_quant = False
+    q_str: str | None
     if ep_q:
         q_str, quant_source = ep_q, "openrouter"
     elif tag_q:
         q_str, quant_source = tag_q, "endpoint_tag"
-    elif nat_q:
-        q_str, quant_source = nat_q, "model_native"
     else:
-        q_str, quant_source = None, "default_16bit"
+        q_str, quant_source, _, widen_quant = tc.assumed_precision(resolved_model)
     q_bits = tc.QUANT_TO_BITS.get((q_str or "").lower(), tc.QUANT_BITS)
-    widen_quant = quant_source == "model_native" and q_bits < tc.QUANT_BITS
     l_star, _ = tc.model_context_profile(resolved_model or "", m_tot, m_act_f)
     gen_s = tc._pred_duration_s(m_act_f, o_tok, u_tok, c_tok, q_bits, l_star)
     est = tc.estimate_it_energy(

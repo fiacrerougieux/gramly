@@ -1528,6 +1528,24 @@ def weighted_zone_mean(resolved_zones: list[str], values: list[float],
     return statistics.fmean(values), False
 
 
+# Hosts serve most open models above this size in 8 bits or fewer, and most smaller ones in 16 (data/served_precision.json).
+SERVED_16BIT_MAX_B = 10.0
+
+
+def assumed_precision(model: str | None) -> tuple[str | None, str, int, bool]:
+    """(name, source, bits, widen high bound to 16-bit) when nobody states the serving precision.
+
+    The maker's own format comes first. Other open models above SERVED_16BIT_MAX_B get 8 bits, the middle of what hosts
+    report. Small models and models we have no size for, which includes every closed one, stay at 16.
+    """
+    native = MODEL_NATIVE_QUANT.get(model or "")
+    if native:
+        return native, "model_native", QUANT_TO_BITS[native], QUANT_TO_BITS[native] < QUANT_BITS
+    if model in MODELS and MODELS[model][0] > SERVED_16BIT_MAX_B:
+        return "fp8", "typical_host", QUANT_TO_BITS["fp8"], True
+    return None, "default_16bit", QUANT_BITS, False
+
+
 def known_precision(value: object) -> str | None:
     """A precision name we have a size for, or None. For logs and endpoint lists, where a new name must not stop the estimate."""
     name = str(value or "").strip().lower()
@@ -2371,11 +2389,11 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
                        kv_local_bytes_per_tok=kv_local[0], kv_window=kv_local[1])
         if use_routing_moe else None
     )
-    e_hi_16b_h100 = (
+    e_mid_16b_h100 = (
         energy(total_b, active_b, t_out, gen_s, quant_bits=QUANT_BITS,
                uncached_in_tokens=t_in_uncached, cached_in_tokens=t_cached,
-               batch=b_mid, prefill_mfu=PREFILL_MFU_BAND[2],
-               cache_read_fraction=CACHE_READ_FRACTION_BAND[2],
+               batch=b_mid, prefill_mfu=PREFILL_MFU_BAND[1],
+               cache_read_fraction=CACHE_READ_FRACTION_BAND[1],
                l_star=l_star, l_kv=l_kv, idle_overhead=1.0,
                use_ecologits_decode=use_eco, routing=routing, routing_mode="skewed",
                kv_bytes_per_tok=kv_bytes,
@@ -2598,8 +2616,10 @@ def estimate_it_energy(model: str, provider: str | None, total_b: float, active_
         pre_frac = (e_mid_h100.prefill_wh / e_mid_h100.gpu_wh) if e_mid_h100.gpu_wh > 0 else 0.0
         prefill_it_mid = it_mid * pre_frac
         # Parametric operational spread (batch/MFU/quant) + fit/routing residual + hardware + idle via log-RSS
-        param_hi = max(e_hi_b8_h100.server_wh, e_hi_16b_h100.server_wh if e_hi_16b_h100 else 0.0)
-        rss_factors.append((e_lo_h100.server_wh, e_mid_h100.server_wh, param_hi))
+        rss_factors.append((e_lo_h100.server_wh, e_mid_h100.server_wh, e_hi_b8_h100.server_wh))
+        if e_mid_16b_h100 and e_mid_h100.server_wh > 0:
+            # Unreported precision: the host may serve 16-bit, whatever its load.
+            rss_factors.append((1.0, 1.0, max(1.0, e_mid_16b_h100.server_wh / e_mid_h100.server_wh)))
         if use_two_term_dense:
             rss_factors.append(DENSE_FIT_RESIDUAL_BAND)
         if use_routing_moe:
@@ -3412,7 +3432,7 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
             raise ValueError(f"{name} must be a non-negative number, got {n!r}")
     t_in_uncached = max(0, t_in - t_cached)
 
-    # Quantization: explicit > generation record > endpoint tag > model native default > 16-bit default.
+    # Quantization: explicit > generation record > endpoint tag > what we assume for the model.
     if quantization is not None:
         quantization = str(quantization).strip().lower()
         if quantization in ("", "unknown"):
@@ -3425,21 +3445,20 @@ def _footprint(gen: dict, total_b: float | None = None, active_b: float | None =
             notes.append(f"reported precision {gen_q!r} is not one we know; treated as unreported")
         gen_q = ""
     tag_q = _quant_from_tag(endpoint_tag)
-    nat_q = MODEL_NATIVE_QUANT.get(model)
+    widen_quant = False
+    q_str: str | None
     if quantization:
         q_str, quant_source = quantization, "user"
     elif gen_q:
         q_str, quant_source = gen_q, "openrouter"
     elif tag_q:
         q_str, quant_source = tag_q, "endpoint_tag"
-    elif nat_q:
-        q_str, quant_source = nat_q, "model_native"
     else:
-        q_str, quant_source = None, "default_16bit"
+        q_str, quant_source, _, widen_quant = assumed_precision(model)
     q_bits = QUANT_TO_BITS.get((q_str or "").lower(), QUANT_BITS)
-    widen_quant = quant_source == "model_native" and q_bits < QUANT_BITS
     if widen_quant and q_str:
-        notes.append(f"serving precision unreported; low/mid sized for native {q_str.upper()} ({q_bits}-bit), high allows 16-bit sizing")
+        why = "native" if quant_source == "model_native" else "typical host"
+        notes.append(f"serving precision unreported; low/mid sized for {why} {q_str.upper()} ({q_bits}-bit), high allows 16-bit sizing")
     elif q_bits != QUANT_BITS and q_str and server_profile is None:
         notes.append(f"GPU count sized for reported {q_str.upper()} ({q_bits}-bit) weights ({quant_source})")
 

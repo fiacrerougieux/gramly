@@ -665,15 +665,10 @@ def _score_call_variant(
     t_cached = call.tokens_cached if tokens_cached is None else max(0, min(tokens_cached, t_in))
     t_uncached = max(0, t_in - t_cached)
 
-    nat_q = tc.MODEL_NATIVE_QUANT.get(mdl)
     if mdl == call.model and prov == call.provider and call.quantization and call.quantization.lower() in tc.QUANT_TO_BITS:
-        q_str, q_src = call.quantization.lower(), "openrouter"
-    elif nat_q:
-        q_str, q_src = nat_q, "model_native"
+        q_bits, q_src, widen_quant = tc.QUANT_TO_BITS[call.quantization.lower()], "openrouter", False
     else:
-        q_str, q_src = None, "default_16bit"
-    q_bits = tc.QUANT_TO_BITS.get(q_str or "", tc.QUANT_BITS)
-    widen_quant = q_src == "model_native" and q_bits < tc.QUANT_BITS
+        _, q_src, q_bits, widen_quant = tc.assumed_precision(mdl)
 
     l_star, _ = tc.model_context_profile(mdl, total_b, active_b)
     pred_s = tc._pred_duration_s(active_b, t_out, t_uncached, t_cached, q_bits, l_star)

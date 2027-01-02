@@ -74,9 +74,9 @@ class StayOrSwitch(unittest.TestCase):
             self.assertEqual(self._row(trace, None)["pairs"], 97)
             self.assertEqual(self._row(trace, None)["contested"], 70)
         self.assertEqual(self._row("toolagent", None)["router_stay_contested"], 16)
-        self.assertEqual(self._row("toolagent", 10)["router_stay_contested"], 11)
-        self.assertEqual(self._row("toolagent", 10)["trace_stay_contested"], 1)
-        self.assertEqual(self._row("conversation", 10)["router_stay_contested"], 0)
+        self.assertEqual(self._row("toolagent", 10)["router_stay_contested"], 12)
+        self.assertEqual(self._row("toolagent", 10)["trace_stay_contested"], 0)
+        self.assertEqual(self._row("conversation", 10)["router_stay_contested"], 1)
 
     def test_router_assumption_keeps_more_sessions_than_trace_reuse(self):
         for trace in ("conversation", "toolagent"):

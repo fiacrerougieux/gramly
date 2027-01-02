@@ -14,17 +14,17 @@ meta-llama/llama-3.1-8b-instruct,Amazon Bedrock,0.0,0.0,0.0,0.0,False
 meta-llama/llama-3.1-8b-instruct,CoreWeave,1.342100608,0.403353059,1.342100608,0.0,False
 meta-llama/llama-3.1-8b-instruct,DeepInfra,1.596589503,0.369979159,1.596589503,0.0,True
 meta-llama/llama-3.1-8b-instruct,Groq,2.174169239,0.0,2.174169239,0.0,False
-meta-llama/llama-3.3-70b-instruct,AkashML,10.554433702,3.937418202,19.780823598,10.554433702,True
+meta-llama/llama-3.3-70b-instruct,AkashML,10.303006243,3.742513195,19.390063435,10.554433702,True
 meta-llama/llama-3.3-70b-instruct,Amazon Bedrock,0.0,0.0,0.0,0.0,False
-meta-llama/llama-3.3-70b-instruct,Cloudflare,10.554433702,3.937418202,19.780823598,0.0,False
-meta-llama/llama-3.3-70b-instruct,CoreWeave,9.291819304,2.253698291,9.289402613,0.0,False
-meta-llama/llama-3.3-70b-instruct,DeepInfra,17.712613237,6.503007151,22.407612058,17.712613237,True
-meta-llama/llama-3.3-70b-instruct,Groq,14.451596571,0.0,14.445796514,0.0,False
-meta-llama/llama-3.3-70b-instruct,Parasail,10.554433702,3.937418202,19.780823598,10.554433702,True
+meta-llama/llama-3.3-70b-instruct,Cloudflare,10.303006243,3.742513195,19.390063435,0.0,False
+meta-llama/llama-3.3-70b-instruct,CoreWeave,9.170003674,2.131882661,9.170003674,0.0,False
+meta-llama/llama-3.3-70b-instruct,DeepInfra,21.834497152,10.624891065,21.834497152,17.712613237,True
+meta-llama/llama-3.3-70b-instruct,Groq,18.577075371,0.0,18.577075371,0.0,False
+meta-llama/llama-3.3-70b-instruct,Parasail,10.303006243,3.742513195,19.390063435,10.554433702,True
 meta-llama/llama-4-scout,DeepInfra,0.0,0.0,0.0,0.0,True
 mistralai/mistral-nemo,DeepInfra,0.969075521,0.0,0.969075521,0.969075521,True
 mistralai/mistral-nemo,Io Net,0.431257015,0.0,0.920813665,0.431257015,True
-mistralai/mistral-nemo,Mistral,1.3168364,0.0,1.800720207,0.0,False
+mistralai/mistral-nemo,Mistral,1.605928358,0.186426647,2.237190975,0.0,False
 mistralai/mistral-nemo,NextBit,0.0,0.0,0.0,0.0,True
 mistralai/mistral-nemo,Parasail,0.431257015,0.0,0.920813665,0.431257015,True
 moonshotai/kimi-k2.5,Amazon Bedrock,0.0,0.0,0.0,0.0,True
