@@ -5,8 +5,9 @@
 How much energy does each extra prompt token add, and does our estimate match GPU readings? **No estimate changes.**
 
 - **Small dense models: the average is about right.** Extra prompt energy averages 0.99 times the readings for models of 7B to 9B, and 0.84 times across all 13. Single models range from 0.40 to 1.63.
-- **Mixture-of-experts models without readings of their own: too low.** The formula gives 0.38 times the measured extra energy, about 2.6 times too little.
+- **Mixture-of-experts models without readings of their own: too low.** The formula gives 0.44 times the measured extra energy, about 2.3 times too little.
 - **We have not corrected it.** Raising the prompt part alone improves total energy on one set of runs and makes it worse on two, where the formula already reads too high.
+- **Corrected in January 2027.** We had compared an estimate for 64 requests at once with the middle of each InferenceX sweep, which mostly served fewer. That made the formula look too low: 0.53 times the reading for whole requests with 8,000-token prompts, where the same load gives 0.84.
 
 ## Small dense models
 
@@ -22,19 +23,18 @@ The default grows less because it starts too high on short prompts, not because 
 
 ## Large models, with their readings hidden
 
-InferenceX ran the same models with prompts of about 1,000 and 8,000 tokens. The estimator normally uses these readings, so we hid all of them and compared the formula alone. The 10th percentile is the busiest end of each sweep.
+InferenceX ran the same models with prompts of about 1,000 and 8,000 tokens. The estimator normally uses these readings, so we hid all of them and compared the formula alone. Both sides are at 64 requests at once.
 
-| Model | Pairs | Extra prompt energy, estimate over reading (10th percentile) | 25th percentile | After a correction from the other models |
-|---|---:|---:|---:|---:|
-| moonshotai/kimi-k2.5 | 1 | 0.66× | 0.78× | 1.97× |
-| qwen/qwen3.5-397b-a17b | 2 | 0.25× | 0.25× | 0.59× |
-| z-ai/glm-5 | 3 | 0.19× | 0.22× | 0.41× |
-| openai/gpt-oss-120b | 4 | 0.49× | 0.40× | 1.36× |
-| minimax/minimax-m2.5 | 8 | 0.54× | 0.54× | 1.54× |
-| **Mixture-of-experts average** | 18 | **0.38×** | 0.39× | typical error 2.61× to 1.77× |
-| Llama 3.3 70B, dense | 8 | 0.92× | 0.89× | |
+| Model | Pairs | Extra prompt energy, estimate over reading | After a correction from the other models |
+|---|---:|---:|---:|
+| moonshotai/kimi-k2.5 | 1 | 0.59× | 1.44× |
+| qwen/qwen3.5-397b-a17b | 2 | 0.24× | 0.48× |
+| z-ai/glm-5 | 3 | 0.22× | 0.42× |
+| openai/gpt-oss-120b | 4 | 0.71× | 1.84× |
+| minimax/minimax-m2.5 | 8 | 0.72× | 1.87× |
+| **Mixture-of-experts average** | 18 | **0.44×** | typical error 2.28× to 1.90× |
 
-The Llama figures assume GPUs draw their rated power, so they are weaker evidence than the sensor readings.
+For the dense Llama 3.3 70B, our data doesn't record the load, so the mismatch remains. Over 8 pairs the formula gives 0.92 times the extra energy at the 10th percentile of each sweep, its busiest end, and 0.89 at the 25th. Those figures also assume GPUs draw their rated power, so they are weak evidence.
 
 ## A second source
 
@@ -59,17 +59,21 @@ Only Llama 4 Maverick uses the formula tested above. Its prompt energy is 0.44 t
 
 ## Why we did not correct it
 
-We tried multiplying the prompt part by 2.6. The table shows total energy, as estimate over reading.
+We tried multiplying the prompt part by 2.3. The table shows total energy, as estimate over reading.
 
-| Runs | Now | With the correction |
-|---|---:|---:|
-| InferenceX, 8,000-token prompts (5 models, readings hidden) | 0.53× | 0.62× |
-| Tsinghua, Llama 4 Maverick | 1.50× | 1.72× |
-| MLPerf whole servers, Mixtral 8x7B | 8.33× | 9.35× |
+| Runs | Requests at once in the estimate | Now | With the correction |
+|---|---|---:|---:|
+| InferenceX, 8,000-token prompts (5 models, readings hidden) | 64, as measured | 0.84× | 0.96× |
+| Tsinghua, Llama 4 Maverick | 64, our default | 1.50× | 1.67× |
+| Tsinghua, Llama 4 Maverick | 128, its limit | 1.21× | 1.38× |
+| MLPerf whole servers, Mixtral 8x7B | 64, our default | 8.33× | 9.14× |
+| MLPerf whole servers, Mixtral 8x7B | 896 to 3,072, its limit | 3.47× | 4.29× |
+
+The Tsinghua and MLPerf servers were allowed more than 64 requests at once, so we score them at both loads. Their limits are the most they could run, not what they averaged. The formula reads closer at the limit, and the correction still makes both worse.
 
 A fair fix has to change the prompt and reply parts together. We have used all these readings now, so it also needs new ones to test it: one mixture-of-experts model on a metered server, at several prompt lengths with the reply length fixed.
 
-**Later test:** the [GB300 report](GB300%20validation.md) tries this correction on new GPU readings. It helps the formula but not the default estimate, so it is still not applied.
+**Later test:** the [GB300 report](GB300%20validation.md) tries an earlier version of this correction, 2.5 times, on new GPU readings. It helps the formula but not the default estimate, so it is still not applied.
 
 ## Who this affects
 
@@ -78,5 +82,5 @@ Models of this type that have no InferenceX readings and use the expert-routing 
 ## Limits
 
 - GPU energy only. No whole-server reading varies the prompt length alone.
-- InferenceX percentiles come from different numbers of users at each prompt length, so the difference between them includes more than prompt energy.
+- InferenceX's reading at 64 requests is the median over the setups it tested. They can differ between the two prompt lengths, in GPU count for example, so the difference includes more than prompt energy.
 - The ELF readings remain sealed. They cover one decode step, so they cannot test prompts.
